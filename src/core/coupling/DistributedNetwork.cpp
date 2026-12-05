@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <sstream>
 
@@ -66,8 +67,81 @@ double couplingParameter(const PhysicalCoupling& c, const char* name)
 
 // --- the assembled network ---------------------------------------------------------------
 
+// The layer of a material-controlled port: its material's response to the actual shunt (the
+// constitutive link of the chain control -> state -> constitutive response -> network).
+struct Layer {
+    bool present = false;
+    std::string material;
+    FpcmShunt shunt;
+    Complex modulus{0.0, 0.0};   // Pa
+    Complex stiffness{0.0, 0.0}; // N/m, of the strip along its length
+    double length = 0.0, width = 0.0, thickness = 0.0;
+    double e31 = 0.0;            // C/m^2, d31 Y^E
+    double clampedCapacitance = 0.0;  // F, eps33^T (1 - k31^2) w L / t
+};
+
+Result<Layer> layerOf(const distributed::PortModel& port, const std::string& portId, const NetworkOptions& o, double frequency)
+{
+    using R = Result<Layer>;
+    Layer l;
+    l.present = true;
+    l.material = port.material;
+    const auto m = o.materials.find(port.material);
+    if (m == o.materials.end())
+        return R::failure("the port " + portId + " needs the field-programmable material '" + port.material
+                          + "', which is not given (coupling::networkMaterials resolves it from the project)");
+    if (m->second.mechanism != "piezoelectric.shunt-stiffness")
+        return R::failure("the port " + portId + ": the material '" + port.material + "' is a " + m->second.mechanism
+                          + " material; the port needs piezoelectric.shunt-stiffness");
+    const auto sh = o.shunts.find(portId);
+    l.shunt = sh == o.shunts.end() ? FpcmShunt{} : sh->second;
+    l.length = parameter(port, "layer-length");
+    l.width = parameter(port, "layer-width");
+    l.thickness = parameter(port, "layer-thickness");
+    FpcmCellInput in;
+    in.thickness = l.thickness;
+    in.area = l.width * l.length;
+    in.frequency = frequency;
+    in.shunt = l.shunt;
+    auto r = evaluateMechanism(m->second, in);
+    if (!r)
+        return R::failure("the port " + portId + ": " + r.message());
+    const FpcmPropertyValue* y = r.value().property("mechanical.stiffness");
+    if (!y)
+        return R::failure("the port " + portId + ": the mechanism gave no stiffness");
+    l.modulus = y->complexValue;
+    l.stiffness = l.modulus * l.width * l.thickness / l.length;
+    auto k = fpcmPiezoConstants(m->second);
+    if (!k)
+        return R::failure("the port " + portId + ": " + k.message());
+    l.e31 = k.value().d31 * k.value().youngsModulus;
+    l.clampedCapacitance = k.value().eps33T * (1.0 - k.value().k31Squared) * in.area / l.thickness;
+    return l;
+}
+
+// The amplitude of the voltage across a layer's electrodes for a displacement amplitude u along its
+// length: the 31-mode charge e31 (u / L) w L into the clamped capacitance and the shunt in parallel.
+double layerVoltage(const Layer& l, Complex u, double omega)
+{
+    if (!l.present || omega <= 0.0)
+        return 0.0;
+    Complex ys(0.0, 0.0);
+    if (l.shunt.kind == "short")
+        return 0.0;
+    if (l.shunt.kind == "capacitance")
+        ys = Complex(0.0, omega * l.shunt.capacitance);
+    else if (l.shunt.kind == "resistance")
+        ys = 1.0 / l.shunt.resistance;
+    else if (l.shunt.kind == "resistance-capacitance")
+        ys = Complex(1.0 / l.shunt.resistance, omega * l.shunt.capacitance);
+    const Complex current = Complex(0.0, omega) * l.e31 * (u / l.length) * l.width * l.length;
+    return std::abs(current / (ys + Complex(0.0, omega * l.clampedCapacitance)));
+}
+
 struct AcousticPort {
     std::string id, node, interface;
+    Layer layer;
+    double pistonArea = 0.0;
     Vec3 position = Vec3::Zero();
     std::string model = kRigid;
     Complex deviceAdmittance{0.0, 0.0};  // m^3/(s Pa): flow into the device per pascal
@@ -80,7 +154,8 @@ struct AcousticPort {
 struct MechanicalPort {
     std::string id, node, interface;
     Vec3 position = Vec3::Zero();
-    double mass = 0.0, stiffness = 0.0, damping = 0.0;
+    double mass = 0.0, stiffness = 0.0, damping = 0.0;  // the layer's equivalent at the frequency included
+    Layer layer;
 };
 
 struct Assembly {
@@ -105,7 +180,7 @@ const distributed::Interface* interfaceOf(const System& s, const distributed::En
     return n ? n->interface(e.interface) : nullptr;
 }
 
-Status devicesOf(Assembly& a, const System& system, std::set<std::string> const& inert)
+Status devicesOf(Assembly& a, const System& system, std::set<std::string> const& inert, const NetworkOptions& options)
 {
     for (auto& port : a.acoustic) {
         const Node* node = system.node(port.node);
@@ -143,10 +218,20 @@ Status devicesOf(Assembly& a, const System& system, std::set<std::string> const&
             port.deviceAdmittance = 1.0 / manipulators::helmholtzImpedance(spec, a.frequency);
             // The device's inertance holds its outer end correction: no second end reactance.
             port.radius = spec.neckRadius;
+        } else if (port.model == "acoustic.piezo-membrane") {
+            auto layer = layerOf(*i->port, port.id, options, a.frequency);
+            if (!layer)
+                return Status::failure(layer.message());
+            port.layer = layer.value();
+            port.pistonArea = parameter(*i->port, "area");
+            const double m = parameter(*i->port, "mass"), k = parameter(*i->port, "stiffness"), c = parameter(*i->port, "damping");
+            const Complex z = (c + kJ * a.omega * m + (k + port.layer.stiffness) / (kJ * a.omega)) / (port.pistonArea * port.pistonArea);
+            port.deviceAdmittance = 1.0 / z;
+            port.radius = std::sqrt(port.pistonArea / kPi);
         } else {
             return Status::failure("the port " + port.id + " has the port model '" + port.model + "', which is not acoustic");
         }
-        if (port.model != "acoustic.helmholtz" && port.radius > 0.0) {
+        if (port.model != "acoustic.helmholtz" && port.model != "acoustic.piezo-membrane" && port.radius > 0.0) {
             // The unflanged opening's end reactance (rho c / S) 0.6133 k a, the reactive part of the open
             // termination of acoustics::DuctNetwork; its resistance (rho c / S)(ka)^2 / 4 = rho c k^2 / 4 pi.
             const double area = kPi * port.radius * port.radius;
@@ -160,7 +245,7 @@ Status devicesOf(Assembly& a, const System& system, std::set<std::string> const&
 }
 
 // Collects the ports of the system and its couplings' roles.
-Result<Assembly> assemble(const System& system, double frequencyHz, const std::set<std::string>& inert)
+Result<Assembly> assemble(const System& system, double frequencyHz, const std::set<std::string>& inert, const NetworkOptions& options)
 {
     using R = Result<Assembly>;
     if (Status v = system.validate(); !v.ok())
@@ -190,8 +275,9 @@ Result<Assembly> assemble(const System& system, double frequencyHz, const std::s
             return a.mechanicalIndex[id];
         const Node* n = system.node(node);
         const distributed::Interface* i = n->interface(interface);
-        if (!i->port || i->port->model != "mechanical.lumped")
-            return Result<int>::failure("the mechanical interface " + id + " needs a mechanical.lumped port model (its mass and suspension)");
+        if (!i->port || (i->port->model != "mechanical.lumped" && i->port->model != "mechanical.piezo-shunted"))
+            return Result<int>::failure("the mechanical interface " + id + " needs a mechanical.lumped or mechanical.piezo-shunted port model "
+                                        "(its mass and suspension)");
         MechanicalPort p;
         p.id = id;
         p.node = node;
@@ -200,6 +286,15 @@ Result<Assembly> assemble(const System& system, double frequencyHz, const std::s
         p.mass = parameter(*i->port, "mass");
         p.stiffness = parameter(*i->port, "stiffness");
         p.damping = parameter(*i->port, "damping");
+        if (i->port->model == "mechanical.piezo-shunted") {
+            auto layer = layerOf(*i->port, id, options, frequencyHz);
+            if (!layer)
+                return Result<int>::failure(layer.message());
+            p.layer = layer.value();
+            // The complex stiffness k' + j k'' at this frequency: a spring k' and a damper k'' / w.
+            p.stiffness += p.layer.stiffness.real();
+            p.damping += p.layer.stiffness.imag() / a.omega;
+        }
         a.mechanical.push_back(p);
         return a.mechanicalIndex[id] = static_cast<int>(a.mechanical.size()) - 1;
     };
@@ -282,7 +377,7 @@ Result<Assembly> assemble(const System& system, double frequencyHz, const std::s
             }
         }
     }
-    if (Status d = devicesOf(a, system, inert); !d.ok())
+    if (Status d = devicesOf(a, system, inert, options); !d.ok())
         return R::failure(d.message());
     // An aperture opens into the medium unless every coupling it has is a duct.
     for (size_t p = 0; p < a.acoustic.size(); ++p) {
@@ -487,6 +582,21 @@ Result<MechanicalSolve> solveMechanical(const Assembly& a, const System& system,
     return m;
 }
 
+void fillLayer(PortState& st, const Layer& l, Complex u, double omega)
+{
+    st.material = l.material;
+    st.shunt = l.shunt.kind;
+    if (l.shunt.kind == "resistance" || l.shunt.kind == "resistance-capacitance")
+        st.shunt += " " + fmt(l.shunt.resistance) + " ohm";
+    if (l.shunt.kind == "capacitance" || l.shunt.kind == "resistance-capacitance")
+        st.shunt += " " + fmt(l.shunt.capacitance) + " F";
+    st.modulus = l.modulus;
+    st.layerStiffness = l.stiffness.real();
+    st.lossFactor = l.modulus.real() != 0.0 ? l.modulus.imag() / l.modulus.real() : 0.0;
+    st.shuntPower = 0.5 * omega * l.stiffness.imag() * std::norm(u);
+    st.layerVoltage = layerVoltage(l, u, omega);
+}
+
 double norm(const std::vector<Complex>& v)
 {
     double s = 0.0;
@@ -499,7 +609,7 @@ Result<NetworkSolution> solve(const System& system, double frequencyHz, const st
                               const NetworkOptions& options, const std::set<std::string>& inert)
 {
     using R = Result<NetworkSolution>;
-    auto assembled = assemble(system, frequencyHz, inert);
+    auto assembled = assemble(system, frequencyHz, inert, options);
     if (!assembled)
         return R::failure(assembled.message());
     Assembly& a = assembled.value();
@@ -543,6 +653,9 @@ Result<NetworkSolution> solve(const System& system, double frequencyHz, const st
         if (!lu.isInvertible())
             return R::failure("the acoustic network is singular at " + fmt(frequencyHz) + " Hz (a lossless closed cavity at resonance?)");
         T = lu.solve(B);
+        s.reciprocalCondition = lu.rcond();
+        const double bNorm = B.norm();
+        s.solveResidual = bNorm > 0.0 ? (L.A * T - B).norm() / bNorm : 0.0;
         const Eigen::MatrixXcd A0 = L.A - L.A1;
         Eigen::FullPivLU<Eigen::MatrixXcd> lu0(A0);
         if (lu0.isInvertible()) {
@@ -649,6 +762,10 @@ Result<NetworkSolution> solve(const System& system, double frequencyHz, const st
         st.injected = 0.5 * (st.pressure * std::conj(st.inputFlow)).real();
         st.radiated = 0.5 * (st.pressure * std::conj(st.radiatedFlow)).real();
         st.absorbed = 0.5 * (st.pressure * std::conj(st.deviceFlow)).real();
+        if (p.layer.present) {
+            const Complex u = st.deviceFlow / (kJ * a.omega * p.pistonArea);  // the piston's displacement
+            fillLayer(st, p.layer, u, a.omega);
+        }
         s.energy.injected += st.injected;
         s.energy.radiated += st.radiated;
         s.energy.absorbed += st.absorbed;
@@ -670,6 +787,8 @@ Result<NetworkSolution> solve(const System& system, double frequencyHz, const st
         const Complex v = kJ * a.omega * st.displacement;
         st.injected = 0.5 * (st.force * std::conj(v)).real();
         st.absorbed = 0.5 * p.damping * std::norm(v);
+        if (p.layer.present)
+            fillLayer(st, p.layer, st.displacement, a.omega);
         s.ports.push_back(st);
     }
     s.energy.mechanicalSupplied = M.supplied;
@@ -1126,7 +1245,9 @@ json NetworkSolution::toJson() const
         ps.push_back({{"id", p.id}, {"domain", distributed::nameOf(p.domain)}, {"model", p.model}, {"position", vecJson(p.position)},
                       {"radiating", p.radiating}, {"ka", p.ka}, {"pressure", complexJson(p.pressure)}, {"radiatedFlow", complexJson(p.radiatedFlow)},
                       {"deviceFlow", complexJson(p.deviceFlow)}, {"inputFlow", complexJson(p.inputFlow)}, {"displacement", complexJson(p.displacement)},
-                      {"force", complexJson(p.force)}, {"injected", p.injected}, {"radiated", p.radiated}, {"absorbed", p.absorbed}});
+                      {"force", complexJson(p.force)}, {"injected", p.injected}, {"radiated", p.radiated}, {"absorbed", p.absorbed},
+                      {"material", p.material}, {"shunt", p.shunt}, {"modulus", complexJson(p.modulus)}, {"layerStiffness", p.layerStiffness},
+                      {"lossFactor", p.lossFactor}, {"shuntPower", p.shuntPower}, {"layerVoltage", p.layerVoltage}});
     j["ports"] = ps;
     json cs = json::array();
     for (const auto& c : couplings)
@@ -1143,6 +1264,7 @@ json NetworkSolution::toJson() const
     j["singleScatteringError"] = singleScatteringError;
     j["reciprocal"] = reciprocal;
     j["complete"] = complete;
+    j["linearSolve"] = {{"relativeResidual", solveResidual}, {"reciprocalCondition", reciprocalCondition}};
     j["fidelity"] = fidelity;
     j["assumptions"] = assumptions;
     j["warnings"] = warnings;
@@ -1157,6 +1279,66 @@ json RegionAnalysis::toJson() const
             {"incoherentMeanSquare", incoherentMeanSquare}, {"interferenceGain", interferenceGain}, {"directShare", directShare},
             {"singleShare", singleShare}, {"multipleShare", multipleShare}, {"injected", injected},
             {"injectedIncoherent", injectedIncoherent}, {"powerGain", powerGain}, {"concentration", concentration}};
+}
+
+std::vector<PortDecay> portDecayTimes(const distributed::System& system, double frequencyHz, const NetworkSolution* solved)
+{
+    std::vector<PortDecay> out;
+    auto medium = networkMedium(system);
+    if (!medium || !(frequencyHz > 0.0))
+        return out;
+    const acoustics::Medium m = medium.value();
+    double viscosity = 1.81e-5;
+    if (const auto v = system.environment.properties.find("viscosity"); v != system.environment.properties.end())
+        viscosity = siOf(v->second);
+    const double k = 2.0 * kPi * frequencyHz / m.soundSpeed;
+    const double radiation = m.density * m.soundSpeed * k * k / (4.0 * kPi);  // Pa s/m^3: a free monopole
+    const double never = std::numeric_limits<double>::infinity();
+    const double w = 2.0 * kPi * frequencyHz;
+    // The shunt's loss of a material port, from the solved layer: Im(k) / w.
+    auto shuntDamping = [&](const std::string& id) {
+        if (!solved)
+            return 0.0;
+        for (const auto& p : solved->ports)
+            if (p.id == id && !p.material.empty())
+                return std::max(p.lossFactor * p.layerStiffness / w, 0.0);
+        return 0.0;
+    };
+    const std::string shuntBasis = solved ? ", the shunt's loss from the solved layer" : ", the shunt's loss left out";
+    for (const auto& node : system.nodes) {
+        for (const auto& i : node.interfaces) {
+            if (!i.port)
+                continue;
+            const std::string id = portKey(node.identity.id, i.id);
+            const std::string& model = i.port->model;
+            if (model == "acoustic.helmholtz") {
+                manipulators::HelmholtzSpec spec;
+                spec.cavityRadius = parameter(*i.port, "cavity-radius");
+                spec.cavityLength = parameter(*i.port, "cavity-length");
+                spec.neckRadius = parameter(*i.port, "neck-radius");
+                spec.neckLength = parameter(*i.port, "neck-length");
+                spec.flanged = false;
+                spec.radiationLoss = false;
+                spec.viscousLoss = true;
+                spec.density = m.density;
+                spec.soundSpeed = m.soundSpeed;
+                spec.viscosity = viscosity;
+                if (!spec.validate().ok())
+                    continue;
+                const double mass = m.density * manipulators::helmholtzEffectiveLength(spec) / spec.neckArea();
+                const double r = manipulators::helmholtzViscousResistance(spec, frequencyHz) + radiation;
+                out.push_back({id, model, r > 0.0 ? 2.0 * mass / r : never, "2 M / (R_viscous + R_radiation), M = rho l_eff / S_neck"});
+            } else if (model == "acoustic.piezo-membrane") {
+                const double mass = parameter(*i.port, "mass"), c = parameter(*i.port, "damping"), area = parameter(*i.port, "area");
+                const double r = c + shuntDamping(id) + radiation * area * area;
+                out.push_back({id, model, r > 0.0 ? 2.0 * mass / r : never, "2 m / (c + c_shunt + R_radiation S^2)" + shuntBasis});
+            } else if (model == "mechanical.lumped" || model == "mechanical.piezo-shunted") {
+                const double mass = parameter(*i.port, "mass"), c = parameter(*i.port, "damping") + shuntDamping(id);
+                out.push_back({id, model, c > 0.0 ? 2.0 * mass / c : never, "2 m / (c + c_shunt) with its own damper; coupling dampers left out" + (model == "mechanical.piezo-shunted" ? shuntBasis : std::string())});
+            }
+        }
+    }
+    return out;
 }
 
 }  // namespace resonant::coupling

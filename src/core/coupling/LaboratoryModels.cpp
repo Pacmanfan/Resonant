@@ -5,10 +5,13 @@
 
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterMicrostructure.h"
+#include "coupling/ProgrammableLaboratory.h"
 #include "matter/MatterArchitecture.h"
 
 #include "conversion/Photovoltaic.h"
 #include "coupling/ComputingExperiment.h"
+#include "coupling/FpcmLaboratory.h"
+#include "coupling/DistributedLaboratory.h"
 #include "coupling/MaterialStateModels.h"
 #include "coupling/StateEvolution.h"
 #include "electromagnetics/LayeredMedia.h"
@@ -964,7 +967,8 @@ json LabModel::toJson() const
 
 const std::vector<LabModel>& laboratoryModels()
 {
-    static const std::vector<LabModel> m = {
+    static const std::vector<LabModel> m = [] {
+        std::vector<LabModel> v = {
         {"resonator.lumped", "Lumped resonator: driven response", "mechanical", "receptance, mobility or accelerance (per unit force)", "frequency (Hz)",
          "linear, viscous damping, a single input; a mass-spring-damper unless a network is configured", true, false,
          resonatorParameters(json::object()), {"response", "drive", "coordinate", "network", "mass", "stiffness", "damping"}},
@@ -1017,7 +1021,17 @@ const std::vector<LabModel>& laboratoryModels()
         harvesterLaboratoryModel(),
         // Physical computing (REQ-CHAT-20261128-151): a stored design's transfer between two channels.
         computingLaboratoryModel(),
-    };
+        };
+        // Programmable structures (REQ-CHAT-20261128-141): per configuration and through a transition.
+        for (LabModel& x : programmableLabModels())
+            v.push_back(std::move(x));
+        // Field-responsive materials (REQ-CHAT-20261128-162): induced strain, a shunted layer, switching.
+        for (LabModel& x : fpcmLabModels())
+            v.push_back(std::move(x));
+        // Distributed systems (REQ-CHAT-20261128-179): a node's transfer through the network.
+        v.push_back(distributedLaboratoryModel());
+        return v;
+    }();
     return m;
 }
 
@@ -1075,6 +1089,10 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
         return harvesterLaboratoryParameters(cfg, project);
     if (id == kComputingLabModel)
         return computingNetworkParameters(cfg, project);
+    if (isFpcmLabModel(id))
+        return fpcmLabParameters(id, cfg, project);
+    if (id == kDistributedLabModel)
+        return distributedLabParameters(cfg, project);
     return std::vector<LabModelParameter>{};
 }
 
@@ -1082,6 +1100,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
                                           const Project& project, JobContext* ctx)
 {
     using R = Result<Prediction>;
+    if (id.rfind("programmable.", 0) == 0)
+        return predictProgrammable(id, cfg, axis, project);
     if (id == "resonator.lumped")
         return predictResonator(cfg, p, axis);
     if (id == "em.layered-reflection")
@@ -1132,6 +1152,10 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
         return predictHarvesterLaboratory(cfg, p, axis, project);
     if (id == kComputingLabModel)
         return predictComputingNetwork(cfg, p, axis, project, ctx);
+    if (isFpcmLabModel(id))
+        return predictFpcmLab(id, cfg, p, axis, project);
+    if (id == kDistributedLabModel)
+        return predictDistributedLab(cfg, p, axis, project);
     if (id == "design-revision.metric") {
         const auto w = optimization::workspaceOf(project);
         const std::string rid = cfg.value("revision", std::string());

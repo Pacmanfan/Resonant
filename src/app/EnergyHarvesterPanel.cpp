@@ -741,6 +741,32 @@ QStringList EnergyHarvesterPanel::sectionTitles() const
     return t;
 }
 void EnergyHarvesterPanel::showSection(int index) { ui_->sections->setCurrentIndex(index); }
+bool EnergyHarvesterPanel::showSection(const QString& title)
+{
+    for (int i = 0; i < ui_->sections->count(); ++i)
+        if (ui_->sections->tabText(i).contains(title, Qt::CaseInsensitive)) {
+            ui_->sections->setCurrentIndex(i);
+            return true;
+        }
+    return false;
+}
+bool EnergyHarvesterPanel::selectDevice(const QString& id)
+{
+    const int at = ui_->deviceCombo->findData(id);
+    if (at < 0)
+        return false;
+    ui_->deviceCombo->setCurrentIndex(at);
+    return true;
+}
+int EnergyHarvesterPanel::designRow(const QString& id) const
+{
+    for (int i = 0; i < ui_->designList->count(); ++i) {
+        const json d = json::parse(ui_->designList->item(i)->data(Qt::UserRole).toString().toStdString(), nullptr, false);
+        if (!d.is_discarded() && QString::fromStdString(d.value("id", std::string())) == id)
+            return i;
+    }
+    return -1;
+}
 QPushButton* EnergyHarvesterPanel::referenceButton() const { return ui_->referenceButton; }
 QPushButton* EnergyHarvesterPanel::applyButton() const { return ui_->applyButton; }
 QPushButton* EnergyHarvesterPanel::runButton() const { return ui_->runButton; }

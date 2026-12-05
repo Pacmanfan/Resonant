@@ -1,9 +1,9 @@
 # Unified Energy, Momentum, Force and Conservation Accounting
 
-**Owner of:** `RES-ACC-001..016`
-**Source:** REQ-CHAT-20261126-022 (Prompt 24, "Unified Energy, Momentum, Force and Conservation Framework")
+**Owner of:** `RES-ACC-001..017`
+**Source:** REQ-CHAT-20261126-022 (Prompt 24, "Unified Energy, Momentum, Force and Conservation Framework"); REQ-CHAT-20261128-052 (Prompt 29, step 20, Demonstration M: RES-ACC-017)
 **Refines:** `coupled_engine.md` RES-CEME-009 (the coupled ledger), `shape_function_energy.md` RES-SFE-007 (energy and momentum accounting), `resonance.md` RES-RSN-004/-005, `material_state.md` RES-DMS-005..008
-**Decisions:** ADR-000226 (builds on ADR-000220, ADR-000222, ADR-000224, ADR-000225)
+**Decisions:** ADR-000226 (builds on ADR-000220, ADR-000222, ADR-000224, ADR-000225); ADR-000301 (Demonstration M)
 **Documents:** `docs/architecture/ACCOUNTING_AUDIT.md`, `docs/architecture/ACCOUNTING_ARCHITECTURE.md`, `docs/physics/ENERGY_AND_MOMENTUM_ACCOUNTING.md` (updated), `docs/physics/FORCE_AND_MOMENTUM.md`, `docs/physics/CONSERVATION_MONITORING.md`, `docs/physics/ACCOUNTING_VALIDATION.md`, `docs/physics/PHYSICAL_QUANTITY_SYSTEM.md` (updated)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -151,3 +151,74 @@ subsystem comparison, export, records stored in the project extension
 calculated widths, breakdown, conservation checks, forces, time series,
 subsystem selection); examples for each validated pathway.
 *Verification:* `AccountingServices.*`, `python/tests/test_accounting_api.py`, `AccountingPanelTest.*`, `AccountingExamples.*`.
+
+### RES-ACC-017 — Demonstration M: The Energy Ledger
+
+Demo Studio's demonstration `demo-m-energy-ledger` makes the energy
+transformations of one physical system understandable. It runs on the example
+`examples/accounting/e-microwave-absorption.resonant`: a food layer in a plane
+microwave wave, heated by dielectric loss and cooled by convection. Its nine
+steps:
+
+1. **The system.** The layer, the wave and the studies, in the scene and the
+   Accounting panel.
+2. **The inputs.** The heating's ledger over five minutes, the incident wave
+   its only input, in the flow diagram.
+3. **Stored energy.** The electromagnetic energy density in space; the heat
+   the food stores, over time.
+4. **Energy transfer.** The time-averaged Poynting vector as arrows, and
+   tracers moving at the energy's transport velocity S / w, played slowed down
+   by a stated factor.
+5. **Conversion.** The power converted to heat per volume, in space.
+6. **Dissipation.** The steady temperature and the conducted heat flux; the
+   convection at both faces.
+7. **The ledger.** The energy flow diagram, each band as wide as its amount.
+8. **Input against output.** The input against the output plus the stored
+   energy, over time.
+9. **Conservation residuals.** The conservation checks against the stated
+   numerical errors, and every junction.
+
+The energy in space (`coupling/EnergyLedgerScene`) is computed for a
+layered-slab system with a plane-wave electromagnetic domain. Datasets lie on
+the vertical plane through the slab:
+- the energy density from the exact layered solution;
+- the converted power density and the Poynting vector;
+- the energy velocity;
+- the coupled run's temperature and conducted heat flux, inside the slab only.
+
+It also holds the tracers and the local checks of the junctions that space
+resolves (RES-ACC-012, reported apart from the global ledger):
+- the wave against the slab: what the wave brings, less reflection and
+  transmission, against the flux's drop;
+- the flux's drop against the volume integral of the converted density;
+- that integral against the coupled run's heat source;
+- at the steady state, the heat source against the convection at the faces.
+
+Each local check states its difference, its tolerance and its status.
+
+The junctions of an accounting result (`accountingJunctions`) are read from
+the result's own ledger, and nothing is recomputed:
+- every internal transfer, with what its source gave and its destination
+  received;
+- for a coupled physical system, every participant's own balance.
+
+The Accounting panel lists them in its Junctions tab, with the scene's local
+checks. It plots the input against the output plus the stored energy, and its
+**Show in space** button shows the study's energy in the viewport.
+
+Rules:
+- Every number is computed in the run; nothing is measured. No caption or
+  narration states a number. A narration's qualitative claim is checked by
+  its step: a status, the inputs, a junction, or a range of a computed
+  feature (an energy density ratio, the energy velocity's ratio to light, the
+  slow-down, the heat flux's direction).
+- A step fails when a ledger or a junction does not close within its
+  tolerance, or when a check of the step fails.
+- The demonstration's operations are `run` steps with `what: accounting.run`
+  (a job, awaited with the controller's signal), `accounting.scene` and
+  `accounting.flow`. `show` with `panel: accounting` chooses a tab, a study, a
+  family or a series and calculates nothing.
+- The tracers' playback follows a recording's own clock, frame by frame.
+*Verification:* `EnergyLedgerScene.*`, `EnergyLedgerDemo.*`, `AccountingPanelTest.*`,
+`DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`; `docs/demos/ENERGY_LEDGER_DEMO.md`.

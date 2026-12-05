@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-d-mechanical-resonance --demo-assets demos/assets --demo-preview-step orbit-mode1",
+ "demonstration": "demo-d-mechanical-resonance",
+ "files": [
+  {
+   "bytes": 268226,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "e6a1d79f1b731a545ba2d07602f5c8c89652bba5857598d24999f7c0bd8b0180",
+   "source": "the application's main window after step orbit-mode1 of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 49628,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "be83a3cb622655494f6f66a1bd9de8a1940765b9f4148370983dd9ceee9377b0",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 1814,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "341e1ec1e5d0329e858cc1743dc4fc8046022877351da01522d4ed012dcc6bda",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "orbit-mode1"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:58Z",
+  "mode": "unattended",
+  "profile": "demo-d-mechanical-resonance",
+  "profileVersion": "2",
+  "project": "examples/mechanics/c-forced-resonance.resonant",
+  "projectSha256": "43b456ac277e5005ca19aac0f4d41784d8a93afd8d951931c223ae9b5d271121",
+  "sequence": "demo-d-mechanical-resonance",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:48Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

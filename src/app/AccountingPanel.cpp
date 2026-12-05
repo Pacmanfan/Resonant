@@ -6,6 +6,8 @@
 
 #include "ui_AccountingPanel.h"
 
+#include "coupling/EnergyLedgerScene.h"
+
 #include <QFile>
 #include <QFileDialog>
 #include <QHeaderView>
@@ -60,6 +62,11 @@ AccountingPanel::AccountingPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
     ui_->forcesTable->setHorizontalHeaderLabels({tr("Force"), tr("Category"), tr("From → on"), tr("Vector"), tr("Method"), tr("Pair")});
     ui_->forcesTable->horizontalHeader()->setStretchLastSection(true);
     ui_->forcesTable->verticalHeader()->setVisible(false);
+    ui_->junctionsTable->setColumnCount(8);
+    ui_->junctionsTable->setHorizontalHeaderLabels(
+        {tr("Junction"), tr("Status"), tr("Given"), tr("Received"), tr("Difference"), tr("Tolerance"), tr("Unit"), tr("Mechanism")});
+    ui_->junctionsTable->horizontalHeader()->setStretchLastSection(true);
+    ui_->junctionsTable->verticalHeader()->setVisible(false);
     setEnabled(false);
 }
 
@@ -78,15 +85,8 @@ void AccountingPanel::setController(AccountingController* controller)
         ui_->statusLabel->setText(tr("The accounting failed: %1").arg(message));
         ui_->runButton->setEnabled(ui_->studyCombo->count() > 0);
     });
-    connect(ui_->runButton, &QPushButton::clicked, this, [this] {
-        auto job = controller_->run(ui_->studyCombo->currentData().toString());
-        if (!job) {
-            ui_->statusLabel->setText(QString::fromStdString(job.message()));
-            return;
-        }
-        ui_->runButton->setEnabled(false);
-        ui_->statusLabel->setText(tr("Running…"));
-    });
+    connect(ui_->runButton, &QPushButton::clicked, this, [this] { runStudy(); });
+    connect(ui_->spaceButton, &QPushButton::clicked, this, [this] { emit energySceneRequested(currentStudy()); });
     connect(ui_->systemCombo, &QComboBox::currentIndexChanged, this, [this](int index) {
         if (filling_ || resultId_.isEmpty())
             return;
@@ -124,6 +124,93 @@ void AccountingPanel::setController(AccountingController* controller)
             ui_->statusLabel->setText(tr("Not exported to %1").arg(path));
     });
     refresh();
+}
+
+bool AccountingPanel::runStudy(QString* why)
+{
+    auto job = controller_->run(ui_->studyCombo->currentData().toString());
+    if (!job) {
+        ui_->statusLabel->setText(QString::fromStdString(job.message()));
+        if (why)
+            *why = QString::fromStdString(job.message());
+        return false;
+    }
+    ui_->runButton->setEnabled(false);
+    ui_->statusLabel->setText(tr("Running…"));
+    return true;
+}
+
+QString AccountingPanel::currentStudy() const
+{
+    return ui_->studyCombo->currentData().toString();
+}
+
+bool AccountingPanel::showTab(const QString& name)
+{
+    if (auto* tab = ui_->tabs->findChild<QWidget*>(name + QStringLiteral("Tab")); tab && ui_->tabs->indexOf(tab) >= 0) {
+        ui_->tabs->setCurrentWidget(tab);
+        return true;
+    }
+    return false;
+}
+
+QString AccountingPanel::currentTab() const
+{
+    return ui_->tabs->currentWidget() ? ui_->tabs->currentWidget()->objectName() : QString();
+}
+
+bool AccountingPanel::selectSeries(const QString& name)
+{
+    // "<family>:<key>": the k-th series of that family and its key (stored, input, output, ..., balance).
+    const QStringList parts = name.split(QLatin1Char(':'));
+    if (parts.size() != 2)
+        return false;
+    int k = 0;
+    for (const json& s : report_.value("series", json::array())) {
+        if (QString::fromStdString(s.value("family", std::string())) == parts[0]) {
+            const QString key = parts[1] == QLatin1String("balance") ? QStringLiteral("balance:%1").arg(k) : QStringLiteral("series:%1:%2").arg(k).arg(parts[1]);
+            if (const int i = ui_->seriesCombo->findData(key); i >= 0) {
+                ui_->seriesCombo->setCurrentIndex(i);
+                plotSeries();
+                return true;
+            }
+        }
+        ++k;
+    }
+    return false;
+}
+
+void AccountingPanel::setSceneChecks(const json& checks)
+{
+    sceneChecks_ = checks.is_array() ? checks : json::array();
+    showJunctions();
+}
+
+void AccountingPanel::showJunctions()
+{
+    // The result's own junctions, then the local checks of the scene shown in space (RES-ACC-012: apart).
+    json rows = result_.empty() ? json::array() : resonant::coupling::accountingJunctions(result_);
+    for (json c : sceneChecks_) {
+        c["mechanism"] = c.value("detail", std::string());
+        c["junction"] = c.value("junction", std::string()) + " (in space, steady state)";
+        rows.push_back(c);
+    }
+    ui_->junctionsTable->setRowCount(static_cast<int>(rows.size()));
+    for (size_t r = 0; r < rows.size(); ++r) {
+        const json& j = rows[r];
+        const QStringList cells{text(j, "junction"), text(j, "status"), number(j.value("given", json())), number(j.value("received", json())),
+                                number(j.value("difference", json())), number(j.value("tolerance", json())), text(j, "unit"), text(j, "mechanism")};
+        for (int k = 0; k < cells.size(); ++k) {
+            auto* item = new QTableWidgetItem(cells[k]);
+            if (k == 1)
+                item->setForeground(cells[k] == QLatin1String("within") ? QColor(30, 130, 60) : QColor(190, 40, 40));
+            if (k == 7)
+                item->setToolTip(text(j, "detail"));
+            ui_->junctionsTable->setItem(static_cast<int>(r), k, item);
+        }
+    }
+    for (int c = 0; c < 7; ++c)
+        ui_->junctionsTable->resizeColumnToContents(c);
 }
 
 void AccountingPanel::refresh()
@@ -170,6 +257,7 @@ void AccountingPanel::showResult(const QString& resultId)
     const json reports = result_.value("reports", json::array());
     if (!reports.empty())
         showReport(reports[0]);
+    showJunctions();
 }
 
 void AccountingPanel::showReport(const json& report)
@@ -270,6 +358,9 @@ void AccountingPanel::showReport(const json& report)
             for (const char* key : {"stored", "input", "output", "dissipated", "internal", "residual"})
                 ui_->seriesCombo->addItem(tr("%1: %2").arg(familyTitle(s.value("family", std::string())), QString::fromLatin1(key)),
                                           QStringLiteral("series:%1:%2").arg(k).arg(QString::fromLatin1(key)));
+            if (s.contains("input") && s.contains("output") && s.contains("stored"))
+                ui_->seriesCombo->addItem(tr("%1: input against output and stored").arg(familyTitle(s.value("family", std::string()))),
+                                          QStringLiteral("balance:%1").arg(k));
             ++k;
         }
         for (size_t c = 0; c < checks.size(); ++c)
@@ -303,6 +394,20 @@ void AccountingPanel::plotSeries()
     const QStringList parts = key.split(QLatin1Char(':'));
     std::vector<double> x, y;
     QString title = ui_->seriesCombo->currentText(), yLabel;
+    if (parts[0] == QLatin1String("balance")) {
+        // What came in against what went out plus what is stored (RES-ACC-017): on top of each other when the books close.
+        const json& s = report_["series"][parts[1].toUInt()];
+        const std::vector<double> t = s.value("times", std::vector<double>{}), in = s.value("input", std::vector<double>{}),
+                                  out = s.value("output", std::vector<double>{}), stored = s.value("stored", std::vector<double>{}),
+                                  dissipated = s.value("dissipated", std::vector<double>{});
+        QVector<double> xs(t.begin(), t.end()), a(in.begin(), in.end()), b;
+        for (size_t i = 0; i < out.size() && i < stored.size(); ++i)
+            b.push_back(out[i] + stored[i] + (i < dissipated.size() ? dissipated[i] : 0.0));
+        ui_->plot->setLogX(false);
+        ui_->plot->setCurve(xs, a, tr("Input (blue) against output, dissipated and stored (red)"), tr("Time (s)"), text(s, "unit"));
+        ui_->plot->addCurve(xs, b, tr("output + dissipated + stored"), QColor(200, 80, 40));
+        return;
+    }
     if (parts[0] == QLatin1String("series")) {
         const json& s = report_["series"][parts[1].toUInt()];
         x = s.value("times", std::vector<double>{});
@@ -380,3 +485,11 @@ QStringList AccountingPanel::seriesChoices() const
 void AccountingPanel::showSeries(int index) { ui_->seriesCombo->setCurrentIndex(index); }
 int AccountingPanel::plottedPoints() const { return ui_->plot->pointCount(); }
 QString AccountingPanel::statusText() const { return ui_->statusLabel->text(); }
+int AccountingPanel::junctionRows() const { return ui_->junctionsTable->rowCount(); }
+QString AccountingPanel::junctionCell(int row, int column) const
+{
+    const auto* item = ui_->junctionsTable->item(row, column);
+    return item ? item->text() : QString();
+}
+int AccountingPanel::plottedCurves() const { return ui_->plot->curveCount(); }
+QPushButton* AccountingPanel::spaceButton() const { return ui_->spaceButton; }

@@ -8,6 +8,8 @@
      <item><widget class="QLabel" name="studyLabel"><property name="text"><string>Study</string></property></widget></item>
      <item><widget class="QComboBox" name="studyCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
      <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+     <item><widget class="QPushButton" name="spaceButton"><property name="text"><string>Show in space</string></property>
+      <property name="toolTip"><string>The study's energy in the viewport: the energy density, the converted power or the temperature on the plane through a layered system, the energy flux as arrows and tracers moving at the energy's transport velocity (layered systems in a plane wave).</string></property></widget></item>
     </layout>
    </item>
    <item>
@@ -60,6 +62,10 @@
      <widget class="QWidget" name="forcesTab">
       <attribute name="title"><string>Forces</string></attribute>
       <layout class="QVBoxLayout" name="forcesLayout"><item><widget class="QTableWidget" name="forcesTable"/></item></layout>
+     </widget>
+     <widget class="QWidget" name="junctionsTab">
+      <attribute name="title"><string>Junctions</string></attribute>
+      <layout class="QVBoxLayout" name="junctionsLayout"><item><widget class="QTableWidget" name="junctionsTable"><property name="toolTip"><string>Every junction of the ledger: what one side gives against what the other receives, with the difference and the tolerance. The local checks of the energy shown in space are listed too.</string></property></widget></item></layout>
      </widget>
      <widget class="QWidget" name="historyTab">
       <attribute name="title"><string>Over time</string></attribute>

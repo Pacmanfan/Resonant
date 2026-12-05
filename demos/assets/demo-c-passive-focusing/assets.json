@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-c-passive-focusing --demo-assets demos/assets --demo-preview-step explain-field",
+ "demonstration": "demo-c-passive-focusing",
+ "files": [
+  {
+   "bytes": 340250,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "cac81cfd988824ee3244510cdee77a827ced3094a187aeeb1bc92c6ef40144e4",
+   "source": "the application's main window after step explain-field of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 63514,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "06411a0819ec81caa0ce868cd37c5b8c969f1b8dac48e774bf20aeef571e917f",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 1638,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "9c8067404c31eca9e1c18a5ca266021cfd7d0a768a5cf700156ffd1692121970",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "explain-field"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:47Z",
+  "mode": "unattended",
+  "profile": "demo-c-passive-focusing",
+  "profileVersion": "2",
+  "project": "examples/manipulators/a-parabolic-reflector.resonant",
+  "projectSha256": "4f2a44054edc311784d6cbdca0c0be46236db5735f8eceb308cc47b53209ec63",
+  "sequence": "demo-c-passive-focusing",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:39Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

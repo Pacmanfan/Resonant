@@ -4,6 +4,7 @@
 // quadrature of the strain), and the field on the face is the blocked pressure.
 #include "coupling/BellDemonstration.h"
 #include "coupling/ElectricBellSpatial.h"
+#include "HandBellFixture.h"
 
 #include <gtest/gtest.h>
 
@@ -14,6 +15,8 @@
 
 using namespace resonant;
 using namespace resonant::coupling;
+
+using hand_bell_test::coarseBell;
 
 namespace {
 
@@ -226,7 +229,7 @@ StruckBellOptions quickStrike()
 const StruckBellDemonstration& struck()
 {
     static const StruckBellDemonstration d = [] {
-        auto r = computeStruckBellDemonstration(ElectricBellSystem::reference(), HandBell::reference(), quickStrike());
+        auto r = computeStruckBellDemonstration(ElectricBellSystem::reference(), coarseBell(), quickStrike());
         EXPECT_TRUE(r.ok()) << r.message();
         return r.take();
     }();
@@ -237,7 +240,7 @@ const StruckBellDemonstration& struck()
 
 TEST(BellDemonstration, TheBellsSurfaceIsTheBoundaryOfItsMesh)
 {
-    auto preview = computeStruckBellPreview(ElectricBellSystem::reference(), HandBell::reference(), quickStrike());
+    auto preview = computeStruckBellPreview(ElectricBellSystem::reference(), coarseBell(), quickStrike());
     ASSERT_TRUE(preview.ok()) << preview.message();
     const StruckBellPreview& p = preview.value();
     const HandBell& b = p.bell();
@@ -272,7 +275,7 @@ TEST(BellDemonstration, TheBellsSurfaceIsTheBoundaryOfItsMesh)
 
 TEST(BellDemonstration, TheClapperFollowsTheStrikesRecord)
 {
-    auto preview = computeStruckBellPreview(ElectricBellSystem::reference(), HandBell::reference(), quickStrike());
+    auto preview = computeStruckBellPreview(ElectricBellSystem::reference(), coarseBell(), quickStrike());
     ASSERT_TRUE(preview.ok()) << preview.message();
     const StruckBellPreview& p = preview.value();
     const HandBellStrike& s = p.strike();
@@ -368,11 +371,11 @@ TEST(BellDemonstration, TheStruckBellRefusesWhatItCannotShow)
 {
     StruckBellOptions o = quickStrike();
     o.fieldU = 1;
-    EXPECT_FALSE(computeStruckBellDemonstration(ElectricBellSystem::reference(), HandBell::reference(), o).ok());
+    EXPECT_FALSE(computeStruckBellDemonstration(ElectricBellSystem::reference(), coarseBell(), o).ok());
     o = quickStrike();
     o.loadFactor = 0.0;
-    EXPECT_FALSE(computeStruckBellDemonstration(ElectricBellSystem::reference(), HandBell::reference(), o).ok());
-    HandBell b = HandBell::reference();
+    EXPECT_FALSE(computeStruckBellDemonstration(ElectricBellSystem::reference(), coarseBell(), o).ok());
+    HandBell b = coarseBell();
     b.clapperMass = 0.0;
     EXPECT_FALSE(computeStruckBellPreview(ElectricBellSystem::reference(), b, quickStrike()).ok());
 }

@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-q-matter-that-reconfigures --demo-assets demos/assets --demo-preview-step b-waves",
+ "demonstration": "demo-q-matter-that-reconfigures",
+ "files": [
+  {
+   "bytes": 314778,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "22191271e4e6da9fad13dab30d65ec033f8677617f84ce8e79d17a53e5218fa8",
+   "source": "the application's main window after step b-waves of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 57936,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "1f666e53c05a77b9d87fb924fa568af68514fb051bafabea359751eac9863b00",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 1454,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "5953005750d14759ff0a8ea7844ba5a7f4260ad88185932f14a73d71edc79a04",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "b-waves"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:51:50Z",
+  "mode": "unattended",
+  "profile": "demo-q-matter-that-reconfigures",
+  "profileVersion": "1",
+  "project": "examples/programmable/pws-1.resonant",
+  "projectSha256": "90bd2a10201cb1a99e05960d5b200a7b497b6adc768e6c59b9b866b3a5e89293",
+  "sequence": "demo-q-matter-that-reconfigures",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:51:47Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

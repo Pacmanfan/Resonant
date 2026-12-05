@@ -23,14 +23,16 @@ std::vector<double> planeMean(const RunOutput& out, size_t first, int rows)
     return mean;
 }
 
-Complex component(const std::vector<double>& signal, double dt, double f)
+// The Fourier component of the first `count` samples (all of them when count is 0).
+Complex component(const std::vector<double>& signal, double dt, double f, size_t count = 0)
 {
     // Sample n is the pressure at (n + 1) dt (FdtdRun.h); the common phase cancels in the ratios.
     Complex sum = 0.0;
     const Complex step = std::polar(1.0, -2.0 * kPi * f * dt);
     Complex phase = step;
-    for (double v : signal) {
-        sum += v * phase;
+    const size_t n = count == 0 ? signal.size() : std::min(count, signal.size());
+    for (size_t i = 0; i < n; ++i) {
+        sum += signal[i] * phase;
         phase *= step;
     }
     return sum;
@@ -53,6 +55,8 @@ Status PlaneWaveOptions::validate() const
         return Status::failure("at least 8 cells per wavelength are needed for a usable spectrum");
     if (cellSize < 0.0 || duration < 0.0 || absorbingCells < 8 || snapshots < 0)
         return Status::failure("cell size and duration cannot be negative; at least 8 absorbing cells");
+    if (!(timeStepFraction > 0.0) || timeStepFraction > 1.0)
+        return Status::failure("the time step must be a fraction in (0, 1] of the scheme's stability limit");
     if (!(background.density > 0.0) || !(background.soundSpeed > 0.0))
         return Status::failure("the experiment needs the background fluid (density and speed of sound)");
     return Status::success();
@@ -73,7 +77,9 @@ nlohmann::json PlaneWaveSpectrum::toJson() const
     return {{"frequenciesHz", frequenciesHz}, {"reflectedPower", reflectedPower}, {"transmittedPower", transmittedPower}, {"remainder", remainder},
             {"incidentPower", incidentPower}, {"energy", energy.toJson()},
             {"crossModeCutoffHz", crossModeCutoffHz}, {"mirrorWalls", mirrorWalls}, {"residualEnergyFraction", residualEnergyFraction},
-            {"grid", {{"nx", nx}, {"ny", ny}, {"dx", dx}, {"dt", dt}, {"steps", steps}, {"duration", duration}, {"durationBasis", durationBasis},
+            {"recordLengthChange", recordLengthChange}, {"recordLengthChangeHz", recordLengthChangeHz},
+            {"grid", {{"nx", nx}, {"ny", ny}, {"dx", dx}, {"dt", dt}, {"timeStepFraction", timeStepFraction}, {"absorbingCells", absorbingCells},
+                      {"steps", steps}, {"duration", duration}, {"durationBasis", durationBasis},
                       {"structureFirstCell", structureFirstCell}, {"structureLastCell", structureLastCell}, {"sourcePlane", sourcePlane},
                       {"upstreamPlane", upstreamPlane}, {"downstreamPlane", downstreamPlane}}},
             {"structure", grid.toJson()}, {"resonators", resonators}, {"assumptions", assumptions}, {"warnings", warnings}};
@@ -184,13 +190,15 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
     empty.compute = options.compute;
     if (options.compute.backend == compute::ComputeBackend::Cpu && options.compute.threads == 0 && out.ny < 16)
         empty.compute.threads = 1;  // a few rows: more threads would only wait for each other (the result is the same for any count)
-    empty.dt = 0.9 * stabilityLimit(out.dx, fastest, 2);
+    empty.dt = options.timeStepFraction * stabilityLimit(out.dx, fastest, 2);
     GridSpec loaded = empty;
     auto report = rasterizeStructure(resolved.value(), materials, Vec3::Zero(), loaded);
     if (!report)
         return R::failure(report.message());
     out.grid = report.value();
     out.dt = empty.dt;
+    out.timeStepFraction = options.timeStepFraction;
+    out.absorbingCells = options.absorbingCells;
 
     Problem base;
     Waveform pulse;
@@ -211,9 +219,9 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
         out.duration = 3.0 / pulse.frequencyHz + 8.0 * transit + 40.0 / fmin;
         out.durationBasis = "automatic: the pulse, eight passes of the duct at the slowest speed and forty periods of the lowest frequency";
     }
+    const auto tooMuchWork = [&](long steps) { return static_cast<double>(steps) * out.nx * out.ny > 6e10; };
     base.steps = std::max<long>(1, std::lround(out.duration / empty.dt));
-    out.steps = base.steps;
-    if (static_cast<double>(base.steps) * out.nx * out.ny > 6e10)
+    if (tooMuchWork(base.steps))
         return R::failure("the experiment needs " + std::to_string(base.steps) + " steps on " + std::to_string(out.nx) + " x " + std::to_string(out.ny) +
                           " cells: too much work; lower the frequency range, the cells per wavelength or the duration");
 
@@ -242,37 +250,93 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
     } else if (options.energyBalance) {
         out.warnings.push_back("the energy balance needs the CPU backend: it was not computed");
     }
+    // The two runs and their spectra. An automatic duration is doubled (twice at most) while the record misses more
+    // than 0.01 of R or T (recordLengthChange): a structure with narrow resonances (the band edges of a long periodic
+    // stack, lightly damped resonators) rings longer than the automatic estimate. A duration that was set is kept,
+    // and the shortfall is a warning.
+    constexpr double kRecordTolerance = 0.01;
+    const bool automaticDuration = !(options.duration > 0.0);
     RunOutput a, b;
-    if (RunEnd end = run(reference, a, context); end.kind != RunEnd::Kind::Completed)
-        return R::failure("the run of the empty duct did not complete: " + end.message);
-    if (RunEnd end = run(with, b, context); end.kind != RunEnd::Kind::Completed)
-        return R::failure("the run with the structure did not complete: " + end.message);
+    std::vector<std::string> spectrumWarnings;
+    int lengthened = 0;
+    for (;;) {
+        reference.steps = with.steps = base.steps;
+        out.steps = base.steps;
+        a = RunOutput();
+        b = RunOutput();
+        if (RunEnd end = run(reference, a, context); end.kind != RunEnd::Kind::Completed)
+            return R::failure("the run of the empty duct did not complete: " + end.message);
+        if (RunEnd end = run(with, b, context); end.kind != RunEnd::Kind::Completed)
+            return R::failure("the run with the structure did not complete: " + end.message);
 
-    const size_t rows = static_cast<size_t>(out.ny);
-    const std::vector<double> incidentUp = planeMean(a, 0, out.ny), incidentDown = planeMean(a, rows, out.ny);
-    std::vector<double> reflected = planeMean(b, 0, out.ny);
-    const std::vector<double> transmitted = planeMean(b, rows, out.ny);
-    for (size_t n = 0; n < reflected.size(); ++n)
-        reflected[n] -= incidentUp[n];
-    double peakIncident = 0.0;
-    std::vector<Complex> incident;
-    for (double f : out.frequenciesHz) {
-        incident.push_back(component(incidentUp, out.dt, f));
-        peakIncident = std::max(peakIncident, std::abs(incident.back()));
+        const size_t rows = static_cast<size_t>(out.ny);
+        const std::vector<double> incidentUp = planeMean(a, 0, out.ny), incidentDown = planeMean(a, rows, out.ny);
+        std::vector<double> reflected = planeMean(b, 0, out.ny);
+        const std::vector<double> transmitted = planeMean(b, rows, out.ny);
+        for (size_t n = 0; n < reflected.size(); ++n)
+            reflected[n] -= incidentUp[n];
+        double peakIncident = 0.0;
+        std::vector<Complex> incident;
+        for (double f : out.frequenciesHz) {
+            incident.push_back(component(incidentUp, out.dt, f));
+            peakIncident = std::max(peakIncident, std::abs(incident.back()));
+        }
+        out.incidentPower.clear();
+        out.reflection.clear();
+        out.transmission.clear();
+        out.reflectedPower.clear();
+        out.transmittedPower.clear();
+        out.remainder.clear();
+        out.recordLengthChange = out.recordLengthChangeHz = 0.0;
+        spectrumWarnings.clear();
+        for (size_t n = 0; n < out.frequenciesHz.size(); ++n) {
+            const double f = out.frequenciesHz[n];
+            out.incidentPower.push_back(std::norm(incident[n] / peakIncident));
+            if (std::abs(incident[n]) < 0.01 * peakIncident)
+                spectrumWarnings.push_back(std::to_string(f) + " Hz carries less than 1 % of the pulse's strongest requested component: its ratios are noisy");
+            const Complex r = component(reflected, out.dt, f) / incident[n];
+            const Complex t = component(transmitted, out.dt, f) / component(incidentDown, out.dt, f);
+            out.reflection.push_back(r);
+            out.transmission.push_back(t);
+            out.reflectedPower.push_back(std::norm(r));
+            out.transmittedPower.push_back(std::norm(t));
+            out.remainder.push_back(1.0 - std::norm(r) - std::norm(t));
+            // What the record leaves out (frequency resolution): the ratios from the first half and the first three
+            // quarters of the record. A structure that still rings adds less in each later window; with the decay of
+            // the last two windows (q = |last| / |previous|) the part after the record is at most |last| q / (1 - q),
+            // the geometric tail of a decaying ring-down. A ring-down that does not decay (q >= 0.9) is unresolved.
+            const size_t samples = reflected.size();
+            const auto tail = [&](const std::vector<double>& numerator, const std::vector<double>& denominator, Complex full) {
+                const size_t half = samples / 2, threeQuarters = (3 * samples) / 4;
+                const Complex atHalf = component(numerator, out.dt, f, half) / component(denominator, out.dt, f, half);
+                const Complex atThreeQuarters = component(numerator, out.dt, f, threeQuarters) / component(denominator, out.dt, f, threeQuarters);
+                const double last = std::abs(full - atThreeQuarters), previous = std::abs(atThreeQuarters - atHalf);
+                if (!(last > 0.0))
+                    return 0.0;
+                const double q = previous > 0.0 ? last / previous : 1.0;
+                const double missing = q >= 0.9 ? 10.0 * last : last * q / (1.0 - q);
+                return 2.0 * std::abs(full) * missing + missing * missing;  // its effect on |ratio|^2
+            };
+            const double change = std::max(tail(reflected, incidentUp, r), tail(transmitted, incidentDown, t));
+            if (!std::isfinite(change) || change > out.recordLengthChange) {
+                out.recordLengthChange = std::isfinite(change) ? change : 1.0;
+                out.recordLengthChangeHz = f;
+            }
+        }
+        const long longer = 2 * base.steps;
+        if (!automaticDuration || out.recordLengthChange <= kRecordTolerance || lengthened == 2 || tooMuchWork(longer))
+            break;
+        ++lengthened;
+        base.steps = longer;
+        out.duration *= 2.0;
     }
-    for (size_t n = 0; n < out.frequenciesHz.size(); ++n) {
-        const double f = out.frequenciesHz[n];
-        out.incidentPower.push_back(std::norm(incident[n] / peakIncident));
-        if (std::abs(incident[n]) < 0.01 * peakIncident)
-            out.warnings.push_back(std::to_string(f) + " Hz carries less than 1 % of the pulse's strongest requested component: its ratios are noisy");
-        const Complex r = component(reflected, out.dt, f) / incident[n];
-        const Complex t = component(transmitted, out.dt, f) / component(incidentDown, out.dt, f);
-        out.reflection.push_back(r);
-        out.transmission.push_back(t);
-        out.reflectedPower.push_back(std::norm(r));
-        out.transmittedPower.push_back(std::norm(t));
-        out.remainder.push_back(1.0 - std::norm(r) - std::norm(t));
-    }
+    if (lengthened > 0)
+        out.durationBasis += "; doubled " + std::string(lengthened == 1 ? "once" : "twice") + " because the structure still rang when the record ended";
+    out.warnings.insert(out.warnings.end(), spectrumWarnings.begin(), spectrumWarnings.end());
+    if (out.recordLengthChange > kRecordTolerance)
+        out.warnings.push_back("the record misses up to " + std::to_string(out.recordLengthChange) + " of R or T (at " +
+                               std::to_string(out.recordLengthChangeHz) + " Hz): the structure still rings when the run ends, so the "
+                               "spectra do not resolve its narrowest features; lengthen the run");
     if (audit && !a.energyBoxes.empty() && !b.energyBoxes.empty()) {
         const EnergyAudit& emptyDuct = a.energyBoxes[0].audit;
         const EnergyAudit& withStructure = b.energyBoxes[0].audit;

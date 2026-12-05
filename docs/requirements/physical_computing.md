@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..063`
+**Owner of:** `RES-PHC-001..087`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`
+**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307, ADR-000314
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`, `docs/computing/DEMO_T.md`, `docs/computing/FIELD_PROGRAMMABLE_NETWORKS.md`, `docs/computing/ADAPTIVE_COMPUTING.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -333,7 +333,12 @@ under its stated operating conditions and records which of the four references e
 not: the analytical and digital references from the operation's catalog entry, the simulated
 output from the configuration's backend (with its computation class and solver), and the
 experimental output only where measured datasets are recorded for the configuration (none
-otherwise, stated). The accuracy is the run's comparison with its reference.
+otherwise, stated). The accuracy is the run's comparison with its reference. Each reference carries
+its provenance (REQ-CHAT-20261128-168): the analytical and digital references the routine and its
+version that compute them, with the design's declared references of the operation; the simulated
+output its backend, what produced it and its fidelity label; the experimental output the measured
+datasets with their labels, digests and sources - or the statement that no measurement exists and
+that none is invented or synthesized in its place.
 *Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference`.
 
 ### RES-PHC-026 — Noise through the readout
@@ -371,7 +376,8 @@ repeatability sigma over the output's range: levels equally spaced, decided by t
 level, with the error probability per reading 2 (1 - 1/L) Q(spacing / 2 sigma); the largest L
 whose probability stays at or below the target is reported with its spacing, error probability
 and bits per reading. The figure states its noise model and decision rule and is never a
-Shannon capacity.
+Shannon capacity. The output's dynamic range, its range over the repeatability in dB, is reported
+with it.
 *Verification:* `ComputingBenchmark.DistinguishableLevelsFollowTheirErrorProbability` (the formula against 20 000 seeded decisions).
 
 ### RES-PHC-030 — Cost inside a stated system boundary
@@ -386,8 +392,14 @@ channels, sensors, converters), the calibration burden, the readout overhead and
 reconfiguration overhead between the benchmark's configurations are reported. A digital system's
 latency and energy enter only when the benchmark states them with their source and the boundary is
 complete; otherwise no speed or energy comparison is made. No claim of being faster, cheaper or more
-accurate is made from anything else.
-*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures).
+accurate is made from anything else. The comparison needs equivalent boundaries
+(REQ-CHAT-20261128-168): the digital figures state the components they cover (excitation,
+actuation, sensing, digitization, control, electronics), and the physical boundary covers the same
+ones besides the computing element on each side (the network, the processor); otherwise the
+benchmark says which differ and compares nothing. A physical boundary that counts the passive network
+alone is never compared with a digital system. A comparison gives the latency, throughput and
+energy ratios of the stated figures, never a verdict.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures), `ComputingBenchmark.ADigitalSystemIsComparedOnlyInsideAnEquivalentBoundary`.
 
 ### RES-PHC-031 — Nonlinear networks as processing systems
 
@@ -799,3 +811,483 @@ programmed chain. An operation on a frequency-dependent state is refused with th
 transfer relationship is computed instead.
 *Verification:* `ComputingProgrammable.AnOperationOnAProgrammedDeviceReportsItsMaterialStateAndControls`,
 `ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`.
+
+### RES-PHC-064 — Inverse design: a computational objective searched over physical variables
+
+The engineer states a computational objective - an operation of the design's task with its
+digital or analytical reference, a device and a base configuration - and the optimization
+framework (`optimization.md`, RES-OPT-001..026) searches for a configuration of that device that
+performs it, through the adapter `computing.inverse-design` (`coupling/ComputingInverseDesign`),
+registered with the other domain adapters and offered in the Optimization Studio by a template.
+Before any search the operation's feasibility on the device is assessed (RES-PHC-002: the backend
+executes the kind, the device encodes the operation's inputs and has its outputs): an operation the
+device cannot realize, a kind without an accuracy against a reference, or a backend other than the
+lumped networks is refused at binding, with the reason. The variables are physical only, each with
+its group and bounds: the shunt across each programmable cell's electrodes (open, short or a
+capacitance: electrode activation and the material-state distribution, which gives each cell its
+local constitutive response), each cell's shunt capacitance on the capacitor bank the device
+declares (its range and step), the strips' orientation (x or y), the resonators' geometry, masses,
+stiffnesses and damping, the couplings' strengths and dimensions, each physical coupling built or
+left out (topology; to the ground, a boundary condition), a Helmholtz mouth flanged or not (a
+boundary condition), and the input and output channels used. No binding names an output, a
+weight, a transfer function or a programmed parameter, and the adapter's configuration takes no
+output to assign: a problem that binds one is refused, and an evaluation given one is an invalid
+design.
+*Verification:* `ComputingInverseDesign.OnlyPhysicalVariablesAreOfferedAndTheOperationMustBeRealizableFirst`.
+
+### RES-PHC-065 — Every candidate is a physically realizable configuration
+
+A candidate is the base configuration with the point applied (one material-state setting per
+cell), in a design of the device alone, computed through the whole chain: validated against the
+catalog (kinds and ranges), checked against the project's field-programmable materials
+(RES-PHC-055: channel ranges and hard limits, the shunts the mechanism takes, revisions), resolved
+stage by stage into its network (RES-PHC-060, RES-PHC-061) and run by the operation library against
+the operation's reference (RES-PHC-017..020). A candidate whose input does not reach its output
+through built couplings, whose strips would work above half their first longitudinal resonance,
+whose shunt capacitance is negative (an active circuit) or which the material cannot take is an
+invalid design and is never scored. A control outside the material's validated range is counted
+(`material.outsideValidated`), and the constraint that the count be zero is required of every
+problem (RES-OPT-026). A resistive shunt is not offered: its frequency-dependent stiffness has no
+network for an operation (RES-PHC-063). A design is promoted as a configuration of the device (a
+new revision when one of that id exists), derived from the base configuration's key, with its
+material states and no programmed parameter; a changed orientation is a new revision of the
+device.
+*Verification:* `ComputingInverseDesign.TheTopologyBoundaryAndChannelsChosenAreTheOnlyOnesWhosePeakIsTheCentre`,
+`ComputingInverseDesign.APromotedDesignIsAConfigurationOfTheDeviceWhoseStiffnessComesFromItsMaterialState`,
+`ComputingInverseDesign.TheFiguresOfACandidateFollowTheirDefinitions` (a negative capacitance).
+
+### RES-PHC-066 — The objectives, each with its definition
+
+Every candidate reports, each with a definition stated in the adapter's capabilities:
+`accuracy.error` (output accuracy: the operation library's comparison with the operation's
+reference - for a filter the relative RMS difference of the normalized magnitude from the
+second-order band-pass, for a combination or a cancellation max |y - r| / max |r|, for a phase
+shift |arg H - phase| / pi), `filter.centerErrorHz` and `filter.bandwidthErrorHz` (filters),
+`response.gain` (|H| at the operating frequency), `bandwidth.hz` (frequency bandwidth: the width of
+the half-power band around the largest response in f/4 to 4f), `snr.db` (20 log10 of the output's
+RMS for a stated input amplitude over the sensor's noise, white noise and quantization in
+quadrature), `size.mass` or `size.volume` (physical size: a mechanical network's moving mass with
+the strips', or the cavities' volume, as the benchmark's size, RES-PHC-030), `control.energy` and
+`control.switchedCells` (electrical control energy: the stated switch energy per cell switched from
+the base state), `switching.time` (the shunts switch at once, then the network settles,
+ln(1 / tol) / sigma_min), `robustness.sensitivity` (the largest normalized sensitivity of the
+operation's headline to a +1 % change of a network parameter), `repeatability.spread` (the
+headline's relative deviation from the controls' stated setting repeatability, to first order),
+`manufacturing.components`, `.connectedCells`, `.distinctParts` and `.complexity` (manufacturing
+complexity, counts), `readout.channels` (readout complexity: the output channels read) and
+`material.outsideValidated`. Any of them is an objective or a constraint; several objectives are
+compared by the framework's Pareto methods (RES-OPT-005).
+*Verification:* `ComputingInverseDesign.TheFiguresOfACandidateFollowTheirDefinitions` (each against its
+closed form for one tuned resonator), `ComputingInverseDesign.TheShuntCapacitanceFoundCentresTheFilterAsTheStripsClosedFormSays`,
+`ComputingInverseDesign.TheNeckLengthFoundTunesTheHelmholtzResonatorAsItsClosedFormSays`,
+`ComputingInverseDesign.AccuracyAgainstControlEnergyIsAParetoFrontOfTheStatesTheCellsCanTake`.
+
+### RES-PHC-067 — Uncertainty-aware optimization and robustness testing
+
+Robust optimization (RES-OPT-016) applies to inverse design: an uncertain parameter is any binding
+the adapter offers (a mass, a spring, a neck or a capacitor with its tolerance), with its stated
+distribution and source; designs are compared on common samples by the mean, the mean plus k
+standard deviations or the worst case. A single design is tested for robustness by
+`assessRobustness`: the nominal optimum and the robust optimum each scored both ways.
+*Verification:* `ComputingInverseDesign.TheWorstCaseDesignUnderAMassToleranceIsTheClosedFormsAndNotTheNominalOne`
+(the worst case of |f(k, m_s) - f_t| over the engine's own mass samples is least where the lightest
+and the heaviest sample miss the centre equally: solved independently by bisection).
+
+### RES-PHC-068 — What inverse design does not do
+
+Stated in the adapter's limitations and in `docs/computing/INVERSE_DESIGN.md`:
+- electrode voltage is not a variable: no implemented mechanism gives a stiffness from a voltage
+  (induced strain changes strain and prestress), so no programmable element is made of a
+  voltage-driven region and a configuration of a computing device commands none; electrode
+  activation is a cell's shunt connected or open;
+- orientation is the strips' axis (x or y); the implemented mechanisms are transversely isotropic
+  in plane (d31 = d32), so it changes the strips' length and width only; no continuous orientation
+  field of an anisotropic material is modelled;
+- local constitutive properties change only through the cells' material states (computed through
+  the mechanism, never assigned); choosing a region's material is not a variable;
+- a resistive shunt (material damping) is not offered (RES-PHC-063); damping is varied through the
+  network's dampers;
+- the lumped mechanical network has no geometry: its size is its moving mass;
+- the electrical control energy of a passive shunt is the stated switch energy (the switch is not
+  modelled); repeatability propagates a stated setting repeatability to first order;
+- manufacturing and readout complexity are counts with no cost model;
+- only the lumped backends (mechanical and Helmholtz networks) are offered, and only operation kinds
+  with an accuracy against a reference (filters, combinations, cancellation, linear transforms,
+  phase shifts, convolution);
+- an inverse-designed configuration is a prediction of the model, not a validated device.
+*Verification:* `ComputingInverseDesign.OnlyPhysicalVariablesAreOfferedAndTheOperationMustBeRealizableFirst`
+(no voltage, no resistive shunt, no programmed parameter).
+
+## Digital reference, benchmarking, reliability and numerical integrity of programmable computing (REQ-CHAT-20261128-168, ADR-000302)
+
+Prompt 37 sections 13, 14 and 21. The references, metrics, noise, tolerances, distinguishable states
+and costs of Prompt 36 (RES-PHC-025..030) are extended, not duplicated (`docs/computing/BENCHMARK_METHODOLOGY.md`
+maps each item of sections 13 and 14 to where it is computed).
+
+### RES-PHC-069 — The numerical integrity of a model's results
+
+Every configuration's model can be checked, and a benchmark adds the checks of each of its
+configurations on request: solver convergence (a tone integrated at a step and at half of it),
+time-step stability (omega_max dt against the method's limit), frequency resolution (an analysis
+grid's spacing against the narrowest half-power bandwidth), boundary-condition validity (the lumped
+acoustic network's k D, the free field and the FDTD's absorbing boundaries stated as assumed), mesh
+discretization and numerical dispersion (the FDTD's cells per wavelength and the Yee scheme's
+phase-velocity error), energy conservation (the harmonic power balance and the integrated ledger),
+phase accuracy (the steady tone in time against the phasor solution of the same network), coupling
+stability (no growing mode, no negative stiffness), transient settling, sampling and aliasing
+(against half the sample rate), and material-state validity (a programmed configuration resolved
+stage by stage, its quasi-static strips below their first longitudinal resonance). Each check states
+what it computed, its value, its limit and its status - verified, failed, assumed, not applicable or
+not evaluated, the last three with the reason; nothing is reported verified that was not computed.
+The check is the request kind `integrity` of the service, the automation API, MCP and the Studio.
+*Verification:* `ComputingIntegrity.ALumpedNetworkConvergesConservesItsEnergyAndAgreesWithItsPhasor`, `ComputingIntegrity.WhatTheModelCannotResolveIsReportedAsFailed`, `ComputingIntegrity.TheLumpedAcousticNetworkIsCheckedAgainstItsSize`, `ComputingIntegrity.TheFreeFieldStatesItsAssumptionAndTheFdtdGridIsCheckedForResolutionAndDispersion`, `ComputingBenchmark.TheNumericalIntegrityOfEachConfigurationIsReportedOnRequest`, `ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-070 — Benchmarks of programmed devices
+
+A benchmark of a design with programmed devices resolves its material configuration through the
+materials' workspace first - a frequency-dependent state at the benchmark's stated frequency only -
+and then runs as RES-PHC-025..030 on the resolved networks. Each row carries its configuration's
+material state (the key, the control conditions and the programmed chain); a configuration whose
+state has no network there is reported as not run, with the reason; the integrity of each
+configuration includes its material-state validity. Without the materials a programmed configuration
+does not run. Material-state reproducibility and the resolution of a material-state encoding are the
+round trip of RES-PHC-059; component, material and coupling tolerances enter through the uncertainty
+model on the resolved parameters.
+*Verification:* `ComputingBenchmark.AProgrammedDeviceIsBenchmarkedThroughItsMaterialState`, `ComputingIntegrity.AProgrammedConfigurationIsResolvedThroughItsMaterials`.
+
+### RES-PHC-071 — One fidelity label and the claims a record permits
+
+A computation record has one label wherever it is shown - in reports, requests, views and the
+Studio: its computation class, its data label and, where a model computed it, the model's fidelity.
+The integrity of a configuration states the claims its record permits: a computed transfer function
+or output is labelled computed and never presented as measured; a linear model represents linear
+operation only and is never the validation of a nonlinear operation (nonlinear operations are
+refused by the linear backends, RES-PHC-031); a reduced-order model lists the effects it omits; a
+material configuration that its materials cannot produce is refused before any result exists, so
+none is shown as realizable. A record that claims more than its class allows is refused (RES-PHC-004).
+*Verification:* `ComputingIntegrity.ALumpedNetworkConvergesConservesItsEnergyAndAgreesWithItsPhasor` (the label and the claims), `PhysicalComputingModel.AComputationRecordClaimsOnlyWhatItsClassAllows`.
+
+
+## The Physical Computing Studio, its visualization and its automation (REQ-CHAT-20261128-170, ADR-000304)
+
+Prompt 37 sections 15, 16 and 20. The Studio of Prompt 36 (RES-PHC-036..039) is extended into the
+workspace of programmable physical computing, not duplicated: the same panel, the same design document,
+the same request entry, the same service.
+
+### RES-PHC-072 — The Studio's modules over one design
+
+The Physical Computing Studio (**Panels > Physical Computing Studio**) is organized in eleven modules,
+each a view of the one design and of the requests that act on it (`coupling::computingStudioModules`):
+A Computational Task Designer (the task: representations with their ranges, operations with their
+parameters, precision metric and tolerance, the references asked for), B Physical Architecture Designer
+(the devices: backend, nodes, couplings, channels, encodings), C Material Programming (the programmable
+elements and every configuration's material states), D Input Encoding (encodings and excitations),
+E Physical Simulation, F Readout and Decoding (readouts, calibration profiles, noise models), G Digital
+Reference, H Benchmarking (benchmarks, uncertainty models), I Configuration Comparison, J Experimental
+Validation (validation records and the laboratory) and K Provenance. A module shows the objects of its
+sections as a table read from the design, edits its sections as JSON - applied into the design, which is
+then validated whole - prepares the request kinds it runs with a template that fits the design, and opens
+the application's existing editors it works with (the scene and properties for geometry, the material
+library, the Material State panel, the Acoustics panel's resonators, the Mechanics panel's unit cells, the
+Programmable Structures panel, the Laboratory) - none is reimplemented. A physical network is imported
+from a design file or a project's stored designs (its devices with the configurations, encodings,
+excitations, readouts and calibrations that belong to them; a clashing id is refused, the task kept);
+a configuration is made from a saved configuration of a programmable structure
+(`configurationFromProgrammable`). Every section of a design is edited by a module and every request
+kind is offered by one.
+*Verification:* `ComputingStudio.TheModulesAreViewsOfOneDesignAndCoverItsSectionsAndKinds`,
+`ComputingStudio.ANetworkAndAConfigurationAreImportedWithWhatBelongsToThem`,
+`PhysicalComputingPanelTest.TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors`.
+
+### RES-PHC-073 — Programmed designs through the project's materials
+
+A request on a design with a material configuration runs with the project's field-programmable
+materials (the project extension `fpcm`), which the service passes to it (a job keeps the copy it
+started with): an operation through `runProgrammedOperation`, a benchmark and an integrity check with
+the materials, and every kind that runs on a network (compare, topology, transition, field,
+characterize, full-wave) on the network the materials resolve, its result carrying the material state of
+every configuration it rests on. A configuration whose state has no frequency-independent network is
+refused for those kinds with the reason. Without the materials nothing programmed is computed and
+nothing is substituted. (This lifts the limitation stated by REQ-CHAT-20261128-168: programmed
+configurations are no longer refused by the service.)
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`.
+
+### RES-PHC-074 — The Studio's request kinds
+
+Six kinds join the request entry (RES-PHC-036), each computed by an existing function and labelled:
+**program** - a configuration's material programming stage by stage (`programConfiguration`: each
+cell's setting, state and constitutive response, each element's parameter, a reduced-order record), the
+operating limits (stale references, values outside the validated range) and the electrical control of
+each setting: a passive shunt across the cells' electrodes, which applies no field and says so (no
+implemented mechanism programs an element's parameter by a voltage, RES-PHC-068, so a valid design
+commands no channel voltage on an element; the field of driven electrodes is the field-programmable
+materials' own, RES-FPCM-010); **transfer** - H(omega; q, c) from one input to one output over stated frequencies
+(`programmedTransfer` for a programmed configuration, the backend's transfer otherwise), a transfer
+relationship with its computation record; **encode** - the waveforms an encoding makes of values, or an
+excitation's signals (labelled synthetic: a drive, not a measurement); a material-state encoding makes no
+waveform and is refused here; **material-encoding** - a material-state encoding's round trip
+(`materialStateRoundTrip`); **reference** - the conventional digital reference of an operation from its
+own parameters (the second-order band-pass of a filter, sum w_i v_i of a combination, the stated phase or
+delay), class digital, label reference; an operation whose reference is the network's own response
+(linear transform, convolution, features, correlation) is refused with that reason; **decode** - recorded
+samples decoded by an encoding's decoder with their uncertainty; the caller states the samples' label,
+which the result carries, and a request without one is refused.
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`ComputingStudio.EncodingsReferencesAndDecodingAreLabelledForWhatTheyAre`,
+`ComputingStudio.AMaterialStateEncodingRoundTripRunsAsARequest`,
+`ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-075 — Synchronized views from input to output
+
+The views of a result are built from its own numbers (RES-PHC-037) and grouped by the stage of the
+computation they show; the Studio selects a stage and shows its views, the 3D view's full-wave field in
+step with the plot. Of section 16's twelve views: the input information and its encoding (the encoded
+waveforms and each channel's amplitude and phase), the electrical control (each cell's shunt; a passive
+shunt applies no field and it is said), the material-state distribution (each cell's state), the
+constitutive-property distribution (each cell's effective modulus and loss factor)
+and the programmed element parameters, the physical network (topology, transfer magnitude and phase with
+its peaks), wave propagation (the free-field plane and the full-wave frames of a Helmholtz network),
+interference and resonance (the combined field and its parts, the resonant transfer), the output
+measurements, the decoded output, the digital reference and the error and uncertainty (errors, requested
+against realized weights, decoded values with their uncertainty, the benchmark's repeats). A programmed
+result adds the stages control, material and constitutive before the network, so that an operation is
+followed from its input through the material state to its output. Not available, and stated: wave
+propagation through a programmed material inside a computing backend (the programmed elements are lumped
+strips; the field-programmable plate wave model, RES-FPCM-020, is not a computing backend), a solved
+electrical control field (no computing element is voltage-programmed), a spatial map of a region's cells
+in the 3D view (cells are plotted by index), and an animation of a material-state transition (a
+transition is the response envelope through a stiffness change).
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`PhysicalComputingPanelTest.AProgrammedDesignIsFollowedFromItsControlToItsOutputAndSentToTheLaboratory`.
+
+### RES-PHC-076 — The automation operations
+
+Every operation of section 20 is an operation of PhysicalComputingService, the automation API and the
+Python client: a physical computing system is created (SetPhysicalComputingDesign); tasks,
+encodings, networks, material states and electrical control are defined by EditPhysicalComputingDesign
+(an object of a section set or removed, the task replaced, or a configuration's material-state setting -
+shunts, channel controls, a snapshot - set at the material's current revision), one undoable step whose
+edited design is validated and checked against the materials before it is kept, a changed device or
+configuration becoming a new revision chained to the previous one's key (RES-PHC-005), and the design
+too; simulations, transfer functions, decoding, digital references, benchmarks, comparisons and
+robustness analysis (the benchmark's Monte Carlo over the uncertainty model and an operation's parameter
+sensitivities) are request kinds of RunPhysicalComputing and StartPhysicalComputingJob (jobs with the
+existing progress and cancellation); a result is exported (ExportPhysicalComputingResult: JSON with its
+provenance, or its views as CSV); a laboratory experiment is created (CreatePhysicalComputingExperiment:
+a study linking the stored design at its revision, the configuration and its key, the excitation, the
+readout and its sensor, and the measurement plan; nothing is measured by planning it). The schemas are
+documented in the protobuf contract. Every request kind is reached through MCP by the existing
+`run_physical_computing` and `start_physical_computing_job` tools; the three new methods are not yet MCP
+tools (RES-PHC-081). No method substitutes a digital computation for a physical one.
+*Verification:* `ComputingStudio.EditsChainRevisionsAndAreValidatedBeforeTheyAreKept`,
+`ComputingStudio.AnExperimentIsPlannedForAConfigurationAndAResultIsExportedWithItsProvenance`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`,
+`python/tests/test_physical_computing_api.py`.
+
+### RES-PHC-077 — Provenance of every run
+
+Every run of the Studio is kept in the session's history with what it rests on
+(`coupling::computingProvenance`): the request (the inputs and the solver settings it states), the design
+key, revision and parent key, each device's revision, key, backend and model fidelity, each configuration's
+revision and key, the material revisions of the regions it uses, the calibration profiles of its readouts,
+the material state of a programmed configuration and every computation record in the result (the model or
+solver with its version and fidelity). An exported result carries it; a design whose key is not the
+result's is not attached to it.
+*Verification:* `ComputingStudio.AnExperimentIsPlannedForAConfigurationAndAResultIsExportedWithItsProvenance`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`,
+`PhysicalComputingPanelTest.TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors`.
+
+Stated limitations of the Studio (also in `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`): the design's
+parts are edited as JSON in their modules, with tables to read them; there is no graphical network
+editor. The field-programmable materials, regions, electrodes and channels are read from the project and
+referred to, not edited here (their workspace is REQ-CHAT-20261128-160). Experimental sensors are the
+readout's sensor models; acquisition hardware is reached only through the laboratory, and where none is
+attached a synthetic acquisition stands in, labelled synthetic.
+
+## Experimental laboratory integration of programmable computing (REQ-CHAT-20261128-172, ADR-000307)
+
+Prompt 37 sections 17, 19, 22, 23 and 25. The laboratory integration of Prompt 36 (RES-PHC-043..047)
+is extended to programmed networks, not duplicated: the same laboratory model, the same imports,
+processing, comparisons, calibrations and validations, the same workflow.
+
+### RES-PHC-078 — Programmed networks in the laboratory
+
+A design with a material configuration is measured, predicted and identified through the project's
+field-programmable materials. The laboratory model `computing.network-transfer` of a programmed
+configuration predicts H(output, input) by `programmedTransfer` (a resistive shunt resolved at each
+frequency); its parameters are the network parameters that no material state determines and the
+material parameters of the mechanism that programs it, `material:<material>.<name>` (the layer's
+Young's modulus at constant field, d31, the relative permittivity eps33^T), within half and one and a
+half times their values; a programmed element's parameter is never a laboratory parameter, and a value
+given for one is refused. A synthetic acquisition of a programmed configuration is generated from the
+network its material state programs, with the "built" device's network and material parameters
+(`truth`), labelled synthetic, its record naming the materials' revisions; a state whose stiffness
+depends on the frequency is not acquired. The workflow identifies the measured resonances against the
+modes of the network the configuration's material state programs and reports that material state.
+*Verification:* `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
+
+### RES-PHC-079 — Calibration makes new revisions; validation on held-out data
+
+A calibration of a computing network, applied, never changes the design or the materials it was made
+of: network parameters become a configuration `<configuration>-cal-<id>` of the same device with the
+estimates as its values; material parameters become a calibrated copy of each material
+(`<material>-cal-<id>`, the estimates as its parameters with provenance fitted, their standard errors
+as uncertainties and the calibration as the source), a region of it for each region the device's
+elements are made of, a device whose elements are made of those regions and a configuration of that
+device with the measured configuration's material states on them. The design becomes a new revision
+chained to the previous key; the original configuration, device and materials keep their content and
+revisions. Independent validation is made only on measurements the calibration did not consume (the
+laboratory refuses the others), and only a validation that passed labels a result independently
+validated. Without acquisition hardware the measurements are synthetic acquisitions (labelled
+synthetic) or imported files (labelled imported experimental, the original bytes kept with their
+checksum); the repository holds no measurement of a programmed network, so none is imported here.
+*Verification:* `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`,
+`ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-080 — Demo T: The Programmable Physical Computer
+
+Demo T (`demos/sequences/demo-t-programmable-physical-computer.json`, `docs/computing/DEMO_T.md`) follows
+one computation through a small programmable acoustic network kept in
+`examples/computing/programmable-cavities.resonant` with its field-programmable materials: an open
+Helmholtz resonator and a closed cavity joined by a rigid piston whose suspension is two shunted PZT-5A
+strips. It shows, in the Physical Computing Studio, the thirteen points of section 19: the task (a
+band-pass filter), the network, the input information (an amplitude-encoded value), the excitation, the
+material-state programming of each strip (state, constitutive response, suspension stiffness), the
+propagation and interaction (the network's transfer), the physical computation (the filter against the
+requested band-pass), the output measurement and decoding (test tones read from the closed cavity's
+integrated pressure record against the phasor prediction), the digital reference (the band-pass of the
+same tones) and the error, a change of configuration (both strips short-circuited), the different
+resulting operation (the band moves below the requested one; three material states compared) and the
+accuracy, uncertainty, energy and integrity (the benchmark with Monte Carlo tolerances, a stated
+boundary and each model's integrity). It runs unattended and writes the comparison and the benchmark
+beside its artifact manifest. Its captions label every result simulated or reduced-order and say that
+nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, a separate design
+that does not exist yet). Not shown: a wave field (no full-wave layout of a piston path exists) and a
+control field (the strips are shunt-controlled).
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
+
+### RES-PHC-081 — The milestone's status, stated
+
+The automation methods of the Studio (EditPhysicalComputingDesign, ExportPhysicalComputingResult,
+CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP adapter can be changed;
+until then they are API and Python methods and every request kind reaches MCP through
+`run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
+(section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
+met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) and nonlinear
+programmable processing (REQ-CHAT-20261128-169) are not delivered, so the milestone is not complete
+(field-programmable computation and adaptation, REQ-CHAT-20261128-166, is: RES-PHC-082..087); every operation is listed
+as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
+experimentally validated, because no measurement of a built network exists.
+*Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
+
+## Field-programmable computational networks, programmable operations and adaptation (REQ-CHAT-20261128-166, ADR-000314)
+
+Prompt 37 sections 5, 10 and 12. The programmed networks of RES-PHC-054..063, the comparison and
+transitions of RES-PHC-021..024, the operation library and the adaptive systems
+(`adaptive_systems.md`: the resonance tracker, the sensors) are extended, not duplicated
+(`coupling/ComputingReconfiguration`, `coupling/ComputingAdaptive`).
+
+### RES-PHC-082 — What a field-programmable network can change, computed from its mechanisms
+
+For a device's programmable elements, each of the ten changes of section 5 is assessed from the
+mechanism of the region's material and the states its cells can take (open, short, the capacitance
+range the device declares, a resistive shunt), every figure computed through the material stage
+(RES-PHC-057, RES-PHC-060) on states the materials can produce: local stiffness (the element's
+parameter from short to open), effective stiffness through electromechanical coupling (the same
+shunt law, Y^E unchanged), the effective electromechanical coupling of the shunted element
+k31^2 C^T / (C^T + C_s) (from k31^2 open to 0 short; the material's own k31, its poling, is not a
+state), local damping (the loss factor of a resistive shunt, at most k31^2 / (2 sqrt(1 - k31^2)) at
+omega R C^T = 1 / sqrt(1 - k31^2), frequency dependent), resonant frequencies (the modes of the
+network resolved at the extreme states), local wave impedance (the strips' A sqrt(rho Y_eff); the
+quasi-static strips carry it into the network only as stiffness), physical coupling paths (a
+programmed coupling's strength between two nodes within its range, the model's coupling coefficient
+at the extremes; a path switched off is a structural change, never a material state) and boundary
+conditions (a programmed spring to the ground: an elastic support within its range). Material
+anisotropy and orientation-dependent response are reported unsupported: the implemented mechanisms
+are transversely isotropic in plane and leave c^E unchanged, the strips' axis is the device's
+geometry (a new device revision), and the mechanisms that would change anisotropy are catalogue
+interfaces. Each change states supported, partly or not, how, its range and the reason. The request
+kind `programmability` returns it.
+*Verification:* `ComputingReconfiguration.WhatTheMaterialsCanChangeIsComputedFromTheirMechanism`.
+
+### RES-PHC-083 — The complete mapping, stage by stage
+
+The material programming of a configuration (the request kind `program`, RES-PHC-074) reports every
+stage of control input -> material state -> constitutive response -> element parameter -> physical
+network response: the last stage is the network the configuration's elements resolve (at the
+request's frequency when the state is frequency dependent) with its modes (natural frequency,
+damping ratio, quality factor) and, for each input and output in use, the frequency of the largest
+response. Each stage says whether it is calculated or approximated and how. Nothing jumps from a
+control value to a transfer function.
+*Verification:* `ComputingReconfiguration.TheChainEndsInTheNetworksResponseStageByStage`.
+
+### RES-PHC-084 — Programmable operations and their calculated outcomes
+
+An operation of a task on a device has a profile (the request kind `operation-profile`): the
+abstract task, the physical mechanism (the backend's model and the programmable elements'
+mechanism), the required material family, the required structure (inputs, outputs, resonant
+nodes), the supported input encodings, the control variables (the shunts the materials take, the
+capacitor bank the device declares), the operating range (the channels' limits, the validated
+control ranges, the strips' quasi-static limit), the output measurement, the decoder, the digital
+reference, the fidelity and the limitations. For every configuration of the device the response it
+performs is calculated, never assigned: for each input and output in use, the class of the transfer
+magnitude from its asymptotic slopes at the ends of a grid spanning the modes (low-pass, band-pass,
+high-pass, band-stop, flat), with the frequency and -3 dB band of its largest response, and, with
+two or more inputs in use, the weights the configuration realizes at the frequency (multi-channel
+interference). One network thus performs several operations through different valid configurations,
+and several configurations can perform one operation; which, is computed.
+*Verification:* `ComputingReconfiguration.OneNetworkPerformsSeveralOperationsAndSeveralConfigurationsOne`.
+
+### RES-PHC-085 — The feasibility of an operation before optimization
+
+Before any optimization, an operation is assessed on a device (part of `operation-profile`):
+structurally (RES-PHC-002: the backend executes the kind, the device encodes its inputs and has its
+outputs), then physically, by what the device's material states reach: for a filter, the centres
+the response reaches between the elements' extreme states, computed, against the requested centre;
+and the operation run on the device's configurations against its precision. The verdict is
+`achieved` (a configuration meets the precision), `reachable` (the target lies within what the
+material states reach, no configuration meets it yet: a search over the states, inverse design,
+RES-PHC-064, can find one), or `not achievable by the material states` with the reachable range
+(inverse design over the structure's other physical variables is the next step) or the structural
+reason. An arbitrary mathematical function is never assigned to a network.
+*Verification:* `ComputingReconfiguration.AnOperationIsAssessedFeasibleOnlyWithinWhatTheMaterialStatesReach`.
+
+### RES-PHC-086 — Reproducible switching between configurations
+
+A sequence of configurations of one device (the request kind `switching`) is programmed step by
+step: each step's configuration key, material state and computed response (its modes and its
+transfer at stated frequencies); a configuration visited again gives the same key and the same
+response, which is checked. Each switch states the cells whose shunt changes, its control energy
+(a stated switch energy per cell; the switch is not modelled), the material's transition (a shunt
+switches at once, quasi-static, RES-PHC-058) and, on a mechanical network, its transient under the
+operating drive (the tunable network of RES-PHC-023 with an instantaneous change: the parametric
+work, the settling to the new steady state).
+*Verification:* `ComputingReconfiguration.SwitchingBetweenConfigurationsIsReproducibleAndItsTransientIsComputed`.
+
+### RES-PHC-087 — Adaptive physical computing
+
+Three kinds of adaptation are kept apart (ADR-000244, ADR-000314): passive (the material responds by
+itself: none of the implemented mechanisms does, a shunted layer is linear), active (the material
+state is changed: the cells' shunts switched) and computational (a digital controller analyses
+measurements and selects a configuration). An adaptive run (the request kind `adaptive`) drives a
+programmed mechanical device through an operating condition that changes (the drive's frequency
+following a stated schedule) and simulates in time: a sensor (`control::Sensor`, noise seeded)
+measures the input or the output; the resonance tracker (`control::ResonanceTracker`) estimates
+the frequency with its uncertainty and lock state (state estimation; the material state is the
+commanded one, no material-state sensor); the controller selects, among candidate configurations
+that differ only in their material states, the one whose computed response peak is nearest the
+estimate, with a hysteresis and a dwell (configuration selection, resonance tracking, material-state
+control; sensing the output closes the loop through the network); the shunts switch at once and the
+network carries the transient (the parametric work at each switch, the state at the switch). It
+reports lock detection (the tracker's lock and the loop's), the settling time after each switch
+(the output envelope within a tolerance of the selected configuration's phasor amplitude), the
+switching overhead (cells, stated energy, unavailable time), control stability (the dwell against
+the slowest settling, the hysteresis against the estimates' uncertainty, reversals counted; stated
+criteria, not a proof) and the output against the best fixed configuration's. A run with a
+controller is labelled hybrid, its physical part (the network) and its digital part (tracking and
+selection) each with its record; without one, nothing adapts and the record is the physical one.
+*Verification:* `ComputingAdaptive.AControllerSelectsTheConfigurationNearestTheTrackedToneAndIsLabelledHybrid`,
+`ComputingAdaptive.SettlingSwitchingCostAndStabilityAreAssessedFromTheRun`,
+`ComputingAdaptive.WithoutAControllerNothingAdaptsAndThePhysicalRecordIsNotHybrid`.

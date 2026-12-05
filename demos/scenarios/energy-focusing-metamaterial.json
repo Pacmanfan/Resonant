@@ -4,7 +4,7 @@
  "id": "energy-focusing-metamaterial",
  "title": "Energy-focusing metamaterial",
  "chain": "Geometry -> wave interaction -> focusing -> energy redistribution",
- "readiness": "partly ready",
+ "readiness": "ready",
  "durationSeconds": [
   60,
   90
@@ -26,6 +26,10 @@
     {
      "kind": "functional-analysis",
      "id": "acoustic.periodic-bands"
+    },
+    {
+     "kind": "example",
+     "id": "metamaterials/f-energy-focusing-lens.resonant"
     }
    ],
    "needed": "",
@@ -68,6 +72,14 @@
     {
      "kind": "functional-analysis",
      "id": "acoustic.structure-focusing"
+    },
+    {
+     "kind": "demo-action",
+     "id": "animate"
+    },
+    {
+     "kind": "demo-action",
+     "id": "layers"
     }
    ],
    "needed": "",
@@ -81,6 +93,10 @@
     {
      "kind": "functional-analysis",
      "id": "acoustic.structure-transmission"
+    },
+    {
+     "kind": "functional-analysis",
+     "id": "acoustic.structure-focusing"
     }
    ],
    "needed": "",
@@ -106,7 +122,7 @@
   },
   "synchronized-visualization": {
    "status": "partial",
-   "how": "field planes and probes animate with the solver's time steps; no timeline that plays the field with its plots in step after the run"
+   "how": "the wave experiment plays the three-dimensional run's recorded time steps with its probes; the plane's steady field and its tracers follow the visualization workspace's time; no timeline that plays the field with its plots in step after the run"
   },
   "simulation-measurement-comparison": {
    "status": "partial",
@@ -114,7 +130,7 @@
   },
   "energy-accounting": {
    "status": "available",
-   "how": "the full-wave solver audits the energy of a box step by step (source work, flux through each face, absorption, resonators, stored); the incident energy of a pulse is split into reflected, transmitted, absorbed, taken by resonators and stored, with the residual reported, and given as a ledger (acoustic.structure-transmission)"
+   "how": "the full-wave solver audits the energy of a box step by step (source work, flux through each face, absorption, resonators, stored); the incident energy of a pulse is split into reflected, transmitted, absorbed, taken by resonators and stored, with the residual reported, and given as a ledger (acoustic.structure-transmission); around a focusing structure, the time-averaged power through the four sides of a box from the conserved discrete intensity (fdtd::powerBox, Demonstration J)"
   },
   "exportable-results": {
    "status": "available",

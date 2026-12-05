@@ -1,0 +1,50 @@
+{
+ "work": "WORK-000225",
+ "runs": [
+  {
+   "at": "2026-12-04T10:45:05.306105+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000225",
+   "request": "2026-11-28-16-experimental-laboratory-int-req-chat-20261128-162.md",
+   "request_id": "REQ-CHAT-20261128-162",
+   "request_fingerprint": "683bb0bfdbf8fc1741b046330c9e940b661a5b23ea2bd9a8a2df7175f6deb373",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-s-material-that-changes-its-mind.json",
+    "demos/sequences/demo-s-material-that-changes-its-mind.json",
+    "src/app/DemoController.cpp",
+    "src/app/FpcmPanel.cpp",
+    "src/app/FpcmPanel.h",
+    "src/core/coupling/FpcmLaboratory.cpp",
+    "src/core/coupling/FpcmLaboratory.h",
+    "src/core/coupling/FpcmOperations.cpp",
+    "src/core/coupling/FpcmOperations.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/services/LaboratoryServices.cpp",
+    "tests/core/test_fpcm_laboratory.cpp",
+    "tests/core/test_fpcm_verification.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261204T052202-1032403"
+   ],
+   "evidence": [
+    "VER-000226"
+   ],
+   "head": "b4d138a215c26b270bcced1ee2814473e1fa11ac",
+   "agent_id": "agent-dev-20261204032950-359f9e",
+   "fails": [],
+   "warns": [
+    "43 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

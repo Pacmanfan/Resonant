@@ -8,6 +8,10 @@
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/ElectricBellWorkspace.h"
 #include "coupling/ComputingExperiment.h"
+#include "coupling/FpcmLaboratory.h"
+#include "coupling/DistributedLaboratory.h"
+#include "distributed/DistributedSystem.h"
+#include "fpcm/FieldProgrammableMaterial.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
 #include "coupling/MatterCharacterization.h"
@@ -125,6 +129,8 @@ json decimated(const std::vector<double>& v, size_t maxPoints)
 {
     if (maxPoints == 0 || v.size() <= maxPoints)
         return v;
+    if (maxPoints == 1)
+        return json::array({v.front()});  // one point: the first (the spacing below would divide by zero)
     json out = json::array();
     for (size_t i = 0; i < maxPoints; ++i)
         out.push_back(v[i * (v.size() - 1) / (maxPoints - 1)]);
@@ -869,6 +875,74 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                 return invalid(st.message(), "revision");
             coupling::storeHarvesterWorkspace(p, hw.value());
             applied = {{"kind", "energy-harvester-device"}, {"device", copy.id}, {"revision", copy.id}, {"from", from}};
+        } else if (model == coupling::kComputingLabModel) {
+            // A physical computing network (REQ-CHAT-20261128-172, RES-PHC-079): new revisions beside the
+            // originals - a calibrated configuration, and for material parameters a calibrated copy of each
+            // material with a region, a device and a configuration that use it. Nothing original changes.
+            auto revised = coupling::calibratedComputingRevision(p, cal, suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            const json& r = revised.value();
+            json pc = p.extensions.value(PhysicalComputingService::kExtension, json::object());
+            const std::string designId = r["design"].value("id", std::string());
+            bool replaced = false;
+            for (json& d : pc["designs"])
+                if (d.value("id", std::string()) == designId) {
+                    d = r["design"];
+                    replaced = true;
+                }
+            if (!replaced)
+                return notFound("there is no stored physical computing design '" + designId + "'", "design", designId);
+            p.extensions[PhysicalComputingService::kExtension] = pc;
+            if (r.value("workspace", false)) {
+                auto w = fpcm::Workspace::fromJson(r["materials"]);
+                if (!w)
+                    return invalid(w.message(), "materials");
+                fpcm::storeWorkspace(p, w.value());
+            }
+            applied = {{"kind", "physical-computing-revision"},
+                       {"design", designId},
+                       {"designRevision", r["design"].value("revision", 1)},
+                       {"configuration", r["configuration"]},
+                       {"from", r["from"]},
+                       {"device", r["device"]},
+                       {"materialCopies", r["materialCopies"]},
+                       {"regions", r["regions"]}};
+        } else if (model == coupling::kDistributedLabModel) {
+            // A distributed system (REQ-CHAT-20261128-179, RES-DPS-039): a calibrated revision beside the original.
+            auto revised = coupling::calibratedDistributedRevision(p, cal, suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            auto dw = distributed::Workspace::fromJson(revised.value()["workspace"]);
+            if (!dw)
+                return invalid(dw.message(), "systems");
+            if (Status st = distributed::storeWorkspace(p, dw.value()); !st)
+                return invalid(st.message(), "systems");
+            applied = {{"kind", "distributed-system-revision"}, {"system", revised.value()["system"]}, {"from", revised.value()["from"]},
+                       {"fitted", revised.value()["fitted"]}};
+        } else if (coupling::isFpcmLabModel(model)) {
+            // A field-responsive material (REQ-CHAT-20261128-162, RES-FPCM-039): a calibrated copy of each
+            // material beside the original, validated only by a passed validation on independent measured data.
+            auto lwNow = labOf(p);
+            if (!lwNow)
+                return lwNow.error();
+            auto ewNow = experimentsOf(p);
+            if (!ewNow)
+                return ewNow.error();
+            std::set<std::string> syntheticIds;
+            for (const auto& r : ewNow.value().measurements)
+                if (r.simulatedDevice || r.acquisition.value("provenance", std::string()) == "synthetic")
+                    syntheticIds.insert(r.id);
+            std::vector<json> validations(lwNow.value().validations.begin(), lwNow.value().validations.end());
+            auto revised = coupling::calibratedFpcmRevision(p, cal, validations, [&](const std::string& id) { return syntheticIds.count(id) > 0; },
+                                                            suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            auto fw = fpcm::Workspace::fromJson(revised.value()["workspace"]);
+            if (!fw)
+                return invalid(fw.message(), "materials");
+            fpcm::storeWorkspace(p, fw.value());
+            applied = {{"kind", "fpcm-material-revision"}, {"materialCopies", revised.value()["materialCopies"]}, {"from", revised.value()["from"]}};
         } else if (model == "matter.stack-metric" || model == "matter.cell-property") {
             // An architecture's parameters: a calibrated revision beside the source, which stays (RES-FAM-053).
             auto mw = matter::workspaceOf(p);

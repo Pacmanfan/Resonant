@@ -3,6 +3,7 @@
 #include "DocumentController.h"
 
 #include "services/Services.h"
+#include "visualization/DatasetJson.h"
 #include "geometry/TriangleMesh.h"
 
 using nlohmann::json;
@@ -150,6 +151,32 @@ Eigen::Vector4f interfaceColour(const std::string& model)
 }
 
 }  // namespace
+
+Result<std::vector<std::pair<std::string, std::shared_ptr<const resonant::visualization::FieldDataset>>>>
+MatterController::visualizationDatasets(const QString& architecture, const json& options, json& report) const
+{
+    using Sets = std::vector<std::pair<std::string, std::shared_ptr<const resonant::visualization::FieldDataset>>>;
+    json asked = options;
+    asked["datasets"] = true;
+    auto r = document_->services().matter.evaluate(DocumentController::guiContext(), architecture.toStdString(), "visualization", asked);
+    if (!r)
+        return Result<Sets>::failure(r.error().message);
+    Sets sets;
+    for (const json& d : r.value().value("data", json::array())) {
+        auto dataset = resonant::visualization::fieldDatasetFromJson(d.at("dataset"));
+        if (!dataset)
+            return Result<Sets>::failure("the dataset " + d.value("id", std::string()) + " could not be read: " + dataset.message());
+        sets.emplace_back(d.value("id", std::string()), std::make_shared<const resonant::visualization::FieldDataset>(std::move(dataset.value())));
+    }
+    report = r.value();
+    report.erase("data");
+    return sets;
+}
+
+Result<json> MatterController::evaluate(const QString& architecture, const QString& operation, const json& options) const
+{
+    return unwrap(document_->services().matter.evaluate(DocumentController::guiContext(), architecture.toStdString(), operation.toStdString(), options));
+}
 
 Result<json> MatterController::showView(const QString& architecture, const QString& stack, const QString& field, const json& options,
                                         const MatterViewLayers& layers)

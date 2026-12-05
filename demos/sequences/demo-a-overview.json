@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-a-overview",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "A. Resonant overview",
  "steps": [
   {
@@ -38,9 +38,11 @@
    "action": "camera",
    "description": "Frame the scene from the side",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -60,
-    "pitch": 22
+    "pitch": 22,
+    "seconds": 2
    },
    "timeoutSeconds": 60
   },
@@ -53,7 +55,21 @@
    },
    "notes": "Point at the element table: 8 x 8 elements, 4.3 mm apart, each with its own phase.",
    "timeoutSeconds": 60,
-   "narration": "Selecting the array shows its properties on the right: the grid of elements, their spacing, and a phase for every element."
+   "narration": "Selecting the array shows its properties on the right: the grid of elements, their spacing, and a phase for every element.",
+   "annotations": [
+    {
+     "kind": "box",
+     "anchor": "world",
+     "object": "ex-c-array",
+     "text": "the array"
+    },
+    {
+     "kind": "label",
+     "anchor": "world",
+     "object": "ex-c-target",
+     "text": "focus target"
+    }
+   ]
   },
   {
    "id": "explain-scene",
@@ -97,6 +113,12 @@
    "caption": {
     "text": "The calculated field in decibels: free field, ideal point-source elements",
     "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
    }
   },
   {
@@ -104,9 +126,11 @@
    "action": "camera",
    "description": "Look at the focal plane",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -90,
-    "pitch": 10
+    "pitch": 10,
+    "seconds": 2
    },
    "timeoutSeconds": 60
   },
@@ -123,7 +147,28 @@
    "caption": {
     "text": "The focus in the calculated field: free field, ideal point-source elements",
     "provenance": "idealized"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "marker",
+     "anchor": "world",
+     "object": "ex-c-target",
+     "text": "target"
+    },
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.12,
+     "text": "peak pressure",
+     "value": {
+      "step": "field",
+      "pointer": "/farPeakPa"
+     },
+     "unit": "Pa",
+     "digits": 3
+    }
+   ]
   },
   {
    "id": "mechanics",
@@ -134,7 +179,13 @@
     "tab": "modesTab"
    },
    "timeoutSeconds": 60,
-   "narration": "The same project also hosts mechanical studies, of vibration and resonance,"
+   "narration": "The same project also hosts mechanical studies, of vibration and resonance,",
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "em",
@@ -145,7 +196,13 @@
     "tab": "patternTab"
    },
    "timeoutSeconds": 60,
-   "narration": "and electromagnetic ones: antennas, arrays and transmission lines."
+   "narration": "and electromagnetic ones: antennas, arrays and transmission lines.",
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "save",

@@ -9,6 +9,7 @@
 #include "coupling/ProgrammableTransitions.h"
 #include "coupling/ProgrammableVisualization.h"
 #include "coupling/ProgrammableWaves.h"
+#include "coupling/Pws1.h"
 #include "programmable/ConfigurationCheck.h"
 #include "programmable/Configurations.h"
 #include "programmable/Connectivity.h"
@@ -132,7 +133,7 @@ json programmableCatalog()
             {"constraints", {"coincident", "distance", "point-on-line", "angle", "contact"}},
             {"transitionFidelity", {"idealized", "kinematic", "quasi-static", "dynamic"}},
             {"evaluations", {"describe", "check", "compare", "kinematics", "connectivity", "path", "plan", "transition", "sequence", "structural",
-                             "loadPaths", "ports", "wave", "waveCompare", "cell", "ledger", "holding", "economics", "manufacturing", "export", "scene"}},
+                             "loadPaths", "ports", "wave", "waveCompare", "cell", "ledger", "holding", "economics", "manufacturing", "export", "scene", "referenceStudy"}},
             {"edits", {"addComponent", "replaceComponent", "addJoint", "replaceJoint", "addConnection", "replaceConnection", "addMechanism", "addSensor",
                        "addConstraint", "addAllowance", "setEnvelope", "remove"}},
             {"stateChanges", {"save", "define", "remove", "restore", "setState"}},
@@ -141,7 +142,43 @@ json programmableCatalog()
               {"transition", "dynamic (rigid bodies): Lagrange's equations along the commanded motion"},
               {"structural", "finite-element frame (Euler-Bernoulli) of one configuration: linear static, modal, buckling"},
               {"wave", "plane-wave network of one configuration (frequency domain)"},
-              {"cell", "infinite periodic approximation of one cell"}}}};
+              {"cell", "infinite periodic approximation of one cell"}}},
+            // Section 23 of the milestone (REQ-CHAT-20261128-142, RES-PGM-045): every capability's
+            // class in one vocabulary, and the classes no capability claims.
+            {"fidelityVocabulary",
+             {"geometric configuration only", "kinematic transition", "dynamic mechanical transition", "quasi-static reconfiguration",
+              "fully simulated transition", "static wave analysis", "configuration-dependent wave analysis", "time-dependent wave analysis",
+              "homogenized material model", "explicit unit-cell model", "finite-structure model", "experimentally calibrated",
+              "independently validated", "graph-level connection change", "idealized switch"}},
+            {"fidelityClasses",
+             {{"configuration",
+               {{"classes", {"geometric configuration only"}},
+                {"model", "joint tree kinematics, closed loops by Gauss-Newton, exact convex distances; no forces"}}},
+              {"designerStateChange",
+               {{"classes", {"geometric configuration only"}},
+                {"model", "the designer sets or restores a state (recorded as idealized): no path, force or energy"}}},
+              {"connectionSwitch",
+               {{"classes", {"graph-level connection change", "idealized switch"}},
+                {"model", "a connection's state changes at an instant: the graph's edge, the mechanical element of the state, the "
+                          "stored energy, impulse and plastic-impact loss of the switch and the mechanism's stated switch time and "
+                          "energy; the contact itself is not modelled"}}},
+              {"manualTransition", {{"classes", {"kinematic transition"}}, {"model", "kinematic: the path only, no force, work or energy"}}},
+              {"actuatedTransition",
+               {{"classes", {"dynamic mechanical transition"}},
+                {"model", "dynamic (rigid bodies): Lagrange's equations along the commanded motion within the actuators' limits; "
+                          "flexible members, contact forces and the wave field during the motion are not simulated"}}},
+              {"structural", {{"classes", {"finite-structure model"}}, {"model", StructuralResult{}.fidelity}}},
+              {"wave",
+               {{"classes", {"static wave analysis", "configuration-dependent wave analysis", "finite-structure model"}},
+                {"model", WaveResponse{}.fidelity}}},
+              {"cell", {{"classes", {"explicit unit-cell model"}}, {"model", CellDispersion{}.approximation}}},
+              {"laboratory",
+               {{"classes", {"configuration-dependent wave analysis", "dynamic mechanical transition"}},
+                {"model", "the wave and transition models compared with a measurement recorded in the same state; nothing is "
+                          "calibrated or called validated without independent measurements"}}}}},
+            {"notClaimed",
+             {"quasi-static reconfiguration", "fully simulated transition", "time-dependent wave analysis", "homogenized material model",
+              "experimentally calibrated", "independently validated"}}};
 }
 
 Result<json> evaluateProgrammable(const json& request, const Project* project)
@@ -405,6 +442,26 @@ Result<json> evaluateProgrammable(const json& request, const Project* project)
         if (!scene)
             return R::failure(scene.message());
         out["result"] = scene.value().toJson(request.value("values", false));
+        return out;
+    }
+    if (op == "referenceStudy") {
+        // PWS-1's reproducible reconfiguration study (REQ-CHAT-20261128-141): its three
+        // configurations and the transitions between them, every number computed here.
+        if (s.id != kPws1Id)
+            return R::failure("the reference study is PWS-1's: '" + s.id + "' is another structure");
+        if (!project)
+            return R::failure("the reference study needs the project's material library");
+        Pws1Settings settings;
+        const json given = request.value("settings", json::object());
+        settings.sourceAmplitude = given.value("sourceAmplitude", settings.sourceAmplitude);
+        settings.bandLowHz = given.value("bandLowHz", settings.bandLowHz);
+        settings.bandHighHz = given.value("bandHighHz", settings.bandHighHz);
+        settings.frequencies = given.value("frequencies", settings.frequencies);
+        settings.operatingSeconds = given.value("operatingSeconds", settings.operatingSeconds);
+        auto study = pws1Study(s, project->materials, settings);
+        if (!study)
+            return R::failure(study.message());
+        out["result"] = study.take();
         return out;
     }
     return R::failure("unknown operation \"" + op + "\" (see the catalog)");

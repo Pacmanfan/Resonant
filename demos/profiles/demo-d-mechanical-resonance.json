@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "2",
  "id": "demo-d-mechanical-resonance",
  "name": "D. Mechanical resonance",
  "description": "An aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance.",
@@ -10,19 +11,69 @@
  "project": "examples/mechanics/a-vibrating-beam.resonant",
  "workspace": "mechanics",
  "requires": [],
- "data": [],
+ "datasets": [],
+ "objective": "Find the natural frequencies and mode shapes of an aluminium cantilever, and show that a force at a natural frequency produces a resonance.",
+ "learningObjectives": [
+  "what a natural frequency and a mode shape are",
+  "why the first bending mode is the easiest to excite",
+  "how the forced response peaks at the natural frequencies"
+ ],
+ "capabilities": [
+  "mechanics.modal",
+  "mechanics.harmonic"
+ ],
+ "simulation": {
+  "analyses": [
+   "modal (the first natural frequencies and mode shapes)",
+   "harmonic (the steady response to a tip force)"
+  ],
+  "model": "finite elements, beam idealization of the project",
+  "supports": "clamped at one end, free at the other",
+  "projects": [
+   "examples/mechanics/a-vibrating-beam.resonant",
+   "examples/mechanics/c-forced-resonance.resonant"
+  ]
+ },
+ "geometry": [
+  "an aluminium cantilever 500 mm long with a 30 x 5 mm cross-section, clamped at one end"
+ ],
+ "materials": [
+  "aluminium: Young's modulus 69 GPa, density 2700 kg/m3, Poisson's ratio 0.33 (illustrative values from the project)"
+ ],
  "sequence": "demos/sequences/demo-d-mechanical-resonance.json",
  "expected": [
   "first natural frequency about 16 Hz",
   "a frequency response with peaks at the natural frequencies"
  ],
- "camera": {},
+ "camera": {
+  "preset": "frame-all",
+  "yaw": -60,
+  "pitch": 25
+ },
  "visualization": {},
  "screenshots": [
   "mechanical-modal-analysis.png"
  ],
  "notes": "demos/presenter_notes/demo-d-mechanical-resonance.md",
  "durationMinutes": 6,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "first-bending-mode",
+   "description": "first natural frequency against the Euler-Bernoulli cantilever, (1.8751^2 / 2 pi L^2) sqrt(EI / rho A) = 16.33 Hz, within 3 %",
+   "step": "modal",
+   "pointer": "/frequenciesHz/0",
+   "unit": "Hz",
+   "min": 15.84,
+   "max": 16.82
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done",
   "at least three modes"

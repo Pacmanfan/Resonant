@@ -6,9 +6,11 @@
 // changes direction differs from the pathline, tracers move by the time of flight, and the LIC
 // texture is correlated along the field and not across it.
 #include "visualization/FlowLines.h"
+#include "visualization/Performance.h"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 using namespace resonant;
@@ -236,4 +238,90 @@ TEST(VisualizationFlow, TheLicTextureIsCorrelatedAlongTheFieldAndNotAcrossIt)
     for (std::size_t t = 0; t < 4096; ++t)
         change += std::abs(a.value().real(0, t) - b.value().real(0, t));
     EXPECT_GT(change / 4096, 0.005);
+}
+
+// REQ-CHAT-20261203-003: a streamline layer seeded over a whole two-dimensional field had no point
+// budget - every 4th sample seeded, each line traced up to ten times the field's extent both ways -
+// so a large field ran without bound and hung the application. Seeds over a whole dataset are
+// limited to a line budget (seedsAcross) and a set to a point budget (FlowOptions::maximumPoints):
+// the work is bounded whatever the field's size, a budgeted line is exactly the beginning of the
+// line the field gives, and the set says what it left out.
+TEST(VisualizationFlow, AStreamlineSetKeepsWithinItsBudgetsWhateverTheFieldsSizeAndSaysWhatItLeftOut)
+{
+    // A rigid rotation on 801 x 801 samples: every streamline is a closed circle, so without a budget
+    // each one runs to its maximum length (ten times the extent) both ways.
+    const FieldDataset d = planeVector(801, [](const Vec3& p, double) { return Vec3(-p.y(), p.x(), 0.0); });
+    const Budget budget;
+    // The line budget: every 4th sample would give 201 x 201 seeds; the stride is raised until at most
+    // the budget's lines remain, and the seeding says so.
+    const Seeding seeding = seedsAcross(*d.geometry, 4, budget.streamlines);
+    EXPECT_EQ(seeding.requested, 201u * 201u);
+    EXPECT_LE(seeding.seeds.size(), budget.streamlines);
+    EXPECT_GT(seeding.seeds.size(), budget.streamlines / 2);  // the smallest stride that fits, not a coarser one
+    EXPECT_GT(seeding.stride, 4);
+    EXPECT_NE(seeding.notice.find("line budget"), std::string::npos) << seeding.notice;
+    EXPECT_TRUE(seedsAcross(*d.geometry, 4, 0).notice.empty());  // no limit, nothing to say
+    EXPECT_EQ(seedsAcross(*d.geometry, 400, budget.streamlines).seeds.size(), 9u);  // within the budget: as asked
+
+    // The point budget: the lines share it evenly, so the set keeps within it, every seed is traced,
+    // and the lines cut at their share end with that reason.
+    FlowOptions o;
+    o.maximumPoints = budget.streamlinePoints;
+    auto set = streamlines(d, 0, seeding.seeds, o);
+    ASSERT_TRUE(set) << set.message();
+    EXPECT_LE(set.value().pointCount(), budget.streamlinePoints);
+    EXPECT_EQ(set.value().seeds, seeding.seeds.size());
+    EXPECT_EQ(set.value().traced, seeding.seeds.size());
+    EXPECT_GT(set.value().cut, 0u);
+    EXPECT_TRUE(set.value().truncated());
+    std::size_t cut = 0;
+    for (const FlowLine& l : set.value().lines) {
+        EXPECT_LE(l.points.size(), budget.streamlinePoints / seeding.seeds.size());
+        cut += l.forwardEnd == Termination::PointBudget || l.backwardEnd == Termination::PointBudget;
+        // Truncated, not distorted: the points stay on the seed's circle.
+        for (const Vec3& p : l.points)
+            ASSERT_NEAR(p.norm(), l.seed.norm(), 1e-3 * std::max(l.seed.norm(), 0.01));
+    }
+    EXPECT_EQ(cut, set.value().cut);
+    EXPECT_NE(set.value().budgetNotice.find("their share of"), std::string::npos) << set.value().budgetNotice;
+    EXPECT_NE(std::find(set.value().notes.begin(), set.value().notes.end(), set.value().budgetNotice), set.value().notes.end());
+
+    // A budgeted line is the beginning of the full line: the same points around the seed (seeds whose
+    // circles lie inside the field, so the full lines run to their maximum length).
+    const std::vector<Vec3> three{Vec3(0.2, 0.0, 0.0), Vec3(0.5, 0.1, 0.0), Vec3(-0.3, 0.4, 0.0)};
+    FlowOptions small;
+    small.maximumPoints = 3 * 101;  // 50 steps each way
+    auto cutLines = streamlines(d, 0, three, small);
+    auto fullLines = streamlines(d, 0, three, FlowOptions{});
+    ASSERT_TRUE(cutLines && fullLines);
+    EXPECT_FALSE(fullLines.value().truncated());
+    EXPECT_TRUE(fullLines.value().budgetNotice.empty());
+    for (std::size_t i = 0; i < three.size(); ++i) {
+        const FlowLine& c = cutLines.value().lines[i];
+        const FlowLine& f = fullLines.value().lines[i];
+        EXPECT_EQ(f.forwardEnd, Termination::MaximumLength);
+        ASSERT_EQ(c.points.size(), 101u);
+        EXPECT_EQ(c.forwardEnd, Termination::PointBudget);
+        EXPECT_EQ(c.backwardEnd, Termination::PointBudget);
+        for (std::size_t k = 0; k < c.points.size(); ++k)
+            EXPECT_TRUE(c.points[k].isApprox(f.points[f.seedIndex - c.seedIndex + k], 1e-12)) << i << " " << k;
+    }
+
+    // More seeds than the budget gives lines of kMinimumPointsPerLine: every n-th seed is traced, and said so.
+    FlowOptions tight;
+    tight.maximumPoints = 10 * kMinimumPointsPerLine;
+    const std::vector<Vec3> hundred(seeding.seeds.begin(), seeding.seeds.begin() + 100);
+    auto few = streamlines(d, 0, hundred, tight);
+    ASSERT_TRUE(few);
+    EXPECT_EQ(few.value().traced, 10u);
+    EXPECT_EQ(few.value().lines.size(), 10u);
+    EXPECT_LE(few.value().pointCount(), tight.maximumPoints);
+    EXPECT_NE(few.value().budgetNotice.find("every 10th seed traced (10 lines of 100 seeds)"), std::string::npos) << few.value().budgetNotice;
+    // The budgets are part of the view's budget and its configuration.
+    Budget changed;
+    changed.streamlines = 12;
+    changed.streamlinePoints = 345;
+    const Budget back = budgetFromJson(toJson(changed));
+    EXPECT_EQ(back.streamlines, 12u);
+    EXPECT_EQ(back.streamlinePoints, 345u);
 }

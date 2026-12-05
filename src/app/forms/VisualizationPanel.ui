@@ -1,0 +1,896 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>VisualizationPanel</class>
+ <widget class="QWidget" name="VisualizationPanel">
+  <property name="windowTitle">
+   <string>Visualization</string>
+  </property>
+  <layout class="QVBoxLayout" name="outerLayout">
+   <property name="leftMargin">
+    <number>4</number>
+   </property>
+   <property name="topMargin">
+    <number>4</number>
+   </property>
+   <property name="rightMargin">
+    <number>4</number>
+   </property>
+   <property name="bottomMargin">
+    <number>4</number>
+   </property>
+   <item>
+    <widget class="QToolBox" name="visualizationSections">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="layersPage">
+      <attribute name="label">
+       <string>Layers</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layersLayout">
+       <item>
+        <widget class="QListWidget" name="visualizationLayers">
+         <property name="toolTip">
+          <string>The layers drawn in the viewport, bottom first. Tick to show.</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="newLayerRow">
+         <item>
+          <widget class="QComboBox" name="visualizationNewDataset">
+           <property name="toolTip">
+            <string>The dataset the new layer shows.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="visualizationNewTechnique">
+           <property name="toolTip">
+            <string>The technique of the new layer; Automatic picks one that fits the data.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="layerButtonsRow">
+         <item>
+          <widget class="QPushButton" name="visualizationAddLayer">
+           <property name="text">
+            <string>Add</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationRemoveLayer">
+           <property name="text">
+            <string>Remove</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="layerUpButton">
+           <property name="text">
+            <string>Up</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="layerDownButton">
+           <property name="text">
+            <string>Down</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="layerPage">
+      <attribute name="label">
+       <string>Layer</string>
+      </attribute>
+      <layout class="QFormLayout" name="layerForm">
+       <item row="0" column="0">
+        <widget class="QLabel" name="techniqueLabel">
+         <property name="text">
+          <string>Technique</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="visualizationTechnique">
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="quantityLabel">
+         <property name="text">
+          <string>Quantity</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="visualizationQuantity">
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="componentLabel">
+         <property name="text">
+          <string>Component</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QComboBox" name="visualizationComponent">
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="colorMapLabel">
+         <property name="text">
+          <string>Colour map</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QComboBox" name="visualizationColorMap">
+        </widget>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="scalingLabel">
+         <property name="text">
+          <string>Scaling</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QComboBox" name="visualizationScaling">
+        </widget>
+       </item>
+       <item row="5" column="0" colspan="2">
+        <widget class="QCheckBox" name="visualizationAutomaticRange">
+         <property name="text">
+          <string>Automatic range</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="0">
+        <widget class="QLabel" name="minimumLabel">
+         <property name="text">
+          <string>Minimum</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="1">
+        <widget class="QDoubleSpinBox" name="visualizationMinimum">
+         <property name="keyboardTracking">
+          <bool>false</bool>
+         </property>
+         <property name="decimals">
+          <number>6</number>
+         </property>
+         <property name="minimum">
+          <double>-1e+30</double>
+         </property>
+         <property name="maximum">
+          <double>1e+30</double>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="0">
+        <widget class="QLabel" name="maximumLabel">
+         <property name="text">
+          <string>Maximum</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="1">
+        <widget class="QDoubleSpinBox" name="visualizationMaximum">
+         <property name="keyboardTracking">
+          <bool>false</bool>
+         </property>
+         <property name="decimals">
+          <number>6</number>
+         </property>
+         <property name="minimum">
+          <double>-1e+30</double>
+         </property>
+         <property name="maximum">
+          <double>1e+30</double>
+         </property>
+        </widget>
+       </item>
+       <item row="8" column="0">
+        <widget class="QLabel" name="bandsLabel">
+         <property name="text">
+          <string>Bands</string>
+         </property>
+        </widget>
+       </item>
+       <item row="8" column="1">
+        <widget class="QSpinBox" name="visualizationBands">
+         <property name="minimum">
+          <number>0</number>
+         </property>
+         <property name="maximum">
+          <number>64</number>
+         </property>
+         <property name="specialValueText">
+          <string>continuous</string>
+         </property>
+        </widget>
+       </item>
+       <item row="9" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="belowRow">
+         <item>
+          <widget class="QCheckBox" name="visualizationHideBelow">
+           <property name="text">
+            <string>Hide below</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QDoubleSpinBox" name="visualizationBelowValue">
+           <property name="keyboardTracking">
+            <bool>false</bool>
+           </property>
+           <property name="decimals">
+            <number>6</number>
+           </property>
+           <property name="minimum">
+            <double>-1e+30</double>
+           </property>
+           <property name="maximum">
+            <double>1e+30</double>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="10" column="0">
+        <widget class="QLabel" name="opacityLabel">
+         <property name="text">
+          <string>Opacity</string>
+         </property>
+        </widget>
+       </item>
+       <item row="10" column="1">
+        <widget class="QSlider" name="visualizationOpacity">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="minimum">
+          <number>0</number>
+         </property>
+         <property name="maximum">
+          <number>100</number>
+         </property>
+        </widget>
+       </item>
+       <item row="11" column="0" colspan="2">
+        <widget class="QWidget" name="visualizationTransferBox">
+         <layout class="QFormLayout" name="transferForm">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item row="0" column="0">
+           <widget class="QLabel" name="transferLabel">
+            <property name="text">
+             <string>Transfer function</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="visualizationTransferPreset">
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="12" column="0" colspan="2">
+        <widget class="QWidget" name="visualizationGlyphBox">
+         <layout class="QFormLayout" name="glyphForm">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item row="0" column="0">
+           <widget class="QLabel" name="glyphScaleLabel">
+            <property name="text">
+             <string>Glyph scale</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QDoubleSpinBox" name="visualizationGlyphScale">
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+            <property name="decimals">
+             <number>6</number>
+            </property>
+            <property name="minimum">
+             <double>0.0</double>
+            </property>
+            <property name="maximum">
+             <double>1000000000000.0</double>
+            </property>
+            <property name="specialValueText">
+             <string>automatic</string>
+            </property>
+            <property name="toolTip">
+             <string>Metres of glyph per unit of the quantity; automatic: the largest glyph as long as their spacing.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="strideLabel">
+            <property name="text">
+             <string>Every n-th sample</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="visualizationStride">
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>1000</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="13" column="0">
+        <widget class="QLabel" name="timeSourceLabel">
+         <property name="text">
+          <string>Time</string>
+         </property>
+        </widget>
+       </item>
+       <item row="13" column="1">
+        <widget class="QComboBox" name="visualizationTimeSource">
+         <item>
+          <property name="text">
+           <string>shared</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>fixed</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item row="14" column="0">
+        <widget class="QLabel" name="qualityLabel">
+         <property name="text">
+          <string>Quality</string>
+         </property>
+        </widget>
+       </item>
+       <item row="14" column="1">
+        <widget class="QComboBox" name="visualizationQuality">
+         <item>
+          <property name="text">
+           <string>draft</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>normal</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>high</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item row="15" column="0" colspan="2">
+        <widget class="QLabel" name="visualizationLayerProblem">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="probePage">
+      <attribute name="label">
+       <string>Probe</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="probeLayout">
+       <item>
+        <layout class="QHBoxLayout" name="probeRow">
+         <item>
+          <widget class="QDoubleSpinBox" name="visualizationProbeX">
+           <property name="keyboardTracking">
+            <bool>false</bool>
+           </property>
+           <property name="decimals">
+            <number>4</number>
+           </property>
+           <property name="minimum">
+            <double>-1000000.0</double>
+           </property>
+           <property name="maximum">
+            <double>1000000.0</double>
+           </property>
+           <property name="suffix">
+            <string> m</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QDoubleSpinBox" name="visualizationProbeY">
+           <property name="keyboardTracking">
+            <bool>false</bool>
+           </property>
+           <property name="decimals">
+            <number>4</number>
+           </property>
+           <property name="minimum">
+            <double>-1000000.0</double>
+           </property>
+           <property name="maximum">
+            <double>1000000.0</double>
+           </property>
+           <property name="suffix">
+            <string> m</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QDoubleSpinBox" name="visualizationProbeZ">
+           <property name="keyboardTracking">
+            <bool>false</bool>
+           </property>
+           <property name="decimals">
+            <number>4</number>
+           </property>
+           <property name="minimum">
+            <double>-1000000.0</double>
+           </property>
+           <property name="maximum">
+            <double>1000000.0</double>
+           </property>
+           <property name="suffix">
+            <string> m</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationProbe">
+           <property name="text">
+            <string>Read</string>
+           </property>
+           <property name="toolTip">
+            <string>Reads every dataset shown at this position (world frame, metres), at the scene's time.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="visualizationReadings">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <attribute name="horizontalHeaderStretchLastSection">
+          <bool>true</bool>
+         </attribute>
+         <column>
+          <property name="text">
+           <string>Dataset</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Value</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Unit</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Source</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="timePage">
+      <attribute name="label">
+       <string>Time</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="timeLayout">
+       <item>
+        <widget class="QSlider" name="visualizationTimeSlider">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="minimum">
+          <number>0</number>
+         </property>
+         <property name="maximum">
+          <number>1000</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="visualizationTimeLabel">
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="timeControlsRow">
+         <item>
+          <widget class="QPushButton" name="visualizationStepBack">
+           <property name="text">
+            <string>Step back</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationPlay">
+           <property name="text">
+            <string>Play</string>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationStep">
+           <property name="text">
+            <string>Step</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QDoubleSpinBox" name="visualizationSpeed">
+           <property name="keyboardTracking">
+            <bool>false</bool>
+           </property>
+           <property name="decimals">
+            <number>6</number>
+           </property>
+           <property name="minimum">
+            <double>1e-12</double>
+           </property>
+           <property name="maximum">
+            <double>1000000000000.0</double>
+           </property>
+           <property name="value">
+            <double>1.0</double>
+           </property>
+           <property name="toolTip">
+            <string>Simulated seconds per second of playback.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="visualizationLoop">
+           <property name="text">
+            <string>Loop</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="slicePage">
+      <attribute name="label">
+       <string>Slice</string>
+      </attribute>
+      <layout class="QFormLayout" name="sliceForm">
+       <item row="0" column="0">
+        <widget class="QLabel" name="sliceDatasetLabel">
+         <property name="text">
+          <string>Dataset</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="visualizationSliceDataset">
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="sliceAxisLabel">
+         <property name="text">
+          <string>Normal</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="visualizationSliceAxis">
+         <item>
+          <property name="text">
+           <string>x</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>y</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>z</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="slicePositionLabel">
+         <property name="text">
+          <string>Position</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QDoubleSpinBox" name="visualizationSlicePosition">
+         <property name="keyboardTracking">
+          <bool>false</bool>
+         </property>
+         <property name="decimals">
+          <number>3</number>
+         </property>
+         <property name="minimum">
+          <double>0.0</double>
+         </property>
+         <property name="maximum">
+          <double>1.0</double>
+         </property>
+         <property name="value">
+          <double>0.5</double>
+         </property>
+         <property name="singleStep">
+          <double>0.05</double>
+         </property>
+         <property name="toolTip">
+          <string>The plane's place across the dataset's box, 0 to 1.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QPushButton" name="visualizationAddSlice">
+         <property name="text">
+          <string>Add slice</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="cameraPage">
+      <attribute name="label">
+       <string>Camera</string>
+      </attribute>
+      <layout class="QHBoxLayout" name="cameraRow">
+       <item>
+        <widget class="QPushButton" name="visualizationViewTop">
+         <property name="text">
+          <string>Top</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="visualizationViewFront">
+         <property name="text">
+          <string>Front</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="visualizationViewRight">
+         <property name="text">
+          <string>Right</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="visualizationFrameAll">
+         <property name="text">
+          <string>Frame all</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="visualizationResetCamera">
+         <property name="text">
+          <string>Reset</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="comparePage">
+      <attribute name="label">
+       <string>Compare</string>
+      </attribute>
+      <layout class="QFormLayout" name="compareForm">
+       <item row="0" column="0">
+        <widget class="QLabel" name="compareALabel">
+         <property name="text">
+          <string>A</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="visualizationCompareA">
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="compareBLabel">
+         <property name="text">
+          <string>B</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="visualizationCompareB">
+        </widget>
+       </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QPushButton" name="visualizationCompare">
+         <property name="text">
+          <string>Show A - B</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QLabel" name="visualizationCompareResult">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="presetPage">
+      <attribute name="label">
+       <string>Presets</string>
+      </attribute>
+      <layout class="QFormLayout" name="presetForm">
+       <item row="0" column="0">
+        <widget class="QLabel" name="presetLabel">
+         <property name="text">
+          <string>Preset</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="visualizationPreset">
+        </widget>
+       </item>
+       <item row="1" column="0" colspan="2">
+        <widget class="QPushButton" name="visualizationApplyPreset">
+         <property name="text">
+          <string>Apply to the datasets shown</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QLabel" name="visualizationPresetNotes">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="stateLabel">
+         <property name="text">
+          <string>State</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QComboBox" name="visualizationStates">
+         <property name="editable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="stateRow">
+         <item>
+          <widget class="QPushButton" name="visualizationSaveState">
+           <property name="text">
+            <string>Save state</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationRestoreState">
+           <property name="text">
+            <string>Restore state</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="5" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="stateFileRow">
+         <item>
+          <widget class="QPushButton" name="visualizationExportState">
+           <property name="text">
+            <string>Export state...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="visualizationImportState">
+           <property name="text">
+            <string>Import state...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="diagnosticsPage">
+      <attribute name="label">
+       <string>Diagnostics</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="diagnosticsLayout">
+       <item>
+        <widget class="QLabel" name="visualizationDiagnostics">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignLeft|Qt::AlignTop</set>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

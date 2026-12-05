@@ -1,0 +1,31 @@
+{
+ "work": "WORK-000194",
+ "runs": [
+  {
+   "at": "2026-12-04T01:10:00.144306+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000194",
+   "request": "2026-12-02-qmake-build-order-the-core-and-req-chat-20261202-001.md",
+   "request_id": "REQ-CHAT-20261202-001",
+   "request_fingerprint": "3fee4041af00d0f764c8ff75da20efa087e0316e527e1208e287f373b2c26f60",
+   "request_code_paths": [
+    "project.pro",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261203T195547-1483056"
+   ],
+   "evidence": [
+    "VER-000197"
+   ],
+   "head": "ac748305ee62e15c10801a72cd7b3a2f420605e1",
+   "agent_id": "agent-dev-20261203192635-3bb552",
+   "fails": [],
+   "warns": [
+    "10 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

@@ -19,10 +19,13 @@
 #include "visualization/DatasetJson.h"
 #include "visualization/DerivedQuantities.h"
 #include "visualization/FieldSampling.h"
+#include "visualization/Isosurfaces.h"
+#include "visualization/VisualizationScene.h"
 
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <map>
 
 using namespace resonant;
 namespace vis = resonant::visualization;
@@ -517,4 +520,97 @@ TEST(VisualizationAdapters, LayeredInterfacesShowTheirStates)
     auto g = coupling::layeredGeometry(r, {"core", "skin"});
     ASSERT_TRUE(g);
     EXPECT_EQ(g.value()->regions[0].kind, "layer");
+}
+
+// REQ-CHAT-20261203-002: an isosurface layer of a full-wave run's three-dimensional peak pressure or
+// exposure was accepted by the layer check (what a demonstration step and the dock ask) and then
+// refused by the extraction, so the view stayed empty with no message. The check and the extraction
+// now ask one rule (isosurfaceSource): for every kind of scalar volume the check accepts exactly what
+// the extraction draws, and refuses the rest with the extraction's own reason.
+TEST(VisualizationAdapters, TheLayerCheckAcceptsTheIsosurfacesTheExtractionDrawsAndRefusesTheRestForItsReason)
+{
+    // A full-wave run over a 9^3 region whose every recorded quantity is r^2: a sphere at each level.
+    auto run = std::make_shared<fdtd::FdtdResult>();
+    run->name = "run";
+    run->metadata.solverId = "acoustic.fdtd";
+    acoustics::GridFrame& frame = run->plan.frame;
+    frame.origin = Vec3(-1, -1, -1);
+    frame.axisU = Vec3(2, 0, 0);
+    frame.axisV = Vec3(0, 2, 0);
+    frame.axisW = Vec3(0, 0, 2);
+    frame.nu = frame.nv = frame.nw = 9;
+    run->output.backend = "cpu (double precision)";
+    std::vector<float> squared(frame.pointCount());
+    for (int k = 0; k < 9; ++k)
+        for (int j = 0; j < 9; ++j)
+            for (int i = 0; i < 9; ++i)
+                squared[frame.index(i, j, k)] = static_cast<float>(frame.point(i, j, k).squaredNorm());
+    run->output.snapshotStride = 1;
+    run->output.snapshotCells = {9, 9, 9};
+    run->output.snapshotTimes = {1e-4};
+    run->output.snapshots = {squared};
+    run->output.peakMap = squared;
+    run->output.exposure = squared;
+
+    vis::DatasetRegistry registry;
+    const auto add = [&](const std::string& id, Result<vis::FieldDataset> d) {
+        ASSERT_TRUE(d) << id << ": " << d.message();
+        registry.add(id, std::make_shared<const vis::FieldDataset>(d.take()));
+    };
+    add("snapshots", coupling::fdtdSnapshotDataset(run));         // linear between the cell centres
+    add("peak", coupling::fdtdStatisticDataset(run, "peak"));      // a per-cell statistic: nearest-sample
+    add("exposure", coupling::fdtdStatisticDataset(run, "exposure"));
+    ASSERT_TRUE(registry.field("snapshots"));
+    // The same samples declared otherwise between them: known at the samples only; values per cell.
+    const vis::FieldDataset linear = *registry.field("snapshots");
+    vis::FieldDataset samplesOnly = linear;
+    samplesOnly.metadata.interpolation = vis::Interpolation::None;
+    add("samples-only", samplesOnly);
+    vis::FieldDataset perCell = linear;
+    perCell.association = vis::Association::Cell;
+    perCell.metadata.interpolation = vis::Interpolation::CellConstant;
+    perCell.frames.resize(1);
+    perCell.frames[0].components[0] = vis::ValueView::own(std::vector<double>(512, 0.5));
+    add("per-cell", perCell);
+
+    vis::LayerStack stack;
+    std::map<std::string, bool> accepted;
+    for (const std::string& id : registry.ids()) {
+        vis::Layer layer;
+        layer.technique = vis::Technique::Isosurface;
+        layer.dataset = id;
+        layer.levels = {0.25};
+        const Status check = stack.check(layer, registry);
+        const auto extracted = vis::isosurfaces(*registry.field(id), 0, layer.levels);
+        accepted[id] = check.ok();
+        ASSERT_EQ(check.ok(), extracted.ok()) << id << ": the check says '" << check.message() << "', the extraction '" << extracted.message() << "'";
+        if (!check) {
+            EXPECT_EQ(check.message(), extracted.message()) << id;
+            EXPECT_EQ(check.message(), vis::isosurfaceSource(*registry.field(id)).message()) << id;
+            continue;
+        }
+        // What is accepted is drawn: the sphere of radius 1/2 (area pi, to the coarse grid's accuracy).
+        ASSERT_EQ(extracted.value().surfaces.size(), 1u);
+        EXPECT_FALSE(extracted.value().surfaces[0].triangles.empty()) << id;
+        EXPECT_NEAR(extracted.value().surfaces[0].area, kPiValue, 0.3 * kPiValue) << id;
+    }
+    EXPECT_TRUE(accepted.at("snapshots"));
+    for (const char* id : {"peak", "exposure", "samples-only", "per-cell"})
+        EXPECT_FALSE(accepted.at(id)) << id;
+    // The reason names the data and what to do: a peak (nearest-sample) can be shown as a volume, and the
+    // volume check, which asks the volume layer's own rule, accepts it; a per-cell dataset is not a volume.
+    const std::string peakReason = vis::isosurfaceSource(*registry.field("peak")).message();
+    EXPECT_NE(peakReason.find("nearest-sample"), std::string::npos) << peakReason;
+    EXPECT_NE(peakReason.find("peak |p|"), std::string::npos) << peakReason;
+    EXPECT_NE(peakReason.find("as a volume"), std::string::npos) << peakReason;
+    vis::Layer volume;
+    volume.technique = vis::Technique::Volume;
+    volume.dataset = "peak";
+    EXPECT_TRUE(stack.check(volume, registry)) << stack.check(volume, registry).message();
+    volume.dataset = "per-cell";
+    const Status cellVolume = stack.check(volume, registry);
+    ASSERT_FALSE(cellVolume);
+    EXPECT_EQ(cellVolume.message(), vis::volumeSource(*registry.field("per-cell")).message());
+    EXPECT_NE(cellVolume.message().find("point association"), std::string::npos);
+    EXPECT_EQ(vis::isosurfaceSource(*registry.field("per-cell")).message().find("as a volume"), std::string::npos);
 }

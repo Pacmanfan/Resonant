@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DistributedPanel</class>
+ <widget class="QWidget" name="DistributedPanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="systemRow">
+     <item><widget class="QLabel" name="systemLabel"><property name="text"><string>System</string></property></widget></item>
+     <item><widget class="QComboBox" name="systemCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+     <item><widget class="QPushButton" name="newButton"><property name="text"><string>New system</string></property><property name="toolTip"><string>A new distributed system in air at 20 degC with no nodes: one undoable step.</string></property></widget></item>
+     <item><widget class="QPushButton" name="deleteButton"><property name="text"><string>Delete</string></property><property name="toolTip"><string>Remove the system from the project (one undoable step); its network operation ends.</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QSplitter" name="splitter">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <widget class="QWidget" name="mapPane">
+      <layout class="QVBoxLayout" name="mapLayout">
+       <item><widget class="NetworkView" name="networkView"/></item>
+       <item>
+        <layout class="QHBoxLayout" name="filterRow">
+         <item><widget class="QCheckBox" name="physicalCheck"><property name="text"><string>Physical couplings</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="informationCheck"><property name="text"><string>Information channels</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="labelsCheck"><property name="text"><string>Labels</string></property><property name="checked"><bool>true</bool></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="filterRow2">
+         <item><widget class="QComboBox" name="kindFilterCombo"><property name="toolTip"><string>Show only the nodes of one kind.</string></property></widget></item>
+         <item><widget class="QCheckBox" name="aroundCheck"><property name="text"><string>Around the selected node</string></property></widget></item>
+         <item><widget class="QSpinBox" name="depthSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>6</number></property><property name="value"><number>1</number></property><property name="toolTip"><string>How many relations away from the selected node to show.</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QTabWidget" name="sections">
+      <property name="currentIndex"><number>0</number></property>
+      <widget class="QWidget" name="networkTab">
+       <attribute name="title"><string>Network</string></attribute>
+       <layout class="QVBoxLayout" name="networkTabLayout">
+        <item>
+         <widget class="QScrollArea" name="editorScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="editorContents">
+           <layout class="QVBoxLayout" name="editorLayout">
+            <item>
+             <widget class="QTableWidget" name="nodesTable">
+              <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+              <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+              <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+              <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+              <column><property name="text"><string>Node</string></property></column>
+              <column><property name="text"><string>Kind</string></property></column>
+              <column><property name="text"><string>Operating state</string></property></column>
+              <column><property name="text"><string>x (m)</string></property></column>
+              <column><property name="text"><string>y (m)</string></property></column>
+              <column><property name="text"><string>z (m)</string></property></column>
+              <column><property name="text"><string>Controller</string></property></column>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="nodeGroup">
+              <property name="title"><string>Node</string></property>
+              <layout class="QGridLayout" name="nodeGrid">
+               <item row="0" column="0"><widget class="QLabel" name="nodeIdLabel"><property name="text"><string>Id</string></property></widget></item>
+               <item row="0" column="1"><widget class="QLineEdit" name="nodeIdEdit"><property name="placeholderText"><string>E5</string></property></widget></item>
+               <item row="0" column="2"><widget class="QLabel" name="nodeKindLabel"><property name="text"><string>Kind</string></property></widget></item>
+               <item row="0" column="3"><widget class="QComboBox" name="nodeKindCombo"/></item>
+               <item row="1" column="0"><widget class="QLabel" name="positionLabel"><property name="text"><string>x, y, z (m)</string></property></widget></item>
+               <item row="1" column="1"><widget class="QDoubleSpinBox" name="nodeXSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>-1000.0</double></property><property name="maximum"><double>1000.0</double></property><property name="singleStep"><double>0.05</double></property></widget></item>
+               <item row="1" column="2"><widget class="QDoubleSpinBox" name="nodeYSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>-1000.0</double></property><property name="maximum"><double>1000.0</double></property><property name="singleStep"><double>0.05</double></property></widget></item>
+               <item row="1" column="3"><widget class="QDoubleSpinBox" name="nodeZSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>-1000.0</double></property><property name="maximum"><double>1000.0</double></property><property name="singleStep"><double>0.05</double></property></widget></item>
+               <item row="2" column="0"><widget class="QCheckBox" name="apertureCheck"><property name="text"><string>Acoustic aperture</string></property><property name="checked"><bool>true</bool></property></widget></item>
+               <item row="2" column="1"><widget class="QCheckBox" name="portCheck"><property name="text"><string>Message port</string></property><property name="checked"><bool>true</bool></property></widget></item>
+               <item row="2" column="2"><widget class="QCheckBox" name="sensorCheck"><property name="text"><string>Pressure sensor</string></property><property name="checked"><bool>true</bool></property></widget></item>
+               <item row="2" column="3"><widget class="QDoubleSpinBox" name="actuatorSpin"><property name="decimals"><number>5</number></property><property name="maximum"><double>1.0</double></property><property name="singleStep"><double>0.0005</double></property><property name="suffix"><string> m^3/s</string></property><property name="toolTip"><string>The largest volume velocity of a source at the aperture (0: no actuator).</string></property></widget></item>
+               <item row="3" column="0"><widget class="QPushButton" name="addNodeButton"><property name="text"><string>Add node</string></property></widget></item>
+               <item row="3" column="1"><widget class="QPushButton" name="moveButton"><property name="text"><string>Move selected here</string></property><property name="toolTip"><string>Moves the selected node to x, y, z (or drag it on the map): one undoable step.</string></property></widget></item>
+               <item row="3" column="2"><widget class="QComboBox" name="modeCombo"/></item>
+               <item row="3" column="3"><widget class="QPushButton" name="setModeButton"><property name="text"><string>Set operating state</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="connectGroup">
+              <property name="title"><string>Connections</string></property>
+              <layout class="QGridLayout" name="connectGrid">
+               <item row="0" column="0"><widget class="QComboBox" name="fromCombo"/></item>
+               <item row="0" column="1"><widget class="QComboBox" name="toCombo"/></item>
+               <item row="0" column="2"><widget class="QComboBox" name="couplingModelCombo"><property name="toolTip"><string>A coupling model of the catalogue: a coupling is computed by physics, never a gain.</string></property></widget></item>
+               <item row="0" column="3"><widget class="QPushButton" name="connectButton"><property name="text"><string>Couple physically</string></property></widget></item>
+               <item row="1" column="0"><widget class="QLabel" name="latencyLabel"><property name="text"><string>Latency</string></property></widget></item>
+               <item row="1" column="1"><widget class="QDoubleSpinBox" name="latencySpin"><property name="decimals"><number>2</number></property><property name="maximum"><double>10000.0</double></property><property name="value"><double>2.0</double></property><property name="suffix"><string> ms</string></property></widget></item>
+               <item row="1" column="2"><widget class="QLabel" name="channelNote"><property name="text"><string>digital, every message kind</string></property></widget></item>
+               <item row="1" column="3"><widget class="QPushButton" name="channelButton"><property name="text"><string>Add information channel</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="mediumGroup">
+              <property name="title"><string>Environment, timing and coordination</string></property>
+              <layout class="QGridLayout" name="mediumGrid">
+               <item row="0" column="0"><widget class="QDoubleSpinBox" name="densitySpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>30000.0</double></property><property name="value"><double>1.204</double></property><property name="suffix"><string> kg/m^3</string></property></widget></item>
+               <item row="0" column="1"><widget class="QDoubleSpinBox" name="soundSpeedSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>20000.0</double></property><property name="value"><double>343.0</double></property><property name="suffix"><string> m/s</string></property></widget></item>
+               <item row="0" column="2"><widget class="QPushButton" name="mediumButton"><property name="text"><string>Set medium</string></property></widget></item>
+               <item row="1" column="0"><widget class="QComboBox" name="architectureCombo"/></item>
+               <item row="1" column="1"><widget class="QComboBox" name="centralCombo"><property name="toolTip"><string>The central or supervisory node.</string></property></widget></item>
+               <item row="1" column="2"><widget class="QComboBox" name="targetCombo"><property name="toolTip"><string>The node whose sensor measures the shared objective.</string></property></widget></item>
+               <item row="1" column="3"><widget class="QPushButton" name="coordinationButton"><property name="text"><string>Set coordination</string></property></widget></item>
+               <item row="2" column="0"><widget class="QDoubleSpinBox" name="clockOffsetSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>-1000.0</double></property><property name="maximum"><double>1000.0</double></property><property name="suffix"><string> ms offset</string></property></widget></item>
+               <item row="2" column="1"><widget class="QDoubleSpinBox" name="clockDriftSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>-10000.0</double></property><property name="maximum"><double>10000.0</double></property><property name="suffix"><string> ppm drift</string></property></widget></item>
+               <item row="2" column="2"><widget class="QPushButton" name="clockButton"><property name="text"><string>Set the selected node's clock</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="editGroup">
+              <property name="title"><string>Any edit (sensors, actuators, controllers, objectives, ports, ...)</string></property>
+              <layout class="QVBoxLayout" name="editLayout">
+               <item><widget class="QComboBox" name="editOperationCombo"><property name="toolTip"><string>Fills in a template of the chosen edit for the selected node.</string></property></widget></item>
+               <item><widget class="QPlainTextEdit" name="editText"><property name="minimumSize"><size><width>0</width><height>90</height></size></property><property name="placeholderText"><string>An edit as JSON, e.g. {"operation": "setPolicy", "node": "E1", "policy": {...}}</string></property></widget></item>
+               <item><widget class="QPushButton" name="applyEditButton"><property name="text"><string>Apply edit</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="inspectorTab">
+       <attribute name="title"><string>Inspector</string></attribute>
+       <layout class="QVBoxLayout" name="inspectorLayout">
+        <item><widget class="QLabel" name="inspectedLabel"><property name="text"><string>Select a node on the map or in the table.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item>
+         <widget class="QTreeWidget" name="inspectorTree">
+          <property name="columnCount"><number>2</number></property>
+          <column><property name="text"><string>Section</string></property></column>
+          <column><property name="text"><string>Value</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="operationTab">
+       <attribute name="title"><string>Operation</string></attribute>
+       <layout class="QVBoxLayout" name="operationTabLayout">
+        <item>
+         <widget class="QScrollArea" name="operationScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="operationContents">
+           <layout class="QVBoxLayout" name="operationLayout">
+        <item>
+         <layout class="QHBoxLayout" name="runParameters">
+          <item><widget class="QDoubleSpinBox" name="frequencySpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>1000000.0</double></property><property name="value"><double>1000.0</double></property><property name="suffix"><string> Hz</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="epochSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>10.0</double></property><property name="value"><double>0.05</double></property><property name="suffix"><string> s epoch</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="durationSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>100000.0</double></property><property name="value"><double>6.0</double></property><property name="suffix"><string> s planned</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="pilotSpin"><property name="decimals"><number>2</number></property><property name="maximum"><double>10000.0</double></property><property name="value"><double>4.0</double></property><property name="suffix"><string> s pilot period</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="runButtons">
+          <item><widget class="QPushButton" name="initializeButton"><property name="text"><string>Initialize</string></property></widget></item>
+          <item><widget class="QPushButton" name="startButton"><property name="text"><string>Start</string></property></widget></item>
+          <item><widget class="QPushButton" name="pauseButton"><property name="text"><string>Pause</string></property></widget></item>
+          <item><widget class="QPushButton" name="stepButton"><property name="text"><string>Step</string></property></widget></item>
+          <item><widget class="QPushButton" name="resumeButton"><property name="text"><string>Resume</string></property></widget></item>
+          <item><widget class="QPushButton" name="stopButton"><property name="text"><string>Stop</string></property></widget></item>
+          <item><widget class="QPushButton" name="resetButton"><property name="text"><string>Reset</string></property></widget></item>
+         </layout>
+        </item>
+        <item><widget class="QLabel" name="stateLabel"><property name="text"><string>No run.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QLabel" name="clocksLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item>
+         <layout class="QHBoxLayout" name="faultRow">
+          <item><widget class="QComboBox" name="faultKindCombo"/></item>
+          <item><widget class="QComboBox" name="faultTargetCombo"><property name="toolTip"><string>The node, channel, coupling or port (node.interface) the fault acts on.</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="faultValueSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>1000.0</double></property><property name="toolTip"><string>The fault's value: an extra delay (s), the remaining authority, a synchronization gain.</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="faultDurationSpin"><property name="decimals"><number>2</number></property><property name="maximum"><double>100000.0</double></property><property name="value"><double>1.0</double></property><property name="suffix"><string> s</string></property><property name="toolTip"><string>How long the fault lasts from now (0: until the end).</string></property></widget></item>
+          <item><widget class="QPushButton" name="faultButton"><property name="text"><string>Introduce fault now</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="changeRow">
+          <item><widget class="QDoubleSpinBox" name="liveDensitySpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>30000.0</double></property><property name="value"><double>1.204</double></property><property name="suffix"><string> kg/m^3</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="liveSoundSpeedSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>20000.0</double></property><property name="value"><double>343.0</double></property><property name="suffix"><string> m/s</string></property></widget></item>
+          <item><widget class="QPushButton" name="environmentButton"><property name="text"><string>Change the medium now</string></property><property name="toolTip"><string>The true physics changes from the next epoch; the nodes are not told.</string></property></widget></item>
+          <item><widget class="QComboBox" name="liveModeNodeCombo"/></item>
+          <item><widget class="QComboBox" name="liveModeCombo"/></item>
+          <item><widget class="QPushButton" name="liveModeButton"><property name="text"><string>Reconfigure now</string></property></widget></item>
+         </layout>
+        </item>
+        <item><widget class="PlotWidget" name="operationPlot"><property name="minimumSize"><size><width>0</width><height>160</height></size></property></widget></item>
+        <item><widget class="QPlainTextEdit" name="operationLog"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>110</height></size></property></widget></item>
+        <item>
+         <widget class="QGroupBox" name="strategiesGroup">
+          <property name="title"><string>Compare operating strategies (the same measures for every variant)</string></property>
+          <layout class="QVBoxLayout" name="strategiesLayout">
+           <item><widget class="QPlainTextEdit" name="strategiesText"><property name="maximumSize"><size><width>16777215</width><height>80</height></size></property></widget></item>
+           <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Compare</string></property></widget></item>
+           <item>
+            <widget class="QTableWidget" name="strategiesTable">
+             <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             <column><property name="text"><string>Variant</string></property></column>
+             <column><property name="text"><string>Mean efficiency</string></property></column>
+             <column><property name="text"><string>Final efficiency</string></property></column>
+             <column><property name="text"><string>Control energy (J)</string></property></column>
+             <column><property name="text"><string>Communication (J)</string></property></column>
+             <column><property name="text"><string>Messages</string></property></column>
+             <column><property name="text"><string>Detections</string></property></column>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="analysisTab">
+       <attribute name="title"><string>Analysis</string></attribute>
+       <layout class="QVBoxLayout" name="analysisLayout">
+        <item>
+         <layout class="QHBoxLayout" name="analysisRow">
+          <item><widget class="QComboBox" name="driveCombo"><property name="toolTip"><string>What the actuators do in the steady state analysed: every one at its maximum in phase, phased on the target (the coherent optimum), or none.</string></property></widget></item>
+          <item><widget class="QCheckBox" name="faultImpactCheck"><property name="text"><string>Fault impact</string></property><property name="checked"><bool>true</bool></property><property name="toolTip"><string>Recalculates the network without each driven node (one more solve per node).</string></property></widget></item>
+          <item><widget class="QPushButton" name="analyzeButton"><property name="text"><string>Analyze</string></property></widget></item>
+          <item><widget class="QPushButton" name="can1Button"><property name="text"><string>CAN-1 study</string></property><property name="toolTip"><string>The reference study of cooperating nodes on the selected system: independent operation, centralized and decentralized coordination, material states, a fault and its recovery, synchronization - every outcome calculated.</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTreeWidget" name="analysisTree">
+          <property name="columnCount"><number>2</number></property>
+          <column><property name="text"><string>View</string></property></column>
+          <column><property name="text"><string>Value</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="visualizationTab">
+       <attribute name="title"><string>Visualization</string></attribute>
+       <layout class="QVBoxLayout" name="visualizationTabLayout">
+        <item>
+         <widget class="QScrollArea" name="visualizationScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="visualizationContents">
+           <layout class="QVBoxLayout" name="visualizationLayout">
+        <item>
+         <layout class="QHBoxLayout" name="sceneRow">
+          <item><widget class="QPushButton" name="sceneButton"><property name="text"><string>Compute datasets</string></property><property name="toolTip"><string>The datasets of the running operation (its last epoch and its record), or of the steady state of the chosen drive.</string></property></widget></item>
+          <item><widget class="QPushButton" name="viewportButton"><property name="text"><string>Show in viewport</string></property></widget></item>
+          <item><widget class="QPushButton" name="plotSeriesButton"><property name="text"><string>Plot series</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTreeWidget" name="datasetsTree">
+          <property name="columnCount"><number>4</number></property>
+          <column><property name="text"><string>Domain</string></property></column>
+          <column><property name="text"><string>Dataset</string></property></column>
+          <column><property name="text"><string>Unit</string></property></column>
+          <column><property name="text"><string>Shown as</string></property></column>
+         </widget>
+        </item>
+        <item><widget class="PlotWidget" name="seriesPlot"><property name="minimumSize"><size><width>0</width><height>150</height></size></property></widget></item>
+        <item>
+         <widget class="QTableWidget" name="pathwayTable">
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="toolTip"><string>The network's energy pathway (the Sankey bands of the network ledger): physical energy only; control overhead is booked outside the physical balance.</string></property>
+          <column><property name="text"><string>From</string></property></column>
+          <column><property name="text"><string>To</string></property></column>
+          <column><property name="text"><string>Role</string></property></column>
+          <column><property name="text"><string>Power (W)</string></property></column>
+          <column><property name="text"><string>Width</string></property></column>
+         </widget>
+        </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>NetworkView</class><extends>QWidget</extends><header>NetworkView.h</header><container>1</container></customwidget>
+  <customwidget><class>PlotWidget</class><extends>QWidget</extends><header>PlotWidget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

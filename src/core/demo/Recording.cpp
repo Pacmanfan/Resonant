@@ -4,6 +4,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
+#include <map>
+#include <mutex>
 #include <set>
 
 namespace resonant::demo {
@@ -302,11 +305,52 @@ const std::vector<RecordingProfile>& recordingProfiles()
     return profiles;
 }
 
+namespace {
+// The added profiles: a deque, so a pointer to one stays valid when others are added; replaced ones stay
+// in it, hidden by the newer one of the same id.
+std::mutex& addedMutex()
+{
+    static std::mutex m;
+    return m;
+}
+std::deque<RecordingProfile>& added()
+{
+    static std::deque<RecordingProfile> profiles;
+    return profiles;
+}
+}  // namespace
+
+void addRecordingProfiles(const std::vector<RecordingProfile>& profiles)
+{
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (const RecordingProfile& p : profiles) {
+        const bool builtIn = std::any_of(recordingProfiles().begin(), recordingProfiles().end(), [&](const RecordingProfile& b) { return b.id == p.id; });
+        if (!builtIn)
+            added().push_back(p);
+    }
+}
+
+std::vector<RecordingProfile> allRecordingProfiles()
+{
+    std::vector<RecordingProfile> all = recordingProfiles();
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (auto it = added().begin(); it != added().end(); ++it) {
+        const bool newer = std::any_of(std::next(it), added().end(), [&](const RecordingProfile& later) { return later.id == it->id; });
+        if (!newer)
+            all.push_back(*it);
+    }
+    return all;
+}
+
 const RecordingProfile* findRecordingProfile(std::string_view id)
 {
     for (const RecordingProfile& p : recordingProfiles())
         if (p.id == id)
             return &p;
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (auto it = added().rbegin(); it != added().rend(); ++it)
+        if (it->id == id)
+            return &*it;
     return nullptr;
 }
 
@@ -377,12 +421,37 @@ bool isMachineMeasurement(std::string_view key)
 namespace {
 
 // The differences found: all counted, the first ones kept.
+// The class of a difference, from where it was found (RecordingComparison).
+enum class DifferenceClass { Scientific, Presentation, Rendering };
+
+DifferenceClass classify(const std::string& line)
+{
+    const auto starts = [&](const char* prefix) { return line.rfind(prefix, 0) == 0; };
+    if (starts("a recording has no reproduction record"))
+        return DifferenceClass::Scientific;  // what it was made from is unknown: never an acceptable variation
+    if (line.find(": the pictures differ") != std::string::npos || line.find("without the SHA-256 of their pixels") != std::string::npos)
+        return DifferenceClass::Rendering;
+    for (const char* p : {"reproduction.configuration", "reproduction.application", "reproduction.solvers", "reproduction.datasets",
+                          "reproduction.seeds", "profile", "sequence", "status", "steps"})
+        if (starts(p))
+            return DifferenceClass::Scientific;
+    if (starts("frame ") && line.find(" simulationSeconds") != std::string::npos)
+        return DifferenceClass::Scientific;
+    return DifferenceClass::Presentation;
+}
+
 struct Differences {
     std::vector<std::string> lines;
     long long total = 0;
+    long long scientific = 0, presentation = 0, rendering = 0;
     void add(std::string line)
     {
         ++total;
+        switch (classify(line)) {
+        case DifferenceClass::Scientific: ++scientific; break;
+        case DifferenceClass::Presentation: ++presentation; break;
+        case DifferenceClass::Rendering: ++rendering; break;
+        }
         if (lines.size() < RecordingComparison::kMaxDifferences)
             lines.push_back(std::move(line));
     }
@@ -453,13 +522,92 @@ nlohmann::json member(const nlohmann::json& j, const char* key)
 
 }  // namespace
 
+nlohmann::json FrameIndexCheck::toJson() const
+{
+    return {{"ok", ok()},     {"frames", frames},         {"missing", missing}, {"repeated", repeated},
+            {"outOfOrder", outOfOrder}, {"offClock", offClock}, {"problems", problems}};
+}
+
+FrameIndexCheck checkFrameIndex(const nlohmann::json& index, bool frameClock)
+{
+    FrameIndexCheck c;
+    const nlohmann::json list = member(index, "frames");
+    const double fps = member(index, "fps").is_number() ? member(index, "fps").get<double>() : 0.0;
+    if (!list.is_array()) {
+        c.problems.push_back("the frame index has no list of frames");
+        return c;
+    }
+    c.frames = static_cast<long long>(list.size());
+    std::map<long long, int> seen;
+    double previous = -1.0;
+    for (size_t k = 0; k < list.size(); ++k) {
+        const std::string name = list[k].is_object() ? list[k].value("frame", std::string()) : std::string();
+        long long number = -1;
+        if (name.size() == 16 && name.rfind("frame-", 0) == 0 && name.compare(12, 4, ".png") == 0 &&
+            std::all_of(name.begin() + 6, name.begin() + 12, [](char ch) { return ch >= '0' && ch <= '9'; }))
+            number = std::stoll(name.substr(6, 6));
+        if (number < 0) {
+            c.problems.push_back("frame " + std::to_string(k) + " is not named frame-NNNNNN.png ('" + name + "')");
+            continue;
+        }
+        if (++seen[number] == 2)
+            c.repeated.push_back(number);
+        const double t = list[k].is_object() && list[k].contains("seconds") && list[k]["seconds"].is_number() ? list[k]["seconds"].get<double>() : -1.0;
+        if (k > 0 && !(t > previous))
+            ++c.outOfOrder;
+        if (frameClock && fps > 0.0 && std::abs(t - static_cast<double>(number) / fps) > 1e-6)
+            ++c.offClock;
+        previous = t;
+    }
+    const long long last = seen.empty() ? -1 : seen.rbegin()->first;
+    for (long long n = 0; n <= last; ++n)
+        if (!seen.count(n))
+            c.missing.push_back(n);
+    const auto listed = [](const std::vector<long long>& v) {
+        std::string out;
+        for (size_t k = 0; k < v.size() && k < 10; ++k)
+            out += (k ? ", " : "") + std::to_string(v[k]);
+        return v.size() > 10 ? out + ", ..." : out;
+    };
+    if (!c.missing.empty())
+        c.problems.push_back(std::to_string(c.missing.size()) + " frame(s) missing: " + listed(c.missing));
+    if (!c.repeated.empty())
+        c.problems.push_back(std::to_string(c.repeated.size()) + " frame(s) listed more than once: " + listed(c.repeated));
+    if (c.outOfOrder > 0)
+        c.problems.push_back(std::to_string(c.outOfOrder) + " frame(s) not after the frame before them");
+    if (c.offClock > 0)
+        c.problems.push_back(std::to_string(c.offClock) + " frame(s) not at their frame number over the rate");
+    return c;
+}
+
 nlohmann::json RecordingComparison::toJson() const
 {
-    nlohmann::json j = {{"reproduced", reproduced}, {"frames", frames}, {"identicalPictures", identicalPictures}, {"differences", differences},
+    nlohmann::json j = {{"reproduced", reproduced},
+                        {"scientificallyReproduced", scientificallyReproduced},
+                        {"presentationReproduced", presentationReproduced},
+                        {"verdict", verdict()},
+                        {"frames", frames},
+                        {"identicalPictures", identicalPictures},
+                        {"differencesByClass",
+                         {{"scientific", scientificDifferences}, {"presentation", presentationDifferences}, {"rendering", renderingDifferences}}},
+                        {"differences", differences},
                         {"notes", notes}};
     if (moreDifferences > 0)
         j["moreDifferences"] = moreDifferences;
     return j;
+}
+
+std::string RecordingComparison::verdict() const
+{
+    if (reproduced)
+        return "reproduced: the same results, presentation and pictures";
+    if (presentationReproduced)
+        return "scientifically reproduced, with an acceptable rendering variation: " + std::to_string(renderingDifferences) +
+               " frame(s) differ in their pixels only";
+    if (scientificallyReproduced)
+        return "scientifically reproduced; the presentation differs in " + std::to_string(presentationDifferences) +
+               " place(s) (camera, visualization, timing or frames)";
+    return "not reproduced: " + std::to_string(scientificDifferences) + " scientific difference(s) (configuration, versions, data or results)";
 }
 
 RecordingComparison compareRecordings(const nlohmann::json& manifestA, const nlohmann::json& framesA, const nlohmann::json& manifestB,
@@ -525,6 +673,11 @@ RecordingComparison compareRecordings(const nlohmann::json& manifestA, const nlo
             out.add(std::to_string(unhashed) + " frame(s) without the SHA-256 of their pixels: their pictures were not compared");
     }
     c.reproduced = out.total == 0;
+    c.scientificDifferences = out.scientific;
+    c.presentationDifferences = out.presentation;
+    c.renderingDifferences = out.rendering;
+    c.scientificallyReproduced = out.scientific == 0;
+    c.presentationReproduced = out.scientific == 0 && out.presentation == 0;
     c.moreDifferences = out.total - static_cast<long long>(out.lines.size());
     c.differences = std::move(out.lines);
     return c;

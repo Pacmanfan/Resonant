@@ -1,0 +1,64 @@
+{
+ "work": "WORK-000206",
+ "runs": [
+  {
+   "at": "2026-12-04T06:14:20.923705+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000206",
+   "request": "2026-11-28-13-distributed-physical-system-req-chat-20261128-178.md",
+   "request_id": "REQ-CHAT-20261128-178",
+   "request_fingerprint": "081130f8a2d86877fe0f68336c4164c32733411b1501c6d624af18a4f1525d7f",
+   "request_code_paths": [
+    "examples/distributed/cooperative-focusing.resonant",
+    "proto/resonant/v1/distributed/distributed_service.proto",
+    "python/tests/test_distributed_api.py",
+    "src/app/DistributedController.cpp",
+    "src/app/DistributedController.h",
+    "src/app/DistributedPanel.cpp",
+    "src/app/DistributedPanel.h",
+    "src/app/JsonTree.cpp",
+    "src/app/JsonTree.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/NetworkView.cpp",
+    "src/app/NetworkView.h",
+    "src/app/SceneDatasets.cpp",
+    "src/app/SceneDatasets.h",
+    "src/app/forms/DistributedPanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/DistributedAnalysis.cpp",
+    "src/core/coupling/DistributedAnalysis.h",
+    "src/core/coupling/DistributedCoordination.cpp",
+    "src/core/coupling/DistributedCoordination.h",
+    "src/core/coupling/DistributedOperations.cpp",
+    "src/core/coupling/DistributedOperations.h",
+    "src/core/coupling/DistributedSession.cpp",
+    "src/core/coupling/DistributedSession.h",
+    "src/core/coupling/DistributedVisualization.cpp",
+    "src/core/coupling/DistributedVisualization.h",
+    "src/core/services/DistributedServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_distributed_panel.cpp",
+    "tests/core/test_distributed_studio.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261204T005406-3690827"
+   ],
+   "evidence": [
+    "VER-000213"
+   ],
+   "head": "3709349cebb576727e25d6daa8db966a7f93263a",
+   "agent_id": "agent-dev-20261203215921-9d1c49",
+   "fails": [],
+   "warns": [
+    "6 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

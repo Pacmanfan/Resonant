@@ -26,7 +26,7 @@ data model, and the order of the stages.
 | Energy accounting | `accounting/` (`Ledger`, `AccountingSystem`, `evaluate`) | network ledgers: nodes as entities, physical couplings as exchanges; information channels never enter a ledger (stage 5) | works |
 | Sensors, clocks, laboratory | `experiments/` (`ClockDomain` with offset, drift and uncertainty; synchronization; calibration), `laboratory/` (import, compare, calibrate, validate) | node clocks (stage 3); measurement association and validation (stage 7) | works; the laboratory's model links need a distributed-system kind (stage 7) |
 | Optimization | `optimization/` (problems, engine, robust, multi-fidelity) | centralized and decentralized optimization (stage 5) | works for one problem; no decomposition across agents |
-| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | the patterns exist; nothing distributed yet |
+| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | stage 6: the Distributed Systems panel, the datasets of the visualization data model, `DistributedSystemService` (its MCP tool rows still open; `docs/distributed/STUDIO_AND_AUTOMATION.md`); Demo U is stage 7 (delivered, `docs/distributed/DEMO_U.md`) |
 
 **Not found, and not claimed:**
 
@@ -58,8 +58,11 @@ coupling/Distributed*  (stage 2 on: the physics, in coupling; DistributedNetwork
    |-- accounting      network ledgers                                  (stage 5)
    `-- optimization    centralized and distributed optimization         (stage 5)
 
-app/ (stage 6): the Distributed Physical Systems Studio on the scene, visualization and
-Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
+coupling/Distributed{Session,Operations,Analysis,Visualization}  (stage 6: the operation session,
+   the named edits and evaluations, inspection and analysis, the datasets; visualization/ for the data model)
+services/DistributedServices, proto/resonant/v1/distributed  (stage 6: the service and the API)
+app/DistributedPanel, NetworkView  (stage 6: the Distributed Physical Systems Studio, its map, and the
+   visualization workspace for its datasets)
 ```
 
 ## What is reused, extended or new
@@ -81,8 +84,19 @@ Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
   - information channels with transports and message kinds;
   - regions and measurable objectives;
   - the relation of two nodes.
-- **Partial:** a node's local policy is declared, not executed (stage 3). Material-state
-  cooperation depends on fpcm mechanisms, which are not executed yet (stage 4).
+- **Executed since stage 3:** a local policy whose law is in the catalogue
+  (`distributed::coordinationLaws()`) runs in `coupling/DistributedCoordination` with its
+  sensors, clock and messages (`docs/physics/DISTRIBUTED_CONTROL.md`); a learned policy stays
+  declared (no training data).
+- **Executed since stage 4:** material ports on the `piezoelectric.shunt-stiffness` mechanism,
+  through the chain command -> actual shunt -> Y_eff -> network
+  (`docs/physics/DISTRIBUTED_MATERIALS.md`). **Partial:** the other fpcm mechanisms have no
+  port model.
+- **Operated since stage 6:** the coordination run is a resumable engine
+  (`CoordinationEngine`; `runCoordination` is it stepped to its end) with faults, moves, changes
+  of the medium and operating states scheduled while it runs; the studio, the service and the
+  automation clients use the same named edits and evaluations
+  (`docs/distributed/STUDIO_AND_AUTOMATION.md`, ADR-000303).
 - **Cannot yet be modelled with sufficient fidelity:**
   - elastic, thermal and electrical couplings between separate nodes;
   - near-field electromagnetic coupling;
@@ -151,5 +165,5 @@ is the general free-space form.
 | 4 | -176 | cooperative field-programmable materials: control input, then material state, then constitutive response, then network response |
 | 5 | -177 | faults and recovery, distributed optimization, network energy accounting |
 | 6 | -178 | the Distributed Physical Systems Studio, visualization, automation and MCP |
-| 7 | -179 | laboratory integration, CAN-1 and Demo U |
-| 8 | -180 | numerical integrity and model fidelity |
+| 7 | -179 | laboratory integration, CAN-1 and Demo U (delivered: `coupling/DistributedLaboratory`, `coupling/DistributedCan1`, ADR-000319, `docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md`) |
+| 8 | -180 | numerical integrity and model fidelity (delivered: `coupling/DistributedIntegrity` - the model cards and the integrity checks of a run, the run's own warnings and books, ADR-000321, `docs/distributed/NUMERICAL_INTEGRITY.md`) |

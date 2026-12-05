@@ -1,0 +1,1220 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-programmable-resonator",
+  "name": "programmable-resonator",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "prog-mass",
+    "type": "geometry",
+    "name": "Resonator mass (1 kg, illustrative)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.035
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.05,
+      "depth": 0.05,
+      "height": 0.05
+     }
+    }
+   },
+   {
+    "id": "prog-strips",
+    "type": "geometry",
+    "name": "Two shunted PZT-5A strips (15 mm x 10 mm x 0.5 mm each)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.03,
+      "depth": 0.01,
+      "height": 0.0005
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "fpcm": {
+   "channels": [],
+   "format": "resonant.field-programmable-materials",
+   "history": [],
+   "materials": [
+    {
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "controls": [
+      {
+       "description": "the circuit across the electrodes",
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-"
+      }
+     ],
+     "envelope": [],
+     "id": "pzt-shunted",
+     "material": {
+      "reference": "PZT-5A",
+      "revision": "",
+      "source": "piezoelectric-catalog"
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "name": "Shunted PZT-5A layer",
+     "note": "illustrative: the PZT-5A handbook constants with an illustrative spread; not a datasheet",
+     "parameters": {
+      "d31": {
+       "provenance": "illustrative",
+       "source": "the PZT-5A handbook value with an illustrative spread",
+       "uncertainty": 5e-12,
+       "unit": "C/N",
+       "value": -1.71e-10
+      }
+     },
+     "provenance": "unstated",
+     "state": [
+      {
+       "class": "reversible",
+       "description": "",
+       "key": "electricField",
+       "label": "Electric field",
+       "unit": "V/m"
+      }
+     ],
+     "transition": {
+      "hysteresisModel": "",
+      "kind": "instantaneous",
+      "note": "",
+      "parameters": {},
+      "reversible": true
+     }
+    }
+   ],
+   "regions": [
+    {
+     "cellsX": 2,
+     "cellsY": 1,
+     "electrodes": [],
+     "id": "strips",
+     "length": 0.03,
+     "material": "pzt-shunted",
+     "name": "Two strips of the layer",
+     "object": "",
+     "thickness": 0.0005,
+     "width": 0.01
+    }
+   ],
+   "version": 1
+  },
+  "physical-computing": {
+   "format": "resonant.physical-computing-workspace",
+   "version": 1,
+   "designs": [
+    {
+     "benchmarks": [
+      {
+       "boundary": {
+        "figures": {},
+        "included": [
+         "excitation",
+         "sensing",
+         "digitization"
+        ],
+        "note": "figures are entered when measured"
+       },
+       "conditions": {
+        "temperature": "20 degC"
+       },
+       "configurations": [
+        "coupled",
+        "detuned"
+       ],
+       "id": "filter-bench",
+       "metrics": [
+        "relative-rms",
+        "phase-error",
+        "latency"
+       ],
+       "name": "",
+       "operations": [
+        "select"
+       ],
+       "repeats": 3,
+       "seed": 1
+      }
+     ],
+     "calibrations": [
+      {
+       "channels": {
+        "s1": {
+         "gain": 1.0,
+         "gainUncertainty": 0.01,
+         "phase": 0.0
+        }
+       },
+       "id": "cal-1",
+       "label": "synthetic",
+       "name": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "readout": "displacements",
+       "validUntil": ""
+      }
+     ],
+     "configurations": [
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "mech-pair",
+       "disabledCouplings": [],
+       "id": "coupled",
+       "materialStates": [],
+       "name": "coupled",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "mech-pair",
+       "disabledCouplings": [
+        "k12"
+       ],
+       "id": "uncoupled",
+       "materialStates": [],
+       "name": "coupling spring removed",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "mech-pair",
+       "disabledCouplings": [],
+       "id": "detuned",
+       "materialStates": [],
+       "name": "",
+       "nodeParameters": {
+        "r2": {
+         "stiffness": {
+          "unit": "kN/m",
+          "value": 45.0
+         }
+        }
+       },
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "helmholtz-pair",
+       "disabledCouplings": [],
+       "id": "acoustic",
+       "materialStates": [],
+       "name": "",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "tunable",
+       "disabledCouplings": [],
+       "id": "t-open",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "strips",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "open",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "tunable",
+       "disabledCouplings": [],
+       "id": "t-short",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "strips",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "short",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "tunable",
+       "disabledCouplings": [],
+       "id": "t-c1",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "strips",
+         "shunt": {
+          "capacitance": 4e-09,
+          "kind": "capacitance",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "tunable",
+       "disabledCouplings": [],
+       "id": "t-c2",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "strips",
+         "shunt": {
+          "capacitance": 4.1e-09,
+          "kind": "capacitance",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      }
+     ],
+     "description": "one mass on two shunted piezoelectric strips: the shunt across the strips' electrodes sets their stiffness and so the resonance a band-pass filter is centred on; with the catalog's fixed resonator pairs for comparison",
+     "devices": [
+      {
+       "backend": "mechanical.lumped-network",
+       "description": "",
+       "encodings": [
+        {
+         "channels": [
+          "in1",
+          "in2"
+         ],
+         "kind": "amplitude",
+         "limits": {
+          "highFrequency": 1000.0,
+          "lowFrequency": 1.0,
+          "maximumAmplitude": 10.0
+         },
+         "note": ""
+        },
+        {
+         "channels": [
+          "in1",
+          "in2"
+         ],
+         "kind": "phase",
+         "limits": {
+          "highFrequency": 1000.0,
+          "lowFrequency": 1.0
+         },
+         "note": ""
+        },
+        {
+         "channels": [
+          "in1"
+         ],
+         "kind": "frequency",
+         "limits": {
+          "highFrequency": 1000.0,
+          "lowFrequency": 1.0
+         },
+         "note": ""
+        }
+       ],
+       "id": "mech-pair",
+       "limitations": [
+        "linear lumped model: no geometric nonlinearity, no distributed modes of the masses or springs"
+       ],
+       "modelFidelity": "",
+       "name": "Coupled mass-spring pair",
+       "network": {
+        "couplings": [
+         {
+          "from": "r1",
+          "id": "k12",
+          "kind": "spring",
+          "name": "",
+          "parameters": {
+           "stiffness": 2000.0
+          },
+          "physicalRef": "",
+          "to": "r2"
+         }
+        ],
+        "inputs": [
+         {
+          "id": "in1",
+          "limits": {
+           "highFrequency": 1000.0,
+           "lowFrequency": 1.0,
+           "maximumAmplitude": 10.0
+          },
+          "name": "",
+          "node": "r1",
+          "quantity": "force"
+         },
+         {
+          "id": "in2",
+          "limits": {
+           "maximumAmplitude": 10.0
+          },
+          "name": "",
+          "node": "r2",
+          "quantity": "force"
+         }
+        ],
+        "nodes": [
+         {
+          "domain": "",
+          "id": "r1",
+          "kind": "mass-resonator",
+          "name": "",
+          "parameters": {
+           "damping": 0.5,
+           "mass": 0.1,
+           "stiffness": 39478.4
+          },
+          "physicalRef": ""
+         },
+         {
+          "domain": "",
+          "id": "r2",
+          "kind": "mass-resonator",
+          "name": "",
+          "parameters": {
+           "damping": 0.5,
+           "mass": 0.1,
+           "stiffness": 56848.9
+          },
+          "physicalRef": ""
+         }
+        ],
+        "outputs": [
+         {
+          "id": "out1",
+          "limits": {},
+          "name": "",
+          "node": "r1",
+          "quantity": "displacement"
+         },
+         {
+          "id": "out2",
+          "limits": {},
+          "name": "",
+          "node": "r2",
+          "quantity": "displacement"
+         }
+        ]
+       },
+       "parentKey": "",
+       "programmableElements": [],
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "backend": "acoustic.helmholtz-network",
+       "description": "",
+       "encodings": [
+        {
+         "channels": [
+          "mouth"
+         ],
+         "kind": "amplitude",
+         "limits": {
+          "maximumAmplitude": 20.0
+         },
+         "note": ""
+        },
+        {
+         "channels": [
+          "mouth"
+         ],
+         "kind": "frequency",
+         "limits": {},
+         "note": ""
+        }
+       ],
+       "id": "helmholtz-pair",
+       "limitations": [
+        "lumped (ka, kL << 1): no higher cavity modes; resistances evaluated at the resonance"
+       ],
+       "modelFidelity": "",
+       "name": "Helmholtz resonator pair",
+       "network": {
+        "couplings": [
+         {
+          "from": "h1",
+          "id": "n12",
+          "kind": "acoustic-neck",
+          "name": "",
+          "parameters": {
+           "length": 0.03,
+           "radius": 0.005
+          },
+          "physicalRef": "",
+          "to": "h2"
+         }
+        ],
+        "inputs": [
+         {
+          "id": "mouth",
+          "limits": {
+           "maximumAmplitude": 20.0
+          },
+          "name": "",
+          "node": "h1",
+          "quantity": "pressure"
+         }
+        ],
+        "nodes": [
+         {
+          "domain": "",
+          "id": "h1",
+          "kind": "helmholtz-resonator",
+          "name": "",
+          "parameters": {
+           "cavityLength": 0.06,
+           "cavityRadius": 0.03,
+           "flanged": true,
+           "neckLength": 0.02,
+           "neckRadius": 0.008,
+           "opening": "outside"
+          },
+          "physicalRef": ""
+         },
+         {
+          "domain": "",
+          "id": "h2",
+          "kind": "acoustic-cavity",
+          "name": "",
+          "parameters": {
+           "volume": {
+            "unit": "cm^3",
+            "value": 120.0
+           }
+          },
+          "physicalRef": ""
+         }
+        ],
+        "outputs": [
+         {
+          "id": "p1",
+          "limits": {},
+          "name": "",
+          "node": "h1",
+          "quantity": "pressure"
+         },
+         {
+          "id": "p2",
+          "limits": {},
+          "name": "",
+          "node": "h2",
+          "quantity": "pressure"
+         }
+        ]
+       },
+       "parentKey": "",
+       "programmableElements": [],
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "backend": "mechanical.lumped-network",
+       "description": "",
+       "encodings": [
+        {
+         "channels": [
+          "f"
+         ],
+         "kind": "amplitude",
+         "limits": {},
+         "note": ""
+        },
+        {
+         "channels": [
+          "r-strips"
+         ],
+         "kind": "material-state",
+         "limits": {
+          "control": "shunt-capacitance",
+          "maximum": 5e-08,
+          "minimum": 0.0,
+          "resolution": 1e-10
+         },
+         "note": ""
+        }
+       ],
+       "id": "tunable",
+       "limitations": [],
+       "modelFidelity": "",
+       "name": "",
+       "network": {
+        "couplings": [],
+        "inputs": [
+         {
+          "id": "f",
+          "limits": {},
+          "name": "",
+          "node": "r",
+          "quantity": "force"
+         }
+        ],
+        "nodes": [
+         {
+          "domain": "",
+          "id": "r",
+          "kind": "mass-resonator",
+          "name": "",
+          "parameters": {
+           "damping": 125.0,
+           "mass": 1.0
+          },
+          "physicalRef": ""
+         }
+        ],
+        "outputs": [
+         {
+          "id": "x",
+          "limits": {},
+          "name": "",
+          "node": "r",
+          "quantity": "displacement"
+         }
+        ]
+       },
+       "parentKey": "",
+       "programmableElements": [
+        {
+         "cells": [],
+         "geometry": "axial-strip",
+         "geometryParameters": {},
+         "id": "r-strips",
+         "materialRevision": "d229e60ea12d4661",
+         "name": "",
+         "parameter": "stiffness",
+         "region": "strips",
+         "target": "r"
+        }
+       ],
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      }
+     ],
+     "encodings": [
+      {
+       "channels": [
+        "in1"
+       ],
+       "device": "mech-pair",
+       "id": "amp-ab",
+       "kind": "amplitude",
+       "name": "",
+       "parameters": {
+        "carrierFrequency": 100.0,
+        "referenceAmplitude": 1.0,
+        "signed": true
+       },
+       "representation": "a"
+      },
+      {
+       "channels": [
+        "r-strips"
+       ],
+       "device": "tunable",
+       "id": "r-tuning",
+       "kind": "material-state",
+       "name": "",
+       "parameters": {
+        "base": "t-open"
+       },
+       "representation": "unit-value"
+      }
+     ],
+     "excitations": [
+      {
+       "channels": [
+        "in1",
+        "in2"
+       ],
+       "device": "mech-pair",
+       "id": "drive",
+       "kind": "harmonic",
+       "name": "",
+       "parameters": {
+        "amplitudes": [
+         1.0,
+         1.0
+        ],
+        "frequency": 100.0,
+        "phases": [
+         0.0,
+         3.141592653589793
+        ]
+       },
+       "phaseReference": "in1"
+      },
+      {
+       "id": "tune-noise",
+       "name": "Identification noise on the tunable resonator's force input",
+       "kind": "noise",
+       "device": "tunable",
+       "channels": [
+        "f"
+       ],
+       "phaseReference": "",
+       "parameters": {
+        "rms": {
+         "value": 1.0,
+         "unit": "N"
+        },
+        "lowFrequency": {
+         "value": 400.0,
+         "unit": "Hz"
+        },
+        "highFrequency": {
+         "value": 2000.0,
+         "unit": "Hz"
+        },
+        "seed": 11
+       }
+      }
+     ],
+     "format": "resonant.physical-computing",
+     "id": "programmable-resonator",
+     "name": "A resonator tuned by its material state",
+     "noiseModels": [
+      {
+       "id": "bench-noise",
+       "name": "",
+       "seed": 7,
+       "sources": [
+        {
+         "kind": "sensor",
+         "parameters": {
+          "rms": 1e-07
+         },
+         "target": "s1"
+        }
+       ]
+      }
+     ],
+     "parentKey": "",
+     "provenance": {
+      "author": "resonant",
+      "created": "2026-12-04T00:00:00Z",
+      "derivedFrom": [],
+      "note": "illustrative: material constants from the PZT-5A handbook values with an illustrative spread, dimensions chosen for a resonance near 1 kHz; nothing is measured and no device has been built",
+      "origin": "authored",
+      "tool": ""
+     },
+     "readouts": [
+      {
+       "calibration": "cal-1",
+       "decoding": "amplitude",
+       "decodingParameters": {},
+       "device": "mech-pair",
+       "id": "displacements",
+       "name": "",
+       "sampling": {
+        "duration": 1.0,
+        "rate": 8000.0
+       },
+       "sensors": [
+        {
+         "channel": "out1",
+         "id": "s1",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "bits": 16,
+          "noiseRms": {
+           "unit": "um",
+           "value": 0.1
+          },
+          "phaseUncertainty": 0.01,
+          "range": 0.001
+         }
+        },
+        {
+         "channel": "out2",
+         "id": "s2",
+         "kind": "ideal",
+         "name": "",
+         "parameters": {}
+        }
+       ]
+      },
+      {
+       "id": "tune-sensor",
+       "name": "Displacement sensor on the tunable resonator",
+       "device": "tunable",
+       "sensors": [
+        {
+         "id": "xs",
+         "name": "Displacement sensor",
+         "channel": "x",
+         "kind": "linear",
+         "parameters": {
+          "noiseRms": 1e-10,
+          "bandwidth": 4000.0,
+          "bits": 24,
+          "range": 0.0001
+         }
+        }
+       ],
+       "sampling": {
+        "rate": 8192.0,
+        "duration": 4.0
+       },
+       "decoding": "amplitude",
+       "calibration": ""
+      }
+     ],
+     "references": [
+      {
+       "id": "select-digital",
+       "method": "digital",
+       "name": "",
+       "operation": "select",
+       "parameters": {}
+      },
+      {
+       "id": "combine-exact",
+       "method": "analytical",
+       "name": "",
+       "operation": "combine",
+       "parameters": {}
+      }
+     ],
+     "revision": 1,
+     "task": {
+      "description": "",
+      "id": "band-task",
+      "name": "",
+      "operations": [
+       {
+        "id": "select",
+        "inputs": [
+         "x"
+        ],
+        "kind": "frequency-selective-filter",
+        "name": "",
+        "outputs": [
+         "y"
+        ],
+        "parameters": {
+         "bandwidth": 10.0,
+         "centerFrequency": 100.0,
+         "filterType": "band-pass"
+        },
+        "precision": {
+         "metric": "relative-rms",
+         "tolerance": 0.05
+        },
+        "references": [
+         "analytical",
+         "digital",
+         "simulated"
+        ]
+       },
+       {
+        "id": "combine",
+        "inputs": [
+         "a",
+         "b"
+        ],
+        "kind": "weighted-combination",
+        "name": "",
+        "outputs": [
+         "s"
+        ],
+        "parameters": {
+         "weights": [
+          1.0,
+          -1.0
+         ]
+        },
+        "precision": {
+         "metric": "absolute-error",
+         "tolerance": 0.02
+        },
+        "references": [
+         "analytical",
+         "simulated"
+        ]
+       },
+       {
+        "id": "tuned-filter",
+        "inputs": [
+         "x"
+        ],
+        "kind": "frequency-selective-filter",
+        "name": "Band selection at the open-circuit resonance",
+        "outputs": [
+         "y"
+        ],
+        "parameters": {
+         "bandwidth": 20.0,
+         "centerFrequency": 1080.0,
+         "filterType": "band-pass"
+        },
+        "precision": {
+         "metric": "relative-rms",
+         "tolerance": 0.1
+        },
+        "references": [
+         "analytical",
+         "simulated"
+        ]
+       }
+      ],
+      "representations": [
+       {
+        "alphabet": 0,
+        "id": "x",
+        "kind": "signal",
+        "length": 4096,
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "a",
+        "kind": "real-scalar",
+        "length": 1,
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "name": "",
+        "resolution": 0.01,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "b",
+        "kind": "real-scalar",
+        "length": 1,
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "name": "",
+        "resolution": 0.01,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "y",
+        "kind": "signal",
+        "length": 4096,
+        "maximum": null,
+        "minimum": null,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "s",
+        "kind": "real-scalar",
+        "length": 1,
+        "maximum": null,
+        "minimum": null,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "unit-value",
+        "kind": "real-scalar",
+        "length": 1,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       }
+      ],
+      "sequences": [
+       {
+        "id": "filter-only",
+        "name": "",
+        "steps": [
+         {
+          "bindings": [],
+          "operation": "select"
+         }
+        ]
+       }
+      ]
+     },
+     "uncertaintyModels": [
+      {
+       "id": "tolerances",
+       "method": "monte-carlo",
+       "name": "",
+       "parameters": [
+        {
+         "distribution": "normal",
+         "path": "node:r1.stiffness",
+         "relative": true,
+         "spread": 0.01
+        },
+        {
+         "distribution": "uniform",
+         "path": "coupling:k12.stiffness",
+         "relative": true,
+         "spread": 0.05
+        }
+       ],
+       "samples": 100,
+       "seed": 3
+      }
+     ],
+     "validations": [
+      {
+       "configuration": "coupled",
+       "datasets": [
+        {
+         "id": "fit-run",
+         "label": "synthetic",
+         "role": "calibration",
+         "sha256": "",
+         "source": ""
+        },
+        {
+         "id": "check-run",
+         "label": "synthetic",
+         "role": "validation",
+         "sha256": "",
+         "source": ""
+        }
+       ],
+       "id": "planned-validation",
+       "name": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "results": {}
+      }
+     ],
+     "version": 1
+    }
+   ]
+  }
+ }
+}

@@ -145,6 +145,14 @@ make -j"$(nproc)"
 qmake options: `CONFIG+=no_volk`, `CONFIG+=no_cuda`, `CUDA_DIR=...` (default:
 the `nvcc` on the `PATH`, else `/usr/local/cuda`), `RESONANT_CUDA_ARCHS="75 86 89 120"`.
 
+`project.pro` gives the build order: `make` builds a sub-project only after
+the ones in its `depends`, so each sub-project names every sub-project whose
+library or generated headers it uses. The base lists are set first and the
+optional sub-projects (automation API, Python module) extend them with `+=`;
+a later plain `=` would drop those entries and let a parallel `make` link a
+test program against a library that is still being written.
+`python3 tools/check_layering.py` checks the order.
+
 The application is `build/debug/src/main/resonant`. The repository's
 development-control system uses this build
 (`python3 scripts/devsys.py build build`, `... build fresh`).

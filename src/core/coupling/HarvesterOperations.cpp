@@ -5,6 +5,7 @@
 #include "coupling/HarvesterAccounting.h"
 #include "coupling/HarvesterArrays.h"
 #include "coupling/HarvesterComparison.h"
+#include "coupling/HarvesterStudy.h"
 #include "coupling/HarvesterVisualization.h"
 #include "project/Project.h"
 
@@ -125,7 +126,9 @@ json harvesterCatalog()
                           "style's encoding of each",
                  "frequencyHz, startHz, endHz, points, gridSamples, gridExtent, beamPoints, duration, samples, style"),
               op("state", "Every domain's value at one instant: a phase of the steady state, or a time of a run",
-                 "frequencyHz, phaseDeg | analysis: transient, duration, samples, time")}},
+                 "frequencyHz, phaseDeg | analysis: transient, duration, samples, time"),
+              op("reference-study", "The baseline and optimization study of a Helmholtz device with its engineering report and exports",
+                 "startHz, endHz, points, optimizationEvaluations, robustSamples, optimizationPoints")}},
             {"stages", stages},
             {"collectors", {"baffle", "housing", "helmholtz"}},
             {"structures", {"none", "duct", "horn", "resonator-duct", "layered"}},
@@ -330,6 +333,26 @@ Result<json> evaluateHarvester(const json& request, const Project* project)
                 return R::failure(x.message());
             const double phase = request.value("phaseDeg", 0.0) * std::numbers::pi / 180.0;
             return finish(harvesterInstant(d, x.value(), phase).toJson(), std::string(toString(x.value().fidelity)));
+        }
+        if (operation == "reference-study") {
+            HarvesterStudyOptions o;
+            o.startHz = request.value("startHz", o.startHz);
+            o.endHz = request.value("endHz", o.endHz);
+            o.points = request.value("points", o.points);
+            o.optimizationEvaluations = request.value("optimizationEvaluations", o.optimizationEvaluations);
+            o.robustSamples = request.value("robustSamples", o.robustSamples);
+            o.optimizationPoints = request.value("optimizationPoints", o.optimizationPoints);
+            auto study = runHarvesterStudy(d, o);
+            if (!study)
+                return R::failure(study.message());
+            auto markdown = harvesterStudyReport(study.value(), "markdown");
+            auto html = harvesterStudyReport(study.value(), "html");
+            if (!markdown || !html)
+                return R::failure(markdown ? html.message() : markdown.message());
+            json exports = json::object();
+            for (const char* what : {"frequency-response", "comparisons", "ledger"})
+                exports[what] = harvesterStudyExport(study.value(), what).value();
+            return finish({{"study", study.value().toJson()}, {"report", markdown.value()}, {"reportHtml", html.value()}, {"exports", exports}}, reduced);
         }
     } catch (const std::exception& e) {
         return R::failure(std::string("the request cannot be read: ") + e.what());

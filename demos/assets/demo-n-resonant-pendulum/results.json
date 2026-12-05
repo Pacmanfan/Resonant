@@ -1,0 +1,325 @@
+{
+ "datasets": [],
+ "demonstration": "demo-n-resonant-pendulum",
+ "exports": [
+  {
+   "bytes": 26564,
+   "file": "resonant-pendulum-report.json",
+   "method": "the Resonant Pendulum's calculation (coupling::computeResonantPendulum), its report",
+   "sha256": "39e3aaa451401b279fae89eb541bce4f9e6e77c02cd03238b352979121750120",
+   "step": "export"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "N. The Resonant Pendulum",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:47:41Z",
+  "mode": "unattended",
+  "profile": "demo-n-resonant-pendulum",
+  "profileVersion": "1",
+  "project": "examples/mechanics/i-resonant-pendulum.resonant",
+  "projectSha256": "01db54806264c4fb42d4fd5f3c7ef8153aac1603a4ca371341dfb75d041aa1ad",
+  "sequence": "demo-n-resonant-pendulum",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:45:39Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "pendulum",
+   "id": "prepare",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "geometry",
+   "numbers": {
+    "time": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "pendulum",
+   "id": "geometry-orbit",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 7.0,
+    "to": 0.0
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "initial",
+   "numbers": {
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "pendulum",
+   "id": "excitation",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 4.0,
+    "to": 1.2
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "motion",
+   "numbers": {
+    "from": 1.2,
+    "seconds": 9.8,
+    "to": 11.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "in-phase",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 6.0,
+    "to": 6.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "anti-phase",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 6.0,
+    "to": 6.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "beat",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 8.0,
+    "to": 14.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "transfer",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 12.0,
+    "to": 21.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "sweep",
+   "numbers": {
+    "from": 0.6,
+    "seconds": 7.0,
+    "to": 0.9
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "drive-low",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 60.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "drive-high",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 60.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "phase",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 28.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "damping",
+   "numbers": {
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "pendulum",
+   "id": "damped",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 9.0,
+    "to": 30.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "dissipation",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 60.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (4.04 s)"
+  },
+  {
+   "action": "pendulum",
+   "id": "export",
+   "numbers": {
+    "bytes": 26564
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "pendulum",
+   "id": "conclusion",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 6.0,
+    "to": 6.0
+   },
+   "outcome": "done",
+   "provenance": "explanatory",
+   "text": "calculated in this run (4.04 s)"
+  }
+ ],
+ "verification": [
+  {
+   "description": "the in-phase mode against the closed form sqrt(g/L)/2 pi = 0.70485 Hz, within 1e-4 Hz",
+   "id": "in-phase-mode",
+   "message": "0.704848 Hz within [0.704748, 0.704948] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 0.7048479926786096
+  },
+  {
+   "description": "the anti-phase mode above the in-phase one by the rod's stiffness: sqrt(g/L + 2 kappa/(m L^2))/2 pi with kappa from the library's steel (about 0.776 Hz)",
+   "id": "anti-phase-mode",
+   "message": "0.775787 Hz within [0.77, 0.78] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 0.7757866558242105
+  },
+  {
+   "description": "identical pendulums exchange their energy almost completely: at least 95 % reaches pendulum 2",
+   "id": "transfer",
+   "message": "0.997543 within [0.95, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9975433420582878
+  },
+  {
+   "description": "the first transfer within 10 % of half the beat period 1/(f2 - f1) (about 7.05 s)",
+   "id": "transfer-time",
+   "message": "6.78333 s within [6.3, 7.8] s",
+   "passed": true,
+   "unit": "s",
+   "value": 6.783333333333333
+  },
+  {
+   "description": "in the in-phase mode the rod is never twisted (no coupling energy)",
+   "id": "rod-in-phase",
+   "message": "0 J within [-inf, 1e-12] J",
+   "passed": true,
+   "unit": "J",
+   "value": 0.0
+  },
+  {
+   "description": "the lower resonance peak near the in-phase mode",
+   "id": "resonance-low",
+   "message": "0.7025 Hz within [0.69, 0.71] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 0.7025
+  },
+  {
+   "description": "the upper resonance peak near the anti-phase mode",
+   "id": "resonance-high",
+   "message": "0.775 Hz within [0.765, 0.785] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 0.775
+  },
+  {
+   "description": "in the steady swing at the lower peak the drive's mean power equals the dissipated power, within 0.1 %",
+   "id": "steady-balance-low",
+   "message": "9.25261e-06 within [-inf, 0.001]",
+   "passed": true,
+   "unit": "",
+   "value": 9.252608985250678e-06
+  },
+  {
+   "description": "the same at the upper peak",
+   "id": "steady-balance-high",
+   "message": "1.93871e-05 within [-inf, 0.001]",
+   "passed": true,
+   "unit": "",
+   "value": 1.9387135124995868e-05
+  },
+  {
+   "description": "every motion's energy ledger (supplied = change of stored + dissipated) closes within 1e-6 of its energy scale",
+   "id": "ledgers",
+   "message": "7.29438e-09 within [-inf, 1e-06]",
+   "passed": true,
+   "unit": "",
+   "value": 7.294384450169106e-09
+  }
+ ],
+ "version": 1
+}

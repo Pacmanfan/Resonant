@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261128-054",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:02-05:00",
+  "created_utc": "2026-11-28T16:36:02+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XI \u2014 COVERAGE TRACKING\n\nThe previous coverage report identified 21 of 38 listed features without demonstrations.\n\nImplement a persistent demonstration coverage system.\n\n## 11.1 Coverage model\n\nEach major application capability must be associated with:\n\n- Demonstration identifier.\n- Demonstration status.\n- Relevant scientific objective.\n- Visualization techniques used.\n- Verification status.\n- Documentation reference.\n\n## 11.2 Coverage categories\n\nDistinguish:\n\n- Demonstrated.\n- Partially demonstrated.\n- Demonstration prepared.\n- Not demonstrated.\n- Not currently supported.\n\n## 11.3 Coverage report\n\nGenerate an updated coverage report.\n\nInclude:\n\n- Existing features.\n- New features.\n- Demonstration references.\n- Screenshot availability.\n- Scientific verification status.\n\nDo not claim that a feature is demonstrated simply because its panel is visible in a screenshot.\n\n## 11.4 Screenshot coverage\n\nExpand help documentation and the demonstration catalog.\n\nGenerate genuine application screenshots for new major features.\n\nAim to provide at least one useful screenshot for every major user-facing capability.",
+  "file": "requests/inbox/2026-11-28-part-xi-coverage-tracking-the--req-chat-20261128-054.md",
+  "attachments": [],
+  "context": "Step 22 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Coverage tracking. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "c11e99507fbdc1236411e1a8996cb883220b3c10f0bd3ca79cc69af7f8267f0b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: features",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The previous coverage report identified 21 of 38 listed features without demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a persistent demonstration coverage system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each major application capability must be associated with:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Relevant scientific objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate an updated coverage report."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "New features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "New features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not claim that a feature is demonstrated simply because its panel is visible in a screenshot."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate genuine application screenshots for new major features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate genuine application screenshots for new major features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Aim to provide at least one useful screenshot for every major user-facing capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Aim to provide at least one useful screenshot for every major user-facing capability."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 6
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 18,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000229"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T12:07:57.632475+00:00",
+    "by": "agent-dev-20261204004408-103135",
+    "gates": [
+      {
+        "work": "WORK-000229",
+        "at": "2026-12-04T12:07:53.856987+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "41ad1475e68654e7c8477a2e9557d5bf4047b4bdaf7b4f21fc9fae284907b394",
+        "test_runs": [
+          "20261204T064345-1548584"
+        ]
+      }
+    ]
+  }
+}

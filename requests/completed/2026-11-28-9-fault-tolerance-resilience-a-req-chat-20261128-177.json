@@ -1,0 +1,305 @@
+{
+  "request_id": "REQ-CHAT-20261128-177",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:52-05:00",
+  "created_utc": "2026-11-28T17:47:52+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 9. Fault tolerance, resilience, and graceful degradation\n\nA distributed system should be studied under imperfect conditions.\n\nImplement fault models for:\n- Sensor failure.\n- Actuator failure.\n- Node shutdown.\n- Communication loss.\n- Delayed information.\n- Stale measurements.\n- Material-state failure.\n- Reduced actuator authority.\n- Local controller instability.\n- Physical coupling degradation.\n\nSupport:\n- Fault detection.\n- Fault isolation.\n- Node health assessment.\n- Local fallback operation.\n- Reconfiguration around failed nodes.\n- Degraded but safe operating modes.\n- Recovery and reconnection.\n\nA network should be able to answer:\n\n- Can the objective still be achieved if one node fails?\n- Which nodes are critical?\n- How much performance is lost?\n- Can remaining nodes compensate?\n- What additional control energy is required?\n- Does the system become unstable during recovery?\n\nDistinguish simulated fault tolerance from verified physical reliability.\n\nDo not claim that a system is fault tolerant simply because it can remove a node from a graph.\n\nThe remaining network must be recalculated using its actual physical and control models.\n\n# 10. Distributed optimization and emergent system behavior\n\nExtend the existing optimization infrastructure to support distributed objectives.\n\nSupport:\n- Centralized optimization as a baseline.\n- Distributed optimization where mathematically appropriate.\n- Hierarchical optimization.\n- Local objective decomposition.\n- Multiobjective tradeoffs.\n- Communication-constrained optimization.\n- Robust optimization.\n- Uncertainty-aware optimization.\n- Reconfiguration planning.\n\nAllow comparison of:\n- Independent node optimization.\n- Centralized network optimization.\n- Cooperative decentralized optimization.\n\nMeasure:\n- Objective quality.\n- Convergence.\n- Computation time.\n- Communication overhead.\n- Control energy.\n- Sensitivity to initial conditions.\n- Sensitivity to uncertainty.\n- Robustness to node failure.\n\nDo not assume that a distributed optimizer will always outperform a centralized one.\n\nReport when decentralized optimization is slower, less accurate, or unable to converge.\n\n## 10.1 Emergent behavior\n\nCreate a carefully defined framework for investigating emergent behavior.\n\nA system-level behavior may be considered emergent when the collective response cannot be adequately understood by considering isolated node behavior alone.\n\nExamples:\n- Cooperative focusing.\n- Collective suppression of a frequency band.\n- Distributed resonant response.\n- Adaptive redistribution of energy.\n- Self-organized phase relationships.\n- Network-level reconfiguration.\n\nDo not use the term emergence as marketing language.\n\nFor every claimed emergent effect, provide:\n- The local rules.\n- The physical coupling.\n- The communication assumptions.\n- The initial conditions.\n- The observed collective result.\n- A comparison against isolated-node behavior.\n- A reproducible test.\n\n# 11. Network-level energy accounting\n\nExtend energy accounting to distributed physical systems.\n\nThe framework must distinguish:\n\n**Physical energy**\n- Energy entering the network.\n- Energy transferred between nodes.\n- Energy stored in nodes.\n- Energy delivered to useful targets.\n- Energy dissipated in materials.\n- Energy lost during propagation.\n- Energy reflected or radiated out of the modeled boundary.\n\n**Control and coordination energy**\n- Sensor energy where relevant.\n- Actuator energy.\n- Electrical material-control energy.\n- Communication energy.\n- Computation energy when included in the system boundary.\n- Energy consumed during synchronization.\n- Energy consumed during reconfiguration.\n\n**Recovered energy**\n- Recovered mechanical energy.\n- Electrical energy harvested.\n- Energy returned through regenerative actuation where modeled.\n\nPrevent double-counting energy transferred between nodes.\n\nDefine clear system boundaries and reporting intervals.\n\nA system that delivers more energy to a target but consumes substantially more control energy must not automatically be described as more efficient.\n\nReport:\n- Gross useful energy.\n- Control overhead.\n- Net useful energy where the accounting boundary supports it.\n- Total losses.\n- Stored energy changes.\n- Conservation residual.\n- Efficiency under an explicitly defined boundary.",
+  "file": "requests/inbox/2026-11-28-9-fault-tolerance-resilience-a-req-chat-20261128-177.md",
+  "attachments": [],
+  "context": "Stage 5 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Resilience, distributed optimization and network-level energy accounting. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "1bff117baaed87cd2c541caffe10294d057991155d2054c8c6f8b8694a10996f",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Create, Extend, Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement fault models for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A network should be able to answer:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Can the objective still be achieved if one node fails?"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "performance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "How much performance is lost?"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing optimization infrastructure to support distributed objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing optimization infrastructure to support distributed objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing optimization infrastructure to support distributed objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Centralized optimization as a baseline."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Distributed optimization where mathematically appropriate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Hierarchical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Local objective decomposition."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Communication-constrained optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Uncertainty-aware optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow comparison of:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Independent node optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Centralized network optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Cooperative decentralized optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective quality."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a carefully defined framework for investigating emergent behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a carefully defined framework for investigating emergent behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For every claimed emergent effect, provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend energy accounting to distributed physical systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework must distinguish:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A system that delivers more energy to a target but consumes substantially more control energy must not automatically be described as more efficient."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 16
+      },
+      "BUG": {
+        "head": 0,
+        "body": 7
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 10
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 5
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 43,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000190"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T18:36:59.184086+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000190",
+        "at": "2026-12-02T18:36:54.747295+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "92e31dcf9ace692c597234295978b62dabeaa1fb7b15bee89b5d56c846df6487",
+        "test_runs": [
+          "20261202T125827-285752"
+        ]
+      }
+    ]
+  }
+}

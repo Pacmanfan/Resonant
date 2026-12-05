@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-047",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART X \u2014 EXPAND THE DEMONSTRATION CATALOG\n\nPreserve demonstrations A\u2013H.\n\nAudit them against the new visualization system.\n\nUpdate them where appropriate without changing their scientific objectives.\n\nThe existing catalog is:\n\nA. Resonant overview.\n\nB. Acoustic focusing.\n\nC. Passive acoustic focusing.\n\nD. Mechanical resonance.\n\nE. RF antenna engineering.\n\nF. Inverse design.\n\nG. Experimental correlation.\n\nH. Python automation.\n\nDemo G is currently partial. Its synthetic measurement data can now support a more complete laboratory calibration and independent validation sequence.\n\nImplement this where the available laboratory capabilities support it.\n\nNever use the calibration dataset as its own independent validation dataset.",
+  "file": "requests/inbox/2026-11-28-part-x-expand-the-demonstratio-req-chat-20261128-047.md",
+  "attachments": [],
+  "context": "Step 15 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Upgrade demos A-H. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "e2ede54154caf860c006cc189c62d6b89064c6d840e44c5fc7d423f2256bc5f8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Implement, capabilities, objectives",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update them where appropriate without changing their scientific objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement this where the available laboratory capabilities support it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement this where the available laboratory capabilities support it."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000226"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T11:03:43.781808+00:00",
+    "by": "agent-dev-20261204004408-103135",
+    "gates": [
+      {
+        "work": "WORK-000226",
+        "at": "2026-12-04T11:03:39.349804+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "cabb4bb3fa109131620469b337f314eed783fbba00c5a908543882389a596897",
+        "test_runs": [
+          "20261204T054423-1208254"
+        ]
+      }
+    ]
+  }
+}

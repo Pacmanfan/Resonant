@@ -30,6 +30,7 @@ inline constexpr const char* kExtension = "laboratory";
 // kinds: physical-system, functional-structure, material, material-state-study, design-revision,
 // physical-computing-design (REQ-CHAT-20261128-151),
 // multiscale-representation, scene-object, accounting-study
+// programmable-structure (REQ-CHAT-20261128-141)
 struct ModelLink {
     std::string kind, id;
     std::string revision;  // the fingerprint of the linked content when it was linked

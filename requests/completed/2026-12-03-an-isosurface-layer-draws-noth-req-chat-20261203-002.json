@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261203-002",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-03T20:59:43-05:00",
+  "created_utc": "2026-12-04T01:59:43+00:00",
+  "id_date": "2026-12-03",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "An isosurface layer draws nothing on the 3D peak-pressure or exposure datasets: the demo step check accepts the dataset, then the renderer refuses it and the view stays empty with no message. Found 2026-12-04 while building Demo J (REQ-CHAT-20261128-049, commit 87daa40), which works around it with isosurfaces of the pressure snapshots. Expected: an isosurface of any scalar 3D dataset the step check accepts is drawn, or the step is refused with the reason.",
+  "file": "requests/inbox/2026-12-03-an-isosurface-layer-draws-noth-req-chat-20261203-002.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "52203a08d0206f7d4e0f3327b1ef839a951731e0549383996f81126fdf59f68b",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: draws nothing",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "draws nothing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An isosurface layer draws nothing on the 3D peak-pressure or exposure datasets: the demo step check accepts the dataset, then the renderer refuses it and the view stays empty with no message."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000200"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T02:24:37.104729+00:00",
+    "by": "agent-dev-20261203210017-7d90fb",
+    "gates": [
+      {
+        "work": "WORK-000200",
+        "at": "2026-12-04T02:24:34.039488+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "29fff342e99c53f920afd06fcedebdd9b5fdf29146360c24d8c68476129958dc",
+        "test_runs": [
+          "20261203T210916-2041682"
+        ]
+      }
+    ]
+  }
+}

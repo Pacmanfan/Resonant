@@ -1,0 +1,30 @@
+{
+ "work": "WORK-000217",
+ "runs": [
+  {
+   "at": "2026-12-04T07:30:20.516479+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000217",
+   "request": "2026-12-04-the-demo-suite-test-that-runs--req-chat-20261204-002.md",
+   "request_id": "REQ-CHAT-20261204-002",
+   "request_fingerprint": "0bef3e695f48777b00fda18fe3260346c8d222b7af12f3c3c3fb48b2b0980e58",
+   "request_code_paths": [
+    "tests/app/test_demo_studio.cpp"
+   ],
+   "test_runs": [
+    "20261204T021305-4112462"
+   ],
+   "evidence": [
+    "VER-000216"
+   ],
+   "head": "caa0fa75c68610044bec4b379091393ccff98b75",
+   "agent_id": "agent-dev-20261204013045-9bcc96",
+   "fails": [],
+   "warns": [
+    "8 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

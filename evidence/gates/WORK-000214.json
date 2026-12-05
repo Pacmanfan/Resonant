@@ -1,0 +1,53 @@
+{
+ "work": "WORK-000214",
+ "runs": [
+  {
+   "at": "2026-12-04T08:12:13.862798+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000214",
+   "request": "2026-11-28-14-field-programmable-material-req-chat-20261128-160.md",
+   "request_id": "REQ-CHAT-20261128-160",
+   "request_fingerprint": "73312976f5ad893f8b845172bdbff3685c683a6559ac8c163abe2a4369d9f279",
+   "request_code_paths": [
+    "examples/fpcm/programmable-plate.resonant",
+    "proto/resonant/v1/fpcm/fpcm_service.proto",
+    "python/tests/test_fpcm_api.py",
+    "src/app/FpcmController.cpp",
+    "src/app/FpcmController.h",
+    "src/app/FpcmPanel.cpp",
+    "src/app/FpcmPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/NetworkView.cpp",
+    "src/app/NetworkView.h",
+    "src/app/forms/FpcmPanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/FpcmOperations.cpp",
+    "src/core/coupling/FpcmOperations.h",
+    "src/core/coupling/FpcmVisualization.cpp",
+    "src/core/coupling/FpcmVisualization.h",
+    "src/core/services/FpcmServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_fpcm_panel.cpp",
+    "tests/core/test_fpcm_studio.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261204T025148-154261"
+   ],
+   "evidence": [
+    "VER-000217"
+   ],
+   "head": "6e2afe8590469b9a11eb4c77c853737a2e223723",
+   "agent_id": "agent-dev-20261203215921-9d1c49",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

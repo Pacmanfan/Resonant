@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-176",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:52-05:00",
+  "created_utc": "2026-11-28T17:47:52+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Cooperative field-programmable materials\n\nIntegrate the Field-Programmable Constitutive Material System into distributed operation.\n\nEach node may contain material regions with independently controlled constitutive states.\n\nThe system should be able to coordinate these regions across multiple nodes.\n\nExamples:\n- One node changes local stiffness to alter wave transmission.\n- Another adjusts anisotropy to redirect propagation.\n- A third modifies damping to suppress an unwanted response.\n- A fourth changes its resonant configuration to improve energy capture.\n\nThese changes must follow the actual modeled physical mechanisms.\n\nThe control chain must remain explicit:\n\n\\[\n\\text{Control input}\n\\rightarrow\n\\text{Material internal state}\n\\rightarrow\n\\text{Constitutive response}\n\\rightarrow\n\\text{Physical network response}\n\\]\n\nDo not directly map a controller command to an arbitrary wave-field modification.\n\nInclude:\n- Material switching time.\n- Hysteresis.\n- Energy required for state changes.\n- Electrical or other control energy.\n- Thermal effects.\n- Material limits.\n- Reversibility.\n- Fatigue or degradation where modeled.\n- Uncertainty in material response.\n\nInvestigate whether coordinated material-state changes can improve network-level performance compared with independently optimized nodes.\n\nThis should be one of the principal research questions of the milestone.",
+  "file": "requests/inbox/2026-11-28-8-cooperative-field-programmab-req-chat-20261128-176.md",
+  "attachments": [],
+  "context": "Stage 4 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Cooperative field-programmable materials. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "8601aa9567ce6341ad3711f83c72c8827007d26e1b5e1df3e447fd3a4c49e1ea",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the Field-Programmable Constitutive Material System into distributed operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system should be able to coordinate these regions across multiple nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This should be one of the principal research questions of the milestone."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000189"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:26:10.585869+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000189",
+        "at": "2026-12-02T17:26:05.574464+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "16f8967ead6368e0eb60d937ed0905513c2dc9a2f4ce9d637c4f0c934c5bc4b6",
+        "test_runs": [
+          "20261202T121822-4151867"
+        ]
+      }
+    ]
+  }
+}

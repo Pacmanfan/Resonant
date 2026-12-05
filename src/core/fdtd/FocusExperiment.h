@@ -102,6 +102,35 @@ struct Redirection {
 };
 Result<Redirection> redirection(const FocusResult& result, double upstreamX, double downstreamX, double yMin, double yMax);
 
+// The time-averaged power through the four sides of a rectangle of a focusing experiment (RES-META-033), W per metre of
+// depth: where the energy of the steady field goes. Across the face between neighbouring cells a and b (b further along
+// the axis) the intensity is
+//
+//     I = Im(p_a conj(p_b)) / (2 omega rho dx)            (e^{+j omega t}, peak amplitudes; rho the mean of the two cells)
+//
+// which is exactly the discrete form the steady discrete wave equation conserves in a lossless fluid: around a box that
+// holds no source and no absorbing fluid, the power in equals the power out up to how steady the extracted field is. The
+// rectangle is snapped to cell faces; its sides must run through fluid cells inside the computed region, and the source
+// must lie outside it. Both runs are evaluated: with the structure and, when it was made, without it.
+struct PowerBox {
+    Vec3 lower = Vec3::Zero(), upper = Vec3::Zero();  // the rectangle as snapped to cell faces, m
+    struct Flow {
+        double front = 0.0;      // in through the side at lower x (flow along +x)
+        double rear = 0.0;       // out through the side at upper x (flow along +x)
+        double lowerSide = 0.0;  // out through the side at lower y (flow along -y)
+        double upperSide = 0.0;  // out through the side at upper y (flow along +y)
+        double out() const { return rear + lowerSide + upperSide; }
+        double residual() const { return front - out(); }  // zero for a lossless box without sources, to the field's steadiness
+        double relativeResidual() const { return front != 0.0 ? residual() / front : 0.0; }
+        nlohmann::json toJson() const;
+    };
+    Flow with, without;
+    bool hasWithout = false;
+    double frequencyHz = 0.0;
+    nlohmann::json toJson() const;
+};
+Result<PowerBox> powerBox(const FocusResult& result, const Vec3& lower, const Vec3& upper);
+
 Result<FocusSweep> focusingSweep(const metastructure::Assembly& structure, const acoustics::StructureMaterials& materials, FocusOptions options,
                                  const std::vector<double>& frequenciesHz, JobContext* context = nullptr);
 

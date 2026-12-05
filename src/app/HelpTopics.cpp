@@ -26,6 +26,7 @@ const QHash<QString, QString>& registry()
         {QStringLiteral("PythonConsole"), QStringLiteral("py.console")},
         {QStringLiteral("ScriptEditor"), QStringLiteral("py.editor")},
         {QStringLiteral("DemoStudioPanel"), QStringLiteral("ui.demo-studio")},
+        {QStringLiteral("VisualizationPanel"), QStringLiteral("ui.visualization-workspace")},
         {QStringLiteral("PresenterOverlay"), QStringLiteral("ui.demo-studio")},
         {QStringLiteral("HelpWindow"), QStringLiteral("ui.help-window")},
         // Property editors (by class).

@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-f-inverse-design",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "F. Inverse design",
  "steps": [
   {
@@ -84,7 +84,22 @@
    "caption": {
     "text": "Candidates evaluated in this run: analytical free-field model",
     "provenance": "computed"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.12,
+     "text": "best focal pressure",
+     "value": {
+      "step": "run",
+      "pointer": "/bestObjective/0"
+     },
+     "unit": "Pa",
+     "digits": 3
+    }
+   ]
   },
   {
    "id": "promote",
@@ -111,7 +126,13 @@
     "panel": "acoustics",
     "tab": "simulationTab"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "field",
@@ -133,11 +154,21 @@
    "action": "camera",
    "description": "Frame the field",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -90,
-    "pitch": 10
+    "pitch": 10,
+    "seconds": 2
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "annotations": [
+    {
+     "kind": "marker",
+     "anchor": "world",
+     "object": "ex-opt-a-focus",
+     "text": "focus"
+    }
+   ]
   }
  ]
 }

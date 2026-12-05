@@ -35,6 +35,17 @@ public:
     resonant::Result<QString> save(const nlohmann::json& design);
     resonant::Result<QString> remove(const QString& id);
 
+    // The Studio's modules (REQ-CHAT-20261128-170, RES-PHC-072, RES-PHC-076): a laboratory study with
+    // its measurement plan, a synthetic acquisition (labelled synthetic), a study's experimental
+    // workflow, a result exported, the project's programmable structures and a configuration of a
+    // device made from one of their saved configurations.
+    resonant::Result<nlohmann::json> createExperiment(const nlohmann::json& spec);
+    resonant::Result<nlohmann::json> acquire(const nlohmann::json& spec);
+    resonant::Result<nlohmann::json> workflow(const QString& studyId);
+    resonant::Result<QString> exportResult(const nlohmann::json& result, const QString& format, const nlohmann::json& design = nlohmann::json());
+    nlohmann::json structures() const;
+    resonant::Result<nlohmann::json> importConfiguration(const nlohmann::json& design, const nlohmann::json& spec);
+
     // The full-wave field of a result (REQ-CHAT-20261128-152): its recorded frames on a plane,
     // shown in the viewport one at a time - never blended - as the instantaneous pressure on one
     // colour scale for the whole run, so that the field's growth and decay are seen.

@@ -19,6 +19,14 @@
     </layout>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="cameraLayout">
+     <item><widget class="QLabel" name="cameraLabel"><property name="text"><string>Camera</string></property></widget></item>
+     <item><widget class="QComboBox" name="bookmarkCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="toolTip"><string>Camera bookmarks: the standard views (overview, front, side, top, isometric, close-up of the selection, the field), the views you saved and the demonstration's own</string></property></widget></item>
+     <item><widget class="QPushButton" name="goToBookmarkButton"><property name="text"><string>Go</string></property><property name="toolTip"><string>Move the viewport to the bookmark, eased over two seconds and kept safe (never inside a solid, no extreme zoom)</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveBookmarkButton"><property name="text"><string>Save View...</string></property><property name="toolTip"><string>Save the viewport's camera as a bookmark of your own, usable in every demonstration</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="paceLayout">
      <item><widget class="QLabel" name="paceLabel"><property name="text"><string>Narration</string></property></widget></item>
      <item>
@@ -57,8 +65,13 @@
      <item row="1" column="1"><widget class="QPushButton" name="restartButton"><property name="text"><string>Restart</string></property></widget></item>
      <item row="1" column="2"><widget class="QPushButton" name="exportButton"><property name="text"><string>Export Manifest...</string></property></widget></item>
      <item row="2" column="0"><widget class="QPushButton" name="backButton"><property name="text"><string>Back</string></property><property name="toolTip"><string>Show the previous narrated step again; nothing is un-computed</string></property></widget></item>
+     <item row="2" column="1"><widget class="QPushButton" name="timelineButton"><property name="text"><string>Author...</string></property><property name="toolTip"><string>The authoring workspace of the selected demonstration: its timeline (steps, camera moves, calculations, visualization changes, annotations, graphs, callouts, narration and markers in time; play, loop and scrub) and every part of it - steps and their content, timing, camera keyframes, visualization states, presenter notes, metadata, initial configuration, recording - checked before it plays</string></property></widget></item>
+     <item row="2" column="2"><widget class="QPushButton" name="checkButton"><property name="text"><string>Check</string></property><property name="toolTip"><string>Check the selected demonstration before running it: physics engines, datasets, geometry, visualization, step dependencies, camera, recording and output</string></property></widget></item>
+     <item row="3" column="0"><widget class="QPushButton" name="exportPackageButton"><property name="text"><string>Export Package...</string></property><property name="toolTip"><string>Write the selected demonstration as a package to share: its definition, the projects it opens (geometry, materials), its datasets, camera bookmarks, narration, sounds, notes and an asset manifest with each file's origin, provenance and licence. Your own files and data that may not be passed on are left out unless you authorize them</string></property></widget></item>
+     <item row="3" column="1"><widget class="QPushButton" name="importPackageButton"><property name="text"><string>Import Package...</string></property><property name="toolTip"><string>Check a demonstration package (every file and its SHA-256, the demonstration loading, older formats migrated) and add it to your demonstrations</string></property></widget></item>
     </layout>
    </item>
+   <item><widget class="QLabel" name="stateLabel"><property name="toolTip"><string>The run's state: not started, initializing, ready, running, paused, waiting for the presenter, recording, completed, failed or cancelled, and how it is executed</string></property><property name="text"><string>State: not started</string></property></widget></item>
    <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
    <item><widget class="QLabel" name="recordingStatusLabel"><property name="wordWrap"><bool>false</bool></property><property name="text"><string/></property></widget></item>
   </layout>

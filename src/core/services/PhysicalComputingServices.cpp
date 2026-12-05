@@ -12,6 +12,7 @@
 #include "compute/Compute.h"
 #include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingRequests.h"
+#include "coupling/ComputingStudio.h"
 #include "coupling/ComputingViews.h"
 #include "fpcm/FieldProgrammableMaterial.h"
 #include "project/ProjectSerializer.h"
@@ -101,14 +102,17 @@ json workspaceOf(const Project& p)
 
 class ComputingJob final : public Job {
 public:
-    ComputingJob(std::string name, computing::PhysicalComputingDesign design, json request, std::optional<json> recorded = std::nullopt)
-        : name_(std::move(name)), design_(std::move(design)), request_(std::move(request)), recorded_(std::move(recorded))
+    ComputingJob(std::string name, computing::PhysicalComputingDesign design, json request, std::optional<json> recorded = std::nullopt,
+                 std::optional<fpcm::Workspace> materials = std::nullopt)
+        : name_(std::move(name)), design_(std::move(design)), request_(std::move(request)), recorded_(std::move(recorded)), materials_(std::move(materials))
     {
     }
     std::string name() const override { return name_; }
     JobEnd run(JobContext& context) override
     {
-        auto r = recorded_ ? Result<json>(*recorded_) : coupling::runComputingRequest(design_, request_, &context);  // a recorded run is not computed again
+        // A recorded run is not computed again; a programmed design runs with the materials copied when the job started.
+        auto r = recorded_ ? Result<json>(*recorded_)
+                           : coupling::runComputingRequest(design_, request_, &context, materials_ ? &*materials_ : nullptr);
         if (context.cancelRequested())
             return JobEnd::cancelled();
         if (!r)
@@ -128,9 +132,23 @@ private:
     computing::PhysicalComputingDesign design_;
     json request_;
     std::optional<json> recorded_;
+    std::optional<fpcm::Workspace> materials_;
     mutable std::mutex mutex_;
     std::shared_ptr<const json> result_;
 };
+
+// The project's field-programmable materials when a design has a material configuration
+// (REQ-CHAT-20261128-170, RES-PHC-073): its requests run with them; none otherwise.
+Result<std::optional<fpcm::Workspace>> materialsFor(const Project& project, const computing::PhysicalComputingDesign& design)
+{
+    using R = Result<std::optional<fpcm::Workspace>>;
+    if (!computing::hasMaterialConfiguration(design))
+        return std::optional<fpcm::Workspace>();
+    auto w = fpcm::workspaceOf(project);
+    if (!w)
+        return R::failure("the project's field-programmable materials cannot be read: " + w.message());
+    return std::optional<fpcm::Workspace>(w.take());
+}
 
 }  // namespace
 
@@ -276,7 +294,10 @@ Outcome<json> PhysicalComputingService::run(const CallContext& c, const json& re
         return invalid(recorded.message(), "recorded");
     if (recorded.value())
         return *recorded.value();
-    auto r = coupling::runComputingRequest(d.value(), body, nullptr);
+    auto materials = materialsFor(s_.project(), d.value());
+    if (!materials)
+        return invalid(materials.message(), "request");
+    auto r = coupling::runComputingRequest(d.value(), body, nullptr, materials.value() ? &*materials.value() : nullptr);
     if (!r)
         return invalid(r.message(), "request");
     return r.take();
@@ -295,8 +316,11 @@ Outcome<JobView> PhysicalComputingService::start(const CallContext& c, const jso
     auto recorded = recordedFullWave(s_, d.value(), body);
     if (!recorded)
         return invalid(recorded.message(), "recorded");
+    auto materials = materialsFor(s_.project(), d.value());
+    if (!materials)
+        return invalid(materials.message(), "request");
     const std::string name = "physical computing: " + body.value("kind", std::string("request"));
-    auto job = std::make_shared<ComputingJob>(name, d.take(), body, recorded.value());
+    auto job = std::make_shared<ComputingJob>(name, d.take(), body, recorded.value(), materials.take());
     const Id jobId = s_.host().jobs().submit(job);
     const std::uint64_t revision = s_.projectRevision();
     JobRecord record;
@@ -381,7 +405,11 @@ Outcome<LabChange> PhysicalComputingService::acquire(const CallContext& c, const
     } catch (const json::exception&) {
         return ServiceError::make(ErrorCode::InvalidArgument, "the truth is {\"<element>.<parameter>\": value in SI}");
     }
-    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr);
+    // A programmed design is acquired through the project's materials (REQ-CHAT-20261128-172).
+    auto materials = materialsFor(s_.project(), design.value());
+    if (!materials)
+        return ServiceError::make(ErrorCode::InvalidArgument, materials.message());
+    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr, materials.value() ? &*materials.value() : nullptr);
     if (!acquired)
         return ServiceError::make(ErrorCode::InvalidArgument, acquired.message());
     json import = {{"content", acquired.value().csv}, {"fileName", a.fileName}, {"provenance", "synthetic"}, {"role", spec.value("role", std::string("raw"))}};
@@ -392,6 +420,90 @@ Outcome<LabChange> PhysicalComputingService::acquire(const CallContext& c, const
         return imported.error();
     LabChange out = imported.take();
     out.result = {{"acquisition", acquired.value().record}, {"import", out.result}};
+    return out;
+}
+
+// --- the Physical Computing Studio's automation (REQ-CHAT-20261128-170, RES-PHC-076) ----------------
+
+Outcome<ComputingChange> PhysicalComputingService::edit(const CallContext& c, const std::string& designId, const json& editSpec)
+{
+    if (auto a = s_.authorize(c, Permission::Modify); !a)
+        return a.error();
+    const json workspace = workspaceOf(s_.project());  // named: a member of a temporary would dangle
+    json stored;
+    for (const json& d : workspace["designs"])
+        if (d.value("id", std::string()) == designId)
+            stored = d;
+    if (stored.is_null())
+        return notFound("there is no stored physical computing design '" + designId + "'", "design", designId);
+    std::optional<fpcm::Workspace> materials;
+    if (auto w = fpcm::workspaceOf(s_.project()); w)
+        materials = w.take();
+    auto edited = coupling::editComputingDesign(stored, editSpec, materials ? &*materials : nullptr);
+    if (!edited)
+        return invalid(edited.message(), "edit");
+    const json next = edited.value()["design"];
+    const std::string what = editSpec.value("op", std::string()) + " " +
+                             (editSpec.contains("section") ? editSpec.value("section", std::string()) : editSpec.value("configuration", std::string()));
+    auto m = change(c, "PhysicalComputingService.EditPhysicalComputingDesign", "Edit physical computing design " + designId + ": " + what,
+                    [next, designId](Project& p) -> Outcome<bool> {
+                        json w = workspaceOf(p);
+                        for (json& d : w["designs"])
+                            if (d.value("id", std::string()) == designId)
+                                d = next;
+                        p.extensions[kExtension] = w;
+                        return true;
+                    });
+    if (!m)
+        return m.error();
+    ComputingChange out;
+    out.mutation = m.take();
+    out.result = edited.take();
+    return out;
+}
+
+Outcome<std::string> PhysicalComputingService::exportResult(const CallContext& c, const json& spec)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    json result = spec.value("result", json());
+    if (spec.contains("resultId")) {
+        const ResultEntry* entry = s_.result(spec.value("resultId", std::string()));
+        if (!entry || entry->kind != kResultKind || !entry->document)
+            return notFound("there is no physical computing result '" + spec.value("resultId", std::string()) + "'", "result", spec.value("resultId", std::string()));
+        result = *entry->document;
+    }
+    // The design it was computed on, for its revisions, material revisions and calibration profiles.
+    std::optional<computing::PhysicalComputingDesign> design;
+    if (result.is_object() && result.contains("request")) {
+        const json request = result["request"];
+        if (auto d = designOf(spec.contains("design") || spec.contains("designId") ? spec : request); d && computing::contentKey(d.value()) == result.value("designKey", std::string()))
+            design = d.take();
+    }
+    auto text = coupling::exportComputingResult(result, spec.value("format", std::string("json")), design ? &*design : nullptr);
+    if (!text)
+        return invalid(text.message(), "result");
+    return text.take();
+}
+
+Outcome<ComputingChange> PhysicalComputingService::createExperiment(const CallContext& c, const json& spec)
+{
+    if (auto a = s_.authorize(c, Permission::Modify); !a)
+        return a.error();
+    if (!spec.is_object() || !spec.contains("designId"))
+        return invalid("an experiment names a design kept in the project (designId): the laboratory links what the project holds", "designId");
+    auto design = designOf(spec);
+    if (!design)
+        return invalid(design.message(), "designId");
+    auto planned = coupling::computingExperimentStudy(design.value(), spec);
+    if (!planned)
+        return invalid(planned.message(), "experiment");
+    auto set = s_.services().laboratory.setStudy(c, planned.value()["study"]);
+    if (!set)
+        return set.error();
+    ComputingChange out;
+    out.mutation = set.take();
+    out.result = planned.take();
     return out;
 }
 

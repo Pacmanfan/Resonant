@@ -1133,6 +1133,655 @@
     "target": "window"
    },
    "caption": "The focus: every element's wave arrives in phase at the target."
+  },
+  {
+   "name": "visualization-workspace.png",
+   "page": "ui.visualization-workspace",
+   "title": "The Visualization dock",
+   "description": "A linear array's calculated field drawn as a colour map of the pressure magnitude with contour lines over it, and the Visualization dock with its layers and sections.",
+   "caption": "The Visualization dock and a linear array's field as a colour map of the pressure magnitude with contour lines over it",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open b-linear-array.resonant",
+     "params": {
+      "path": "examples/acoustics/b-linear-array.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "acoustics",
+      "docks": [
+       "scene",
+       "visualizationDock"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "field",
+     "action": "run",
+     "description": "Field",
+     "params": {
+      "what": "acoustics.field",
+      "region": "ex-b-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "front"
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "The results as datasets",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "map",
+     "action": "layers",
+     "description": "Colour map",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "magnitude",
+       "name": "pressure magnitude",
+       "technique": "color-map",
+       "dataset": "acoustics/pressure",
+       "quantity": {
+        "derivation": "magnitude"
+       }
+      }
+     }
+    },
+    {
+     "id": "lines",
+     "action": "layers",
+     "description": "Contours",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "contours",
+       "name": "contours",
+       "technique": "contours",
+       "dataset": "acoustics/pressure",
+       "quantity": {
+        "derivation": "magnitude"
+       },
+       "scale": {
+        "colorMap": "gray"
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "visualization-phase.png",
+   "page": "ui.visualization-workspace",
+   "title": "Phase and magnitude",
+   "description": "The same field's phasors as they are: hue the phase through the isoluminant phase circle, brightness the magnitude on a logarithmic scale from 1 to 300 Pa.",
+   "caption": "Phase by hue and magnitude by brightness (logarithmic, 1 to 300 Pa) of a linear array's field",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open b-linear-array.resonant",
+     "params": {
+      "path": "examples/acoustics/b-linear-array.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "acoustics",
+      "docks": [
+       "scene",
+       "visualizationDock"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "field",
+     "action": "run",
+     "description": "Field",
+     "params": {
+      "what": "acoustics.field",
+      "region": "ex-b-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "front"
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "The results as datasets",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "phase",
+     "action": "layers",
+     "description": "Phase and magnitude",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "phasors",
+       "name": "phase and magnitude",
+       "technique": "color-map",
+       "dataset": "acoustics/pressure",
+       "scale": {
+        "colorMap": "phase-circle",
+        "scaling": "logarithmic",
+        "automaticRange": false,
+        "minimum": 1.0,
+        "maximum": 300.0
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "viewport"
+   }
+  },
+  {
+   "name": "visualization-volume.png",
+   "page": "ui.visualization-workspace",
+   "title": "A full-wave pulse as a volume",
+   "description": "The 3D full-wave pulse example after its run: the panel's own slices through the snapshot, and around them the layer stack's volume of the same snapshots through a transfer function (blue-white-red on a symmetric scale, the opacity from the magnitude) at 0.2 ms, where the spherical wavefront is about to leave the box.",
+   "caption": "A 3D full-wave pulse: the panel's slices and, around them, the stack's volume of the same snapshots through a transfer function",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "open",
+     "params": {
+      "path": "examples/advanced_acoustics/a-free-field-pulse-3d.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "layout",
+     "params": {
+      "panel": "full-wave",
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "run",
+     "action": "run",
+     "description": "run",
+     "params": {
+      "what": "full-wave",
+      "region": "ex-ab-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "camera",
+     "params": {
+      "preset": "frame-all",
+      "yaw": -50,
+      "pitch": 25
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "import",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "time",
+     "action": "layers",
+     "description": "time",
+     "params": {
+      "op": "time",
+      "seconds": 0.0002
+     }
+    },
+    {
+     "id": "volume",
+     "action": "layers",
+     "description": "volume",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "pulse",
+       "name": "pulse",
+       "technique": "volume",
+       "dataset": "full-wave/snapshots",
+       "quantity": {
+        "derivation": "as-is"
+       },
+       "scale": {
+        "colorMap": "blue-white-red",
+        "scaling": "symmetric"
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "viewport"
+   }
+  },
+  {
+   "name": "laboratory-calibration.png",
+   "page": "exp.laboratory",
+   "title": "The Laboratory: a calibration",
+   "description": "The Laboratory panel after a calibration of the heated sheet's conductivity on a synthetic heating run, with the estimate, its uncertainty and identifiability",
+   "caption": "The Laboratory panel after a calibration of the heated sheet's conductivity on a synthetic heating run, with the estimate, its uncertainty and identifiability",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open c-thermal-slab.resonant",
+     "params": {
+      "path": "examples/laboratory/c-thermal-slab.resonant",
+      "copyToRunDirectory": true
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "laboratory",
+      "docks": [
+       "laboratory",
+       "scene"
+      ],
+      "tab": "study",
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "frame-all",
+      "yaw": -50,
+      "pitch": 28,
+      "zoom": 2.4
+     }
+    },
+    {
+     "id": "import",
+     "action": "run",
+     "description": "Import the first run",
+     "params": {
+      "what": "laboratory.import",
+      "study": "st-thermal",
+      "file": "examples/laboratory/data/c-thermal-run1.csv",
+      "role": "calibration"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "calibrate",
+     "action": "run",
+     "description": "Calibrate",
+     "params": {
+      "what": "laboratory.calibrate",
+      "study": "st-thermal",
+      "parameters": [
+       "mat-ex-lab-polymer.thermal.thermalConductivity"
+      ],
+      "status": "calibrated",
+      "keep": true
+     },
+     "timeoutSeconds": 300
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "energy-ledger.png",
+   "page": "concepts.accounting",
+   "title": "Energy accounting",
+   "description": "The Accounting panel with the ledger of a food layer heated by an incident microwave: where the energy goes, verified",
+   "caption": "The Accounting panel with the ledger of a food layer heated by an incident microwave: where the energy goes, verified",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open e-microwave-absorption.resonant",
+     "params": {
+      "path": "examples/accounting/e-microwave-absorption.resonant",
+      "copyToRunDirectory": true
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "accounting",
+      "docks": [
+       "accounting",
+       "scene"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "study",
+     "action": "show",
+     "description": "The heating study",
+     "params": {
+      "panel": "accounting",
+      "study": "st-heating"
+     }
+    },
+    {
+     "id": "run",
+     "action": "run",
+     "description": "The ledger",
+     "params": {
+      "what": "accounting.run",
+      "study": "st-heating",
+      "tab": "flows",
+      "inputs": [
+       "incident plane wave"
+      ],
+      "status": "verified"
+     },
+     "timeoutSeconds": 300
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "adaptive-response.png",
+   "page": "concepts.adaptive-systems",
+   "title": "Adaptive resonant systems",
+   "description": "The Adaptive Systems panel with the response of the adaptive resonator ARS-1 at a fixed tuning",
+   "caption": "The Adaptive Systems panel with the response of the adaptive resonator ARS-1 at a fixed tuning",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open ars-1.resonant",
+     "params": {
+      "path": "examples/adaptive/ars-1.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "adaptive",
+      "docks": [
+       "adaptive"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "fixed",
+     "action": "run",
+     "description": "The fixed response",
+     "params": {
+      "what": "adaptive.study",
+      "study": "1-fixed-response"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "view",
+     "action": "show",
+     "description": "The response",
+     "params": {
+      "panel": "adaptive",
+      "view": "response"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "physical-computing.png",
+   "page": "concepts.physical-computing",
+   "title": "Physical computing",
+   "description": "The Physical Computing Studio with a programmable two-cavity network: its topology and an encoded input",
+   "caption": "The Physical Computing Studio with a programmable two-cavity network: its topology and an encoded input",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open programmable-cavities.resonant",
+     "params": {
+      "path": "examples/computing/programmable-cavities.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "computing",
+      "docks": [
+       "computing"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "frame-all",
+      "yaw": -35,
+      "pitch": 30
+     }
+    },
+    {
+     "id": "topology",
+     "action": "run",
+     "description": "The topology",
+     "params": {
+      "what": "computing.request",
+      "design": "programmable-cavities",
+      "request": {
+       "kind": "topology",
+       "configuration": "open"
+      }
+     },
+     "timeoutSeconds": 240
+    },
+    {
+     "id": "input",
+     "action": "run",
+     "description": "An encoded input",
+     "params": {
+      "what": "computing.request",
+      "design": "programmable-cavities",
+      "request": {
+       "kind": "encode",
+       "encoding": "amp-a",
+       "values": [
+        0.8
+       ],
+       "sampleRate": 8000.0
+      }
+     },
+     "timeoutSeconds": 240
+    },
+    {
+     "id": "waves",
+     "action": "show",
+     "description": "The waveforms",
+     "params": {
+      "panel": "computing",
+      "view": "waveforms"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "programmable-structure.png",
+   "page": "concepts.programmable-structures",
+   "title": "Programmable structures",
+   "description": "The Programmable Structures panel with the waveguide structure PWS-1 in its direct configuration",
+   "caption": "The Programmable Structures panel with the waveguide structure PWS-1 in its direct configuration",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open pws-1.resonant",
+     "params": {
+      "path": "examples/programmable/pws-1.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "programmable",
+      "docks": [
+       "programmable"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "configuration",
+     "action": "show",
+     "description": "The direct configuration",
+     "params": {
+      "panel": "programmable",
+      "view": "configuration",
+      "configuration": "direct"
+     },
+     "timeoutSeconds": 120
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "mechanical-forced-response.png",
+   "page": "mechanics.forced-response",
+   "title": "Forced response",
+   "description": "The Mechanics panel with the forced response of a cantilever driven at its tip: peaks at its natural frequencies",
+   "caption": "The Mechanics panel with the forced response of a cantilever driven at its tip: peaks at its natural frequencies",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open c-forced-resonance.resonant",
+     "params": {
+      "path": "examples/mechanics/c-forced-resonance.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "mechanics",
+      "docks": [
+       "scene"
+      ],
+      "tab": "harmonicTab",
+      "windowSize": [
+       1600,
+       1300
+      ]
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "frame-all",
+      "yaw": -60,
+      "pitch": 25
+     }
+    },
+    {
+     "id": "harmonic",
+     "action": "run",
+     "description": "Harmonic",
+     "params": {
+      "what": "mechanics.harmonic",
+      "structure": "ex-me-beam"
+     },
+     "timeoutSeconds": 300
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
   }
  ],
  "outputDirectory": "help/src/images/screenshots",

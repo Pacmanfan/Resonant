@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-p-adaptive-resonator",
  "name": "P. The Adaptive Resonator",
  "description": "From a fixed resonator to one that follows its environment: nonlinear response and hysteresis, a drifting excitation, resonance tracking, a retuning loop, its energy cost, and four designs compared on net energy.",
@@ -10,7 +11,7 @@
  "project": "examples/adaptive/ars-1.resonant",
  "workspace": "adaptive",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-p-adaptive-resonator.json",
  "expected": [
   "the sweep up and the sweep down differ between two folds",

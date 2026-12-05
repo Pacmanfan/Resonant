@@ -1,6 +1,7 @@
 #include "experiments/ExperimentTypes.h"
 
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <utility>
 
@@ -12,36 +13,47 @@ struct QuantityEntry {
     Quantity quantity;
     std::string_view name;
     std::string_view unit;
+    std::string_view identifier;  // the enumerator's name, as hand-written files often state it
 };
 
 constexpr std::array<QuantityEntry, 26> kQuantities{{
-    {Quantity::Voltage, "voltage", "V"},
-    {Quantity::DigitalFullScale, "full-scale", "FS"},
-    {Quantity::Pressure, "pressure", "Pa"},
-    {Quantity::Acceleration, "acceleration", "m/s^2"},
-    {Quantity::Velocity, "velocity", "m/s"},
-    {Quantity::Displacement, "displacement", "m"},
-    {Quantity::Force, "force", "N"},
-    {Quantity::Strain, "strain", "m/m"},
-    {Quantity::Stress, "stress", "Pa"},
-    {Quantity::Power, "power", "W"},
-    {Quantity::ElectricField, "electric-field", "V/m"},
-    {Quantity::MagneticField, "magnetic-field", "A/m"},
-    {Quantity::ScatteringParameter, "s-parameter", "1"},
-    {Quantity::Impedance, "impedance", "ohm"},
-    {Quantity::Temperature, "temperature", "K"},
-    {Quantity::Angle, "angle", "rad"},
-    {Quantity::Time, "time", "s"},
-    {Quantity::Frequency, "frequency", "Hz"},
-    {Quantity::Dimensionless, "dimensionless", "1"},
-    {Quantity::Current, "current", "A"},
-    {Quantity::Charge, "charge", "C"},
-    {Quantity::Energy, "energy", "J"},
-    {Quantity::MagneticFluxDensity, "magnetic-flux-density", "T"},
-    {Quantity::TemperatureGradient, "temperature-gradient", "K/m"},
-    {Quantity::HeatFlux, "heat-flux", "W/m^2"},
-    {Quantity::Irradiance, "irradiance", "W/m^2"},
+    {Quantity::Voltage, "voltage", "V", "Voltage"},
+    {Quantity::DigitalFullScale, "full-scale", "FS", "DigitalFullScale"},
+    {Quantity::Pressure, "pressure", "Pa", "Pressure"},
+    {Quantity::Acceleration, "acceleration", "m/s^2", "Acceleration"},
+    {Quantity::Velocity, "velocity", "m/s", "Velocity"},
+    {Quantity::Displacement, "displacement", "m", "Displacement"},
+    {Quantity::Force, "force", "N", "Force"},
+    {Quantity::Strain, "strain", "m/m", "Strain"},
+    {Quantity::Stress, "stress", "Pa", "Stress"},
+    {Quantity::Power, "power", "W", "Power"},
+    {Quantity::ElectricField, "electric-field", "V/m", "ElectricField"},
+    {Quantity::MagneticField, "magnetic-field", "A/m", "MagneticField"},
+    {Quantity::ScatteringParameter, "s-parameter", "1", "ScatteringParameter"},
+    {Quantity::Impedance, "impedance", "ohm", "Impedance"},
+    {Quantity::Temperature, "temperature", "K", "Temperature"},
+    {Quantity::Angle, "angle", "rad", "Angle"},
+    {Quantity::Time, "time", "s", "Time"},
+    {Quantity::Frequency, "frequency", "Hz", "Frequency"},
+    {Quantity::Dimensionless, "dimensionless", "1", "Dimensionless"},
+    {Quantity::Current, "current", "A", "Current"},
+    {Quantity::Charge, "charge", "C", "Charge"},
+    {Quantity::Energy, "energy", "J", "Energy"},
+    {Quantity::MagneticFluxDensity, "magnetic-flux-density", "T", "MagneticFluxDensity"},
+    {Quantity::TemperatureGradient, "temperature-gradient", "K/m", "TemperatureGradient"},
+    {Quantity::HeatFlux, "heat-flux", "W/m^2", "HeatFlux"},
+    {Quantity::Irradiance, "irradiance", "W/m^2", "Irradiance"},
 }};
+
+// Every quantity once, in the enumeration's order (allQuantities() lists them from here).
+constexpr bool inEnumerationOrder()
+{
+    for (size_t i = 0; i < kQuantities.size(); ++i)
+        if (kQuantities[i].quantity != static_cast<Quantity>(i))
+            return false;
+    return kQuantities.back().quantity == Quantity::Irradiance;
+}
+static_assert(inEnumerationOrder(), "kQuantities lists every Quantity in the enumeration's order");
 
 template <typename E, size_t N>
 Result<E> lookup(const std::array<std::pair<E, std::string_view>, N>& table, std::string_view text, std::string_view what)
@@ -127,6 +139,54 @@ Result<Quantity> quantityFromString(std::string_view text)
     for (const auto& e : kQuantities)
         names += (names.empty() ? "" : ", ") + std::string(e.name);
     return Result<Quantity>::failure("unknown quantity '" + std::string(text) + "' (" + names + ")");
+}
+
+namespace {
+
+// Lower case without spaces, hyphens and underscores: "S-Parameter", "s parameter" and
+// "s_parameter" are one name.
+std::string folded(std::string_view text)
+{
+    std::string out;
+    for (char c : text)
+        if (c != ' ' && c != '\t' && c != '-' && c != '_')
+            out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    return out;
+}
+
+}  // namespace
+
+Result<Quantity> quantityFromName(std::string_view text)
+{
+    const std::string f = folded(text);
+    if (!f.empty())
+        for (const auto& e : kQuantities)
+            if (folded(e.name) == f || folded(e.identifier) == f)
+                return e.quantity;
+    std::string names;
+    for (const auto& e : kQuantities)
+        names += (names.empty() ? "" : ", ") + std::string(e.name);
+    return Result<Quantity>::failure("unknown quantity '" + std::string(text) + "' (" + names +
+                                     "; in any letter case, or as the identifier, such as ScatteringParameter)");
+}
+
+std::string_view quantityIdentifier(Quantity quantity)
+{
+    for (const auto& e : kQuantities)
+        if (e.quantity == quantity)
+            return e.identifier;
+    return "Dimensionless";
+}
+
+const std::vector<Quantity>& allQuantities()
+{
+    static const std::vector<Quantity> all = [] {
+        std::vector<Quantity> v;
+        for (const auto& e : kQuantities)
+            v.push_back(e.quantity);
+        return v;
+    }();
+    return all;
 }
 
 std::string_view siUnit(Quantity quantity)

@@ -28,8 +28,8 @@ The tests check:
 | Scenario | Chain | Readiness | Missing |
 |---|---|---|---|
 | Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | partly ready | the struck hand bell, its modes, its sound from its own surface, the Helmholtz resonator and the chain they drive are computed (REQ-CHAT-20261129-006, -009), not yet in the demonstration. Demonstration I (`demo-i-electric-bell`, REQ-CHAT-20261128-070) presents the chain that is solved, with its ledger, and says what is missing |
-| Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
-| Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
+| Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | ready | - (Demonstration J, `demo-j-energy-focusing-metamaterial`, REQ-CHAT-20261128-049: a graded rod lens resolved in the full-wave solver in two and three dimensions, its power balance around the structure; `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`) |
+| Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | ready | - (Demonstration N, `demo-n-resonant-pendulum`, REQ-CHAT-20261128-053: two pendulums on a torsion rod, animated from their calculated motion with its plots) |
 
 The electric bell's available stages are:
 - the Helmholtz resonance: `acoustic.helmholtz`, `acoustic.helmholtz-gain` and

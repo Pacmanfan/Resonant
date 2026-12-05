@@ -1,0 +1,49 @@
+{
+ "work": "WORK-000198",
+ "runs": [
+  {
+   "at": "2026-12-04T02:31:07.258067+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000198",
+   "request": "2026-11-28-10-4-new-demonstration-l-from--req-chat-20261128-051.md",
+   "request_id": "REQ-CHAT-20261128-051",
+   "request_fingerprint": "126ea5d20eb5d8701b81686fe6a24037c50b4c39db358885b40fa6a637b616cf",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-l-experiment-to-model.json",
+    "demos/sequences/demo-l-experiment-to-model.json",
+    "demos/tours/standard-tour.json",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/LaboratoryController.cpp",
+    "src/app/LaboratoryController.h",
+    "src/app/LaboratoryPanel.cpp",
+    "src/app/LaboratoryPanel.h",
+    "src/app/forms/LaboratoryPanel.ui",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/coupling/LaboratoryStudies.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "tests/app/CMakeLists.txt",
+    "tests/app/app_tests.pro",
+    "tests/app/test_experiment_to_model_demo.cpp",
+    "tests/app/test_laboratory_panel.cpp",
+    "tests/core/test_laboratory_integration.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261203T211605-2098847"
+   ],
+   "evidence": [
+    "VER-000202"
+   ],
+   "head": "9db73945968e1699d84cfd2c755f3d192dc41e43",
+   "agent_id": "agent-dev-20261203201215-e173db",
+   "fails": [],
+   "warns": [
+    "6 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

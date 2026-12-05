@@ -10,6 +10,7 @@
 #include "foundation/Result.h"
 
 #include <QJsonArray>
+#include <nlohmann/json.hpp>
 #include <QMainWindow>
 #include <QMessageBox>
 
@@ -34,11 +35,16 @@ class FunctionalPanel;
 class MaterialScalesPanel;
 class MaterialStatePanel;
 class AccountingPanel;
+class EnergyFlowPresenter;
 class ElectricBellPanel;
 class EnergyHarvesterPanel;
 class AdaptivePanel;
 class ProgrammableController;
 class ProgrammablePanel;
+class DistributedController;
+class DistributedPanel;
+class FpcmController;
+class FpcmPanel;
 class PhysicalComputingPanel;
 class PhysicalComputingController;
 class LaboratoryPanel;
@@ -70,7 +76,9 @@ class WorkflowsDialog;
 class DemoController;
 class WaveAnimationController;
 class VisualizationWorkspace;
+class VisualizationPanel;
 class BellPresentationController;
+class PendulumPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
@@ -123,6 +131,10 @@ public:
     MaterialStateController& materialState() { return *materialState_; }
     AccountingPanel& accountingPanel();
     AccountingController& accounting() { return *accounting_; }
+    // The energy ledger in space (REQ-CHAT-20261128-052, RES-ACC-017): a study's energy scene in the viewport, its local
+    // checks among the Accounting panel's junctions; view as EnergyFlowPresenter::show. The scene's summary and what is shown.
+    EnergyFlowPresenter& energyFlow();
+    resonant::Result<nlohmann::json> showEnergyScene(const QString& studyId, const nlohmann::json& view);
     ElectricBellPanel& electricBellPanel();
     EnergyHarvesterPanel& energyHarvesterPanel();
     EnergyHarvesterController& energyHarvester() { return *energyHarvester_; }
@@ -130,6 +142,10 @@ public:
     AdaptivePanel& adaptivePanel();
     ProgrammablePanel& programmablePanel();
     ProgrammableController& programmable() { return *programmable_; }
+    DistributedPanel& distributedPanel();
+    DistributedController& distributed() { return *distributed_; }
+    FpcmPanel& fpcmPanel();
+    FpcmController& fpcm() { return *fpcm_; }
     AdaptiveController& adaptive() { return *adaptive_; }
     PhysicalComputingPanel& physicalComputingPanel();
     PhysicalComputingController& physicalComputing() { return *physicalComputing_; }
@@ -177,9 +193,14 @@ public:
     bool startLivingWaveEngine();
     // The Electric Bell's presentation (REQ-CHAT-20261128-070) and its demonstration from the interface.
     BellPresentationController& bellPresentation() { return *bellPresentation_; }
+    // The Resonant Pendulum's presentation (Demonstration N, REQ-CHAT-20261128-053).
+    PendulumPresentationController& pendulumPresentation() { return *pendulumPresentation_; }
     // The visualization workspace (REQ-CHAT-20261128-030): the layer stack over the application's results,
     // drawn in the viewport; the Demo Studio's "layers" action and the visualization dock edit it.
     VisualizationWorkspace& visualization() { return *visualization_; }
+    // The visualization dock (REQ-CHAT-20261128-031): layers, properties, probe, time, slices, camera,
+    // comparison, presets and diagnostics over the workspace (Panels > Visualization).
+    VisualizationPanel& visualizationPanel() { return *visualizationPanel_; }
     bool startElectricBell();
     PresenterOverlay& presenterOverlay();
     AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
@@ -229,6 +250,8 @@ private:
     void connectEnergyHarvester();
     void connectAdaptive();
     void connectProgrammable();
+    void connectDistributed();
+    void connectFpcm();
     void connectPhysicalComputing();
     void connectLaboratory();
     void connectMatter();
@@ -260,6 +283,8 @@ private:
     EnergyHarvesterController* energyHarvester_ = nullptr;
     AdaptiveController* adaptive_ = nullptr;
     ProgrammableController* programmable_ = nullptr;
+    DistributedController* distributed_ = nullptr;
+    FpcmController* fpcm_ = nullptr;
     PhysicalComputingController* physicalComputing_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;
@@ -289,7 +314,11 @@ private:
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;
     BellPresentationController* bellPresentation_ = nullptr;
+    PendulumPresentationController* pendulumPresentation_ = nullptr;
     VisualizationWorkspace* visualization_ = nullptr;
+    EnergyFlowPresenter* energyFlow_ = nullptr;  // made on first use, over visualization_
+    VisualizationPanel* visualizationPanel_ = nullptr;
+    QDockWidget* visualizationDock_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "2",
  "id": "demo-c-passive-focusing",
  "name": "C. Passive acoustic focusing",
  "description": "A parabolic reflector gathers the sound of a distant source into its focus: focusing by geometry and material, no array needed.",
@@ -10,10 +11,38 @@
  "project": "examples/manipulators/a-parabolic-reflector.resonant",
  "workspace": "acoustics",
  "requires": [],
- "data": [],
+ "datasets": [],
+ "objective": "Show that a curved reflector focuses the sound of a distant source by its geometry alone, at its geometric focus.",
+ "learningObjectives": [
+  "how a paraboloid sends waves from far away to one point",
+  "that a passive structure can focus without an array or phases",
+  "where the physical-optics model stops being exact"
+ ],
+ "capabilities": [
+  "acoustics.field"
+ ],
+ "simulation": {
+  "analyses": [
+   "the incident and the reflected pressure on a plane through the focus"
+  ],
+  "model": "Kirchhoff physical-optics reflector model plus the incident field (acoustic.reflector.kirchhoff)",
+  "frequencyHz": 40000,
+  "projects": [
+   "examples/manipulators/a-parabolic-reflector.resonant"
+  ]
+ },
+ "geometry": [
+  "a rigid parabolic reflector, 200 mm aperture, 50 mm focal length",
+  "a point source 1 m away on its axis",
+  "a field plane through the axis and the focus"
+ ],
+ "materials": [
+  "air at 20 degrees C (ideal gas): sound speed 343 m/s, density 1.20 kg/m3",
+  "the reflector: rigid (a boundary condition, no material properties)"
+ ],
  "sequence": "demos/sequences/demo-c-passive-focusing.json",
  "expected": [
-  "a pressure maximum at the reflector's geometric focus"
+  "a pressure maximum on the reflector's axis near its geometric focus (the reflected and the incident waves interfere there, so the strongest point lies within about a wavelength of the focus)"
  ],
  "camera": {},
  "visualization": {
@@ -24,6 +53,24 @@
  ],
  "notes": "demos/presenter_notes/demo-c-passive-focusing.md",
  "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "focus-on-axis",
+   "description": "the field maximum across the axis against the paraboloid's axis, where its symmetry puts the focus: within half a wavelength (4.3 mm at 40 kHz) of 0 mm (the maximum beyond one wavelength from every source)",
+   "step": "field",
+   "pointer": "/farPeakPointM/0",
+   "unit": "m",
+   "min": -0.00429,
+   "max": 0.00429
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done",
   "a field result"

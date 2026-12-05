@@ -1,10 +1,16 @@
-// The "Physical Computing Studio" (REQ-CHAT-20261128-149, RES-PHC-039): a design (the task, the
-// physical network, encodings, excitations, readouts, references, benchmarks) started from the
-// catalog's example, validated against the catalog, kept in the project, run by request kind
-// (an operation, a benchmark, a comparison of configurations, the topology, a transition, a
-// nonlinear characterization, a wave field), and looked at through the views of its result:
-// curves from the result's own numbers in the order of the operation's stages, the computation
-// records of the physical and the digital parts, and the provenance (content keys, request).
+// The "Physical Computing Studio" (REQ-CHAT-20261128-149, RES-PHC-039; its modules REQ-CHAT-20261128-170,
+// RES-PHC-072..077): one design (the task, the physical network, the material programming, encodings,
+// excitations, readouts, references, benchmarks, validations) started from the catalog's example or
+// a stored one, validated against the catalog and the project's field-programmable materials, kept
+// in the project, run by request kind, and looked at through the views of its result in the order of
+// the computation's stages, with the computation records and the provenance of every run.
+//
+// The Studio's modules A..K (coupling::computingStudioModules) are views of that one design: each
+// shows the objects of its sections as a table, edits its sections as JSON (the whole design is
+// checked when they are applied), prepares the request kinds it runs, opens the existing editors it
+// works with (geometry, materials, resonators, metamaterial cells, programmable structures, the
+// laboratory) and offers its other actions (import a network or a configuration, plan a laboratory
+// experiment, a synthetic acquisition, the experimental workflow, export a result).
 #pragma once
 
 #include "coupling/AdaptiveViews.h"
@@ -60,14 +66,54 @@ public:
     void playField(bool playing);
     double fieldTime() const;  // s
 
+    // The modules (REQ-CHAT-20261128-170).
+    QStringList moduleIds() const;
+    bool selectModule(const QString& id);
+    QString currentModule() const;
+    int moduleRowCount() const;
+    QStringList moduleColumns() const;
+    QString moduleCell(int row, int column) const;
+    QString sectionText() const;
+    void setSectionText(const QString& text);
+    bool applySection();                 // the module's sections into the design, then validated
+    QStringList moduleKinds() const;
+    bool prepareRequest(const QString& kind);  // the kind selected with a template for the design, on the Run page
+    QStringList editorChoices() const;
+    bool openEditor(const QString& id);  // emits editorRequested
+    QStringList actionChoices() const;
+    bool selectAction(const QString& id);
+    QString actionText() const;
+    void setActionText(const QString& text);
+    bool runAction();                    // false with statusText() when it did not run
+    const nlohmann::json& actionResult() const { return actionResult_; }
+    // The stages of the result (input, control, material, constitutive, field, network, measured, decoded, reference, error).
+    QStringList stageChoices() const;
+    bool selectStage(const QString& stage);  // shows the stage's first view
+    QStringList stageViews(const QString& stage) const;
+    int historyCount() const;
+    void selectHistory(int index);
+    QString exportResult(const QString& format);  // the current result as JSON or CSV (empty with statusText() when refused)
+
+signals:
+    // An existing editor of the application asked for: geometry, materials, material-state,
+    // resonators, metamaterials, programmable-structures, laboratory.
+    void editorRequested(const QString& editor);
+
 private:
     void refreshStored();
     void showView(int index);
     void fillRequestTemplate(const QString& kind);
     void markTime(double simulatedSeconds);
+    void refreshModule();
+    void fillActionTemplate(const QString& action);
+    void showProvenance(int index);
+    nlohmann::json currentDesign() const;  // the design text as JSON (discarded when it is not)
 
     std::unique_ptr<Ui::PhysicalComputingPanel> ui_;
     PhysicalComputingController* controller_ = nullptr;
     nlohmann::json result_ = nlohmann::json::object();
+    nlohmann::json actionResult_ = nlohmann::json::object();
+    nlohmann::json pipeline_ = nlohmann::json::array();
     std::vector<resonant::coupling::AdaptiveView> views_;
+    std::vector<nlohmann::json> history_;  // {"result", "provenance"} of every run of the session
 };

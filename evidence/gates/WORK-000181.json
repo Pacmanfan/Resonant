@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000181",
+ "runs": [
+  {
+   "at": "2026-12-02T19:46:56.257507+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000181",
+   "request": "2026-11-28-16-reference-engineering-study-req-chat-20261128-121.md",
+   "request_id": "REQ-CHAT-20261128-121",
+   "request_fingerprint": "1b0a742a5215e1b7d85cf398ac9e1cae823cfb80a4fc8bc494f2e6aa52f40bab",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-o-energy-harvester.json",
+    "demos/scenarios/energy-harvester.json",
+    "demos/sequences/demo-o-energy-harvester.json",
+    "demos/tours/standard-tour.json",
+    "examples/conversion/energy-harvester.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/EnergyHarvesterPanel.cpp",
+    "src/app/EnergyHarvesterPanel.h",
+    "src/core/coupling/HarvesterOperations.cpp",
+    "src/core/coupling/HarvesterStudy.cpp",
+    "src/core/coupling/HarvesterStudy.h",
+    "tests/app/test_energy_harvester_demo.cpp",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_operations.cpp",
+    "tests/core/test_harvester_study.cpp"
+   ],
+   "test_runs": [
+    "20261202T144038-1038552"
+   ],
+   "evidence": [
+    "VER-000195"
+   ],
+   "head": "c58c88298bc7e6122c79aaddcab93c3321795724",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "31 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

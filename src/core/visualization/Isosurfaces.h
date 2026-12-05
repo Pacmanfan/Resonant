@@ -45,6 +45,11 @@ struct IsosurfaceSet {
     std::vector<std::string> notes;
 };
 
+// Whether a dataset has level sets to extract, with the reason when it has not: a real scalar of
+// point samples read linearly on a three-dimensional grid. The extraction and the layer check
+// (LayerStack::check) ask this one rule, so a layer the check accepts is drawn, and one the
+// extraction would refuse is refused by the check for the same stated reason (REQ-CHAT-20261203-002).
+Status isosurfaceSource(const FieldDataset& dataset);
 Result<IsosurfaceSet> isosurfaces(const FieldDataset& dataset, std::size_t frame, const std::vector<double>& levels);
 // The surface as a triangle mesh geometry (for colouring it by another quantity read on it).
 Geometry surfaceGeometry(const Isosurface& surface);

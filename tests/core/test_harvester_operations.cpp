@@ -36,6 +36,7 @@ TEST(HarvesterOperations, EveryOperationOfTheCatalogRunsAndNamesItsRevision)
         {"array", {{"rows", 1}, {"columns", 2}, {"spacing", 0.1}, {"frequencyHz", 212.0}}},
         {"scene", {{"startHz", 180.0}, {"endHz", 260.0}, {"points", 41}, {"gridSamples", 11}, {"style", "cinematic"}}},
         {"state", {{"frequencyHz", 212.0}, {"phaseDeg", 30.0}}},
+        {"reference-study", {{"points", 21}, {"optimizationEvaluations", 8}, {"robustSamples", 4}, {"optimizationPoints", 21}}},
     };
     for (const json& op : catalog["operations"]) {
         const std::string id = op["id"];

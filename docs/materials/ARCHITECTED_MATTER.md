@@ -15,7 +15,7 @@ represent.
 | [ARCHITECTED_MATTER_INTEGRATION.md](ARCHITECTED_MATTER_INTEGRATION.md) | multiscale, the coupled engine, inverse design, the laboratory |
 | [MANUFACTURING_AWARENESS.md](MANUFACTURING_AWARENESS.md) | processes, constraints, residual stress, records |
 | [SOLVER_CAPABILITY_MATRIX.md](SOLVER_CAPABILITY_MATRIX.md) | what each analysis represents and refuses |
-| [ARCHITECTED_MATTER_VALIDATION.md](ARCHITECTED_MATTER_VALIDATION.md) | benchmarks, tests, performance |
+| [ARCHITECTED_MATTER_VALIDATION.md](ARCHITECTED_MATTER_VALIDATION.md) | benchmarks, tests, performance; the scientific validation of Part XV, item by item |
 | [ARCHITECTED_MATTER_ROADMAP.md](ARCHITECTED_MATTER_ROADMAP.md) | the phases that remain |
 
 ## The data model
@@ -85,7 +85,9 @@ Every analysis reads a region's property through one resolution:
 
 Anything else is missing, and never substituted. Effective values come only from
 a named method, with the rigorous bounds (Hashin–Shtrikman, Wiener,
-Voigt–Reuss) and the method's validity (`matter/Mixing`).
+Voigt–Reuss) and the method's validity (`matter/Mixing`). The thermal
+expansion is Turner's uniform-strain estimate; for two phases its bounds are
+Levin's exact range, the volume average (uniform stress) and Turner itself.
 
 ## Workflow
 
@@ -482,7 +484,10 @@ evaluation holds each ratio against stated thresholds
 
 Between the two thresholds a criterion is marginal. A missing input makes its
 criterion not assessed, and the validity not established. The thresholds are
-conventions, printed with each result.
+conventions, printed with each result. What they mean in numbers: for a
+steel-epoxy layered cell the quasi-static wave speed is 1.2 % off the exact
+Bloch wave at lambda / a = 10, 3.7 % at 6, 10 % at 4 and 38 % at 3, the error
+growing as (a / lambda)^2 (`MatterValidation.*`, `ARCHITECTED_MATTER_VALIDATION.md`).
 
 **How much does a finite number of cells matter?** The `finite-cells`
 evaluation solves N x N x N cells under the uniform-gradient and the

@@ -2,6 +2,7 @@
 
 #include "DocumentController.h"
 
+#include "coupling/ComputingStudio.h"
 #include "services/Services.h"
 
 #include <algorithm>
@@ -174,4 +175,55 @@ Result<QString> PhysicalComputingController::remove(const QString& id)
         return Result<QString>::failure(m.error().message);
     emit modelChanged();
     return id;
+}
+
+Result<json> PhysicalComputingController::createExperiment(const json& spec)
+{
+    auto m = document_->services().computing.createExperiment(DocumentController::guiContext(), spec);
+    if (!m)
+        return Result<json>::failure(m.error().message);
+    return m.value().result;
+}
+
+Result<json> PhysicalComputingController::acquire(const json& spec)
+{
+    auto m = document_->services().computing.acquire(DocumentController::guiContext(), spec);
+    if (!m)
+        return Result<json>::failure(m.error().message);
+    return m.value().result;
+}
+
+Result<json> PhysicalComputingController::workflow(const QString& studyId)
+{
+    auto r = document_->services().laboratory.computingExperiment(DocumentController::guiContext(), studyId.toStdString());
+    if (!r)
+        return Result<json>::failure(r.error().message);
+    return r.value();
+}
+
+Result<QString> PhysicalComputingController::exportResult(const json& result, const QString& format, const json& design)
+{
+    json spec = {{"result", result}, {"format", format.toStdString()}};
+    if (design.is_object())
+        spec["design"] = design;  // its revisions, material revisions and calibration profiles go into the provenance
+    auto r = document_->services().computing.exportResult(DocumentController::guiContext(), spec);
+    if (!r)
+        return Result<QString>::failure(r.error().message);
+    return QString::fromStdString(r.value());
+}
+
+json PhysicalComputingController::structures() const
+{
+    auto r = document_->services().programmable.structures(DocumentController::guiContext());
+    return r ? r.value().value("structures", json::array()) : json::array();
+}
+
+Result<json> PhysicalComputingController::importConfiguration(const json& design, const json& spec)
+{
+    const std::string structureId = spec.value("structure", std::string());
+    for (const json& st : structures())
+        if (st.value("id", std::string()) == structureId)
+            return resonant::coupling::importProgrammableConfiguration(design, spec.value("device", std::string()), st, spec.value("configuration", std::string()),
+                                                                       spec.value("id", std::string()));
+    return Result<json>::failure("the project has no programmable structure '" + structureId + "'");
 }

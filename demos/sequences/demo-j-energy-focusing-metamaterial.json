@@ -1,0 +1,1619 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-j-energy-focusing-metamaterial",
+ "sequenceVersion": "1",
+ "name": "J. The Energy-Focusing Metamaterial",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open EFM-1, the energy-focusing metamaterial",
+   "params": {
+    "path": "examples/metamaterials/f-energy-focusing-lens.resonant",
+    "copyToRunDirectory": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "This is an energy-focusing metamaterial: a flat slab of aluminium rods standing in air, built to gather a sound wave into a focus. Everything shown is calculated while the demonstration runs.",
+   "caption": {
+    "text": "The example project: a slab of rigid rods in air, with a uniform slab of the same rods as its reference geometry. Simulation-based; nothing measured.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "calculate",
+   "action": "animate",
+   "description": "Start both three-dimensional runs in the background, the engineered configuration first",
+   "params": {
+    "op": "prepare",
+    "backend": "fastest",
+    "wait": false
+   },
+   "timeoutSeconds": 120,
+   "notes": "The three-dimensional runs of the graded lens and of the uniform slab start here and run in the background while the structure and the plane calculations are shown; the incoming-wave scene awaits the first of them only if it is not ready."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The viewport and the scene",
+   "params": {
+    "panel": "viewport",
+    "docks": [
+     "scene"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure",
+   "action": "camera",
+   "description": "Scene 1 - the structure",
+   "params": {
+    "yaw": -62,
+    "pitch": 24,
+    "distance": 0.62,
+    "target": [
+     0.1,
+     0.0,
+     0.0
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120,
+   "narration": "The slab stands between a plane of small sound sources on the left and the space where the energy is to be gathered on the right. Its faces are flat: nothing about its outline would focus a wave.",
+   "caption": {
+    "text": "The structure as it is in the project: rods, sources, the target marker and the simulated volume.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "structure-shot",
+   "action": "capture",
+   "description": "The structure",
+   "params": {
+    "name": "demo-j-1-structure.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "inside",
+   "action": "camera",
+   "description": "Scene 2 - the internal geometry, from above",
+   "params": {
+    "yaw": -90,
+    "pitch": 89,
+    "distance": 0.36,
+    "target": [
+     0.1,
+     0.0,
+     0.0
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Seen from above, the slab is a lattice of rods. They are thickest on the axis and become thinner towards both edges, row by row.",
+   "caption": {
+    "text": "The rods of the graded lens seen along their length; the radius falls from the axis to the edges.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "inside-shot",
+   "action": "capture",
+   "description": "The graded rods",
+   "params": {
+    "name": "demo-j-2-inside.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cell",
+   "action": "run",
+   "description": "Scene 3 - the material architecture: the band structure of the cell on the axis",
+   "params": {
+    "what": "structure.analyze",
+    "structure": "efm-cell",
+    "curve": "band1"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Each cell is much smaller than the wavelength. At the operating frequency the cell's first band is still straight: the wave crosses the rods as one smooth, slower medium.",
+   "caption": {
+    "text": "The band structure of the axis cell by the plane-wave Bloch analysis in this run (the rod as a dense fluid). Simulation-based; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cell-gap",
+   "action": "verify",
+   "description": "The operating frequency lies below the cell's first gap",
+   "params": {
+    "step": "cell",
+    "pointer": "/metrics/gap.directional.lower",
+    "unit": "Hz",
+    "min": 5000.0,
+    "description": "the first gap along the propagation direction lies above the operating frequency"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The first gap, where the lattice starts to reflect, lies well above the operating frequency.",
+   "caption": {
+    "text": "The first gap along the propagation direction from the band structure of this run. Simulation-based; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "architecture",
+   "action": "run",
+   "description": "The lens's design index row by row, and its steady field in the plane",
+   "params": {
+    "what": "structure.analyze",
+    "structure": "efm-lens",
+    "curve": "designIndex"
+   },
+   "timeoutSeconds": 300,
+   "narration": "From how much of each cell is rod, the design gives every row an index: highest on the axis and falling towards the edges. That graded index, not the outline, is what is meant to focus the wave.",
+   "caption": {
+    "text": "The design index across the lens from the rods' filling (long-wave relation), and the lens's steady field from the full-wave solver in this run. Simulation-based; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "architecture-shot",
+   "action": "capture",
+   "description": "The design index",
+   "params": {
+    "name": "demo-j-3-architecture.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lens-field",
+   "action": "run",
+   "description": "The lens's steady field in the plane, with every dataset for the visualization",
+   "params": {
+    "what": "metamaterial.focus",
+    "structure": "efm-lens",
+    "as": "lens"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The full-wave solver resolves every rod on its grid. In the plane through the middle of the rods it calculates the steady field with the lens and without it.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "material-map",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "material-layer",
+   "action": "layers",
+   "description": "The solver's material map",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "material",
+     "name": "material",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens/material",
+     "scale": {
+      "colorMap": "categories",
+      "opacity": 1.0
+     }
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "This is the material map the solver computes with, cell by cell: the rods, and the air around them. None of the rods resonates: the slab holds rods and air, and no resonant inclusion.",
+   "caption": {
+    "text": "The material of each cell of the two-dimensional run. Calculated in this run.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "material-shot",
+   "action": "capture",
+   "description": "The material map",
+   "params": {
+    "name": "demo-j-3-material-map.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "clear-plane",
+   "action": "layers",
+   "description": "The plane layers put away for the three-dimensional run",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stage",
+   "action": "workspace",
+   "description": "The viewport alone",
+   "params": {
+    "panel": "viewport",
+    "only": true,
+    "docks": []
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "ready",
+   "action": "animate",
+   "description": "The engineered configuration's three-dimensional run",
+   "params": {
+    "op": "await",
+    "configurations": [
+     "engineered"
+    ]
+   },
+   "timeoutSeconds": 3600,
+   "notes": "Waits only if the run started at the beginning is not finished yet."
+  },
+  {
+   "id": "present",
+   "action": "animate",
+   "description": "The three-dimensional run of the graded lens",
+   "params": {
+    "op": "present",
+    "mode": "cinematic",
+    "configuration": "engineered",
+    "layout": "single",
+    "quantity": "pressure",
+    "field": true,
+    "materialOpacity": 0.85,
+    "cutAway": false,
+    "crossSection": false,
+    "timeMs": 0.0,
+    "camera": {
+     "yaw": -70,
+     "pitch": 22,
+     "distance": 0.62,
+     "target": [
+      0.16,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "incoming",
+   "action": "animate",
+   "description": "Scene 4 - the incoming wave",
+   "params": {
+    "op": "play",
+    "seconds": 9.0,
+    "fromFraction": 0.0,
+    "toEvent": "arrival:efm-probe-front",
+    "camera": {
+     "yaw": -78,
+     "pitch": 20,
+     "distance": 0.55,
+     "target": [
+      0.1,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "A burst of sound leaves the plane of sources. Its wavefronts are flat as it travels towards the slab.",
+   "caption": {
+    "text": "Instantaneous pressure of the three-dimensional run; warm is positive, cool is negative. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cut",
+   "action": "animate",
+   "description": "Cut the volume open",
+   "params": {
+    "op": "present",
+    "cutAway": true
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "through",
+   "action": "animate",
+   "description": "Scene 5 - propagation through the structure",
+   "params": {
+    "op": "play",
+    "seconds": 12.0,
+    "fromEvent": "arrival:efm-probe-front",
+    "toEvent": "arrival:efm-probe-behind",
+    "camera": {
+     "yaw": -90,
+     "pitch": 35,
+     "distance": 0.4,
+     "target": [
+      0.1,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Inside the slab the wave is slowest where the rods are thickest, on the axis. The middle of each wavefront falls behind its edges, and the fronts curve. No rod rings: no local resonance takes part, the rods are rigid.",
+   "caption": {
+    "text": "The volume cut open through the lens. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "close-up",
+   "action": "animate",
+   "description": "Close the volume again",
+   "params": {
+    "op": "present",
+    "cutAway": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "focusing",
+   "action": "animate",
+   "description": "Scene 6 - focusing",
+   "params": {
+    "op": "play",
+    "seconds": 12.0,
+    "fromEvent": "arrival:efm-probe-behind",
+    "toEvent": "target-peak",
+    "camera": {
+     "yaw": -108,
+     "pitch": 24,
+     "distance": 0.42,
+     "target": [
+      0.2,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Behind the slab the curved wavefronts converge. Because the rods are graded across the rows only, the energy gathers along a line parallel to the rods rather than at a point.",
+   "caption": {
+    "text": "Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "focus-shot",
+   "action": "capture",
+   "description": "Focusing in three dimensions",
+   "params": {
+    "name": "demo-j-6-focusing.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "plane",
+   "action": "animate",
+   "description": "The three-dimensional run as layers",
+   "params": {
+    "op": "close"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "surfaces-import",
+   "action": "layers",
+   "description": "Register the three-dimensional run in the visualization",
+   "params": {
+    "op": "import"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "surfaces-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "surfaces-instant",
+   "action": "layers",
+   "description": "The instant the burst reaches the target",
+   "params": {
+    "op": "time",
+    "seconds": 0.00141
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "wavefront-surfaces",
+   "action": "layers",
+   "description": "The wavefronts in three dimensions: surfaces of equal pressure",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "wavefront-surfaces",
+     "name": "wavefront-surfaces",
+     "technique": "isosurface",
+     "dataset": "wave/engineered/snapshots",
+     "levels": [
+      -8.0,
+      8.0
+     ],
+     "scale": {
+      "colorMap": "blue-white-red",
+      "scaling": "symmetric",
+      "automaticRange": false,
+      "minimum": -20.0,
+      "maximum": 20.0
+     },
+     "opacity": 0.85
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Surfaces of equal pressure at the moment the burst reaches the target: the wavefronts in three dimensions. Behind the lens they curve around the axis and close in on the focal line.",
+   "caption": {
+    "text": "Isosurfaces of the instantaneous pressure at one recorded instant of the three-dimensional run of the graded lens. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "surfaces-view",
+   "action": "camera",
+   "description": "The surfaces from the side",
+   "params": {
+    "yaw": -60,
+    "pitch": 22,
+    "distance": 0.62,
+    "target": [
+     0.17,
+     0.0,
+     0.0
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "surfaces-shot",
+   "action": "capture",
+   "description": "Wavefronts in three dimensions",
+   "params": {
+    "name": "demo-j-6-wavefront-surfaces.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "plane-clear",
+   "action": "layers",
+   "description": "Back to the plane through the middle of the rods",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "plane-time",
+   "action": "layers",
+   "description": "The plane's steady field from the start of its period",
+   "params": {
+    "op": "time",
+    "seconds": 0.0
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "wavefronts",
+   "action": "layers",
+   "description": "The steady field in the plane",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "field",
+     "name": "field",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens/propagation",
+     "scale": {
+      "colorMap": "blue-white-red",
+      "scaling": "symmetric"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "In the plane through the middle of the rods, the steady field at the operating frequency, at one instant: warm is positive pressure, cool is negative.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "wavefront-lines",
+   "action": "layers",
+   "description": "Wavefronts: the zero crossings of the instantaneous field",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "wavefronts",
+     "name": "wavefronts",
+     "technique": "contours",
+     "dataset": "metamaterial/lens/propagation",
+     "levels": [
+      0.0
+     ],
+     "scale": {
+      "colorMap": "gray"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The black lines are the wavefronts. They are straight before the slab and curve behind it towards the axis.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "top",
+   "action": "camera",
+   "description": "The plane from above",
+   "params": {
+    "yaw": -90,
+    "pitch": 89,
+    "distance": 0.55,
+    "target": [
+     0.19,
+     0.0,
+     0.0
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "instant-a",
+   "action": "layers",
+   "description": "One instant of the period",
+   "params": {
+    "op": "time",
+    "seconds": 0.0
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "wavefront-shot",
+   "action": "capture",
+   "description": "Wavefronts",
+   "params": {
+    "name": "demo-j-6-wavefronts.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "instant-b",
+   "action": "layers",
+   "description": "Half a period later",
+   "params": {
+    "op": "time",
+    "seconds": 0.0001
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "flow",
+   "action": "layers",
+   "description": "Streamlines of the time-averaged intensity",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "flow",
+     "name": "flow",
+     "technique": "streamlines",
+     "dataset": "metamaterial/lens/flow",
+     "stride": 16,
+     "scale": {
+      "colorMap": "viridis"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The streamlines follow the time-averaged flow of energy. Behind the slab they bend towards the axis and crowd together at the focus.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "tracers",
+   "action": "layers",
+   "description": "Fluid tracers, magnified",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "tracers",
+     "name": "tracers",
+     "technique": "particles",
+     "dataset": "metamaterial/lens/tracers"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The dots are markers in the air, moved by the calculated motion of the air and magnified. They show how the air swings back and forth; they do not carry the energy.",
+   "caption": {
+    "text": "Visualization tracers: rest positions displaced by the calculated particle displacement, magnified. Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "flow-shot",
+   "action": "capture",
+   "description": "Energy flow and tracers",
+   "params": {
+    "name": "demo-j-6-flow.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "uniform-field",
+   "action": "run",
+   "description": "Scene 7 - the reference geometry: a uniform slab of the same rods",
+   "params": {
+    "what": "metamaterial.focus",
+    "structure": "efm-uniform",
+    "as": "uniform"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Now the reference geometry: the same rows of rods, each of one radius, with the same total filling. It has the same mean index but no gradient.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "energy-only",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lens-energy",
+   "action": "layers",
+   "description": "The energy density with the graded lens",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "energy",
+     "name": "energy",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens/energy",
+     "scale": {
+      "colorMap": "viridis",
+      "scaling": "logarithmic"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The energy density behind the graded lens: one bright focus on the axis, with weaker lobes beside it. The waves from across the slab interfere: they add up on the axis and cancel between the lobes.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "focal position (x)",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "peak energy density",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakEnergyDensity"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "J/m^3"
+    },
+    {
+     "kind": "value",
+     "text": "mean in the target",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/targetMeanEnergyDensity"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "J/m^3"
+    },
+    {
+     "kind": "value",
+     "text": "concentration ratio",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "1"
+    }
+   ]
+  },
+  {
+   "id": "lens-energy-shot",
+   "action": "capture",
+   "description": "The lens's energy density",
+   "params": {
+    "name": "demo-j-7-lens-energy.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "uniform-energy",
+   "action": "layers",
+   "description": "The energy density with the uniform slab",
+   "params": {
+    "op": "update",
+    "layer": "energy",
+    "set": {
+     "dataset": "metamaterial/uniform/energy"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "With the uniform slab the energy stays spread out. The little that gathers far behind it comes from the slab's finite width: ordinary diffraction at an opening, not an effect of the rods.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "uniform-energy-shot",
+   "action": "capture",
+   "description": "The uniform slab's energy density",
+   "params": {
+    "name": "demo-j-7-uniform-energy.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "difference",
+   "action": "run",
+   "description": "Scene 7 - the lens against its reference geometry, cell by cell",
+   "params": {
+    "what": "metamaterial.difference",
+    "engineered": "lens",
+    "reference": "uniform",
+    "as": "lens-minus-uniform"
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "The difference of two steady fields of this run; nothing measured.",
+    "provenance": "computed"
+   },
+   "narration": "The two steady fields in the plane, with the graded lens and with the uniform slab, are now subtracted cell by cell."
+  },
+  {
+   "id": "difference-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "difference-map",
+   "action": "layers",
+   "description": "The energy density with the lens minus the same with the uniform slab",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "difference",
+     "name": "difference",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens-minus-uniform/energy-difference",
+     "scale": {
+      "colorMap": "blue-white-red",
+      "scaling": "symmetric"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Subtract the uniform slab's energy density from the lens's, point by point, for the same wave: red is where the lens puts more, blue where it leaves less. The gradient alone moves the energy onto the axis.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "gain, graded lens",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "gain, uniform slab",
+     "value": {
+      "step": "uniform-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "concentration, graded lens",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "concentration, uniform slab",
+     "value": {
+      "step": "uniform-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "1"
+    }
+   ]
+  },
+  {
+   "id": "difference-shot",
+   "action": "capture",
+   "description": "The difference map",
+   "params": {
+    "name": "demo-j-7-difference.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "plane-off",
+   "action": "layers",
+   "description": "The plane layers put away for the three-dimensional comparison",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "all-ready",
+   "action": "animate",
+   "description": "Both three-dimensional runs",
+   "params": {
+    "op": "await"
+   },
+   "timeoutSeconds": 3600,
+   "notes": "Waits only if the reference configuration's run is not finished yet."
+  },
+  {
+   "id": "compare-3d",
+   "action": "animate",
+   "description": "Both three-dimensional runs side by side, the largest pressure on one colour scale",
+   "params": {
+    "op": "present",
+    "mode": "cinematic",
+    "layout": "side-by-side",
+    "quantity": "peak",
+    "timeEvent": "end",
+    "cutAway": false,
+    "crossSection": false,
+    "camera": {
+     "yaw": -90,
+     "pitch": 64,
+     "distance": 0.95,
+     "target": [
+      0.17,
+      0.175,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "compare-3d-hold",
+   "action": "animate",
+   "description": "The comparison in three dimensions",
+   "params": {
+    "op": "play",
+    "seconds": 8.0,
+    "camera": {
+     "yaw": -98,
+     "pitch": 60,
+     "distance": 0.92,
+     "target": [
+      0.17,
+      0.175,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "In three dimensions, side by side on one colour scale: the largest pressure each point saw during the burst. Behind the graded lens the pressure peaks on its axis; behind the uniform slab it does not.",
+   "caption": {
+    "text": "Largest pressure of each cell over the run (not an instant), both configurations on one grid and one scale. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "compare-3d-shot",
+   "action": "capture",
+   "description": "The comparison in three dimensions",
+   "params": {
+    "name": "demo-j-7-comparison-3d.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "exposure-3d",
+   "action": "animate",
+   "description": "Scene 8 - the energy distribution in three dimensions: the exposure of both runs",
+   "params": {
+    "op": "present",
+    "layout": "side-by-side",
+    "quantity": "exposure",
+    "timeEvent": "end",
+    "camera": {
+     "yaw": -90,
+     "pitch": 64,
+     "distance": 0.95,
+     "target": [
+      0.17,
+      0.175,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "exposure-3d-hold",
+   "action": "animate",
+   "description": "The exposure of both runs side by side",
+   "params": {
+    "op": "play",
+    "seconds": 8.0,
+    "camera": {
+     "yaw": -82,
+     "pitch": 58,
+     "distance": 0.92,
+     "target": [
+      0.17,
+      0.175,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "The exposure is the sound energy each point received during the burst. Behind the graded lens it gathers on the axis; behind the uniform slab it stays spread. The rods end, so the effect is weaker than in the plane.",
+   "caption": {
+    "text": "The integral of the squared pressure over the run, each cell, both configurations on one grid and one scale. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "exposure-shot",
+   "action": "capture",
+   "description": "The energy distribution in three dimensions",
+   "params": {
+    "name": "demo-j-8-exposure-3d.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "close-3d",
+   "action": "animate",
+   "description": "The three-dimensional statistics into the visualization",
+   "params": {
+    "op": "close"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "import",
+   "action": "layers",
+   "description": "Register both three-dimensional runs' statistics in the visualization",
+   "params": {
+    "op": "import"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "plane-energy",
+   "action": "layers",
+   "description": "Back to the plane",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "gain",
+   "action": "layers",
+   "description": "Where the lens puts the energy, against the same wave without it",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "gain",
+     "name": "gain",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens/gain",
+     "scale": {
+      "colorMap": "blue-white-red",
+      "scaling": "logarithmic",
+      "automaticRange": false,
+      "minimum": 0.125,
+      "maximum": 8.0
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Here is the energy density with the lens divided by the same without it. Warm is more, cool is less: more on the axis behind the slab, less beside the focus. The lens moves energy from one place to another.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cross-section",
+   "action": "camera",
+   "description": "The plane from above",
+   "params": {
+    "yaw": -90,
+    "pitch": 89,
+    "distance": 0.55,
+    "target": [
+     0.19,
+     0.0,
+     0.0
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "gain-shot",
+   "action": "capture",
+   "description": "Energy redistribution",
+   "params": {
+    "name": "demo-j-8-gain.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "balance",
+   "action": "verify",
+   "description": "The power balance around the lens",
+   "params": {
+    "step": "lens-field",
+    "pointer": "/balanceResidual",
+    "max": 0.001,
+    "description": "around the lens the power in equals the power out (the steady field's own steadiness)"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Around the lens, the power flowing in equals the power flowing out, to the steadiness of the calculated field: the rods absorb nothing. A small part of the wave goes back towards the sources, and the lens draws power in from beside it.",
+   "caption": {
+    "text": "The time-averaged power through the four sides of a box around the lens, with and without it. Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "sent-back",
+   "action": "verify",
+   "description": "A small part goes back",
+   "params": {
+    "step": "lens-field",
+    "pointer": "/reflectedShare",
+    "min": 0.0,
+    "max": 0.2,
+    "description": "the lens sends a small part of the incoming power back"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "drawn-in",
+   "action": "verify",
+   "description": "Power is drawn in from beside the lens",
+   "params": {
+    "step": "lens-field",
+    "pointer": "/drawnInFromTheSidesShare",
+    "min": 0.0,
+    "description": "power flows into the box around the lens through its sides"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "panel",
+   "action": "workspace",
+   "description": "The Functional Structures panel",
+   "params": {
+    "panel": "functional",
+    "docks": [
+     "functional"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "sweep",
+   "action": "run",
+   "description": "Scene 9 - a parameter change: the frequency, swept",
+   "params": {
+    "what": "structure.sweep",
+    "structure": "efm-lens",
+    "parameter": "f",
+    "from": 3500.0,
+    "to": 8000.0,
+    "points": 4,
+    "metric": "focus.gain"
+   },
+   "timeoutSeconds": 900,
+   "narration": "Now the frequency changes, and the full-wave experiment is repeated at each frequency with and without the lens. The concentration grows as the lens becomes wider in wavelengths.",
+   "caption": {
+    "text": "The energy-density gain in the target region against the frequency, each point a full-wave calculation of this run. Simulation-based; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "sweep-shot",
+   "action": "capture",
+   "description": "The frequency sweep",
+   "params": {
+    "name": "demo-j-9-sweep.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "sweep-peak",
+   "action": "verify",
+   "description": "The gain rises and falls across the band",
+   "params": {
+    "step": "sweep",
+    "pointer": "/best/value",
+    "unit": "Hz",
+    "min": 4000.0,
+    "max": 7500.0,
+    "description": "the gain is largest inside the swept band, not at its ends"
+   },
+   "timeoutSeconds": 120,
+   "narration": "It falls again near the frequency at which a cell is a quarter of a wavelength, where the design's smooth-medium description no longer holds.",
+   "caption": {
+    "text": "The frequency of the largest gain in the sweep of this run. Simulation-based; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lens-high",
+   "action": "run",
+   "description": "The lens at a higher frequency",
+   "params": {
+    "what": "metamaterial.focus",
+    "structure": "efm-lens",
+    "as": "lens-high",
+    "set": {
+     "f": 6500.0
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "At a higher frequency, within the lens's band, the focus is narrower and stronger.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "high-view",
+   "action": "workspace",
+   "description": "The viewport",
+   "params": {
+    "panel": "viewport",
+    "docks": [
+     "scene"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "high-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "high-energy",
+   "action": "layers",
+   "description": "The energy density at the higher frequency",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "energy-high",
+     "name": "energy-high",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens-high/energy",
+     "scale": {
+      "colorMap": "viridis",
+      "scaling": "logarithmic"
+     }
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "high-shot",
+   "action": "capture",
+   "description": "The higher frequency",
+   "params": {
+    "name": "demo-j-9-higher-frequency.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "geometry",
+   "action": "run",
+   "description": "Scene 9 - a geometry parameter changed: the rods on the axis made thinner",
+   "params": {
+    "what": "metamaterial.focus",
+    "structure": "efm-lens",
+    "as": "lens-shallow",
+    "set": {
+     "rmax": 0.0025
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "Now a geometry parameter changes. The rods on the axis are made a millimetre thinner in radius, so the index falls less from the axis to the edges, and the experiment is repeated at the operating frequency.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "geometry-energy",
+   "action": "layers",
+   "description": "The energy density with the weaker gradient",
+   "params": {
+    "op": "update",
+    "layer": "energy-high",
+    "set": {
+     "dataset": "metamaterial/lens-shallow/energy"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "With the weaker gradient the wavefronts curve less. The focus moves further away and gathers less: the gain falls to little more than half.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "gain, axis rods 3.5 mm",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "gain, axis rods 2.5 mm",
+     "value": {
+      "step": "geometry",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "focus (x), 3.5 mm",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "focus (x), 2.5 mm",
+     "value": {
+      "step": "geometry",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "geometry-effect",
+   "action": "verify",
+   "description": "The weaker gradient gathers less",
+   "params": {
+    "step": "geometry",
+    "pointer": "/gain",
+    "max": 2.5,
+    "description": "with the axis rods at 2.5 mm the gain stays well below the design's (3.2 at 5 kHz)"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "geometry-shot",
+   "action": "capture",
+   "description": "The changed geometry",
+   "params": {
+    "name": "demo-j-9-geometry.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "compare",
+   "action": "run",
+   "description": "Scene 10 - the comparison results",
+   "params": {
+    "what": "metamaterial.compare",
+    "engineered": "lens",
+    "reference": "uniform",
+    "file": "efm-1-comparison.json"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The results side by side, written to the run folder: the graded lens against the uniform slab in the plane, with their power balances, and the two three-dimensional runs.",
+   "caption": {
+    "text": "Ratios of this run's calculations; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "check-3d",
+   "action": "animate",
+   "description": "The three-dimensional runs are comparable and passive",
+   "params": {
+    "op": "expect",
+    "maxEnergyResidual": 1e-06
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "report-3d",
+   "action": "animate",
+   "description": "The three-dimensional runs' report",
+   "params": {
+    "op": "export",
+    "file": "efm-1-wave-experiment.json"
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "The three-dimensional report: numerical conditions, every measure of both runs, their ratios. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "conclusion",
+   "action": "show",
+   "description": "The conclusion",
+   "params": {
+    "panel": "functional",
+    "structure": "efm-lens"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Flat faces, cells far smaller than the wavelength, and an index set by how much of each cell is rod: that makes this slab a gradient-index metamaterial. It moves energy; it creates none.",
+   "caption": {
+    "text": "The conclusion from this run's calculations; the lens is a non-resonant, gradient-index metamaterial in the effective-medium sense.",
+    "provenance": "explanatory"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "EFM-1: a flat slab of aluminium rods in air, thickest on the axis and thinnest at the edges",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.06
+    },
+    {
+     "kind": "value",
+     "text": "rod spacing",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/latticeConstantM"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "index on the axis",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/centreIndex"
+     },
+     "anchor": "window",
+     "x": 0.38,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "index at the edges",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/edgeIndex"
+     },
+     "anchor": "window",
+     "x": 0.7,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "operating frequency",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/frequencyHz"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.12,
+     "digits": 3,
+     "unit": "Hz"
+    },
+    {
+     "kind": "value",
+     "text": "focal position (x)",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.18,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "concentration ratio",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.24,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "energy gain over the empty run",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.3,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "largest gain of the sweep at",
+     "value": {
+      "step": "sweep",
+      "pointer": "/best/value"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.36,
+     "digits": 3,
+     "unit": "Hz"
+    },
+    {
+     "kind": "value",
+     "text": "power balance residual",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/balanceResidual"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.42,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "label",
+     "text": "Validated: the power through a box against a plane wave, the effective index against Rayleigh's form, the solvers' references",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.48
+    },
+    {
+     "kind": "label",
+     "text": "Limits: steady fields in the plane and bursts in space; rigid rods, lossless air; an illustrative design, nothing measured",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.54
+    }
+   ]
+  }
+ ]
+}

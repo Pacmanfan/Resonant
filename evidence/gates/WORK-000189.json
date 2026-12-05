@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000189",
+ "runs": [
+  {
+   "at": "2026-12-02T17:26:05.574464+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000189",
+   "request": "2026-11-28-8-cooperative-field-programmab-req-chat-20261128-176.md",
+   "request_id": "REQ-CHAT-20261128-176",
+   "request_fingerprint": "16f8967ead6368e0eb60d937ed0905513c2dc9a2f4ce9d637c4f0c934c5bc4b6",
+   "request_code_paths": [
+    "src/core/coupling/DistributedMaterials.cpp",
+    "src/core/coupling/DistributedMaterials.h",
+    "src/core/coupling/DistributedNetwork.cpp",
+    "src/core/coupling/DistributedNetwork.h",
+    "tests/core/test_distributed_materials.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261202T121822-4151867"
+   ],
+   "evidence": [
+    "VER-000181"
+   ],
+   "head": "7eb3195ed51852fb2a68251dd9fd7bb736701a4c",
+   "agent_id": "agent-dev-20261129232431-8704f6",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

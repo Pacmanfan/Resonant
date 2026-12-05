@@ -502,7 +502,7 @@ Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& sys
     if (Status v = system.validate(); !v)
         return R::failure(v.message());
     StruckBellPreview p;
-    p.modeCount = std::max(24, options.ringing.modes + 8);  // as coupling::ringHandBell computes them
+    p.modeCount = handBellRingingModeCount(options.ringing);  // as coupling::ringHandBell computes them
     auto modes = handBellModes(bell, p.modeCount);
     if (!modes)
         return R::failure("the bell's modes: " + modes.message());
@@ -602,7 +602,9 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
     d.field = g;
     HandBellRingingOptions ro = options.ringing;
     ro.field = g;
-    auto ringing = ringHandBell(bell, system, ro);
+    // The preview's modes are the ones the ringing would compute (the same bell and count): reused, not solved again.
+    const bool previewModes = int(preview.motion.modes.modes.size()) == handBellRingingModeCount(ro);
+    auto ringing = previewModes ? ringHandBell(bell, preview.motion.modes, system, ro) : ringHandBell(bell, system, ro);
     if (!ringing)
         return R::failure("the struck bell: " + ringing.message());
     d.ringing = ringing.take();

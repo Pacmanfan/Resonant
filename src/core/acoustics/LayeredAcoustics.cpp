@@ -1,7 +1,9 @@
 #include "acoustics/LayeredAcoustics.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace resonant::acoustics {
 
@@ -84,30 +86,143 @@ Complex layeredBlochWavenumber(const std::vector<AcousticLayer>& cell, double fr
 
 std::vector<std::pair<double, double>> layeredStopBands(const std::vector<AcousticLayer>& cell, double fmax, int samples)
 {
-    std::vector<std::pair<double, double>> bands;
-    const auto stopped = [&](double f) { return std::abs(layeredBlochRhs(cell, f).real()) > 1.0; };
-    const auto edge = [&](double lo, double hi) {  // stopped(lo) != stopped(hi)
-        const bool atLo = stopped(lo);
-        for (int n = 0; n < 60; ++n) {
-            const double mid = 0.5 * (lo + hi);
-            (stopped(mid) == atLo ? lo : hi) = mid;
+    return LayeredDispersion(cell, fmax, samples).stopBands();
+}
+
+// Before this search found an extremum, a band edge was a sign change of rhs -/+ 1 between two frequencies of
+// the scan: a gap that closes (rhs touches 1 and turns back) has none, so the two bands that meet there were
+// missed, and so was a gap narrower than the scan step (REQ-CHAT-20261204-006).
+LayeredDispersion::LayeredDispersion(std::vector<AcousticLayer> cell, double fmax, int samples) : cell_(std::move(cell)), fmax_(fmax)
+{
+    double contrast = 1.0;
+    for (const AcousticLayer& a : cell_)
+        for (const AcousticLayer& b : cell_) {
+            const double ratio = (a.density * a.soundSpeed) / (b.density * b.soundSpeed);
+            if (std::isfinite(ratio) && ratio > 0.0)
+                contrast = std::max(contrast, 0.5 * (ratio + 1.0 / ratio));
         }
-        return 0.5 * (lo + hi);
-    };
-    bool in = false;
-    double start = 0.0, previous = fmax / samples;
-    for (int n = 1; n <= samples; ++n) {
-        const double f = fmax * n / samples;
-        const bool s = stopped(f);
-        if (s && !in)
-            start = n == 1 ? f : edge(previous, f);
-        if (!s && in)
-            bands.emplace_back(start, edge(previous, f));
-        in = s;
-        previous = f;
+    touch_ = 1e-12 * contrast;
+    at_ = {0.0};
+    value_ = {1.0};  // the cell's matrix is the identity at f = 0
+    if (!(fmax_ > 0.0) || cell_.empty())
+        return;
+    samples = std::max(samples, 4);
+    std::vector<double> r(static_cast<size_t>(samples) + 1);
+    for (int n = 0; n <= samples; ++n)
+        r[static_cast<size_t>(n)] = relation(fmax_ * n / samples).first;
+    for (int n = 1; n < samples; ++n) {
+        const double before = r[static_cast<size_t>(n) - 1], here = r[static_cast<size_t>(n)], after = r[static_cast<size_t>(n) + 1];
+        const bool maximum = here > before && here >= after, minimum = here < before && here <= after;
+        if (!maximum && !minimum)
+            continue;
+        // The extremum lies between the neighbours of the sample: where the derivative changes sign.
+        const double sign = maximum ? 1.0 : -1.0;
+        double lo = fmax_ * (n - 1) / samples, hi = fmax_ * (n + 1) / samples;
+        for (int it = 0; it < 200; ++it) {
+            const double mid = 0.5 * (lo + hi);
+            if (!(mid > lo && mid < hi))
+                break;
+            (sign * relation(mid).second > 0.0 ? lo : hi) = mid;
+        }
+        Extremum e;
+        e.frequency = 0.5 * (lo + hi);
+        e.rhs = relation(e.frequency).first;
+        if (sign * e.rhs < sign * here) {  // not beyond the sample: keep the sample
+            e.frequency = fmax_ * n / samples;
+            e.rhs = here;
+        }
+        if (!(e.frequency > at_.back()))
+            continue;  // two extrema within two steps of the scan: not resolved (stated)
+        e.touching = std::abs(std::abs(e.rhs) - 1.0) <= touch_;
+        extrema_.push_back(e);
+        at_.push_back(e.frequency);
+        value_.push_back(e.rhs);
     }
-    if (in)
-        bands.emplace_back(start, fmax);
+    at_.push_back(fmax_);
+    value_.push_back(r.back());
+}
+
+std::pair<double, double> LayeredDispersion::relation(double frequencyHz) const
+{
+    // M = M1 M2 ... Mn, Mi = [cos p, j z sin p; j sin p / z, cos p] with p = 2 pi f d / c and z = rho c (lossless, normal
+    // incidence), so dMi/df = (2 pi d / c) [-sin p, j z cos p; j cos p / z, -sin p]; the product rule by forward accumulation.
+    TransferMatrix m{Complex(1.0), Complex(0.0), Complex(0.0), Complex(1.0)}, dm{};
+    for (const AcousticLayer& l : cell_) {
+        const double rate = 2.0 * kPi * l.thickness / l.soundSpeed, p = rate * frequencyHz, z = l.density * l.soundSpeed;
+        const double c = std::cos(p), s = std::sin(p);
+        const TransferMatrix layer{Complex(c), kJ * (z * s), kJ * (s / z), Complex(c)};
+        const TransferMatrix slope{Complex(-rate * s), kJ * (rate * z * c), kJ * (rate * c / z), Complex(-rate * s)};
+        const TransferMatrix a = multiply(dm, layer), b = multiply(m, slope);
+        for (size_t i = 0; i < 4; ++i)
+            dm[i] = a[i] + b[i];
+        m = multiply(m, layer);
+    }
+    return {0.5 * (m[0] + m[3]).real(), 0.5 * (dm[0] + dm[3]).real()};
+}
+
+double LayeredDispersion::root(double lo, double hi, double cosQa) const
+{
+    const bool belowAtLo = relation(lo).first < cosQa;
+    for (int it = 0; it < 200; ++it) {
+        const double mid = 0.5 * (lo + hi);
+        if (!(mid > lo && mid < hi))
+            break;
+        ((relation(mid).first < cosQa) == belowAtLo ? lo : hi) = mid;
+    }
+    return 0.5 * (lo + hi);
+}
+
+std::vector<double> LayeredDispersion::frequencies(double cosQa, int count) const
+{
+    std::vector<double> out;
+    const size_t last = at_.size() - 1;  // fmax: the end of the scan, not an extremum
+    for (size_t i = 0; i < last && (count < 0 || out.size() < static_cast<size_t>(count)); ++i) {
+        double ga = value_[i] - cosQa, gb = value_[i + 1] - cosQa;
+        if (std::abs(ga) <= touch_)
+            ga = 0.0;  // f = 0 or an extremum that reaches the value: a root there
+        if (i + 1 < last && std::abs(gb) <= touch_)
+            gb = 0.0;
+        if (ga == 0.0)
+            out.push_back(at_[i]);
+        else if (gb == 0.0)
+            out.push_back(at_[i + 1]);
+        else if ((ga < 0.0) != (gb < 0.0))
+            out.push_back(root(at_[i], at_[i + 1], cosQa));
+    }
+    return out;
+}
+
+std::vector<std::pair<double, double>> LayeredDispersion::stopBands() const
+{
+    // On each piece rhs is monotone, so the part beyond +1 (or -1) is an interval at one end of it; the parts on the two
+    // sides of an extremum are joined. An extremum that only touches |rhs| = 1 leaves no part: a gap that closes.
+    std::vector<std::pair<double, double>> parts;
+    const size_t last = at_.size() - 1;
+    for (size_t i = 0; i < last; ++i)
+        for (const double s : {1.0, -1.0}) {
+            double ha = s * value_[i] - 1.0, hb = s * value_[i + 1] - 1.0;
+            if (std::abs(ha) <= touch_)
+                ha = 0.0;
+            if (i + 1 < last && std::abs(hb) <= touch_)
+                hb = 0.0;
+            if (ha <= 0.0 && hb <= 0.0)
+                continue;
+            double lo = at_[i], hi = at_[i + 1];
+            if (ha < 0.0)
+                lo = root(at_[i], at_[i + 1], s);
+            else if (hb < 0.0)
+                hi = root(at_[i], at_[i + 1], s);
+            if (hi > lo)
+                parts.emplace_back(lo, hi);
+        }
+    std::sort(parts.begin(), parts.end());
+    std::vector<std::pair<double, double>> bands;
+    for (const auto& p : parts) {
+        if (!bands.empty() && p.first <= bands.back().second)
+            bands.back().second = std::max(bands.back().second, p.second);
+        else
+            bands.push_back(p);
+    }
     return bands;
 }
 

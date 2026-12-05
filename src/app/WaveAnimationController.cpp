@@ -1135,7 +1135,7 @@ void WaveAnimationController::play()
     if (simTime_ >= duration())
         simTime_ = 0.0;
     playing_ = true;
-    clock_.restart();
+    restartClock();
     lastFrameCount_ = viewport_->frameCount();
     if (!frameLocked_)
         timer_.start();
@@ -1182,7 +1182,7 @@ void WaveAnimationController::playSegment(const Segment& segment)
     segmentStart_ = render::CameraPose::of(viewport_->camera());
     simTime_ = std::clamp(segment.simFrom, 0.0, std::max(duration(), segment.simFrom));
     playing_ = false;
-    clock_.restart();
+    restartClock();
     applyFrame();
     if (!frameLocked_)
         timer_.start();
@@ -1203,20 +1203,35 @@ void WaveAnimationController::setRaySamples(int samples)
 void WaveAnimationController::setFrameLocked(bool locked)
 {
     frameLocked_ = locked;
-    clock_.restart();
+    restartClock();
     if (locked)
         timer_.stop();
     else if (playing_ || segment_)
         timer_.start();
 }
 
+void WaveAnimationController::restartClock()
+{
+    clock_.restart();
+    frameMark_ = 0;
+}
+
 void WaveAnimationController::advanceToFrame()
 {
     // A recording's frame: the clock moves by the wall-clock time since the previous frame (or since the
     // segment or playback began). The video holds the previous frame exactly that long, so playback time
-    // is the video's time; no cap, because a long gap is a long hold in the video too.
-    const double elapsed = clock_.isValid() ? static_cast<double>(clock_.nsecsElapsed()) * 1e-9 : 0.0;
-    clock_.restart();
+    // is the video's time; no cap, because a long gap is a long hold in the video too. Every frame is
+    // measured from the previous frame's reading of the one running clock (not by reading and then
+    // restarting it, which loses the time between the two, however long the thread is held up there), so
+    // the frames' times add up to exactly the wall-clock time since the segment or playback began.
+    if (!clock_.isValid()) {
+        restartClock();
+        advance(0.0);
+        return;
+    }
+    const qint64 now = clock_.nsecsElapsed();
+    const double elapsed = static_cast<double>(now - frameMark_) * 1e-9;
+    frameMark_ = now;
     advance(elapsed);
 }
 
@@ -1247,7 +1262,7 @@ void WaveAnimationController::tick()
     if (frameLocked_)
         return;
     const double elapsed = static_cast<double>(clock_.nsecsElapsed()) * 1e-9;
-    clock_.restart();
+    restartClock();
     // A long pause of the event loop (a dialog, a job finishing) is not played back in one jump.
     advance(std::min(elapsed, 0.1));
 }

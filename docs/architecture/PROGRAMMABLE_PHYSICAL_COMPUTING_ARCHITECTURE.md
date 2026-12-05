@@ -1,6 +1,6 @@
 # Programmable physical computing: audit, dependency map and architecture
 
-**Status:** current (REQ-CHAT-20261128-163, RES-PHC-053..056, ADR-000259, ADR-000294). Prompt 37, sections 1 and 2. It extends the physical computing architecture of
+**Status:** current (REQ-CHAT-20261128-163, RES-PHC-053..056, ADR-000259, ADR-000294; extended by REQ-CHAT-20261128-166, ADR-000314). Prompt 37, sections 1 and 2. It extends the physical computing architecture of
 Prompt 36 (`PHYSICAL_COMPUTING_ARCHITECTURE.md`, REQ-CHAT-20261128-143..152) with the
 field-programmable constitutive materials of `FPCM_ARCHITECTURE.md` (REQ-CHAT-20261128-153..162).
 Nothing here is a second computing, material-state, solver, optimization or visualization system.
@@ -17,10 +17,11 @@ Nothing here is a second computing, material-state, solver, optimization or visu
 | Backends: lumped mechanical network, Helmholtz network, free field, FDTD check, nonlinear network | `coupling/ComputingBackends.h`, `ComputingNonlinear.h` | reused; programmed elements computed from the material state, a resonant piston path (REQ-CHAT-20261128-165) |
 | Operations with digital references | `coupling/ComputingOperations.h`, `computing/References.h` | reused; H(w; q, c) of programmed networks with the material state in every report (REQ-CHAT-20261128-165) |
 | Topologies, transitions, Prompt 35 configurations | `coupling/ComputingTopology.h` | reused |
-| Benchmark, capacity, cost inside a boundary | `coupling/ComputingBenchmark.h` | reused; extended (REQ-CHAT-20261128-168) |
-| Studio, requests, views, API, MCP | `services/PhysicalComputingServices.cpp`, `app/PhysicalComputing*` | reused; programmable views (REQ-CHAT-20261128-170) |
-| RAPN-1 study, its full-wave check, Demo R | `coupling/ComputingReferenceStudy.h`, `ComputingFullWave.h` | reused; PAPN-1 and Demo T build on them (REQ-CHAT-20261128-171, -172) |
-| Laboratory experiments | `coupling/ComputingExperiment.h` | reused; programmable networks measured (REQ-CHAT-20261128-172) |
+| Benchmark, capacity, cost inside a boundary | `coupling/ComputingBenchmark.h` | reused; extended (REQ-CHAT-20261128-168: the references' provenance, equivalent boundaries, the dynamic range, programmed devices; the numerical integrity in `coupling/ComputingIntegrity.h`) |
+| Studio, requests, views, API, MCP | `services/PhysicalComputingServices.cpp`, `app/PhysicalComputing*`, `coupling/ComputingStudio.h` | extended (REQ-CHAT-20261128-170, ADR-000304): the Studio's modules A..K over one design, programmed requests through the project's materials, the kinds program, transfer, encode, material-encoding, reference and decode, views by stage, design edits, export, laboratory experiments, provenance |
+| RAPN-1 study, its full-wave check, Demo R | `coupling/ComputingReferenceStudy.h`, `ComputingFullWave.h` | reused; PAPN-1 builds on them (REQ-CHAT-20261128-171, not delivered); Demo T (REQ-CHAT-20261128-172) is built on a two-cavity programmable network of its own |
+| Laboratory experiments | `coupling/ComputingExperiment.h` | extended (REQ-CHAT-20261128-172, ADR-000307): programmed networks predicted, acquired and identified through the materials; material parameters estimated; calibrations applied as new revisions |
+| Field-programmable networks, programmable operations, adaptation | `coupling/ComputingReconfiguration.h`, `coupling/ComputingAdaptive.h` | added (REQ-CHAT-20261128-166, ADR-000314): what the materials can change, the chain to the network response, operation profiles with calculated outcomes and feasibility, reproducible switching, adaptive runs with the tracker and sensors (hybrid) |
 
 ### 1.2 Field-programmable constitutive materials - reused without modification
 
@@ -40,7 +41,7 @@ Nothing here is a second computing, material-state, solver, optimization or visu
 | Coupled oscillators, modes, transfer matrices | `oscillators/` | the lumped networks |
 | Acoustic free field, Helmholtz resonators, ducts, FDTD | `acoustics/`, `manipulators/Helmholtz.h`, `fdtd/` | acoustic computation and its full-wave check |
 | Plates, piezoelectric solids | `mechanics/` | strips and plates of programmable elements |
-| Adaptive systems: trackers, controllers, actuators, loops | `control/`, `coupling/Adaptive*.h` | adaptive reconfiguration (REQ-CHAT-20261128-166) |
+| Adaptive systems: trackers, controllers, actuators, loops | `control/`, `coupling/Adaptive*.h` | adaptive reconfiguration (REQ-CHAT-20261128-166: the sensor and the tracker reused in `coupling/ComputingAdaptive`) |
 | Optimization: design evaluators (domain adapters), algorithms, robust and multi-fidelity, sensitivity | `optimization/` | inverse design of physical computation through a computing adapter (REQ-CHAT-20261128-167) |
 | Laboratory: imports, processing, comparison, calibration, validation | `laboratory/`, `coupling/Laboratory*.h` | measured programmable networks (REQ-CHAT-20261128-172) |
 | Visualization engine, viewport field layer, Demo Studio | `visualization/`, `render/`, `app/Demo*` | Demo T (REQ-CHAT-20261128-172) |
@@ -110,7 +111,7 @@ state snapshot of the workspace. The mapping
 
     control input -> material state -> constitutive response -> element parameter -> network response
 
-is computed stage by stage (REQ-CHAT-20261128-165; the chain report, REQ-CHAT-20261128-166) and every stage is reported; a configuration never states a
+is computed stage by stage (REQ-CHAT-20261128-165; the chain report with the network-response stage, REQ-CHAT-20261128-166) and every stage is reported; a configuration never states a
 transfer function. The references carry the material's revision: a changed material makes the
 configuration stale, and it is said.
 
@@ -122,7 +123,7 @@ configuration stale, and it is said.
 | 3 information encoding (material-state encoding), 9 readout | REQ-CHAT-20261128-164 |
 | 4 interference, 6 resonator networks (with the programmed elements), 7 operation library | REQ-CHAT-20261128-165 |
 | 5 field-programmable networks, 10 programmable operations, 12 adaptation | REQ-CHAT-20261128-166 |
-| 11 inverse design | REQ-CHAT-20261128-167 |
+| 11 inverse design (the adapter `computing.inverse-design`, `docs/computing/INVERSE_DESIGN.md`) | REQ-CHAT-20261128-167 |
 | 13 benchmarking, 14 noise and capacity, 21 numerical integrity | REQ-CHAT-20261128-168 |
 | 8 nonlinear processing | REQ-CHAT-20261128-169 |
 | 15 Studio, 16 visualization, 20 automation | REQ-CHAT-20261128-170 |

@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CRASH-20261204-001",
+  "source": "crash",
+  "type": "CRASH",
+  "priority": "NORMAL",
+  "created": "2026-12-04T07:52:49-05:00",
+  "created_utc": "2026-12-04T12:52:49+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Intermittent segmentation fault (signal 11) in the core test FpcmLaboratory.AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData, added with REQ-CHAT-20261128-162 (commit 6530d0a, on master since 2026-12-04 11:37 UTC). In t2 run 20261204T071949-1761746 (track p32-matter, REQ-CHAT-20261128-169, tree merged with master) the core/unit shard 1/4 process died inside that case with no output after its RUN line; the case passes when run alone. No core dump was written (core size limit 0, apport). The shard ran FpcmArchitecture.* and FpcmElectrostatics.* just before it, so shared state left by an earlier case or a race in the calibration job are suspects. Expected: the root cause found and fixed (reproduce with the same shard's case order and --gtest_repeat, and under AddressSanitizer/ThreadSanitizer), a regression check, and no crash in any order.",
+  "file": "requests/inbox/2026-12-04-intermittent-segmentation-faul-req-crash-20261204-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "fc8e00cfdeaf34b0157df207500e8b07287aeda95c8384dd6b9a03b4aa07e041",
+  "classification": {
+    "proposed_type": "CRASH",
+    "proposed_source": "override",
+    "normalized_type": "CRASH",
+    "heuristic_type": "CRASH",
+    "final_type": "CRASH",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "reported fatal runtime failure: segmentation fault",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "segmentation fault",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Intermittent segmentation fault (signal 11) in the core test FpcmLaboratory.AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData, added with REQ-CHAT-20261128-162 (commit 6530d0a, on maste"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 1,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000234"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T14:32:22.234559+00:00",
+    "by": "agent-dev-20261204075326-bc01b6",
+    "gates": [
+      {
+        "work": "WORK-000234",
+        "at": "2026-12-04T14:32:14.259390+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b047cbb5ba884462f5b45ce2faa958bda00437d1141ae2c018feff4dad4386e9",
+        "test_runs": [
+          "20261204T083408-2146538"
+        ]
+      }
+    ]
+  }
+}

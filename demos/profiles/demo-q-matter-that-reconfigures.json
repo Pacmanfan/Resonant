@@ -1,0 +1,50 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-q-matter-that-reconfigures",
+ "name": "Q. Matter That Reconfigures",
+ "description": "From a static duct to a structure that reconfigures: a fixed structure's wave response, a periodic resonator cell, an adaptive resonator, and PWS-1 moved between direct transmission, resonant attenuation and redirected propagation, with its transitions' time and energy.",
+ "audience": "acoustic, mechanical and systems engineers",
+ "domain": "cross-domain",
+ "status": "available",
+ "project": "examples/programmable/pws-1.resonant",
+ "workspace": "programmable",
+ "requires": [],
+ "datasets": [],
+ "sequence": "demos/sequences/demo-q-matter-that-reconfigures.json",
+ "expected": [
+  "configuration A sends most of the sound to the through exit, C to the side exit, and B lowers the through transmission around the resonators' frequency",
+  "the transitions' duration, actuator work and energy, and the frame's motion on its mounts, computed in the run",
+  "the reference study written to the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-q-matter-that-reconfigures.md",
+ "durationMinutes": 7,
+ "completion": [
+  "every step done",
+  "the reference study written to the run folder"
+ ],
+ "limitations": [
+  "plane waves below the channels' first cross mode, lumped Helmholtz resonators; a gate's opening is an orifice of equal area",
+  "the covers are switches with a stated switch time and energy: their motion is not simulated",
+  "rigid-body transitions along the planned motion; the frame's mount transient is one-way (it does not act back on the drives)",
+  "illustrative dimensions and actuator characteristics, not those of a built device",
+  "simulated data only: no measurement, not experimentally validated"
+ ],
+ "remaining": [
+  "a measured PWS-1 to compare with",
+  "the acoustic field drawn in the 3D view in step with the plots"
+ ],
+ "story": {
+  "problem": "A structure built for one acoustic function cannot do another.",
+  "configure": "PWS-1: a waveguide on a frame with two sliding gates, three covered side resonators, drives and solenoids (the example project).",
+  "calculate": "The wave response of each configuration, a periodic cell's stop band, the transitions' motion, time and energy, the closed plates' response and the mount transient.",
+  "meaning": "The function follows the configuration: through, attenuated or redirected.",
+  "inspect": "Transmission and reflection curves, the comparison of physical differences, the transition samples in the scene, the energy ledger and the study table.",
+  "value": "One physical structure doing different jobs, with the cost and time of each change counted.",
+  "assumptions": "Plane-wave duct network, lumped resonators, rigid-body transitions, stated actuator characteristics; simulated, not measured."
+ }
+}

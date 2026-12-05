@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114 to -120; RES-REH-001..042, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -121; RES-REH-001..045, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -770,6 +770,39 @@ workflow, not of the device.
 - **Lumped parameters.** A calibrated parameter is the reduced-order model's
   effective value, such as the cavity's effective length with its end
   corrections, not a property measured on its own.
+
+## The reference study, its report and Demo O (stage 8)
+
+**Requirements:** RES-REH-043..045 (REQ-CHAT-20261128-121)
+**Code:** `src/core/coupling/HarvesterStudy.{h,cpp}`; the operation `reference-study` (`coupling/HarvesterOperations`); Demo O (`demos/*/demo-o-energy-harvester`, the demo controller's `harvester.*` steps)
+**Tests:** `tests/core/test_harvester_study.cpp`, `tests/app/test_energy_harvester_demo.cpp`
+**Documents:** `docs/physics/REH_1_REFERENCE_STUDY.md` (the study, with a default run's numbers), `docs/demos/ENERGY_HARVESTER_DEMO.md`
+
+The study runs REH-1's baseline and optimization from the definition alone. Its
+parts:
+- the environment, the resonator, the transducer and the load;
+- the ledger at the power resonance and the sweep;
+- two comparisons (material architecture, engineered propagation);
+- an optimization of the load, the collector and the cantilever;
+- sensitivities and robustness;
+- the measurement that would validate it.
+
+Its run id fingerprints its inputs, so a run is reproduced by its id.
+
+The optimization is verified by a separate code path: the optimum's load power
+is a direct load sweep's within 1 %. The optimum is placed against the lumped
+model's validity: a default run ends at the limit k max(2R, L) = 0.5 of the
+cavity, which the report states as the model's edge, not as a better design
+beyond it.
+
+The report (markdown, HTML) and the exports (CSV of the sweep, the comparisons
+and the ledger; JSON of the study) name the device, its revision and the run.
+They separate what was calculated from what was assumed; nothing was
+observed.
+
+Demo O tells the same story in ten scenes on the workspace. Every number is
+computed in the run, no caption or narration states a number, and the study's
+files go into the run folder with their SHA-256 in the manifest.
 
 ## Limits
 

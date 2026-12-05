@@ -33,6 +33,10 @@ public:
     resonant::Result<nlohmann::json> apply(const QString& calibrationId, const nlohmann::json& options);
     resonant::Result<nlohmann::json> explain(const QString& recordId) const;
     resonant::Result<QString> report(const QString& studyId, const QString& format) const;
+    // The study's original record checked, nothing changed (RES-LAB-021): coupling::checkOriginalRecord.
+    resonant::Result<nlohmann::json> checkOriginalRecord(const QString& studyId) const;
+    // A material of the project as JSON (its properties with their provenance), or null when there is none.
+    nlohmann::json material(const QString& id) const;
     bool busy() const { return !pending_.isEmpty(); }
 
 signals:

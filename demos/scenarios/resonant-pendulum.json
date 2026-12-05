@@ -4,7 +4,7 @@
  "id": "resonant-pendulum",
  "title": "Resonant pendulum",
  "chain": "Drive -> coupled oscillation -> resonance -> energy transfer -> dissipation",
- "readiness": "partly ready",
+ "readiness": "ready",
  "durationSeconds": [
   60,
   90
@@ -26,6 +26,10 @@
     {
      "kind": "example",
      "id": "accounting/d-coupled-resonators.resonant"
+    },
+    {
+     "kind": "example",
+     "id": "mechanics/i-resonant-pendulum.resonant"
     }
    ],
    "needed": "",
@@ -81,15 +85,19 @@
   {
    "id": "motion",
    "title": "The pendulums swinging in the viewport, in step with the plots",
-   "status": "missing",
+   "status": "available",
    "capabilities": [
     {
-     "kind": "none",
-     "id": ""
+     "kind": "demo-action",
+     "id": "pendulum"
+    },
+    {
+     "kind": "example",
+     "id": "mechanics/i-resonant-pendulum.resonant"
     }
    ],
-   "needed": "animation of scene objects from a transient, and a timeline that plays it with its plots",
-   "request": "Prompts 28-29 (visualization, Demo Studio)"
+   "needed": "",
+   "request": ""
   }
  ],
  "supports": {
@@ -110,8 +118,8 @@
    "how": "run steps record their results in the manifest; export steps write them out"
   },
   "synchronized-visualization": {
-   "status": "partial",
-   "how": "fixed cameras, layouts and captions per step; no timeline that plays a transient with its plots in step"
+   "status": "available",
+   "how": "Demonstration N plays the calculated motion in the viewport with its time-series, phase-space, energy and resonance plots at the same time (REQ-CHAT-20261128-053)"
   },
   "simulation-measurement-comparison": {
    "status": "partial",

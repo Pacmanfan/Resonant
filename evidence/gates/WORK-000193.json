@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000193",
+ "runs": [
+  {
+   "at": "2026-12-02T19:17:30.297055+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000193",
+   "request": "2026-11-28-part-xx-testing-and-scientific-req-chat-20261128-032.md",
+   "request_id": "REQ-CHAT-20261128-032",
+   "request_fingerprint": "4df5b7ab26eca9d7647187cad48123b212abb11daf4f381745756350c51f9ebb",
+   "request_code_paths": [
+    "examples/visualization/linear-array-layers.vis.json",
+    "help/screenshots/manifest.json",
+    "help/src/images/screenshots/visualization-phase.png",
+    "help/src/images/screenshots/visualization-volume.png",
+    "help/src/images/screenshots/visualization-workspace.png",
+    "tests/app/test_visualization_benchmark.cpp"
+   ],
+   "test_runs": [
+    "20261202T140908-780300"
+   ],
+   "evidence": [
+    "VER-000192"
+   ],
+   "head": "b3255a3a552387b9014d2f851a13aac493c77b64",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "26 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

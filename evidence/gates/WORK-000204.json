@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000204",
+ "runs": [
+  {
+   "at": "2026-12-04T03:30:35.986166+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000204",
+   "request": "2026-11-28-10-5-new-demonstration-m-the-e-req-chat-20261128-052.md",
+   "request_id": "REQ-CHAT-20261128-052",
+   "request_fingerprint": "4bf07a4af2f7b234a44693011e87f72d46990ce8af31ffc92117b625a614956f",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-m-energy-ledger.json",
+    "demos/sequences/demo-m-energy-ledger.json",
+    "demos/tours/standard-tour.json",
+    "src/app/AccountingController.cpp",
+    "src/app/AccountingController.h",
+    "src/app/AccountingPanel.cpp",
+    "src/app/AccountingPanel.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/EnergyFlowPresenter.cpp",
+    "src/app/EnergyFlowPresenter.h",
+    "src/app/EnergyFlowView.cpp",
+    "src/app/EnergyFlowView.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/AccountingPanel.ui",
+    "src/core/coupling/EnergyLedgerScene.cpp",
+    "src/core/coupling/EnergyLedgerScene.h",
+    "tests/app/test_accounting_panel.cpp",
+    "tests/app/test_energy_ledger_demo.cpp",
+    "tests/core/test_energy_ledger_scene.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261203T221552-2484384"
+   ],
+   "evidence": [
+    "VER-000207"
+   ],
+   "head": "ac383ccdc6cf9d7f77658b012092e97188d5d8b8",
+   "agent_id": "agent-dev-20261203201215-e173db",
+   "fails": [],
+   "warns": [
+    "6 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -3,10 +3,13 @@
 // revision; a measured resonance against a functional structure; measured S-parameters
 // retrieved into effective properties within (and outside) their homogenization regime;
 // a measured property against a derived one; a design revision against its measured
-// performance; an experimental energy balance with a missing pathway.
+// performance; an experimental energy balance with a missing pathway. The original record
+// of a study checked without changing it (RES-LAB-021, Demonstration L).
 #include "LaboratoryFixture.h"
 
 #include "coupling/LaboratoryModels.h"
+#include "coupling/LaboratoryStudies.h"
+#include "experiments/MeasurementStore.h"
 #include "electromagnetics/LayeredMedia.h"
 #include "optimization/Persistence.h"
 
@@ -186,3 +189,94 @@ TEST(LaboratoryIntegration, PropertiesDesignRevisionsAndEnergyBalances)
     auto closed = e.s.laboratory.energyBalance(e.local(), measuredAll);
     EXPECT_EQ(closed.value()["report"]["checks"][0]["status"], "verified") << closed.value()["report"]["checks"][0].dump();
 }
+
+// Demonstration L's last step (REQ-CHAT-20261128-051, RES-LAB-021): after the whole workflow -
+// import, comparison, calibration kept, validation on the other run, application as a new
+// material revision - the original record is intact, and the check says what it looked at; a
+// writable or altered original, or a changed original material, is reported and never repaired.
+TEST(LaboratoryIntegration, TheOriginalRecordIsCheckedWithoutChangingIt)
+{
+    Fixture f("c-thermal-slab.resonant");
+    const std::string run1 = Fixture::datasetOf(f.import("data/c-thermal-run1.csv", "st-thermal", "calibration"), "temperature");
+    const std::string run2 = Fixture::datasetOf(f.import("data/c-thermal-run2.csv", "st-thermal", "validation"), "temperature");
+    // A dataset read at one point (the import report's view of its record) gives the first point.
+    auto one = f.s.laboratory.dataset(f.local(), run1, 1);
+    ASSERT_TRUE(one) << one.error().message;
+    EXPECT_EQ(one.value()["data"]["real"].size(), 1u);
+    EXPECT_EQ(one.value()["data"]["points"], 31);
+    const json cfg{{"system", "sys-lab-slab"}, {"position", 0.02}, {"duration", 1800.0}, {"steps", 30}, {"substeps", 4}};
+    ASSERT_TRUE(f.s.laboratory.compare(f.local(), {{"id", "cmp-nominal"}, {"study", "st-thermal"}, {"kind", "transient"}, {"measured", run1},
+                                                   {"predicted", {{"model", "thermal.evolution-probe"}, {"configuration", cfg}}}}));
+    const json cal = f.calibrate({{"id", "cal-k"}, {"study", "st-thermal"}, {"model", "thermal.evolution-probe"}, {"configuration", cfg},
+                                  {"parameters", {{{"id", "mat-ex-lab-polymer.thermal.thermalConductivity"}, {"lower", 0.05}, {"upper", 5.0}}}},
+                                  {"datasets", {run1}}, {"observable", "value"}});
+    ASSERT_EQ(cal["status"], "calibrated");
+    ASSERT_TRUE(f.s.laboratory.validate(f.local(), "cal-k", {run2}, "val-k"));
+    auto applied = f.s.laboratory.applyCalibration(f.local(), "cal-k", json::object());
+    ASSERT_TRUE(applied) << applied.error().message;
+    const std::string revision = applied.value().result["materials"][0];
+    const std::string root = experiments::measurementRootFor(f.file).string();
+    const auto check = [&] {
+        auto w = laboratory::workspaceOf(f.host.project());
+        EXPECT_TRUE(w);
+        auto r = coupling::checkOriginalRecord("st-thermal", w.value(), f.host.project(), root);
+        EXPECT_TRUE(r) << r.message();
+        return r ? r.value() : json::object();
+    };
+    const auto status = [](const json& r, const std::string& kind, const std::string& subject) {
+        for (const json& c : r["checks"])
+            if (c["check"] == kind && c["subject"].get<std::string>().find(subject) != std::string::npos)
+                return c["status"].get<std::string>();
+        return std::string("absent");
+    };
+    const json before = serializeProject(f.host.project());
+    json r = check();
+    EXPECT_TRUE(r["preserved"].get<bool>()) << r.dump(1);
+    // Both originals, both datasets (against a fresh reading of the kept bytes), the material, the revision.
+    EXPECT_EQ(status(r, "source", "c-thermal-run1.csv"), "preserved");
+    EXPECT_EQ(status(r, "source", "c-thermal-run2.csv"), "preserved");
+    EXPECT_EQ(status(r, "dataset", run1), "preserved");
+    EXPECT_EQ(status(r, "dataset", run2), "preserved");
+    EXPECT_EQ(status(r, "original", "thermalConductivity"), "preserved");
+    EXPECT_EQ(status(r, "revision", revision), "preserved");
+    EXPECT_EQ(r["records"]["imports"], 2);
+    EXPECT_EQ(r["records"]["comparisons"], 1);
+    EXPECT_EQ(r["records"]["calibrations"], 1);
+    EXPECT_EQ(r["records"]["validations"], 1);
+    EXPECT_EQ(r["records"]["applied"].size(), 1u);
+    // Checking changes nothing.
+    EXPECT_EQ(serializeProject(f.host.project()), before);
+    // The report says where the calibration was applied.
+    auto report = f.s.laboratory.report(f.local(), "st-thermal", "markdown");
+    ASSERT_TRUE(report);
+    EXPECT_NE(report.value().find("applied as a new material revision"), std::string::npos) << report.value();
+    EXPECT_NE(report.value().find(revision), std::string::npos);
+    // A kept original made writable, then altered: reported, not repaired.
+    auto sources = f.s.laboratory.records(f.local(), "sources");
+    ASSERT_TRUE(sources);
+    fs::path kept;
+    for (const json& s : sources.value())
+        if (s["file"] == "c-thermal-run1.csv")
+            kept = fs::path(root).parent_path() / s["path"].get<std::string>();
+    ASSERT_TRUE(fs::exists(kept));
+    fs::permissions(kept, fs::perms::owner_write, fs::perm_options::add);
+    r = check();
+    EXPECT_FALSE(r["preserved"].get<bool>());
+    EXPECT_EQ(status(r, "source", "c-thermal-run1.csv"), "changed");
+    std::ofstream(kept, std::ios::app) << "# an edit\n";
+    r = check();
+    EXPECT_EQ(status(r, "source", "c-thermal-run1.csv"), "changed");
+    EXPECT_NE(r.dump().find("now has the SHA-256"), std::string::npos);
+    // The original material changed after the calibration: reported.
+    Material* m = f.host.project().materials.findMutable(Id("mat-ex-lab-polymer"));
+    ASSERT_NE(m, nullptr);
+    PropertyValue k = *m->property(PhysicsDomain::Thermal, "thermalConductivity");
+    k.value = 0.45;
+    ASSERT_TRUE(m->setProperty(PhysicsDomain::Thermal, "thermalConductivity", k));
+    EXPECT_EQ(status(check(), "original", "thermalConductivity"), "changed");
+    // An unknown study or an unsaved project is refused.
+    auto w = laboratory::workspaceOf(f.host.project());
+    EXPECT_FALSE(coupling::checkOriginalRecord("no-such-study", w.value(), f.host.project(), root));
+    EXPECT_FALSE(coupling::checkOriginalRecord("st-thermal", w.value(), f.host.project(), ""));
+}
+

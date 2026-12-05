@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..040`
+**Owner of:** `RES-PGM-001..045`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -616,3 +616,119 @@ same validation and physical checks as the workspace: an invalid design, an
 impossible configuration or an infeasible transition is refused with its
 reasons, never written.
 *Verification:* `ProgrammableServices.TheCatalogTheStructuresAndEvaluationsThatChangeNothing`, `ProgrammableServices.StateChangesAndEditsGoThroughTheCoresChecksAsUndoableSteps`, `ProgrammableServices.ATransitionMovesTheStructureOnlyWhenItIsFeasible`, `python/tests/test_programmable_api.py`.
+
+### RES-PGM-041 — PWS-1, the programmable acoustic wave structure
+
+The application carries a complete reference design built only from the
+supported capabilities: PWS-1, a square 40 mm aluminium waveguide (inlet,
+junction, a through branch and a side branch) bolted to a frame that stands on
+rubber mounts, a sliding steel gate plate in each branch on a prismatic joint
+with a linear drive (stated force, speed, acceleration, efficiency, holding
+and standby power, guide friction), and three side Helmholtz resonators on the
+through branch behind bistable solenoid covers (stated switch time and
+switching energy per cover). Its three configurations are engineering
+objectives, not results: A, direct transmission (through path open, side path
+closed, resonators covered); B, resonant attenuation (A with the resonators
+open); C, redirected propagation (through path closed, side path open,
+resonators covered). Dimensions and actuator characteristics are illustrative
+and stated as such; materials are the library's (`mat-aluminum`, `mat-steel`).
+The design is a valid structure in all three configurations, and the example
+project `examples/programmable/pws-1.resonant` holds it with its scene.
+*Verification:* `Pws1.TheReferenceDesignIsAValidStructureInItsThreeConfigurations`.
+
+### RES-PGM-042 — The PWS-1 reconfiguration study
+
+A reproducible study (`coupling::pws1Study`, the service evaluation
+`referenceStudy`) computes for every configuration its geometry (gate plate
+positions, joint coordinates, the sealed resonators, the geometry revision),
+connectivity (the topology metrics), material assignments, boundary
+conditions (the ports, the mounts), the resonators' lumped resonance, the
+transmission per port, reflection and absorption over the band and at the
+resonance, the first-law check of an operating interval at the resonance, the
+structural response of each closed gate plate under the largest pressure
+difference across it (deflection, stress, first bending frequency, from the
+finite-element frame model), the holding power, its limitations and the
+fidelity of each model; for the transitions A -> B -> C -> A their
+feasibility with the reasons, duration, actuator work, electrical and
+switching energy, the frame's transient on its mounts and the change of the
+band transmission; and whether every configuration is reachable under the
+modelled constraints. Its manifest names the application version, the schema,
+the design key and revisions, the settings and the models; the same inputs
+give the same study.
+*Verification:* `Pws1.TheStudyComputesWhatEachConfigurationDoesAndWhetherItCanBeReached` (routing from the network, attenuation at the resonance, the closed plate against 5 F L^3 / (384 E I) and (pi / 2 L^2) sqrt(E I / (rho A)), reachability, reproducibility).
+
+### RES-PGM-043 — Demo Q, Matter That Reconfigures
+
+A Demo Studio demonstration, "Q. Matter That Reconfigures"
+(`demo-q-matter-that-reconfigures`), runs in ten scenes on the existing
+timeline, camera, captions and export: a static structure and its wave
+response; architected matter (a periodic resonator cell and its stop band);
+an adaptive resonator (Demo P's retuning loop); the programmable structure's
+components, joints and connection topology; configuration A; the transition
+A -> B with its time and energy; configuration B against A; the gates' motion
+to C sampled from the simulated transition, and C's redirected response; the
+comparison of transmission, reflection, resonance, structural response and
+energy; and the conclusion. Every number is computed in the run by the
+Programmable Structures panel (run `programmable.study`, show panel
+`programmable` with a view) or the Adaptive Systems panel; captions state
+their provenance, the switch-modelled covers are captioned as idealized, and
+the study is written into the run folder.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.
+
+### RES-PGM-044 — Programmable structures in the Experimental Laboratory
+
+The laboratory compares measurements with three programmable models:
+`programmable.transmission` (transmitted / incident power to a port over
+frequency, one configuration's waveguide), `programmable.joint-trajectory` (a
+joint's coordinate over the simulated transition, its time history) and
+`programmable.transition-energy` (the transition's electrical and switching
+energy). A measurement of a programmable structure records the configuration
+state during its acquisition - the structure, the configuration, the state
+and its revisions, or the measured transition - in its acquisition record or
+in an imported file's metadata lines (`structure`, `configuration`,
+`geometry revision`, `transition: <from> -> <to>`), next to the source,
+calibration, units, sampling, time base, placement, environment and
+uncertainty the laboratory already records. A comparison with a
+programmable model is refused when the measurement does not say which state it
+was acquired in, or names another configuration, transition or geometry. A
+model link of kind `programmable-structure` follows the design and the saved
+configurations (a changed design or a redefined configuration makes a
+comparison stale; moving the structure does not). Synthetic, simulated and
+measured data stay labelled as the laboratory labels them, and nothing is
+called validated without independent measurements.
+*Verification:* `ProgrammableLaboratory.ThePredictionsAreTheStructuresModelsAgainstClosedForms` (the transfer-matrix transmission of configuration A, the drive's trapezoid, 3 x 0.1 J and 2 (f d / eta + P_h T) + 0.3 J), `ProgrammableLaboratory.AMeasurementIsComparedOnlyInTheStateItWasAcquiredIn`.
+
+### RES-PGM-045 — Verification, fidelity classes and the milestone's acceptance
+
+Every test item of the milestone's verification section (22.1 geometry and
+configuration, 22.2 connectivity and topology, 22.3 reconfiguration
+mechanics, 22.4 structural physics, 22.5 wave physics, 22.6 control and
+actuation, 22.7 energy accounting, 22.8 GUI and automation) is mapped to the
+automated test that performs it and the independent reference it is compared
+with - a closed form computed from the inputs, a tabulated value, or a second
+formulation - in `docs/programmable/PROGRAMMABLE_STRUCTURE_VALIDATION.md`;
+an item without such a check is listed there as open, not as passed. Where the
+earlier stages compared configurations only with each other, closed forms
+check them per configuration: a connection created and removed (the graph,
+its connected components, the path graph's algebraic connectivity, the
+configurations that named it made stale); one cantilever in five
+configurations (tip stop free, sprung or clamped, a compliant root mount, a
+hooked tip weight) against Euler-Bernoulli statics, root stress, strain energy,
+reactions, the frequency equations of each boundary condition and the exact
+tip receptance; a gate that shuts a branch of a T junction against the
+junction's split and the quarter-wave stub; a transition the drive cannot make
+refused with the structure unchanged, a feasible one completed and kept with
+the project file; a structure created and deleted through the service as
+undoable steps. Every capability states its fidelity class in one vocabulary
+(geometric configuration only, kinematic transition, dynamic mechanical
+transition, quasi-static reconfiguration, fully simulated transition, static,
+configuration-dependent or time-dependent wave analysis, homogenized
+material model, explicit unit-cell model, finite-structure model,
+experimentally calibrated, independently validated, graph-level connection
+change, idealized switch): the catalog of the service lists each capability's
+classes and model and the classes no capability claims (quasi-static
+reconfiguration, fully simulated transition, time-dependent wave analysis,
+homogenized material model, experimentally calibrated, independently
+validated). The milestone's completion criteria are classified there one by
+one, and the capabilities it defers are listed in the roadmap.
+*Verification:* `ProgrammableVerification.AConnectionAddedAndRemovedChangesTheGraphAndTheConfigurationsThatNamedIt` (2 (1 - cos(pi / 4))), `ProgrammableVerification.ACantileverFollowsTheEulerBernoulliClosedFormsInEveryConfiguration` (P L^3 / (3 E I), P / (k + 3 E I / L^3), P / k_t + P L^2 / k_r + P L^3 / (3 E I), P L^3 / (192 E I), P L c / I, P^2 L^3 / (6 E I), rho A L + M), `ProgrammableVerification.ItsModesAndForcedResponseFollowTheFrequencyEquationsOfEachConfiguration` (1 + cos cosh = 0, cos cosh = 1, the tip-mass and tip-spring equations, the exact tip receptance), `ProgrammableVerification.AGateThatShutsABranchTurnsItIntoAQuarterWaveStub` (1/9, 4/9, 4 cot^2 / (1 + 4 cot^2)), `ProgrammableVerification.AFailedTransitionChangesNothingAndACompletedOneIsKeptWithTheProject`, `ProgrammableVerification.TheServiceCreatesAndDeletesAStructureThroughTheCoresChecksAsUndoableSteps`, `ProgrammableVerification.EveryCapabilityStatesItsFidelityClassAndWhatItDoesNotClaim`, `ProgrammablePanelTest.TheStateConfigurationsAndTransitionHistoryAreKeptWithTheProjectFile`; the catalogue `docs/programmable/PROGRAMMABLE_STRUCTURE_VALIDATION.md`.

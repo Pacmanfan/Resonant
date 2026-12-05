@@ -26,6 +26,7 @@
 #include "foundation/Types.h"
 
 #include <array>
+#include <utility>
 #include <vector>
 
 namespace resonant::acoustics {
@@ -68,7 +69,48 @@ LayeredResponse layeredResponse(const std::vector<AcousticLayer>& layers, const 
 Complex layeredBlochWavenumber(const std::vector<AcousticLayer>& cell, double frequencyHz);
 // The right-hand side (M11 + M22) / 2; for lossless layers it is real, and |rhs| > 1 is a stop band.
 Complex layeredBlochRhs(const std::vector<AcousticLayer>& cell, double frequencyHz);
-// Stop bands of a lossless cell below fmax, found by scanning `samples` frequencies and refining each edge by bisection.
+// Stop bands of a lossless cell below fmax (LayeredDispersion::stopBands): a gap that closes is not one.
 std::vector<std::pair<double, double>> layeredStopBands(const std::vector<AcousticLayer>& cell, double fmax, int samples = 20000);
+
+// The dispersion relation cos(q a) = rhs(f) of the repeated cell along the normal on [0, fmax], for the band search
+// (RES-META-018, -021). The layers are taken without loss (their attenuation is not used). A scan of `samples`
+// frequencies finds the extrema of rhs, each refined to rounding by bisection on its derivative (the derivative of the
+// product of the layers' matrices, in closed form), and cuts [0, fmax] there into pieces on which rhs is monotone:
+// every value of cos(q a) has at most one root per piece. A stop band lies around an extremum with |rhs| > 1, so it
+// is found however narrow it is, also between two frequencies of the scan. An extremum that only touches |rhs| = 1
+// is a gap that closes (at the zone centre of an exact quarter-wave stack, for example): the two bands meet there,
+// and the extremum is a double root, returned once for each band. "Touches" means within touchTolerance(), the
+// rounding of rhs: 1e-12 times the largest (Zi/Zj + Zj/Zi) / 2 of two layers; a gap narrower than about one part in
+// a million of its frequency is therefore reported closed. Two extrema closer than two steps of the scan are not
+// resolved (the extrema lie inside the gaps, about half a band spacing apart in a two-layer cell).
+class LayeredDispersion {
+public:
+    LayeredDispersion(std::vector<AcousticLayer> cell, double fmax, int samples = 20000);
+
+    // The frequencies in [0, fmax] with cos(q a) = cosQa, ascending, a double root twice; at most `count` of them
+    // (all when count < 0). Each is refined by bisection to rounding.
+    std::vector<double> frequencies(double cosQa, int count = -1) const;
+    // The intervals with |rhs| > 1, edges refined by bisection; a band running past fmax ends at fmax.
+    std::vector<std::pair<double, double>> stopBands() const;
+
+    struct Extremum {
+        double frequency = 0.0;
+        double rhs = 0.0;
+        bool touching = false;  // | |rhs| - 1 | <= touchTolerance(): a gap that closes
+    };
+    const std::vector<Extremum>& extrema() const { return extrema_; }
+    double touchTolerance() const { return touch_; }
+    double fmax() const { return fmax_; }
+    // rhs and its derivative d rhs / df (s), lossless.
+    std::pair<double, double> relation(double frequencyHz) const;
+
+private:
+    double root(double lo, double hi, double cosQa) const;  // rhs monotone on [lo, hi], cosQa between its values there
+    std::vector<AcousticLayer> cell_;
+    double fmax_ = 0.0;
+    double touch_ = 0.0;
+    std::vector<Extremum> extrema_;
+    std::vector<double> at_, value_;  // the ends of the pieces (0, the extrema, fmax) and rhs there
+};
 
 }  // namespace resonant::acoustics

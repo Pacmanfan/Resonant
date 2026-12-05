@@ -43,7 +43,8 @@ struct ImportIssue {
     std::string severity;  // error, warning, info
     std::string code;      // missing-unit, unknown-unit, malformed-row, missing-value, not-finite, non-monotonic-time,
                            // duplicate-time, inconsistent-sampling, sampling-mismatch, missing-column, missing-metadata,
-                           // missing-frame, empty, unreadable, conversion, assumed-quantity
+                           // missing-frame, empty, unreadable, conversion, assumed-quantity, unknown-quantity (a declared
+                           // quantity that is not one: error), quantity-mismatch (one the unit does not fit: warning)
     std::string message;
     long row = -1;          // 1-based line of the file
     std::string column;

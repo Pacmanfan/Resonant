@@ -31,6 +31,9 @@ public:
     QString currentDevice() const;
     QStringList sectionTitles() const;
     void showSection(int index);
+    bool showSection(const QString& title);  // a section whose title contains it
+    bool selectDevice(const QString& id);
+    int designRow(const QString& id) const;  // the comparison list's row of a device or revision (-1: none)
     QPushButton* referenceButton() const;
     QPushButton* applyButton() const;
     QPushButton* runButton() const;

@@ -1,0 +1,75 @@
+{
+ "work": "WORK-000187",
+ "runs": [
+  {
+   "at": "2026-12-02T19:19:19.567377+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000187",
+   "request": "2026-11-28-2-2-demonstration-execution-su-req-chat-20261128-035.md",
+   "request_id": "REQ-CHAT-20261128-035",
+   "request_fingerprint": "bfef454410b6602f6c754e05165be982792f7cdbd50324bd93d570e74baa8bea",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/core/demo/RunState.cpp",
+    "src/core/demo/RunState.h",
+    "tests/app/test_demo_studio.cpp",
+    "tests/core/test_demo_run_state.cpp"
+   ],
+   "test_runs": [
+    "20261202T140913-780755",
+    "20261202T141759-864228"
+   ],
+   "evidence": [
+    "VER-000194"
+   ],
+   "head": "1b6f529f8268bbf29501faa1d3cde4b78978b41b",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [
+    "1 open item(s) in the work record (unchecked / partial / not done, not waived): - a sequence with `continue` on a calculation or a check is not started;"
+   ],
+   "warns": [
+    "20 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-02T19:19:29.898929+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000187",
+   "request": "2026-11-28-2-2-demonstration-execution-su-req-chat-20261128-035.md",
+   "request_id": "REQ-CHAT-20261128-035",
+   "request_fingerprint": "bfef454410b6602f6c754e05165be982792f7cdbd50324bd93d570e74baa8bea",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/core/demo/RunState.cpp",
+    "src/core/demo/RunState.h",
+    "tests/app/test_demo_studio.cpp",
+    "tests/core/test_demo_run_state.cpp"
+   ],
+   "test_runs": [
+    "20261202T140913-780755",
+    "20261202T141759-864228"
+   ],
+   "evidence": [
+    "VER-000194"
+   ],
+   "head": "1b6f529f8268bbf29501faa1d3cde4b78978b41b",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "21 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

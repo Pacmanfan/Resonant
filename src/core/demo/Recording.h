@@ -99,6 +99,12 @@ struct RecordingProfile {
 };
 // preview, standard, high-quality, presentation, high-resolution.
 const std::vector<RecordingProfile>& recordingProfiles();
+// Recording profiles of reusable components (RES-DEMO-029): offered after the built-in ones, which they never
+// replace (a component with a built-in profile's id is ignored); a later one replaces an earlier one of its id.
+void addRecordingProfiles(const std::vector<RecordingProfile>& profiles);
+// The built-in profiles, then the added ones.
+std::vector<RecordingProfile> allRecordingProfiles();
+// A built-in or added profile (the pointer stays valid while the process runs).
 const RecordingProfile* findRecordingProfile(std::string_view id);
 nlohmann::json toJson(const RecordingProfile& profile);
 // The volume layer's samples along its longest ray for a rendering quality (0: unknown quality).
@@ -142,13 +148,27 @@ private:
 // with the same step, caption, views, camera and picture (the SHA-256 of its pixels), and the same
 // configuration, versions, datasets, seeds, computed results and narration. Dates, wall-clock
 // durations, run folders and measurements of the machine's speed are not compared.
+//
+// Each difference is also classed (REQ-CHAT-20261128-056): scientific (what was calculated, from
+// what and with what: the configuration, versions, solvers, datasets, seeds, the steps' outcomes,
+// results, captions, narration and sounds, the simulated instant a frame shows), presentation (how it
+// was shown: the clock, the camera, the visualization settings, the frames' times, steps, views and
+// callouts, the frame count and the video's properties) or rendering (only the pixels of a frame).
+// A recording whose only differences are rendering ones is scientifically reproduced with an
+// acceptable rendering variation (another driver, another anti-aliasing); a scientific difference
+// never is.
 struct RecordingComparison {
     bool reproduced = false;
+    bool scientificallyReproduced = false;  // no scientific difference
+    bool presentationReproduced = false;    // no presentation difference either; pictures may still differ
     long long frames = 0;             // frames compared
     long long identicalPictures = 0;  // of those, frames whose pixels are identical
+    long long scientificDifferences = 0, presentationDifferences = 0, renderingDifferences = 0;
     std::vector<std::string> differences;  // what differs (at most kMaxDifferences listed)
     long long moreDifferences = 0;         // not listed
     std::vector<std::string> notes;        // what to know about the comparison (a wall-clock recording, ...)
+    // What the differences amount to, in one sentence.
+    std::string verdict() const;
     nlohmann::json toJson() const;
     static constexpr size_t kMaxDifferences = 40;
 };
@@ -156,6 +176,22 @@ RecordingComparison compareRecordings(const nlohmann::json& manifestA, const nlo
                                       const nlohmann::json& framesB);
 // The keys of a step's result that measure the machine (wall time, speed), never compared.
 bool isMachineMeasurement(std::string_view key);
+
+// A recording's frame index (frames/frames.json) checked (REQ-CHAT-20261128-056): every frame named
+// frame-NNNNNN.png once, numbered from 0 without a gap, its time after the previous frame's; on the
+// frame clock frame k at k / fps exactly (to a microsecond). `missing` and `repeated` list frame
+// numbers; `problems` says each finding in a sentence. A wall-clock recording's times are only
+// checked for their order.
+struct FrameIndexCheck {
+    long long frames = 0;
+    std::vector<long long> missing, repeated;
+    long long outOfOrder = 0;  // frames whose time is not after the previous frame's
+    long long offClock = 0;    // frame-clock frames not at k / fps
+    std::vector<std::string> problems;
+    bool ok() const { return problems.empty(); }
+    nlohmann::json toJson() const;
+};
+FrameIndexCheck checkFrameIndex(const nlohmann::json& framesIndex, bool frameClock);
 
 // --- The presentation package (RES-DEMO-020) ---------------------------------------------------
 

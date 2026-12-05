@@ -1,11 +1,16 @@
 #include "coupling/LaboratoryStudies.h"
 
 #include "coupling/LaboratoryModels.h"
+#include "coupling/ProgrammableLaboratory.h"
 #include "electromagnetics/Retrieval.h"
+#include "experiments/ExperimentProject.h"
+#include "experiments/MeasurementStore.h"
 #include "foundation/Dimensions.h"
 #include "foundation/Time.h"
 #include "laboratory/ExperimentalResonance.h"
+#include "laboratory/LabImport.h"
 #include "laboratory/ParameterEstimation.h"
+#include "laboratory/Sha256.h"
 #include "laboratory/Validation.h"
 #include "optimization/Persistence.h"
 #include "project/Project.h"
@@ -13,6 +18,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
@@ -178,8 +185,17 @@ std::string currentRevision(const Project& project, const lab::ModelLink& link)
         content = findById(ext.value("accounting", json::object()).value("studies", json::array()), link.id);
     else if (link.kind == "matter-architecture")
         content = findById(ext.value("matter", json::object()).value("architectures", json::array()), link.id);
+    else if (link.kind == "programmable-structure")  // its design and saved configurations, not the state it is in now
+        return programmableRevision(project, link.id);
     else if (link.kind == "physical-computing-design")
         content = findById(ext.value("physical-computing", json::object()).value("designs", json::array()), link.id);
+    else if (link.kind == "field-responsive-material")  // its definition: a calibration's copy is another material
+        content = findById(ext.value("fpcm", json::object()).value("materials", json::array()), link.id);
+    else if (link.kind == "distributed-system") {  // its definition: a calibration's revision is another system
+        for (const auto& sys : ext.value("distributed", json::object()).value("systems", json::array()))
+            if (sys.value("identity", json::object()).value("id", std::string()) == link.id)
+                content = sys;
+    }
     return content.is_null() ? std::string() : lab::fingerprint(content);
 }
 
@@ -221,6 +237,12 @@ Result<json> runComparison(const json& spec, const Project& project, const Datas
         const std::string model = predictedSpec.value("model", std::string());
         if (model.empty())
             return Status::success();
+        if (model.rfind("programmable.", 0) == 0) {  // the configuration state it was acquired in (REQ-CHAT-20261128-141)
+            auto acquired = checkAcquisition(m.record, model, predictedSpec.value("configuration", json::object()), project);
+            if (!acquired)
+                return Status::failure(acquired.message());
+            record["acquisitionState"] = acquired.value();
+        }
         auto p = predictLaboratoryModel(model, predictedSpec.value("configuration", json::object()), parameterMap(predictedSpec.value("parameters", json::object())),
                                         axis, project, ctx);
         if (!p)
@@ -971,6 +993,14 @@ Result<std::string> laboratoryReport(const std::string& studyId, const lab::Work
         for (const json& p : r.value("result", json::object()).value("parameters", json::array()))
             o << "  - " << p.value("id", std::string()) << " = " << number(p.value("estimate", 0.0)) << " " << p.value("unit", std::string()) << " (95 %: "
               << number(p.value("lower", 0.0)) << " to " << number(p.value("upper", 0.0)) << "), " << p.value("identifiability", std::string()) << "\n";
+        // Where it was applied (REQ-CHAT-20261128-051): a new revision beside the original, which is unchanged.
+        for (const json& a : r.value("applied", json::array())) {
+            std::string what;
+            for (const char* key : {"materials", "study", "system", "device", "architecture"})
+                if (a.contains(key))
+                    what = a[key].is_string() ? a[key].get<std::string>() : a[key].dump();
+            o << "  - applied as a new " << a.value("kind", std::string("model")) << " revision " << what << "; the original is unchanged\n";
+        }
     });
     section("Validations", w.validations, [&](const json& r) {
         o << "- **" << r.value("id", std::string()) << "** of " << r.value("calibration", std::string()) << " on " << r["datasets"].dump() << ": "
@@ -1011,6 +1041,223 @@ Result<std::string> laboratoryReport(const std::string& studyId, const lab::Work
             html += "<p>" + esc(line) + "</p>\n";
     }
     return html + "</body></html>\n";
+}
+
+// --- the original record (REQ-CHAT-20261128-051, RES-LAB-021) --------------------------------------
+
+namespace {
+
+// Equal value for value: the same reading of the same bytes (NaN where both are NaN).
+bool sameValues(const std::vector<double>& a, const std::vector<double>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (size_t k = 0; k < a.size(); ++k) {
+        if (std::isnan(a[k]) && std::isnan(b[k]))
+            continue;
+        if (!(std::abs(a[k] - b[k]) <= 1e-12 * std::max(std::abs(a[k]), std::abs(b[k]))))
+            return false;
+    }
+    return true;
+}
+
+bool sameData(const ex::MeasurementData& a, const ex::MeasurementData& b)
+{
+    if (a.complex.size() != b.complex.size())
+        return false;
+    for (size_t k = 0; k < a.complex.size(); ++k)
+        if (!sameValues({a.complex[k].real(), a.complex[k].imag()}, {b.complex[k].real(), b.complex[k].imag()}))
+            return false;
+    return sameValues(a.real, b.real) && sameValues(a.axis, b.axis) && sameValues(a.auxiliary, b.auxiliary);
+}
+
+}  // namespace
+
+Result<json> checkOriginalRecord(const std::string& studyId, const lab::Workspace& w, const Project& project, const std::string& measurementRoot)
+{
+    using R = Result<json>;
+    namespace fs = std::filesystem;
+    const lab::Study* s = w.study(studyId);
+    if (!s)
+        return R::failure("there is no study '" + studyId + "'");
+    if (measurementRoot.empty())
+        return R::failure("the project is not saved: it has no measurement store to check");
+    const fs::path root(measurementRoot);
+    auto experiments = ex::loadExperiments(project);
+    if (!experiments)
+        return R::failure(experiments.message());
+    json checks = json::array();
+    bool preserved = true;
+    const auto add = [&](const std::string& check, const std::string& subject, const std::string& status, const std::string& detail) {
+        checks.push_back({{"check", check}, {"subject", subject}, {"status", status}, {"detail", detail}});
+        preserved = preserved && status == "preserved";
+    };
+    std::set<std::string> studyDatasets;
+    for (const auto& d : s->datasets)
+        studyDatasets.insert(d.measurementId);
+    std::unique_ptr<ex::MeasurementStore> store;  // opened when first needed
+    size_t imports = 0, datasets = 0;
+    // The imports the study's datasets came from, their kept originals, and each dataset against a fresh reading.
+    for (const json& report : w.imports) {
+        std::vector<std::string> used;
+        for (const json& id : report.value("datasets", json::array()))
+            if (id.is_string() && studyDatasets.count(id.get<std::string>()))
+                used.push_back(id.get<std::string>());
+        if (used.empty())
+            continue;
+        ++imports;
+        const std::string sha = report.value("sha256", std::string()), file = report.value("file", std::string());
+        const json* source = nullptr;
+        for (const json& kept : w.sources)
+            if (kept.value("sha256", std::string()) == sha)
+                source = &kept;
+        if (!source) {
+            add("source", file, "missing", "no kept original file names the digest of its import report");
+            continue;
+        }
+        const std::string relative = source->value("path", std::string());
+        const fs::path path = root.parent_path() / relative;
+        std::ifstream in(path, std::ios::binary);
+        if (!in) {
+            add("source", file, "missing", "the kept original " + relative + " cannot be read");
+            continue;
+        }
+        std::ostringstream bytes;
+        bytes << in.rdbuf();
+        const std::string content = bytes.str();
+        const std::string now = lab::sha256Hex(content);
+        std::error_code ec;
+        const fs::perms perms = fs::status(path, ec).permissions();
+        const bool writable = ec || (perms & (fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write)) != fs::perms::none;
+        if (now != sha)
+            add("source", file, "changed", "the kept original " + relative + " now has the SHA-256 " + now + "; its import report names " + sha);
+        else if (writable)
+            add("source", file, "changed", "the kept original " + relative + " holds the bytes its import report names but is not read-only");
+        else
+            add("source", file, "preserved", "the kept original " + relative + ": " + std::to_string(content.size()) + " bytes, read-only, SHA-256 " + sha +
+                                                 " as its import report names");
+        lab::ImportOptions options;
+        options.fileName = file;
+        options.format = report.value("format", std::string("auto"));
+        options.acceptPartial = true;  // the rows the import kept, whichever it left out
+        const lab::ImportResult fresh = lab::importData(content, options);
+        for (const std::string& id : used) {
+            ++datasets;
+            const ex::MeasurementRecord* rec = experiments.value().measurement(id);
+            if (!rec) {
+                add("dataset", id, "missing", "the project holds no record of it");
+                continue;
+            }
+            const json named = rec->acquisition.value("source", json::object());
+            if (named.value("sha256", std::string()) != sha) {
+                add("dataset", id, "changed", "its record names another source than " + file);
+                continue;
+            }
+            if (!store) {
+                auto opened = ex::openMeasurementStore(root);
+                if (!opened) {
+                    add("dataset", id, "missing", "the measurement store cannot be opened: " + opened.message());
+                    continue;
+                }
+                store = opened.take();
+            }
+            auto stored = store->read(rec->dataRef);
+            if (!stored) {
+                add("dataset", id, "missing", "the store cannot read it: " + stored.message());
+                continue;
+            }
+            const std::string column = named.value("column", std::string());
+            const lab::ImportedDataset* again = nullptr;
+            for (const auto& d : fresh.datasets) {
+                const json from = d.record.acquisition.value("source", json::object());
+                if (from.value("column", std::string()) == column)
+                    again = &d;
+            }
+            if (!again)
+                add("dataset", id, "changed", "a fresh reading of the kept original has no column '" + column + "'");
+            else if (!sameData(stored.value(), again->data))
+                add("dataset", id, "changed", "the stored values differ from a fresh reading of the kept original");
+            else
+                add("dataset", id, "preserved", std::to_string(stored.value().size()) + " values in the store (" + rec->dataRef +
+                                                    ") equal a fresh reading of the kept original, column '" + column + "'");
+        }
+    }
+    // Each calibration's starting values, and the revisions it was applied as.
+    size_t calibrations = 0;
+    json applied = json::array();
+    for (const json& cal : w.calibrations) {
+        if (cal.value("study", std::string()) != s->id)
+            continue;
+        ++calibrations;
+        const std::string calId = cal.value("id", std::string());
+        const std::string model = cal.value("model", std::string());
+        const json original = cal.value("original", json::object());
+        for (const auto& [parameter, value] : original.items()) {
+            if (!value.is_number())
+                continue;
+            const auto a = parameter.find('.'), b = a == std::string::npos ? a : parameter.find('.', a + 1);
+            if (model != "thermal.evolution-probe" || b == std::string::npos) {
+                add("original", parameter, "preserved", "kept in the calibration record " + calId + ": " + number(value.get<double>()));
+                continue;
+            }
+            const std::string materialId = parameter.substr(0, a), key = parameter.substr(b + 1);
+            const Material* m = project.materials.find(Id(materialId));
+            const PropertyValue* v = m ? m->property(PhysicsDomain::Thermal, key) : nullptr;
+            if (!v)
+                add("original", parameter, "missing", "the project no longer has the material '" + materialId + "' with its " + key);
+            else if (!sameValues({v->value}, {value.get<double>()}))
+                add("original", parameter, "changed", "the material '" + materialId + "' now has " + key + " " + number(v->value) + "; the calibration started from " +
+                                                          number(value.get<double>()));
+            else
+                add("original", parameter, "preserved", "the material '" + m->name() + "' keeps " + key + " " + number(v->value) + " (" +
+                                                            std::string(toString(v->provenance)) + ")");
+        }
+        const json estimates = cal.value("estimates", json::object());
+        for (const json& use : cal.value("applied", json::array())) {
+            applied.push_back(use);
+            if (use.value("kind", std::string()) != "material")
+                continue;
+            for (const json& created : use.value("materials", json::array())) {
+                const std::string id = created.is_string() ? created.get<std::string>() : std::string();
+                const Material* m = project.materials.find(Id(id));
+                if (!m) {
+                    add("revision", id, "missing", "the revision applied from " + calId + " is not in the project");
+                    continue;
+                }
+                std::string problem, values;
+                for (const auto& [parameter, estimate] : estimates.items()) {
+                    const auto a = parameter.find('.'), b = a == std::string::npos ? a : parameter.find('.', a + 1);
+                    if (b == std::string::npos || id.rfind(parameter.substr(0, a) + "-", 0) != 0)
+                        continue;
+                    const std::string key = parameter.substr(b + 1);
+                    const PropertyValue* v = m->property(PhysicsDomain::Thermal, key);
+                    if (!v || v->provenance != Provenance::Fitted || v->source.find(calId) == std::string::npos || !estimate.is_number() ||
+                        !sameValues({v->value}, {estimate.get<double>()}))
+                        problem = key + " is not the fitted estimate of " + calId;
+                    else
+                        values += (values.empty() ? "" : ", ") + key + " " + number(v->value) +
+                                  (v->uncertainty ? " (standard uncertainty " + number(*v->uncertainty) + ")" : std::string()) + ", fitted";
+                }
+                if (!problem.empty())
+                    add("revision", id, "changed", problem);
+                else
+                    add("revision", id, "preserved", "the new revision '" + m->name() + "' beside the original: " + values + ", naming " + calId);
+            }
+        }
+    }
+    const auto count = [&](const json& list) {
+        size_t n = 0;
+        for (const json& r : list)
+            n += r.value("study", std::string()) == s->id ? 1 : 0;
+        return n;
+    };
+    return json{{"study", s->id},
+                {"preserved", preserved},
+                {"checks", checks},
+                {"records",
+                 {{"imports", imports}, {"datasets", datasets}, {"comparisons", count(w.comparisons)}, {"calibrations", calibrations},
+                  {"validations", count(w.validations)}, {"applied", applied}}},
+                {"note", "checked without changing anything: a record that is not preserved is reported, never repaired"}};
 }
 
 }  // namespace resonant::coupling

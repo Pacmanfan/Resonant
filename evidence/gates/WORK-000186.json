@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000186",
+ "runs": [
+  {
+   "at": "2026-12-02T19:18:27.860543+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000186",
+   "request": "2026-11-28-2-1-demonstration-definition-e-req-chat-20261128-034.md",
+   "request_id": "REQ-CHAT-20261128-034",
+   "request_fingerprint": "0a7b3fcd69bef9ae1e2c0aedb1e874fe98b89d21f1bb87d14147d22a8969623c",
+   "request_code_paths": [
+    "demos/profiles/demo-d-mechanical-resonance.json",
+    "demos/profiles/demo-v-living-wave-engine.json",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "tests/core/test_demo.cpp"
+   ],
+   "test_runs": [
+    "20261202T140913-780755"
+   ],
+   "evidence": [
+    "VER-000193"
+   ],
+   "head": "17d586ccf2b575783325aefd92d0d5e905d93839",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "30 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
