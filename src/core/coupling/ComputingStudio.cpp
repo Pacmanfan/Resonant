@@ -109,7 +109,7 @@ const std::vector<StudioModule>& computingStudioModules()
          "an operation run end to end on the existing solvers, the transfer function H(omega; q, c), the wave field of a free-field device, the "
          "full-wave field of a Helmholtz network, a nonlinear characterization and the RAPN-1 study: the physical process, the internal state and "
          "the output response",
-         {}, {"operation", "transfer", "field", "full-wave", "characterize", "study"}, {}, {}},
+         {}, {"operation", "transfer", "field", "full-wave", "characterize", "nonlinear-response", "study"}, {}, {}},
         {"readout", "F", "Readout and Decoding",
          "the readouts (virtual sensors with noise, bandwidth, quantization, range, latency), their calibration profiles and noise models, and the "
          "decoding of recorded samples or of a material state",

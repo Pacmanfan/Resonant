@@ -126,7 +126,7 @@ Read with care:
 | 6. Focusing and interference | the focal line; the 3D wavefronts; the plane's steady field, its wavefronts, energy-flow streamlines, tracers; the energy density's lobes | volume (3D); isosurfaces of the instantaneous pressure (3D); colour map, zero contours (wavefronts), streamlines of the intensity, particle tracers, density map |
 | 7. Compare against a reference geometry | the uniform slab's energy density; both 3D runs side by side on one scale | density maps; peak-pressure volumes (3D) |
 | 8. Display energy distribution | the exposure of both 3D runs side by side; the gain over the empty run; the power balance | exposure volumes on one scale (3D); diverging map; verified numbers |
-| 9. Explore parameter changes | the frequency swept; the field at 6.5 kHz | curve; density map |
+| 9. Explore parameter changes | the frequency swept; the field at 6.5 kHz; a geometry parameter changed: the axis rods 1 mm thinner in radius, the gain and the focus before and after | curve; density maps; computed values |
 | 10. Comparison results | `efm-1-comparison.json`, `efm-1-wave-experiment.json` | files with SHA-256 in the manifest |
 
 The isosurfaces are those of the instantaneous pressure (the snapshots,
@@ -140,6 +140,23 @@ moves, not where the energy goes. The streamlines are those of the
 time-averaged intensity, seeded downstream of the source line (traced
 backwards on the whole region a streamline ends in the source line, where
 every line of the flow begins).
+
+## The request's nine scenes (REQ-CHAT-20261128-091)
+
+Part X of Prompt 31 states the demonstration as nine scenes. Each is met by
+steps of the same sequence:
+
+| Scene | Steps | What is shown |
+|---|---|---|
+| 1. The problem | `open`, `structure` | the plane of sources, the slab and its reference slab, the target marker; the field appears with the wave (scene 3) |
+| 2. The engineered structure | `inside`, `cell`, `architecture`, `material-layer` | the rods from above, the cell's band structure, the design index, the material map; no rod resonates, and the narration says so |
+| 3. The incoming wave | `incoming`, `cut`, `through`, `wavefront-surfaces` | the volume of the instantaneous pressure and its isosurfaces (wavefronts) |
+| 4. Wave interaction | `through`, `wavefronts`, `flow`, `lens-energy`, `balance`, `sent-back`, `drawn-in` | transmission and interference in the plane, the power sent back and drawn in; no local resonance is modelled (the rods are rigid), as the narration says |
+| 5. Energy focusing | `focusing`, `lens-energy` | the camera moves to the target; the energy density with the focal position, the peak and mean energy density in the target and the concentration ratio as values computed in the run |
+| 6. Reference comparison | `uniform-energy`, `difference`, `difference-map`, `compare-3d`, `exposure-3d` | the lens's energy density minus the uniform slab's (a diverging map), the gains and concentration ratios of both, the 3D runs side by side on one scale |
+| 7. Frequency exploration | `sweep`, `sweep-peak`, `lens-high` | the gain over frequency, the frequency of the largest gain, the field at a higher frequency |
+| 8. Engineering optimization | `geometry`, `geometry-energy`, `geometry-effect` | one geometry parameter changed (the axis rods' radius, `rmax`, from 3.5 to 2.5 mm): the experiment repeated, the gain about halved (3.2 to 1.8 at 5 kHz) and the focus moved; no optimization is run |
+| 9. Conclusion | `compare`, `conclusion` | the structure, the operating frequency, the focal position, the concentration ratio and gain, the frequency of the largest gain, the power balance, what validates it and its limits, as computed values and labels |
 
 ## Validation
 
@@ -163,5 +180,7 @@ every line of the flow begins).
   transient bursts, not steady states.
 - The band structure treats the rod as a dense fluid (the plane-wave
   expansion cannot hold a rigid body).
-- No optimization is run in the demonstration; `efm-lens` is a functional
-  structure and can be optimized in the Optimization Studio (RES-META-028).
+- No optimization is run in the demonstration: scene 8 changes one geometry
+  parameter and computes its effect. `efm-lens` is a functional structure,
+  its rod radius on the axis a design parameter, and it can be optimized in
+  the Optimization Studio (RES-META-028).

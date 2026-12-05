@@ -72,8 +72,9 @@ TEST(ComputingRequests, EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused)
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "operation"}, {"operation", "select"}, {"configuraton", "coupled"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "telepathy"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "characterize"}, {"configuration", "coupled"}}));  // a linear device has no states to characterize
-    // ten, the Studio's six (REQ-CHAT-20261128-170) and four of field-programmable networks (REQ-CHAT-20261128-166)
-    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 20u);
+    // ten, the Studio's six (REQ-CHAT-20261128-170), four of field-programmable networks (REQ-CHAT-20261128-166) and
+    // the nonlinear response (REQ-CHAT-20261128-169)
+    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 21u);
     // A fixed device has nothing to program: every change is reported unsupported, with the reason.
     auto fixed = runComputingRequest(d, {{"kind", "programmability"}, {"device", "mech-pair"}});
     ASSERT_TRUE(fixed) << fixed.message();

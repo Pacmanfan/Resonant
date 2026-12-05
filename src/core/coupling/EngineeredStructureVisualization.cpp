@@ -284,6 +284,34 @@ Result<FieldDataset> focusGainDataset(std::shared_ptr<const fdtd::FocusResult> r
     return checked(std::move(d));
 }
 
+// The energy density of one focusing experiment minus another's on the same grid (REQ-CHAT-20261128-091, Scene 6):
+// the engineered structure against its reference geometry, signed, in J/m^3. Both runs must share the grid and the source.
+Result<FieldDataset> focusEnergyDifferenceDataset(std::shared_ptr<const fdtd::FocusResult> a, std::shared_ptr<const fdtd::FocusResult> b)
+{
+    using R = Result<FieldDataset>;
+    if (Status s = usable(a, false); !s.ok())
+        return R::failure(s.message());
+    if (Status s = usable(b, false); !s.ok())
+        return R::failure(s.message());
+    if (a->nx != b->nx || a->ny != b->ny || std::abs(a->dx - b->dx) > 1e-12 * a->dx || std::abs(a->frequencyHz - b->frequencyHz) > 1e-9 * a->frequencyHz)
+        return R::failure("a difference needs two experiments on the same grid at the same frequency");
+    if (a->energy.values.size() != a->field.size() || b->energy.values.size() != b->field.size())
+        return R::failure("the experiments hold no energy-density maps");
+    FieldDataset d;
+    d.id = "focus/energy-difference";
+    d.name = "Energy density, the structure minus the reference geometry";
+    d.geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofGrid(gridOf(*a)));
+    common(d.metadata, *a, false);
+    d.metadata.quantity = {"energy_density_difference", "time-averaged energy density, this structure minus the other", "J/m^3"};
+    d.metadata.time.kind = vis::TimeKind::Static;
+    d.metadata.derivation = {"w(structure) - w(reference geometry), cell by cell, both steady fields of the same source and grid"};
+    std::vector<double> difference(a->field.size());
+    for (size_t c = 0; c < difference.size(); ++c)
+        difference[c] = a->energy.values[c] - b->energy.values[c];
+    d.frames.push_back({0.0, {ValueView::own(std::move(difference))}});
+    return checked(std::move(d));
+}
+
 Result<visualization::ParticleDataset> focusDisplacementTracers(std::shared_ptr<const fdtd::FocusResult> r, const TracerOptions& options)
 {
     using R = Result<visualization::ParticleDataset>;
