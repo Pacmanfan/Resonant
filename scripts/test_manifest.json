@@ -371,7 +371,7 @@
       "t3"
      ],
      "exclusive": true,
-     "expected_seconds": 420
+     "expected_seconds": 600
     }
    }
   },

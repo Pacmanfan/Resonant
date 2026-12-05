@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000251",
+ "runs": [
+  {
+   "at": "2026-12-05T08:06:43.593458+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000251",
+   "request": "2026-12-02-the-cmake-verification-group-c-req-chat-20261202-006.md",
+   "request_id": "REQ-CHAT-20261202-006",
+   "request_fingerprint": "7240b361349624a060fa968e9e0ddb59565215698d1febafc2672e5d19428bd2",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "scripts/tests/test_run_tests.py",
+    "tests/app/CMakeLists.txt",
+    "tests/core/CMakeLists.txt",
+    "tests/support/ctest_private_profile.sh",
+    "tools/verify_cmake_build.sh"
+   ],
+   "test_runs": [
+    "20261205T023554-2256301",
+    "20261205T025656-2320915"
+   ],
+   "evidence": [
+    "VER-000257"
+   ],
+   "head": "d5153045de91ca8ab66648df8e5b431ba689370b",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

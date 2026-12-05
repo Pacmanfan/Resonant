@@ -1,0 +1,139 @@
+{
+  "request_id": "REQ-CHAT-20261202-006",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-02T15:36:33-05:00",
+  "created_utc": "2026-12-02T20:36:33+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The CMake verification group can no longer finish inside its time limit: cmake/build_and_ctest (t3, tools/verify_cmake_build.sh) ran out its 1800 s budget in run 20261202T145815-1119301 on master ac74830 and was killed. The CMake build itself compiled and CTest's resonant_core_tests passed, but CTest runs the core suite serially (918 s for 1717 cases, which the qmake t2 runs as 3-4 parallel shards of 270-380 s), so resonant_app_tests never started. The core suite grew today, and the converged bell mesh plus the deflated Lanczos restarts made modal tests slower. Since ADR-000277 the CMake build and CTest run only in t3 and the lead's periodic check, so as it stands every CMake verification ends in TIMEOUT and verifies nothing about the app tests. Expected: the CMake group finishes well inside its budget on the current suite (for example by running CTest's test binaries sharded or in parallel the way the qmake groups are, or with a budget derived from the measured suite time), and reports a real PASS or FAIL.",
+  "file": "requests/inbox/2026-12-02-the-cmake-verification-group-c-req-chat-20261202-006.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "804a74a12f1a0c7585ea0d6509eb34720acf37d1de70fb05d7f769235ea1b4b4",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "REGRESSION",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests REGRESSION: evidence of previously working behaviour now broken: Since ADR-)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "slower",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The core suite grew today, and the converged bell mesh plus the deflated Lanczos restarts made modal tests slower."
+      },
+      {
+        "category": "REGRESSION",
+        "where": "head",
+        "phrase": "Since ADR-",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Since ADR-000277 the CMake build and CTest run only in t3 and the lead's periodic check, so as it stands every CMake verification ends in TIMEOUT and verifies nothing about the app tests."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 1,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000251"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "f73221df82e50db02546ca16589b6f59d2a3b36a",
+      "at": "2026-12-05T06:31:15.066940+00:00",
+      "paths": [
+        "BUILDING.md",
+        "docs/decisions/ADR-000328-cmake-verification-runs-ctest-in-parallel-shards.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/development_operations.md",
+        "scripts/tests/test_run_tests.py",
+        "tests/app/CMakeLists.txt",
+        "tests/core/CMakeLists.txt",
+        "tests/support/ctest_private_profile.sh",
+        "tools/verify_cmake_build.sh",
+        "work/active/WORK-000251-the-cmake-verification-runs-ctest-in-par.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "817e490c7a726b391e4ac25010888389923c253f",
+      "at": "2026-12-05T06:33:42.457010+00:00",
+      "paths": [
+        "DECISIONS.md"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T08:06:49.832080+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000251",
+        "at": "2026-12-05T08:06:43.593458+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7240b361349624a060fa968e9e0ddb59565215698d1febafc2672e5d19428bd2",
+        "test_runs": [
+          "20261205T023554-2256301",
+          "20261205T025656-2320915"
+        ]
+      }
+    ]
+  }
+}
