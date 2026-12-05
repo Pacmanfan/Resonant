@@ -4,9 +4,9 @@
 **Type:** BUG
 **Request:** requests/processing/2026-12-02-the-python-api-breaks-with-the-req-chat-20261202-007.md
 **Requirements:** RES-API-PY-001
-**Evidence:** VER-000198
+**Evidence:** VER-000198, VER-000250
 **Test-Suites:** core, audits
-**Test-Run:** 20261203T193956-1364424, 20261203T200912-1603332
+**Test-Run:** 20261203T193956-1364424, 20261203T200912-1603332, 20261204T233220-1169076
 
 ## Scope
 
