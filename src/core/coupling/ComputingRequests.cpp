@@ -526,7 +526,7 @@ json computingRequestCatalog()
         {"transition", "a change between two configurations by an actuator under the operating drive: ledger, settling, cost"},
         {"characterize", "the states, loop, threshold, noise tolerance, basins and chaos of a nonlinear configuration"},
         {"field", "the pressure field of a free-field configuration on a plane, as a visualization dataset"},
-        {"study", "a reference study of the design (rapn-1): its operations on its configurations, checks, measurement, answers"},
+        {"study", "a reference study of the design (rapn-1, or papn-1 for a programmed network): its operations on its configurations, checks, measurement, answers"},
         {"full-wave", "a Helmholtz network's own geometry in the acoustic FDTD solver, driven above a mouth: the cavity pressures against the "
                       "lumped network, the modes, the staircase, and frames of the field on two planes"},
         {"program", "the material programming of a configuration stage by stage - electrical control, material state, constitutive response, "
@@ -666,9 +666,13 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             involved = {o.configuration};
             out = runHelmholtzFullWave(resolved.design, o, job);
         } else if (kind == "study") {
-            if (r.value("study", std::string()) != "rapn-1")
-                return R::failure("the reference study is 'rapn-1'");
-            out = runRapnStudy(design, job);
+            const std::string study = r.value("study", std::string());
+            if (study == "rapn-1")
+                out = runRapnStudy(design, job);
+            else if (study == "papn-1")
+                out = runPapnStudy(design, materials, job);
+            else
+                return R::failure("the reference studies are 'rapn-1' and 'papn-1'");
         } else if (kind == "program") {
             out = programRequest(design, materials, r);
         } else if (kind == "transfer") {
