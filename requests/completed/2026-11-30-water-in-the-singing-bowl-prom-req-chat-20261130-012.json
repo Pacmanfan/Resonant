@@ -1,0 +1,140 @@
+{
+  "request_id": "REQ-CHAT-20261130-012",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:15-05:00",
+  "created_utc": "2026-11-30T20:32:15+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Water in the singing bowl (Prompt 40 stage 3b): add a Level 2 reduced-order model of the water's free surface driven by the computed bowl wall - linear gravity-capillary surface waves with viscous damping in an idealized container, the added mass of the water on the wall (the frequency drop), and the model's own onset criteria for nonlinear behaviour (wave steepness, the parametric Faraday threshold). Droplet ejection stays Level 3 and is stated as not calculated. Verify the literature used before relying on it; reference tests for the dispersion relation, the damping and the added mass.",
+  "file": "requests/inbox/2026-11-30-water-in-the-singing-bowl-prom-req-chat-20261130-012.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 3b of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "e1f5c0d5b342cc23f6ceb1bad027bd654a3b612129893304076ea94c0b842ca0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: add, added",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Water in the singing bowl (Prompt 40 stage 3b): add a Level 2 reduced-order model of the water's free surface driven by the computed bowl wall - linear gravity-capillary surface waves with viscous dam"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Water in the singing bowl (Prompt 40 stage 3b): add a Level 2 reduced-order model of the water's free surface driven by the computed bowl wall - linear gravity-capillary surface waves with viscous dam"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Verify the literature used before relying on it; reference tests for the dispersion relation, the damping and the added mass."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000256"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "b01b24c21a9d687dd1d89a076529089cce5d82ea",
+      "at": "2026-12-05T09:49:52.896298+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md",
+        "docs/physics/BOWL_WATER.md",
+        "docs/physics/SINGING_BOWL.md",
+        "docs/requirements/matter_fabricator.md",
+        "docs/requirements/requirements.txt",
+        "src/core/coupling/BowlWater.cpp",
+        "src/core/coupling/BowlWater.h",
+        "tests/core/test_bowl_water.cpp",
+        "work/active/WORK-000256-water-in-the-singing-bowl-a-level-2-redu.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T10:03:28.619282+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000256",
+        "at": "2026-12-05T10:03:24.218979+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "ce8884c5dfd3f5875e26cddca6f61f61574b302de1972259d2caa9b01c05f307",
+        "test_runs": [
+          "20261205T045019-2852292"
+        ]
+      }
+    ]
+  }
+}
