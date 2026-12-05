@@ -14,12 +14,20 @@ CameraPose CameraPose::of(const Camera& camera)
     return {camera.target, camera.distance, camera.yaw, camera.pitch};
 }
 
-void CameraPose::applyTo(Camera& camera) const
+bool CameraPose::finite() const
 {
+    return target.allFinite() && std::isfinite(distance) && std::isfinite(yaw) && std::isfinite(pitch);
+}
+
+bool CameraPose::applyTo(Camera& camera) const
+{
+    if (!finite())
+        return false;
     camera.target = target;
     camera.distance = distance;
     camera.yaw = yaw;
     camera.pitch = pitch;
+    return true;
 }
 
 double smootherStep(double s)

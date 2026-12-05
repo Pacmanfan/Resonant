@@ -16,6 +16,8 @@ thresholds and remembers. The **Physical Computing Studio** (**Panels > Physical
 Studio**) lets you design such a structure, run it on the application's own solvers, read it
 as a sensor would and compare the result with what a conventional computation gives.
 
+![The Physical Computing Studio with its modules and a programmable two-cavity network](../images/screenshots/physical-computing.png)
+
 Every result says what kind of computation it is: **simulated** (a full-wave solver),
 **reduced-order** (a lumped or analytical model, with the effects it leaves out), **digital**
 (the reference), **hybrid** (a physical part and a digital part), or **physical** (measured on
@@ -74,12 +76,16 @@ Choose a request kind on the **Run** page and press **Run**:
 | field | the pressure field of a free-field device on a plane |
 | study | the RAPN-1 reference study: every operation on every configuration, its checks and answers |
 | full-wave | a resonator network's own geometry in the full-wave solver: the field and the cavities against the lumped network |
-| program | a configuration's material programming: each cell's shunt, its material state and its stiffness, then each element's parameter |
+| program | a configuration's material programming: each cell's shunt, its material state and its stiffness, then each element's parameter and the network's response |
 | transfer | the transfer function of a configuration from one input to one output |
 | encode | the waveforms an encoding makes of values, or an excitation's signals |
 | material-encoding | values carried by a material state and read back, with their error and uncertainty |
 | reference | the operation's conventional digital reference, labelled as such |
 | decode | recorded samples decoded, carrying the label you give them |
+| programmability | what a device's programmable materials can change - stiffness, damping, resonances, coupling paths, supports - with the ranges, and what they cannot |
+| operation-profile | an operation on a device: what it needs, what each configuration actually performs, and whether the materials can reach it |
+| switching | a sequence of configurations, checked to give the same response each time it returns, with each switch's cost and transient |
+| adaptive | a controller following a changing drive by switching material states: lock, settling, cost and stability (a hybrid computation) |
 
 The views are drawn from the result's own numbers, grouped by the stages of the computation: the
 input, the physical field, the network, the measured output, the decoded result, the digital

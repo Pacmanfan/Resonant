@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -210,6 +211,104 @@ TEST(LayeredAcoustics, PeriodicLayersFollowTheDispersionRelationAndFiniteStacksD
     EXPECT_NEAR(stack(8).absorbedPower, 0.0, 1e-12);
     // In a pass band the same stack transmits.
     EXPECT_GT(layeredResponse(std::vector<AcousticLayer>(cell.begin(), cell.end()), kAir, kAir, 1000.0).transmittedPower, 0.9);
+}
+
+TEST(LayeredAcoustics, TheBandSearchFindsBandsThatMeetWhereAGapClosesAndGapsNarrowerThanItsScan)
+{
+    // REQ-CHAT-20261204-006. A band edge used to be a sign change of rhs -/+ 1 between two frequencies of the scan, so
+    // a gap that closes (rhs touches 1 and turns back) was not seen, nor were its two bands.
+    // (1) An exact quarter-wave stack: air and a heavy gas, both with a transit time of 1e-4 s, a quarter wavelength at
+    // f0 = 2500 Hz. With p = pi f / (2 f0) in both layers cos(q a) = 1 - sin^2(p) (1 + r)^2 / (2 r), r = Z1 / Z2, so the
+    // bands are p = m pi -+ asin(sqrt(2 r (1 - cos(q a))) / (1 + r)); at the zone centre (cos(q a) = 1) every gap
+    // closes, at f = 2 m f0, a double root; at the zone edge the gaps lie between p = (m + 1/2) pi -+ theta,
+    // theta = asin(|1 - r| / (1 + r)).
+    const double f0 = 2500.0, r = (1.2 * 343.0) / (4.8 * 200.0), fmax = 7.5 * f0;
+    const std::vector<AcousticLayer> quarter{{0.0343, 1.2, 343.0, 0.0}, {0.02, 4.8, 200.0, 0.0}};
+    const auto closedForm = [&](double cosQa) {
+        const double beta = std::asin(std::sqrt(2.0 * r * (1.0 - cosQa)) / (1.0 + r));
+        std::vector<double> f{2.0 * f0 * beta / kPi};
+        for (int m = 1; m < 10; ++m)
+            for (const double p : {m * kPi - beta, m * kPi + beta})
+                if (2.0 * f0 * p / kPi <= fmax)
+                    f.push_back(2.0 * f0 * p / kPi);
+        std::sort(f.begin(), f.end());
+        return f;
+    };
+    const LayeredDispersion relation(quarter, fmax);
+    for (const double cosQa : {1.0, 0.9, 0.3, -0.4, -0.95, -1.0}) {
+        const std::vector<double> expected = closedForm(cosQa), found = relation.frequencies(cosQa);
+        ASSERT_EQ(found.size(), expected.size()) << cosQa;
+        for (size_t n = 0; n < found.size(); ++n)
+            EXPECT_NEAR(found[n], expected[n], 1e-10 * expected[n] + 1e-9) << cosQa << " " << n;
+    }
+    // At the zone centre: f = 0, then the pairs that meet at 2 f0, 4 f0 and 6 f0, the same frequency twice.
+    const std::vector<double> centre = relation.frequencies(1.0);
+    ASSERT_EQ(centre.size(), 7u);
+    EXPECT_EQ(centre[0], 0.0);
+    for (size_t m = 1; m <= 3; ++m) {
+        EXPECT_EQ(centre[2 * m - 1], centre[2 * m]) << m;
+        EXPECT_NEAR(centre[2 * m], 2.0 * m * f0, 1e-12 * f0) << m;
+    }
+    EXPECT_EQ(relation.frequencies(1.0, 3).size(), 3u);  // a count stops the search
+    // The touching extrema are reported as such; the gaps are the four at the zone edge, none where the gaps close.
+    int touching = 0;
+    for (const auto& e : relation.extrema())
+        touching += e.touching ? 1 : 0;
+    EXPECT_EQ(touching, 3);
+    const double theta = std::asin(std::abs(1.0 - r) / (1.0 + r));
+    for (const auto& stops : {relation.stopBands(), layeredStopBands(quarter, fmax)}) {
+        ASSERT_EQ(stops.size(), 4u);
+        for (size_t m = 0; m < 4; ++m) {
+            EXPECT_NEAR(stops[m].first, f0 * (2.0 * m + 1.0 - 2.0 * theta / kPi), 1e-10 * f0) << m;
+            EXPECT_NEAR(stops[m].second, f0 * (2.0 * m + 1.0 + 2.0 * theta / kPi), 1e-10 * f0) << m;
+        }
+    }
+
+    // (2) A gap that closes at the zone edge: the heavy layer twice as long in time (2e-4 s). At f = m 5000 Hz both
+    // layers are whole half-wavelengths, sin = 0 in both, and cos(q a) = cos(m pi) cos(2 m pi) = (-1)^m: rhs touches
+    // -1 at 5000 Hz and +1 at 10000 Hz and turns back.
+    const std::vector<AcousticLayer> halfAndWhole{{0.0343, 1.2, 343.0, 0.0}, {0.04, 4.8, 200.0, 0.0}};
+    const LayeredDispersion second(halfAndWhole, 12000.0);
+    for (const auto& [cosQa, f] : {std::pair{-1.0, 5000.0}, std::pair{1.0, 10000.0}}) {
+        const std::vector<double> roots = second.frequencies(cosQa);
+        EXPECT_EQ(std::count_if(roots.begin(), roots.end(), [&](double x) { return std::abs(x - f) < 1e-9 * f; }), 2) << f;
+        for (const auto& band : second.stopBands())
+            EXPECT_FALSE(band.first < f + 1.0 && band.second > f - 1.0) << f << ": a closed gap is not a stop band";
+    }
+
+    // (3) A gap narrower than the scan step: the heavy layer 0.1 % longer opens the zone-centre gap near 2 f0 by about
+    // 2 Hz, while the scan steps by 7.5 Hz and no frequency of the scan falls inside it. Its edges are the roots of
+    // Rytov's relation, written here and refined by bisection around its maximum.
+    const std::vector<AcousticLayer> detuned{{0.0343, 1.2, 343.0, 0.0}, {0.02 * 1.001, 4.8, 200.0, 0.0}};
+    const auto rytov = [&](double f) {
+        const double p1 = 2.0 * kPi * f * 0.0343 / 343.0, p2 = 2.0 * kPi * f * 0.02 * 1.001 / 200.0;
+        return std::cos(p1) * std::cos(p2) - 0.5 * (r + 1.0 / r) * std::sin(p1) * std::sin(p2);
+    };
+    double peak = 4990.0;
+    for (double f = 4990.0; f <= 5000.0; f += 1e-4)
+        if (rytov(f) > rytov(peak))
+            peak = f;
+    ASSERT_GT(rytov(peak), 1.0 + 1e-7);
+    const auto edge = [&](double lo, double hi) {
+        const bool below = rytov(lo) < 1.0;
+        for (int it = 0; it < 100; ++it)
+            ((rytov(0.5 * (lo + hi)) < 1.0) == below ? lo : hi) = 0.5 * (lo + hi);
+        return 0.5 * (lo + hi);
+    };
+    const double lower = edge(peak - 20.0, peak), upper = edge(peak, peak + 20.0);
+    ASSERT_LT(upper - lower, 2.5);
+    const int samples = 2500;
+    const double step = fmax / samples;
+    ASSERT_GT(std::ceil(lower / step) * step, upper) << "a frequency of the scan lies in the gap";
+    const LayeredDispersion narrow(detuned, fmax, samples);
+    const auto stops = narrow.stopBands();
+    const auto inGap = std::find_if(stops.begin(), stops.end(), [&](const auto& b) { return b.first < peak && b.second > peak; });
+    ASSERT_NE(inGap, stops.end());
+    EXPECT_NEAR(inGap->first, lower, 1e-9 * lower);
+    EXPECT_NEAR(inGap->second, upper, 1e-9 * upper);
+    // Its two band edges at the zone centre, one on each side.
+    const std::vector<double> roots = narrow.frequencies(1.0);
+    EXPECT_EQ(std::count_if(roots.begin(), roots.end(), [&](double x) { return std::abs(x - lower) < 1e-9 * lower || std::abs(x - upper) < 1e-9 * upper; }), 2);
 }
 
 TEST(StructureGrid, AStructureIsWrittenIntoTheGridWithItsMaterialsAndStatedLimits)

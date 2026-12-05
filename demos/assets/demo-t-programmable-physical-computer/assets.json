@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-t-programmable-physical-computer --demo-assets demos/assets --demo-preview-step propagate-view",
+ "demonstration": "demo-t-programmable-physical-computer",
+ "files": [
+  {
+   "bytes": 271040,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "fecc38864eb1084c6d2b490e8c5023a7d1cce4899b45781e421a1a324c3f0e55",
+   "source": "the application's main window after step propagate-view of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 51519,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "397a0512ab96d44a31ca5246c6b0c35e0ed6e97597e3e833a6e44465b006314b",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 3417,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "06d21d433ee0e3fe175e58c778534a0471f5165391cfe7e91b73fc9e6fcfb77a",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "propagate-view"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:54:03Z",
+  "mode": "unattended",
+  "profile": "demo-t-programmable-physical-computer",
+  "profileVersion": "1",
+  "project": "examples/computing/programmable-cavities.resonant",
+  "projectSha256": "2a005b5822c3d580f28f868a3406ad1675c9519789419886469ad7fc1305686c",
+  "sequence": "demo-t-programmable-physical-computer",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:53:51Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

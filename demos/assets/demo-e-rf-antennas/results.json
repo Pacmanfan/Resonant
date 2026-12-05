@@ -1,0 +1,68 @@
+{
+ "datasets": [],
+ "demonstration": "demo-e-rf-antennas",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "E. RF antenna engineering",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:45:09Z",
+  "mode": "unattended",
+  "profile": "demo-e-rf-antennas",
+  "profileVersion": "2",
+  "project": "examples/electromagnetics/d-phased-array-steering.resonant",
+  "projectSha256": "0a5b3f9d582670bfc037cad03ca6b013dde511cc63e8277f327420981c643108",
+  "sequence": "demo-e-rf-antennas",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:59Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "analyse",
+   "numbers": {
+    "directivity": 1.6409223621315054,
+    "frequencyHz": 1000000000.0,
+    "inputOhm": [
+     73.07901028567134,
+     42.51511470581094
+    ]
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "what": ""
+  },
+  {
+   "action": "project-action",
+   "id": "steer",
+   "numbers": {
+    "phiDeg": 0.0,
+    "thetaDeg": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  }
+ ],
+ "verification": [
+  {
+   "description": "the dipole's directivity, integrated from its pattern, against the half-wave dipole's 1.643 (2.16 dBi, Balanis 4-91), within 1 %",
+   "id": "dipole-directivity",
+   "message": "1.64092 1 within [1.627, 1.659] 1",
+   "passed": true,
+   "unit": "1",
+   "value": 1.6409223621315054
+  },
+  {
+   "description": "the dipole's input resistance against the half-wave dipole's 73.1 ohm (Balanis 8-60a), within 2 %",
+   "id": "dipole-resistance",
+   "message": "73.079 ohm within [71.6, 74.6] ohm",
+   "passed": true,
+   "unit": "ohm",
+   "value": 73.07901028567134
+  }
+ ],
+ "version": 1
+}

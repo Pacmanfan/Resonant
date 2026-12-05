@@ -122,6 +122,13 @@ struct Metadata {
     std::vector<UncertaintyEntry> uncertainty;
     std::vector<std::string> assumptions;  // what the values represent and leave out
     std::vector<std::string> derivation;   // the operations that produced a derived dataset, in order
+    // Multiscale descriptions (REQ-CHAT-20261128-110): whether the values resolve the internal
+    // architecture ("resolved": the geometry is in the model, to its stated resolution) or stand
+    // for it ("homogenized": an effective description replaces it; nothing inside a cell), and the
+    // scale they describe ("component", "representative", "cell", "local"). Empty when the dataset
+    // is not part of a multiscale description; displays label the two apart.
+    std::string representation;
+    std::string scale;
     std::vector<Unknown> unknowns;
 
     bool declaredUnknown(std::string_view fact) const;

@@ -10,6 +10,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -168,6 +169,54 @@ TEST(PeriodicBandsAnalysis, TheTwoModelsAgreeOnALayeredCell)
     auto refused = analyzeDocument(structureOf(rods), *project, AnalysisRegistry::instance(), coupling::kLayeredBlochModel, nullptr);
     ASSERT_FALSE(refused);
     EXPECT_NE(refused.message().find("one-dimensional"), std::string::npos);
+}
+
+TEST(PeriodicBandsAnalysis, AnExactQuarterWaveCellHasItsClosedFormBandsAndTheyMeetWhereItsGapsClose)
+{
+    // REQ-CHAT-20261204-006: the layered band search missed the bands that meet where a gap closes. Two layers, each a
+    // quarter wavelength thick at f0 = 100 kHz (1000 kg/m^3 at 1500 m/s, 1200 kg/m^3 at 2700 m/s: the materials'
+    // values overridden, so the cell is exactly quarter-wave). With p = pi f / (2 f0) in both layers the relation is
+    // cos(q a) = 1 - sin^2(p) (1 + r)^2 / (2 r), r = Z1 / Z2, so every band is closed form:
+    // p = m pi -+ asin(sqrt(2 r (1 - cos(q a))) / (1 + r)). At the zone centre the gaps close at f = 2 m f0 (double roots).
+    const auto project = Project::createNew("quarter-wave");
+    const double f0 = 100e3, c1 = 1500.0, c2 = 2700.0, r = (1000.0 * c1) / (1200.0 * c2);
+    const UnitCell cell = layeredCell(c1 / (4.0 * f0), c2 / (4.0 * f0), "mat-water", "mat-acrylic");
+    const json overrides = {{"mat-water", {{"density", 1000.0}, {"soundSpeed", c1}}}, {"mat-acrylic", {{"density", 1200.0}, {"soundSpeed", c2}}}};
+    const FunctionalStructure s = structureOf(cell, {{"bands", 6}, {"pointsPerSegment", 16}, {"harmonics", 40}, {"materialOverrides", overrides}});
+    const json analytical = analyze(s, *project, coupling::kLayeredBlochModel);
+    ASSERT_EQ(analytical["curves"].size(), 6u);
+    const auto closedForm = [&](double cosQa) {
+        const double beta = std::asin(std::sqrt(2.0 * r * (1.0 - cosQa)) / (1.0 + r));
+        std::vector<double> f{2.0 * f0 * beta / kPi};
+        for (int m = 1; m < 6; ++m)
+            for (const double p : {m * kPi - beta, m * kPi + beta})
+                f.push_back(2.0 * f0 * p / kPi);
+        std::sort(f.begin(), f.end());
+        return f;
+    };
+    for (size_t p = 0; p <= 16; ++p) {
+        const std::vector<double> expected = closedForm(std::cos(kPi * static_cast<double>(p) / 16.0));
+        for (size_t b = 0; b < 6; ++b)
+            EXPECT_NEAR(analytical["curves"][b]["y"][p].get<double>(), expected[b], 1e-9 * expected[b] + 1e-6) << b << " " << p;
+    }
+    // At the zone centre bands 2 and 3, and 4 and 5, meet at 2 f0 and 4 f0.
+    for (size_t b : {1u, 3u})
+        EXPECT_EQ(analytical["curves"][b]["y"][0].get<double>(), analytical["curves"][b + 1]["y"][0].get<double>()) << b;
+    EXPECT_NEAR(analytical["curves"][1]["y"][0].get<double>(), 2.0 * f0, 1e-9 * f0);
+    EXPECT_NEAR(analytical["curves"][3]["y"][0].get<double>(), 4.0 * f0, 1e-9 * f0);
+    // The gaps are those at the zone edge only, between f0 (2m + 1 -+ 2 theta / pi), theta = asin(|1 - r| / (1 + r)).
+    const double theta = std::asin(std::abs(1.0 - r) / (1.0 + r));
+    EXPECT_EQ(metric(analytical, "gap.count"), 3.0);
+    EXPECT_NEAR(metric(analytical, "gap.lower"), f0 * (1.0 - 2.0 * theta / kPi), 1e-9 * f0);
+    EXPECT_NEAR(metric(analytical, "gap.upper"), f0 * (1.0 + 2.0 * theta / kPi), 1e-9 * f0);
+    // The plane-wave expansion, a second model, shows the same pairs meeting at the zone centre.
+    const json modal = analyze(s, *project, coupling::kPlaneWaveBlochModel);
+    ASSERT_EQ(modal["curves"].size(), 6u);
+    for (size_t b = 0; b < 6; ++b) {
+        const double fa = analytical["curves"][b]["y"][0].get<double>(), fm = modal["curves"][b]["y"][0].get<double>();
+        EXPECT_NEAR(fm, fa, 3e-3 * fa + 1.0) << b;
+    }
+    EXPECT_EQ(metric(modal, "gap.count"), 3.0);
 }
 
 TEST(PeriodicBandsAnalysis, SettingsThatMakeNoSenseAreRefused)

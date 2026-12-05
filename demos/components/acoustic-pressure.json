@@ -1,0 +1,19 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "acoustic-pressure",
+ "kind": "visualization-preset",
+ "name": "Acoustic pressure",
+ "description": "The acoustic field's pressure on its planes: magnitude by default, or phase, instantaneous, intensity or decibels.",
+ "parameters": {
+  "quantity": {
+   "description": "magnitude, phase, instantaneous, intensity or decibels",
+   "default": "magnitude"
+  }
+ },
+ "action": "visualization",
+ "params": {
+  "domain": "acoustics",
+  "quantity": "${quantity}"
+ }
+}

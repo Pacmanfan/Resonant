@@ -12,6 +12,7 @@
 #include "PythonSession.h"
 #include "ViewportWidget.h"
 #include "render/Camera.h"
+#include "render/CameraPath.h"
 
 #include <QElapsedTimer>
 #include <QFile>
@@ -26,6 +27,7 @@
 #include <cmath>
 #include <complex>
 #include <functional>
+#include <limits>
 #include <map>
 
 using namespace resonant;
@@ -134,10 +136,17 @@ TEST_F(DemoCameraTest, AShotPlaysFrameByFrameOnTheFrameClockAndEndsWhereItWasPla
 
     const json frames = readJson(QFileInfo(demos().manifestPath()).absolutePath() + QStringLiteral("/frames/frames.json"))["frames"];
     std::map<std::string, std::vector<json>> ofStep;
-    for (const json& f : frames)
+    for (const json& f : frames) {
         ofStep[f["step"].get<std::string>()].push_back(f);
+        // Every frame records its camera, and every number of it is finite (REQ-CHAT-20261204-001).
+        ASSERT_TRUE(f.contains("camera")) << f.dump();
+        for (const char* key : {"yaw", "pitch", "distance", "fov"})
+            EXPECT_TRUE(f["camera"][key].is_number() && std::isfinite(f["camera"][key].get<double>())) << key << ": " << f.dump();
+        for (const json& x : f["camera"]["target"])
+            EXPECT_TRUE(x.is_number() && std::isfinite(x.get<double>())) << f.dump();
+    }
     // The cut is in one frame; the orbit in its two seconds at ten frames a second.
-    EXPECT_EQ(ofStep["overview"].size(), 1u);
+    ASSERT_EQ(ofStep["overview"].size(), 1u);
     const std::vector<json>& turn = ofStep["orbit"];
     // Its two seconds at ten frames a second (and at most the frame the step's end is shown in).
     ASSERT_GE(turn.size(), static_cast<size_t>(seconds * fps)) << "frames of the orbit";
@@ -146,7 +155,10 @@ TEST_F(DemoCameraTest, AShotPlaysFrameByFrameOnTheFrameClockAndEndsWhereItWasPla
     const double yaw0 = before["yaw"].get<double>();
     const json centre = orbit->result["shot"]["subject"]["centre"];
     const Vec3 c(centre[0].get<double>(), centre[1].get<double>(), centre[2].get<double>());
-    const auto eyeOf = [](const json& cam) {
+    // The eye of a recorded camera. The lambda returns a Vec3, not Eigen's expression of the sum: an
+    // expression returned from it (`auto`) would refer to its two vectors after they are gone, and
+    // read whatever is on the stack by then - NaN in an optimized build (REQ-CHAT-20261204-001).
+    const auto eyeOf = [](const json& cam) -> Vec3 {
         const double y = cam["yaw"].get<double>() * kPi / 180.0, p = cam["pitch"].get<double>() * kPi / 180.0, d = cam["distance"].get<double>();
         return Vec3(cam["target"][0].get<double>(), cam["target"][1].get<double>(), cam["target"][2].get<double>()) +
                d * Vec3(std::cos(p) * std::cos(y), std::cos(p) * std::sin(y), std::sin(p));
@@ -180,6 +192,99 @@ TEST_F(DemoCameraTest, AShotPlaysFrameByFrameOnTheFrameClockAndEndsWhereItWasPla
     EXPECT_NEAR(ofStep["tip"].back()["camera"]["distance"].get<double>(), last["distance"].get<double>() / 1.5, 1e-9);
     // The animations follow their own timers again: so does the camera.
     EXPECT_FALSE(demos().cameraDirector().frameLocked());
+}
+
+// A camera that is not a number (a NaN or an infinity in any of its numbers) is never applied, never
+// played and never recorded (REQ-CHAT-20261204-001): the viewport keeps the camera it had, a shot from
+// such a camera is refused, and a recording's frames carry no pose for it but say so.
+TEST_F(DemoCameraTest, ACameraThatIsNotANumberIsNeverAppliedPlayedOrRecorded)
+{
+    ASSERT_EQ(run({{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kBeam}}}}}), QStringLiteral("completed"));
+    render::Camera& camera = window_->viewport().camera();
+    const CameraState good = CameraDirector::stateOf(camera);
+    ASSERT_TRUE(good.finite());
+    const double nan = std::numeric_limits<double>::quiet_NaN(), inf = std::numeric_limits<double>::infinity();
+    // Not applied, whichever of its numbers is not finite.
+    for (int field = 0; field < 6; ++field) {
+        CameraState bad = good;
+        if (field == 0)
+            bad.target.y() = nan;
+        else if (field == 1)
+            bad.distance = nan;
+        else if (field == 2)
+            bad.yaw = inf;
+        else if (field == 3)
+            bad.pitch = nan;
+        else if (field == 4)
+            bad.fov = nan;
+        else
+            bad.nearClip = nan;
+        EXPECT_FALSE(bad.finite()) << field;
+        EXPECT_FALSE(CameraDirector::apply(bad, camera)) << field;
+        EXPECT_EQ(CameraDirector::stateOf(camera).eye(), good.eye()) << field;
+        EXPECT_EQ(CameraDirector::stateOf(camera).fov, good.fov) << field;
+    }
+    // Nor through a presentation controller's pose (render::CameraPose, the eases of the Living Wave
+    // Engine, the bell, the pendulum and the visualization workspace).
+    render::CameraPose pose = render::CameraPose::of(camera);
+    ASSERT_TRUE(pose.finite());
+    pose.yaw = nan;
+    EXPECT_FALSE(pose.finite());
+    EXPECT_FALSE(pose.applyTo(camera));
+    EXPECT_EQ(CameraDirector::stateOf(camera).eye(), good.eye());
+    // Not played: a shot that was never checked and gives no number leaves the viewport's camera as it was
+    // (checkShot refuses it, so no step ever plays it; the director refuses it too).
+    CameraState lost = good;
+    lost.distance = nan;
+    CameraShot shot;
+    shot.op = "move";
+    shot.seconds = 1.0;
+    shot.initial = good;
+    shot.safety.mode = SafetyMode::Off;
+    shot.segments.push_back({0.0, 1.0, Easing::Linear, Transition::Blend, good, lost, nullptr});
+    const CameraSafetyReport report = checkShot(shot);
+    EXPECT_FALSE(report.ok);
+    ASSERT_FALSE(report.violations.empty());
+    EXPECT_NE(report.violations.front().find("not a number"), std::string::npos) << report.violations.front();
+    CameraDirector& director = demos().cameraDirector();
+    director.setFrameLocked(true);  // moved only by advance()
+    director.play(shot);
+    for (int k = 0; k < 20 && director.active(); ++k)
+        director.advance(0.1);
+    director.setFrameLocked(false);
+    EXPECT_FALSE(director.active());
+    EXPECT_GT(director.refusedCameras(), 0);
+    EXPECT_TRUE(CameraDirector::stateOf(camera).finite());
+    EXPECT_EQ(CameraDirector::stateOf(camera).eye(), good.eye());
+
+    // Not recorded: a recording made while the viewport's camera is not a number (another view's own
+    // controller could leave it so) records no pose for those frames and says so; a shot from that
+    // camera is refused with the reason, and the camera is left as it was.
+    camera.distance = nan;
+    demos().setFrameRate(10.0);
+    demos().setClock(RecordingClock::Frames);
+    EXPECT_EQ(run({{{"id", "spin"}, {"action", "camera"}, {"params", {{"op", "orbit"}, {"degrees", 30.0}, {"seconds", 1.0}}}}}), QStringLiteral("failed"));
+    const StepRun* spin = stepRun("spin");
+    ASSERT_NE(spin, nullptr);
+    EXPECT_EQ(spin->outcome, StepOutcome::Failed);
+    EXPECT_NE(spin->message.find("not a number"), std::string::npos) << spin->message;
+    EXPECT_TRUE(std::isnan(camera.distance)) << "the refused shot moved nothing";
+    const json frames = readJson(QFileInfo(demos().manifestPath()).absolutePath() + QStringLiteral("/frames/frames.json"))["frames"];
+    ASSERT_FALSE(frames.empty());
+    for (const json& f : frames)
+        EXPECT_FALSE(f.contains("camera")) << f.dump();
+    bool said = false;
+    for (const QString& e : demos().recordingStatus().errors)
+        said = said || e.contains(QStringLiteral("the camera is not a number"));
+    EXPECT_TRUE(said) << demos().recordingStatus().errors.join(QStringLiteral("; ")).toStdString();
+    const json reproduction = readJson(demos().manifestPath()).value("reproduction", json::object());
+    const json keyed = reproduction.value("camera", json::array());
+    for (const json& k : keyed)
+        EXPECT_TRUE(k["camera"]["distance"].is_number()) << k.dump();
+    // A cut to a bookmark gives it a camera again.
+    EXPECT_EQ(run({{{"id", "back"}, {"action", "camera"}, {"params", {{"bookmark", "overview"}, {"transition", "cut"}}}}}), QStringLiteral("completed"))
+        << demos().lastRun().message;
+    EXPECT_TRUE(CameraDirector::stateOf(camera).finite());
 }
 
 // A focus on the field's peak finds the maximum of the field the viewport shows, and the wall-clock

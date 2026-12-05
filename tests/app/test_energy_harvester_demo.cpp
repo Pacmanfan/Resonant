@@ -20,6 +20,7 @@
 #include <gtest/gtest.h>
 
 #include <cctype>
+#include <cmath>
 #include <functional>
 
 using namespace resonant;
@@ -119,6 +120,33 @@ TEST_F(EnergyHarvesterDemoTest, DemoORunsFromACleanStateAndWritesItsReport)
     EXPECT_EQ(reports, 1);
     // The optimization's best candidate became the device, and the baseline was kept as a revision.
     EXPECT_GE(window_->energyHarvesterPanel().rows(QStringLiteral("revision")), 1);
+
+    // Not only written: the study's numbers (REQ-CHAT-20261128-122, 19.7). The incident wave of 100 dB re 20 uPa
+    // is p_rms = 20e-6 x 10^(100/20) = 2 Pa, and as a plane wave in air at 20 C (1.204 kg/m3, 343.2 m/s) carries
+    // I = p_rms^2 / (rho c) = 9.680e-3 W/m2; the ledger closes; the optimum the engine kept is no better than
+    // the independent sweep of the load at its power resonance, and is reported with its agreement.
+    nlohmann::json study;
+    for (const RunExport& e : r.exports)
+        if (e.file.rfind("reh-study-", 0) == 0 && e.file.size() > 5 && e.file.substr(e.file.size() - 5) == ".json" &&
+            e.file.find("-report") == std::string::npos) {
+            QFile f(QDir(window_->demos().runDirectory()).absoluteFilePath(QString::fromStdString(e.file)));
+            ASSERT_TRUE(f.open(QIODevice::ReadOnly)) << e.file;
+            study = nlohmann::json::parse(f.readAll().toStdString(), nullptr, false);
+        }
+    ASSERT_TRUE(study.is_object()) << "the study's JSON is not among the exports";
+    const nlohmann::json& parts = study["parts"];
+    const double pRms = 20e-6 * std::pow(10.0, 100.0 / 20.0);
+    EXPECT_NEAR(parts["environment"]["incident"]["pressureRms"]["value"].get<double>(), pRms, 1e-9 * pRms);
+    const double intensity = pRms * pRms / (1.204 * 343.2);
+    EXPECT_NEAR(parts["environment"]["incident"]["intensity"]["value"].get<double>(), intensity, 1e-6 * intensity);
+    const nlohmann::json& diagnostics = parts["ledger"]["diagnostics"];
+    EXPECT_LT(std::abs(diagnostics["absoluteResidual"].get<double>()), 1e-12);
+    for (const auto& check : diagnostics["checks"])
+        EXPECT_EQ(check.value("status", std::string()), "pass") << check.dump();
+    const nlohmann::json& verification = parts["optimization"]["verification"];
+    EXPECT_LE(verification["enginePower"].get<double>(), verification["optimalPower"].get<double>() * (1.0 + 1e-9));
+    EXPECT_GT(verification["enginePower"].get<double>(), 0.5 * verification["optimalPower"].get<double>());
+    EXPECT_TRUE(verification.contains("agreement"));
 }
 
 TEST_F(EnergyHarvesterDemoTest, AStepOnAMissingDeviceOrAnUnknownOperationFails)

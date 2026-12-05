@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-n-resonant-pendulum",
  "name": "N. The Resonant Pendulum",
  "description": "Two steel pendulums clamped on one thin steel rod whose twist couples them: the apparatus, the release, the motion with the bobs' trajectories, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, every number computed in the run, nothing measured.",
@@ -10,7 +11,7 @@
  "project": "examples/mechanics/i-resonant-pendulum.resonant",
  "workspace": "viewport",
  "requires": [],
- "data": [],
+ "datasets": [],
  "objective": "Show coupled dynamics on a system everyone has seen: two pendulums joined by a twisting rod exchange their energy, resonate at two frequencies under a drive, and lose their energy to damping - and show only the coupling the model represents.",
  "learningObjectives": [
   "what the two modes of a coupled pair are, and why the release of one pendulum is both at once",

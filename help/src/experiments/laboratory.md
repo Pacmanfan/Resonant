@@ -14,6 +14,8 @@ A simulation is a prediction, and a measurement is an observation. The
 side. Open a project in `examples/laboratory` and save it first: imported data is
 kept next to the project file.
 
+![The Laboratory panel after a calibration of a heated sheet's conductivity on a synthetic heating run: the estimate, its interval and its identifiability](../images/screenshots/laboratory-calibration.png)
+
 ## A study
 
 A **study** is a short record of the experiment. It names:
@@ -33,6 +35,8 @@ lines twice its standard uncertainty either side. Every problem is listed with
 its row and column, for example:
 
 - a missing unit;
+- a declared quantity that is not a quantity (write `s-parameter` or
+  `ScatteringParameter`, for example, in any letter case);
 - a malformed row;
 - a NaN value;
 - a time that goes backwards.

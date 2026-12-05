@@ -56,10 +56,14 @@ they are now.
   bookmarks and safety, RES-DEMO-024, `CAMERA_CHOREOGRAPHY.md`; a classic
   pose stays a cut)
 - **The schema is version 1, strictly.** A profile or sequence of another
-  version is refused; there is no migration. (046)
+  version is refused; there is no migration. (046; done: a registry of formats
+  and a migration chain, profile format 2, `--migrate-demo`, RES-DEMO-030,
+  `DEMO_VERSIONING.md`)
 - **Demo G** compares a synthetic Touchstone file through the older
   experiments controller; it does not use the laboratory, and has no
-  calibration or independent validation. (047)
+  calibration or independent validation. (047; done: G calibrates the
+  laboratory's dielectric sheet on one synthetic run and validates on the
+  repeat run, `DEMOS_A_TO_H_UPGRADE.md`)
 - **`DEMO_CATALOG.md` says it was generated from the profiles; it is
   hand-written** and no generator exists. (054+055)
 
@@ -98,12 +102,12 @@ they are now.
 | A presentation timeline (steps, camera, simulation events, visualization changes, annotations, graphs, callouts, narration, markers) with play, scrub, zoom, duration editing; transitions; pacing (fixed, presenter, automatic, wait for a condition or a calculation); world-space annotations, arrows, leader lines, highlight regions, equations, legends | 5 (037): done, RES-DEMO-025, ADR-000306 |
 | Demo steps that add, remove, hide or change visualization layers (opacity, colormap, threshold, density, rendering technique); multitechnique scenes; synchronized views; spotlighting; comparison sequences | 6 (038): done, RES-DEMO-026, ADR-000308 (the instant changes came with Milestone 28's `layers` action) |
 | One timeline for transient, frequency-domain (phase) and modal animation, with the reconstruction of a time-harmonic field stated as such | 7 (039): done, RES-DEMO-027, ADR-000309 (the `playback` step, `SCIENTIFIC_ANIMATION.md`) |
-| An authoring editor for demonstrations | 12 (044) |
-| Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045) |
-| Versioned profiles with migration; demonstration package import | 14 (046) |
-| Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047) |
+| An authoring editor for demonstrations; validation before execution | 12 (044): done, RES-DEMO-028, ADR-000311 (the presentation editor extended into the authoring workspace; `DemoValidation`) |
+| Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045): done, RES-DEMO-029, ADR-000313 (component files used by `use` steps and `set` annotations) |
+| Versioned profiles with migration; demonstration package import | 14 (046): done, RES-DEMO-030, ADR-000310 (`DEMO_VERSIONING.md`, `DEMO_PACKAGES.md`) |
+| Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047): done, RES-DEMO-009 (`DEMOS_A_TO_H_UPGRADE.md`) |
 | Demonstrations J-N | 17-21 (049-053) |
-| A persistent coverage registry of capabilities against demonstrations and its report | 22 (054) |
+| A persistent coverage registry of capabilities against demonstrations and its report | 22 (054): done, RES-DEMO-031, ADR-000317 (`DEMO_COVERAGE_SYSTEM.md`, `DEMONSTRATION_COVERAGE.md`) |
 | An asset structure with provenance; a generated catalog | 23 (055) |
 | Full regression, reproducibility and performance records | 24 (056) |
 

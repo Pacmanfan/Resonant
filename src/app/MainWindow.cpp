@@ -32,6 +32,10 @@
 #include "AdaptivePanel.h"
 #include "ProgrammableController.h"
 #include "ProgrammablePanel.h"
+#include "DistributedController.h"
+#include "DistributedPanel.h"
+#include "FpcmController.h"
+#include "FpcmPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -206,6 +210,8 @@ MainWindow::MainWindow(QWidget* parent)
     // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
     pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
+    connectDistributed();
+    connectFpcm();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -664,6 +670,34 @@ void MainWindow::connectMatter()
     });
     matter_->setSceneBounds([this] { return ui_->viewport->sceneBounds(); });
     connect(matter_, &MatterController::frameRequested, this, [this](const resonant::Aabb& box) { ui_->viewport->frameBox(box); });
+    // A workspace step done in another dock (REQ-CHAT-20261128-111).
+    connect(ui_->matterPanel, &MatterPanel::dockRequested, this, [this](const QString& dock) {
+        QDockWidget* target = dock == QStringLiteral("Laboratory")            ? ui_->laboratoryDock
+                              : dock == QStringLiteral("Optimization Studio") ? ui_->optimizationDock
+                              : dock == QStringLiteral("Material Scales")     ? ui_->materialScalesDock
+                                                                              : nullptr;
+        if (!target)
+            return;
+        target->show();
+        target->raise();
+    });
+    // An architecture's internal structure and its fields in the visualization workspace (REQ-CHAT-20261128-110):
+    // the datasets are registered under matter/, where the workspace's layers, probes and comparisons take them.
+    connect(ui_->matterPanel, &MatterPanel::visualizationRequested, this, [this](const QString& architecture, const QString& options) {
+        nlohmann::json report;
+        auto sets = matter_->visualizationDatasets(architecture, nlohmann::json::parse(options.toStdString()), report);
+        if (!sets) {
+            ui_->matterPanel->setVisualizationError(QString::fromStdString(sets.message()));
+            return;
+        }
+        QStringList registered;
+        for (const auto& [id, dataset] : sets.value()) {
+            visualization().registerField("matter/" + id, dataset);
+            registered << QStringLiteral("matter/") + QString::fromStdString(id);
+        }
+        ui_->matterPanel->setVisualizationResult(report, registered);
+        statusBar()->showMessage(tr("Matter: %n dataset(s) in the visualization workspace", nullptr, static_cast<int>(registered.size())), 5000);
+    });
 }
 
 void MainWindow::updateExtraItems()
@@ -750,6 +784,38 @@ void MainWindow::connectProgrammable()
 {
     programmable_ = new ProgrammableController(controller_, this);
     ui_->programmablePanel->setController(programmable_);
+}
+
+DistributedPanel& MainWindow::distributedPanel()
+{
+    return *ui_->distributedPanel;
+}
+
+// The Distributed Systems panel (REQ-CHAT-20261128-178): its own dock beside the programmable structures,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectDistributed()
+{
+    distributed_ = new DistributedController(controller_, this);
+    distributed_->setVisualization(visualization_);
+    ui_->distributedPanel->setController(distributed_);
+    ui_->menuPanels->addAction(ui_->distributedDock->toggleViewAction());
+    tabifyDockWidget(ui_->programmableDock, ui_->distributedDock);
+}
+
+FpcmPanel& MainWindow::fpcmPanel()
+{
+    return *ui_->fpcmPanel;
+}
+
+// The Field-Programmable Materials panel (REQ-CHAT-20261128-160): its own dock beside the other studios,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectFpcm()
+{
+    fpcm_ = new FpcmController(controller_, this);
+    fpcm_->setVisualization(visualization_);
+    ui_->fpcmPanel->setController(fpcm_);
+    ui_->menuPanels->addAction(ui_->fpcmDock->toggleViewAction());
+    tabifyDockWidget(ui_->distributedDock, ui_->fpcmDock);
 }
 
 void MainWindow::connectAccounting()

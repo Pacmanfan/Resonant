@@ -1,17 +1,19 @@
-# Demonstration profile format (resonant.demo-profile, version 1)
+# Demonstration profile format (resonant.demo-profile, version 2)
 
-One file per demonstration in `demos/profiles/<id>.json`.
+One file per demonstration in `demos/profiles/<id>.json`. Version 1 profiles
+are still read, through the migration to version 2 (`DEMO_VERSIONING.md`).
 
 | Field | Meaning |
 |---|---|
-| `format`, `version` | `resonant.demo-profile`, 1 |
+| `format`, `version` | `resonant.demo-profile`, 2 |
+| `profileVersion` | the demonstration's own revision (a text, required); raise it when the demonstration changes |
 | `id`, `name`, `description` | identity |
 | `audience`, `domain` | who it is for; acoustic, mechanical, electromagnetic, cross-domain, optimization, experimental, automation |
 | `status` | `available`, `partial` (then `remaining` says what is missing), `planned` (cannot be run) |
 | `project` | the example project (relative to the resource root) |
 | `workspace` | the initial panel |
 | `requires` | capabilities (`python`) |
-| `data` | datasets used, with their origin (measured or SYNTHETIC) |
+| `datasets` | the datasets it uses, each with its origin and terms (below; version 1: `data`, texts) |
 | `sequence` | the sequence file |
 | `expected` | expected observations, in words |
 | `camera`, `visualization` | the initial view, applied when the run starts (below) |
@@ -22,10 +24,32 @@ One file per demonstration in `demos/profiles/<id>.json`.
 | `limitations`, `remaining` | assumptions and limits; what a partial demonstration lacks |
 | `story` | the seven answers: `problem`, `configure`, `calculate`, `meaning`, `inspect`, `value`, `assumptions` |
 
+## Datasets (RES-DEMO-030, format 2)
+
+```json
+"datasets": [
+  {"file": "examples/experiments/rlc_antenna_and_line.s2p", "origin": "synthetic"},
+  {"file": "examples/computing/data/rapn-1-full-wave-A.json", "origin": "computed",
+   "source": "a recorded run of configuration A by the acoustic FDTD solver"}
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `file` | relative to the resource root; or `description` for data that is not a file |
+| `origin` | `measured`, `synthetic` (generated, never a measurement), `computed` (by Resonant, recorded), `supplied` (given material), `unstated` (a version 1 profile did not say) |
+| `source` | how it was measured or made: instrument and date, generator, publication |
+| `licence` | its terms; empty: those of the resources it comes with |
+| `redistributable` | `false`: a demonstration package leaves it out unless the user authorizes it (`DEMO_PACKAGES.md`) |
+
+A bundled profile written in format 2 states every dataset's origin, and its
+files exist (`DemoVersioning.EveryBundledProfileIsCurrentAndItsDatasetsSayWhereTheyComeFrom`).
+
 ## The definition (RES-DEMO-022)
 
 These fields are optional; a profile without them is read as before.
-Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of them.
+Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of them, as do A-H since
+REQ-CHAT-20261128-047.
 
 | Field | Meaning |
 |---|---|
@@ -41,7 +65,10 @@ Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of
 **Capabilities**: the `run` kinds (`acoustics.field`, `acoustics.focus`,
 `full-wave`, `mechanics.modal`, `mechanics.harmonic`, `mechanics.transient`,
 `mechanics.static`, `em.analyse`, `em.pattern`, `em.array`, `optimization`,
-`experiment`, `computing.request`, `adaptive.study`) and the calculating
+`experiment`, `computing.request`, `adaptive.study`, the laboratory's
+`laboratory.import`, `laboratory.compare`, `laboratory.calibrate`,
+`laboratory.validate`, `laboratory.apply`, `laboratory.preserve` and
+`laboratory.report`) and the calculating
 step actions (`workflow`, `python`, `experiment-data`, `wave-experiment` for
 `animate` `prepare`, `electric-bell` for `bell` `prepare`, `resonant-pendulum` for
 `pendulum` `prepare`).
@@ -85,8 +112,9 @@ a sequence that opens no project, and recorded in the manifest
 
 `DemoProfile::validate`:
 
-- an id and a name, a known status, a sequence unless the profile is
-  planned, `remaining` when it is partial;
+- an id, a name and a `profileVersion`, a known status, a sequence unless the
+  profile is planned, `remaining` when it is partial;
+- datasets with a file or a description, a known origin and known fields;
 - `problem`, `calculate` and `assumptions` in the story;
 - known capabilities and recording profiles;
 - no empty entries in the lists;

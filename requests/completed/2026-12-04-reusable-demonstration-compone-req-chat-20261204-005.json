@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261204-005",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-12-04T03:29:23-05:00",
+  "created_utc": "2026-12-04T08:29:23+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Reusable demonstration components after versioning and packages: two follow-ups left open by REQ-CHAT-20261128-045 (commit 5220375, reusable components) that need REQ-CHAT-20261128-046 (demonstration versioning and package export/import) on master. (1) An imported demonstration package's own components (<package>/demos/components) are loaded with it, after the user's and the bundled ones, and its uses resolve to them. (2) componentFromJson runs the versioning migration (migrateDocument) so older component files load. Expected: both covered by tests, including an exported-then-imported package that uses its own component.",
+  "file": "requests/inbox/2026-12-04-reusable-demonstration-compone-req-chat-20261204-005.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "9c7fecaf06f3f7d62c9832882b8e42507f8b5b5b56f21954040e72acab083694",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Reusable, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable demonstration components after versioning and packages: two follow-ups left open by REQ-CHAT-20261128-045 (commit 5220375, reusable components) that need REQ-CHAT-20261128-046 (demonstration "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable demonstration components after versioning and packages: two follow-ups left open by REQ-CHAT-20261128-045 (commit 5220375, reusable components) that need REQ-CHAT-20261128-046 (demonstration "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000236"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T15:57:16.592678+00:00",
+    "by": "agent-dev-20261204063400-32c6a6",
+    "gates": [
+      {
+        "work": "WORK-000236",
+        "at": "2026-12-04T15:57:08.397139+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b8821d7abd79de81832ea2c5541ae8d23506e439104b5414d8b40838ceb76dbb",
+        "test_runs": [
+          "20261204T103723-2770296"
+        ]
+      }
+    ]
+  }
+}

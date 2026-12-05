@@ -1,0 +1,43 @@
+{
+ "work": "WORK-000229",
+ "runs": [
+  {
+   "at": "2026-12-04T12:07:53.856987+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000229",
+   "request": "2026-11-28-part-xi-coverage-tracking-the--req-chat-20261128-054.md",
+   "request_id": "REQ-CHAT-20261128-054",
+   "request_fingerprint": "41ad1475e68654e7c8477a2e9557d5bf4047b4bdaf7b4f21fc9fae284907b394",
+   "request_code_paths": [
+    "demos/coverage.json",
+    "help/screenshots/manifest.json",
+    "help/src/images/screenshots/adaptive-response.png",
+    "help/src/images/screenshots/energy-ledger.png",
+    "help/src/images/screenshots/laboratory-calibration.png",
+    "help/src/images/screenshots/mechanical-forced-response.png",
+    "help/src/images/screenshots/physical-computing.png",
+    "help/src/images/screenshots/programmable-structure.png",
+    "src/core/demo/Coverage.cpp",
+    "src/core/demo/Coverage.h",
+    "src/core/demo/Versioning.cpp",
+    "src/main/main.cpp",
+    "tests/core/test_demo_coverage.cpp",
+    "tests/core/test_demo_versioning.cpp"
+   ],
+   "test_runs": [
+    "20261204T064345-1548584"
+   ],
+   "evidence": [
+    "VER-000231"
+   ],
+   "head": "15505ab0b21959bfbc05d21999e88d6a123a5643",
+   "agent_id": "agent-dev-20261204004408-103135",
+   "fails": [],
+   "warns": [
+    "40 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

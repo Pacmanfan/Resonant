@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-p-adaptive-resonator --demo-assets demos/assets --demo-preview-step tracking-view",
+ "demonstration": "demo-p-adaptive-resonator",
+ "files": [
+  {
+   "bytes": 249899,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "c7b01c8b232eb1ff6c9458137e23afae00ad43ac79a142094611814feb7d8b4b",
+   "source": "the application's main window after step tracking-view of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 47383,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "fd2a7d1686f22ca8ef364c323c993a5631ac2747021bcf90dfb8fbc5b2e75398",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 2469,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "aeef3ffd5ed7593159cf73d568784e1eb2c85819717d11038e72f00a6705e9ed",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "tracking-view"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:51:46Z",
+  "mode": "unattended",
+  "profile": "demo-p-adaptive-resonator",
+  "profileVersion": "1",
+  "project": "examples/adaptive/ars-1.resonant",
+  "projectSha256": "3e84f1660438326e82cfc3cc51dd68d34c7b7f18d07fdf8fb13da878e855aa28",
+  "sequence": "demo-p-adaptive-resonator",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:51:19Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

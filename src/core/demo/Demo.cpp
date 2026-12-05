@@ -64,6 +64,9 @@ const std::vector<std::string>& stepActions()
         "playback",       // params: kind (transient | harmonic | modal: RES-DEMO-027, ScientificAnimation) with from, to, rate or seconds;
                           //         frequency, phase, phaseReference, cyclesPerSecond, cycles, amplitudeScale; mode or modes, result,
                           //         dataset; graph {dataset, point, component}; overlay; or op close: plays simulation data on one clock
+        "use",            // params: component (a reusable component's id: camera sequence, visualization preset, presentation
+                          //         sequence or data display), with (its parameters); replaced by the component's steps before
+                          //         the sequence is checked, laid out or run (RES-DEMO-029, DemoComponents)
     };
     return actions;
 }
@@ -80,7 +83,10 @@ const std::vector<std::string>& physicsCapabilities()
         // the `run` kinds
         "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
-        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare",
+        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "fpcm.evaluate", "distributed.evaluate",
+        // the laboratory's operations (Demo L, and Demo G's calibration and validation: REQ-CHAT-20261128-047)
+        "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
+        "laboratory.report",
         // the calculations of other step actions
         "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"};
     return c;
@@ -99,7 +105,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizati
 
 const std::vector<std::string>& annotationKinds()
 {
-    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend"};
+    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend", "set"};
     return kinds;
 }
 
@@ -133,6 +139,17 @@ std::string annotationProblem(const StepAnnotation& a)
     const auto& kinds = annotationKinds();
     if (std::find(kinds.begin(), kinds.end(), a.kind) == kinds.end())
         return "unknown annotation kind '" + a.kind + "'";
+    // An annotation set (RES-DEMO-029) names its component and its parameters; the set's own annotations are checked
+    // when the sequence is expanded.
+    if (a.kind == "set") {
+        if (a.set.empty())
+            return "an annotation set names its component (set)";
+        if (!a.with.is_object())
+            return "an annotation set's parameters are an object (with)";
+        return {};
+    }
+    if (!a.set.empty() || !a.with.empty())
+        return "only an annotation of kind set names a set (set, with)";
     if (a.anchor != "window" && a.anchor != "viewport" && a.anchor != "world")
         return "an annotation is anchored to the window or to the viewport, or placed in the world";
     if (a.anchor == "world") {
@@ -234,6 +251,10 @@ json toJson(const StepAnnotation& a)
     for (const auto& [key, v] : {std::pair<const char*, double>{"at", a.at}, {"seconds", a.seconds}, {"fadeIn", a.fadeIn}, {"fadeOut", a.fadeOut}})
         if (v > 0.0)
             j[key] = v;
+    if (!a.set.empty())
+        j["set"] = a.set;
+    if (!a.with.empty())
+        j["with"] = a.with;
     return j;
 }
 
@@ -243,7 +264,7 @@ Result<StepAnnotation> annotationFromJson(const json& j)
     if (!j.is_object())
         return R::failure("an annotation is an object");
     static const std::set<std::string> keys = {"x", "y", "text", "anchor", "kind", "point", "object", "to", "width", "height", "value",
-                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut"};
+                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut", "set", "with"};
     for (const auto& [key, value] : j.items())
         if (!keys.count(key))
             return R::failure("unknown annotation field '" + key + "'");
@@ -279,6 +300,9 @@ Result<StepAnnotation> annotationFromJson(const json& j)
         a.seconds = j.value("seconds", 0.0);
         a.fadeIn = j.value("fadeIn", 0.0);
         a.fadeOut = j.value("fadeOut", 0.0);
+        a.set = j.value("set", std::string());
+        if (j.contains("with"))
+            a.with = j["with"];
         if (const std::string problem = annotationProblem(a); !problem.empty())
             return R::failure(problem);
         return a;
@@ -712,6 +736,16 @@ Status DemoSequence::validate() const
             if (s.params.value("until", std::string()) != "idle")
                 return Status::failure(id + "/" + s.id + ": a wait waits until 'idle' (every running calculation has finished)");
         }
+        if (s.action == "use") {
+            const auto component = s.params.find("component");
+            if (component == s.params.end() || !component->is_string() || component->get<std::string>().empty())
+                return Status::failure(id + "/" + s.id + ": a use names its component");
+            for (const auto& [key, value] : s.params.items())
+                if (key != "component" && key != "with")
+                    return Status::failure(id + "/" + s.id + ": a use has a component and its parameters (with), not '" + key + "'");
+            if (s.params.contains("with") && !s.params["with"].is_object())
+                return Status::failure(id + "/" + s.id + ": a use's parameters (with) are an object");
+        }
         if (s.action == "verify") {
             auto c = criterionFromJson(s.params);
             if (!c)
@@ -730,6 +764,29 @@ Status DemoSequence::validate() const
     return Status::success();
 }
 
+const std::vector<std::string>& datasetOrigins()
+{
+    static const std::vector<std::string> origins = {"measured", "synthetic", "computed", "supplied", "unstated"};
+    return origins;
+}
+
+json toJson(const DatasetReference& d)
+{
+    json j = json::object();
+    if (!d.file.empty())
+        j["file"] = d.file;
+    if (!d.description.empty())
+        j["description"] = d.description;
+    j["origin"] = d.origin;
+    if (!d.source.empty())
+        j["source"] = d.source;
+    if (!d.licence.empty())
+        j["licence"] = d.licence;
+    if (!d.redistributable)
+        j["redistributable"] = false;
+    return j;
+}
+
 Status DemoProfile::validate() const
 {
     if (id.empty() || name.empty())
@@ -742,6 +799,17 @@ Status DemoProfile::validate() const
         return Status::failure(id + ": a partial demonstration says what remains");
     if (story.problem.empty() || story.calculate.empty() || story.assumptions.empty())
         return Status::failure(id + ": the story must say the problem, what Resonant calculates and the assumptions");
+    // The demonstration's revision and its datasets (RES-DEMO-030).
+    if (profileVersion.empty())
+        return Status::failure(id + ": the profile needs its own version (profileVersion)");
+    for (const DatasetReference& d : datasets) {
+        if (d.file.empty() && d.description.empty())
+            return Status::failure(id + ": a dataset needs its file or a description");
+        const auto& origins = datasetOrigins();
+        if (std::find(origins.begin(), origins.end(), d.origin) == origins.end())
+            return Status::failure(id + ": the dataset '" + (d.file.empty() ? d.description : d.file) +
+                                   "' has an unknown origin '" + d.origin + "' (measured, synthetic, computed, supplied or unstated)");
+    }
     // The definition (RES-DEMO-022).
     const auto& known = physicsCapabilities();
     for (const std::string& c : capabilities)
@@ -777,6 +845,22 @@ Status DemoProfile::validate() const
     return Status::success();
 }
 
+std::string stepCalculation(const DemoStep& step)
+{
+    const std::string op = step.params.value("op", std::string());
+    if (step.action == "run")
+        return step.params.value("what", std::string());
+    if (step.action == "workflow" || step.action == "python" || step.action == "experiment-data")
+        return step.action;
+    if (op == "prepare" && step.action == "animate")
+        return "wave-experiment";
+    if (op == "prepare" && step.action == "bell")
+        return "electric-bell";
+    if (op == "prepare" && step.action == "pendulum")
+        return "resonant-pendulum";
+    return std::string();
+}
+
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
 {
     const auto need = [&](const std::string& capability, const DemoStep& step) -> Status {
@@ -790,14 +874,8 @@ Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
         Status st = Status::success();
         if (step.action == "run")
             st = need(step.params.value("what", std::string()), step);
-        else if (step.action == "workflow" || step.action == "python" || step.action == "experiment-data")
-            st = need(step.action, step);
-        else if (step.action == "animate" && step.params.value("op", std::string()) == "prepare")
-            st = need("wave-experiment", step);
-        else if (step.action == "bell" && step.params.value("op", std::string()) == "prepare")
-            st = need("electric-bell", step);
-        else if (step.action == "pendulum" && step.params.value("op", std::string()) == "prepare")
-            st = need("resonant-pendulum", step);
+        else if (const std::string calculation = stepCalculation(step); !calculation.empty())
+            st = need(calculation, step);
         if (!st)
             return st;
         if (step.action == "export")
@@ -812,14 +890,17 @@ Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
     return Status::success();
 }
 
-Result<DemoSequence> sequenceFromJson(const json& j)
+Result<DemoSequence> sequenceFromJson(const json& input)
 {
     using R = Result<DemoSequence>;
     try {
-        if (j.value("format", std::string()) != kSequenceFormat)
+        if (input.value("format", std::string()) != kSequenceFormat)
             return R::failure(std::string("not a demonstration sequence (format must be '") + kSequenceFormat + "')");
-        if (j.value("version", 0) != kFormatVersion)
-            return R::failure("unsupported demonstration sequence version " + std::to_string(j.value("version", 0)));
+        // Its version, through the migrations (RES-DEMO-030): an older one is read as the current.
+        json migrated = input;
+        if (auto m = migrateDocument(migrated, kSequenceFormat); !m)
+            return R::failure(m.message());
+        const json& j = migrated;
         DemoSequence s;
         s.id = j.at("id").get<std::string>();
         s.version = j.value("sequenceVersion", std::string("1"));
@@ -1020,16 +1101,23 @@ json toJson(const DemoSequence& s)
     return out;
 }
 
-Result<DemoProfile> profileFromJson(const json& j)
+Result<DemoProfile> profileFromJson(const json& input)
 {
     using R = Result<DemoProfile>;
     try {
-        if (j.value("format", std::string()) != kProfileFormat)
+        if (input.value("format", std::string()) != kProfileFormat)
             return R::failure(std::string("not a demonstration profile (format must be '") + kProfileFormat + "')");
-        if (j.value("version", 0) != kFormatVersion)
-            return R::failure("unsupported demonstration profile version " + std::to_string(j.value("version", 0)));
+        // Its version, through the migrations (RES-DEMO-030): a version 1 profile is read as a version 2 one,
+        // and what that changed is kept with it.
+        json migrated = input;
+        auto migration = migrateDocument(migrated, kProfileFormat);
+        if (!migration)
+            return R::failure(migration.message());
+        const json& j = migrated;
         DemoProfile p;
+        p.migration = migration.take();
         p.id = j.at("id").get<std::string>();
+        p.profileVersion = j.value("profileVersion", std::string());
         p.name = j.at("name").get<std::string>();
         p.description = j.value("description", std::string());
         p.audience = j.value("audience", std::string());
@@ -1038,7 +1126,15 @@ Result<DemoProfile> profileFromJson(const json& j)
         p.project = j.value("project", std::string());
         p.workspace = j.value("workspace", std::string());
         p.requires_ = listOf<std::string>(j, "requires");
-        p.data = listOf<std::string>(j, "data");
+        for (const json& d : j.value("datasets", json::array())) {
+            if (!d.is_object())
+                return R::failure(p.id + ": a dataset is {file or description, origin, source, licence, redistributable}");
+            for (const auto& [key, value] : d.items())
+                if (key != "file" && key != "description" && key != "origin" && key != "source" && key != "licence" && key != "redistributable")
+                    return R::failure(p.id + ": unknown dataset field '" + key + "'");
+            p.datasets.push_back({d.value("file", std::string()), d.value("description", std::string()), d.value("origin", std::string("unstated")),
+                                  d.value("source", std::string()), d.value("licence", std::string()), d.value("redistributable", true)});
+        }
         p.sequence = j.value("sequence", std::string());
         p.expected = listOf<std::string>(j, "expected");
         p.camera = j.value("camera", json::object());
@@ -1088,8 +1184,12 @@ Result<DemoProfile> profileFromJson(const json& j)
 
 json toJson(const DemoProfile& p)
 {
+    json datasets = json::array();
+    for (const DatasetReference& d : p.datasets)
+        datasets.push_back(toJson(d));
     json j = {{"format", kProfileFormat},
-            {"version", kFormatVersion},
+            {"version", currentSchemaVersion(kProfileFormat)},
+            {"profileVersion", p.profileVersion},
             {"id", p.id},
             {"name", p.name},
             {"description", p.description},
@@ -1099,7 +1199,7 @@ json toJson(const DemoProfile& p)
             {"project", p.project},
             {"workspace", p.workspace},
             {"requires", p.requires_},
-            {"data", p.data},
+            {"datasets", datasets},
             {"sequence", p.sequence},
             {"expected", p.expected},
             {"camera", p.camera},
@@ -1187,6 +1287,7 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
                 continue;
             }
             LoadedDemo d{p.take(), {}};
+            d.root = root;
             if (!d.profile.sequence.empty()) {
                 auto s = loadSequence(root / d.profile.sequence);
                 if (!s) {
@@ -1333,6 +1434,8 @@ json toJson(const DemoRun& r)
         out["markers"] = r.markers;
     if (!r.failure.empty())
         out["failure"] = r.failure;
+    if (!r.validation.empty())
+        out["validation"] = r.validation;
     return out;
 }
 

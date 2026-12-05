@@ -53,7 +53,10 @@ the demonstration already calculates:
 | H, Python automation | the console changing the project, a simulation by the API, an export | the visualization driven from the same automation: a layer added and a deterministic screenshot digest checked | the `layers` action (RES-VIS-084) |
 
 None of these changes is made to the existing sequences by this request: their
-narration and checks stay as they were recorded.
+narration and checks stay as they were recorded. Since REQ-CHAT-20261128-047,
+B shows its wavefronts and compares its two fields as layers
+(`docs/demos/DEMOS_A_TO_H_UPGRADE.md`); the others keep their domain panels'
+own field views.
 
 ## Foundations for the new demonstrations
 

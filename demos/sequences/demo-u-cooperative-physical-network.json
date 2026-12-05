@@ -1,0 +1,280 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-u-cooperative-physical-network",
+ "sequenceVersion": "1",
+ "name": "U. A Cooperative Physical Network",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open CAN-1, the Cooperative Acoustic Network",
+   "params": {
+    "path": "examples/distributed/can-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can a network of separate acoustic nodes do together what none of them can do alone? This demonstration runs CAN-1 and shows only what its runs calculate.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Distributed Physical Systems Studio",
+   "params": {
+    "panel": "distributed",
+    "docks": [
+     "distributed"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "network",
+   "action": "show",
+   "description": "1. The four-node network: couplings through the air and radio channels",
+   "params": {
+    "panel": "distributed",
+    "section": "network"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Four nodes stand in the air, each with a loudspeaker and a microphone, a programmable membrane and a radio; a target microphone, a quiet-zone monitor and a coordinator complete the network."
+  },
+  {
+   "id": "inspect",
+   "action": "run",
+   "description": "2. One node in the context of the network",
+   "params": {
+    "what": "distributed.evaluate",
+    "request": {
+     "operation": "inspect",
+     "node": "N1",
+     "frequencyHz": 1000.0
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Each node is inspected in the network's context: its interfaces, its membrane on a shunted piezoelectric strip, its sensor, actuator, policy and radio.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "inspect-view",
+   "action": "show",
+   "description": "Node N1's construction and capabilities",
+   "params": {
+    "panel": "distributed",
+    "section": "inspector",
+    "node": "N1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "independent",
+   "action": "run",
+   "description": "3. Independent operation: every node at full strength, without information",
+   "params": {
+    "what": "distributed.evaluate",
+    "request": {
+     "operation": "scene",
+     "frequencyHz": 1000.0,
+     "drive": "maximum",
+     "values": true
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "First the nodes work alone: every loudspeaker at full strength with its own phase, nobody told anything.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "independent-field",
+   "action": "show",
+   "description": "4. The field of independent operation",
+   "params": {
+    "panel": "distributed",
+    "section": "visualization",
+    "dataset": "wave/pressure"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The pressure the four nodes make together when nobody coordinates them: their waves arrive at the target out of step."
+  },
+  {
+   "id": "study",
+   "action": "run",
+   "description": "5. The coordinated network: CAN-1's experiments",
+   "params": {
+    "what": "distributed.evaluate",
+    "request": {
+     "operation": "can1"
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "CAN-1 now runs every experiment: centralized and decentralized coordination, material states, a node failing and synchronization errors.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "study-view",
+   "action": "show",
+   "description": "6. What coordination changed at the target",
+   "params": {
+    "panel": "distributed",
+    "section": "analysis"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The table puts the experiments side by side: the coordinated network delivers several times the target power of the same nodes operating independently."
+  },
+  {
+   "id": "coordinated",
+   "action": "run",
+   "description": "7. Coordinated operation: every node phased on the target",
+   "params": {
+    "what": "distributed.evaluate",
+    "request": {
+     "operation": "scene",
+     "frequencyHz": 1000.0,
+     "drive": "focused",
+     "values": true
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "With the nodes phased on the target, by a coordinator or by each node conjugating the target's pilot, the waves arrive in step.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "coordinated-field",
+   "action": "show",
+   "description": "The coordinated field",
+   "params": {
+    "panel": "distributed",
+    "section": "visualization",
+    "dataset": "wave/pressure"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "local",
+   "action": "show",
+   "description": "8. The local information each node has: its own microphone and the pilot",
+   "params": {
+    "panel": "distributed",
+    "section": "inspector",
+    "node": "N2"
+   },
+   "timeoutSeconds": 60,
+   "narration": "In decentralized cooperation a node knows only its own microphone and the target's pilot; it needs no message to conjugate it."
+  },
+  {
+   "id": "latency",
+   "action": "show",
+   "description": "9. Communication latency and 10. imperfect synchronization",
+   "params": {
+    "panel": "distributed",
+    "section": "analysis"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Latency slows the coordinator's stepping; clock offsets turn every conjugated phase, and the efficiency falls to what the offsets predict until the clocks are synchronized."
+  },
+  {
+   "id": "material",
+   "action": "show",
+   "description": "11. Field-programmable material behaviour: the membranes' stiffness",
+   "params": {
+    "panel": "distributed",
+    "section": "visualization",
+    "dataset": "material/layer-stiffness"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each membrane rests on a piezoelectric strip whose circuit sets its stiffness: a material state the nodes can change."
+  },
+  {
+   "id": "material-chain",
+   "action": "show",
+   "description": "12. The material states' effect on propagation",
+   "params": {
+    "panel": "distributed",
+    "section": "analysis"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Chosen together, the membranes' circuits quieten the quiet zone further than any node choosing alone; their effect on the focus is small, and the study says so."
+  },
+  {
+   "id": "fault",
+   "action": "show",
+   "description": "13. A node disabled, and 14. its detection and recovery",
+   "params": {
+    "panel": "distributed",
+    "section": "analysis"
+   },
+   "timeoutSeconds": 60,
+   "narration": "When the most important node falls silent, the coordinator notices within a fraction of a second, works around it and takes it back when it returns."
+  },
+  {
+   "id": "energy",
+   "action": "run",
+   "description": "15. Energy accounting of the coordinated network",
+   "params": {
+    "what": "distributed.evaluate",
+    "request": {
+     "operation": "energy",
+     "frequencyHz": 1000.0,
+     "drive": "focused"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The energy balance closes: what the loudspeakers inject is radiated or absorbed by the membranes and the resonant structures.",
+   "caption": {
+    "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "energy-view",
+   "action": "show",
+   "description": "The energy statement",
+   "params": {
+    "panel": "distributed",
+    "section": "analysis"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "export-study",
+   "action": "export",
+   "description": "Write CAN-1's study into the run folder",
+   "params": {
+    "method": "DistributedSystemService/EvaluateDistributed",
+    "request": {
+     "evaluation": {
+      "operation": "can1",
+      "system": "can-1"
+     }
+    },
+    "file": "can-1-study.json"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Every experiment's outcomes, its conclusions and its limitations are written beside the run's manifest."
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "16. The network-level analysis",
+   "params": {
+    "text": "Alone, the nodes waste most of their effort; together they gather it at the target. Coordination, clocks and a failing node all change the outcome by calculated amounts. Nothing here is measured."
+   },
+   "timeoutSeconds": 30,
+   "narration": "The network's collective behaviour is more capable than its isolated parts here, by the amounts these runs calculated, within the stated models."
+  }
+ ]
+}

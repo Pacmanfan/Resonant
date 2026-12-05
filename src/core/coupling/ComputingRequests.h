@@ -32,6 +32,19 @@
 //                                 "analysisStart", "delay", "noiseRms", "quantizationStep"}  recorded samples decoded; the data's
 //                                 label is stated by the caller and carried by the result
 //
+// Field-programmable networks, programmable operations and adaptation (Prompt 37, REQ-CHAT-20261128-166, RES-PHC-082..087):
+//   {"kind": "programmability",   "device", "frequency"}  what the device's materials can change, computed with ranges
+//   {"kind": "operation-profile", "operation", "device"}  the operation's twelve-part profile, what each configuration of the
+//                                 device performs (calculated) and the operation's feasibility before optimization
+//   {"kind": "switching",         "sequence": [...], "frequencies", "switchEnergyPerCell", "transient", "amplitude", "frequency",
+//                                 "input", "output", "tolerance"}  a sequence of configurations: keys and responses checked for
+//                                 reproducibility, each switch's cells, energy and transient
+//   {"kind": "adaptive",          "configurations": [...], "schedule": [[t, f], ...], "controller" (nearest | none), "sensing"
+//                                 (input | output), "input", "output", "amplitude", "duration", "sampleRate", "noiseRms", "seed",
+//                                 "window", "controlPeriod", "hysteresis", "dwell", "requireLock", "switchEnergyPerCell",
+//                                 "settlingTolerance"}  an adaptive run in time, labelled hybrid with a controller
+// "program" also reports the network-response stage (RES-PHC-083).
+//
 // A design with a material configuration (programmable elements) runs with the project's
 // field-programmable materials: an operation through runProgrammedOperation, a benchmark and an
 // integrity check with the materials, and the other kinds on the network the materials resolve

@@ -15,6 +15,7 @@
 
 #include <QDir>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <gtest/gtest.h>
@@ -162,4 +163,47 @@ TEST_F(EnergyHarvesterPanelTest, TheValidationSectionShowsTheStatusAgainstExperi
     ASSERT_TRUE(panel().selectDevice(QStringLiteral("reh-1")));
     EXPECT_EQ(panel().experimentStatus(), "Against experiment: unvalidated against experiment");
     EXPECT_EQ(panel().rows("lab"), 0);
+}
+
+// The configuration persists (REQ-CHAT-20261128-122, 19.7): REH-1 with a changed load and a kept revision, saved to a
+// file and opened again in a fresh window, is the same device - the load, the revision with its label, and the same
+// steady state, number for number.
+TEST_F(EnergyHarvesterPanelTest, AnEditedDeviceAndItsRevisionSurviveSavingAndReopening)
+{
+    panel().referenceButton()->click();
+    QTest::qWait(20);
+    ASSERT_TRUE(panel().setParameter("circuit.resistance", 9e3));
+    panel().applyButton()->click();
+    QTest::qWait(20);
+    panel().setRevisionLabel("9 kOhm load");
+    panel().keepRevisionButton()->click();
+    QTest::qWait(20);
+    ASSERT_EQ(panel().rows("revision"), 1) << panel().statusText().toStdString();
+    panel().setAnalysis("harmonic");
+    panel().setFrequency(212.0);
+    panel().runButton()->click();
+    const double before = loadPower(panel().lastResult());
+    ASSERT_GT(before, 0.0);
+
+    QTemporaryDir folder;
+    const QString file = folder.filePath(QStringLiteral("reh-1-edited.resonant"));
+    ASSERT_TRUE(window_->saveProjectToFile(file).ok());
+    window_->close();
+    window_ = std::make_unique<MainWindow>();
+    window_->unsavedChangesPrompt = [] { return QMessageBox::Discard; };
+    window_->show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(window_.get()));
+    ASSERT_TRUE(window_->openProjectFile(file).ok());
+    QTest::qWait(20);
+
+    auto w = coupling::harvesterWorkspaceOf(window_->controller().project());
+    ASSERT_TRUE(w.ok()) << w.message();
+    ASSERT_FALSE(w.value().devices.empty());
+    EXPECT_DOUBLE_EQ(w.value().devices.front().system.circuit.resistance, 9e3);
+    ASSERT_EQ(panel().rows("revision"), 1);
+    EXPECT_EQ(panel().cell("revision", 0, 1), "9 kOhm load");
+    panel().setAnalysis("harmonic");
+    panel().setFrequency(212.0);
+    panel().runButton()->click();
+    EXPECT_NEAR(loadPower(panel().lastResult()), before, 1e-12 * before);
 }

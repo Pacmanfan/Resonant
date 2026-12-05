@@ -58,8 +58,18 @@ public:
     QStringList bookmarkIds() const;
     bool goToBookmark(const QString& id);
     bool saveBookmark(const QString& name);
-    // The presentation editor (RES-DEMO-025) of the selected demonstration, opened (created once).
+    // Demonstration packages (RES-DEMO-030): the selected demonstration exported into `folder` (the
+    // user's own files and data that may not be passed on only with `includePrivate` and the
+    // authorization), and a package imported into the user's demonstrations. The status line says
+    // what was written or imported, what was left out, or why it failed.
+    bool exportPackage(const QString& folder, bool includePrivate = false, const QString& authorization = QString());
+    bool importPackage(const QString& folder, bool replace = false);
+    // The authoring workspace (RES-DEMO-028; the presentation editor of RES-DEMO-025) of the selected
+    // demonstration, opened (created once).
     PresentationEditor* openTimeline();
+    // The selected demonstration checked before a run (RES-DEMO-028), with the recording options chosen
+    // here: the summary is shown in the status line and returned. A run with errors is not started.
+    QString check();
     PresentationEditor* presentationEditor() const { return editor_; }
 
 private:
@@ -72,6 +82,7 @@ private:
     void setRecordingLine(const QString& text);
     void applyExportDefaults();  // the selected profile's export configuration (RES-DEMO-022)
     void refreshBookmarks();
+    void refreshRecordingProfiles();
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;

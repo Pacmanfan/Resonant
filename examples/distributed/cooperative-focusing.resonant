@@ -1,0 +1,2087 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-distributed-focusing",
+  "name": "cooperative-focusing",
+  "createdUtc": "2026-12-03T00:00:00Z",
+  "modifiedUtc": "2026-12-03T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "cf-target",
+    "type": "geometry",
+    "name": "Target station",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.1,
+      2.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.05
+     }
+    }
+   },
+   {
+    "id": "cf-emitter-1",
+    "type": "geometry",
+    "name": "Emitter 1",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.6,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.05
+     }
+    }
+   },
+   {
+    "id": "cf-emitter-2",
+    "type": "geometry",
+    "name": "Emitter 2",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.15,
+      0.0,
+      0.05
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.05
+     }
+    }
+   },
+   {
+    "id": "cf-emitter-3",
+    "type": "geometry",
+    "name": "Emitter 3",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.3,
+      0.0,
+      0.1
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.05
+     }
+    }
+   },
+   {
+    "id": "cf-emitter-4",
+    "type": "geometry",
+    "name": "Emitter 4",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.7,
+      0.0,
+      0.15000000000000002
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.05
+     }
+    }
+   },
+   {
+    "id": "cf-resonator",
+    "type": "geometry",
+    "name": "Passive resonator",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.9,
+      1.2,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.015,
+      "height": 0.028
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "distributed": {
+   "format": "resonant.distributed-physical-systems",
+   "version": 1,
+   "systems": [
+    {
+     "identity": {
+      "id": "cooperative-focusing",
+      "revision": 1,
+      "parentKey": ""
+     },
+     "name": "Cooperative focusing",
+     "description": "Four emitters focus a 1 kHz tone on a target station by phase conjugation of its pilot; a supervisor orders a new pilot when the target's reports fall; a passive Helmholtz resonator scatters and absorbs. Synthetic: nothing is measured.",
+     "environment": {
+      "properties": {
+       "density": {
+        "value": 1.204,
+        "unit": "kg/m^3"
+       },
+       "sound-speed": {
+        "value": 343.0,
+        "unit": "m/s"
+       }
+      },
+      "note": "air at 20 degC"
+     },
+     "nodes": [
+      {
+       "identity": {
+        "id": "T",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Target station",
+       "kind": "sensor-station",
+       "position": [
+        0.1,
+        2.0,
+        0.0
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-target",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.001,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "pilot",
+         "kind": "fixed-rule",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 50.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "pilot",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "measurement"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "E1",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Emitter 1",
+       "kind": "actuator-station",
+       "position": [
+        -0.6,
+        0.0,
+        0.0
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-emitter-1",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "E2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Emitter 2",
+       "kind": "actuator-station",
+       "position": [
+        -0.15,
+        0.0,
+        0.05
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-emitter-2",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "E3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Emitter 3",
+       "kind": "actuator-station",
+       "position": [
+        0.3,
+        0.0,
+        0.1
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-emitter-3",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Emitter 4",
+       "kind": "actuator-station",
+       "position": [
+        0.7,
+        0.0,
+        0.15000000000000002
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-emitter-4",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Passive resonator",
+       "kind": "resonator-assembly",
+       "position": [
+        0.9,
+        1.2,
+        0.0
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-resonator",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         },
+         "port": {
+          "model": "acoustic.helmholtz",
+          "parameters": {
+           "cavity-radius": {
+            "value": 0.015,
+            "unit": "m"
+           },
+           "cavity-length": {
+            "value": 0.018,
+            "unit": "m"
+           },
+           "neck-radius": {
+            "value": 0.005,
+            "unit": "m"
+           },
+           "neck-length": {
+            "value": 0.01,
+            "unit": "m"
+           }
+          },
+          "material": "",
+          "note": "tuned near 1 kHz: a passive scatterer and absorber"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [],
+        "actuators": [],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": null,
+        "mode": "standby",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "C",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Supervisor",
+       "kind": "signal-processor",
+       "position": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "descriptive",
+       "solvers": [],
+       "state": [],
+       "control": {
+        "sensors": [],
+        "actuators": [],
+        "objectives": [],
+        "policy": {
+         "id": "supervise",
+         "kind": "cooperative-rule",
+         "measurements": [],
+         "actuators": [],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "supervise",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "coordinated",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       }
+      }
+     ],
+     "couplings": [
+      {
+       "identity": {
+        "id": "T-E1",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T-E1",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E1",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "T-E2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T-E2",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "T-E3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T-E3",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "T-E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T-E4",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "T-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T-R",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "R",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E1-E2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E1-E2",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E1-E3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E1-E3",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E1-E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E1-E4",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E1-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E1-R",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "R",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E2-E3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E2-E3",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E2-E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E2-E4",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E2-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E2-R",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "R",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E3-E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E3-E4",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E3",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "E4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E3-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E3-R",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E3",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "R",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      },
+      {
+       "identity": {
+        "id": "E4-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air E4-R",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "E4",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "R",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "free-field propagation in air"
+      }
+     ],
+     "channels": [
+      {
+       "identity": {
+        "id": "radio-T",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from T",
+       "from": "T",
+       "to": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "R",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-E1",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from E1",
+       "from": "E1",
+       "to": [
+        "T",
+        "E2",
+        "E3",
+        "E4",
+        "R",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-E2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from E2",
+       "from": "E2",
+       "to": [
+        "T",
+        "E1",
+        "E3",
+        "E4",
+        "R",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-E3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from E3",
+       "from": "E3",
+       "to": [
+        "T",
+        "E1",
+        "E2",
+        "E4",
+        "R",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-E4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from E4",
+       "from": "E4",
+       "to": [
+        "T",
+        "E1",
+        "E2",
+        "E3",
+        "R",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-R",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from R",
+       "from": "R",
+       "to": [
+        "T",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-C",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio from C",
+       "from": "C",
+       "to": [
+        "T",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "R"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-03",
+        "derivedFrom": [],
+        "note": "a synthetic example configuration: nothing here is measured"
+       },
+       "note": "a digital radio link"
+      }
+     ],
+     "regions": [
+      {
+       "id": "focus",
+       "name": "focal region",
+       "min": [
+        -0.1,
+        1.8,
+        -0.2
+       ],
+       "max": [
+        0.3,
+        2.2,
+        0.2
+       ]
+      }
+     ],
+     "objectives": [
+      {
+       "identity": {
+        "id": "focus-at-target",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "focus on the target",
+       "scope": "network",
+       "kind": "focus",
+       "region": "focus",
+       "metrics": [
+        "target-pressure",
+        "control-energy"
+       ],
+       "sense": "maximize",
+       "target": null,
+       "frequency": {
+        "value": 1000.0,
+        "unit": "Hz"
+       }
+      }
+     ],
+     "provenance": {
+      "origin": "authored",
+      "author": "Resonant examples",
+      "tool": "",
+      "created": "2026-12-03",
+      "derivedFrom": [],
+      "note": "a synthetic example configuration: nothing here is measured"
+     },
+     "coordination": {
+      "architecture": "hybrid",
+      "central": "C",
+      "groups": [],
+      "target": "T",
+      "note": "decentralized phase conjugation under a supervisor"
+     }
+    }
+   ]
+  }
+ }
+}

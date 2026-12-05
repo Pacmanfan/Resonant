@@ -1,0 +1,56 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetDistributedCatalogRequest { RequestHeader header = 1; }
+// Node kinds, domains, mechanisms, coupling and port models, message kinds, transports, modes, metrics, laws, architectures, faults, edits, evaluations, operations and the stated limitations.
+message GetDistributedCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message ListDistributedSystemsRequest { RequestHeader header = 1; }
+// {"systems": [documents of a resonant.distributed-physical-systems workspace]}
+message ListDistributedSystemsResponse { ResponseHeader header = 1; google.protobuf.Struct workspace = 2; }
+
+// {"operation" (describe, view, solve, sweep, region, influence, inspect, analyze, resilience, energy, coordinate, compareStrategies, compareOptimization, stability, validation, scene, export, replay), "system" (an id in the project) or "inline" (a document), options}
+message EvaluateDistributedRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+// {"operation", "system", "revision", "drive", "result"}
+message EvaluateDistributedResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// A distributed system document (identity, environment, nodes, couplings, channels, regions, objectives, coordination).
+message SetDistributedSystemRequest { RequestHeader header = 1; google.protobuf.Struct system = 2; }
+message SetDistributedSystemResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteDistributedSystemRequest { RequestHeader header = 1; string system_id = 2; }
+message DeleteDistributedSystemResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// {"system", "operation" (addNode, positionNode, setMode, setClock, addSensor, addActuator, setPolicy, addCoupling, addChannel, addObjective, setEnvironment, setCoordination, remove..., ...), "item" | "id" | fields}
+message EditDistributedSystemRequest { RequestHeader header = 1; google.protobuf.Struct edit = 2; }
+message EditDistributedSystemResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// {"system", "action" (initialize, start, pause, step, resume, stop, reset, run, fault, environment, move, mode, extend, status, record, inspect, analyze, scene), options}
+message OperateDistributedNetworkRequest { RequestHeader header = 1; google.protobuf.Struct operation = 2; }
+// {"action", "status" (state, simulated and wall-clock time, epochs, objective, log), "result"}
+message OperateDistributedNetworkResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// Distributed physical systems: nodes joined by physical couplings (computed by catalogued models, never gains) and by information channels
+// (messages, kept apart from the physics), their network operator, local control and coordination, faults and resilience, energy accounting and
+// visualization datasets. Every edit goes through the same rules as the studio; a network operation runs the same engine epoch by epoch, with
+// simulated time and wall-clock time reported apart.
+service DistributedSystemService {
+  // The kinds, models, operations and limitations of distributed physical systems.
+  rpc GetDistributedCatalog(GetDistributedCatalogRequest) returns (GetDistributedCatalogResponse);
+  // The distributed systems the project keeps.
+  rpc ListDistributedSystems(ListDistributedSystemsRequest) returns (ListDistributedSystemsResponse);
+  // One evaluation by name (describe, solve, inspect, analyze, energy, coordinate, compareStrategies, validation, scene, export, replay, ...). Nothing of the project is changed.
+  rpc EvaluateDistributed(EvaluateDistributedRequest) returns (EvaluateDistributedResponse);
+  // Stores a system in the project (replacing the one with the same id), validated, as an undoable change.
+  rpc SetDistributedSystem(SetDistributedSystemRequest) returns (SetDistributedSystemResponse);
+  // Removes a system from the project, as an undoable change; its network operation ends.
+  rpc DeleteDistributedSystem(DeleteDistributedSystemRequest) returns (DeleteDistributedSystemResponse);
+  // One edit (nodes, interfaces, sensors, actuators, policies, couplings, channels, regions, objectives, environment, coordination), validated, as an undoable change.
+  rpc EditDistributedSystem(EditDistributedSystemRequest) returns (EditDistributedSystemResponse);
+  // Operates the network of a system: initialize, start, pause, step, resume, stop, reset, faults, the medium, moves and modes while it runs, and its record, inspection, analysis and datasets.
+  rpc OperateDistributedNetwork(OperateDistributedNetworkRequest) returns (OperateDistributedNetworkResponse);
+}

@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-q-matter-that-reconfigures",
  "name": "Q. Matter That Reconfigures",
  "description": "From a static duct to a structure that reconfigures: a fixed structure's wave response, a periodic resonator cell, an adaptive resonator, and PWS-1 moved between direct transmission, resonant attenuation and redirected propagation, with its transitions' time and energy.",
@@ -10,7 +11,7 @@
  "project": "examples/programmable/pws-1.resonant",
  "workspace": "programmable",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-q-matter-that-reconfigures.json",
  "expected": [
   "configuration A sends most of the sound to the through exit, C to the side exit, and B lowers the through transmission around the resonators' frequency",

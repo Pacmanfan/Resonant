@@ -258,8 +258,27 @@ Result<EffectiveEstimate> combine(std::string_view key, const std::vector<PhaseP
         e.lower = lo;
         e.upper = hi;
         e.bounds = "the constituents' range";
-        e.validity = "an estimate: every phase under the same hydrostatic stress";
-        e.assumptions = {"no shear coupling between the phases (Kerner and Schapery refine it)"};
+        // Two isotropic phases: Levin's exact relation alpha* = alpha_mean + (a1 - a2) / (1/K1 - 1/K2) (1/K* - <1/K>)
+        // ties the expansion to the bulk modulus, which lies between Reuss and Voigt for any microstructure: alpha*
+        // lies between the volume average (uniform stress, K* = Reuss) and Turner's estimate (uniform strain,
+        // K* = Voigt). Found by the validation of Part XV (REQ-CHAT-20261128-113): the validity said "the same
+        // hydrostatic stress", which is the other end.
+        std::vector<const PhaseProperty*> present;
+        for (const auto& p : phases)
+            if (p.fraction > 0.0)
+                present.push_back(&p);
+        if (present.size() == 2) {
+            double mean = 0.0;
+            for (const PhaseProperty* p : present)
+                mean += p->fraction * p->value;
+            e.lower = std::min(e.value, mean);
+            e.upper = std::max(e.value, mean);
+            e.bounds = "Levin's exact relation for two isotropic phases at the Reuss and Voigt bulk moduli: the volume average (uniform stress) "
+                       "and Turner (uniform strain)";
+        }
+        e.validity = "Turner's estimate: every phase strained alike (uniform strain), the phases' hydrostatic stresses balancing; for two "
+                     "phases it is the uniform-strain end of the exact range, so a composite whose bulk modulus lies below Voigt's expands more";
+        e.assumptions = {"isotropic phases, perfectly bonded", "no shear coupling between the phases (Kerner and Schapery refine it)"};
         return e;
     }
     if (kind == PropertyKind::Transport) {

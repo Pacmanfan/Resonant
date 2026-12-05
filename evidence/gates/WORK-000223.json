@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000223",
+ "runs": [
+  {
+   "at": "2026-12-04T10:04:46.474671+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000223",
+   "request": "2026-11-28-9-2-example-library-provide-a--req-chat-20261128-090.md",
+   "request_id": "REQ-CHAT-20261128-090",
+   "request_fingerprint": "b4efb62c7a4baa02991e3e1d064a9dfed5f0d612ca45dd8adf9851e3e6f4296b",
+   "request_code_paths": [
+    "examples/wave_structures/a-sonic-crystal.resonant",
+    "examples/wave_structures/b-layered-stack.resonant",
+    "examples/wave_structures/c-membrane-duct.resonant",
+    "examples/wave_structures/catalog.json",
+    "examples/wave_structures/d-graded-stack.resonant",
+    "examples/wave_structures/e-point-defect.resonant",
+    "examples/wave_structures/f-line-defect-guide.resonant",
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "src/core/coupling/EngineeredStructureAnalyses.h",
+    "tests/core/test_wave_structure_library.cpp"
+   ],
+   "test_runs": [
+    "20261204T044543-824884"
+   ],
+   "evidence": [
+    "VER-000223"
+   ],
+   "head": "a87330cc5d92648790b001b9e2389d36740088dc",
+   "agent_id": "agent-dev-20261204030947-684d5f",
+   "fails": [],
+   "warns": [
+    "22 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

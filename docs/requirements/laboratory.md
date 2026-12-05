@@ -1,7 +1,7 @@
 # Experimental Energy–Matter Laboratory and Physics-Based Validation
 
 **Owner of:** `RES-LAB-001..021`
-**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020); REQ-CHAT-20261128-051 (Prompt 29, step 19, Demonstration L: RES-LAB-021)
+**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020); REQ-CHAT-20261128-051 (Prompt 29, step 19, Demonstration L: RES-LAB-021); REQ-CHAT-20261204-003 (declared quantities recognised by name, an unknown one refused: RES-LAB-003)
 **Refines:** `experiments.md` RES-EXP-001..027 (the experiment framework it builds on), `accounting.md` RES-ACC-010, `resonance.md` RES-RSN-001, `material_state.md` RES-DMS-005, `metamaterials.md`, `multiscale.md` RES-MSC-003, `optimization.md`
 **Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000238 (measurement domains, sweeps, energy by domain); ADR-000299 (Demonstration L)
 **Documents:** `docs/experiments/LABORATORY_AUDIT.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`, `docs/experiments/DATA_IMPORT.md`, `docs/experiments/MODEL_CALIBRATION.md`, `docs/experiments/LABORATORY_VALIDATION.md`, `docs/experiments/MEASUREMENT_DOMAINS.md`
@@ -39,8 +39,15 @@ missing values, NaN and infinities, non-monotonic or duplicate timestamps,
 inconsistent sampling, missing channels, missing frames or instrument
 metadata - with its row and column; nothing is discarded silently and an
 import with errors creates no dataset unless partial acceptance is asked
-for, which records what was left out.
-*Verification:* `LaboratoryImport.*`.
+for, which records what was left out. A quantity the file declares (the
+`quantity` and `axis quantity` metadata, a JSON scalar's `quantity`) is
+recognised for every quantity by its canonical name (`s-parameter`) or its
+identifier (`ScatteringParameter`), in any letter case, or as `<quantity> per
+<quantity>`; it wins when the column's unit fits it. An unknown declared
+quantity is an error that names it and lists the known ones, never a silent
+fallback to the unit's quantity; a declared quantity the unit does not fit is a
+warning that says what was taken instead.
+*Verification:* `LaboratoryImport.*`, `LaboratoryExamples.TheDielectricReflectionIsComparedWithTheLayeredModel` (example d's S11 data against the layered model).
 
 ### RES-LAB-004 — Raw data and provenance
 

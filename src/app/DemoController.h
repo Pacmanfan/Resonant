@@ -14,8 +14,11 @@
 #pragma once
 
 #include "demo/Demo.h"
+#include "demo/DemoComponents.h"
+#include "demo/DemoValidation.h"
 #include "demo/VisualizationChoreography.h"
 #include "demo/Narration.h"
+#include "demo/Package.h"
 #include "demo/Recording.h"
 #include "demo/RunState.h"
 #include "foundation/Id.h"
@@ -50,6 +53,26 @@ public:
     void setResourceRoot(const QString& root);
     const resonant::demo::DemoLibrary& library() const { return library_; }
     void reloadLibrary();
+    // --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) --------------------------
+    // The user's demonstrations folder: each imported package in a folder of its own, loaded with the
+    // application's demonstrations (default: "demonstrations" in the user's data folder). Setting it
+    // reloads the library.
+    QString userDemonstrationsDirectory() const { return userDemonstrations_; }
+    static QString defaultUserDemonstrationsDirectory();
+    void setUserDemonstrationsDirectory(const QString& folder);
+    // What a package of the demonstration would hold, before anything is written (the files that need
+    // the user's authorization are among them).
+    resonant::Result<resonant::demo::PackagePlan> planPackage(const QString& id, bool includePrivate = false,
+                                                             const QString& authorization = QString()) const;
+    // Exports the demonstration as a package into `folder` (new or empty): its definition, the
+    // projects it opens, its datasets, camera bookmarks, narration, sounds, notes, README.md and the
+    // asset manifest. The user's own files and datasets marked not redistributable are left out
+    // unless `includePrivate`, with `authorization` saying who authorized it. Returns the manifest.
+    resonant::Result<nlohmann::json> exportPackage(const QString& id, const QString& folder, bool includePrivate = false,
+                                                   const QString& authorization = QString());
+    // Checks a package and imports it into the user's demonstrations folder (only the files its
+    // manifest lists); the library is reloaded. Returns the demonstration's id.
+    resonant::Result<QString> importPackage(const QString& folder, bool replace = false);
     // Screenshots and the run manifest go here (default: the user's data directory).
     QString outputDirectory() const { return outputDirectory_; }
     void setOutputDirectory(const QString& directory) { outputDirectory_ = directory; }
@@ -215,6 +238,33 @@ public:
     // The player of `playback` steps: transient, frequency-domain and modal animation on one simulation
     // clock that every view follows (created with the first one).
     SimulationAnimator& simulationAnimator();
+    // --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) ---------------
+    // What this installation and this machine provide to a demonstration (engines, Python, workflows,
+    // projects, bookmarks, the recording and the output folder of the next run), and a demonstration
+    // checked against it. startProfile() refuses a demonstration with errors, naming them in the log;
+    // start() records the report in the run manifest (`validation`) and leaves refusing to its caller.
+    // `demoRoot`: an imported demonstration's folder, where its files are read (RES-DEMO-030); empty: the resources.
+    resonant::demo::ValidationEnvironment validationEnvironment(const QString& demoRoot = QString()) const;
+    resonant::demo::ValidationReport validate(const resonant::demo::DemoSequence& sequence, const resonant::demo::DemoProfile* profile) const;
+    const resonant::demo::ValidationReport& lastValidation() const { return validation_; }
+    // The viewport's camera now, and the viewport moved to a camera at once (camera keys being authored).
+    resonant::demo::CameraState viewportCamera() const;
+    void showCamera(const resonant::demo::CameraState& camera);
+    // The visualization workspace's layers now (as resonant.vis-layers writes them): a visualization state.
+    nlohmann::json workspaceLayers() const;
+    // --- Reusable components (RES-DEMO-029, REQ-CHAT-20261128-045) ----------------------------------
+    // The bundled components (demos/components) and the user's (default: components/ in the user's data
+    // folder; a user's component replaces a bundled one of its id), loaded with the library. Their recording
+    // profiles are offered with the built-in ones. start() runs a sequence that uses components as the steps
+    // they become (and refuses one it cannot expand); the run's reproduction record lists every use.
+    const resonant::demo::ComponentLibrary& components() const { return components_; }
+    // The library a demonstration's uses resolve to: for one imported as a package, its package's own
+    // components after the bundled and the user's (REQ-CHAT-20261204-005); for any other, components().
+    const resonant::demo::ComponentLibrary& componentsOf(const std::string& demoId) const;
+    QString userComponentFolder() const { return userComponentFolder_; }
+    void setUserComponentFolder(const QString& folder);
+    // Writes a component into the user's folder (replacing one of its id) and reloads the components.
+    bool saveComponent(const resonant::demo::DemoComponent& component, QString* error = nullptr);
 
 signals:
     void runStarted();
@@ -332,6 +382,10 @@ private:
     QString userBookmarkFile_;
     std::map<int, resonant::demo::CameraState> shotEnds_;  // where each camera shot of the run ended (Back shows it again)
     QString root_;
+    // The user's demonstrations folder, and the folder of the running demonstration when it is an
+    // imported one (its paths resolve there first, then in the resources; RES-DEMO-030).
+    QString userDemonstrations_;
+    QString demoRoot_, nextDemoRoot_;
     QString outputDirectory_;
     resonant::demo::DemoLibrary library_;
     resonant::demo::DemoSequence sequence_;
@@ -476,4 +530,13 @@ private:
     nlohmann::json tourRecord_ = nlohmann::json::object();
     nlohmann::json tourInfo_ = nlohmann::json::object();  // the next run's `tour` entry
     QProcess* tourJoin_ = nullptr;
+    // The reusable components (RES-DEMO-029) and the running sequence's uses of them.
+    resonant::demo::ComponentLibrary components_;
+    std::map<std::string, resonant::demo::ComponentLibrary> packageComponents_;  // by imported demonstration id
+    QString userComponentFolder_;
+    void loadComponentLibrary();
+    nlohmann::json componentUses_ = nlohmann::json::array();
+    // The demonstration checked before its run (RES-DEMO-028); startProfile hands its report to start().
+    resonant::demo::ValidationReport validation_;
+    bool validated_ = false;
 };

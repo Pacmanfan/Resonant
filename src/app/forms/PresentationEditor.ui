@@ -2,12 +2,12 @@
 <ui version="4.0">
  <class>PresentationEditor</class>
  <widget class="QDialog" name="PresentationEditor">
-  <property name="geometry"><rect><x>0</x><y>0</y><width>900</width><height>520</height></rect></property>
-  <property name="windowTitle"><string>Presentation Timeline</string></property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>820</height></rect></property>
+  <property name="windowTitle"><string>Demonstration Authoring</string></property>
   <layout class="QVBoxLayout" name="mainLayout">
    <item>
     <layout class="QHBoxLayout" name="controlLayout">
-     <item><widget class="QPushButton" name="playButton"><property name="text"><string>Play</string></property><property name="toolTip"><string>Run the sequence as edited, the presenter at the controls</string></property></widget></item>
+     <item><widget class="QPushButton" name="playButton"><property name="text"><string>Play</string></property><property name="toolTip"><string>Check the demonstration, then run the sequence as edited, the presenter at the controls</string></property></widget></item>
      <item><widget class="QPushButton" name="pauseButton"><property name="text"><string>Pause</string></property></widget></item>
      <item><widget class="QPushButton" name="stopButton"><property name="text"><string>Stop</string></property></widget></item>
      <item><widget class="QPushButton" name="restartButton"><property name="text"><string>Restart</string></property></widget></item>
@@ -28,44 +28,218 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="stepGroup">
-     <property name="title"><string>Selected step</string></property>
-     <layout class="QGridLayout" name="stepLayout">
-      <item row="0" column="0" colspan="6"><widget class="QLabel" name="stepLabel"><property name="text"><string>Click the timeline to select a step.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-      <item row="1" column="0"><widget class="QLabel" name="durationLabel"><property name="text"><string>Duration (s)</string></property></widget></item>
-      <item row="1" column="1"><widget class="QDoubleSpinBox" name="durationSpin"><property name="toolTip"><string>Show the step for at least this long (a fixed pace); 0: its own pace</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property><property name="singleStep"><double>0.500000000000000</double></property></widget></item>
-      <item row="1" column="2"><widget class="QLabel" name="paceLabel"><property name="text"><string>Pace</string></property></widget></item>
-      <item row="1" column="3">
-       <widget class="QComboBox" name="paceCombo">
-        <property name="toolTip"><string>When the presentation goes on after the step</string></property>
-        <item><property name="text"><string>auto</string></property></item>
-        <item><property name="text"><string>fixed</string></property></item>
-        <item><property name="text"><string>presenter</string></property></item>
-        <item><property name="text"><string>condition</string></property></item>
-        <item><property name="text"><string>calculation</string></property></item>
-       </widget>
-      </item>
-      <item row="1" column="4"><widget class="QLabel" name="placeLabel"><property name="text"><string>Place</string></property></widget></item>
-      <item row="1" column="5"><widget class="QSpinBox" name="placeSpin"><property name="toolTip"><string>The step's place in the sequence; a step never moves before a result it shows</string></property><property name="minimum"><number>1</number></property></widget></item>
-      <item row="2" column="0"><widget class="QLabel" name="transitionLabel"><property name="text"><string>Transition</string></property></widget></item>
-      <item row="2" column="1">
-       <widget class="QComboBox" name="transitionCombo">
-        <property name="toolTip"><string>How the picture becomes the step's: the old picture dissolves into the new, or fades through black. Only the picture is blended</string></property>
-        <item><property name="text"><string>none</string></property></item>
-        <item><property name="text"><string>dissolve</string></property></item>
-        <item><property name="text"><string>fade</string></property></item>
-       </widget>
-      </item>
-      <item row="2" column="2"><widget class="QLabel" name="transitionSecondsLabel"><property name="text"><string>over (s)</string></property></widget></item>
-      <item row="2" column="3"><widget class="QDoubleSpinBox" name="transitionSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.100000000000000</double></property><property name="maximum"><double>30.000000000000000</double></property><property name="value"><double>1.000000000000000</double></property></widget></item>
-      <item row="3" column="0"><widget class="QLabel" name="annotationLabel"><property name="text"><string>Annotation</string></property></widget></item>
-      <item row="3" column="1"><widget class="QComboBox" name="annotationCombo"/></item>
-      <item row="3" column="2"><widget class="QLabel" name="atLabel"><property name="text"><string>from (s)</string></property></widget></item>
-      <item row="3" column="3"><widget class="QDoubleSpinBox" name="atSpin"><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property></widget></item>
-      <item row="3" column="4"><widget class="QLabel" name="forLabel"><property name="text"><string>for (s)</string></property></widget></item>
-      <item row="3" column="5"><widget class="QDoubleSpinBox" name="forSpin"><property name="toolTip"><string>0: until the step ends</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property></widget></item>
-      <item row="4" column="5"><widget class="QPushButton" name="applyButton"><property name="text"><string>Apply</string></property></widget></item>
-     </layout>
+    <layout class="QHBoxLayout" name="stepToolLayout">
+     <item><widget class="QLabel" name="addLabel"><property name="text"><string>Step</string></property></widget></item>
+     <item><widget class="QComboBox" name="addActionCombo"><property name="toolTip"><string>The action of a new step: it starts with the parameters the action needs, which you then edit under Content</string></property></widget></item>
+     <item><widget class="QPushButton" name="addStepButton"><property name="text"><string>Add Step</string></property><property name="toolTip"><string>Insert a new step of this action after the selected one</string></property></widget></item>
+     <item><widget class="QPushButton" name="duplicateStepButton"><property name="text"><string>Duplicate</string></property><property name="toolTip"><string>Copy the selected step after itself, with a new id</string></property></widget></item>
+     <item><widget class="QPushButton" name="removeStepButton"><property name="text"><string>Remove</string></property><property name="toolTip"><string>Remove the selected step; refused while another step reads its result</string></property></widget></item>
+     <item><spacer name="stepToolSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+     <item><widget class="QLabel" name="componentLabel"><property name="text"><string>Component</string></property></widget></item>
+     <item><widget class="QComboBox" name="componentCombo"><property name="toolTip"><string>Reusable components: camera sequences, visualization presets, presentation sequences and data displays, bundled and your own</string></property></widget></item>
+     <item><widget class="QPushButton" name="useComponentButton"><property name="text"><string>Use</string></property><property name="toolTip"><string>Insert a step that uses the component after the selected step; its parameters are written under Content (with)</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveComponentButton"><property name="text"><string>Save as Component...</string></property><property name="toolTip"><string>Save the selected step (or its annotations, as an annotation set) as a component of your own, usable in every demonstration</string></property></widget></item>
+     <item><widget class="QPushButton" name="newDemonstrationButton"><property name="text"><string>New Demonstration...</string></property><property name="toolTip"><string>Start a new demonstration: a profile and a sequence of one step</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="authorTabs">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="timingTab">
+      <attribute name="title"><string>Timing</string></attribute>
+      <layout class="QVBoxLayout" name="timingLayout">
+       <item>
+        <widget class="QGroupBox" name="stepGroup">
+         <property name="title"><string>Selected step</string></property>
+         <layout class="QGridLayout" name="stepLayout">
+          <item row="0" column="0" colspan="6"><widget class="QLabel" name="stepLabel"><property name="text"><string>Click the timeline to select a step.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="durationLabel"><property name="text"><string>Duration (s)</string></property></widget></item>
+          <item row="1" column="1"><widget class="QDoubleSpinBox" name="durationSpin"><property name="toolTip"><string>Show the step for at least this long (a fixed pace); 0: its own pace</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property><property name="singleStep"><double>0.500000000000000</double></property></widget></item>
+          <item row="1" column="2"><widget class="QLabel" name="paceLabel"><property name="text"><string>Pace</string></property></widget></item>
+          <item row="1" column="3">
+           <widget class="QComboBox" name="paceCombo">
+            <property name="toolTip"><string>When the presentation goes on after the step</string></property>
+            <item><property name="text"><string>auto</string></property></item>
+            <item><property name="text"><string>fixed</string></property></item>
+            <item><property name="text"><string>presenter</string></property></item>
+            <item><property name="text"><string>condition</string></property></item>
+            <item><property name="text"><string>calculation</string></property></item>
+           </widget>
+          </item>
+          <item row="1" column="4"><widget class="QLabel" name="placeLabel"><property name="text"><string>Place</string></property></widget></item>
+          <item row="1" column="5"><widget class="QSpinBox" name="placeSpin"><property name="toolTip"><string>The step's place in the sequence; a step never moves before a result it shows</string></property><property name="minimum"><number>1</number></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="transitionLabel"><property name="text"><string>Transition</string></property></widget></item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="transitionCombo">
+            <property name="toolTip"><string>How the picture becomes the step's: the old picture dissolves into the new, or fades through black. Only the picture is blended</string></property>
+            <item><property name="text"><string>none</string></property></item>
+            <item><property name="text"><string>dissolve</string></property></item>
+            <item><property name="text"><string>fade</string></property></item>
+           </widget>
+          </item>
+          <item row="2" column="2"><widget class="QLabel" name="transitionSecondsLabel"><property name="text"><string>over (s)</string></property></widget></item>
+          <item row="2" column="3"><widget class="QDoubleSpinBox" name="transitionSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.100000000000000</double></property><property name="maximum"><double>30.000000000000000</double></property><property name="value"><double>1.000000000000000</double></property></widget></item>
+          <item row="2" column="4"><widget class="QLabel" name="narrationDelayLabel"><property name="text"><string>Narration from (s)</string></property></widget></item>
+          <item row="2" column="5"><widget class="QDoubleSpinBox" name="narrationDelaySpin"><property name="toolTip"><string>When the step's narration begins, after the step begins</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>600.000000000000000</double></property></widget></item>
+          <item row="3" column="0"><widget class="QLabel" name="annotationLabel"><property name="text"><string>Annotation</string></property></widget></item>
+          <item row="3" column="1"><widget class="QComboBox" name="annotationCombo"/></item>
+          <item row="3" column="2"><widget class="QLabel" name="atLabel"><property name="text"><string>from (s)</string></property></widget></item>
+          <item row="3" column="3"><widget class="QDoubleSpinBox" name="atSpin"><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property></widget></item>
+          <item row="3" column="4"><widget class="QLabel" name="forLabel"><property name="text"><string>for (s)</string></property></widget></item>
+          <item row="3" column="5"><widget class="QDoubleSpinBox" name="forSpin"><property name="toolTip"><string>0: until the step ends</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>3600.000000000000000</double></property></widget></item>
+          <item row="4" column="5"><widget class="QPushButton" name="applyButton"><property name="text"><string>Apply</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="contentTab">
+      <attribute name="title"><string>Content</string></attribute>
+      <layout class="QGridLayout" name="contentLayout">
+       <item row="0" column="0"><widget class="QLabel" name="idLabel"><property name="text"><string>Id</string></property></widget></item>
+       <item row="0" column="1"><widget class="QLineEdit" name="idEdit"><property name="toolTip"><string>The step's id; renaming it renames the checks and numbers that read it</string></property></widget></item>
+       <item row="0" column="2"><widget class="QLabel" name="actionLabel"><property name="text"><string>Action</string></property></widget></item>
+       <item row="0" column="3"><widget class="QLabel" name="actionValueLabel"><property name="text"><string/></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="descriptionLabel"><property name="text"><string>Description</string></property></widget></item>
+       <item row="1" column="1" colspan="3"><widget class="QLineEdit" name="descriptionEdit"/></item>
+       <item row="2" column="0"><widget class="QLabel" name="timeoutLabel"><property name="text"><string>Time limit (s)</string></property></widget></item>
+       <item row="2" column="1"><widget class="QDoubleSpinBox" name="timeoutSpin"><property name="toolTip"><string>A bound for failure, never a reason for success</string></property><property name="decimals"><number>0</number></property><property name="minimum"><double>1.000000000000000</double></property><property name="maximum"><double>86400.000000000000000</double></property><property name="value"><double>60.000000000000000</double></property></widget></item>
+       <item row="2" column="2" colspan="2"><widget class="QCheckBox" name="continueCheck"><property name="text"><string>Go on when it fails</string></property><property name="toolTip"><string>Only a view, camera, screenshot, data or marker step may; a calculation or a check never lets a run go on</string></property></widget></item>
+       <item row="3" column="0"><widget class="QLabel" name="captionLabel"><property name="text"><string>Caption</string></property></widget></item>
+       <item row="3" column="1"><widget class="QLineEdit" name="captionEdit"/></item>
+       <item row="3" column="2"><widget class="QLabel" name="provenanceLabel"><property name="text"><string>Provenance</string></property></widget></item>
+       <item row="3" column="3"><widget class="QComboBox" name="provenanceCombo"><property name="toolTip"><string>Where what the caption says comes from</string></property></widget></item>
+       <item row="4" column="0"><widget class="QLabel" name="narrationLabel"><property name="text"><string>Narration</string></property></widget></item>
+       <item row="4" column="1" colspan="3"><widget class="QPlainTextEdit" name="narrationEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="placeholderText"><string>What the step says: shown on screen and spoken</string></property></widget></item>
+       <item row="5" column="0"><widget class="QLabel" name="paramsLabel"><property name="text"><string>Parameters</string></property></widget></item>
+       <item row="5" column="1" colspan="3"><widget class="QPlainTextEdit" name="paramsEdit"><property name="toolTip"><string>The action's parameters as JSON (DEMO_SEQUENCE_FORMAT.md)</string></property></widget></item>
+       <item row="6" column="0"><widget class="QLabel" name="expectLabel"><property name="text"><string>Expected</string></property></widget></item>
+       <item row="6" column="1"><widget class="QPlainTextEdit" name="expectEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="toolTip"><string>The state checked after the step, as JSON ({} : none)</string></property></widget></item>
+       <item row="6" column="2"><widget class="QLabel" name="annotationsLabel"><property name="text"><string>Annotations</string></property></widget></item>
+       <item row="6" column="3"><widget class="QPlainTextEdit" name="annotationsEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="toolTip"><string>The step's annotations as a JSON list: kind, text, anchor, object or point, value, unit, time (PRESENTATION_SEQUENCES.md)</string></property></widget></item>
+       <item row="7" column="3"><widget class="QPushButton" name="applyContentButton"><property name="text"><string>Apply Content</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="cameraTab">
+      <attribute name="title"><string>Camera</string></attribute>
+      <layout class="QGridLayout" name="cameraLayout">
+       <item row="0" column="0" colspan="4"><widget class="QLabel" name="cameraInfoLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Select a camera step to edit its keyframes.</string></property></widget></item>
+       <item row="1" column="0" rowspan="4" colspan="2"><widget class="QListWidget" name="keyList"><property name="toolTip"><string>The keyframes of the camera step: the time and the camera at that time</string></property></widget></item>
+       <item row="1" column="2"><widget class="QLabel" name="keyTimeLabel"><property name="text"><string>At (s)</string></property></widget></item>
+       <item row="1" column="3"><widget class="QDoubleSpinBox" name="keyTimeSpin"><property name="toolTip"><string>The time of a new key; 0: two seconds after the last key</string></property><property name="decimals"><number>2</number></property><property name="maximum"><double>3600.000000000000000</double></property></widget></item>
+       <item row="2" column="2" colspan="2"><widget class="QPushButton" name="addKeyButton"><property name="text"><string>Add Key from View</string></property><property name="toolTip"><string>A key with the viewport's camera as it is now</string></property></widget></item>
+       <item row="3" column="2" colspan="2"><widget class="QPushButton" name="setKeyButton"><property name="text"><string>Set Key from View</string></property><property name="toolTip"><string>The selected key takes the viewport's camera as it is now</string></property></widget></item>
+       <item row="4" column="2"><widget class="QPushButton" name="viewKeyButton"><property name="text"><string>View Key</string></property><property name="toolTip"><string>Move the viewport to the selected key's camera</string></property></widget></item>
+       <item row="4" column="3"><widget class="QPushButton" name="removeKeyButton"><property name="text"><string>Remove Key</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="visualizationTab">
+      <attribute name="title"><string>Visualization</string></attribute>
+      <layout class="QGridLayout" name="visualizationLayout">
+       <item row="0" column="0" colspan="4"><widget class="QLabel" name="visualizationInfoLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>A visualization step shows a domain's quantity; a layers step sets the visualization workspace.</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="domainLabel"><property name="text"><string>Domain</string></property></widget></item>
+       <item row="1" column="1"><widget class="QComboBox" name="domainCombo"/></item>
+       <item row="1" column="2"><widget class="QLabel" name="quantityLabel"><property name="text"><string>Quantity</string></property></widget></item>
+       <item row="1" column="3"><widget class="QComboBox" name="quantityCombo"/></item>
+       <item row="2" column="0" colspan="2"><widget class="QCheckBox" name="animateCheck"><property name="text"><string>Animated</string></property></widget></item>
+       <item row="2" column="3"><widget class="QPushButton" name="applyVisualizationButton"><property name="text"><string>Apply to Step</string></property><property name="toolTip"><string>The selected visualization step shows this domain's quantity</string></property></widget></item>
+       <item row="3" column="0" colspan="3"><widget class="QLabel" name="layersInfoLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>The visualization workspace's layers as they are now, as a state the step restores (all at once, or none).</string></property></widget></item>
+       <item row="3" column="3"><widget class="QPushButton" name="useLayersButton"><property name="text"><string>Use Workspace Layers</string></property><property name="toolTip"><string>The selected layers step (or a new one after the selected step) replaces the workspace's layers with the ones shown now</string></property></widget></item>
+       <item row="4" column="0"><spacer name="visualizationSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="notesTab">
+      <attribute name="title"><string>Notes</string></attribute>
+      <layout class="QGridLayout" name="notesLayout">
+       <item row="0" column="0"><widget class="QLabel" name="notesTextLabel"><property name="text"><string>Notes</string></property></widget></item>
+       <item row="0" column="1"><widget class="QPlainTextEdit" name="notesEdit"><property name="placeholderText"><string>For the presenter, never shown or spoken</string></property></widget></item>
+       <item row="0" column="2"><widget class="QLabel" name="talkingPointsLabel"><property name="text"><string>Talking points</string></property></widget></item>
+       <item row="0" column="3"><widget class="QPlainTextEdit" name="talkingPointsEdit"><property name="placeholderText"><string>One per line</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="explanationLabel"><property name="text"><string>Explanation</string></property></widget></item>
+       <item row="1" column="1"><widget class="QPlainTextEdit" name="explanationEdit"><property name="placeholderText"><string>The scientific explanation</string></property></widget></item>
+       <item row="1" column="2"><widget class="QLabel" name="keyResultsLabel"><property name="text"><string>Key results</string></property></widget></item>
+       <item row="1" column="3"><widget class="QPlainTextEdit" name="keyResultsEdit"><property name="placeholderText"><string>One per line</string></property></widget></item>
+       <item row="2" column="0"><widget class="QLabel" name="warningsLabel"><property name="text"><string>Warnings</string></property></widget></item>
+       <item row="2" column="1"><widget class="QPlainTextEdit" name="warningsEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="placeholderText"><string>One per line</string></property></widget></item>
+       <item row="2" column="2"><widget class="QLabel" name="notesSecondsLabel"><property name="text"><string>Narration (s)</string></property></widget></item>
+       <item row="2" column="3"><widget class="QDoubleSpinBox" name="notesSecondsSpin"><property name="toolTip"><string>The suggested duration of the narration; 0: none</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>600.000000000000000</double></property></widget></item>
+       <item row="3" column="3"><widget class="QPushButton" name="applyNotesButton"><property name="text"><string>Apply Notes</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="demonstrationTab">
+      <attribute name="title"><string>Demonstration</string></attribute>
+      <layout class="QGridLayout" name="demonstrationLayout">
+       <item row="0" column="0"><widget class="QLabel" name="profileNameLabel"><property name="text"><string>Name</string></property></widget></item>
+       <item row="0" column="1"><widget class="QLineEdit" name="profileNameEdit"/></item>
+       <item row="0" column="2"><widget class="QLabel" name="profileStatusLabel"><property name="text"><string>Status</string></property></widget></item>
+       <item row="0" column="3">
+        <widget class="QComboBox" name="profileStatusCombo">
+         <item><property name="text"><string>available</string></property></item>
+         <item><property name="text"><string>partial</string></property></item>
+         <item><property name="text"><string>planned</string></property></item>
+        </widget>
+       </item>
+       <item row="1" column="0"><widget class="QLabel" name="profileDescriptionLabel"><property name="text"><string>Description</string></property></widget></item>
+       <item row="1" column="1" colspan="3"><widget class="QLineEdit" name="profileDescriptionEdit"/></item>
+       <item row="2" column="0"><widget class="QLabel" name="audienceLabel"><property name="text"><string>Audience</string></property></widget></item>
+       <item row="2" column="1"><widget class="QLineEdit" name="audienceEdit"/></item>
+       <item row="2" column="2"><widget class="QLabel" name="profileDomainLabel"><property name="text"><string>Domain</string></property></widget></item>
+       <item row="2" column="3"><widget class="QLineEdit" name="profileDomainEdit"/></item>
+       <item row="3" column="0"><widget class="QLabel" name="objectiveLabel"><property name="text"><string>Objective</string></property></widget></item>
+       <item row="3" column="1" colspan="3"><widget class="QLineEdit" name="objectiveEdit"><property name="placeholderText"><string>The scientific objective</string></property></widget></item>
+       <item row="4" column="0"><widget class="QLabel" name="learningLabel"><property name="text"><string>Learning objectives</string></property></widget></item>
+       <item row="4" column="1"><widget class="QPlainTextEdit" name="learningEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="placeholderText"><string>One per line</string></property></widget></item>
+       <item row="4" column="2"><widget class="QLabel" name="limitationsLabel"><property name="text"><string>Limitations</string></property></widget></item>
+       <item row="4" column="3"><widget class="QPlainTextEdit" name="limitationsEdit"><property name="maximumSize"><size><width>16777215</width><height>48</height></size></property><property name="placeholderText"><string>One per line</string></property></widget></item>
+       <item row="5" column="0"><widget class="QLabel" name="projectLabel"><property name="text"><string>Project</string></property></widget></item>
+       <item row="5" column="1"><widget class="QLineEdit" name="projectEdit"><property name="toolTip"><string>The example project it opens, relative to the resources</string></property></widget></item>
+       <item row="5" column="2"><widget class="QLabel" name="workspaceLabel"><property name="text"><string>Workspace</string></property></widget></item>
+       <item row="5" column="3"><widget class="QLineEdit" name="workspaceEdit"><property name="toolTip"><string>The panel shown first</string></property></widget></item>
+       <item row="6" column="0"><widget class="QLabel" name="initialCameraLabel"><property name="text"><string>Initial camera</string></property></widget></item>
+       <item row="6" column="1"><widget class="QLineEdit" name="initialCameraEdit"><property name="toolTip"><string>JSON, like a camera step's parameters; applied after the project opens</string></property></widget></item>
+       <item row="6" column="2"><widget class="QLabel" name="initialVisualizationLabel"><property name="text"><string>Initial visualization</string></property></widget></item>
+       <item row="6" column="3"><widget class="QLineEdit" name="initialVisualizationEdit"><property name="toolTip"><string>JSON: {"domain": "quantity"}</string></property></widget></item>
+       <item row="7" column="0"><widget class="QLabel" name="simulationLabel"><property name="text"><string>Simulation</string></property></widget></item>
+       <item row="7" column="1"><widget class="QLineEdit" name="simulationEdit"><property name="toolTip"><string>The initial simulation configuration, as described (JSON)</string></property></widget></item>
+       <item row="7" column="2"><widget class="QLabel" name="budgetLabel"><property name="text"><string>Time limit (s)</string></property></widget></item>
+       <item row="7" column="3"><widget class="QDoubleSpinBox" name="budgetSpin"><property name="toolTip"><string>An unattended run's time limit; 0: none</string></property><property name="decimals"><number>0</number></property><property name="maximum"><double>86400.000000000000000</double></property></widget></item>
+       <item row="8" column="0"><widget class="QLabel" name="durationMinutesLabel"><property name="text"><string>Minutes</string></property></widget></item>
+       <item row="8" column="1"><widget class="QDoubleSpinBox" name="durationMinutesSpin"><property name="decimals"><number>1</number></property><property name="maximum"><double>600.000000000000000</double></property></widget></item>
+       <item row="8" column="2"><widget class="QPushButton" name="saveProfileButton"><property name="text"><string>Save Profile As...</string></property></widget></item>
+       <item row="8" column="3"><widget class="QPushButton" name="applyProfileButton"><property name="text"><string>Apply</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="recordingTab">
+      <attribute name="title"><string>Recording</string></attribute>
+      <layout class="QGridLayout" name="recordingLayout">
+       <item row="0" column="0"><widget class="QLabel" name="recordingProfileLabel"><property name="text"><string>Recording profile</string></property></widget></item>
+       <item row="0" column="1"><widget class="QComboBox" name="recordingProfileCombo"><property name="toolTip"><string>What Demo Studio preselects for a recording of this demonstration</string></property></widget></item>
+       <item row="1" column="0" colspan="2"><widget class="QLabel" name="recordingInfoLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+       <item row="2" column="0" colspan="2"><widget class="QCheckBox" name="packageCheck"><property name="text"><string>With a presentation package</string></property></widget></item>
+       <item row="3" column="1"><widget class="QPushButton" name="applyRecordingButton"><property name="text"><string>Apply</string></property></widget></item>
+       <item row="4" column="0"><spacer name="recordingSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="validationTab">
+      <attribute name="title"><string>Validation</string></attribute>
+      <layout class="QVBoxLayout" name="validationLayout">
+       <item>
+        <layout class="QHBoxLayout" name="validationTopLayout">
+         <item><widget class="QPushButton" name="validateButton"><property name="text"><string>Check</string></property><property name="toolTip"><string>Check the demonstration before it runs: physics engines, datasets, geometry, visualization, step dependencies, camera, recording and output</string></property></widget></item>
+         <item><widget class="QLabel" name="validationSummaryLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTreeWidget" name="validationTree">
+         <property name="rootIsDecorated"><bool>false</bool></property>
+         <column><property name="text"><string>Severity</string></property></column>
+         <column><property name="text"><string>Part</string></property></column>
+         <column><property name="text"><string>Step</string></property></column>
+         <column><property name="text"><string>Problem</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
     </widget>
    </item>
    <item>

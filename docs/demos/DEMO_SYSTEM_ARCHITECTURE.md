@@ -1,12 +1,14 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..027. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000309.
+**Requirements:** RES-DEMO-001..031. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000309, ADR-000310, ADR-000311, ADR-000313, ADR-000317, ADR-000320.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
 demos/tours/               tours: several demonstrations in sequence
 demos/cameras/             camera bookmarks every demonstration can use (RES-DEMO-024)
+demos/components/          reusable components: camera sequences, visualization presets, presentation
+                           sequences, annotation sets, recording profiles, data displays (RES-DEMO-029)
 src/core/demo/Demo         formats: profile (with its definition and numerical verification
                            criteria), sequence, run manifest; validation; library; SHA-256
 src/core/demo/RunState     the run's states and their transitions, run modes, step operations,
@@ -16,6 +18,15 @@ src/core/demo/Recording    the video: frame list and encoder arguments from fram
                            the frame clock; two recordings compared; the encoder's settings
                            and progress; recording profiles; the presentation package's texts
 src/core/demo/Tour         tours: format, optional stops, the introduction step
+src/core/demo/Versioning   the formats' versions and histories, the migration chain, a migrated
+                           file's text (DEMO_VERSIONING.md)
+src/core/demo/Package      demonstration packages: plan, write, check, import, the user's imported
+                           demonstrations (DEMO_PACKAGES.md)
+src/core/demo/Coverage     the coverage registry (demos/coverage.json) assessed against the
+                           demonstrations, and its report (DEMO_COVERAGE_SYSTEM.md)
+src/core/demo/Assets       the assets of every demonstration with their provenance, the asset
+                           records (demos/assets/<id>/assets.json), result summaries and the
+                           generated catalog (DEMO_ASSETS.md, DEMO_CATALOG.md)
 src/core/demo/CameraChoreography  camera shots: keyframes, easing, transitions, paths, operations,
                            bookmarks and camera safety; pure mathematics (CAMERA_CHOREOGRAPHY.md)
 src/core/demo/PresentationTimeline  a sequence laid out in time (nine lanes, open waits) and the
@@ -25,6 +36,13 @@ src/core/demo/VisualizationChoreography  layer transitions, spotlights, the view
 src/core/demo/ScientificAnimation  what a dataset's time is (transient, reconstructed, harmonic, modal),
                            the one clock of a playback, how layers follow it, the graph
                            (SCIENTIFIC_ANIMATION.md)
+src/core/demo/DemoAuthoring  the authoring workspace's checked edits: steps from templates, content,
+                           notes, camera keys, visualization states, the profile (DEMONSTRATION_AUTHORING.md)
+src/core/demo/DemoValidation  a demonstration checked before a run against what the installation
+                           provides: engines, datasets, geometry, visualization, dependencies,
+                           camera, recording, output, components
+src/core/demo/DemoComponents  reusable components: the format, parameters, `use` steps and `set` annotations
+                           expanded, the timeline of uses, components from steps (REUSABLE_COMPONENTS.md)
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
 src/app/CameraDirector     plays a camera shot in the viewport, on the wall clock or frame by frame
@@ -34,18 +52,22 @@ src/app/LayerAnimator      plays layer transitions through the visualization wor
 src/app/SimulationAnimator plays a scientific animation: every view set from one clock and read back;
                            the clock's statement and graph painted over the viewport
 src/app/AnnotationOverlay  a step's annotations over the window, screen or world anchored, timed
-src/app/PresentationEditor the presentation timeline and its editor (forms/PresentationEditor.ui,
-                           TimelineView)
+src/app/PresentationEditor the authoring workspace around the presentation timeline
+                           (forms/PresentationEditor.ui, TimelineView)
 src/app/NarrationOverlay   the narration over the window (forms/NarrationOverlay.ui)
 src/app/NarrationVoice     runs the voice command, espeak-ng and the audio player
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)
+src/app/DemoAssetCapture   a demonstration's preview, thumbnail and result summary from a run
 src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
 src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
                            --demo-clock, --compare-demo-runs, --recording-profile, --demo-crf,
                            --demo-bitrate, --demo-preset, --demo-antialiasing,
-                           --demo-render-quality, --demo-package, --capture-screenshots,
+                           --demo-render-quality, --demo-package, --migrate-demo, --export-demo,
+                           --import-demo, --demo-coverage, --capture-screenshots,
                            --run-workflow, --presenter, --window-size
+                           --demo-assets, --demo-preview-step, --demo-catalog
 tools/narration/           voice commands for local speech engines (none bundled)
+tools/demo/                benchmarks of the demonstrations (DEMO_REGRESSION_TESTING.md)
 ```
 
 The demonstration infrastructure is separate from the physics: `src/core/demo`
@@ -149,6 +171,9 @@ manifest. The viewport's antialiasing is a property of its OpenGL format:
 ## Data safety
 
 A demonstration opens its own project (the user is asked about unsaved
-changes first). Steps that store data next to the project use
+changes first). An imported demonstration lives in the user's demonstrations
+folder, never among the resources; its paths resolve there first. A
+demonstration package leaves out the user's own files unless the user
+authorizes them, and never records where they lie (`DEMO_PACKAGES.md`). Steps that store data next to the project use
 `copyToRunDirectory`, so nothing is written among the bundled examples. No
 step can authorize a physical output.

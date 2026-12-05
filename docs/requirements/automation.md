@@ -284,6 +284,20 @@ fixed delay; a failed simulation fails its step; a time limit fails a step.
 The same demonstration from a clean state calculates the same values.
 *Verification:* `DemoStudioTest.ARunIsReproducibleAndRecordedInItsManifest`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): what a difference between two
+recordings means.* Every difference `compareRecordings` (and
+`--compare-demo-runs`) finds is classed: scientific (the configuration,
+versions, solvers, datasets, seeds; the steps' outcomes, results, captions,
+narration and sounds; the simulated instant a frame shows), presentation (the
+clock, the camera, the visualization settings, the frames' times, steps, views
+and callouts, their number, the video's properties) or rendering (a frame's
+pixels only). Two recordings whose only differences are rendering ones are
+scientifically reproduced with an acceptable rendering variation; a scientific
+difference never is. The comparison states its verdict and the count of each
+class. A bundled demonstration recorded twice on the frame clock from identical
+configurations is reproduced frame by frame.
+*Verification:* `DemoRecordingChecks.*` (`tests/core/test_demo_recording_checks.cpp`), `DemoRegressionTest.ABundledDemonstrationRecordedTwiceIsReproducedFrameByFrame`; `docs/demos/DEMO_REGRESSION_TESTING.md`.
+
 ### RES-DEMO-006 — Real capabilities only
 
 Every result is calculated in the run; synthetic data is labelled; partial
@@ -305,13 +319,98 @@ solver settings, screenshots, notes, status, timestamps, per-step outcomes.
 
 Overview, acoustic focusing, passive focusing, mechanical resonance, RF
 antennas, inverse design, experimental correlation (partial), Python
-automation. *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.
+automation.
+
+Upgraded to the presentation system without changing their scientific
+objectives (REQ-CHAT-20261128-047; `docs/demos/DEMOS_A_TO_H_UPGRADE.md`):
+- **Definition.** Each gives its whole definition (RES-DEMO-022) and checks
+  numbers it computes against independent references: the pressure at the
+  targets of A, B, F and H against the coherent sum of the elements'
+  pressures (the sum of A_i / r_i from the array's geometry, within 1 %); C's
+  field maximum on the paraboloid's axis; D's first mode against the Euler-Bernoulli cantilever; E's
+  directivity against the half-wave dipole's 1.643 and its input resistance
+  against 73.1 ohm; F's best focal pressure against the analytical optimum
+  (the coherent sum of A_i / r_i); G's calibrated permittivity and loss
+  tangent against the values its synthetic data were generated with. An
+  acoustic field step records its maximum and where it lies, the same beyond
+  one wavelength from every source, the pressure at every probe and target,
+  the grid spacing and the frequency; an antenna analysis its input impedance, directivity and
+  frequency.
+- **Presentation.** Camera cuts become eased shots (a pose stays only where
+  it repeats the initial view), with orbits round C's reflector and E's
+  dipole; scene dissolves where the picture changes; world annotations on the
+  objects the narration names; computed numbers on screen. Shots and
+  dissolves are short, because an unattended run is timed on the wall clock.
+- **Visualization choreography.** B keeps its in-phase and focused fields as
+  layers of their own (a `layers` import may name the results it keeps,
+  `as`), adds the focused field's wavefronts, and compares the two as a wipe.
+- **Demonstration G.** After the Touchstone comparison, G calibrates the
+  laboratory's dielectric sheet on its first synthetic run and validates the
+  calibration on the repeat run, never on the calibration's own data. G stays
+  partial: the laboratory imports no Touchstone file and has no antenna model,
+  so the dipole's own data are compared, not calibrated.
+- **Kept.** The steps the tests read keep their ids and results.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults` (every check of A–H passes in the run); `DemoCatalogUpgrade.*` (`tests/core/test_demo_catalog_upgrade.cpp`); `DemoCatalogUpgradeTest.*` (`tests/app/test_demo_catalog_upgrade.cpp`).
+
+*Amended 2026-12-04 (REQ-CHAT-20261204-002):* every bundled demonstration of
+the catalog (`demos/profiles`, A-H and those added since) is verified by a test
+case of its own, made from the catalog when the test program starts, so a new
+demonstration is covered with no change to the test, each case stays well
+inside the runner's per-case watchdog, and a failure names its demonstration:
+`DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/<id>`
+(the id with `-` written `_`, e.g. `.../demo_b_acoustic_focusing`). Each case
+starts from a clean application and checks what the single case checked for
+every demonstration in turn: the run completes, every step is done, the run
+manifest is written and the project's SHA-256 is recorded (demonstration H is
+skipped when Python is not available). `DemoStudioTest.EveryBundledDemonstrationHasItsOwnCase`
+checks the whole catalog quickly: at least A-H, and one case for each
+demonstration the application lists, none missing and none left over.
+
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): each demonstration's case checks
+its progression.* Besides completing, each step of each bundled demonstration
+begins only after the one before it finished, in order; every calculating step
+has recorded its result when it finishes; every `capture` step's image is in
+the run folder at the size the manifest records; the manifest lists every step
+of the sequence in order and every verification criterion passed. Every
+bundled demonstration is also stopped in its first steps in presenter mode
+(cancelled, nothing after the stop run, no calculation left running, the
+manifest says so), restarted from its first step, stopped again, and presenter
+mode gives the layout back.
+*Verification:* `DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/<id>`, `DemoRegressionTest/EveryDemonstrationStopsRestartsAndGivesTheLayoutBack/<id>`.
 
 ### RES-DEMO-010 — Asset library and recording preparation
 
 `demos/` (profiles, sequences, presenter notes, assets, screenshots, reports,
 manifest); fixed window sizes and unattended runs for recording.
 *Verification:* `Demo.EveryBundledDemonstration...`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+*Amended 2026-12-04 (REQ-CHAT-20261128-055, ADR-000320): demonstration assets
+and the catalog.*
+- **Eight kinds of asset, each with its provenance.** Every demonstration's
+  thumbnail, preview image, screenshots, camera sequences, narration, captions,
+  exported videos and scientific result summary are listed with where each is
+  and where it comes from (captured, derived, computed, authored, supplied).
+  Only what cannot be made from the demonstration's own files is kept in
+  `demos/assets/<id>/`: the preview (the main window after a named step of a
+  recorded run, at most 960 pixels wide), its thumbnail (320 pixels) and the
+  run's scientific result summary (`results.json`: identity, verification
+  results, the numbers of its calculating steps, exports; no machine path).
+  Videos are never kept in the repository.
+- **Asset records.** `demos/assets/<id>/assets.json` (`resonant.demo-assets`,
+  version 1) lists each kept file with its kind, provenance, how it was made,
+  size and SHA-256, the recorded run and the command that makes it again; a
+  wrong record is refused with the reason, and a file missing, changed or not
+  listed is reported. `resonant --run-demo <id> --demo-assets <folder>
+  [--demo-preview-step <step>]` writes them only when the run completes.
+- **The catalog.** `resonant --demo-catalog <file>` generates
+  `docs/demos/DEMO_CATALOG.md`: for every demonstration its name, status,
+  scientific objective, duration, required capabilities (the calculations its
+  sequence runs, declared physics, requirements, project, workspace), preview
+  image, visualization techniques, execution instructions, limitations, story,
+  checks, recorded run and assets. The committed catalog is the one generated
+  from the repository; every runnable bundled demonstration has its kept
+  assets. Demo Studio shows the thumbnail and where it comes from.
+*Verification:* `DemoAssets.*` (`tests/core/test_demo_assets.cpp`), `DemoAssetsTest.*` (`tests/app/test_demo_assets.cpp`); `docs/demos/DEMO_ASSETS.md`.
 
 ### RES-DEMO-011 — Flagship scenarios with checked readiness
 
@@ -574,6 +673,16 @@ frame.
   application. (REQ-CHAT-20261128-042, ADR-000280)
 *Verification:* `DemoRecording.TheEncoderSettingsReachFfmpegAndAreChecked`, `TheEncodersProgressIsReadFromItsOwnLines`, `TheRecordingProfilesAreValidAndSayWhatTheyAreFor`, `APresentationPackageSaysWhatTheRecordingIsWithoutTheApplication`; `DemoWalkthroughTest.ARecordingProfileMakesTheVideoItIsCheckedAndThePackageStandsAlone`, `DemoStudioRecordsWithAProfileAndSaysHowItWent`; the validation table in `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): every frame once, the sound in
+step.* A recording's frame index is checked when the frames end: every frame
+named once, numbered from 0 without a gap, after the frame before it, and on
+the frame clock frame k at k / fps; the result is in the manifest
+(`frames.check`) and a finding is a recording error. The video's check also
+compares the frame count of its picture stream with the plan's (a frame
+missing or repeated) and the sound track's length with the picture's (within a
+frame and 0.1 s). No frame of a recording is of one colour.
+*Verification:* `DemoRecordingChecks.*`, `DemoWalkthroughTest.OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`, `DemoRegressionTest.ABundledDemonstrationRecordedTwiceIsReproducedFrameByFrame`.
+
 ### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
 
 Before Demo Studio is extended into a presentation and video-production system
@@ -639,9 +748,10 @@ fields are added to version 1 of the format:
   and the time limit.
 - **Bundled.** Demonstration D (mechanical resonance) gives the whole
   definition. It checks its first natural frequency against the
-  Euler-Bernoulli cantilever (16.33 Hz, within 3 %). The other bundled
-  demonstrations gain their definitions when they are upgraded (Prompt 29,
-  step 15). (REQ-CHAT-20261128-034, ADR-000297)
+  Euler-Bernoulli cantilever (16.33 Hz, within 3 %). Since
+  REQ-CHAT-20261128-047 demonstrations A–H all give theirs, each with checks
+  against independent references (RES-DEMO-009). (REQ-CHAT-20261128-034,
+  ADR-000297)
 *Verification:* `DemoDefinition.AProfileDescribesItsObjectivesConfigurationAndChecksAndKeepsThemThroughJson`, `AWrongDefinitionIsRefusedWithTheReason`, `AProfileMatchesItsSequenceCapabilitiesStepsAndExports`, `ACriterionChecksTheComputedNumberAndSaysWhy`, `MarkersWaitsAndVerificationStepsAreCheckedBeforeARun`, `DemonstrationDDescribesEveryPartOfItsDefinitionAndChecksItsFirstModeAgainstTheory`; `DemoStudioTest.AProfilesInitialViewNumericalChecksAndTimeBudgetApplyToItsRun`, `EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's check against its computed modes).
 
 ### RES-DEMO-023 — Demonstration execution: explicit states, step operations and failure recovery
@@ -744,14 +854,22 @@ it: only the viewport's camera moves.
   breaks a rule is refused with the reason, as is any break in mode
   `check`; `off` must be asked for. Limits never pull the camera away from
   where the shot starts.
+- **Always a number.** A camera with a NaN or an infinity in any of its
+  numbers is never played, applied or recorded. Such a shot is refused in
+  every safety mode, `off` included. The director, and the presentation
+  controllers' eases (`render::CameraPose`), keep the viewport's camera
+  rather than apply one. A recorded frame or keyframe has no pose for it,
+  and the recording reports the error. A bookmark cannot save one.
+  (REQ-CHAT-20261204-001)
 - **Deterministic.** A shot is a function of its time. On the frame clock
   (RES-DEMO-019) it moves by one frame's time per frame. The step's result
   records the plan, the end camera and the safety report. The reproduction
   record keeps the camera after each step, with its field of view; Back
   shows a shot's end again without moving.
-- **Not required.** Sequences without shots behave as before. The bundled
-  demonstrations keep their cuts until they are upgraded (Prompt 29 step 15,
-  REQ-CHAT-20261128-047); demonstration D orbits its beam.
+- **Not required.** Sequences without shots behave as before. Demonstrations
+  A–H move by eased shots since REQ-CHAT-20261128-047 (D orbits its beam, C
+  its reflector, E its dipole); the later demonstrations keep the camera their
+  own controllers or steps give them.
   (REQ-CHAT-20261128-036, ADR-000305)
 *Verification:* `DemoCamera.*` (`tests/core/test_demo_camera.cpp`); `DemoCameraTest.*` (`tests/app/test_demo_camera.cpp`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's orbit).
 
@@ -940,3 +1058,238 @@ simulation time or phase and data, never by a wall-clock effect.
   bell's and pendulum's own playbacks are unchanged.
   (REQ-CHAT-20261128-039, ADR-000309)
 *Verification:* `ScientificAnimation.*` (`tests/core/test_scientific_animation.cpp`); `ScientificAnimationTest.*` (`tests/app/test_scientific_animation.cpp`).
+### RES-DEMO-028 — Demonstration authoring: the authoring workspace and validation before a run
+
+Demo Studio's **Author...** opens the authoring workspace of the selected
+demonstration (`docs/demos/DEMONSTRATION_AUTHORING.md`). It is the
+presentation editor of RES-DEMO-025, extended to the whole demonstration
+(`src/core/demo/DemoAuthoring`, `src/app/PresentationEditor` with
+`forms/PresentationEditor.ui`). There is still one representation of a
+demonstration: its profile and its sequence. Every edit is checked like a file
+and refused with the reason.
+- **Metadata.** The profile's name, status, description, audience, domain,
+  objective, learning objectives, limitations and duration.
+- **Initial configuration.** The project, the first workspace, the initial
+  camera and visualization, the simulation configuration and the time budget
+  (RES-DEMO-022).
+- **Sequence steps.** A step is added after the selected one from a template
+  of its action: the parameters it needs, with placeholders where only the
+  author knows (an object's name). A step is duplicated (new id, its own
+  screenshot or export file) or removed. Removing a step that another step
+  reads is refused. Its whole content is written: id, description,
+  parameters, expected state, time limit, failure behaviour, caption with its
+  provenance, narration and annotations. A renamed step takes what reads it
+  along (verification steps, numbers shown, the profile's checks).
+- **Camera keyframes.** A camera step takes keys from the viewport's camera
+  as it is (target, yaw, pitch, distance, field of view, at a time). A key is
+  set again from the view, removed, or shown in the viewport. The step
+  becomes a keyframe track of RES-DEMO-024.
+- **Visualization states.** A visualization step's domain, quantity and
+  animation. The visualization workspace's layers, as they are, become a
+  `layers` state (an ensemble that replaces the stack, RES-DEMO-026).
+- **Timeline events.** The timeline edits of RES-DEMO-025 (duration, pace,
+  place, transition, annotation times), plus when the narration begins.
+  Recording markers are `marker` steps.
+- **Presenter notes.** Free text, talking points, explanation, key results,
+  warnings and the suggested narration duration (RES-DEMO-017).
+- **Recording configuration.** The profile's default recording profile and
+  presentation package (RES-DEMO-020, RES-DEMO-022).
+- **Files.** The sequence and the profile are saved as files. A new
+  demonstration starts as a profile and a sequence of one step.
+
+**Validation before a run** (`src/core/demo/DemoValidation`). A
+demonstration is checked against what the installation and the machine
+provide. The check has eight parts (a ninth, **components**, checks the
+reusable components it uses first, RES-DEMO-029), and each problem names the
+part, the step and what is missing:
+- **Physics engines.** Every calculation of the sequence (a `run`'s kind, a
+  workflow, Python, measured data, the wave experiment, the bell, the
+  pendulum) and every capability and requirement of the profile is provided.
+  Python runs, the workflows exist, the run kinds are known.
+- **Datasets.** The profile's data files and the data files its steps import
+  exist.
+- **Geometry references.** Every project it opens exists and can be read.
+  The objects its steps select, expect, calculate on, annotate or frame are in
+  that project's scene. An object that an earlier step may create (a project
+  action, a workflow, Python) is a warning.
+- **Visualization references.** Domains and quantities, the `layers`
+  operations, the layers they name (known after a `clear`) and the saved
+  states compared or restored.
+- **Step dependencies.** A number shown, a verification, a computed sound
+  and a presentation's later operations (after `prepare`) come after the step
+  that makes what they read. The profile's checks read existing steps and
+  written files.
+- **Camera paths.** Shots, keyframes and paths are valid, the bookmarks
+  exist (bundled, the user's or the sequence's own) and the objects they
+  frame are in the scene.
+- **Recording configuration.** Recording profiles exist, the frame rate,
+  an encoder (ffmpeg) for a video, and supplied sounds and voice-overs. A
+  voice without a synthesizer is a warning.
+- **Output locations.** The output folder is (or can be) a writable folder.
+  Low free space for a recording is a warning, and so is a file written
+  twice.
+
+An error means the run would fail or could not record. A warning means it
+may not show what was meant. Demo Studio's **Check** shows the report for the
+recording options chosen. Run and a tour do not start a demonstration with
+errors, and say why. The workspace's **Play** refuses one too and lists the
+problems under **Validation**. Every run records its report in the manifest
+(`validation`). The engine's `start()` of a sequence of its own (automation,
+tests) records the report and leaves refusing to its caller. Every bundled
+demonstration passes with no error. (REQ-CHAT-20261128-044, ADR-000311)
+*Verification:* `DemoAuthoring.*`, `DemoValidation.*` (`tests/core/test_demo_authoring.cpp`); `DemoAuthoringTest.*` (`tests/app/test_demo_authoring.cpp`); `PresentationTimelineTest.*` (the timeline editor unchanged).
+
+### RES-DEMO-029 — Reusable demonstration components
+
+Parts of a demonstration are written once and used by many
+(`docs/demos/REUSABLE_COMPONENTS.md`, `src/core/demo/DemoComponents`). A
+component is a file (`resonant.demo-component`, version 1) with an id, a
+kind, a name, a description, declared parameters (`${name}` in its body, with
+or without a default) and a body of its kind:
+- **Camera sequences** (`camera-sequence`): camera steps (RES-DEMO-024).
+- **Visualization presets** (`visualization-preset`): the parameters of one
+  `visualization` or `layers` step (RES-DEMO-026).
+- **Presentation sequences** (`presentation-sequence`): steps of any action,
+  with their narration, paces and annotations (RES-DEMO-025).
+- **Annotation sets** (`annotation-set`): annotations.
+- **Recording profiles** (`recording-profile`): a recording profile's
+  settings (RES-DEMO-020). It is offered after the built-in profiles and never
+  replaces one.
+- **Scientific data displays** (`data-display`): steps that show a result,
+  with the numbers an earlier step computed as `value` annotations (never
+  typed in).
+
+**Where they are.** Bundled components are in `demos/components/`, one of each
+kind at least. The user's are in `components/` of the user's data folder, and
+a user's component replaces a bundled one with the same id. Every component is
+checked when it is read, like the steps, annotations or recording profile it
+describes. A broken file is reported.
+
+**Use.** A sequence names a component with a `use` step (`component`, `with`)
+or, for an annotation set, with an annotation of kind `set` (`set`, `with`).
+Before a demonstration is checked (RES-DEMO-028), laid out on the timeline
+(RES-DEMO-025) or run, every use is expanded:
+- the component's steps take the use step's place, with ids
+  `<use>.<step>`;
+- the use step's narration, caption, description, notes, annotations and
+  transition go with the first of them, its pace with the last;
+- the set's annotations take the set annotation's place.
+
+The expanded sequence is checked like any other. A missing component or
+parameter, an undeclared parameter, a component of a kind that does not fit,
+or a number read before it is calculated refuses the run and names the use.
+Components do not use other components.
+
+**Records.** A run's reproduction record lists every use
+(`reproduction.components`): the step, the component, its kind, origin,
+version, SHA-256, parameters and the steps it became.
+
+**Authoring.** The authoring workspace inserts a component (**Use**) and lays
+a use out on the timeline as the steps it becomes. **Save as Component...**
+saves the selected step as a camera sequence, visualization preset,
+presentation sequence or data display, or its annotations as an annotation
+set, among the user's components. Demo Studio and the workspace offer the
+components' recording profiles. The validation gains a ninth part,
+**components**. A component of this user's is a warning there: another
+installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
+
+**Versions and packages.** A component file is read through the versioning
+migrations of RES-DEMO-030: an older version is read as the current one; a
+file without a version, older than the oldest supported or written by a newer
+Resonant is refused with the reason. An imported demonstration package's own
+components (`demos/components/` in its folder) are loaded with it, after the
+bundled and the user's, and its uses resolve to them; a package's component
+replaces a bundled or user one of the same id for that demonstration only,
+and its runs record the origin `package`. The import refuses a package whose
+component does not read. (REQ-CHAT-20261204-005)
+*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`; `DemoPackage.AnImportedPackagesOwnComponentsLoadWithItAndItsUsesResolveToThem`, `DemoPackagesTest.AnImportedDemonstrationRunsWithTheComponentItsPackageBrought`.
+### RES-DEMO-030 — Demonstration versioning, migration, and demonstration packages
+
+- **Versioned formats.** Every demonstration file format (profile,
+  sequence, tour, camera bookmarks, package, run manifest) has a version, the
+  oldest version this application reads and a history (when, by which
+  request, what changed), in one registry (`src/core/demo/Versioning`). A
+  profile also has its own revision, `profileVersion`, beside the sequence's
+  `sequenceVersion`; the run manifest's `definition` records both, the
+  format the profile was written in, and its origin (bundled or imported).
+- **Profile format version 2.** `profileVersion` is required, and the texts
+  of `data` become `datasets`: each with its file (or a description), its
+  origin (measured, synthetic, computed, supplied, unstated), source, licence
+  and whether it may be passed on.
+- **Compatibility.** An older file is read through a chain of migrations,
+  one per version step, in memory; the file itself is not changed. What the
+  migration changed, and what the author should check (a dataset whose origin
+  the old text did not state), is kept with the profile and shown in Demo
+  Studio. A file older than the oldest supported version, or newer than the
+  current one (written by a newer Resonant), is refused with the reason.
+- **Migration procedure.** `resonant --migrate-demo <file>
+  [--migrate-demo-output <file>]` prints the changes and writes the migrated
+  file, keeping its key order, indentation and escaping, so it differs only
+  where the migration changed it. When a format changes: its version is
+  raised, a migration step is added, the history entry is written, a file of
+  the old version is kept as a test fixture, and the bundled files are
+  migrated with the tool (`docs/demos/DEMO_VERSIONING.md`).
+- **Export.** A demonstration is exported as a package (a folder; Demo
+  Studio's Export Package..., or `--export-demo <id> --demo-package-output
+  <folder>`): its definition (profile and sequence, in the current format),
+  configuration (the projects it opens, with their geometry and material
+  references), datasets (the profile's, and the files its steps and projects
+  name), visualization and camera settings (in the definition, and the camera
+  bookmarks its camera steps name), narration recordings and sounds,
+  documentation (presenter notes, the help's screenshots it names, a
+  README.md), and the asset manifest `package.json`: every file with its
+  role, origin, provenance, licence, size and SHA-256, and what the package
+  holds by part.
+- **Licensing and provenance.** Files from Resonant's resources are passed on
+  under Resonant's licence. A dataset keeps the origin its profile states;
+  synthetic data is never a measurement. The user's own files (outside the
+  resources) and datasets marked not redistributable are left out unless the
+  user explicitly authorizes them; the authorization (who, on which terms) is
+  recorded. A file left out is listed by its name, role and reason, never by
+  where it lies on the user's machine, and the definition names it where the
+  package would hold it.
+- **Import.** A package is checked before anything is copied (Import
+  Package..., or `--import-demo <folder>`): its manifest's format and version;
+  every listed file inside the package, not a link, with its size and
+  SHA-256; the demonstration loading from it through the migrations, alone.
+  Only the listed files are copied, into the user's demonstrations folder,
+  where Demo Studio loads it marked as imported. An imported demonstration's
+  paths resolve in its own folder first, and its own reusable components load
+  with it (RES-DEMO-029); a component it carries must read through the
+  migrations (REQ-CHAT-20261204-005). A package cannot take the id of one
+  of the application's own demonstrations; an earlier import is replaced only
+  when asked. (REQ-CHAT-20261128-046, ADR-000310)
+*Verification:* `DemoVersioning.*` (`tests/core/test_demo_versioning.cpp`, with the version 1 profile of Demonstration G in `tests/data/demos/`); `DemoPackage.*` (`tests/core/test_demo_package.cpp`); `DemoPackagesTest.*` (`tests/app/test_demo_packages.cpp`); `docs/demos/DEMO_VERSIONING.md`, `docs/demos/DEMO_PACKAGES.md`.
+
+### RES-DEMO-031 — Demonstration coverage: a registry, its assessment and the report
+
+- **Registry.** The application's major capabilities are listed in
+  `demos/coverage.json` (`resonant.demo-coverage`, version 1): each with its
+  domain, whether it was in the earlier documentation coverage report or is
+  new, whether the application supports it (and what is missing when not), its
+  help topic, its documentation, the evidence a demonstration step must hold to
+  show it, the demonstrations meant to show it (a partial one with the part it
+  shows), what prepares a demonstration of it, screenshots and notes. Wrong
+  entries are refused with the reason.
+- **Categories.** Each capability is demonstrated, partially demonstrated,
+  demonstration prepared, not demonstrated or not currently supported, worked
+  out from the demonstrations as they are: a capability is demonstrated only
+  when an available demonstration it lists runs a step matching its evidence.
+  A listed demonstration without such a step does not count and is reported. A
+  screenshot or a panel on screen is never evidence.
+- **Model.** For each capability the report gives the demonstrations with the
+  steps that show it and their status, the demonstrations' scientific
+  objectives, the visualization techniques read from their sequences, the
+  verification status (numerically checked when a verification criterion reads
+  a step that shows it, checked by expected states, or shown and not checked),
+  the help topic and its status, the documentation, and the screenshots with
+  whether each is captured from the application.
+- **Report.** `resonant --demo-coverage <file>` writes
+  `docs/demos/DEMONSTRATION_COVERAGE.md`: the counts, every capability (existing
+  and new), what each demonstration shows, and the capabilities prepared, not
+  demonstrated and not supported. The committed report is the one generated
+  from the repository, and has no problem.
+- **Screenshots.** New genuine screenshots, captured from the running
+  application by the screenshot manifest, illustrate major capabilities that
+  had none, in their help topics. (REQ-CHAT-20261128-054, ADR-000317)
+*Verification:* `DemoCoverage.*` (`tests/core/test_demo_coverage.cpp`); the screenshots by `resonant --capture-screenshots help/screenshots/manifest.json` (evidence) and the help build; `docs/demos/DEMO_COVERAGE_SYSTEM.md`.

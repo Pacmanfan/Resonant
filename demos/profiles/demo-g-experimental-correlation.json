@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "2",
  "id": "demo-g-experimental-correlation",
  "name": "G. Experimental correlation",
  "description": "A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) is imported and compared with a dipole's simulated reflection.",
@@ -10,13 +11,61 @@
  "project": "examples/experiments/rf_experiments.resonant",
  "workspace": "experiments",
  "requires": [],
- "data": [
-  "examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)"
+ "datasets": [
+  {
+   "file": "examples/experiments/rlc_antenna_and_line.s2p",
+   "origin": "synthetic",
+   "source": "generated from the model of Resonant's simulated VNA (a series RLC antenna and a matched line), as its header states"
+  },
+  {
+   "file": "examples/laboratory/data/d-s11.csv",
+   "origin": "synthetic",
+   "source": "the layered model: a 5 mm sheet, permittivity 4.2, loss tangent 0.02, on a metal plate, 0.003 noise per component (its header)"
+  },
+  {
+   "file": "examples/laboratory/data/d-s11-repeat.csv",
+   "origin": "synthetic",
+   "source": "the same model with another noise realization: the independent repeat run (its header)"
+  }
+ ],
+ "objective": "Show how a model is compared with data, calibrated on one dataset and validated on another it has not seen.",
+ "learningObjectives": [
+  "a measurement record with its provenance",
+  "the difference between a model and data, frequency by frequency",
+  "calibration: the parameters the data determine, with their uncertainty",
+  "validation on an independent dataset, never on the calibration's own"
+ ],
+ "capabilities": [
+  "experiment-data",
+  "laboratory.import",
+  "laboratory.calibrate",
+  "laboratory.validate"
+ ],
+ "simulation": {
+  "analyses": [
+   "the dipole's reflection against the imported S-parameter file (Experiments)",
+   "the layered sheet's reflection fitted to the first run and checked on the repeat run (Laboratory)"
+  ],
+  "model": "the dipole's analytical impedance; the layered reflection model at normal incidence on a metal backing",
+  "projects": [
+   "examples/experiments/rf_experiments.resonant",
+   "examples/laboratory/d-dielectric-reflection.resonant"
+  ]
+ },
+ "geometry": [
+  "a 145 mm copper dipole added by the demonstration",
+  "a 5 mm dielectric sheet on an aluminium plate"
+ ],
+ "materials": [
+  "copper (the dipole)",
+  "the dielectric sheet: data-sheet permittivity 4.0 and loss tangent 0.01, calibrated in the run"
  ],
  "sequence": "demos/sequences/demo-g-experimental-correlation.json",
  "expected": [
   "a measurement record of the imported S11",
-  "a comparison record with error metrics"
+  "a comparison record with error metrics",
+  "the sheet's permittivity and loss tangent calibrated on the first run, identified, near the values the data were generated with",
+  "the calibration validated on the repeat run within the combined uncertainty"
  ],
  "camera": {},
  "visualization": {},
@@ -25,15 +74,50 @@
  ],
  "notes": "demos/presenter_notes/demo-g-experimental-correlation.md",
  "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "calibrated-permittivity",
+   "description": "the sheet's permittivity, calibrated on the first run, against the 4.2 the synthetic data were generated with (stated in the file), within 0.05",
+   "step": "lab-calibrate",
+   "pointer": "/parameters/0/estimate",
+   "unit": "1",
+   "min": 4.15,
+   "max": 4.25
+  },
+  {
+   "id": "calibrated-loss-tangent",
+   "description": "the sheet's loss tangent, calibrated on the first run, against the 0.02 the synthetic data were generated with, within 10 %",
+   "step": "lab-calibrate",
+   "pointer": "/parameters/1/estimate",
+   "unit": "1",
+   "min": 0.018,
+   "max": 0.022
+  },
+  {
+   "id": "independent-validation",
+   "description": "the fraction of the repeat run's 201 points within twice the combined uncertainty, against the least a valid model reaches: the normal coverage 0.954 less three binomial standard deviations, 0.91",
+   "step": "lab-validate",
+   "pointer": "/performance/0/fractionWithin",
+   "unit": "1",
+   "min": 0.91
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done"
  ],
  "limitations": [
-  "the data is synthetic",
-  "no calibration is applied to the imported data"
+  "the data are synthetic: they verify the method, not a material or an antenna",
+  "the dipole's Touchstone comparison applies no calibration: the laboratory imports neither Touchstone files nor has an antenna model, so the calibration is shown on the laboratory's dielectric reflection example"
  ],
  "remaining": [
-  "applying a calibration record to the data before the comparison",
+  "calibrating the dipole model against the Touchstone file (the laboratory has no Touchstone import and no antenna or RLC model)",
   "a live acquisition: every bundled experiment drives outputs, which a demonstration never authorizes"
  ],
  "story": {

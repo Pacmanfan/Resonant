@@ -7,6 +7,7 @@
 #pragma once
 
 #include "demo/CameraChoreography.h"
+#include "demo/Versioning.h"
 #include "foundation/Result.h"
 
 #include <nlohmann/json.hpp>
@@ -89,12 +90,17 @@ struct StepAnnotation {
     std::string color;              // #rrggbb; empty: the overlay's own
     double at = 0.0, seconds = 0.0;      // when it shows within its step: from `at`, for `seconds` (0: until the step ends)
     double fadeIn = 0.0, fadeOut = 0.0;  // seconds
+    // set (RES-DEMO-029): an annotation set, a reusable component, and its parameters; replaced by the set's
+    // annotations when the sequence is expanded (DemoComponents), so a run never shows a `set` itself.
+    std::string set;
+    nlohmann::json with = nlohmann::json::object();
     bool timed() const { return at > 0.0 || seconds > 0.0 || fadeIn > 0.0 || fadeOut > 0.0; }
 };
 // callout (a numbered marker and its label), label (a text box), arrow, leader (a label with a line
 // to what it names), highlight (a region), box (an object's bounding box), marker (a coordinate,
 // with its coordinates), value (a number this run computed, with its unit), quantity (a physical
-// quantity's name and unit, with its computed value when it has one), equation, legend.
+// quantity's name and unit, with its computed value when it has one), equation, legend; set (an annotation
+// set of the reusable components, RES-DEMO-029).
 const std::vector<std::string>& annotationKinds();
 nlohmann::json toJson(const StepAnnotation& a);
 Result<StepAnnotation> annotationFromJson(const nlohmann::json& j);
@@ -225,13 +231,30 @@ Status validateCameraParams(const nlohmann::json& p);
 // A visualization step's parameters (domain, quantity, animate, grid, axes) checked.
 Status validateVisualizationParams(const nlohmann::json& p);
 
+// A dataset a demonstration uses (RES-DEMO-030; profile format version 2): the file (relative to the
+// resource root) or, for data that is not a file, a description; where it comes from; and the terms
+// it may be passed on under, which a demonstration package respects.
+struct DatasetReference {
+    std::string file;
+    std::string description;
+    std::string origin = "unstated";  // datasetOrigins()
+    std::string source;               // how it was made or measured (instrument and date, generator, publication)
+    std::string licence;              // its terms; empty: those of the resources it comes with
+    bool redistributable = true;      // false: never put in a package without the explicit authorization
+};
+// measured, synthetic (generated, never a measurement), computed (by Resonant, recorded), supplied
+// (given material, such as a recording), unstated (a version 1 profile did not say).
+const std::vector<std::string>& datasetOrigins();
+nlohmann::json toJson(const DatasetReference& d);
+
 struct DemoProfile {
     std::string id, name, description, audience, domain;
+    std::string profileVersion = "1";  // the demonstration's own revision (RES-DEMO-030)
     std::string status = "available";  // available | partial | planned
     std::string project;               // example project, relative to the resource root
     std::string workspace;             // initial workspace (panel)
     std::vector<std::string> requires_;  // capabilities ("python", workflow ids, actions)
-    std::vector<std::string> data;       // datasets used (labelled synthetic or measured)
+    std::vector<DatasetReference> datasets;  // datasets used, with their origin and terms (version 1: `data`, texts)
     std::string sequence;                // sequence file, relative to the resource root
     std::vector<std::string> expected;   // expected results, in words
     nlohmann::json camera = nlohmann::json::object();
@@ -255,6 +278,9 @@ struct DemoProfile {
     double budgetSeconds = 0.0;                // an unattended run's time limit; 0: none
     std::vector<VerificationCriterion> verification;
     DemoExportConfig exportConfig;
+    // The version of the profile format the file was written in, and what reading it through the
+    // migrations changed (RES-DEMO-030); `migration.from == migration.to` when it was current.
+    MigrationRecord migration;
     Status validate() const;
 };
 
@@ -268,6 +294,10 @@ nlohmann::json toJson(const DemoProfile& profile);
 struct LoadedDemo {
     DemoProfile profile;
     DemoSequence sequence;
+    // Where its files are (the resource root, or an imported package's folder) and where it comes
+    // from: "bundled" (the application's resources) or "imported" (a demonstration package, RES-DEMO-030).
+    std::filesystem::path root;
+    std::string origin = "bundled";
 };
 
 // A tour (RES-DEMO-016): several demonstrations walked in sequence, live or recorded. An
@@ -310,6 +340,10 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& resourceRoot);
 // action) of the sequence uses is declared when the profile declares capabilities; a criterion's
 // step exists; a criterion's file is written by an `export` step.
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence);
+// The calculation a step runs, as a capability: a `run` step's kind, `workflow`, `python`,
+// `experiment-data`, and `wave-experiment`, `electric-bell`, `resonant-pendulum` for the `prepare`
+// of `animate`, `bell` and `pendulum`. Empty: the step calculates nothing (REQ-CHAT-20261128-055).
+std::string stepCalculation(const DemoStep& step);
 Result<DemoSequence> loadSequence(const std::filesystem::path& file);
 
 // The manifest of one run (request section 33).
@@ -375,6 +409,8 @@ struct DemoRun {
     nlohmann::json states = nlohmann::json::array();
     nlohmann::json markers = nlohmann::json::array();   // recording markers: {name, step, seconds, frame}
     nlohmann::json failure = nlohmann::json::object();  // what failed, where, and the preserved context
+    // The demonstration checked before it ran (RES-DEMO-028, DemoValidation): what was checked, the errors and warnings.
+    nlohmann::json validation = nlohmann::json::object();
 };
 nlohmann::json toJson(const DemoRun& run);
 

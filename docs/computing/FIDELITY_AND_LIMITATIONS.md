@@ -1,6 +1,6 @@
 # Physical computing: fidelity and limitations
 
-**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label). What each model of physical computing is,
+**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label; REQ-CHAT-20261128-166, ADR-000314: adaptive runs are hybrid). What each model of physical computing is,
 what it leaves out, and how its results are labelled. The catalog (`DescribePhysicalComputing`)
 marks every kind `implemented` or `specified`; a specified kind is refused when run, never
 approximated, and is not reported as done.
@@ -67,6 +67,7 @@ the staircase from the lumped physics); two cell sizes give the grid uncertainty
 | threshold, hysteretic memory | yes: polynomial-spring networks | no | yes | the digital threshold and memory | - |
 | material-state encoding | yes: the material stage | no | yes (material points) | the decoder inverts the stated law | - |
 | programmed operations (any of the above on a programmed device) | yes: through the material state | no | yes (material points, quasi-static strips) | as the operation | - |
+| adaptive reconfiguration (a controller selecting material states as the drive changes) | the network: yes, through the material states | no | the network | the sensing, tracking and selection | yes: labelled hybrid, its split stated |
 
 No operation is experimentally validated: no measurement of a built network exists. Synthetic
 acquisitions exercise the laboratory's methods and say so.
@@ -90,7 +91,8 @@ acquisitions exercise the laboratory's methods and say so.
 | Experimental Laboratory integration | met for programmed networks (synthetic and imported data; no hardware) |
 | automation and MCP documented and tested | the API and Python: met; MCP: every request kind through `run_physical_computing`, the Studio's three methods not yet MCP tools |
 | Demo T runs unattended with its manifest | met, on a two-cavity network, not on PAPN-1 |
-| field-programmable computation and adaptation, nonlinear programmable processing | not met: REQ-CHAT-20261128-166 and -169 |
+| field-programmable computation and adaptation | met (REQ-CHAT-20261128-166): what the materials can change computed with ranges, the chain to the network response, operations profiled with calculated outcomes and a feasibility verdict, reproducible switching, adaptive runs labelled hybrid (`FIELD_PROGRAMMABLE_NETWORKS.md`, `ADAPTIVE_COMPUTING.md`); anisotropy and orientation changes are not supported by the implemented mechanisms |
+| nonlinear programmable processing | not met: REQ-CHAT-20261128-169 |
 
 The milestone is therefore not complete; nothing above marks an unsupported operation complete.
 

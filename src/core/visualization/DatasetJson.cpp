@@ -199,6 +199,8 @@ Metadata metadataFrom(const json& v)
         }
     m.assumptions = stringsFrom(v, "assumptions");
     m.derivation = stringsFrom(v, "derivation");
+    m.representation = v.value("representation", std::string());
+    m.scale = v.value("scale", std::string());
     if (v.contains("unknowns"))
         for (const json& u : v.at("unknowns"))
             m.unknowns.push_back({u.at("fact").get<std::string>(), u.at("reason").get<std::string>()});
@@ -320,7 +322,7 @@ json toJson(const Metadata& m)
     json unknowns = json::array();
     for (const Unknown& u : m.unknowns)
         unknowns.push_back({{"fact", u.fact}, {"reason", u.reason}});
-    return {{"sourceSolver", m.sourceSolver},
+    json out = {{"sourceSolver", m.sourceSolver},
             {"sourceResult", m.sourceResult},
             {"quantity", quantityToJson(m.quantity)},
             {"frame", m.frame},
@@ -334,6 +336,12 @@ json toJson(const Metadata& m)
             {"assumptions", strings(m.assumptions)},
             {"derivation", strings(m.derivation)},
             {"unknowns", unknowns}};
+    // Written only when stated, so the datasets that are no multiscale description keep their form.
+    if (!m.representation.empty())
+        out["representation"] = m.representation;
+    if (!m.scale.empty())
+        out["scale"] = m.scale;
+    return out;
 }
 
 Result<Metadata> metadataFromJson(const json& v)

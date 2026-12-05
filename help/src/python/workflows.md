@@ -37,6 +37,7 @@ parameters, outcome, time).
 | `acoustic.reflector-optimization` | a parabolic reflector lit by a distant source: sweeps the focal length for the largest pressure at a target (Kirchhoff reflector model), recorded in the Optimization Studio |
 | `mechanical.modal-and-forced` | an aluminium cantilever with a shaker and a tip sensor: modal analysis for three thicknesses (a repeated step), the forced response of the last, a report and a CSV |
 | `em.dipole-pattern` | a copper half-wave dipole: induced-EMF impedance, directivity, return loss, and the normalized pattern as CSV |
+| `matter.architecture-review` | an architecture (parameter `architecture`) walked through the Architected Matter workspace: where its fourteen steps stand, its manufacturability, the effective conductivity of a feature's cell (parameter `feature`) and a report |
 | `em.array-steering` | a linear array of half-wave dipoles: broadside, steered by phase (parameter `steerPhi`), Dolph-Chebyshev tapered; directivity and sidelobes of the three compared |
 
 [Plugins](plugins.md) can add templates (the example workflow pack adds an

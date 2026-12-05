@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "2",
  "id": "demo-d-mechanical-resonance",
  "name": "D. Mechanical resonance",
  "description": "An aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance.",
@@ -10,7 +11,7 @@
  "project": "examples/mechanics/a-vibrating-beam.resonant",
  "workspace": "mechanics",
  "requires": [],
- "data": [],
+ "datasets": [],
  "objective": "Find the natural frequencies and mode shapes of an aluminium cantilever, and show that a force at a natural frequency produces a resonance.",
  "learningObjectives": [
   "what a natural frequency and a mode shape are",

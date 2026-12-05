@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-113",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XV \u2014 SCIENTIFIC VALIDATION\n\nImplement rigorous tests and benchmarks.\n\n## 15.1 Geometry validation\n\nTest:\n\n- Architecture construction.\n- Unit-cell assembly.\n- Lattice geometry.\n- Material assignment.\n- Interfaces.\n- Grading fields.\n- Orientation fields.\n- Geometry hierarchy.\n\n## 15.2 Material validation\n\nTest:\n\n- Constitutive tensor validity.\n- Tensor rotations.\n- Unit consistency.\n- Anisotropy.\n- Effective property derivation.\n- Material revision preservation.\n\n## 15.3 Multiscale validation\n\nCompare detailed and homogenized calculations for appropriate benchmark cases.\n\nEvaluate:\n\n- Effective stiffness.\n- Effective conductivity.\n- Effective thermal behavior.\n- Effective acoustic properties where applicable.\n\nReport convergence and validity limits.\n\n## 15.4 Interface validation\n\nTest:\n\n- Perfect bonding.\n- Finite stiffness.\n- Thermal resistance.\n- Electrical resistance.\n- Slip or friction where implemented.\n- Interfacial energy consistency.\n\n## 15.5 Manufacturing validation\n\nTest:\n\n- Minimum feature checks.\n- Wall thickness.\n- Strut diameter.\n- Build orientation.\n- Process constraints.\n- Manufacturability reports.\n\nUse known valid and invalid reference geometries.\n\n## 15.6 Experimental validation\n\nTest:\n\n- Data ingestion.\n- Metadata preservation.\n- Unit conversion.\n- Calibration.\n- Identifiability.\n- Independent validation.\n- Residual reporting.\n- Revision creation.\n\n## 15.7 Visualization validation\n\nVerify that all displayed fields originate from actual model data.\n\nTest coordinate transformations, tensor orientation, units, and multiscale representation.\n\n## 15.8 Regression\n\nRun relevant existing tests and preserve all existing capabilities.\n\n# PART XVII \u2014 ENGINEERING GOVERNANCE\n\nFollow established project conventions.\n\nEvery completed request must pass the applicable T2 verification tier:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nPreserve existing tests.\n\nCommit and push completed requests according to project conventions.\n\nCreate the appropriate:\n\n- ADR records.\n- WORK records.\n- VER evidence.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- Material architecture documentation.\n- Multiscale modeling documentation.\n- Manufacturing documentation.\n- Experimental laboratory documentation.\n- User documentation.\n- DEMO_CATALOG.md.\n- Demonstration coverage report.\n\nDocument:\n\n- Physical assumptions.\n- Scale limitations.\n- Homogenization validity.\n- Manufacturing limitations.\n- External dependencies.\n- Numerical limitations.\n- Experimental uncertainty.\n\nDo not mark an interface complete simply because it appears in the GUI.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 32 is complete when:\n\n1. Architected materials are represented as hierarchical physical structures.\n2. Multiple architectural families are supported.\n3. Constituent materials and interfaces are represented independently.\n4. Graded and anisotropic material fields are supported.\n5. Explicit microstructure analysis is available where supported.\n6. Effective material properties can be derived from appropriate detailed models.\n7. Homogenization validity is reported.\n8. Multiscale transfer preserves provenance and uncertainty.\n9. Interface models support the implemented non-ideal behaviors.\n10. Manufacturing processes and constraints are represented.\n11. Manufacturability checks produce meaningful reports.\n12. Manufacturing constraints can participate in optimization.\n13. Architected materials integrate with the supported multiphysics solvers.\n14. Atomistic integrations use a reusable adapter architecture.\n15. External-engine results are not fabricated when engines are unavailable.\n16. Experimental characterization is integrated.\n17. Calibration preserves original material revisions.\n18. Independent validation is maintained.\n19. Multiscale visualization is operational.\n20. The Architected Matter workspace is integrated.\n21. Demonstration K executes through Demo Studio.\n22. Analytical and numerical validation tests pass.\n23. Existing application functionality remains operational.\n24. Documentation and verification evidence are complete.\n\nFor every capability, explicitly report whether it is:\n\n- Fully implemented.\n- Implemented with limitations.\n- Partially implemented.\n- Prepared for future work.\n- Not implemented.",
+  "file": "requests/inbox/2026-11-28-part-xv-scientific-validation--req-chat-20261128-113.md",
+  "attachments": [],
+  "context": "Step 20 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Scientific validation, documentation, and audits. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "e58b69237094d1218c77a90621ebc1be9da9562f8420dace689c6175fcdc1825",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement rigorous tests and benchmarks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature checks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build orientation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Run relevant existing tests and preserve all existing capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Milestone 32 is complete when:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Manufacturing constraints can participate in optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Architected materials integrate with the supported multiphysics solvers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrations",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Atomistic integrations use a reusable adapter architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Atomistic integrations use a reusable adapter architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For every capability, explicitly report whether it is:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 7
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 25,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000238"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T16:45:11.055147+00:00",
+    "by": "agent-dev-20261204063400-32c6a6",
+    "gates": [
+      {
+        "work": "WORK-000238",
+        "at": "2026-12-04T16:45:01.909912+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1e7c4a8ab3eb710d35228a8a10d944cc8f7f7b214b9efb612e4364060aeb8906",
+        "test_runs": [
+          "20261204T111752-2988566"
+        ]
+      }
+    ]
+  }
+}

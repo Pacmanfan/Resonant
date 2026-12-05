@@ -1,0 +1,225 @@
+{
+  "request_id": "REQ-CHAT-20261128-093",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:05-05:00",
+  "created_utc": "2026-11-28T16:39:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XI \u2014 SCIENTIFIC VALIDATION\n\nValidation is a major acceptance requirement.\n\n## 11.1 Analytical benchmarks\n\nImplement suitable reference cases.\n\nExamples:\n\n- Homogeneous acoustic propagation.\n- Plane-wave propagation.\n- Reflection at an impedance interface.\n- Transmission through layered media.\n- One-dimensional periodic acoustic systems.\n- Simple resonant inclusion models.\n- Analytical band structures where available.\n\n## 11.2 Numerical convergence\n\nTest:\n\n- Mesh refinement.\n- Spatial resolution.\n- Frequency sampling.\n- Eigenvalue convergence.\n- Boundary-condition sensitivity.\n- Time-step refinement for transient simulations.\n\n## 11.3 Energy verification\n\nFor finite structures, calculate energy flow and the relevant reflected, transmitted, absorbed, and stored terms.\n\nVerify the energy balance for the selected physical model.\n\nDo not assume that all apparent attenuation is absorption. It may represent reflection, scattering, or energy outside the measurement boundary.\n\n## 11.4 Dispersion verification\n\nCompare computed dispersion results against suitable analytical or independently implemented reference calculations.\n\n## 11.5 Focusing verification\n\nVerify:\n\n- Focal location.\n- Focal dimensions.\n- Peak field.\n- Integrated target-region energy.\n- Concentration ratio.\n- Sensitivity to frequency.\n- Sensitivity to geometry.\n\n## 11.6 Independent verification\n\nWhere possible, compare selected cases against a separate formulation or established reference.\n\nDo not call two executions of the same algorithm independent validation.\n\n## 11.7 Failure reporting\n\nReport failed convergence, invalid boundary conditions, inadequate discretization, and unsupported physical assumptions.\n\nNever silently substitute an approximate result for a failed calculation.\n\n---\n\n# PART XII \u2014 FUTURE-PROOF DOMAIN ARCHITECTURE\n\nThe initial implementation should focus on acoustics.\n\nHowever, the design should establish reusable domain interfaces for future wave engineering.\n\nPotential extensions include:\n\n- Elastic metamaterials.\n- Flexural-wave structures.\n- Electromagnetic metamaterials.\n- Photonic crystals.\n- Thermal wave control.\n- Coupled acoustic-elastic structures.\n\nDo not attempt to implement all these domains in this milestone.\n\nInstead, define the interfaces needed to share:\n\n- Periodic geometry.\n- Unit-cell definitions.\n- Bloch-wave analysis.\n- Dispersion visualization.\n- Eigenmode inspection.\n- Optimization.\n- Uncertainty analysis.\n- Demonstration authoring.\n\nEach domain must supply its own correct physical equations and constitutive relationships.\n\nDo not force unrelated physical systems into an inappropriate common solver.\n\n---\n\n# PART XIII \u2014 TESTING\n\nCreate comprehensive automated tests.\n\n## 13.1 Geometry tests\n\nTest:\n\n- Unit-cell construction.\n- Periodic assembly.\n- Lattice orientation.\n- Material regions.\n- Defect placement.\n- Graded geometry.\n- Geometry validity.\n\n## 13.2 Physics tests\n\nTest:\n\n- Acoustic propagation.\n- Interface conditions.\n- Resonant inclusion behavior.\n- Reflection and transmission.\n- Dispersion.\n- Band-gap identification.\n- Focusing.\n- Energy flow.\n\n## 13.3 Optimization tests\n\nTest:\n\n- Objective calculations.\n- Parameter bounds.\n- Constraint enforcement.\n- Multi-objective results.\n- Design revision preservation.\n\n## 13.4 Visualization tests\n\nVerify:\n\n- Field values.\n- Phase.\n- Wavefronts.\n- Volumetric rendering.\n- Energy vectors.\n- Dispersion diagrams.\n- Interactive target measurements.\n- Comparison views.\n\n## 13.6 Regression\n\nRun relevant existing tests.\n\nPreserve the Electric Bell, acoustic focusing, passive acoustic focusing, and all other existing demonstrations.\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 31 is complete when:\n\n1. A reusable engineered-wave-structure data model exists.\n2. Unit-cell geometry is supported.\n3. Periodic structures can be assembled and analyzed.\n4. The acoustic metamaterial solver is operational.\n5. Resonant inclusions are physically modeled.\n6. Bloch-Floquet analysis is implemented for supported configurations.\n7. Dispersion curves and band structures are calculated.\n8. Band gaps are identified and characterized.\n9. Finite-structure wave propagation is supported.\n10. Reflection and transmission are quantified.\n11. Energy focusing is physically calculated.\n12. Focusing metrics are quantitatively defined.\n13. Effective properties are retrieved where justified.\n14. Homogenization validity is reported.\n15. Geometry can be optimized using the existing optimization framework.\n16. Uncertainty and sensitivity can be examined.\n17. The visualization engine displays actual metamaterial behavior.\n18. The design workspace is integrated into Resonant.\n19. The Energy-Focusing Metamaterial demonstration runs through Demo Studio.\n20. A professional video can be produced.\n21. Analytical and numerical validation tests pass.\n22. Energy-accounting residuals are reported.\n23. Existing demonstrations remain functional.\n24. Documentation and verification evidence are complete.\n\nFor each major capability, explicitly identify whether it is:\n\n- Fully implemented.\n- Implemented with limitations.\n- Partially implemented.\n- Prepared for future work.\n- Not implemented.",
+  "file": "requests/inbox/2026-11-28-part-xi-scientific-validation--req-chat-20261128-093.md",
+  "attachments": [],
+  "context": "Step 20 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Validation, documentation, and final audits. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "17217ee9c35db2e657743287bb318ff8d830dd12380c0a305526ea3d549ea16b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Create, Design, Implement, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement suitable reference cases."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should establish",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, the design should establish reusable domain interfaces for future wave engineering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, the design should establish reusable domain interfaces for future wave engineering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not attempt to implement all these domains in this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not attempt to implement all these domains in this milestone."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create comprehensive automated tests."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective calculations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Multi-objective results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design revision preservation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Milestone 31 is complete when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable engineered-wave-structure data model exists."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Geometry can be optimized using the existing optimization framework."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Geometry can be optimized using the existing optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Geometry can be optimized using the existing optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For each major capability, explicitly identify whether it is:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 13
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 3
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 26,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000220"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T09:22:21.579979+00:00",
+    "by": "agent-dev-20261204031431-68f802",
+    "gates": [
+      {
+        "work": "WORK-000220",
+        "at": "2026-12-04T09:22:14.615039+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "fd8c7c8e1026cac92dc78c21a2a0e151bf7ea083302de35f84a76514e627018b",
+        "test_runs": [
+          "20261204T040132-565467"
+        ]
+      }
+    ]
+  }
+}

@@ -8,6 +8,8 @@
 #include "AcousticsPanel.h"
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
+#include "FpcmPanel.h"
+#include "DistributedPanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -46,6 +48,7 @@
 #include "OptimizationPanel.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
+#include "PythonEnvironment.h"
 #include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
@@ -54,6 +57,7 @@
 #include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
+#include "demo/DemoValidation.h"
 #include "coupling/EngineeredStructureAnalyses.h"
 #include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
@@ -88,6 +92,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStorageInfo>
 
 using namespace resonant;
 using namespace resonant::demo;
@@ -123,6 +128,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
+        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -287,6 +293,7 @@ json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBo
 
 DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(parent), window_(window)
 {
+    userComponentFolder_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/components");
     timeout_.setSingleShot(true);
     // An unattended run's time budget (RES-DEMO-022): its expiry stops the run, which is then recorded as failed.
     budget_.setSingleShot(true);
@@ -335,6 +342,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // Imported demonstration packages (RES-DEMO-030) live with the user's data, never in the resources.
+    userDemonstrations_ = defaultUserDemonstrationsDirectory();
     // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
     camera_ = new CameraDirector(window_.viewport(), this);
     // Presentation sequences (RES-DEMO-025): scene transitions over the window, conditions re-checked as the
@@ -379,15 +388,80 @@ void DemoController::setResourceRoot(const QString& root)
 void DemoController::reloadLibrary()
 {
     library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
+    // The demonstrations the user imported as packages, after the application's own (RES-DEMO-030).
+    if (!userDemonstrations_.isEmpty())
+        addImportedDemonstrations(library_, userDemonstrations_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
+    loadComponentLibrary();
     emit libraryReloaded();
     publishState();
 }
 
+// --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) ------------------------------
+
+QString DemoController::defaultUserDemonstrationsDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demonstrations");
+}
+
+void DemoController::setUserDemonstrationsDirectory(const QString& folder)
+{
+    userDemonstrations_ = folder;
+    reloadLibrary();
+}
+
+Result<PackagePlan> DemoController::planPackage(const QString& id, bool includePrivate, const QString& authorization) const
+{
+    const LoadedDemo* d = library_.find(id.toStdString());
+    if (!d)
+        return Result<PackagePlan>::failure("no demonstration '" + id.toStdString() + "'");
+    PackageOptions options;
+    options.includePrivate = includePrivate;
+    options.authorization = authorization.toStdString();
+    options.applicationVersion = kApplicationVersion;
+    options.componentFolders = {userComponentFolder_.toStdString()};
+    return resonant::demo::planPackage(*d, root_.toStdString(), library_.bookmarks, options);
+}
+
+Result<json> DemoController::exportPackage(const QString& id, const QString& folder, bool includePrivate, const QString& authorization)
+{
+    auto plan = planPackage(id, includePrivate, authorization);
+    if (!plan)
+        return Result<json>::failure(plan.message());
+    auto manifest = resonant::demo::writePackage(plan.value(), folder.toStdString());
+    if (manifest)
+        logInfo("demo", "demonstration package of " + id.toStdString() + " written: " + std::to_string(manifest.value()["assets"].size()) +
+                            " files, " + std::to_string(manifest.value()["excluded"].size()) + " left out");
+    return manifest;
+}
+
+Result<QString> DemoController::importPackage(const QString& folder, bool replace)
+{
+    // The application's own demonstrations keep their ids; an imported one never replaces one of them.
+    const DemoLibrary own = root_.isEmpty() ? DemoLibrary{} : loadDemoLibrary(root_.toStdString());
+    std::vector<std::string> taken;
+    for (const LoadedDemo& d : own.demos)
+        taken.push_back(d.profile.id);
+    QDir().mkpath(userDemonstrations_);
+    auto imported = resonant::demo::importPackage(folder.toStdString(), userDemonstrations_.toStdString(), taken, replace);
+    if (!imported)
+        return Result<QString>::failure(imported.message());
+    reloadLibrary();
+    const QString id = QFileInfo(QString::fromStdString(imported.value().string())).fileName();
+    logInfo("demo", "demonstration package imported: " + id.toStdString());
+    return id;
+}
+
 QString DemoController::resolve(const QString& path) const
 {
-    return QFileInfo(path).isAbsolute() ? path : QDir(root_).absoluteFilePath(path);
+    if (QFileInfo(path).isAbsolute())
+        return path;
+    // An imported demonstration's own files first, then the application's resources (RES-DEMO-030).
+    if (!demoRoot_.isEmpty())
+        if (const QString own = QDir(demoRoot_).absoluteFilePath(path); QFileInfo::exists(own))
+            return own;
+    return QDir(root_).absoluteFilePath(path);
 }
 
 bool DemoController::startProfile(const QString& id, bool attended)
@@ -401,13 +475,43 @@ bool DemoController::startProfile(const QString& id, bool attended)
         logError("demo", "the demonstration '" + id.toStdString() + "' is planned, not implemented");
         return false;
     }
+    if (running_)
+        return false;
+    // Checked before it runs (RES-DEMO-028): a demonstration that would fail, or could not record or write,
+    // is not started, and each problem is named.
+    validation_ = validate(d->sequence, &d->profile);
+    if (!validation_.ok()) {
+        logError("demo", "the demonstration '" + id.toStdString() + "' is not ready to run: " + validation_.summary());
+        for (const ValidationIssue& i : validation_.issues)
+            if (i.severity == "error")
+                logError("demo", "before the run: " + i.text());
+        return false;
+    }
+    validated_ = true;
+    nextDemoRoot_ = d->origin == "imported" ? QString::fromStdString(d->root.string()) : QString();
     return start(d->sequence, &d->profile, attended);
 }
 
-bool DemoController::start(const DemoSequence& sequence, const DemoProfile* profile, bool attended)
+bool DemoController::start(const DemoSequence& written, const DemoProfile* profile, bool attended)
 {
+    // Where the demonstration's files are, when it is an imported one (set by startProfile and tours).
+    const QString demoRoot = std::exchange(nextDemoRoot_, QString());
     if (running_)
         return false;
+    // A sequence that uses reusable components runs as the steps they become (RES-DEMO-029).
+    std::vector<ComponentUse> uses;
+    DemoSequence expansion;
+    const bool composed = usesComponents(written);
+    if (composed) {
+        auto expanded = expandComponents(written, componentsOf(profile ? profile->id : std::string()), &uses);
+        if (!expanded) {
+            logError("demo", expanded.message());
+            validated_ = false;
+            return false;
+        }
+        expansion = expanded.take();
+    }
+    const DemoSequence& sequence = composed ? expansion : written;
     if (Status s = sequence.validate(); !s) {
         logError("demo", s.message());
         return false;
@@ -417,8 +521,15 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         logError("demo", s.message());
         return false;
     }
+    // The demonstration checked before it runs (RES-DEMO-028): recorded with the run; refusing is the caller's choice.
+    if (!validated_)
+        validation_ = validate(sequence, profile);
+    validated_ = false;
+    for (const ValidationIssue& i : validation_.issues)
+        logWarning("demo", "before the run: " + i.severity + " - " + i.text());
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
+    demoRoot_ = demoRoot;
     attended_ = attended;
     stopRequested_ = false;
     paused_ = false;
@@ -427,6 +538,10 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     running_ = true;
     index_ = -1;
     run_ = DemoRun{};
+    run_.validation = validation_.toJson();
+    componentUses_ = json::array();
+    for (const ComponentUse& u : uses)
+        componentUses_.push_back(u.toJson());
     runStartedWall_ = std::chrono::system_clock::now();
     initialViewApplied_ = false;
     continuedAfter_.clear();
@@ -463,6 +578,13 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             d["budgetSeconds"] = profile->budgetSeconds;
         if (!profile->verification.empty())
             d["verificationCriteria"] = static_cast<int>(profile->verification.size());
+        // Which revision of the demonstration ran, the format its profile was written in, what reading it
+        // through the migrations changed, and where it comes from (RES-DEMO-030).
+        d["profileVersion"] = profile->profileVersion;
+        d["profileFormat"] = {{"current", currentSchemaVersion(kProfileFormat)}, {"written", profile->migration.from}};
+        if (profile->migration.migrated())
+            d["migration"] = toJson(profile->migration);
+        d["origin"] = demoRoot_.isEmpty() ? "bundled" : "imported";
     }
     pending_.reset();
     replayWait_ = false;
@@ -623,7 +745,8 @@ Status DemoController::applyInitialView()
             auto shot = planShot(profile_->camera);
             if (!shot)
                 return Status::failure(shot.message());
-            CameraDirector::apply(shot.value().end(), window_.viewport().camera());
+            if (!CameraDirector::apply(shot.value().end(), window_.viewport().camera()))
+                return Status::failure("the initial view's camera is not a number");
             if (profile_->camera.contains("grid"))
                 window_.viewport().setGridVisible(profile_->camera["grid"].get<bool>());
             if (profile_->camera.contains("axes"))
@@ -1522,6 +1645,7 @@ bool DemoController::restart()
         return false;
     const DemoSequence s = sequence_;
     const std::optional<DemoProfile> p = profile_;
+    nextDemoRoot_ = demoRoot_;  // an imported demonstration runs again from its own folder (RES-DEMO-030)
     return start(s, p ? &*p : nullptr, attended_);
 }
 
@@ -1687,6 +1811,30 @@ Status DemoController::doShow(const json& p)
         }
         if (p.contains("play"))
             studio.playField(p["play"].get<bool>());
+    }
+    // The Field-Programmable Materials Studio (REQ-CHAT-20261128-162, Demo S): a section, a computed dataset in the viewport.
+    if (panel == QLatin1String("fpcm")) {
+        FpcmPanel& studio = window_.fpcmPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the field-programmable materials studio has no section '" + str(p, "section") + "'");
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
+    }
+    // The Distributed Physical Systems Studio (REQ-CHAT-20261128-179, Demo U): a section, a node in the inspector.
+    if (panel == QLatin1String("distributed")) {
+        DistributedPanel& studio = window_.distributedPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the distributed systems studio has no section '" + str(p, "section") + "'");
+        if (p.contains("node"))
+            studio.selectNode(qs(str(p, "node")));
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
     }
     // The Programmable Structures panel (REQ-CHAT-20261128-141): a view by name, computed when shown.
     if (panel == QLatin1String("programmable") && p.contains("view")) {
@@ -2520,8 +2668,12 @@ void DemoController::captureFrame(bool final)
     if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
         frame["annotations"] = callouts;
     // From where the scene was seen; on the frame clock also the picture's fingerprint and the
-    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019).
-    frame["camera"] = cameraPose();
+    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019). A camera
+    // that is not a number is not recorded: the frame has no pose and the recording says so.
+    if (json pose = cameraPose(); !pose.is_null())
+        frame["camera"] = std::move(pose);
+    else
+        noteRecordingError(QStringLiteral("frame %1: the camera is not a number, so no pose is recorded for it").arg(index));
     if (clocked) {
         const QImage pixels = image.convertToFormat(QImage::Format_RGB32);
         QCryptographicHash hash(QCryptographicHash::Sha256);
@@ -2554,7 +2706,12 @@ void DemoController::finishFrames()
     QFile f(index);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
+    // Every frame once, in order, at its time (REQ-CHAT-20261128-056).
+    const FrameIndexCheck frameCheck = checkFrameIndex(json{{"fps", frameRate_}, {"frames", frameIndex_}}, frameClocked());
+    for (const std::string& problem : frameCheck.problems)
+        noteRecordingError(QStringLiteral("the frames were checked and ") + qs(problem));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
+                   {"check", frameCheck.toJson()},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
                    {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
                                                                             : "workspace: the whole window"},
@@ -2657,6 +2814,10 @@ void DemoController::frameTick()
 
 json DemoController::cameraPose() const
 {
+    // Null for a camera that is not a number (a NaN or an infinity in any of its numbers): such a
+    // pose is never recorded (REQ-CHAT-20261204-001).
+    if (!CameraDirector::stateOf(window_.viewport().camera()).finite())
+        return nullptr;
     const render::CameraPose pose = render::CameraPose::of(window_.viewport().camera());
     return {{"yaw", pose.yaw * 180.0 / kPi}, {"pitch", pose.pitch * 180.0 / kPi}, {"distance", pose.distance},
             {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}, {"fov", window_.viewport().camera().verticalFov * 180.0 / kPi}};
@@ -2667,7 +2828,7 @@ void DemoController::noteKeyframes(const DemoStep& step)
     // The camera after each step that moved it, the visualization settings a step made, and the
     // files the run read: what a reproduction depends on besides the sequence.
     const json pose = cameraPose();
-    if (keyframes_.empty() || keyframes_.back()["camera"] != pose)
+    if (!pose.is_null() && (keyframes_.empty() || keyframes_.back()["camera"] != pose))
         keyframes_.push_back({{"step", step.id}, {"camera", pose}});
     if (step.action == "visualization" || step.action == "animate" || step.action == "playback") {
         json settings = step.params;
@@ -2846,7 +3007,7 @@ void DemoController::validateVideo(const QString& file)
     }
     QProcess p;
     p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
-                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt:format=duration"), QStringLiteral("-of"),
+                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,nb_frames,duration:format=duration"), QStringLiteral("-of"),
                     QStringLiteral("json"), file});
     if (!p.waitForFinished(30000)) {
         p.kill();
@@ -2882,6 +3043,18 @@ void DemoController::validateVideo(const QString& file)
         problems.push_back("it lasts " + std::to_string(seconds) + " s, not " + std::to_string(plannedSeconds) + " s");
     if (videoPlan_.value("audio", false) != audio.is_object())
         problems.push_back(audio.is_object() ? "it has a sound track that was not asked for" : "its sound track is missing");
+    // Every planned frame once (REQ-CHAT-20261128-056): the container's frame count against the plan's,
+    // and the sound as long as the picture, within a frame (a sound that drifts ends early or late).
+    const long long plannedFrames = videoPlan_.value("frames", 0LL);
+    const long long frameCount = video.is_object() ? std::atoll(video.value("nb_frames", std::string("0")).c_str()) : 0;
+    if (plannedFrames > 0 && frameCount > 0 && std::llabs(frameCount - plannedFrames) > 1)
+        problems.push_back("it holds " + std::to_string(frameCount) + " frames, not the " + std::to_string(plannedFrames) + " planned (frames missing or repeated)");
+    const double pictureSeconds = video.is_object() ? std::atof(video.value("duration", std::string("0")).c_str()) : 0.0;
+    const double soundSeconds = audio.is_object() ? std::atof(audio.value("duration", std::string("0")).c_str()) : 0.0;
+    if (audio.is_object() && pictureSeconds > 0.0 && soundSeconds > 0.0 && plannedFps > 0.0 &&
+        std::abs(soundSeconds - pictureSeconds) > 1.0 / plannedFps + 0.1)
+        problems.push_back("its sound lasts " + std::to_string(soundSeconds) + " s and its picture " + std::to_string(pictureSeconds) +
+                           " s: they are not synchronized");
     v = {{"ok", problems.empty()},
          {"by", "ffprobe"},
          {"codec", video.is_object() ? video.value("codec_name", std::string()) : std::string()},
@@ -2889,6 +3062,9 @@ void DemoController::validateVideo(const QString& file)
          {"fps", fps},
          {"seconds", seconds},
          {"audio", audio.is_object() ? audio.value("codec_name", std::string()) : std::string("none")},
+         {"frames", frameCount},
+         {"pictureSeconds", pictureSeconds},
+         {"soundSeconds", soundSeconds},
          {"problems", problems}};
     run_.video["validated"] = v;
     for (const json& problem : problems)
@@ -3027,6 +3203,9 @@ void DemoController::writeReproduction()
     if (!run_.tour.empty())
         configuration["tour"] = run_.tour;
     r["configuration"] = configuration;
+    // The reusable components the sequence used (RES-DEMO-029): which, from where, their SHA-256 and what they became.
+    if (!componentUses_.empty())
+        r["components"] = componentUses_;
     // The application as built: a bundle's build record when there is one.
     json application = {{"name", kApplicationName}, {"version", kApplicationVersion}, {"qt", qVersion()},
 #ifdef __VERSION__
@@ -3060,8 +3239,8 @@ void DemoController::writeReproduction()
     r["solvers"] = solverList;
     json datasets = datasets_;
     if (profile_)
-        for (const std::string& d : profile_->data)
-            datasets.push_back({{"role", "named by the profile"}, {"name", d}});
+        for (const DatasetReference& d : profile_->datasets)
+            datasets.push_back({{"role", "named by the profile"}, {"name", d.file.empty() ? d.description : d.file}, {"origin", d.origin}});
     r["datasets"] = datasets;
     // Every random choice of a solver derives from a seed in the project: the seeds as they were.
     json seeds = json::array();
@@ -3340,12 +3519,55 @@ bool DemoController::beginRun(const json& p, QString& error)
         started = window_.acousticsPanel().runSimulation();
         if (!started)
             error = QStringLiteral("the field could not be calculated: ") + window_.acousticsPanel().estimateText();
-        collect = [this] { return json{{"summary", [this] {
-                                           json s = json::array();
-                                           for (const QString& item : window_.fieldAnalysis().summaryItems())
-                                               s.push_back(item.toStdString());
-                                           return s;
-                                       }()}}; };
+        collect = [this] {
+            json out{{"summary", [this] {
+                          json s = json::array();
+                          for (const QString& item : window_.fieldAnalysis().summaryItems())
+                              s.push_back(item.toStdString());
+                          return s;
+                      }()}};
+            // The field's maximum and where it lies, as numbers a profile's checks and a step's callouts read
+            // (REQ-CHAT-20261128-047): over the samples that are not inside a source, as the field's statistics state it.
+            if (const auto field = window_.acoustics().displayedResult()) {
+                const auto& s = field->statistics;
+                out["maxPressurePa"] = s.maxMagnitude;
+                out["maxPointM"] = {s.maxPoint.x(), s.maxPoint.y(), s.maxPoint.z()};
+                out["gridSpacingM"] = field->frame.maxSpacing();
+                out["frequencyHz"] = field->frequencyHz;
+                // The maximum outside the sources' near field, beyond one wavelength from every source: an array's
+                // focus rather than the pressure right next to one of its elements.
+                const double wavelength = field->frequencyHz > 0.0 ? field->medium.soundSpeed / field->frequencyHz : 0.0;
+                const auto& f = field->frame;
+                double peak = -1.0;
+                Vec3 at = Vec3::Zero();
+                for (int iw = 0; iw < f.nw; ++iw)
+                    for (int iv = 0; iv < f.nv; ++iv)
+                        for (int iu = 0; iu < f.nu; ++iu) {
+                            const size_t k = f.index(iu, iv, iw);
+                            if (k >= field->pressure.size() || !(std::abs(field->pressure[k]) > peak))
+                                continue;
+                            const Vec3 point = f.point(iu, iv, iw);
+                            const bool near = std::any_of(field->sources.begin(), field->sources.end(),
+                                                          [&](const auto& source) { return (point - source.position).norm() < wavelength; });
+                            if (!near) {
+                                peak = std::abs(field->pressure[k]);
+                                at = point;
+                            }
+                        }
+                if (peak >= 0.0) {
+                    out["farPeakPa"] = peak;
+                    out["farPeakPointM"] = {at.x(), at.y(), at.z()};
+                    out["nearFieldM"] = wavelength;
+                }
+                // The pressure amplitude at every probe and target of the scene, by object id.
+                json points = json::object();
+                for (const auto& report : window_.acoustics().pointReports(true))
+                    points[report.objectId.str()] = std::abs(report.pressure);
+                if (!points.empty())
+                    out["pointsPa"] = points;
+            }
+            return out;
+        };
         failed = [this, results] {
             return window_.acoustics().results().size() > results || !window_.acoustics().results().empty()
                        ? QString()
@@ -3401,7 +3623,20 @@ bool DemoController::beginRun(const json& p, QString& error)
         if (what == "em.analyse") {
             e.showTab(QStringLiteral("impedanceTab"));
             started = e.analyse();
-            collect = [this] { return json{{"report", window_.emPanel().reportText().toStdString()}}; };
+            const std::optional<Id> antenna = idOf("object");
+            collect = [this, antenna] {
+                json out{{"report", window_.emPanel().reportText().toStdString()}};
+                // The numbers of the report (REQ-CHAT-20261128-047): the input impedance and the directivity of the analytical model.
+                if (antenna) {
+                    const auto r = window_.electromagnetics().antennaReport(*antenna);
+                    if (r.impedance)
+                        out["inputOhm"] = {r.impedance->input.real(), r.impedance->input.imag()};
+                    if (r.directivity > 0.0)
+                        out["directivity"] = r.directivity;
+                    out["frequencyHz"] = r.frequencyHz;
+                }
+                return out;
+            };
         } else {
             e.showTab(QStringLiteral("patternTab"));
             started = e.calculatePattern();
@@ -3496,6 +3731,44 @@ bool DemoController::beginRun(const json& p, QString& error)
                 views.push_back(view.toStdString());
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
+    } else if (what == "distributed.evaluate") {
+        // An evaluation of the Distributed Physical Systems Studio, run within this call (REQ-CHAT-20261128-179, Demo U).
+        DistributedPanel& studio = window_.distributedPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the distributed systems request did not run: ") + why;
+        collect = [this] {
+            const json& r = window_.distributedPanel().lastAnalysis();
+            json out = {{"status", window_.distributedPanel().statusText().toStdString()},
+                        {"provenance", "computed (a simulation of the distributed models; nothing measured)"}};
+            for (const char* k : {"conclusions", "table", "format", "sections", "statement", "offsets"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
+        };
+    } else if (what == "fpcm.evaluate") {
+        // An evaluation or edit of the Field-Programmable Materials Studio, run within this call (REQ-CHAT-20261128-162, Demo S).
+        FpcmPanel& studio = window_.fpcmPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the field-programmable materials request did not run: ") + why;
+        collect = [this, op = p.value("request", json::object()).value("operation", std::string())] {
+            const FpcmPanel& panel = window_.fpcmPanel();
+            const json& r = panel.lastResult();
+            json out = {{"status", panel.statusText().toStdString()}, {"operation", op}, {"provenance", "computed (a simulation of the stated models; nothing measured)"}};
+            if (op == "scene") {
+                json ids = json::array();
+                for (const auto& item : panel.lastScene().value("items", json::array()))
+                    ids.push_back(item.value("id", std::string()));
+                out["datasets"] = ids;
+            }
+            for (const char* k : {"conclusions", "between", "energy", "channelEnvelope", "fieldEnvelope", "validationStatus", "maxField"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
         };
     } else if (what == "programmable.study") {
         // PWS-1's reference study, run by the Programmable Structures panel within this call (REQ-CHAT-20261128-141).
@@ -4428,7 +4701,7 @@ void DemoController::prepareNarration()
         v.text = qs(narrationText(step));
         if (v.text.isEmpty())
             continue;
-        Planned p{k, planVoice(step, root_.toStdString(), tools, voice_), {}, {}};
+        Planned p{k, planVoice(step, (demoRoot_.isEmpty() ? root_ : demoRoot_).toStdString(), tools, voice_), {}, {}};
         v.source = p.plan.source;
         v.reason = qs(p.plan.reason);
         v.engine = qs(p.plan.engine);
@@ -4816,8 +5089,10 @@ void DemoController::replayStep()
             status = doCamera(step.params);
         else if (const auto end = shotEnds_.find(index_); end != shotEnds_.end()) {
             // A shot shown again: where it ended, at once (Back repeats no movement).
-            CameraDirector::apply(end->second, window_.viewport().camera());
-            window_.viewport().update();
+            if (CameraDirector::apply(end->second, window_.viewport().camera()))
+                window_.viewport().update();
+            else
+                status = Status::failure("the shot's end camera is not a number");
         }
     } else if (a == "visualization")
         status = doVisualization(step.params);
@@ -5059,9 +5334,22 @@ void DemoController::advanceTour()
         }
         const LoadedDemo* demo = library_.find(stop.entry.demo);
         tourInfo_ = {{"id", tour_.id}, {"stop", tourAt_ + 1}, {"stops", count}};
-        if (!demo || !start(withTourIntroduction(*demo, stop.entry), &demo->profile, tourAttended_)) {
+        // A stop is checked before it runs, like a demonstration started on its own (RES-DEMO-028).
+        const DemoSequence introduced = demo ? withTourIntroduction(*demo, stop.entry) : DemoSequence{};
+        std::string why = "the demonstration could not start";
+        if (demo) {
+            validation_ = validate(introduced, &demo->profile);
+            validated_ = validation_.ok();
+            if (!validated_)
+                why = "not ready to run: " + validation_.summary();
+        }
+        if (demo)
+            nextDemoRoot_ = demo->origin == "imported" ? QString::fromStdString(demo->root.string()) : QString();
+        if (!demo || !validated_ || !start(introduced, &demo->profile, tourAttended_)) {
+            validated_ = false;
             tourInfo_ = json::object();
-            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", "the demonstration could not start"}});
+            logError("demo", "tour " + tour_.id + ": '" + stop.entry.demo + "' " + why);
+            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", why}});
             finishTour(QStringLiteral("failed"), QStringLiteral("'%1' could not start").arg(qs(stop.entry.demo)));
         }
         return;
@@ -5314,5 +5602,156 @@ bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString&
         }));
     else
         connections_.append(connect(&pendulum, &PendulumPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) -------------------
+
+ValidationEnvironment DemoController::validationEnvironment(const QString& demoRoot) const
+{
+    ValidationEnvironment env;
+    env.resources = (demoRoot.isEmpty() ? root_ : demoRoot).toStdString();
+    const PythonLaunch python = pythonLaunch(ResourcePaths::locate());
+    for (const std::string& engine : physicsEngines())
+        if (engine != "python" || python.usable())
+            env.engines.push_back(engine);
+    if (!python.usable())
+        env.pythonProblem = python.error.isEmpty() ? std::string("no Python interpreter was found") : python.error.toStdString();
+    for (const automation::Workflow& w : automation::WorkflowLibrary::instance().workflows())
+        env.workflows.push_back(w.id);
+    const auto objectsOf = [](const Project& project) {
+        std::vector<std::string> out;
+        project.scene.forEach([&out](const SceneObject& o) {
+            out.push_back(o.state.name);
+            out.push_back(o.id().str());
+        });
+        return out;
+    };
+    const QString root = demoRoot.isEmpty() ? root_ : demoRoot;
+    env.projectObjects = [root, objectsOf](const std::string& path, std::string& why) -> std::optional<std::vector<std::string>> {
+        auto loaded = loadProjectFile((QDir(root).absoluteFilePath(qs(path))).toStdString());
+        if (!loaded) {
+            why = loaded.message();
+            return std::nullopt;
+        }
+        return objectsOf(*loaded.value().project);
+    };
+    env.openObjects = objectsOf(window_.controller().project());
+    env.openProjectKnown = true;
+    env.bookmarks = cameraBookmarks();
+    env.components = &components_;
+    env.frames = frameRate_ > 0.0;
+    env.video = video_;
+    env.voice = voice_;
+    env.package = package_;
+    env.frameRate = frameRate_;
+    env.recordingProfile = recordingProfile_ ? recordingProfile_->id : std::string();
+    const VoiceTools tools = voiceTools();
+    env.encoderAvailable = !tools.encoder.empty();
+    env.synthesizerAvailable = !tools.synthesizer.empty() || !tools.voiceCommand.empty();
+    env.output = outputDirectory_.toStdString();
+    // The free space of the nearest folder that exists (the run's folder is created inside it).
+    QString existing = outputDirectory_;
+    while (!existing.isEmpty() && !QFileInfo::exists(existing) && QFileInfo(existing).absolutePath() != existing)
+        existing = QFileInfo(existing).absolutePath();
+    if (!existing.isEmpty() && QFileInfo::exists(existing))
+        env.freeBytes = static_cast<double>(QStorageInfo(existing).bytesAvailable());
+    return env;
+}
+
+ValidationReport DemoController::validate(const DemoSequence& sequence, const DemoProfile* profile) const
+{
+    // An imported demonstration is checked against its own folder, where its files are (RES-DEMO-030).
+    QString demoRoot;
+    if (profile)
+        if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
+            demoRoot = QString::fromStdString(d->root.string());
+    ValidationEnvironment env = validationEnvironment(demoRoot);
+    if (profile)
+        env.components = &componentsOf(profile->id);  // an imported demonstration's own components with the others
+    return validateDemonstration(sequence, profile, env);
+}
+
+CameraState DemoController::viewportCamera() const
+{
+    return CameraDirector::stateOf(window_.viewport().camera());
+}
+
+void DemoController::showCamera(const CameraState& camera)
+{
+    if (camera_->active())
+        camera_->stop();
+    CameraDirector::apply(camera, window_.viewport().camera());
+    window_.viewport().update();
+}
+
+json DemoController::workspaceLayers() const
+{
+    json layers = json::array();
+    for (const resonant::visualization::Layer& l : window_.visualization().stack().layers())
+        layers.push_back(resonant::visualization::toJson(l));
+    return layers;
+}
+
+// --- Reusable components (RES-DEMO-029, REQ-CHAT-20261128-045) ------------------------------------
+
+void DemoController::loadComponentLibrary()
+{
+    components_ = ComponentLibrary{};
+    if (!root_.isEmpty())
+        loadComponents(components_, std::filesystem::path(root_.toStdString()) / "demos" / "components", "bundled");
+    if (!userComponentFolder_.isEmpty())
+        loadComponents(components_, std::filesystem::path(userComponentFolder_.toStdString()), "user");
+    for (const std::string& e : components_.errors)
+        logWarning("demo", "component " + e);
+    // An imported demonstration's own components (<package>/demos/components) are loaded with it, after these,
+    // and its uses resolve to them: for that demonstration only (REQ-CHAT-20261204-005).
+    packageComponents_.clear();
+    for (const LoadedDemo& d : library_.demos)
+        if (d.origin == "imported") {
+            ComponentLibrary own = componentLibraryFor(d, components_);
+            for (size_t i = components_.errors.size(); i < own.errors.size(); ++i)
+                logWarning("demo", "component " + own.errors[i]);
+            packageComponents_.insert_or_assign(d.profile.id, std::move(own));
+        }
+    // Their recording profiles are offered after the built-in ones (a package's own are not: see REUSABLE_COMPONENTS.md).
+    std::vector<RecordingProfile> profiles;
+    for (const DemoComponent& c : components_.components)
+        if (c.kind == "recording-profile")
+            if (auto r = recordingProfileOf(c))
+                profiles.push_back(r.take());
+    addRecordingProfiles(profiles);
+}
+
+const ComponentLibrary& DemoController::componentsOf(const std::string& demoId) const
+{
+    const auto it = packageComponents_.find(demoId);
+    return it == packageComponents_.end() ? components_ : it->second;
+}
+
+void DemoController::setUserComponentFolder(const QString& folder)
+{
+    userComponentFolder_ = folder;
+    loadComponentLibrary();
+    emit libraryReloaded();
+}
+
+bool DemoController::saveComponent(const DemoComponent& component, QString* error)
+{
+    const auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (Status s = component.validate(); !s)
+        return fail(qs(s.message()));
+    if (userComponentFolder_.isEmpty() || !QDir().mkpath(userComponentFolder_))
+        return fail(tr("the folder of your components cannot be made"));
+    QFile file(QDir(userComponentFolder_).filePath(qs(component.id) + QStringLiteral(".json")));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(QByteArray::fromStdString(toJson(component).dump(1) + "\n")) < 0)
+        return fail(tr("the component could not be written"));
+    file.close();
+    loadComponentLibrary();
+    emit libraryReloaded();
     return true;
 }

@@ -132,6 +132,10 @@ Status Metadata::validate() const
     }
     if (const auto missing = undeclaredFacts(); !missing.empty())
         return Status::failure("the fact '" + missing.front() + "' is neither stated nor declared unknown");
+    if (!representation.empty() && representation != "resolved" && representation != "homogenized")
+        return Status::failure("the representation '" + representation + "' is neither 'resolved' nor 'homogenized'");
+    if (!scale.empty() && scale != "component" && scale != "representative" && scale != "cell" && scale != "local")
+        return Status::failure("the scale '" + scale + "' is not one of component, representative, cell, local");
     for (const UncertaintyEntry& u : uncertainty) {
         if (u.description.empty())
             return Status::failure("every uncertainty needs a description of what it is");
