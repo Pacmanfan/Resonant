@@ -1,12 +1,13 @@
 # WORK-000254: A rigid piston on a suspension in the acoustic FDTD solver, and PAPN-1 full-wave in Demonstration T
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-30-fdtd-lumped-piston-boundary-le-req-chat-20261130-008.md
 **Requirements:** RES-FULLWAVE-020, RES-PHC-048, RES-PHC-050
 **Decision:** ADR-000332
-**Evidence:** pending
+**Evidence:** VER-000259
 **Test-Suites:** core, app
+**Test-Run:** 20261205T033332-2556638 (t2, all suites, PASS)
 
 ## Scope
 
@@ -113,3 +114,4 @@ REQ-CHAT-20261130-008 -> RES-FULLWAVE-020, RES-PHC-048, RES-PHC-050 -> WORK-0002
 ## Transitions
 
 - 2026-12-05T08:00:02.025715+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-05T08:42:47.445917+00:00 active -> completed by agent-dev-20261204224355-fd84e4
