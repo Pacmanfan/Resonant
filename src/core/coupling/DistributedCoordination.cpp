@@ -115,6 +115,7 @@ struct CoordinationEngine::Impl {
     std::string architecture;
     double w = 0.0;
     CoordinationRecord rec;
+    std::set<std::string> networkWarnings;  // the network's warnings already recorded in the run
     NetworkSolution operatorAt;  // the network operator of the system as described
     std::optional<MessageNetwork> messaging;
     std::vector<NodeRuntime> nodes;
@@ -305,6 +306,18 @@ Status CoordinationEngine::Impl::setup()
     if (o.epoch < 5.0 * longestDelay)
         rec.warnings.push_back("the epoch (" + fmt(o.epoch) + " s) is not long against the longest propagation delay (" + fmt(longestDelay)
                                + " s): the quasi-static field of an epoch is an approximation");
+    rec.longestDelay = longestDelay;
+    // The settling of the field: a resonant port rings for its decay time after a change, which the
+    // steady state of an epoch leaves out (RES-DPS-042).
+    for (const PortDecay& d : portDecayTimes(system, o.frequencyHz, &operatorAt)) {
+        if (d.time > rec.slowestDecay) {
+            rec.slowestDecay = d.time;
+            rec.slowestDecayPort = d.port;
+        }
+    }
+    if (o.epoch < 5.0 * rec.slowestDecay)
+        rec.warnings.push_back("the epoch (" + fmt(o.epoch) + " s) is not long against the slowest settling time (" + fmt(rec.slowestDecay)
+                               + " s, the decay of " + rec.slowestDecayPort + "): the steady state of an epoch leaves its ringing out");
 
     // Messages.
     MessagingOptions mo;
@@ -349,6 +362,14 @@ Status CoordinationEngine::Impl::setup()
             const auto* i = n.interface(s.interface);
             if (!i || i->domain != Domain::Acoustic || s.quantity != "pressure")
                 continue;
+            if (s.characteristics && s.characteristics->sampleRateHz > 0.0) {
+                const double ratio = 1.0 / (s.characteristics->sampleRateHz * o.epoch);
+                // Faster than the epoch it reads once per epoch (stated in the assumptions); slower and off
+                // the grid, its reading instants move to the epochs.
+                if (ratio > 1.0 + 1e-9 && std::abs(ratio - std::round(ratio)) > 1e-9 * ratio)
+                    rec.warnings.push_back("sensor " + rt.id + "/" + s.id + ": its sample period (" + fmt(1.0 / s.characteristics->sampleRateHz)
+                                           + " s) is not a whole number of epochs: it reads at the first epoch after each sample instant");
+            }
             auto ps = PhasorSensor::create(s, o.epoch, ++seed * 104729);
             if (!ps)
                 return Status::failure(ps.message());
@@ -368,6 +389,11 @@ Status CoordinationEngine::Impl::setup()
             } else {
                 rt.law = p->controlLaw;
                 rt.period = 1.0 / p->updateRateHz;
+                const double ratio = rt.period / o.epoch;
+                if (std::abs(ratio - std::round(ratio)) > 1e-9 * std::max(ratio, 1.0) || ratio < 1.0 - 1e-9)
+                    rec.warnings.push_back("policy " + rt.id + "/" + p->id + ": its update period (" + fmt(rt.period)
+                                           + " s) is not a whole number of epochs: it runs every " + fmt(std::max(std::ceil(ratio - 1e-12), 1.0))
+                                           + " epoch(s), at " + fmt(1.0 / (std::max(std::ceil(ratio - 1e-12), 1.0) * o.epoch)) + " Hz");
             }
         }
         index[rt.id] = nodes.size();
@@ -459,6 +485,9 @@ Status CoordinationEngine::Impl::setup()
         rec.nodes[i].node = nodes[i].id;
     jitterRandom = optimization::Random(o.seed * 31 + 7);
     epochs = static_cast<long>(std::floor(o.duration / o.epoch + 1e-9));
+    if (o.duration - static_cast<double>(epochs) * o.epoch > 1e-9 * o.duration)
+        rec.warnings.push_back("the duration (" + fmt(o.duration) + " s) is not a whole number of epochs: the last "
+                               + fmt(o.duration - static_cast<double>(epochs) * o.epoch) + " s are not simulated");
     faultOn.assign(o.faults.size(), false);
     for (const auto& fl : o.faults)
         if (Status s = checkFault(fl); !s)
@@ -589,6 +618,16 @@ Status CoordinationEngine::Impl::advance()
         const NetworkSolution& f = *last;
         rec.controlEnergy += f.energy.injected * o.epoch;
         rec.radiatedEnergy += f.energy.radiated * o.epoch;
+        rec.ductLossEnergy += f.energy.ductLoss * o.epoch;
+        if (f.energy.injected > 0.0)
+            rec.largestEnergyResidual = std::max(rec.largestEnergyResidual, std::abs(f.energy.residual) / f.energy.injected);
+        rec.largestSolveResidual = std::max(rec.largestSolveResidual, f.solveResidual);
+        rec.smallestReciprocalCondition = std::min(rec.smallestReciprocalCondition, f.reciprocalCondition);
+        ++rec.epochsSimulated;
+        // What the network says about an epoch is said about the run: each warning once, with its first time.
+        for (const auto& warning : f.warnings)
+            if (networkWarnings.insert(warning).second)
+                rec.warnings.push_back("network at t = " + fmt(static_cast<double>(e) * o.epoch) + " s: " + warning);
         for (const auto& port : f.ports)
             if (port.absorbed != 0.0)
                 rec.absorbedEnergy[port.id] += port.absorbed * o.epoch;
@@ -1123,6 +1162,10 @@ json CoordinationRecord::toJson() const
             {"frequency", frequency}, {"epoch", epoch}, {"time", time}, {"targetTrue", targetTrue}, {"targetReported", reported},
             {"targetOptimum", targetOptimum}, {"optimum", optimum}, {"pilot", pilot}, {"finalEfficiency", finalEfficiency}, {"meanEfficiency", meanEfficiency},
             {"nodes", nodesJson}, {"channels", ch}, {"messageFlow", messageFlow}, {"controlEnergy", controlEnergy},
+            {"radiatedEnergy", radiatedEnergy}, {"absorbedEnergy", absorbedEnergy}, {"ductLossEnergy", ductLossEnergy},
+            {"integrity", {{"longestDelay", longestDelay}, {"slowestDecay", slowestDecay}, {"slowestDecayPort", slowestDecayPort},
+                           {"largestEnergyResidual", largestEnergyResidual}, {"largestSolveResidual", largestSolveResidual},
+                           {"smallestReciprocalCondition", smallestReciprocalCondition}, {"epochsSimulated", epochsSimulated}}},
             {"communicationEnergy", communicationEnergy}, {"estimationError", estimationError}, {"measurementError", measurementError},
             {"decisions", decisions}, {"assumptions", assumptions}, {"warnings", warnings}, {"notExecuted", notExecuted}};
 }

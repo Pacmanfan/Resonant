@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000239",
+ "runs": [
+  {
+   "at": "2026-12-04T17:05:52.861896+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000239",
+   "request": "2026-11-28-19-numerical-integrity-and-mod-req-chat-20261128-180.md",
+   "request_id": "REQ-CHAT-20261128-180",
+   "request_fingerprint": "280725533b5ec8c91fb1d24b0c880f5ecd5bcb1042de36fea6f5e32c1e2b16e6",
+   "request_code_paths": [
+    "src/core/coupling/DistributedCoordination.cpp",
+    "src/core/coupling/DistributedCoordination.h",
+    "src/core/coupling/DistributedIntegrity.cpp",
+    "src/core/coupling/DistributedIntegrity.h",
+    "src/core/coupling/DistributedMessaging.h",
+    "src/core/coupling/DistributedNetwork.cpp",
+    "src/core/coupling/DistributedNetwork.h",
+    "src/core/coupling/DistributedOperations.cpp",
+    "src/core/coupling/DistributedOperations.h",
+    "src/core/coupling/DistributedResilience.cpp",
+    "tests/app/test_distributed_panel.cpp",
+    "tests/core/test_distributed_integrity.cpp"
+   ],
+   "test_runs": [
+    "20261204T114454-3134312"
+   ],
+   "evidence": [
+    "VER-000241"
+   ],
+   "head": "31d6d9f7aba73b401ffcee1f19dca40ac95f122b",
+   "agent_id": "agent-dev-20261204103256-eeab5e",
+   "fails": [],
+   "warns": [
+    "27 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

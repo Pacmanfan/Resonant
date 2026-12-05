@@ -169,7 +169,8 @@ the ones the rows will have. The Python client and every protobuf client reach a
 
 **Evaluations** (nothing changes): `describe`, `view`, `solve`, `sweep`, `region`, `influence`,
 `inspect`, `analyze`, `resilience`, `energy`, `coordinate`, `compareStrategies`,
-`compareOptimization`, `stability`, `validation`, `scene`, `export`, `replay`. A request names
+`compareOptimization`, `stability`, `validation`, `scene`, `export`, `replay`, and (stage 8) `integrity`: the
+numerical integrity checks of a run (`NUMERICAL_INTEGRITY.md`); the catalogue holds the model cards. A request names
 its system (`"system"`, stored) or gives it (`"inline"`).
 
 **Operations:**
