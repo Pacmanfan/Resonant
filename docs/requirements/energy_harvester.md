@@ -942,3 +942,41 @@ the run folder with their SHA-256 in the run manifest, with Demo Studio's
 deterministic execution, timeline, captures and video.
 *Verification:* `EnergyHarvesterDemoTest.DemoORunsFromACleanStateAndWritesItsReport`,
 `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.
+
+## Verification and completion (stage 9; REQ-CHAT-20261128-122)
+
+### RES-REH-046 — REH-1 verified against independent values
+
+The device is verified as an engineering system, not as a feature: every item of
+the verification plan (the acoustic, mechanical and piezoelectric models, the
+integrated chain, the optimization, the laboratory, the workspace and Demo O)
+has a test that compares a computed number with a value worked out
+independently - a closed form, the model's own stated equations, a second model
+or a separate code path - and a test that only finds a non-empty result is not
+counted. Beside the earlier tests of the stages:
+- the transducer at open terminals gives V = theta x / C and at short-circuited
+  terminals I = omega theta x; the power at the load is V^2 / 2R and Re(V I*) / 2;
+- the coupling's energy share k^2 = theta^2 / (K C) moves the cantilever's
+  resonance from sqrt(K/m) / 2 pi shorted to sqrt((K + theta^2/C)/m) / 2 pi open;
+- the cantilever's Euler-Bernoulli frequency scales as 1/L^2 and the Helmholtz
+  resonance as 1/sqrt(V);
+- reversed poling reverses the voltage and nothing else;
+- the structural loss is the damper's work c |v|^2 / 2 with c = 2 zeta sqrt(K m);
+- the transient's settled power does not depend on the step asked for;
+- a duct ended in its characteristic impedance reflects nothing, a rigid end
+  admits nothing, and a lossless duct passes its power;
+- a stated limit is enforced by an optimization run (the best candidate kept
+  meets it, at a cost in power), not only reported;
+- an edited device and its revision survive saving and reopening.
+What is not verified is stated (`docs/physics/REH_1_VERIFICATION.md`).
+*Verification:* `HarvesterVerification.*` (`tests/core/test_harvester_verification.cpp`), `EnergyHarvesterPanelTest.AnEditedDeviceAndItsRevisionSurviveSavingAndReopening`; `docs/physics/REH_1_VERIFICATION.md`.
+
+### RES-REH-047 — Demo O's numbers checked
+
+Demo O's test reads the reference study the run exported and checks it against
+values computed in the test: the incident wave of 100 dB re 20 uPa is
+p_rms = 2 Pa and, as a plane wave in air at 20 C, I = p_rms^2 / (rho c); every
+check of the ledger passes and its residual is below 1e-12 W; the optimum the
+engine kept delivers no more power than the independent sweep of the load at its
+power resonance, and the agreement between the two is reported.
+*Verification:* `EnergyHarvesterDemoTest.DemoORunsFromACleanStateAndWritesItsReport`.

@@ -13,7 +13,8 @@
 //   elastic        Young's modulus with Poisson's ratio through the bulk and shear
 //                  moduli: Voigt, Reuss and Hill; Hashin-Shtrikman-Walpole bounds;
 //                  Gibson-Ashby scaling of open-cell solids
-//   expansion      Turner (uniform hydrostatic stress), within the constituents' range
+//   expansion      Turner (uniform strain); two phases: within Levin's exact range (the volume
+//                  average and Turner), more phases: within the constituents' range
 //
 // Other properties (loss factors, loss tangents, sound speeds) have no estimator:
 // they depend on the microstructure and must be measured or derived.

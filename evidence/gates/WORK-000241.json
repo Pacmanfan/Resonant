@@ -1,0 +1,59 @@
+{
+ "work": "WORK-000241",
+ "runs": [
+  {
+   "at": "2026-12-04T17:32:28.210730+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000241",
+   "request": "2026-11-28-19-scientific-verification-and-req-chat-20261128-122.md",
+   "request_id": "REQ-CHAT-20261128-122",
+   "request_fingerprint": "dee5261980072bd083938b86574e05292965e0832ed4cb8bc2bc130934c64db6",
+   "request_code_paths": [
+    "tests/app/test_energy_harvester_demo.cpp",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_verification.cpp"
+   ],
+   "test_runs": [
+    "20261204T121204-3294446"
+   ],
+   "evidence": [
+    "VER-000242"
+   ],
+   "head": "8d8df91d3fab4a81a3ea812a9b331ad955081d1a",
+   "agent_id": "agent-dev-20261204070859-e0e9ee",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  },
+  {
+   "at": "2026-12-04T17:32:48.054892+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000241",
+   "request": "2026-11-28-19-scientific-verification-and-req-chat-20261128-122.md",
+   "request_id": "REQ-CHAT-20261128-122",
+   "request_fingerprint": "dee5261980072bd083938b86574e05292965e0832ed4cb8bc2bc130934c64db6",
+   "request_code_paths": [
+    "tests/app/test_energy_harvester_demo.cpp",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_verification.cpp"
+   ],
+   "test_runs": [
+    "20261204T121204-3294446"
+   ],
+   "evidence": [
+    "VER-000242"
+   ],
+   "head": "8d8df91d3fab4a81a3ea812a9b331ad955081d1a",
+   "agent_id": "agent-dev-20261204070859-e0e9ee",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

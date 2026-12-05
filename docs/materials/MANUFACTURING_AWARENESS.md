@@ -198,3 +198,12 @@ A manufacturing record keeps what was made:
 
 `MatterService.AddManufacturingRecord` adds one in one undo step. An alternative
 duplicated from an architecture does not inherit its records.
+
+## Validation (Part XV, REQ-CHAT-20261128-113)
+
+The checks are validated on known valid and invalid reference geometries
+(minimum feature, wall thickness, strut diameter, build orientation, process
+windows, the report): `ARCHITECTED_MATTER_VALIDATION.md` (15.5) names each test
+and the closed form it uses. The value of a process residual stress rests on
+lamination theory (checked against Timoshenko's bimetal); it is not compared with
+the thin-film closed form, and that is stated.

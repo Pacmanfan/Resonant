@@ -147,6 +147,8 @@ Result<MatterSystem> stackToPhysicalSystem(const Architecture& a, const std::str
         const auto [below, above] = boundaries[bi++];
         if (!in)
             continue;
+        if (const std::vector<std::string> missing = missingInterfaceParameters(*in); !missing.empty())
+            return R::failure(missing.front());
         if (em)
             if (const InterfaceModel* e = in->modelFor("electrical"); e && e->kind != "perfect")
                 return R::failure("the " + e->kind + " model of '" + in->id + "' is not represented by the engine's electromagnetic participant");
