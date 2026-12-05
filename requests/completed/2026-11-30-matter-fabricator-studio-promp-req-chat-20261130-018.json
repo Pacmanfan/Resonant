@@ -1,0 +1,114 @@
+{
+  "request_id": "REQ-CHAT-20261130-018",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:16-05:00",
+  "created_utc": "2026-11-30T20:32:16+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Matter Fabricator Studio (Prompt 40 stage 8): add the project extension, service, controller and panel (a .ui form) for the four experiments - Chladni plate, spouting bowl, acoustic matter sculptor, three-dimensional assembly - with geometry, material, excitation and playback controls and the target-design view, and wire the existing particle and glyph render layers with frame playback into the viewport.",
+  "file": "requests/inbox/2026-11-30-matter-fabricator-studio-promp-req-chat-20261130-018.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 8 of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "748689000b1fc831490112ba011ff9f429011f64ef921fe556cd745583e07b50",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: add, wire",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Matter Fabricator Studio (Prompt 40 stage 8): add the project extension, service, controller and panel (a .ui form) for the four experiments - Chladni plate, spouting bowl, acoustic matter sculptor, t"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "wire",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Matter Fabricator Studio (Prompt 40 stage 8): add the project extension, service, controller and panel (a .ui form) for the four experiments - Chladni plate, spouting bowl, acoustic matter sculptor, t"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000261"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T13:34:29.983918+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000261",
+        "at": "2026-12-05T13:34:27.584154+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6f1e19d04bc00c3a3f51c8bf20fc2b6114411fc24389d84049607eec42ac2a20",
+        "test_runs": [
+          "20261205T081252-3519996",
+          "20261205T083408-3639194"
+        ]
+      }
+    ]
+  }
+}
