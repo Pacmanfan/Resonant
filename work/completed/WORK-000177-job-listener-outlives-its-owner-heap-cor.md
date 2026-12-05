@@ -1,12 +1,12 @@
 # WORK-000177: Job listener outlives its owner: heap corruption in the core tests under load
 
-**Status:** active
+**Status:** completed
 **Type:** CRASH
 **Request:** requests/processing/2026-11-30-intermittent-heap-corruption-t-req-crash-20261130-001.md
 **Requirements:** RES-APP-017
 **Decision:** ADR-000295
 **Investigation-Outcome:** FIX_IMPLEMENTED
-**Evidence:** pending
+**Evidence:** VER-000252
 
 ## Scope
 
@@ -156,6 +156,15 @@ socket path longer than `sun_path` ("the socket path is too long",
 reproduced by hand; ENVIRONMENTAL). Filed as REQ-AUTO-20261202-002; a passing
 t2 from this worktree needs that fix first.
 
+t2 of 2026-12-05 on the tree merged with master: run
+20261205T002101-1422435 failed only `DemoPackage.*` and `DemoPackagesTest.*`,
+a test-environment defect of the same kind as the one above (the runner's
+TMPDIR inside the checkout puts the tests' "user's own" files under the
+source tree; fixed under REQ-AUTO-20261202-002). With that fix:
+
+**Test-Run:** 20261205T004004-1655254 (t2, PASS)
+**Test-Run:** 20261205T004952-1722493 (PASS) (`--suite core --no-cache`, t1, which also runs the Python package tests)
+
 ## Regression impact and documentation
 
 - Every owner of a job listener now waits in `removeListener()` for a call in
@@ -170,3 +179,4 @@ REQ-CRASH-20261130-001 -> RES-APP-017 -> ADR-000295 -> WORK-000177 -> evidence (
 ## Transitions
 
 - 2026-12-01T00:26:01.160854+00:00 created in active by agent-dev-20261130191418-e0dcf7
+- 2026-12-05T05:56:46.413634+00:00 active -> completed by agent-dev-20261130191418-e0dcf7
