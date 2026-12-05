@@ -1,0 +1,92 @@
+{
+ "work": "WORK-000240",
+ "runs": [
+  {
+   "at": "2026-12-05T04:10:03.424797+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000240",
+   "request": "2026-12-04-cancelling-the-struck-bell-cal-req-chat-20261204-009.md",
+   "request_id": "REQ-CHAT-20261204-009",
+   "request_fingerprint": "e7152a980a9d8d577c805742bc7e1d985cbcc733432122a0a0a494e9561103d5",
+   "request_code_paths": [
+    "src/app/BellPresentationController.cpp",
+    "src/app/BellPresentationController.h",
+    "src/core/coupling/BellDemonstration.cpp",
+    "src/core/coupling/BellDemonstration.h",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "src/core/coupling/SurfaceRadiation.cpp",
+    "src/core/coupling/SurfaceRadiation.h",
+    "src/core/mechanics/Analyses.cpp",
+    "src/core/mechanics/Eigensolver.cpp",
+    "src/core/mechanics/Eigensolver.h",
+    "src/core/mechanics/LayeredSolid.cpp",
+    "src/core/mechanics/LayeredSolid.h",
+    "src/core/mechanics/SparseLdlt.cpp",
+    "src/core/mechanics/SparseLdlt.h",
+    "src/core/simulation/JobPart.h",
+    "tests/app/test_demo_regression.cpp",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tests/core/test_bell_cancellation.cpp"
+   ],
+   "test_runs": [
+    "20261204T225646-533496"
+   ],
+   "evidence": [
+    "VER-000244"
+   ],
+   "head": "459b8d790bbd2a6a16a28d061211fc54ccb19e19",
+   "agent_id": "agent-dev-20261204112546-872eb1",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-05T04:22:56.241146+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000240",
+   "request": "2026-12-04-cancelling-the-struck-bell-cal-req-chat-20261204-009.md",
+   "request_id": "REQ-CHAT-20261204-009",
+   "request_fingerprint": "e7152a980a9d8d577c805742bc7e1d985cbcc733432122a0a0a494e9561103d5",
+   "request_code_paths": [
+    "src/app/BellPresentationController.cpp",
+    "src/app/BellPresentationController.h",
+    "src/core/coupling/BellDemonstration.cpp",
+    "src/core/coupling/BellDemonstration.h",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "src/core/coupling/SurfaceRadiation.cpp",
+    "src/core/coupling/SurfaceRadiation.h",
+    "src/core/mechanics/Analyses.cpp",
+    "src/core/mechanics/Eigensolver.cpp",
+    "src/core/mechanics/Eigensolver.h",
+    "src/core/mechanics/LayeredSolid.cpp",
+    "src/core/mechanics/LayeredSolid.h",
+    "src/core/mechanics/SparseLdlt.cpp",
+    "src/core/mechanics/SparseLdlt.h",
+    "src/core/simulation/JobPart.h",
+    "tests/app/test_demo_regression.cpp",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tests/core/test_bell_cancellation.cpp"
+   ],
+   "test_runs": [
+    "20261204T225646-533496",
+    "20261204T231324-729174"
+   ],
+   "evidence": [
+    "VER-000244"
+   ],
+   "head": "0bdf2e25c16a07195abe514e5e642fa5a8eff64a",
+   "agent_id": "agent-dev-20261204112546-872eb1",
+   "fails": [],
+   "warns": [
+    "3 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

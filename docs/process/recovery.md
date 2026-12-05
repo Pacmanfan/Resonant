@@ -17,7 +17,7 @@ one verdict (ADR-000199):
 | Verdict | Meaning | What may happen |
 |---|---|---|
 | **ALIVE** | the recorded owner process, or a step started with `claim.py --run`, is verified running | nothing; never taken over, not even with `--force-active` |
-| **DEAD** | the recorded process is verified gone (exited, pid reused, earlier boot) and the claim was silent for `claims.dead_grace_minutes` (5) | `--recover-request`; the sweep requeues it when nothing owned is uncommitted |
+| **DEAD** | the recorded process is verified gone (exited, pid reused, earlier boot) and the claim was silent for `claims.dead_grace_minutes` (5) | `--recover-request`; the sweep requeues it when nothing owned is uncommitted or unmerged in any worktree |
 | **ACTIVE** | no verifiable process, heartbeat newer than `claims.stale_hours` (2 h) | `--recover-request --force-active` after confirming the owner is gone |
 | **STALE** | no verifiable process, heartbeat older than the threshold | `--recover-request` (silence is not proof; never automatic) |
 
@@ -45,6 +45,20 @@ python3 scripts/claim.py --sweep --apply    # perform the safe repairs, logged t
 Everything else is reported and left for a human or an explicit recovery: a
 DEAD owner with uncommitted work, every STALE owner, orphaned processing
 requests, requests in several state directories.
+
+"Uncommitted" means in any work tree of the repository, not only the checkout
+the sweep runs in (REQ-CHAT-20261202-003, ADR-000323). Tracks work in their own
+git worktrees, and on 2026-12-02 a sweep from the main checkout called 24 claims
+"safe to requeue" while their work sat uncommitted in 12 worktrees. The sweep
+now checks:
+- the owned paths in every tree `git worktree list` knows, plus the claim's
+  worktree and the checkouts recorded in the claim (`checkouts`: every
+  checkout a claim, `--own` or heartbeat ran in). A shared manifest counts
+  only when its difference names the request;
+- the request's commits (`Request-Id:` trailer) on a worktree's branch that
+  the main checkout does not contain yet.
+
+A finding lists each pending item and where it is (`pending` in `--json`).
 
 ```
 python3 scripts/claim.py --status                 # owner, heartbeat age, owned paths, worktree

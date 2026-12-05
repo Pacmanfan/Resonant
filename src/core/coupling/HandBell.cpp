@@ -3,6 +3,7 @@
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/SurfaceRadiation.h"
 #include "manipulators/Helmholtz.h"
+#include "simulation/JobPart.h"
 
 #include <algorithm>
 #include <array>
@@ -226,7 +227,7 @@ json HandBellModes::toJson() const
     return {{"modes", list}, {"nodes", mesh.structure.nodes.size()}, {"elements", mesh.elementLayer.size()}, {"assumptions", assumptions}};
 }
 
-Result<HandBellModes> handBellModes(const HandBell& b, int count)
+Result<HandBellModes> handBellModes(const HandBell& b, int count, JobContext* context)
 {
     using R = Result<HandBellModes>;
     if (count < 1 || count > 60)
@@ -234,7 +235,7 @@ Result<HandBellModes> handBellModes(const HandBell& b, int count)
     auto body = handBellBody(b);
     if (!body)
         return R::failure(body.message());
-    auto solved = mechanics::solveLayeredModal(body.value(), handBellSupports(), count);
+    auto solved = mechanics::solveLayeredModal(body.value(), handBellSupports(), count, context);
     if (!solved)
         return R::failure(solved.message());
     HandBellModes out;
@@ -266,6 +267,8 @@ Result<HandBellModes> handBellModes(const HandBell& b, int count)
     // meridian at the angle of the largest motion give m.
     const auto& outer = out.mesh.layerFaceNodes.front()[1];
     for (size_t k = 0; k < solved.value().frequencies.size(); ++k) {
+        if (isCancelled(context))
+            return R::failure("cancelled");
         HandBellMode m;
         m.frequency = solved.value().frequencies[k];
         m.shape = solved.value().shapes[k];
@@ -372,7 +375,7 @@ json HandBellStrike::toJson() const
             {"assumptions", assumptions}};
 }
 
-Result<HandBellStrike> strikeHandBell(const HandBell& b, const HandBellModes& modes)
+Result<HandBellStrike> strikeHandBell(const HandBell& b, const HandBellModes& modes, JobContext* context)
 {
     using R = Result<HandBellStrike>;
     if (Status v = b.validate(); !v)
@@ -417,6 +420,8 @@ Result<HandBellStrike> strikeHandBell(const HandBell& b, const HandBellModes& mo
     bool touched = false;
     const int limit = int(std::ceil(20.0 * rigid / h));
     for (int step = 0; step < limit; ++step) {
+        if (step % 256 == 0 && isCancelled(context))
+            return R::failure("cancelled");
         State k1, k2, k3, k4, tmp;
         rate(s, k1);
         auto axpy = [&](const State& a, const State& d, double c) {
@@ -730,7 +735,7 @@ Result<HandBellCavityHarmonic> cavityChainHarmonic(const ElectricBellSystem& sys
 }
 
 Result<HandBellCavityChain> solveCavityChain(const ElectricBellSystem& system, const manipulators::HelmholtzSpec& spec, const BellPressureInput& mouth,
-                                             double tunedTo, int samples, double stepsPerPeriod)
+                                             double tunedTo, int samples, double stepsPerPeriod, JobContext* context)
 {
     using R = Result<HandBellCavityChain>;
     if (Status v = mouth.validate(); !v)
@@ -815,6 +820,8 @@ Result<HandBellCavityChain> solveCavityChain(const ElectricBellSystem& system, c
     };
     keep(mouth.time.front(), 0.0);
     for (size_t i = 0; i + 1 < n; ++i) {
+        if (i % 1024 == 0 && isCancelled(context))
+            return R::failure("cancelled");
         const double span = mouth.time[i + 1] - mouth.time[i];
         const int steps = std::max(1, int(std::ceil(span / std::min(hmax, 0.5 * span))));
         const double dt = span / steps;
@@ -1191,20 +1198,26 @@ Status ringingInputs(const HandBell& bell, const ElectricBellSystem& system, con
 
 }  // namespace
 
-Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options)
+Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options, JobContext* context)
 {
     using R = Result<HandBellRinging>;
     if (Status v = ringingInputs(bell, system, options); !v)
         return R::failure(v.message());
-    auto modes = handBellModes(bell, handBellRingingModeCount(options));
+    JobPart modesPart(context, 0.0, 0.25, "the bell's modes");
+    modesPart.reportProgress(0.0, "the eigensolve (sparse factorization, then Lanczos)");
+    auto modes = handBellModes(bell, handBellRingingModeCount(options), modesPart.context());
     if (!modes)
         return R::failure(modes.message());
-    return ringHandBell(bell, modes.take(), system, options);
+    JobPart rest(context, 0.25, 1.0);
+    return ringHandBell(bell, modes.take(), system, options, rest.context());
 }
 
-Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options)
+Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options,
+                                     JobContext* context)
 {
     using R = Result<HandBellRinging>;
+    // A part that failed because the job asked to stop says only that.
+    const auto failed = [context](const std::string& message) { return R::failure(isCancelled(context) ? std::string("cancelled") : message); };
     if (Status v = ringingInputs(bell, system, options); !v)
         return R::failure(v.message());
     const int needed = handBellRingingModeCount(options);
@@ -1217,9 +1230,11 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
     if (!body)
         return R::failure(body.message());
     out.modes = std::move(modes);
-    auto strike = strikeHandBell(bell, out.modes);
+    if (context)
+        context->reportProgress(0.0, "the clapper's strike");
+    auto strike = strikeHandBell(bell, out.modes, context);
     if (!strike)
-        return R::failure(strike.message());
+        return failed(strike.message());
     out.strike = strike.take();
     // The bell where the system's source is, its mouth towards the resonator's face.
     if (!(options.height > 0.0) || options.offset < 0.0 || options.cellSize < 0.0)
@@ -1291,8 +1306,15 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
     const Vec3 bellCentre = frame.world(Vec3(0, 0, 0.5 * crownZ));
     for (const Vec3& x : fieldPoints)
         out.fieldDelay.push_back((x - bellCentre).norm() / c);
+    // Progress: the partials' full-wave runs are almost all of the time (the finer grid about three quarters of each).
+    const double partialsFrom = 0.02, partialsTo = 0.9, share = (partialsTo - partialsFrom) / double(kept.size());
     for (size_t k = 0; k < kept.size(); ++k) {
         const HandBellMode& mode = out.modes.modes[size_t(kept[k])];
+        const std::string which = "the sound of partial " + std::to_string(k + 1) + " of " + std::to_string(kept.size()) + " (" +
+                                  std::to_string(int(std::lround(mode.frequency))) + " Hz, full-wave)";
+        const double from = partialsFrom + share * double(k);
+        JobPart finePart(context, from, from + 0.75 * share, which);
+        JobPart coarsePart(context, from + 0.75 * share, from + share, which + ", on the coarser grid");
         SurfaceRadiationOptions ro;
         ro.frequencyHz = mode.frequency;
         ro.density = rho;
@@ -1306,9 +1328,9 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
         surface.normalVelocity.assign(surface.points.size(), {0.0, 0.0});
         for (size_t i = 0; i < surface.points.size(); ++i)
             surface.normalVelocity[i] = patches.normalShape[k][i];  // per unit modal velocity, in phase
-        auto run = radiateSurface(surface, inside, ro);
+        auto run = radiateSurface(surface, inside, ro, finePart.context());
         if (!run)
-            return R::failure("the sound of mode " + std::to_string(kept[k]) + " (" + std::to_string(mode.frequency) + " Hz): " + run.message());
+            return failed("the sound of mode " + std::to_string(kept[k]) + " (" + std::to_string(mode.frequency) + " Hz): " + run.message());
         // The same on a coarser grid: the change is the stated uncertainty.
         std::optional<SurfaceRadiationResult> coarse;
         if (options.resolutionCheck > 1.0) {
@@ -1324,9 +1346,9 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
                     return true;
                 return insideWall(coarseMeridian, r, l.z());
             };
-            auto again = radiateSurface(surface, coarseInside, rc);
+            auto again = radiateSurface(surface, coarseInside, rc, coarsePart.context());
             if (!again)
-                return R::failure("the sound of mode " + std::to_string(kept[k]) + " on the coarser grid: " + again.message());
+                return failed("the sound of mode " + std::to_string(kept[k]) + " on the coarser grid: " + again.message());
             coarse = again.take();
         }
         HandBellPartial p;
@@ -1368,7 +1390,11 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
     out.listenerPressure.assign(size_t(samples), 0.0);
     std::vector<double> coarseFace(size_t(samples), 0.0), coarseListener(size_t(samples), 0.0);
     const double delayFace = (facePoint - bellCentre).norm() / c, delayListener = (options.listener - bellCentre).norm() / c;
+    if (context)
+        context->reportProgress(partialsTo, "the sound in time: the partials' sum at the face and the listener");
     for (int i = 0; i < samples; ++i) {
+        if (i % 4096 == 0 && isCancelled(context))
+            return R::failure("cancelled");
         const double t = double(i) / options.sampleRate;
         out.time[size_t(i)] = t;
         for (const auto& p : out.partials) {
@@ -1420,6 +1446,10 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
     out.dampedEnergy = lost - out.radiatedEnergy;
     // The chain: the face's pressure into the resonator, transducer and load, the cantilever tuned to the strongest partial.
     if (options.chain && !out.partials.empty()) {
+        if (context)
+            context->reportProgress(0.92, "the chain driven by the bell's sound");
+        if (isCancelled(context))
+            return R::failure("cancelled");
         // Tuned to the prime: the lowest kept mode with two nodal diameters and no nodal circle
         // (the bell's characteristic pitch); without one, the partial loudest on the face.
         const HandBellPartial* strongest = nullptr;
@@ -1449,9 +1479,9 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
             if (!spec)
                 return R::failure("the Helmholtz resonator: " + spec.message());
             input.origin = "the struck hand bell's sound at the Helmholtz resonator's mouth, computed by the full-wave solver per mode";
-            auto coupled = solveCavityChain(tuned, spec.value(), input, strongest->frequency, 4000, 100.0);
+            auto coupled = solveCavityChain(tuned, spec.value(), input, strongest->frequency, 4000, 100.0, context);
             if (!coupled)
-                return R::failure("the Helmholtz resonator and the cantilever: " + coupled.message());
+                return failed("the Helmholtz resonator and the cantilever: " + coupled.message());
             HandBellCavityChain cc = coupled.take();
             out.chain = std::move(cc.chain);
             out.helmholtz = std::move(cc.helmholtz);
@@ -1461,6 +1491,8 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, 
             to.duration = options.duration;
             to.stepsPerPeriod = 100.0;
             to.samples = 4000;
+            if (isCancelled(context))
+                return R::failure("cancelled");
             auto chained = solveBellTransient(tuned, to, input);
             if (!chained)
                 return R::failure("the chain driven by the bell: " + chained.message());
