@@ -10,7 +10,8 @@
    "action": "open-project",
    "description": "Open AP-1, the architected sandwich panel",
    "params": {
-    "path": "examples/matter/k-architected-panel.resonant"
+    "path": "examples/matter/k-architected-panel.resonant",
+    "copyToRunDirectory": true
    },
    "timeoutSeconds": 120,
    "narration": "This is an aluminium sandwich panel twenty centimetres long and twelve millimetres thick. Its behaviour does not come from aluminium alone: it comes from how the material is organized inside it.",
@@ -104,7 +105,7 @@
   {
    "id": "layers-tab",
    "action": "show",
-   "description": "Scene 2 - its regions and layers",
+   "description": "Scene 2 - inside the material: layers, lattice and grading",
    "params": {
     "panel": "matter",
     "tab": "Stack",
@@ -263,7 +264,7 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "interfaces-workspace",
+   "id": "graded-layout",
    "action": "workspace",
    "description": "The Matter panel beside the viewport",
    "params": {
@@ -278,7 +279,7 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "interfaces-clear",
+   "id": "graded-clear0",
    "action": "layers",
    "description": "A clean layer stack",
    "params": {
@@ -287,88 +288,9 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "interfaces-view",
-   "action": "run",
-   "description": "Scene 3 - its interfaces",
-   "params": {
-    "what": "matter.view",
-    "architecture": "ap-graded",
-    "stack": "st-panel",
-    "field": "",
-    "layers": {
-     "regions": true,
-     "layerBoundaries": false,
-     "interfaces": true,
-     "directions": false,
-     "field": false
-    }
-   },
-   "timeoutSeconds": 120,
-   "narration": "Where the layers meet, each interface has its own model. The skins are brazed to the lattice, with a stated strength and a thermal contact resistance; the sensor sits on a compliant epoxy bond line.",
-   "caption": {
-    "text": "The declared interfaces, each outlined and coloured by its mechanical model. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "interfaces-camera",
-   "action": "camera",
-   "description": "The corner of the panel",
-   "params": {
-    "yaw": -55,
-    "pitch": 22,
-    "distance": 0.09,
-    "target": [
-     0.02,
-     0.0,
-     0.006
-    ],
-    "grid": false
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "interfaces-shot",
-   "action": "capture",
-   "description": "Capture",
-   "params": {
-    "name": "demo-k-3-interfaces.png",
-    "target": "viewport"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "interfaces-run",
-   "action": "run",
-   "description": "What the interfaces do through the thickness",
-   "params": {
-    "what": "matter.analyze",
-    "architecture": "ap-graded",
-    "stack": "st-panel",
-    "analysis": "interface-response",
-    "options": {}
-   },
-   "timeoutSeconds": 120,
-   "narration": "Calculated through the thickness with the interfaces as they are: the compliant bond line makes the stack softer than the same layers perfectly bonded, and the result says by how much.",
-   "caption": {
-    "text": "Through-thickness response with the declared interface models. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "interfaces-panel",
-   "action": "capture",
-   "description": "Capture",
-   "params": {
-    "name": "demo-k-3-interface-response.png",
-    "target": "matter"
-   },
-   "timeoutSeconds": 120
-  },
-  {
    "id": "graded",
    "action": "run",
-   "description": "Scene 4 - the graded core",
+   "description": "The graded core",
    "params": {
     "what": "matter.view",
     "architecture": "ap-graded",
@@ -494,7 +416,7 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-4-graded.png",
+    "name": "demo-k-2-graded.png",
     "target": "viewport"
    },
    "timeoutSeconds": 120
@@ -557,15 +479,396 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-4-modulus.png",
+    "name": "demo-k-2-modulus.png",
     "target": "viewport"
    },
    "timeoutSeconds": 120
   },
   {
+   "id": "cell-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cell-workspace",
+   "action": "workspace",
+   "description": "The visualization workspace",
+   "params": {
+    "panel": "visualization",
+    "docks": [
+     "matter",
+     "visualization"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cell-layer",
+   "action": "layers",
+   "description": "Scene 3 - one cell of the lattice",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "cell",
+     "name": "cell",
+     "technique": "volume",
+     "dataset": "matter/ap-graded/core-lattice/cell/phase"
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "One cell of the core, resolved voxel by voxel: a cube with a strut along each of its edges, aluminium and air.",
+   "caption": {
+    "text": "Each voxel's phase in one cell of the lattice: the nominal strut, the thinnest of the core. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cell-camera",
+   "action": "camera",
+   "description": "One cell",
+   "params": {
+    "yaw": -40,
+    "pitch": 28,
+    "distance": 0.009,
+    "target": [
+     0.00125,
+     0.00125,
+     0.00125
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cell-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-3-cell.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cell-report",
+   "action": "run",
+   "description": "What the cell is made of",
+   "params": {
+    "what": "matter.evaluate",
+    "architecture": "ap-graded",
+    "operation": "microstructure",
+    "options": {
+     "feature": "core-lattice",
+     "voxels": 24
+    },
+    "tab": "Explore"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Its parameters: a cube two and a half millimetres on a side, struts four tenths of a millimetre thick, aligned with the panel's axes. One solid phase and air; the strut surface is their only interface.",
+   "caption": {
+    "text": "The explicit microstructure of the cell: voxels, nominal strut, phases with their fractions and thicknesses, and the interface between them. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cell-resolved",
+   "action": "verify",
+   "description": "The nominal strut spans at least the four voxels the voxel model requires",
+   "params": {
+    "step": "cell-report",
+    "pointer": "/nominalFeature/voxelsAcross",
+    "description": "the nominal strut spans at least the four voxels the voxel model requires",
+    "min": 4.0,
+    "max": 8.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "The strut spans just the four voxels the model needs. On average the solid is thinner than that, so the cell's geometry is resolved, but the fields inside a strut are only indicative.",
+   "caption": {
+    "text": "The nominal strut's width in voxels against the four the voxel model requires; the model states that the solid's mean thickness is below that. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cell-fraction",
+   "action": "verify",
+   "description": "The solid fills about six per cent of the cell, the fraction at the mid-plane",
+   "params": {
+    "step": "cell-report",
+    "pointer": "/resolution/phases/1/fraction",
+    "description": "the solid fills about six per cent of the cell, the fraction at the mid-plane",
+    "min": 0.05,
+    "max": 0.07
+   },
+   "timeoutSeconds": 120,
+   "narration": "Aluminium fills about six per cent of this cell. The grading changes the strut, not the cell: towards the skins the same cube holds struts half as thick again.",
+   "caption": {
+    "text": "The solid phase's volume fraction in the voxel model of the cell. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "cell-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-3-cell-report.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-workspace",
+   "action": "workspace",
+   "description": "Back to the body",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 620
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stress",
+   "action": "run",
+   "description": "Scene 4 - how it behaves: its structural response",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "stress.vonMises",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    },
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now a load: fifty kilopascals of pressure on the sensing face, the panel clamped at both ends. The skins carry the bending; the core carries the shear between them.",
+   "caption": {
+    "text": "Von Mises stress of the static solution, per element. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "stress-camera",
+   "action": "camera",
+   "description": "The whole panel",
+   "params": {
+    "yaw": -20,
+    "pitch": 30,
+    "distance": 0.4,
+    "target": [
+     0.1,
+     0.05,
+     0.0
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stress-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-4-stress.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "deformation",
+   "action": "run",
+   "description": "Its deformation",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "displacement.magnitude",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    },
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The panel bends, most at its centre. The largest displacement is about a seventh of a millimetre.",
+   "caption": {
+    "text": "Displacement magnitude at the nodes of the static solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "deformation-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-4-deformation.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-run",
+   "action": "run",
+   "description": "The static solution in numbers",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "layered-solid",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The same solution in the Analyze tab: the largest displacement, the highest stress, the compliance and the joints' failure index.",
+   "caption": {
+    "text": "Metrics of the static solution of the three-dimensional layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "deflection-check",
+   "action": "verify",
+   "description": "The largest displacement is a fraction of a millimetre",
+   "params": {
+    "step": "structure-run",
+    "pointer": "/metrics/maxDisplacement",
+    "description": "the largest displacement is a fraction of a millimetre",
+    "unit": "m",
+    "min": 0.000136,
+    "max": 0.0005
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal",
+   "action": "run",
+   "description": "Its thermal response",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "temperature",
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now heat: one face at one hundred degrees Celsius, the other at twenty. The temperature falls almost entirely across the core, and it jumps at each brazed joint.",
+   "caption": {
+    "text": "Temperature at the nodes of steady conduction, 373.15 K on one face and 293.15 K on the other. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "thermal-camera",
+   "action": "camera",
+   "description": "Close to its edge",
+   "params": {
+    "yaw": -75,
+    "pitch": 12,
+    "distance": 0.05,
+    "target": [
+     0.03,
+     0.0,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-4-thermal.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal-run",
+   "action": "run",
+   "description": "The conduction in numbers",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "layered-solid-thermal",
+    "options": {}
+   },
+   "timeoutSeconds": 120,
+   "narration": "The conduction in numbers: the heat flux through the panel and the temperature jump at each interface.",
+   "caption": {
+    "text": "Metrics of steady conduction through the layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
    "id": "model",
    "action": "run",
-   "description": "Scene 5 - the physical model",
+   "description": "Scene 5 - the model: resolved and homogenized",
    "params": {
     "what": "matter.analyze",
     "architecture": "ap-graded",
@@ -595,6 +898,19 @@
    "params": {
     "name": "demo-k-5-model.png",
     "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "tensor-workspace",
+   "action": "workspace",
+   "description": "The visualization workspace",
+   "params": {
+    "panel": "visualization",
+    "docks": [
+     "matter",
+     "visualization"
+    ]
    },
    "timeoutSeconds": 120
   },
@@ -715,18 +1031,77 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "structure-clear",
-   "action": "layers",
-   "description": "A clean layer stack",
+   "id": "finite",
+   "action": "run",
+   "description": "Resolved blocks of cells against the homogenized material",
    "params": {
-    "op": "clear"
+    "what": "matter.evaluate",
+    "architecture": "ap-graded",
+    "operation": "finite-cells",
+    "options": {
+     "feature": "core-lattice",
+     "voxels": 24,
+     "counts": [
+      1,
+      2
+     ],
+     "voidConductivity": 0.026
+    },
+    "tab": "Explore"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Resolved, one cell conducts heat anywhere between a tenth of a watt and seven watts per metre kelvin, depending only on how its faces are held. Two cells narrow that range.",
+   "caption": {
+    "text": "The apparent conductivity of resolved blocks of one and of two cells, under uniform flux and under a uniform gradient, beside the periodic (homogenized) value. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "finite-periodic",
+   "action": "verify",
+   "description": "The homogenized conductivity of the lattice cell",
+   "params": {
+    "step": "finite",
+    "pointer": "/periodic",
+    "description": "the homogenized conductivity of the lattice cell",
+    "unit": "W/(m K)",
+    "min": 2.0,
+    "max": 6.0
    },
    "timeoutSeconds": 120
   },
   {
-   "id": "structure-workspace",
+   "id": "finite-gap",
+   "action": "verify",
+   "description": "Two resolved cells still span more than the homogenized value itself",
+   "params": {
+    "step": "finite",
+    "pointer": "/finite/1/relativeGap",
+    "description": "two resolved cells still span more than the homogenized value itself",
+    "min": 1.0,
+    "max": 1.8
+   },
+   "timeoutSeconds": 120,
+   "narration": "The homogenized value is the limit of many cells. With four cells across this core, the resolved structure and the effective material differ: that is what marginal means.",
+   "caption": {
+    "text": "The spread between the two boundary conditions for a block of two cells, relative to the periodic value. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "finite-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-5-resolved-homogenized.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-workspace",
    "action": "workspace",
-   "description": "Back to the body",
+   "description": "The Matter panel beside the viewport",
    "params": {
     "panel": "matter",
     "docks": [
@@ -739,191 +1114,48 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "stress",
+   "id": "interfaces-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-view",
    "action": "run",
-   "description": "Scene 6 - the structural response",
+   "description": "Scene 6 - the interfaces",
    "params": {
     "what": "matter.view",
     "architecture": "ap-graded",
     "stack": "st-panel",
-    "field": "stress.vonMises",
-    "options": {
-     "analysis": "static",
-     "loads": {
-      "outerPressure": 50000
-     },
-     "supports": {
-      "clamped": [
-       "u0",
-       "u1"
-      ]
-     }
-    },
+    "field": "",
     "layers": {
-     "regions": false,
-     "layerBoundaries": true,
-     "interfaces": false,
+     "regions": true,
+     "layerBoundaries": false,
+     "interfaces": true,
      "directions": false,
-     "field": true
+     "field": false
     }
    },
    "timeoutSeconds": 120,
-   "narration": "Now a load: fifty kilopascals of pressure on the sensing face, the panel clamped at both ends. The skins carry the bending; the core carries the shear between them.",
+   "narration": "Where the layers meet, each interface has its own model. The skins are brazed to the lattice, with a stated strength and a thermal contact resistance; the sensor sits on a compliant epoxy bond line.",
    "caption": {
-    "text": "Von Mises stress of the static solution, per element. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "text": "The declared interfaces, each outlined and coloured by its mechanical model. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
     "provenance": "computed"
    }
   },
   {
-   "id": "stress-camera",
+   "id": "interfaces-camera",
    "action": "camera",
-   "description": "The whole panel",
+   "description": "The corner of the panel",
    "params": {
-    "yaw": -20,
-    "pitch": 30,
-    "distance": 0.4,
+    "yaw": -55,
+    "pitch": 22,
+    "distance": 0.09,
     "target": [
-     0.1,
-     0.05,
-     0.0
-    ],
-    "grid": false
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "stress-shot",
-   "action": "capture",
-   "description": "Capture",
-   "params": {
-    "name": "demo-k-6-stress.png",
-    "target": "viewport"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "deformation",
-   "action": "run",
-   "description": "Its deformation",
-   "params": {
-    "what": "matter.view",
-    "architecture": "ap-graded",
-    "stack": "st-panel",
-    "field": "displacement.magnitude",
-    "options": {
-     "analysis": "static",
-     "loads": {
-      "outerPressure": 50000
-     },
-     "supports": {
-      "clamped": [
-       "u0",
-       "u1"
-      ]
-     }
-    },
-    "layers": {
-     "regions": false,
-     "layerBoundaries": true,
-     "interfaces": false,
-     "directions": false,
-     "field": true
-    }
-   },
-   "timeoutSeconds": 120,
-   "narration": "The panel bends, most at its centre. The largest displacement is about a seventh of a millimetre.",
-   "caption": {
-    "text": "Displacement magnitude at the nodes of the static solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "deformation-shot",
-   "action": "capture",
-   "description": "Capture",
-   "params": {
-    "name": "demo-k-6-deformation.png",
-    "target": "viewport"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "structure-run",
-   "action": "run",
-   "description": "The static solution in numbers",
-   "params": {
-    "what": "matter.analyze",
-    "architecture": "ap-graded",
-    "stack": "st-panel",
-    "analysis": "layered-solid",
-    "options": {
-     "analysis": "static",
-     "loads": {
-      "outerPressure": 50000
-     },
-     "supports": {
-      "clamped": [
-       "u0",
-       "u1"
-      ]
-     }
-    }
-   },
-   "timeoutSeconds": 120,
-   "narration": "The same solution in the Analyze tab: the largest displacement, the highest stress, the compliance and the joints' failure index.",
-   "caption": {
-    "text": "Metrics of the static solution of the three-dimensional layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "deflection-check",
-   "action": "verify",
-   "description": "The largest displacement is a fraction of a millimetre",
-   "params": {
-    "step": "structure-run",
-    "pointer": "/metrics/maxDisplacement",
-    "description": "the largest displacement is a fraction of a millimetre",
-    "unit": "m",
-    "min": 0.000136,
-    "max": 0.0005
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "thermal",
-   "action": "run",
-   "description": "Scene 7 - the thermal response",
-   "params": {
-    "what": "matter.view",
-    "architecture": "ap-graded",
-    "stack": "st-panel",
-    "field": "temperature",
-    "layers": {
-     "regions": false,
-     "layerBoundaries": true,
-     "interfaces": false,
-     "directions": false,
-     "field": true
-    }
-   },
-   "timeoutSeconds": 120,
-   "narration": "Now heat: one face at one hundred degrees Celsius, the other at twenty. The temperature falls almost entirely across the core, and it jumps at each brazed joint.",
-   "caption": {
-    "text": "Temperature at the nodes of steady conduction, 373.15 K on one face and 293.15 K on the other. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "thermal-camera",
-   "action": "camera",
-   "description": "Close to its edge",
-   "params": {
-    "yaw": -75,
-    "pitch": 12,
-    "distance": 0.05,
-    "target": [
-     0.03,
+     0.02,
      0.0,
      0.006
     ],
@@ -932,56 +1164,47 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "thermal-shot",
+   "id": "interfaces-shot",
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-7-thermal.png",
+    "name": "demo-k-6-interfaces.png",
     "target": "viewport"
    },
    "timeoutSeconds": 120
   },
   {
-   "id": "thermal-run",
+   "id": "interfaces-run",
    "action": "run",
-   "description": "The conduction in numbers",
+   "description": "What the interfaces do through the thickness",
    "params": {
     "what": "matter.analyze",
     "architecture": "ap-graded",
     "stack": "st-panel",
-    "analysis": "layered-solid-thermal",
+    "analysis": "interface-response",
     "options": {}
    },
    "timeoutSeconds": 120,
-   "narration": "The conduction in numbers: the heat flux through the panel and the temperature jump at each interface.",
+   "narration": "Calculated through the thickness with the interfaces as they are: the compliant bond line makes the stack softer than the same layers perfectly bonded, and the result says by how much.",
    "caption": {
-    "text": "Metrics of steady conduction through the layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "text": "Through-thickness response with the declared interface models. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
     "provenance": "computed"
    }
   },
   {
-   "id": "jump-check",
-   "action": "verify",
-   "description": "Each brazed joint takes a jump of a few kelvin",
+   "id": "interfaces-panel",
+   "action": "capture",
+   "description": "Capture",
    "params": {
-    "step": "thermal-run",
-    "pointer": "/metrics/maxInterfaceJump",
-    "description": "each brazed joint takes a jump of a few kelvin",
-    "unit": "K",
-    "min": 1.0,
-    "max": 20.0
+    "name": "demo-k-6-interface-response.png",
+    "target": "matter"
    },
-   "timeoutSeconds": 120,
-   "narration": "Each brazed joint takes a jump of nearly six kelvin: the heat flux times the joint's contact resistance.",
-   "caption": {
-    "text": "The largest temperature jump at an interface of the conduction solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
-    "provenance": "computed"
-   }
+   "timeoutSeconds": 120
   },
   {
    "id": "concentration",
    "action": "run",
-   "description": "Scene 8 - where the stress concentrates",
+   "description": "Where the stress concentrates",
    "params": {
     "what": "matter.view",
     "architecture": "ap-graded",
@@ -1036,7 +1259,7 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-8-concentration.png",
+    "name": "demo-k-6-concentration.png",
     "target": "viewport"
    },
    "timeoutSeconds": 120
@@ -1074,9 +1297,28 @@
    }
   },
   {
+   "id": "jump-check",
+   "action": "verify",
+   "description": "Each brazed joint takes a jump of a few kelvin",
+   "params": {
+    "step": "thermal-run",
+    "pointer": "/metrics/maxInterfaceJump",
+    "description": "each brazed joint takes a jump of a few kelvin",
+    "unit": "K",
+    "min": 1.0,
+    "max": 20.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "Each brazed joint takes a jump of nearly six kelvin: the heat flux times the joint's contact resistance.",
+   "caption": {
+    "text": "The largest temperature jump at an interface of the conduction solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
    "id": "make",
    "action": "run",
-   "description": "Scene 9 - can it be made?",
+   "description": "Scene 7 - can it be made?",
    "params": {
     "what": "matter.manufacturability",
     "architecture": "ap-graded",
@@ -1094,7 +1336,7 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-9-feasible.png",
+    "name": "demo-k-7-feasible.png",
     "target": "matter"
    },
    "timeoutSeconds": 120
@@ -1199,15 +1441,68 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-9-too-thin.png",
+    "name": "demo-k-7-too-thin.png",
     "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "optimization-layout",
+   "action": "workspace",
+   "description": "The Optimization panel",
+   "params": {
+    "panel": "optimization",
+    "docks": [
+     "optimization"
+    ],
+    "tab": "problemTab"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "optimize",
+   "action": "run",
+   "description": "Scene 8 - the trade-off: an optimization",
+   "params": {
+    "what": "optimization",
+    "problem": "ap-tradeoff"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Two goals compete: a lighter panel and a stiffer one. The optimizer varies both skins and the grading of the core, and every candidate must stay printable.",
+   "caption": {
+    "text": "A multi-objective search (NSGA-II) over the two skin thicknesses and the grading exponent: mass per area and bending stiffness from lamination theory (the skins and core: the sensing skin and its bond line left out), manufacturability a hard constraint. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "optimize-candidates",
+   "action": "show",
+   "description": "The candidates",
+   "params": {
+    "panel": "optimization",
+    "tab": "candidatesTab"
+   },
+   "timeoutSeconds": 120,
+   "narration": "There is no single best design: each candidate on the front is lighter or stiffer than every other, never both. Choosing among them is an engineering decision.",
+   "caption": {
+    "text": "The candidates of the run with their objectives and constraint, the non-dominated ones first.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "optimize-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-8-tradeoff.png",
+    "target": "optimization"
    },
    "timeoutSeconds": 120
   },
   {
    "id": "compare",
    "action": "run",
-   "description": "Scene 10 - the alternatives compared",
+   "description": "Three architectures compared",
    "params": {
     "what": "matter.compare",
     "architectures": [
@@ -1297,7 +1592,232 @@
    "action": "capture",
    "description": "Capture",
    "params": {
-    "name": "demo-k-10-compare.png",
+    "name": "demo-k-8-compare.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lab-layout",
+   "action": "workspace",
+   "description": "The Laboratory panel",
+   "params": {
+    "panel": "laboratory",
+    "docks": [
+     "laboratory"
+    ],
+    "tab": "study"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lab-study",
+   "action": "show",
+   "description": "Scene 9 - the witness coupon",
+   "params": {
+    "panel": "laboratory",
+    "tab": "study",
+    "study": "st-joint"
+   },
+   "timeoutSeconds": 120,
+   "narration": "A witness coupon, printed and brazed with the panel: the lower skin on a block of the core. Heated through its thickness, it tests one brazed joint.",
+   "caption": {
+    "text": "The laboratory study as the project states it: specimen, model, the two runs and their roles.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "lab-import",
+   "action": "run",
+   "description": "The calibration run",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-joint",
+    "file": "examples/matter/data/k-joint-run1.csv",
+    "role": "calibration"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The first run: the temperature drop across the coupon at five heat fluxes. These data are synthetic, made by the model, and labelled so.",
+   "caption": {
+    "text": "Imported with its provenance stated in the file. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-data",
+   "action": "show",
+   "description": "The data",
+   "params": {
+    "panel": "laboratory",
+    "tab": "data",
+    "dataset": {
+     "role": "calibration"
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lab-nominal",
+   "action": "run",
+   "description": "The prediction with the recorded joint",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-joint",
+    "kind": "sweep",
+    "measured": {
+     "role": "calibration"
+    },
+    "model": "nominal",
+    "verdict": "inconsistent"
+   },
+   "timeoutSeconds": 120,
+   "narration": "With the joint resistance the project records, the model predicts too small a drop: the difference is larger than the stated uncertainty.",
+   "caption": {
+    "text": "The stack model of the coupon with the recorded contact resistance against the calibration run, point by point within the stated uncertainty. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lab-calibrate",
+   "action": "run",
+   "description": "Calibrating the joint",
+   "params": {
+    "what": "laboratory.calibrate",
+    "study": "st-joint",
+    "parameters": [
+     "interface.i-lower-core.thermal-contact-resistance.resistance"
+    ],
+    "status": "calibrated",
+    "identifiability": {
+     "resistance": "identified"
+    },
+    "keep": true
+   },
+   "timeoutSeconds": 300,
+   "narration": "Calibration estimates the one parameter this test determines, the lower joint's contact resistance, with its standard error. The data identify it.",
+   "caption": {
+    "text": "Weighted nonlinear least squares of the joint's contact resistance against the calibration run, with its identifiability. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lab-import2",
+   "action": "run",
+   "description": "An independent run",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-joint",
+    "file": "examples/matter/data/k-joint-run2.csv",
+    "role": "validation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Validation needs data the calibration did not see: a second run, at other heat fluxes.",
+   "caption": {
+    "text": "Imported with its provenance stated in the file; never used by the calibration. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-validate",
+   "action": "run",
+   "description": "Validation",
+   "params": {
+    "what": "laboratory.validate",
+    "study": "st-joint",
+    "status": "validated within uncertainty"
+   },
+   "timeoutSeconds": 120,
+   "narration": "With the calibrated joint, the model predicts the independent run within its uncertainty. Calibration and validation are separate records.",
+   "caption": {
+    "text": "The calibrated model against the validation run, recorded apart from the calibration. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lab-compare2",
+   "action": "run",
+   "description": "The calibrated prediction against the independent run",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-joint",
+    "kind": "sweep",
+    "measured": {
+     "role": "validation"
+    },
+    "model": "calibrated",
+    "verdict": "consistent",
+    "minFractionWithin": 0.9
+   },
+   "timeoutSeconds": 120,
+   "narration": "Point by point, the calibrated prediction falls within the uncertainty of the run it never saw.",
+   "caption": {
+    "text": "The calibrated stack model against the validation run. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lab-apply",
+   "action": "run",
+   "description": "A calibrated revision of AP-1",
+   "params": {
+    "what": "laboratory.apply",
+    "study": "st-joint"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The calibrated joint becomes a new revision of the architecture, with its uncertainty and its evidence; the original is kept. The upper joint keeps its record.",
+   "caption": {
+    "text": "A derived revision of AP-1 with the calibrated contact resistance; the source revision is unchanged. The coupon runs are synthetic: generated by the model with a stated joint resistance, labelled so; not a physical measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lab-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-9-correlation.png",
+    "target": "laboratory"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "conclusion-layout",
+   "action": "workspace",
+   "description": "The Matter panel",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 900
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "conclusion-status",
+   "action": "run",
+   "description": "Scene 10 - the engineering conclusion",
+   "params": {
+    "what": "matter.evaluate",
+    "architecture": "ap-graded",
+    "operation": "workspace",
+    "tab": "Workspace"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Where the work stands, read from the project with its evidence. One step stays open: no property of the resolved cell was transferred to the panel, whose core is the open-cell material.",
+   "caption": {
+    "text": "The architecture workspace: each part of the work done, needing attention or open, with the records it rests on. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "conclusion-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-10-conclusion.png",
     "target": "matter"
    },
    "timeoutSeconds": 120
@@ -1307,12 +1827,12 @@
    "action": "pause",
    "description": "The engineering conclusion",
    "params": {
-    "text": "The same aluminium, organized differently, behaves differently. The graded core of the same mass trades some stiffness for less heat flow; the brazed joints hold the load with a margin; the finer lattice would make the continuum model of the core exact but cannot be printed. Every number was calculated in this run from handbook values and illustrative limits: it is a prediction of a design, not a measured or validated result."
+    "text": "Architecture: an aluminium sandwich, its printed cubic lattice core graded towards brazed skins, a bonded sensing skin. Effective properties: the panel's core follows the open-cell relations; the resolved cell gives its own homogenized values beside them, not transferred to the panel; both are valid only marginally with four cells across the core. Performance: it carries the stated pressure with its joints below the initiation of failure, and conducts heat mostly through its core. Manufacturing: printable; the finer lattice is not. Experimental agreement: the lower joint, calibrated on one synthetic coupon run, predicts an independent run within its uncertainty. Uncertainty: the joint's standard error; the other values are stated without one. Fidelity: a three-dimensional layered solid with an effective core, the cell resolved by voxels for its homogenization. Limitations: synthetic data, the upper joint not calibrated, struts not resolved in the panel's analyses."
    },
    "timeoutSeconds": 120,
-   "narration": "The same aluminium, organized differently, behaves differently. Every number shown was calculated here; none was measured.",
+   "narration": "The same aluminium, organized differently, behaves differently. Every value here was calculated in this run; the coupon data are synthetic.",
    "caption": {
-    "text": "A prediction of a design, not a validated result.",
+    "text": "A prediction of a design, correlated with synthetic data: not a validated product.",
     "provenance": "explanatory"
    }
   }

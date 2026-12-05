@@ -4,6 +4,63 @@
     "version": "0.1.0"
   },
   "extensions": {
+    "laboratory": {
+      "calibrations": [],
+      "comparisons": [],
+      "format": "resonant.laboratory",
+      "imports": [],
+      "sources": [],
+      "studies": [
+        {
+          "conditions": {
+            "files": [
+              {
+                "path": "data/k-joint-run1.csv",
+                "role": "calibration"
+              },
+              {
+                "path": "data/k-joint-run2.csv",
+                "role": "validation"
+              }
+            ],
+            "model": {
+              "configuration": {
+                "analysis": "thermal",
+                "architecture": "ap-graded",
+                "axisOption": "heatFlux",
+                "metric": "temperatureDrop",
+                "stack": "st-coupon"
+              },
+              "id": "matter.stack-metric"
+            }
+          },
+          "datasets": [],
+          "deviations": [],
+          "domain": "thermal",
+          "hypothesis": "The handbook-style record (1e-4 m^2 K/W) underestimates the joint as brazed",
+          "id": "st-joint",
+          "models": [
+            {
+              "id": "ap-graded",
+              "kind": "matter-architecture",
+              "label": "AP-1",
+              "note": "the stack st-coupon",
+              "revision": ""
+            }
+          ],
+          "name": "The brazed joint's contact resistance from the witness coupon",
+          "notes": [
+            "the runs are synthetic: generated from the model with a contact resistance of 1.7e-4 m^2 K/W, with fixed offsets of a few hundredths of a kelvin; not a physical measurement"
+          ],
+          "objective": "Calibrate the lower brazed joint's thermal contact resistance against the coupon's temperature drop",
+          "operator": "",
+          "specimen": "the witness coupon: the lower skin brazed to a 10 mm block of the graded core, 25 mm square",
+          "status": "planned"
+        }
+      ],
+      "validations": [],
+      "version": 1
+    },
     "matter": {
       "architectures": [
         {
@@ -567,6 +624,116 @@
               "name": "Panel through its thickness",
               "object": "ex-fam-frame",
               "width": 0.1
+            },
+            {
+              "axis": "+z",
+              "id": "st-coupon",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "coupon-skin.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "coupon-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.025,
+              "name": "Witness coupon: lower skin brazed to a block of the core",
+              "object": "ex-fam-frame",
+              "width": 0.025
+            },
+            {
+              "axis": "+z",
+              "id": "st-sandwich",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Structural sandwich: the skins and the graded core",
+              "object": "ex-fam-frame",
+              "width": 0.1
             }
           ]
         },
@@ -652,7 +819,7 @@
               "from": "",
               "note": "the definition of 'ap-graded' this lineage starts from",
               "reason": "original",
-              "revision": "0a1bcbed0d115929"
+              "revision": "65278be0ef0759bf"
             },
             {
               "basis": "",
@@ -661,12 +828,12 @@
                 "features: 'core-lattice' changed (dimensions, distribution, note)",
                 "fields: 'fld-core-solid' removed"
               ],
-              "date": "2026-12-05T05:41:34Z",
+              "date": "2026-12-05T06:48:52Z",
               "evidence": [],
-              "from": "ap-graded@0a1bcbed0d115929",
+              "from": "ap-graded@65278be0ef0759bf",
               "note": "",
               "reason": "alternative",
-              "revision": "a4c86da72898a3c8"
+              "revision": "0a5fe590e0416efd"
             }
           ],
           "id": "ap-uniform",
@@ -1139,6 +1306,116 @@
               "name": "Panel through its thickness",
               "object": "ex-fam-frame",
               "width": 0.1
+            },
+            {
+              "axis": "+z",
+              "id": "st-coupon",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "coupon-skin.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "coupon-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.025,
+              "name": "Witness coupon: lower skin brazed to a block of the core",
+              "object": "ex-fam-frame",
+              "width": 0.025
+            },
+            {
+              "axis": "+z",
+              "id": "st-sandwich",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Structural sandwich: the skins and the graded core",
+              "object": "ex-fam-frame",
+              "width": 0.1
             }
           ]
         },
@@ -1242,7 +1519,7 @@
               "from": "",
               "note": "the definition of 'ap-graded' this lineage starts from",
               "reason": "original",
-              "revision": "0a1bcbed0d115929"
+              "revision": "65278be0ef0759bf"
             },
             {
               "basis": "",
@@ -1250,12 +1527,12 @@
                 "description changed",
                 "features: 'core-lattice' changed (dimensions, note)"
               ],
-              "date": "2026-12-05T05:41:34Z",
+              "date": "2026-12-05T06:48:52Z",
               "evidence": [],
-              "from": "ap-graded@0a1bcbed0d115929",
+              "from": "ap-graded@65278be0ef0759bf",
               "note": "",
               "reason": "alternative",
-              "revision": "e1cf41279ab74e78"
+              "revision": "c25fd9ef30ce6b38"
             }
           ],
           "id": "ap-fine",
@@ -1728,12 +2005,253 @@
               "name": "Panel through its thickness",
               "object": "ex-fam-frame",
               "width": 0.1
+            },
+            {
+              "axis": "+z",
+              "id": "st-coupon",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "coupon-skin.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "coupon-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.025,
+              "name": "Witness coupon: lower skin brazed to a block of the core",
+              "object": "ex-fam-frame",
+              "width": 0.025
+            },
+            {
+              "axis": "+z",
+              "id": "st-sandwich",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sandwich-skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Structural sandwich: the skins and the graded core",
+              "object": "ex-fam-frame",
+              "width": 0.1
             }
           ]
         }
       ],
       "comparisons": [],
       "format": "resonant.matter",
+      "version": 1
+    },
+    "optimization": {
+      "problems": [
+        {
+          "adapter": "matter",
+          "adapterConfig": {
+            "analyses": [
+              {
+                "analysis": "laminate",
+                "options": {}
+              }
+            ],
+            "architecture": "ap-graded",
+            "manufacturing": "constrain",
+            "stack": "st-sandwich",
+            "variables": [
+              "matter/layer/st-sandwich/0/thickness",
+              "matter/layer/st-sandwich/2/thickness",
+              "matter/field/fld-core-solid/exponent"
+            ]
+          },
+          "algorithm": {
+            "algorithm": "nsga2",
+            "checkpointEvery": 0,
+            "gradientStep": 0.0001,
+            "initialStep": 0.15,
+            "maxEvaluations": 160,
+            "maxSeconds": 0.0,
+            "memoryBudgetBytes": 0.0,
+            "parallel": 0,
+            "pointsPerVariable": 5,
+            "populationSize": 16,
+            "samples": 32,
+            "seed": 3,
+            "tolerance": 1e-06
+          },
+          "constraints": [
+            {
+              "category": "manufacturing",
+              "hard": true,
+              "id": "make",
+              "label": "Printable",
+              "limit": 0.0,
+              "penalty": 1.0,
+              "quantity": "manufacturing.violations",
+              "relation": "<=",
+              "scale": 1.0,
+              "tolerance": 0.0,
+              "unit": ""
+            }
+          ],
+          "description": "The two skin thicknesses and the grading exponent of the core of the structural sandwich (st-sandwich: the sensing skin and its bond line are left out, lamination theory does not represent the bond line): thicker skins and a core densest at the skins carry bending better and weigh more. Two objectives, so the answer is a set of designs that trade one for the other (a Pareto set), not one score; every candidate must stay printable.",
+          "designSpace": {
+            "derived": [],
+            "variables": [
+              {
+                "active": true,
+                "binding": "matter/layer/st-sandwich/0/thickness",
+                "group": "st-sandwich",
+                "id": "skin-lower.thickness",
+                "initial": 0.001,
+                "kind": "continuous",
+                "label": "Lower skin thickness",
+                "locked": false,
+                "lower": 0.0005,
+                "role": "thickness",
+                "unit": "m",
+                "upper": 0.002
+              },
+              {
+                "active": true,
+                "binding": "matter/layer/st-sandwich/2/thickness",
+                "group": "st-sandwich",
+                "id": "skin-upper.thickness",
+                "initial": 0.001,
+                "kind": "continuous",
+                "label": "Upper skin thickness",
+                "locked": false,
+                "lower": 0.0005,
+                "role": "thickness",
+                "unit": "m",
+                "upper": 0.002
+              },
+              {
+                "active": true,
+                "binding": "matter/field/fld-core-solid/exponent",
+                "group": "fields",
+                "id": "core.grading",
+                "initial": 1.0,
+                "kind": "continuous",
+                "label": "Grading exponent of the core",
+                "locked": false,
+                "lower": 0.3,
+                "role": "parameter",
+                "unit": "",
+                "upper": 3.0
+              }
+            ]
+          },
+          "format": "resonant.optimization.problem",
+          "id": "ap-tradeoff",
+          "model": "matter.analyses",
+          "name": "AP-1: mass against bending stiffness",
+          "objectives": [
+            {
+              "id": "mass",
+              "label": "Mass per area",
+              "quantity": "laminate.massPerArea",
+              "scale": 1.0,
+              "sense": "minimize",
+              "target": 0.0,
+              "unit": "kg/m^2",
+              "weight": 1.0
+            },
+            {
+              "id": "stiffness",
+              "label": "Bending stiffness",
+              "quantity": "laminate.bendingStiffness",
+              "scale": 1.0,
+              "sense": "maximize",
+              "target": 0.0,
+              "unit": "N m",
+              "weight": 1.0
+            }
+          ],
+          "template": "",
+          "validationModel": "",
+          "version": 1
+        }
+      ],
       "version": 1
     }
   },
@@ -1913,7 +2431,7 @@
   "project": {
     "createdUtc": "2026-11-28T00:00:00Z",
     "id": "ex-fam-k",
-    "modifiedUtc": "2026-12-05T05:41:34Z",
+    "modifiedUtc": "2026-12-05T06:48:52Z",
     "name": "AP-1 architected sandwich panel"
   },
   "scene": {

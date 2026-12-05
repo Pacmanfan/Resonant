@@ -3,32 +3,32 @@
  "demonstration": "demo-k-architected-matter",
  "files": [
   {
-   "bytes": 99343,
+   "bytes": 99473,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "2d12a30bba05812080b5a8de1ca64eca2bb63f23faa23f5f1721b7aa65ad52af",
+   "sha256": "1a37f5509349fc2d79de379373c21f77c6f1ffa2f32e418183b69cd0cacd123b",
    "source": "the application's main window after step graded-shot of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 20782,
+   "bytes": 20788,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "4018da19b1d729f8cd244c122476310a63d4473bc6ab6fd5a3073f2438ad65e4",
+   "sha256": "5121f21cf386640a4b752d1577871df6aabaf5dd83c9e3019ab23ff089f07a2c",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
   {
-   "bytes": 7852,
+   "bytes": 11453,
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "0348911db8e4d4c965b62ca66f9c5acdbd85ad8689d6353d57497d72afa79b5b",
+   "sha256": "327da5edeaaa39133713067868dcd2093c6c4d623ad029cd27acfa61eaaa8723",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-05T05:36:14Z",
+  "finishedUtc": "2026-12-05T06:57:25Z",
   "mode": "unattended",
   "profile": "demo-k-architected-matter",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/matter/k-architected-panel.resonant",
-  "projectSha256": "da5e926c41b2c18780e4f1e9167de591d82adba6b4a2395408520665f2dde029",
+  "projectSha256": "3f9800a0f689075776be371bb4eee82b30491843d7ce14b70eb3822dcafca6d1",
   "sequence": "demo-k-architected-matter",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-05T05:36:06Z",
+  "startedUtc": "2026-12-05T06:57:03Z",
   "status": "completed",
   "window": [
    1600,

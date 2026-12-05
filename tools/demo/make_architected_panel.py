@@ -7,7 +7,10 @@
 It starts from examples/matter/f-multimaterial-structure.resonant (its materials and processes), writes the
 graded panel AP-1 (architecture ap-graded), then derives its two alternatives through the automation API as
 revisions with the reason 'alternative': ap-uniform (a uniform core of the same mass) and ap-fine (the same
-grading in 1 mm cells). Run it from the repository root. Values marked illustrative are not those of a built
+grading in 1 mm cells). For the flagship demonstration (REQ-CHAT-20261128-112) it adds the witness coupon
+(the stack st-coupon), the structural sandwich the optimization sizes (the stack st-sandwich), the laboratory study st-joint with its two synthetic runs (examples/matter/data/k-joint-run*.csv,
+computed here by the model with a stated contact resistance and labelled synthetic) and the optimization problem
+ap-tradeoff. Run it from the repository root. Values marked illustrative are not those of a built
 panel (docs/demos/ARCHITECTED_MATTER_DEMO.md).
 """
 import json, copy, sys
@@ -91,6 +94,68 @@ a['fields'] = [{'id': 'fld-core-solid', 'region': 'core', 'property': 'fraction:
                 'process': 'proc-pbf-al', 'provenance': 'assumed',
                 'note': 'a graded strut diameter: the lattice is densest at the skins, where the bending stress is highest; '
                         'its mean solid fraction is 0.09, as in the uniform core'}]
+# The witness coupon (REQ-CHAT-20261128-112): the lower skin brazed to a block of the core, printed and brazed
+# with the panel, the specimen of the laboratory study. One joint, so a test through it determines that joint's
+# contact resistance (through the whole panel the two joints are in series and only their sum is determined).
+a['stacks'].append({
+    'id': 'st-coupon', 'name': 'Witness coupon: lower skin brazed to a block of the core', 'object': 'ex-fam-frame', 'axis': '+z',
+    'length': 0.025, 'width': 0.025,
+    'layers': [{'id': 'coupon-skin.0', 'region': 'skin-lower', 'thickness': 0.001, 'angle': 0.0},
+               {'id': 'coupon-core.0', 'region': 'core', 'thickness': 0.010, 'angle': 0.0}]})
+# The structural sandwich (REQ-CHAT-20261128-112): the two skins and the graded core, joined by the brazes, the stack
+# the optimization sizes. Lamination theory represents the brazes (perfect bonding) but not the sensing skin's
+# epoxy bond line (finite stiffness), so the sensor and its bond line are not part of the sized stack.
+a['stacks'].append({
+    'id': 'st-sandwich', 'name': 'Structural sandwich: the skins and the graded core', 'object': 'ex-fam-frame', 'axis': '+z',
+    'length': 0.2, 'width': 0.1,
+    'layers': [{'id': 'sandwich-skin-lower.0', 'region': 'skin-lower', 'thickness': 0.001, 'angle': 0.0},
+               {'id': 'sandwich-core.0', 'region': 'core', 'thickness': 0.010, 'angle': 0.0},
+               {'id': 'sandwich-skin-upper.0', 'region': 'skin-upper', 'thickness': 0.001, 'angle': 0.0}]})
+JOINT = 'interface.i-lower-core.thermal-contact-resistance.resistance'
+COUPON = {'architecture': 'ap-graded', 'stack': 'st-coupon', 'analysis': 'thermal', 'metric': 'temperatureDrop', 'axisOption': 'heatFlux'}
+TRUTH = 1.7e-4  # the synthetic runs' contact resistance; the record states 1e-4
+RUNS = {'k-joint-run1.csv': ('calibration', [5e3, 1e4, 1.5e4, 2e4, 2.5e4], [0.04, -0.06, 0.03, -0.02, 0.05]),
+        'k-joint-run2.csv': ('validation', [7.5e3, 1.25e4, 1.75e4, 2.25e4], [-0.03, 0.05, -0.04, 0.02])}
+d['extensions']['laboratory'] = {
+    'format': 'resonant.laboratory', 'version': 1, 'imports': [], 'comparisons': [], 'calibrations': [], 'validations': [], 'sources': [],
+    'studies': [{
+        'id': 'st-joint', 'name': "The brazed joint's contact resistance from the witness coupon",
+        'objective': "Calibrate the lower brazed joint's thermal contact resistance against the coupon's temperature drop",
+        'hypothesis': 'The handbook-style record (1e-4 m^2 K/W) underestimates the joint as brazed',
+        'domain': 'thermal', 'specimen': 'the witness coupon: the lower skin brazed to a 10 mm block of the graded core, 25 mm square',
+        'operator': '', 'status': 'planned',
+        'models': [{'kind': 'matter-architecture', 'id': 'ap-graded', 'revision': '', 'label': 'AP-1', 'note': 'the stack st-coupon'}],
+        'deviations': [],
+        'conditions': {'model': {'id': 'matter.stack-metric', 'configuration': COUPON},
+                       'files': [{'path': 'data/' + f, 'role': role} for f, (role, _, _) in RUNS.items()]},
+        'datasets': [], 'notes': ['the runs are synthetic: generated from the model with a contact resistance of 1.7e-4 m^2 K/W, '
+                                  'with fixed offsets of a few hundredths of a kelvin; not a physical measurement']}]}
+# The optimization (REQ-CHAT-20261128-112): mass against bending stiffness of the structural sandwich over the skins
+# and the grading of the core, the struts kept printable. Lamination theory, so each candidate takes milliseconds.
+d['extensions']['optimization'] = {'version': 1, 'problems': [{
+    'format': 'resonant.optimization.problem', 'version': 1, 'id': 'ap-tradeoff', 'name': 'AP-1: mass against bending stiffness',
+    'description': ('The two skin thicknesses and the grading exponent of the core of the structural sandwich (st-sandwich: the sensing '
+                    'skin and its bond line are left out, lamination theory does not represent the bond line): thicker skins and a core '
+                    'densest at the skins carry bending better and weigh more. Two objectives, so the answer is a set of designs that '
+                    'trade one for the other (a Pareto set), not one score; every candidate must stay printable.'),
+    'template': '', 'adapter': 'matter', 'model': 'matter.analyses', 'validationModel': '',
+    'adapterConfig': {'architecture': 'ap-graded', 'stack': 'st-sandwich', 'manufacturing': 'constrain',
+                      'analyses': [{'analysis': 'laminate', 'options': {}}],
+                      'variables': ['matter/layer/st-sandwich/0/thickness', 'matter/layer/st-sandwich/2/thickness', 'matter/field/fld-core-solid/exponent']},
+    'designSpace': {'derived': [], 'variables': [
+        {'active': True, 'binding': 'matter/layer/st-sandwich/0/thickness', 'group': 'st-sandwich', 'id': 'skin-lower.thickness', 'initial': 0.001,
+         'kind': 'continuous', 'label': 'Lower skin thickness', 'locked': False, 'lower': 0.0005, 'upper': 0.002, 'role': 'thickness', 'unit': 'm'},
+        {'active': True, 'binding': 'matter/layer/st-sandwich/2/thickness', 'group': 'st-sandwich', 'id': 'skin-upper.thickness', 'initial': 0.001,
+         'kind': 'continuous', 'label': 'Upper skin thickness', 'locked': False, 'lower': 0.0005, 'upper': 0.002, 'role': 'thickness', 'unit': 'm'},
+        {'active': True, 'binding': 'matter/field/fld-core-solid/exponent', 'group': 'fields', 'id': 'core.grading', 'initial': 1.0,
+         'kind': 'continuous', 'label': 'Grading exponent of the core', 'locked': False, 'lower': 0.3, 'upper': 3.0, 'role': 'parameter', 'unit': ''}]},
+    'objectives': [
+        {'id': 'mass', 'label': 'Mass per area', 'quantity': 'laminate.massPerArea', 'scale': 1.0, 'sense': 'minimize', 'target': 0.0, 'unit': 'kg/m^2', 'weight': 1.0},
+        {'id': 'stiffness', 'label': 'Bending stiffness', 'quantity': 'laminate.bendingStiffness', 'scale': 1.0, 'sense': 'maximize', 'target': 0.0, 'unit': 'N m', 'weight': 1.0}],
+    'constraints': [{'category': 'manufacturing', 'hard': True, 'id': 'make', 'label': 'Printable', 'limit': 0.0, 'penalty': 1.0,
+                     'quantity': 'manufacturing.violations', 'relation': '<=', 'scale': 1.0, 'tolerance': 0.0, 'unit': ''}],
+    'algorithm': {'algorithm': 'nsga2', 'checkpointEvery': 0, 'gradientStep': 0.0001, 'initialStep': 0.15, 'maxEvaluations': 160, 'maxSeconds': 0.0,
+                  'memoryBudgetBytes': 0.0, 'parallel': 0, 'pointsPerVariable': 5, 'populationSize': 16, 'samples': 32, 'seed': 3, 'tolerance': 1e-06}}]}
 out = sys.argv[1]
 json.dump(d, open(out, 'w'), indent=1)
 
@@ -123,5 +188,33 @@ def fine(doc):
                           'core holds, but struts from 0.17 to 0.24 mm, thinner than the 0.4 mm the printer makes.')
 derive('ap-uniform', 'AP-1 alternative: uniform lattice core', uniform)
 derive('ap-fine', 'AP-1 alternative: fine lattice (1 mm cells)', fine)
+import os
+truth = json.loads(json.dumps(a))
+truth['id'] = 'ap-synthetic-truth'
+for i in truth['interfaces']:
+    if i['id'] == 'i-lower-core':
+        for model in i['models']:
+            if model['kind'] == 'thermal-contact-resistance':
+                model['parameters']['resistance']['value'] = TRUTH
+c.MatterService.SetArchitecture(architecture=truth)
+data = os.path.join(os.path.dirname(os.path.abspath(out)), 'data')
+os.makedirs(data, exist_ok=True)
+for name, (role, fluxes, offsets) in RUNS.items():
+    rows = []
+    for q, e in zip(fluxes, offsets):
+        r = json_format.MessageToDict(c.MatterService.AnalyzeStack(architecture_id='ap-synthetic-truth', stack_id='st-coupon', analysis='thermal',
+                                                                   options={'heatFlux': q}).result)
+        rows.append((q, r['metrics']['temperatureDrop'] + e))
+    with open(os.path.join(data, name), 'w') as f:
+        f.write('# provenance: synthetic\n'
+                '# note: generated with the Resonant stack model (through-thickness conduction of the witness coupon st-coupon of AP-1) '
+                'with a contact resistance of 1.7e-4 m^2 K/W at the lower brazed joint and fixed offsets of a few hundredths of a kelvin '
+                '- not a physical measurement\n'
+                '# instrument: synthetic heat-flux meter and thermocouples across the coupon (example)\n'
+                '# role: ' + role + '\n'
+                'heat flux [W/m^2], temperature [K], temperature uncertainty [K]\n')
+        for q, dt in rows:
+            f.write(f'{q:g}, {dt:.4f}, 0.05\n')
+c.MatterService.DeleteArchitecture(architecture_id='ap-synthetic-truth')
 resonant.project.save(p, out)
 print('written', out)

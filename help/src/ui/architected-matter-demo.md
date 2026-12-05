@@ -4,9 +4,9 @@ title: Demonstration K: Architected Matter
 category: User Interface Reference
 order: 130
 status: available
-summary: Watch how the internal organization of a material decides its behaviour - an aluminium sandwich panel with a printed lattice core graded through its thickness and a bonded piezoelectric skin, from its regions, layers, interfaces and graded fields to its structural and thermal response, its stress concentrations, what the printer can make, and two alternative architectures. Simulation-based.
-keywords: [demonstration, architected matter, lattice, sandwich panel, graded core, functionally graded, interfaces, braze, manufacturability, powder-bed fusion, scale separation, homogenization, Demo Studio]
-related: [ui.demo-studio, concepts.architected-matter, ui.visualization-workspace]
+summary: Watch how the internal organization of a material decides its behaviour - an aluminium sandwich panel with a printed lattice core graded through its thickness and a bonded piezoelectric skin, in ten scenes - from its layers, lattice and unit cell to its response, the resolved cell against the homogenized material, its interfaces, what the printer can make, an optimization, a calibration on a witness coupon's synthetic runs and the engineering conclusion. Simulation-based.
+keywords: [demonstration, architected matter, lattice, sandwich panel, graded core, functionally graded, interfaces, braze, manufacturability, powder-bed fusion, scale separation, homogenization, unit cell, finite cells, optimization, Pareto, calibration, validation, witness coupon, Demo Studio]
+related: [ui.demo-studio, concepts.architected-matter, ui.visualization-workspace, opt.studio, exp.laboratory]
 ---
 
 **Demo Studio > K. Architected Matter** runs the demonstration on the
@@ -27,31 +27,46 @@ lattice's solid fraction is 0.12 at each skin and 0.06 at the mid-plane.
 The scenes:
 1. **The material:** the architecture's regions and the three-dimensional
    body the solver builds.
-2. **Regions and layers:** the stack, the layer boundaries on the body, and
-   the lattice cell and a block of cells, voxel by voxel, in the
-   visualization workspace.
-3. **Interfaces:** the brazed joints and the bond line, outlined and coloured
-   by their model, and the through-thickness response with them.
-4. **Graded fields:** density and Young's modulus through the core.
-5. **The physical model:** the layered solid's modes and assumptions, the
-   lattice's effective conductivity as a tensor glyph, and the scale
-   separation in the **Explore** tab (four cells across the core: marginal).
-6. **Structural response:** von Mises stress and displacement under 50 kPa,
-   clamped at both ends.
-7. **Thermal response:** steady conduction between 100 and 20 degrees
-   Celsius; the jump at each braze is the heat flux times its contact
-   resistance.
-8. **Stress concentrations:** the strain-energy density, and the joints'
-   failure index (below one: no initiation).
-9. **Manufacturing:** the full manufacturability report in the
+2. **Inside it:** the stack and the layer boundaries on the body, the
+   lattice as a block of cells in the visualization workspace, and the
+   graded core's density and Young's modulus through its thickness.
+3. **The unit cell:** one cell voxel by voxel, and in the **Explore** tab its
+   voxels, nominal strut, phases and the strut surface between them.
+4. **Its behaviour:** von Mises stress and displacement under 50 kPa,
+   clamped at both ends, and steady conduction between 100 and 20 degrees
+   Celsius.
+5. **Resolved and homogenized:** the model's assumptions, the effective
+   conductivity as a tensor glyph beside the cell, the scale separation
+   (four cells across the core: marginal), and in the **Explore** tab
+   resolved blocks of one and two cells between their uniform-flux and
+   uniform-gradient values beside the homogenized value.
+6. **Interfaces:** the brazed joints and the bond line, the strain energy at
+   the joints, the failure index (below one: no initiation) and the jump at
+   each braze, the heat flux times its contact resistance.
+7. **Manufacturing:** the full manufacturability report in the
    **Manufacture** tab. AP-1 is feasible; a finer lattice with 1 mm cells
    is not, and its too-thin struts are mapped.
-10. **Alternatives:** AP-1, a uniform core of the same mass and the finer
-    lattice in the **Compare** tab, each line a calculated quantity, with no
-    single score.
+8. **Optimization:** in the **Optimization** panel, the problem
+   `ap-tradeoff` varies the two skins and the core's grading for mass
+   against bending stiffness of the skins and core (the sensing skin left
+   out: lamination theory does not represent its bond line), printable
+   designs only; its candidates trade
+   one for the other. Then three architectures side by side in the
+   **Compare** tab, with no single score.
+9. **Experimental correlation:** in the **Laboratory** panel, a witness
+   coupon (the lower skin brazed to a block of the core) and two runs. The
+   runs are **synthetic**: generated by the model and labelled so. The first
+   calibrates the joint's contact resistance, the second, which the
+   calibration never saw, validates it, and the calibration becomes a
+   revision of AP-1.
+10. **The engineering conclusion:** the **Workspace** tab with the parts of
+    the work and their evidence, and what was found, how far it is trusted,
+    and what is not known.
 
 **Limitations.** The panel analyses treat the core as an effective
-open-cell material in sublayers; they do not resolve the struts. The
-piezoelectric skin counts with its stiffness and mass only. The joints'
-failure index is an initiation criterion. The demonstration has no measured
-panel to compare with, so it shows no experimental correlation.
+open-cell material in sublayers; they do not resolve the struts, and the
+cell's voxel model depends on its resolution. The piezoelectric skin counts
+with its stiffness and mass only. The joints' failure index is an initiation
+criterion. The optimization uses lamination theory. The coupon's runs are
+synthetic: they show the method of calibration and validation, not evidence
+about a built joint.

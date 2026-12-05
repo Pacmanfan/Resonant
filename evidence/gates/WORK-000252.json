@@ -1,0 +1,50 @@
+{
+ "work": "WORK-000252",
+ "runs": [
+  {
+   "at": "2026-12-05T07:09:38.971373+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000252",
+   "request": "2026-11-28-part-xiv-flagship-demonstratio-req-chat-20261128-112.md",
+   "request_id": "REQ-CHAT-20261128-112",
+   "request_fingerprint": "7eac1f81bfb03fbab0042bcfa80bb49eae641308cbb74947c4ad8bedee6fe3a5",
+   "request_code_paths": [
+    "demos/assets/demo-k-architected-matter/assets.json",
+    "demos/assets/demo-k-architected-matter/preview.png",
+    "demos/assets/demo-k-architected-matter/results.json",
+    "demos/assets/demo-k-architected-matter/thumbnail.png",
+    "demos/coverage.json",
+    "demos/manifest.json",
+    "demos/profiles/demo-k-architected-matter.json",
+    "demos/sequences/demo-k-architected-matter.json",
+    "examples/matter/data/k-joint-run1.csv",
+    "examples/matter/data/k-joint-run2.csv",
+    "examples/matter/k-architected-panel.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MatterPanel.cpp",
+    "src/app/MatterPanel.h",
+    "src/core/coupling/ArchitectureWorkspace.cpp",
+    "src/core/coupling/MatterAdapter.cpp",
+    "src/core/coupling/MatterAdapter.h",
+    "tests/app/test_architected_matter_demo.cpp",
+    "tests/core/test_architected_matter_demo.cpp",
+    "tools/demo/make_architected_panel.py"
+   ],
+   "test_runs": [
+    "20261205T015958-2070165"
+   ],
+   "evidence": [
+    "VER-000256"
+   ],
+   "head": "36f9ebadce427b98b4314ecf8c69cdf0c6ad84b2",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

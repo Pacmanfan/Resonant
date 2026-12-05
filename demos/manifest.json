@@ -331,13 +331,17 @@
    "requires": [],
    "data": [],
    "expected": [
-    "the panel's regions, layers, interfaces and graded core shown on the body the solver builds, and the lattice cell resolved voxel by voxel",
-    "the stress, displacement, strain energy and temperature of the three-dimensional layered solid, with the interface jumps and the joints' failure index",
-    "AP-1 feasible for the printer and the finer lattice infeasible, its too-thin struts mapped",
-    "AP-1, a uniform core of the same mass and the finer lattice compared side by side, computed in the run"
+    "the panel's regions, layers and graded core shown on the body the solver builds, the lattice and one unit cell resolved voxel by voxel with its parameters",
+    "the stress, displacement and temperature of the three-dimensional layered solid",
+    "resolved blocks of cells bracketing the homogenized conductivity, and the scale-separation verdict on the effective material",
+    "the interfaces with the joints' temperature jump, strain energy and failure index",
+    "AP-1 feasible for the printer and the finer (unconstrained) lattice infeasible, its too-thin struts mapped",
+    "a set of designs trading mass for bending stiffness over the skins and the grading of the core, every one printable, and three architectures compared at equal mass",
+    "the lower brazed joint calibrated on one synthetic coupon run and validated on an independent one, as separate records, and a calibrated revision of AP-1",
+    "the state of the work with its evidence and a conclusion stating effective properties, performance, manufacturing, agreement, uncertainty, fidelity and limitations"
    ],
    "screenshots": [],
-   "steps": 79
+   "steps": 113
   },
   {
    "id": "demo-n-resonant-pendulum",

@@ -158,11 +158,14 @@ json architectureWorkspace(const matter::Workspace& workspace, const Project& pr
     for (const auto& h : a.history)
         revised += h.reason == "original" || h.reason.empty() ? 0 : 1;
     const std::vector<std::string> derived = matter::revisionsDerivedFrom(workspace, id);
+    // The laboratory's validation records say "validated within uncertainty", "not validated" or "not assessed (...)"
+    // (LaboratoryStudies.cpp); a validated record was counted as open until the flagship demonstration's conclusion
+    // showed it (REQ-CHAT-20261128-112). The shorter words are kept for records written by other tools.
     size_t failedValidations = 0, passedValidations = 0;
     for (const json& v : lab.validations) {
         const std::string s = v.value("status", std::string());
-        failedValidations += s == "failed" || s == "inconsistent" || s == "rejected" ? 1 : 0;
-        passedValidations += s == "passed" || s == "consistent" || s == "validated" ? 1 : 0;
+        failedValidations += s == "not validated" || s == "failed" || s == "inconsistent" || s == "rejected" ? 1 : 0;
+        passedValidations += s == "validated within uncertainty" || s == "passed" || s == "consistent" || s == "validated" ? 1 : 0;
     }
 
     json items = json::array();

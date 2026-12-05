@@ -1,0 +1,176 @@
+{
+  "request_id": "REQ-CHAT-20261128-112",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XIV \u2014 FLAGSHIP DEMONSTRATION K: ARCHITECTED MATTER\n\nImplement the existing Demo Studio demonstration K.\n\n## 14.1 Demonstration identity\n\nName: **Architected Matter**\n\nCategory: Multiscale Material Engineering.\n\nScientific objective:\n\nShow how internal geometry, material organization, interfaces, and manufacturing choices affect the physical behavior of an engineered material.\n\n## 14.2 Presentation sequence\n\n### Scene 1 \u2014 The material\n\nIntroduce a complete engineered component.\n\nShow its external geometry and overall function.\n\n### Scene 2 \u2014 Reveal the internal architecture\n\nTransition into the material.\n\nReveal its cellular or lattice organization.\n\nShow the constituent regions and material assignments.\n\n### Scene 3 \u2014 Examine the unit cell\n\nZoom into a representative unit cell.\n\nIdentify:\n\n- Geometry.\n- Material regions.\n- Interfaces.\n- Orientation.\n- Relevant geometric parameters.\n\n### Scene 4 \u2014 Material behavior\n\nDisplay the appropriate computed physical fields.\n\nDepending on the selected example, show:\n\n- Stress.\n- Strain.\n- Displacement.\n- Temperature.\n- Heat flux.\n- Acoustic response.\n- Electrical response.\n\n### Scene 5 \u2014 Multiscale relationship\n\nCompare the explicitly resolved architecture with the homogenized material representation.\n\nDisplay the validity range and differences.\n\n### Scene 6 \u2014 Interface behavior\n\nHighlight interfaces.\n\nShow relevant stress, heat-transfer, or other supported interfacial effects.\n\n### Scene 7 \u2014 Manufacturing\n\nReveal the manufacturing constraints.\n\nShow geometric violations or feasibility results.\n\nCompare an unconstrained design with a manufacturable alternative where supported.\n\n### Scene 8 \u2014 Optimization\n\nDisplay the selected objective and constraints.\n\nShow the effect of changing architecture.\n\nPresent the trade-off between competing design goals.\n\n### Scene 9 \u2014 Experimental correlation\n\nDisplay a measurement dataset and model prediction where suitable data exists.\n\nShow calibration and independent validation as distinct operations.\n\n### Scene 10 \u2014 Engineering conclusion\n\nPresent:\n\n- Architecture.\n- Effective properties.\n- Physical performance.\n- Manufacturing status.\n- Experimental agreement.\n- Uncertainty.\n- Model fidelity.\n- Limitations.\n\nThe demonstration must use actual calculations and appropriately labeled datasets.",
+  "file": "requests/inbox/2026-11-28-part-xiv-flagship-demonstratio-req-chat-20261128-112.md",
+  "attachments": [],
+  "context": "Step 19 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Demonstration K: Architected Matter. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "b8eb8419a4df162633ec67e3ea550ac13f0744d2cbfdb0793ae7efb6df94657b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the existing Demo Studio demonstration K."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a complete engineered component."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Display the selected objective and constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration must use actual calculations and appropriately labeled datasets."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000252"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "a9f8fdb12daab6683f2bc4cab4351e819f10e27e",
+      "at": "2026-12-05T06:59:33.293423+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/assets/demo-k-architected-matter/assets.json",
+        "demos/assets/demo-k-architected-matter/preview.png",
+        "demos/assets/demo-k-architected-matter/results.json",
+        "demos/assets/demo-k-architected-matter/thumbnail.png",
+        "demos/coverage.json",
+        "demos/manifest.json",
+        "demos/presenter_notes/demo-k-architected-matter.md",
+        "demos/profiles/demo-k-architected-matter.json",
+        "demos/sequences/demo-k-architected-matter.json",
+        "docs/decisions/ADR-000330-flagship-architected-matter-demonstration.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/ARCHITECTED_MATTER_DEMO.md",
+        "docs/demos/DEMONSTRATION_COVERAGE.md",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/requirements/architected_matter.md",
+        "docs/requirements/requirements.txt",
+        "examples/matter/README.md",
+        "examples/matter/data/k-joint-run1.csv",
+        "examples/matter/data/k-joint-run2.csv",
+        "examples/matter/k-architected-panel.resonant",
+        "help/src/ui/architected-matter-demo.md",
+        "src/app/MatterPanel.cpp",
+        "src/core/coupling/ArchitectureWorkspace.cpp",
+        "src/core/coupling/MatterAdapter.cpp",
+        "src/core/coupling/MatterAdapter.h",
+        "tests/app/test_architected_matter_demo.cpp",
+        "tests/core/test_architected_matter_demo.cpp",
+        "tools/demo/make_architected_panel.py",
+        "work/active/WORK-000252-the-flagship-demonstration-k-ten-scenes.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T07:09:59.896871+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000252",
+        "at": "2026-12-05T07:09:38.971373+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7eac1f81bfb03fbab0042bcfa80bb49eae641308cbb74947c4ad8bedee6fe3a5",
+        "test_runs": [
+          "20261205T015958-2070165"
+        ]
+      }
+    ]
+  }
+}

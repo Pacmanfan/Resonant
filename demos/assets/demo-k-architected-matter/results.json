@@ -7,35 +7,41 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-05T05:36:14Z",
+  "finishedUtc": "2026-12-05T06:57:25Z",
   "mode": "unattended",
   "profile": "demo-k-architected-matter",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/matter/k-architected-panel.resonant",
-  "projectSha256": "da5e926c41b2c18780e4f1e9167de591d82adba6b4a2395408520665f2dde029",
+  "projectSha256": "3f9800a0f689075776be371bb4eee82b30491843d7ce14b70eb3822dcafca6d1",
   "sequence": "demo-k-architected-matter",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-05T05:36:06Z",
+  "startedUtc": "2026-12-05T06:57:03Z",
   "status": "completed"
  },
  "screenshots": [
   "demo-k-1-material.png",
   "demo-k-2-layers.png",
   "demo-k-2-lattice.png",
-  "demo-k-3-interfaces.png",
-  "demo-k-3-interface-response.png",
-  "demo-k-4-graded.png",
-  "demo-k-4-modulus.png",
+  "demo-k-2-graded.png",
+  "demo-k-2-modulus.png",
+  "demo-k-3-cell.png",
+  "demo-k-3-cell-report.png",
+  "demo-k-4-stress.png",
+  "demo-k-4-deformation.png",
+  "demo-k-4-thermal.png",
   "demo-k-5-model.png",
   "demo-k-5-tensor.png",
   "demo-k-5-validity.png",
-  "demo-k-6-stress.png",
-  "demo-k-6-deformation.png",
-  "demo-k-7-thermal.png",
-  "demo-k-8-concentration.png",
-  "demo-k-9-feasible.png",
-  "demo-k-9-too-thin.png",
-  "demo-k-10-compare.png"
+  "demo-k-5-resolved-homogenized.png",
+  "demo-k-6-interfaces.png",
+  "demo-k-6-interface-response.png",
+  "demo-k-6-concentration.png",
+  "demo-k-7-feasible.png",
+  "demo-k-7-too-thin.png",
+  "demo-k-8-tradeoff.png",
+  "demo-k-8-compare.png",
+  "demo-k-9-correlation.png",
+  "demo-k-10-conclusion.png"
  ],
  "steps": [
   {
@@ -66,17 +72,6 @@
    "outcome": "done",
    "provenance": "computed",
    "text": "10 dataset(s) in the visualization workspace:\n- component (homogenized): thermal_conductivity, thermal_conductivity-directional\n- representative (resolved): phase\n- cell (resolved): phase, interfaces, temperature-gradient, heat-flux, unsupported\n- local (resolved): temperature-gradient, heat-flux\nManufacturing, thin: not-assessed (the minimum feature (300 um) spans fewer than four voxels of 104...",
-   "what": ""
-  },
-  {
-   "action": "run",
-   "id": "interfaces-view",
-   "numbers": {
-    "directions": 48,
-    "elements": 240
-   },
-   "outcome": "done",
-   "provenance": "computed",
    "what": ""
   },
   {
@@ -117,12 +112,23 @@
   },
   {
    "action": "verify",
-   "id": "separation-check",
+   "id": "cell-resolved",
    "numbers": {
-    "value": 4.0
+    "value": 4.0512
    },
    "outcome": "done",
-   "text": "4 within [4, 9.99]"
+   "provenance": "computed",
+   "text": "4.0512 within [4, 8]"
+  },
+  {
+   "action": "verify",
+   "id": "cell-fraction",
+   "numbers": {
+    "value": 0.05613425925925926
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "0.0561343 within [0.05, 0.07]"
   },
   {
    "action": "run",
@@ -168,13 +174,52 @@
   },
   {
    "action": "verify",
-   "id": "jump-check",
+   "id": "separation-check",
    "numbers": {
-    "value": 5.753853726201054
+    "value": 4.0
+   },
+   "outcome": "done",
+   "text": "4 within [4, 9.99]"
+  },
+  {
+   "action": "run",
+   "id": "finite",
+   "numbers": {
+    "periodic": 3.7745174931847294
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "5.75385 K within [1, 20] K"
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "finite-periodic",
+   "numbers": {
+    "value": 3.7745174931847294
+   },
+   "outcome": "done",
+   "text": "3.77452 W/(m K) within [2, 6] W/(m K)"
+  },
+  {
+   "action": "verify",
+   "id": "finite-gap",
+   "numbers": {
+    "value": 1.4237921253784396
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "1.42379 within [1, 1.8]"
+  },
+  {
+   "action": "run",
+   "id": "interfaces-view",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
   },
   {
    "action": "run",
@@ -207,6 +252,16 @@
    "text": "0.2753 within [0, 1]"
   },
   {
+   "action": "verify",
+   "id": "jump-check",
+   "numbers": {
+    "value": 5.753853726201054
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "5.75385 K within [1, 20] K"
+  },
+  {
    "action": "run",
    "id": "make",
    "outcome": "done",
@@ -231,6 +286,17 @@
    "what": ""
   },
   {
+   "action": "run",
+   "id": "optimize",
+   "numbers": {
+    "candidates": 160
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "OPT-20261205T065721-8e9d: 160 candidates, evaluation budget used (160 candidates)",
+   "what": ""
+  },
+  {
    "action": "verify",
    "id": "mass-check",
    "numbers": {
@@ -248,6 +314,69 @@
    "outcome": "done",
    "provenance": "computed",
    "text": "0.000132435 m within [1e-05, 0.000136] m"
+  },
+  {
+   "action": "run",
+   "id": "lab-nominal",
+   "numbers": {
+    "correlation": 0.9999881617283896,
+    "fractionWithin": 0.0,
+    "maxDeviation": 1.7999823492402278,
+    "normalizedRms": 0.04950152734671323,
+    "points": 5,
+    "rms": 1.1723842733740868
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "lab-calibrate",
+   "numbers": {
+    "conditionNumber": 1.0,
+    "reducedChiSquare": 0.8401858363636519,
+    "singularValues": [
+     74.16198494083089
+    ]
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calibrated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "lab-validate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "validated within uncertainty",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "lab-compare2",
+   "numbers": {
+    "correlation": 0.9999851463362888,
+    "fractionWithin": 1.0,
+    "maxDeviation": 0.051400909089668545,
+    "normalizedRms": 0.0021078742168978795,
+    "points": 4,
+    "rms": 0.03753133279413181
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "conclusion-status",
+   "numbers": {
+    "errors": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
   }
  ],
  "verification": [
@@ -260,12 +389,20 @@
    "value": 175.5
   },
   {
-   "description": "the core holds between four and ten cells across its thickness",
-   "id": "separation-check",
-   "message": "4 within [4, 9.99]",
+   "description": "the nominal strut spans at least the four voxels the voxel model requires",
+   "id": "cell-resolved",
+   "message": "4.0512 within [4, 8]",
    "passed": true,
    "unit": "",
-   "value": 4.0
+   "value": 4.0512
+  },
+  {
+   "description": "the solid fills about six per cent of the cell, the fraction at the mid-plane",
+   "id": "cell-fraction",
+   "message": "0.0561343 within [0.05, 0.07]",
+   "passed": true,
+   "unit": "",
+   "value": 0.05613425925925926
   },
   {
    "description": "the largest displacement is a fraction of a millimetre",
@@ -276,12 +413,28 @@
    "value": 0.000139936583833955
   },
   {
-   "description": "each brazed joint takes a jump of a few kelvin",
-   "id": "jump-check",
-   "message": "5.75385 K within [1, 20] K",
+   "description": "the core holds between four and ten cells across its thickness",
+   "id": "separation-check",
+   "message": "4 within [4, 9.99]",
    "passed": true,
-   "unit": "K",
-   "value": 5.753853726201054
+   "unit": "",
+   "value": 4.0
+  },
+  {
+   "description": "the homogenized conductivity of the lattice cell",
+   "id": "finite-periodic",
+   "message": "3.77452 W/(m K) within [2, 6] W/(m K)",
+   "passed": true,
+   "unit": "W/(m K)",
+   "value": 3.7745174931847294
+  },
+  {
+   "description": "two resolved cells still span more than the homogenized value itself",
+   "id": "finite-gap",
+   "message": "1.42379 within [1, 1.8]",
+   "passed": true,
+   "unit": "",
+   "value": 1.4237921253784396
   },
   {
    "description": "the highest von Mises stress, in the skins, is far below the yield strength of the alloy",
@@ -298,6 +451,14 @@
    "passed": true,
    "unit": "",
    "value": 0.275300326447058
+  },
+  {
+   "description": "each brazed joint takes a jump of a few kelvin",
+   "id": "jump-check",
+   "message": "5.75385 K within [1, 20] K",
+   "passed": true,
+   "unit": "K",
+   "value": 5.753853726201054
   },
   {
    "description": "the graded panel has the mass of the uniform one",
