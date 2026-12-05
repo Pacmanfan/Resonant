@@ -58,6 +58,7 @@ complexity.
 - `tests/core/test_computing_requests.cpp`: the kind count (21).
 
 **Test-Run:** 20261204T064101-1533736 (t2, affected scope: PASS, 14 groups)
+**Test-Run:** 20261204T085931-2281201 (t2 on the tree merged with master after the commit, affected scope: PASS; an earlier run on it crashed only in another request's FpcmLaboratory case - REQ-CRASH-20261204-001, a use after reallocation in calibratedFpcmRevision found with valgrind; the new suites are clean under valgrind)
 
 ## Regression impact and documentation
 
