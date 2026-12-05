@@ -68,11 +68,30 @@ class Panel(ThreadingHTTPServer):
         # roster change; the event streams wait on this instead of sleeping.
         self.changed = threading.Condition()
         self.generation = 0
+        self.streams = 0                       # event streams being served (under ``changed``)
 
     def notify_change(self) -> None:
         with self.changed:
             self.generation += 1
             self.changed.notify_all()
+
+    def close_streams(self, timeout: float = 10.0) -> bool:
+        """Stop every event stream and wait until their threads have left it
+        (REQ-AUTO-20261204-001): a stream reads the repository for each
+        snapshot, so one still running could write into a directory that is
+        being removed. ``closing`` is set and the waiting streams are woken.
+        True when none is left within ``timeout``."""
+        self.closing.set()
+        deadline = time.monotonic() + timeout
+        with self.changed:
+            self.generation += 1
+            self.changed.notify_all()
+            while self.streams:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return False
+                self.changed.wait(left)
+        return True
 
     def wait_change(self, seen: int, timeout: float) -> int:
         """Block until something was announced after ``seen`` (or ``timeout``)."""
@@ -168,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.close_connection = True
         last, quiet, seen = None, 0.0, self.server.generation
+        with self.server.changed:
+            self.server.streams += 1
         try:
             while not self.server.closing.is_set():
                 snap = overview.snapshot(self.server.root)
@@ -185,6 +206,10 @@ class Handler(BaseHTTPRequestHandler):
                 quiet += self.server.interval
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass                                             # the browser went away
+        finally:
+            with self.server.changed:
+                self.server.streams -= 1
+                self.server.changed.notify_all()
 
     # --------------------------------------------------------------- POST
     def do_POST(self):
@@ -224,7 +249,7 @@ def _stable(snap: dict) -> dict:
 
 def serve(root: Path, host: str = "127.0.0.1", port: int = 8765, token: str | None = None) -> Panel:
     """Create the server (not yet serving): ``serve_forever()`` runs it,
-    ``closing.set(); shutdown()`` stops it. ``port`` 0 picks a free one."""
+    ``close_streams(); shutdown()`` stops it. ``port`` 0 picks a free one."""
     return Panel((host, port), root, token or secrets.token_urlsafe(24))
 
 
@@ -258,10 +283,8 @@ def main(argv=None) -> int:
         pass
     finally:
         stop.set()
-        srv.closing.set()
-        srv.notify_change()
+        srv.close_streams(timeout=2.0)
         srv.server_close()
-        time.sleep(0.05)
     return 0
 
 

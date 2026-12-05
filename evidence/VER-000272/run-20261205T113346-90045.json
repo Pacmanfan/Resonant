@@ -1,0 +1,284 @@
+{
+ "run_id": "20261205T113346-90045",
+ "runner_version": 2,
+ "started_at": "2026-12-05T16:38:38.953743+00:00",
+ "wall_seconds": 292.5,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+ "changed": [
+  "docs/requirements/development_operations.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.json",
+  "requests/inbox/2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+  "requests/processing/2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.json",
+  "requests/processing/2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+  "scripts/tests/test_agent_coordination.py",
+  "tools/panel/web_panel.py",
+  "work/active/WORK-000266-the-web-panel-s-event-stream-test-reads.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "8577cabe7212f3a42bdb210b14e6183773371bee",
+ "describe": "8577cabe",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 5,
+  "diff_sha256": "323d88fa761d95e3009a06549c38cc1de672775304595d8e238233ac291c557b",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "1826c783d2a52b02cf6624a1c534d05a10ba7aa56e74f7bde8f03a108331bed4",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "build/debug",
+ "jobs": 8,
+ "host": "dev",
+ "request": "2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+ "request_fingerprint": "c463aed3b9bbcfd6db6ad0c825b2f44a5fda24a43c8d06b93c79b94e0f82a408",
+ "request_code_paths": [
+  "scripts/tests/test_agent_coordination.py",
+  "tools/panel/web_panel.py"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11843153508380055,
+   "wall": 0.11843153508380055,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 3.078439753036946,
+   "wall": 3.078439753036946,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.317804103018716,
+   "wall": 0.317804103018716,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06787335686385632,
+   "wall": 0.06787335686385632,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "repository",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 6.751630175858736,
+   "wall": 6.751630175858736,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 -m unittest scripts.tests.test_workers.Identity scripts.tests.test_root_readme.RootReadme scripts.tests.test_run_tests.ManifestTest scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "evidence_paths",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.1238201230298728,
+   "wall": 1.1238201230298728,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/evidence.py check-paths",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 292.46376533503644,
+   "wall": 292.46376533503644,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input scripts/tests/test_agent_coordination.py (+1)",
+    "requested by WORK-000266"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.6840498140081763,
+   "wall": 0.6840498140081763,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 3.08,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.07,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/repository",
+   "status": "PASS",
+   "seconds": 6.75,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/evidence_paths",
+   "status": "PASS",
+   "seconds": 1.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/007/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "PASS",
+   "seconds": 292.46,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.68,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-3346-90045/008/output.log",
+   "cases": []
+  }
+ ]
+}

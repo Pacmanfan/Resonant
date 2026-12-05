@@ -1,0 +1,59 @@
+{
+ "work": "WORK-000266",
+ "runs": [
+  {
+   "at": "2026-12-05T16:38:49.802696+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000266",
+   "request": "2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+   "request_id": "REQ-AUTO-20261204-001",
+   "request_fingerprint": "c463aed3b9bbcfd6db6ad0c825b2f44a5fda24a43c8d06b93c79b94e0f82a408",
+   "request_code_paths": [
+    "scripts/tests/test_agent_coordination.py",
+    "tools/panel/web_panel.py"
+   ],
+   "test_runs": [
+    "20261205T113346-90045"
+   ],
+   "evidence": [
+    "VER-000272"
+   ],
+   "head": "8577cabe7212f3a42bdb210b14e6183773371bee",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [
+    "request registered protected artifact(s) docs/requirements/development_operations.md but the work record is not 'Type: process-change' with a Decision ADR (docs/process/process-protection.md)"
+   ],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 12
+  },
+  {
+   "at": "2026-12-05T16:40:18.252320+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000266",
+   "request": "2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+   "request_id": "REQ-AUTO-20261204-001",
+   "request_fingerprint": "c463aed3b9bbcfd6db6ad0c825b2f44a5fda24a43c8d06b93c79b94e0f82a408",
+   "request_code_paths": [
+    "scripts/tests/test_agent_coordination.py",
+    "tools/panel/web_panel.py"
+   ],
+   "test_runs": [
+    "20261205T113346-90045"
+   ],
+   "evidence": [
+    "VER-000272"
+   ],
+   "head": "8577cabe7212f3a42bdb210b14e6183773371bee",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "8 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

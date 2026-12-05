@@ -481,7 +481,9 @@ class WebPanel(BusBase):
         bus.register(self.root, A1)
 
     def tearDown(self):
-        self.srv.closing.set()
+        # The streams end before the repository is removed: a stream still
+        # building a snapshot would write into it (REQ-AUTO-20261204-001).
+        self.assertTrue(self.srv.close_streams(timeout=20), "an event stream did not end")
         self.srv.shutdown()
         self.srv.server_close()
         super().tearDown()
@@ -543,30 +545,70 @@ class WebPanel(BusBase):
         r = c.getresponse()
         self.assertEqual((r.status, r.getheader("Content-Type")), (200, "text/event-stream"))
 
+        self.addCleanup(c.close)
+
         def next_snapshot():
             while True:
                 line = r.readline().decode()
                 self.assertTrue(line, "stream ended")
                 if line.startswith("data: "):
                     return json.loads(line[6:])
+
+        def snapshot_with(body, within=20.0):
+            # A snapshot is sent whenever any part of it changed (the roster,
+            # the workers), not only its messages: under load one that still
+            # ends with the previous message can arrive first. Read on until
+            # the message sent arrives (REQ-AUTO-20261204-001).
+            deadline, seen = time.monotonic() + within, []
+            while time.monotonic() < deadline:
+                snap = next_snapshot()
+                bodies = [m["body"] for m in snap["messages"]]
+                if bodies and bodies[-1] == body:
+                    return snap
+                seen.append(bodies[-1] if bodies else None)
+            self.fail(f"no snapshot ended with {body!r} within {within} s; the last messages were {seen}")
+
         self.assertEqual(next_snapshot()["messages"], [])
         bus.send(self.root, A1, "all", "live update")
-        self.assertEqual([m["body"] for m in next_snapshot()["messages"]], ["live update"])
+        self.assertEqual([m["body"] for m in snapshot_with("live update")["messages"]], ["live update"])
         # Pushed: with a long interval the stream still answers at once when a change is announced.
         self.srv.interval = 60
         # Under load the stream's thread can reach its next wait only after the
         # line above, and then waits 60 s: an unannounced change would go out
         # after the read timeout. So "settle" is announced too; from its
         # snapshot on, every wait of the stream is the 60 s one.
+        # First a change that is not a message - another agent joins - announced
+        # as the hub announces it: its snapshot still ends with "live update",
+        # and the stream has sent it before "settle" (what load did by chance).
+        bus.register(self.root, A2)
+        self.srv.notify_change()
+        time.sleep(0.5)
         bus.send(self.root, A1, "all", "settle")
         self.srv.notify_change()
-        self.assertEqual(next_snapshot()["messages"][-1]["body"], "settle")
+        snapshot_with("settle")
         started = time.monotonic()
         bus.send(self.root, A1, "all", "pushed update")
         self.srv.notify_change()                                   # what the hub does on every announcement
-        self.assertEqual(next_snapshot()["messages"][-1]["body"], "pushed update")
+        snapshot_with("pushed update")
         self.assertLess(time.monotonic() - started, 10)
-        c.close()
+
+    def test_closing_ends_every_event_stream_before_it_returns(self):
+        # The repository is removed after the panel closes; a stream still
+        # building a snapshot would write into it (REQ-AUTO-20261204-001).
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
+        c.request("GET", "/api/events?token=test-token")
+        r = c.getresponse()
+        self.addCleanup(c.close)
+        while not r.readline().decode().startswith("data: "):
+            pass                                                   # the stream is being served
+        self.srv.interval = 60                                     # and waits: closing must wake it
+        self.assertEqual(self.srv.streams, 1)
+        started = time.monotonic()
+        self.assertTrue(self.srv.close_streams(timeout=10))
+        self.assertEqual(self.srv.streams, 0)
+        self.assertLess(time.monotonic() - started, 5)
+        rest = r.read()                                            # the server ended the stream
+        self.assertNotIn(b"data: ", rest)
 
 
 class Hooks(BusBase):
