@@ -1162,8 +1162,8 @@ resulting operation (the band moves below the requested one; three material stat
 accuracy, uncertainty, energy and integrity (the benchmark with Monte Carlo tolerances, a stated
 boundary and each model's integrity). It runs unattended and writes the comparison and the benchmark
 beside its artifact manifest. Its captions label every result simulated or reduced-order and say that
-nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, a separate design
-that does not exist yet). Not shown: a wave field (no full-wave layout of a piston path exists) and a
+nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, RES-PHC-094..097),
+a separate and larger design. Not shown: a wave field (no full-wave layout of a piston path exists) and a
 control field (the strips are shunt-controlled).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
 `ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
@@ -1175,9 +1175,10 @@ CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP ad
 until then they are API and Python methods and every request kind reaches MCP through
 `run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
 (section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
-met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) are not delivered, so
-the milestone is not complete (field-programmable computation and adaptation, REQ-CHAT-20261128-166, is:
-RES-PHC-082..087; nonlinear programmable processing, REQ-CHAT-20261128-169, is: RES-PHC-088..093); every operation is listed
+met and which are not. PAPN-1 and its three operations are delivered (REQ-CHAT-20261128-171:
+RES-PHC-094..097), as are field-programmable computation and adaptation (REQ-CHAT-20261128-166:
+RES-PHC-082..087) and nonlinear programmable processing (REQ-CHAT-20261128-169: RES-PHC-088..093); the
+criterion not fully met is the Studio's three methods as MCP tools (above). Every operation is listed
 as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
 experimentally validated, because no measurement of a built network exists.
 *Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.

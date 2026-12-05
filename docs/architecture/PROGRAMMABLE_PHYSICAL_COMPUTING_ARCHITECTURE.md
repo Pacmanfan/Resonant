@@ -19,7 +19,7 @@ Nothing here is a second computing, material-state, solver, optimization or visu
 | Topologies, transitions, Prompt 35 configurations | `coupling/ComputingTopology.h` | reused |
 | Benchmark, capacity, cost inside a boundary | `coupling/ComputingBenchmark.h` | reused; extended (REQ-CHAT-20261128-168: the references' provenance, equivalent boundaries, the dynamic range, programmed devices; the numerical integrity in `coupling/ComputingIntegrity.h`) |
 | Studio, requests, views, API, MCP | `services/PhysicalComputingServices.cpp`, `app/PhysicalComputing*`, `coupling/ComputingStudio.h` | extended (REQ-CHAT-20261128-170, ADR-000304): the Studio's modules A..K over one design, programmed requests through the project's materials, the kinds program, transfer, encode, material-encoding, reference and decode, views by stage, design edits, export, laboratory experiments, provenance |
-| RAPN-1 study, its full-wave check, Demo R | `coupling/ComputingReferenceStudy.h`, `ComputingFullWave.h` | reused; PAPN-1 builds on them (REQ-CHAT-20261128-171, not delivered); Demo T (REQ-CHAT-20261128-172) is built on a two-cavity programmable network of its own |
+| RAPN-1 study, its full-wave check, Demo R | `coupling/ComputingReferenceStudy.h`, `ComputingFullWave.h` | extended (REQ-CHAT-20261128-171, ADR-000331): PAPN-1's study `runPapnStudy` beside RAPN-1's, composing program, operation, benchmark, operation-profile and switching with the measurement through the readout (`docs/computing/PAPN_1.md`); Demo T (REQ-CHAT-20261128-172) is built on a two-cavity programmable network of its own |
 | Laboratory experiments | `coupling/ComputingExperiment.h` | extended (REQ-CHAT-20261128-172, ADR-000307): programmed networks predicted, acquired and identified through the materials; material parameters estimated; calibrations applied as new revisions |
 | Field-programmable networks, programmable operations, adaptation | `coupling/ComputingReconfiguration.h`, `coupling/ComputingAdaptive.h` | added (REQ-CHAT-20261128-166, ADR-000314): what the materials can change, the chain to the network response, operation profiles with calculated outcomes and feasibility, reproducible switching, adaptive runs with the tracker and sensors (hybrid) |
 
@@ -127,7 +127,7 @@ configuration stale, and it is said.
 | 13 benchmarking, 14 noise and capacity, 21 numerical integrity | REQ-CHAT-20261128-168 |
 | 8 nonlinear processing | REQ-CHAT-20261128-169 |
 | 15 Studio, 16 visualization, 20 automation | REQ-CHAT-20261128-170 |
-| 18 PAPN-1 | REQ-CHAT-20261128-171 |
+| 18 PAPN-1 (`docs/computing/PAPN_1.md`) | REQ-CHAT-20261128-171 |
 | 17 laboratory, 19 Demo T, 22-25 testing, documentation, completion | REQ-CHAT-20261128-172 |
 
 ## 7. Limits
