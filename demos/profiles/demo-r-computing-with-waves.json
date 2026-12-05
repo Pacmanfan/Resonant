@@ -15,12 +15,12 @@
   {
    "file": "examples/computing/data/rapn-1-full-wave-A.json",
    "origin": "computed",
-   "source": "a recorded run of configuration A by Resonant's acoustic FDTD solver (2026-11-30); used, and said so, on a machine without a CUDA device; simulated, not measured"
+   "source": "a recorded run of configuration A by Resonant's acoustic FDTD solver (2026-12-05); used, and said so, on a machine without a CUDA device; simulated, not measured"
   },
   {
    "file": "examples/computing/data/rapn-1-full-wave-C.json",
    "origin": "computed",
-   "source": "a recorded run of configuration C by Resonant's acoustic FDTD solver (2026-11-30); used, and said so, on a machine without a CUDA device; simulated, not measured"
+   "source": "a recorded run of configuration C by Resonant's acoustic FDTD solver (2026-12-05); used, and said so, on a machine without a CUDA device; simulated, not measured"
   }
  ],
  "sequence": "demos/sequences/demo-r-computing-with-waves.json",

@@ -7,14 +7,23 @@
 // point source above a mouth and read by probes in the cavities. It is the lumped network's
 // independent check and the field Demo R shows: the wave field of RAPN-1 itself.
 //
-//   layout     The network's couplings must form a tree. The first resonator that opens to the
+//   layout     The network's couplings (necks and pistons) must form a tree. The first resonator that opens to the
 //              outside is placed at the origin with its axis along z; each neighbour is placed
 //              along +x, -y, +y or -x (the first free direction) at the distance radius + neck
 //              length + radius, so that a coupling neck is a tube between the cavities' side
 //              walls as long as the design says. Mouth necks run from the cavity's top up to the
 //              baffle face z = 0; every coupling neck lies at one depth z_c inside all the
 //              cavities it joins. A loop, a cavity without a radius, or a depth that does not fit
-//              is refused with the reason.
+//              is refused with the reason. A cavity given only by its volume (an acoustic cavity) is a
+//              closed cylinder as deep as the open cavities' shared depth, of the radius that holds
+//              its volume. A piston (REQ-CHAT-20261130-008) sits in a bore of its own radius between
+//              the two cavities' side walls, as long as its 'length' or 6 mm when it has none.
+//   pistons    The piston is a disk of rigid cells one cell thick across the bore's middle, on the
+//              solver's mass-spring-damper boundary (fdtd::GridPiston): the design's mass, the
+//              configuration's stiffness (its material state, resolved before the run) and damping,
+//              driven by the pressure difference across it. Its staircased area is reported and the
+//              lumped comparison of the grid's geometry uses it; the bore's air on each side of the
+//              disk is counted with the cavity it opens into.
 //   grid       Cubic cells of a stated size; a cell is air when its centre lies above the baffle,
 //              inside a cavity, a mouth neck or an open coupling neck, and rigid otherwise. A
 //              coupling disabled in the configuration is plugged (rigid); a coupling longer in the
@@ -51,12 +60,14 @@ class JobContext;
 
 namespace resonant::coupling {
 
-inline constexpr const char* kFullWaveVersion = "1";
+inline constexpr const char* kFullWaveVersion = "2";  // 2: pistons and acoustic cavities (REQ-CHAT-20261130-008)
+inline constexpr double kPistonBore = 0.006;          // m, a piston's bore when its coupling gives no length
 
 struct FullWaveLayout {
     struct Cavity {
         std::string node;
         bool open = false;          // its own neck opens to the outside (a mouth in the baffle)
+        bool fromVolume = false;    // an acoustic cavity: the cylinder holds its declared volume
         double x = 0.0, y = 0.0;    // axis position (m)
         double radius = 0.0, zTop = 0.0, zBottom = 0.0;
         double neckRadius = 0.0, neckLength = 0.0;  // the mouth neck (open resonators)
@@ -65,7 +76,9 @@ struct FullWaveLayout {
         std::string coupling, from, to;
         Vec3 start = Vec3::Zero(), end = Vec3::Zero();  // the axis between the two cavities' axes, at z_c
         double radius = 0.0;
-        double gap = 0.0;           // the wall-to-wall length the layout gives it (the design's length)
+        double gap = 0.0;           // the wall-to-wall length the layout gives it (the design's length; a piston's bore)
+        bool piston = false;        // a piston in a bore, not a neck
+        Vec3 pistonAt = Vec3::Zero();  // a piston's centre: the middle of the bore between the side walls
     };
     std::string device;
     std::vector<Cavity> cavities;

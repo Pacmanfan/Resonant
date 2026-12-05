@@ -138,14 +138,19 @@ Beside the chains, the study reports:
   act back on the material, and no electro-acoustic problem is solved together. Switching between
   shunts is idealized.
 - **Lumped acoustics.** There are no higher cavity modes and no mutual radiation between the mouths.
-  The resistances are frozen in the time-domain runs. The pistons are rigid. No full-wave model of
-  PAPN-1's geometry is compared.
+  The resistances are frozen in the time-domain runs. The pistons are rigid. The study is lumped. Its
+  geometry is computed separately in the full-wave solver, in the open and short states
+  (REQ-CHAT-20261130-008, `PAPN_1_FULL_WAVE.md`). There the combining cavity c2 follows the lumped
+  network to a relative RMS of 2 %, and the open-to-short ratio of its peak pressure agrees to 0.3 %.
+  Cavity c3, behind a neck four cells across, is not resolved well enough on that 2 mm grid to state an
+  agreement.
 - **Modelled transducers.** The loudspeakers and microphones are models. The feature frequencies come
   from the response on a 2001-point grid, not from an identification through the readout.
 - **Illustrative values.** The dimensions, the damping and the spreads are illustrative. The piston
   damping was chosen low enough for a deep cancellation (at 2 N s/m the best residual was 0.33).
 
 See also:
+- `PAPN_1_FULL_WAVE.md`: PAPN-1's own geometry in the full-wave solver;
 - `RAPN_1_REFERENCE_STUDY.md`: the unprogrammed reference network;
 - `DEMO_T.md`: the programmed piston path and its material;
 - `FIELD_PROGRAMMABLE_NETWORKS.md`: profiles and switching;

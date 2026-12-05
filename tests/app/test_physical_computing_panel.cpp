@@ -18,6 +18,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 using namespace resonant;
@@ -129,6 +130,62 @@ TEST_F(PhysicalComputingPanelTest, AFullWaveFieldIsShownInTheViewportInStepWithT
     ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
     EXPECT_EQ(panel().fieldFrameCount(), 0);
     EXPECT_TRUE(lastEmpty);
+}
+
+TEST_F(PhysicalComputingPanelTest, PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField)
+{
+    // PAPN-1's own geometry in the full-wave solver (REQ-CHAT-20261130-008), read from the recorded run
+    // that Demonstration T uses without a CUDA device: it must belong to the example's design as it is
+    // now, and it shows each piston's displacement with the frame in the viewport marked.
+    const QString path = QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/papn-1.resonant");
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    panel().selectStored("papn-1");
+    panel().setRequestText(QString::fromStdString(json{{"kind", "full-wave"},
+                                                       {"configuration", "open"},
+                                                       {"recorded", "data/papn-1-full-wave-open.json"},
+                                                       {"useRecorded", true}}
+                                                      .dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    const json& run = panel().result()["result"];
+    EXPECT_NE(run["computedIn"].get<std::string>().find("a recorded run"), std::string::npos);
+    EXPECT_EQ(panel().fieldPlanes(), (QStringList{"mouths", "necks"}));
+    EXPECT_EQ(panel().fieldFrameCount(), 300);
+    for (const char* view : {"piston-p1", "piston-p2", "cavity-c2"})
+        EXPECT_TRUE(panel().viewChoices().contains(QString::fromLatin1(view))) << view;
+    panel().selectView("piston-p1");
+    EXPECT_GE(panel().plot().curveCount(), 1);
+    panel().showFieldFrame(150);
+    const double t = run["frames"]["times"][150].get<double>();
+    ASSERT_EQ(panel().plot().markers().size(), 1);
+    EXPECT_DOUBLE_EQ(panel().plot().markers()[0], 1e3 * t);
+    // Each piston's ledger closes: the work on it is its kinetic and spring energy and what its damper took.
+    for (const json& p : run["pistons"])
+        EXPECT_LT(std::abs(p["ledger"]["residual"].get<double>()), 1e-9 * std::max(1e-30, std::abs(p["ledger"]["work"].get<double>())))
+            << p["coupling"];
+}
+
+TEST_F(PhysicalComputingPanelTest, EveryShippedRecordedRunBelongsToItsExampleAsItIsNow)
+{
+    // The recorded full-wave runs the demonstrations fall back on without a CUDA device (RES-PHC-050):
+    // each must still be accepted for its example's design and configuration as they are now, so a
+    // change to an example or to the full-wave model that invalidates one fails here, not in front of
+    // an audience (REQ-CHAT-20261130-008).
+    struct Recorded {
+        const char *project, *design, *configuration, *file;
+    };
+    for (const Recorded& r : {Recorded{"rapn-1.resonant", "rapn-1", "A", "data/rapn-1-full-wave-A.json"},
+                              Recorded{"rapn-1.resonant", "rapn-1", "C", "data/rapn-1-full-wave-C.json"},
+                              Recorded{"papn-1.resonant", "papn-1", "open", "data/papn-1-full-wave-open.json"},
+                              Recorded{"papn-1.resonant", "papn-1", "short", "data/papn-1-full-wave-short.json"}}) {
+        ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/") + QString::fromLatin1(r.project)).ok())
+            << r.project;
+        panel().selectStored(QString::fromLatin1(r.design));
+        panel().setRequestText(QString::fromStdString(
+            json{{"kind", "full-wave"}, {"configuration", r.configuration}, {"recorded", r.file}, {"useRecorded", true}}.dump()));
+        ASSERT_TRUE(panel().runRequest()) << r.file << ": " << panel().statusText().toStdString();
+        EXPECT_EQ(panel().result()["result"]["recordedFrom"], r.file);
+        EXPECT_GT(panel().fieldFrameCount(), 0) << r.file;
+    }
 }
 
 TEST_F(PhysicalComputingPanelTest, TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors)

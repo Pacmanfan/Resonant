@@ -11,7 +11,14 @@ recorded run of another revision of the design is refused).
         --project examples/computing/rapn-1.resonant --design rapn-1 --configuration A \
         --out examples/computing/data/rapn-1-full-wave-A.json [--request '{"cellSize": 0.002, ...}']
 
-Without --request, the request of Demo R is used (demos/sequences/demo-r-computing-with-waves.json).
+Without --request, the full-wave request of the design and configuration in a demonstration's
+sequence is used: Demo R's (demos/sequences/demo-r-computing-with-waves.json) unless --sequence
+names another, such as Demo T's PAPN-1 runs (REQ-CHAT-20261130-008):
+
+    python3 tools/computing/record_full_wave.py --host <resonant_automation_host> \
+        --project examples/computing/papn-1.resonant --design papn-1 --configuration open \
+        --sequence demos/sequences/demo-t-programmable-physical-computer.json \
+        --out examples/computing/data/papn-1-full-wave-open.json
 """
 import argparse
 import json
@@ -25,15 +32,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 
-def demo_request(configuration):
-    seq = json.loads((ROOT / "demos/sequences/demo-r-computing-with-waves.json").read_text())
+def demo_request(sequence, design, configuration):
+    seq = json.loads((ROOT / sequence).read_text())
     for step in seq["steps"]:
-        r = step.get("params", {}).get("request", {})
-        if r.get("kind") == "full-wave" and r.get("configuration") == configuration:
+        params = step.get("params", {})
+        r = params.get("request", {})
+        if r.get("kind") == "full-wave" and r.get("configuration") == configuration and params.get("design", design) == design:
             r = dict(r)
             r.pop("recorded", None)
             return r
-    sys.exit(f"Demo R has no full-wave request of configuration {configuration}")
+    sys.exit(f"{sequence} has no full-wave request of design {design}, configuration {configuration}")
 
 
 def main():
@@ -43,12 +51,14 @@ def main():
     ap.add_argument("--design", required=True)
     ap.add_argument("--configuration", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--request", default="", help="JSON fields of the full-wave request (default: Demo R's)")
+    ap.add_argument("--request", default="", help="JSON fields of the full-wave request (default: the sequence's)")
+    ap.add_argument("--sequence", default="demos/sequences/demo-r-computing-with-waves.json",
+                    help="the demonstration sequence whose full-wave request is recorded (default: Demo R's)")
     a = ap.parse_args()
     from google.protobuf.json_format import MessageToDict
     from resonant_api import connect, load_contract
 
-    request = json.loads(a.request) if a.request else demo_request(a.configuration)
+    request = json.loads(a.request) if a.request else demo_request(a.sequence, a.design, a.configuration)
     request.update({"kind": "full-wave", "configuration": a.configuration, "designId": a.design, "backend": "cuda"})
     work = pathlib.Path(tempfile.mkdtemp(prefix="resonant-record-"))
     try:

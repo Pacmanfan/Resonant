@@ -1,6 +1,6 @@
 # T. The Programmable Physical Computer: presenter notes
 
-Every curve is computed during the run by the application's models of a design: nothing was built or measured. Say so, and say that this two-cavity network is not PAPN-1, which is a separate design.
+Every curve is computed during the run by the application's models of a design: nothing was built or measured. Say so. The two-cavity network of the first part is not PAPN-1; PAPN-1 follows at the end, in its own full-wave geometry. Its two full-wave runs take about half a minute each with a CUDA device; without one, the Studio uses the recorded runs of the same configurations and says so.
 
 ## Steps
 
@@ -37,4 +37,14 @@ Every curve is computed during the run by the application's models of a design: 
 31. **The network again** (`camera`)
 32. **Write the material programming of both states into the run folder** (`export`): The results, with the design's content key and every configuration's material state, are written next to the run's manifest.
 33. **Write the benchmark into the run folder** (`export`)
-34. **A material state chose the band an acoustic network computes; every result is simulated and labelled so.** (`pause`)
+34. **14. PAPN-1, the reference application: two programmed pistons in a network of five cavities** (`open-project`): Now PAPN-1, the reference network of this programme: two open resonators driven by loudspeakers, three closed cavities, two necks, and two pistons whose suspensions are strips of the same shunted material.
+35. **PAPN-1 from above** (`camera`)
+36. **PAPN-1's own geometry in the full-wave solver, every strip open** (`run`): Its own geometry in the full-wave solver: every cell of air, every wall, and each piston a disk of cells on its suspension. A tone at the open state's band plays at mouth one.
+37. **The field through the cavities and pistons, strips open** (`show`): With the strips open, piston one's band holds the tone: the piston rings with it and the combining cavity fills.
+38. **Piston one's motion, strips open** (`show`): Piston one's displacement in the full wave: it builds up through the tone and rings on after it.
+39. **The combining cavity: full wave and lumped network, strips open** (`show`): The combining cavity's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed.
+40. **The same geometry with every strip short-circuited** (`run`): Now every strip short-circuited, and the same tone again. Only the electrical connection of the strips has changed.
+41. **The field through the cavities and pistons, strips shorted** (`show`): Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less, and the combining cavity stays far quieter.
+42. **Piston one's motion, strips shorted** (`show`): Piston one's displacement, on the same scale of time: driven off its band, it moves far less.
+43. **The combining cavity: full wave and lumped network, strips shorted** (`show`): And the combining cavity, full wave against the lumped network: the material state selected the band in the network's own geometry too.
+44. **A material state chose the band an acoustic network computes, in the lumped network and in PAPN-1's own full-wave geometry; every result is simulated and labelled so.** (`pause`)

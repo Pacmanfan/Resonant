@@ -1,10 +1,12 @@
 # Demo T: The Programmable Physical Computer
 
-**Status:** current (REQ-CHAT-20261128-172, RES-PHC-080, ADR-000307). Sequence
+**Status:** current (REQ-CHAT-20261128-172, RES-PHC-080, ADR-000307; PAPN-1's full-wave scenes:
+REQ-CHAT-20261130-008, ADR-000332). Sequence
 `demos/sequences/demo-t-programmable-physical-computer.json`, profile
 `demos/profiles/demo-t-programmable-physical-computer.json`, presenter notes
 `demos/presenter_notes/demo-t-programmable-physical-computer.md`, project
-`examples/computing/programmable-cavities.resonant`.
+`examples/computing/programmable-cavities.resonant`, then `examples/computing/papn-1.resonant` with its recorded
+full-wave runs `examples/computing/data/papn-1-full-wave-open.json` and `-short.json`.
 
 A material state programs what an acoustic network computes. The network is a design with
 illustrative dimensions: an open Helmholtz resonator driven by a loudspeaker at its mouth and a closed
@@ -15,8 +17,9 @@ narrow band the piston passes into the closed cavity. Every number and curve is 
 run; the texts carry none. Nothing is built or measured.
 
 PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171, `PAPN_1.md`), is a
-separate and larger design run by its own study; this demonstration does not use it. Its network is the
-two-cavity piston path whose material PAPN-1's suspensions reuse.
+separate and larger design run by its own study. Its suspensions reuse the two-cavity network's
+material. The demonstration ends with PAPN-1's own geometry in the full-wave solver, in both material
+states (stage 14). Its operations, configurations and tolerances belong to the study.
 
 ## The stages
 
@@ -35,9 +38,11 @@ two-cavity piston path whose material PAPN-1's suspensions reuse.
 | 11. A change in physical configuration | `reprogram`, `reprogram-state` | both strips short-circuited: their modulus falls |
 | 12. A different resulting operation | `recompute`, `recompute-view`, `recompute-error`, `compare`, `compare-view`, `compare-precision` | the band moves down: the network now selects another band; three material states compared, and which realizes the requested filter |
 | 13. Accuracy, uncertainty and energy | `analysis` | the benchmark of the three states: accuracy against the reference, Monte Carlo over the piston's tolerances, energy inside a stated boundary, each model's numerical integrity |
+| 14. PAPN-1 in the full-wave solver | `papn`, `papn-network`, `papn-open-field`, `papn-open-play`, `papn-open-piston`, `papn-open-cavity`, `papn-short-field`, `papn-short-play`, `papn-short-piston`, `papn-short-cavity` | PAPN-1's cavities, necks and pistons where the full-wave model lays them out. A 296 Hz tone at mouth 1, every strip open, then every strip shorted. The field played through the necks and pistons, piston 1's displacement, and the combining cavity c2 from the full wave and the lumped network. Open, c2 reaches 3.6 times the shorted pressure (`PAPN_1_FULL_WAVE.md`) |
 
-The run ends by writing the comparison of the three states and the benchmark into the run folder,
-next to its artifact manifest.
+The run writes the comparison of the three states and the benchmark into the run folder, next to its
+artifact manifest, before PAPN-1's scenes. PAPN-1's two full-wave runs take about 25 s each on a CUDA
+device. Without one, the Studio reads the recorded runs of the same configurations and says so.
 
 ## What is computed, and how
 
@@ -53,8 +58,9 @@ next to its artifact manifest.
 
 - Lumped acoustics: the cavities, neck and piston are small against the wavelength; the piston is rigid,
   its suspension quasi-static strips (their first longitudinal resonance is reported, far above the band).
-- No full-wave layout of a piston path exists, so no wave field is shown; propagation is the lumped
-  network's transfer.
+- The two-cavity network's propagation is the lumped network's transfer: its wave field is not shown.
+  PAPN-1's is (stage 14): inviscid, with walls staircased at 2 mm and each piston a rigid disk of cells on
+  a lumped suspension whose stiffness is set before the run (ADR-000332).
 - The strips are shunt-controlled: a passive shunt applies no field, so no control field is solved.
 - The microphones are the readout's sensor models; the measurement step reads the integrated record of
   the model, not a sensor.

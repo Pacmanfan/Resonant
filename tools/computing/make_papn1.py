@@ -22,11 +22,17 @@ tones share a whole-period window) with its computed -3 dB width, and the cancel
 where the split state's two paths into c2 come closest to opposite (|1 + H2/H1| smallest). The study
 (the request kind 'study', 'papn-1') then runs every operation on every configuration.
 
+The scene draws every cavity, neck, piston and strip where the full-wave model lays the network out
+(REQ-CHAT-20261130-008): the layout is the application's own, returned by a full-wave request of a
+single time step, and each node and coupling names its object (physicalRef). The scene is for
+orientation; no model reads it.
+
 Dimensions and the piston's damping are illustrative and labelled so; no PAPN-1 has been built or
-measured (docs/computing/PAPN_1.md).
+measured (docs/computing/PAPN_1.md, docs/computing/PAPN_1_FULL_WAVE.md).
 """
 import copy
 import json
+import math
 import sys
 
 sys.path.insert(0, 'python')
@@ -89,7 +95,8 @@ device = {
     'encodings': [{'channels': ['m1'], 'kind': 'amplitude', 'limits': {}, 'note': ''},
                   {'channels': ['m2'], 'kind': 'amplitude', 'limits': {}, 'note': ''}],
     'limitations': ['lumped acoustic model: the cavities, the necks and the pistons small against the wavelength',
-                    'the pistons are rigid and their suspensions quasi-static strips; no full-wave layout of a piston path exists',
+                    'the pistons are rigid and their suspensions quasi-static strips; in the full-wave model each piston is a disk of '
+                    'rigid cells on a lumped suspension (ADR-000332)',
                     'the loudspeakers and microphones are models'],
     'parentKey': '', 'revision': 1,
     'provenance': {'origin': 'authored', 'author': 'resonant', 'tool': 'tools/computing/make_papn1.py', 'created': '2026-12-05T00:00:00Z',
@@ -177,6 +184,52 @@ def build_design(centre, bandwidth, cancel_hz, note):
                        'derivedFrom': [], 'note': note}}
 
 
+def scene_objects(layout):
+    """The scene's objects where the full-wave layout puts each element, and the object of each node and coupling."""
+    objects, refs = [], {}
+
+    def obj(oid, name, kind, parameters, position, rotation=(0.0, 0.0, 0.0)):
+        objects.append({'id': oid, 'type': 'geometry', 'name': name, 'visible': True,
+                        'transform': {'position': [float(v) for v in position], 'rotation': [float(v) for v in rotation], 'scale': [1, 1, 1]},
+                        'children': [], 'geometry': {'kind': kind, 'parameters': parameters}})
+
+    names = {n['id']: n['name'] for n in device['network']['nodes']}
+    names.update({k['id']: k['name'] for k in device['network']['couplings']})
+    cavities = {c['node']: c for c in layout['cavities']}
+    for c in layout['cavities']:
+        x, y = c['axis']
+        oid = f"papn-{c['node']}"
+        obj(oid, names[c['node']], 'cylinder', {'radius': c['radius'], 'height': c['zTop'] - c['zBottom']}, (x, y, 0.5 * (c['zTop'] + c['zBottom'])))
+        refs[c['node']] = oid
+        if c['open']:  # the mouth neck, from the cavity's top to the baffle's face (z = 0)
+            obj(f"{oid}-mouth", f"Mouth of {c['node']}, where its loudspeaker drives", 'cylinder',
+                {'radius': c['neckRadius'], 'height': c['neckLength']}, (x, y, -0.5 * c['neckLength']))
+    for t in layout['necks']:
+        sx, sy, sz = t['start']
+        ex, ey, _ = t['end']
+        length = math.hypot(ex - sx, ey - sy)
+        ux, uy = (ex - sx) / length, (ey - sy) / length
+        along_x = abs(ux) > 0.5
+        rotation = (0.0, math.pi / 2, 0.0) if along_x else (math.pi / 2, 0.0, 0.0)  # a cylinder's axis is z
+        ra, rb = cavities[t['from']]['radius'], cavities[t['to']]['radius']
+        mid = (0.5 * (sx + ux * ra + ex - ux * rb), 0.5 * (sy + uy * ra + ey - uy * rb), sz)  # between the two side walls
+        oid = f"papn-{t['coupling']}"
+        if t['kind'] == 'piston':
+            # The bore, the piston disk at its middle, and the two suspension strips beside the disk, along the bore.
+            px, py, pz = t['pistonAt']
+            obj(oid, names[t['coupling']], 'cylinder', {'radius': t['radius'], 'height': t['gap']}, mid, rotation)
+            obj(f"{oid}-disk", f"The rigid disk of {t['coupling']}", 'cylinder', {'radius': t['radius'], 'height': 0.002}, (px, py, pz), rotation)
+            off = t['radius'] + 0.002
+            for s, side in ((1, 1.0), (2, -1.0)):
+                obj(f"{oid}-strip-{s}", f"Suspension strip {s} of {t['coupling']}: shunted PZT-5A, 20 x 1 x 0.05 mm", 'box',
+                    {'width': 0.02 if along_x else 0.001, 'depth': 0.001 if along_x else 0.02, 'height': 0.0005},
+                    (px - uy * side * off, py + ux * side * off, pz))
+        else:
+            obj(oid, names[t['coupling']], 'cylinder', {'radius': t['radius'], 'height': t['gap']}, mid, rotation)
+        refs[t['coupling']] = oid
+    return objects, refs
+
+
 def write(design):
     doc['extensions']['physical-computing']['designs'] = [design]
     json.dump(doc, open(out, 'w'), indent=1)
@@ -220,5 +273,16 @@ note = ('illustrative dimensions and damping; the operating points are taken fro
         f'band ({peak:.2f} Hz, to the nearest hertz) with its computed -3 dB width ({bandwidth} Hz); the cancellation runs at {cancel_hz} Hz, '
         f'where the split state\'s two paths into c2 come closest to opposite (|1 + H2/H1| = {residual[best]:.3f}); '
         'material constants from the PZT-5A handbook values with an illustrative spread; nothing is built or measured')
+write(build_design(centre, bandwidth, cancel_hz, note))
+# The scene: the network where the full-wave model lays it out (one time step, on the CPU; the layout does not depend on the run).
+design = doc['extensions']['physical-computing']['designs'][0]
+layout = request({'kind': 'full-wave', 'configuration': 'open', 'drive': 'm1', 'cellSize': 0.002, 'duration': 2e-5, 'frames': 1,
+                  'backend': 'cpu'})['layout']
+objects, refs = scene_objects(layout)
+doc['scene']['objects'] = objects
+for n in device['network']['nodes']:
+    n['physicalRef'] = refs[n['id']]
+for k in device['network']['couplings']:
+    k['physicalRef'] = refs[k['id']]
 write(build_design(centre, bandwidth, cancel_hz, note))
 print(f'written {out}: filter at {centre} Hz ({bandwidth} Hz wide), cancellation at {cancel_hz} Hz (|1 + H2/H1| = {residual[best]:.3f})')

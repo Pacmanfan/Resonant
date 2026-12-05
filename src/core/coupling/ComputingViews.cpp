@@ -8,6 +8,7 @@
 #include "visualization/DatasetJson.h"
 
 #include <cmath>
+#include <cstdio>
 #include <numbers>
 
 namespace resonant::coupling {
@@ -273,6 +274,25 @@ std::vector<AdaptiveView> computingViews(const json& r)
             v.curves.push_back({"full wave (FDTD)", t, p["fdtd"].get<std::vector<double>>(), "line"});
             if (p.contains("lumped"))
                 v.curves.push_back({"lumped network", t, p["lumped"].get<std::vector<double>>(), "dashed"});
+            views.push_back(std::move(v));
+        }
+        // Each piston's motion (REQ-CHAT-20261130-008): where a material state shows most directly.
+        for (const json& q : r.value("pistons", json::array())) {
+            if (!q.contains("times"))
+                continue;
+            const std::string id = q.value("coupling", std::string());
+            char suspension[96];
+            std::snprintf(suspension, sizeof suspension, "stiffness %.0f N/m, natural frequency %.1f Hz", q.value("stiffness", 0.0),
+                          q.value("naturalFrequencyHz", 0.0));
+            AdaptiveView v{"piston-" + id, "Piston " + id + ": displacement in the full wave", "time", "ms", "displacement", "um", {}, {}, {}, true,
+                           "the piston's displacement along its axis in the FDTD run: a rigid disk on its suspension (" + std::string(suspension) +
+                               ", as its material state sets it)"};
+            std::vector<double> t, x;
+            for (const json& s : q["times"])
+                t.push_back(1e3 * s.get<double>());
+            for (const json& s : q["displacement"])
+                x.push_back(1e6 * s.get<double>());
+            v.curves.push_back({"full wave (FDTD)", t, x, "line"});
             views.push_back(std::move(v));
         }
         return views;

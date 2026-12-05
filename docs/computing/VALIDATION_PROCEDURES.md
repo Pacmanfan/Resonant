@@ -12,7 +12,8 @@ computing is checked; each check is a test named in `docs/verification/REFERENCE
    formulas.
 2. **Independent models of one system** - the lumped Helmholtz resonator against the plane-wave
    stepped duct; the free-field superposition against the FDTD grid; the lumped Helmholtz
-   network against the full-wave model of its own geometry (`RAPN_1_FULL_WAVE.md`); the time
+   network against the full-wave model of its own geometry (`RAPN_1_FULL_WAVE.md`; with programmed
+   pistons, `PAPN_1_FULL_WAVE.md`); the time
    integration against the phasor solution of the same model.
 3. **Conservation** - the power balance of every harmonic run (supplied = dissipated by
    mechanism), the energy ledger of transients and reconfigurations.

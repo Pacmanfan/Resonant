@@ -4,36 +4,48 @@
  "profileVersion": "1",
  "id": "demo-t-programmable-physical-computer",
  "name": "T. The Programmable Physical Computer",
- "description": "A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips' shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state.",
+ "description": "A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips' shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state - and then PAPN-1, the reference network of programmable computing, in its own geometry in the full-wave solver: the field through its cavities and pistons, each piston's motion, and the combining cavity against the lumped network, with every strip open and every strip shorted.",
  "audience": "acousticians, materials engineers, wave-computing researchers",
  "domain": "acoustic",
  "status": "available",
  "project": "examples/computing/programmable-cavities.resonant",
  "workspace": "computing",
  "requires": [],
- "datasets": [],
+ "datasets": [
+  {
+   "file": "examples/computing/data/papn-1-full-wave-open.json",
+   "origin": "computed",
+   "source": "a recorded run of PAPN-1's configuration 'open' by Resonant's acoustic FDTD solver (2026-12-05); used, and said so, on a machine without a CUDA device; simulated, not measured"
+  },
+  {
+   "file": "examples/computing/data/papn-1-full-wave-short.json",
+   "origin": "computed",
+   "source": "a recorded run of PAPN-1's configuration 'short' by Resonant's acoustic FDTD solver (2026-12-05); used, and said so, on a machine without a CUDA device; simulated, not measured"
+  }
+ ],
  "sequence": "demos/sequences/demo-t-programmable-physical-computer.json",
  "expected": [
   "the material state, constitutive response and suspension stiffness of each strip, open and short-circuited",
   "the narrow band the piston passes into the closed cavity, and the realized filter against the requested band-pass",
   "test tones read from the closed cavity's pressure against the phasor prediction and the digital band-pass",
   "the band moving down when the strips are short-circuited, and its error against the requested band",
-  "the comparison of three material states and the benchmark with tolerances, energy and integrity written to the run folder"
+  "the comparison of three material states and the benchmark with tolerances, energy and integrity written to the run folder",
+  "PAPN-1's own geometry in the full-wave solver in both material states: the field playing through the cavities, piston 1's displacement, and the combining cavity's pressure against the lumped network - several times larger with the strips open"
  ],
  "camera": {},
  "visualization": {},
  "screenshots": [],
  "notes": "demos/presenter_notes/demo-t-programmable-physical-computer.md",
- "durationMinutes": 8,
+ "durationMinutes": 11,
  "completion": [
   "every step done",
   "the comparison and the benchmark written to the run folder"
  ],
  "limitations": [
   "the two-cavity network is a design with illustrative dimensions: it has not been built, and nothing is measured; the microphones are models",
-  "PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171), is not part of this demonstration: it is a separate and larger design, run by its own study (docs/computing/PAPN_1.md)",
+  "PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171), is shown only in its full-wave field (two material states, one tone); its operations, configurations and tolerances are run by its own study (docs/computing/PAPN_1.md)",
   "the lumped acoustic network omits the cavities' own modes; the piston is rigid and its suspension quasi-static strips",
-  "no full-wave layout of a piston path exists, so the wave field is not shown; propagation is the lumped network's transfer",
+  "the full-wave field is shown for PAPN-1, not for the two-cavity network, whose propagation is the lumped network's transfer; the full-wave solver is inviscid, its walls staircased at 2 mm and its pistons rigid disks of cells on a lumped suspension (ADR-000332); without a CUDA device the recorded runs of the same configurations are shown, and the Studio says so",
   "the strips are shunt-controlled: a passive shunt applies no field, so no control field is solved"
  ],
  "remaining": [
@@ -41,11 +53,11 @@
  ],
  "story": {
   "problem": "Can an electrically controlled material state change the operation an acoustic network performs?",
-  "configure": "Two cavities joined by a piston on two shunted piezoelectric strips, kept with the project's field-programmable materials; open, mixed and short-circuited shunts.",
-  "calculate": "The encoding, the material state and constitutive response of each strip, the suspension's stiffness, the network's transfer, the filter and its signal test, the digital reference, the benchmark and the integrity checks.",
+  "configure": "Two cavities joined by a piston on two shunted piezoelectric strips, kept with the project's field-programmable materials; open, mixed and short-circuited shunts. Then PAPN-1: two driven resonators, three closed cavities, two necks and two pistons on strips of the same material, laid out in three dimensions.",
+  "calculate": "The encoding, the material state and constitutive response of each strip, the suspension's stiffness, the network's transfer, the filter and its signal test, the digital reference, the benchmark and the integrity checks. For PAPN-1, the full-wave field of its own geometry with each piston a disk of rigid cells on its programmed suspension, beside the lumped network.",
   "meaning": "The open circuit stiffens the piezoelectric layer; the piston's resonance, and with it the band, moves with the material state.",
-  "inspect": "Material state, constitutive response and stiffness per strip, the transfer and its band, test tones against the digital band-pass, the error, three states compared.",
+  "inspect": "Material state, constitutive response and stiffness per strip, the transfer and its band, test tones against the digital band-pass, the error, three states compared. PAPN-1's field, piston 1's displacement and the combining cavity, open and shorted.",
   "value": "A material state programming a physical operation, with its accuracy, its uncertainty and its energy inside a stated boundary.",
-  "assumptions": "Lumped acoustics, a rigid piston, quasi-static strips, the PZT-5A handbook constants with an illustrative spread, modelled microphones; simulated, not measured."
+  "assumptions": "Lumped acoustics, a rigid piston, quasi-static strips, the PZT-5A handbook constants with an illustrative spread, modelled microphones; PAPN-1's full wave inviscid with staircased walls and the strips' stiffness set before the run; simulated, not measured."
  }
 }

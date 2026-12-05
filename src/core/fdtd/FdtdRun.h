@@ -47,6 +47,7 @@ struct Problem {
     std::vector<ProbeSpec> probes;
     std::vector<GridResonator> resonators;  // lumped resonators coupled to cells (CPU backend only)
     std::vector<EnergyBox> energyBoxes;     // boxes whose energy balance is audited (CPU backend only)
+    std::vector<GridPiston> pistons;        // rigid pistons on suspensions (CPU and CUDA backends)
     long steps = 0;
     Recording recording;
 };
@@ -89,6 +90,15 @@ struct RunOutput {
         double largestResidual = 0.0;
     };
     std::vector<BoxRecord> energyBoxes;
+    // Pistons, in the order of the problem: the velocity (sample n at time (n + 1/2) dt), the displacement
+    // and the pressure's force (sample n at time (n + 1) dt, the force at time n dt) at each step, and at
+    // the end the state with the piston's ledger.
+    struct PistonRecord {
+        std::string label;
+        std::vector<double> velocity, displacement, force;
+        PistonState final;
+    };
+    std::vector<PistonRecord> pistons;
     double peakPressure = 0.0;                      // largest |p| seen in the region at a sampled instant
     double elapsedSeconds = 0.0;
     double cellUpdatesPerSecond = 0.0;

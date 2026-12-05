@@ -1,0 +1,53 @@
+{
+ "work": "WORK-000254",
+ "runs": [
+  {
+   "at": "2026-12-05T08:42:45.249828+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000254",
+   "request": "2026-11-30-fdtd-lumped-piston-boundary-le-req-chat-20261130-008.md",
+   "request_id": "REQ-CHAT-20261130-008",
+   "request_fingerprint": "851569a3bd78d71593612b98bb2f86623a3aacf923c53f386212f12aac1d7c32",
+   "request_code_paths": [
+    "demos/profiles/demo-r-computing-with-waves.json",
+    "demos/profiles/demo-t-programmable-physical-computer.json",
+    "demos/sequences/demo-t-programmable-physical-computer.json",
+    "examples/computing/data/papn-1-full-wave-open.json",
+    "examples/computing/data/papn-1-full-wave-short.json",
+    "examples/computing/data/rapn-1-full-wave-A.json",
+    "examples/computing/data/rapn-1-full-wave-C.json",
+    "examples/computing/papn-1.resonant",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingFullWave.cpp",
+    "src/core/coupling/ComputingFullWave.h",
+    "src/core/coupling/ComputingViews.cpp",
+    "src/core/fdtd/FdtdDevice.cu",
+    "src/core/fdtd/FdtdDevice.h",
+    "src/core/fdtd/FdtdDeviceStub.cpp",
+    "src/core/fdtd/FdtdGrid.cpp",
+    "src/core/fdtd/FdtdGrid.h",
+    "src/core/fdtd/FdtdRun.cpp",
+    "src/core/fdtd/FdtdRun.h",
+    "tests/app/test_physical_computing_panel.cpp",
+    "tests/core/test_computing_full_wave.cpp",
+    "tests/core/test_fdtd_piston.cpp",
+    "tools/computing/make_papn1.py",
+    "tools/computing/record_full_wave.py"
+   ],
+   "test_runs": [
+    "20261205T033332-2556638"
+   ],
+   "evidence": [
+    "VER-000259"
+   ],
+   "head": "c812b5e27251a81514c24041b394d8d4278b04db",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

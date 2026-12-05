@@ -32,6 +32,7 @@ public:
         return true;
     }
     virtual bool energy(double& value, std::string& error) = 0;
+    virtual bool pistons(std::vector<PistonState>& out, std::string& error) = 0;
     virtual bool maxAbsPressure(double& value, std::string& error) = 0;
     virtual bool finite() = 0;
     virtual std::string backend() const = 0;
@@ -101,6 +102,13 @@ public:
     bool energy(double& value, std::string&) override
     {
         value = solver_->energy();
+        return true;
+    }
+    bool pistons(std::vector<PistonState>& out, std::string&) override
+    {
+        out.resize(solver_->pistonCount());
+        for (size_t n = 0; n < out.size(); ++n)
+            out[n] = solver_->pistonState(n);
         return true;
     }
     bool maxAbsPressure(double& value, std::string&) override
@@ -188,6 +196,31 @@ public:
         return true;
     }
     bool energy(double& value, std::string& error) override { return fdtdCudaEnergy(state_, value, error); }
+    bool pistons(std::vector<PistonState>& out, std::string& error) override
+    {
+        // The device holds the state; the ledger's energies are formed as FdtdSolver::pistonState forms them.
+        out.resize(pistonMass_.size());
+        for (size_t n = 0; n < out.size(); ++n) {
+            std::array<double, 7> st{};
+            if (!fdtdCudaPistonState(state_, static_cast<int>(n), st, error))
+                return false;
+            PistonState& q = out[n];
+            q.velocity = st[0];
+            q.displacement = st[1];
+            q.force = st[3];
+            q.kinetic = 0.5 * pistonMass_[n] * st[0] * st[0];
+            q.spring = 0.5 * pistonStiffness_[n] * st[2] * st[1];
+            q.work = st[4];
+            q.fieldWork = st[5];
+            q.dissipated = st[6];
+        }
+        return true;
+    }
+    void setPistons(std::vector<double> mass, std::vector<double> stiffness)
+    {
+        pistonMass_ = std::move(mass);
+        pistonStiffness_ = std::move(stiffness);
+    }
     bool maxAbsPressure(double& value, std::string& error) override { return fdtdCudaMaxAbsPressure(state_, value, error); }
     bool finite() override { return true; }  // a non-finite field makes the energy non-finite, which run() checks
     std::string backend() const override { return "CUDA on " + fdtdCudaDeviceName(state_) + ", double precision"; }
@@ -195,6 +228,7 @@ public:
 private:
     std::unique_ptr<FdtdSolver> solver_;  // keeps the sources' running integrals and the clock
     FdtdCudaState* state_;
+    std::vector<double> pistonMass_, pistonStiffness_;
     std::vector<size_t> probeCells_;
     std::vector<double> increments_;
     std::vector<float> field_;
@@ -230,6 +264,9 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     for (const GridResonator& r : problem.resonators)
         if (const Status status = solver->addResonator(r); !status)
             return {RunEnd::Kind::Invalid, status.message()};
+    for (const GridPiston& q : problem.pistons)
+        if (const Status status = solver->addPiston(q); !status)
+            return {RunEnd::Kind::Invalid, status.message()};
     FdtdSolver* const cpuSolver = solver.get();  // valid for the whole run: the stepper keeps the solver
     for (const EnergyBox& b : problem.energyBoxes)
         if (auto added = solver->addEnergyBox(b); !added)
@@ -237,6 +274,10 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     out = RunOutput{};
     out.dt = grid.dt;
     out.resonatorFlow.assign(problem.resonators.size(), {});
+    for (const GridPiston& q : problem.pistons) {
+        out.pistons.push_back({});
+        out.pistons.back().label = q.label;
+    }
     for (const EnergyBox& b : problem.energyBoxes) {
         out.energyBoxes.push_back({});
         out.energyBoxes.back().label = b.label;
@@ -257,7 +298,14 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
         FdtdCudaState* state = fdtdCudaCreate(solver->deviceLayout(), grid.compute.device, error);
         if (!state)
             return {RunEnd::Kind::Invalid, "the CUDA backend could not start: " + error};
-        stepper = std::make_unique<CudaStepper>(std::move(solver), state, std::move(paddedProbes));
+        auto cuda = std::make_unique<CudaStepper>(std::move(solver), state, std::move(paddedProbes));
+        std::vector<double> mass, stiffness;
+        for (const GridPiston& q : problem.pistons) {
+            mass.push_back(q.mass);
+            stiffness.push_back(q.stiffness);
+        }
+        cuda->setPistons(std::move(mass), std::move(stiffness));
+        stepper = std::move(cuda);
     } else {
         stepper = std::make_unique<CpuStepper>(std::move(solver), std::move(probeCells));
     }
@@ -299,6 +347,7 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     const double cellsPerStep = static_cast<double>(total[0]) * total[1] * total[2];
     std::string error;
     std::vector<double> probeValues;
+    std::vector<PistonState> pistonStates;
     const auto failed = [&](long n) {
         out.elapsedSeconds = elapsed();
         return RunEnd{RunEnd::Kind::Invalid, "the " + out.backend + " backend failed at step " + std::to_string(n) + ": " + error};
@@ -310,6 +359,15 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
         const double t = stepper->time();
         for (size_t r = 0; r < problem.resonators.size(); ++r)
             out.resonatorFlow[r].push_back(cpuSolver->resonatorVolumeVelocity(r));
+        if (!problem.pistons.empty()) {
+            if (!stepper->pistons(pistonStates, error))
+                return failed(n);
+            for (size_t q = 0; q < pistonStates.size(); ++q) {
+                out.pistons[q].velocity.push_back(pistonStates[q].velocity);
+                out.pistons[q].displacement.push_back(pistonStates[q].displacement);
+                out.pistons[q].force.push_back(pistonStates[q].force);
+            }
+        }
         if (!problem.probes.empty()) {
             if (!stepper->probes(probeValues, error))
                 return failed(n);
@@ -380,6 +438,12 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     for (size_t b = 0; b < problem.energyBoxes.size(); ++b) {
         out.energyBoxes[b].audit = cpuSolver->energyAudit(b);
         out.energyBoxes[b].finalStored = cpuSolver->boxEnergy(b);
+    }
+    if (!problem.pistons.empty()) {
+        if (!stepper->pistons(pistonStates, error))
+            return failed(problem.steps);
+        for (size_t q = 0; q < pistonStates.size(); ++q)
+            out.pistons[q].final = pistonStates[q];
     }
     for (size_t r = 0; r < problem.resonators.size(); ++r) {
         out.resonatorEnergy.push_back(cpuSolver->resonatorEnergy(r));

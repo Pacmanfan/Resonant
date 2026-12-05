@@ -435,7 +435,7 @@
    "action": "pause",
    "description": "What computed, and what did not",
    "params": {
-    "text": "The network filtered because its piston and cavities resonate; the piezoelectric strips chose where, through their material state, without anything moving. Every number here is computed by the application's models of a design; nothing was built or measured, and PAPN-1, the reference network of this programme, is a separate design."
+    "text": "The network filtered because its piston and cavities resonate; the piezoelectric strips chose where, through their material state, without anything moving. Every number here is computed by the application's models of a design; nothing was built or measured. PAPN-1, the reference network of this programme, follows in its own full-wave geometry."
    },
    "timeoutSeconds": 60,
    "narration": "A material state changed what an acoustic network computes. Everything you saw is computed and labelled so; this network is a design, not hardware."
@@ -494,11 +494,168 @@
    "timeoutSeconds": 600
   },
   {
+   "id": "papn",
+   "action": "open-project",
+   "description": "14. PAPN-1, the reference application: two programmed pistons in a network of five cavities",
+   "params": {
+    "path": "examples/computing/papn-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Now PAPN-1, the reference network of this programme: two open resonators driven by loudspeakers, three closed cavities, two necks, and two pistons whose suspensions are strips of the same shunted material.",
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "caption": {
+    "text": "PAPN-1 (REQ-CHAT-20261128-171) is a design with illustrative dimensions and damping: it has not been built, and nothing is measured.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "papn-network",
+   "action": "camera",
+   "description": "PAPN-1 from above",
+   "params": {
+    "preset": "top"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-open-field",
+   "action": "run",
+   "description": "PAPN-1's own geometry in the full-wave solver, every strip open",
+   "params": {
+    "what": "computing.request",
+    "design": "papn-1",
+    "request": {
+     "kind": "full-wave",
+     "configuration": "open",
+     "drive": "m1",
+     "cellSize": 0.002,
+     "duration": 0.2,
+     "waveform": "burst",
+     "frequency": 296.0,
+     "cycles": 30,
+     "frames": 300,
+     "frameStride": 2,
+     "backend": "fastest",
+     "recorded": "data/papn-1-full-wave-open.json"
+    }
+   },
+   "timeoutSeconds": 900,
+   "narration": "Its own geometry in the full-wave solver: every cell of air, every wall, and each piston a disk of cells on its suspension. A tone at the open state's band plays at mouth one.",
+   "caption": {
+    "text": "Full wave: the pistons are rigid disks on a mass-spring-damper boundary of the FDTD solver; the strips' stiffness is their material state's, computed before the run. Simulated: computed by the application's acoustic FDTD solver in this run (on a machine without a CUDA device, the recorded run of the same configuration, which the Studio says); PAPN-1 is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "papn-open-play",
+   "action": "show",
+   "description": "The field through the cavities and pistons, strips open",
+   "params": {
+    "panel": "computing",
+    "plane": "necks",
+    "play": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "With the strips open, piston one's band holds the tone: the piston rings with it and the combining cavity fills."
+  },
+  {
+   "id": "papn-open-piston",
+   "action": "show",
+   "description": "Piston one's motion, strips open",
+   "params": {
+    "panel": "computing",
+    "view": "piston-p1"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Piston one's displacement in the full wave: it builds up through the tone and rings on after it."
+  },
+  {
+   "id": "papn-open-cavity",
+   "action": "show",
+   "description": "The combining cavity: full wave and lumped network, strips open",
+   "params": {
+    "panel": "computing",
+    "view": "cavity-c2",
+    "play": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "The combining cavity's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed."
+  },
+  {
+   "id": "papn-short-field",
+   "action": "run",
+   "description": "The same geometry with every strip short-circuited",
+   "params": {
+    "what": "computing.request",
+    "design": "papn-1",
+    "request": {
+     "kind": "full-wave",
+     "configuration": "short",
+     "drive": "m1",
+     "cellSize": 0.002,
+     "duration": 0.2,
+     "waveform": "burst",
+     "frequency": 296.0,
+     "cycles": 30,
+     "frames": 300,
+     "frameStride": 2,
+     "backend": "fastest",
+     "recorded": "data/papn-1-full-wave-short.json"
+    }
+   },
+   "timeoutSeconds": 900,
+   "narration": "Now every strip short-circuited, and the same tone again. Only the electrical connection of the strips has changed.",
+   "caption": {
+    "text": "Simulated: computed by the application's acoustic FDTD solver in this run (on a machine without a CUDA device, the recorded run of the same configuration, which the Studio says); PAPN-1 is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "papn-short-play",
+   "action": "show",
+   "description": "The field through the cavities and pistons, strips shorted",
+   "params": {
+    "panel": "computing",
+    "plane": "necks",
+    "play": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less, and the combining cavity stays far quieter."
+  },
+  {
+   "id": "papn-short-piston",
+   "action": "show",
+   "description": "Piston one's motion, strips shorted",
+   "params": {
+    "panel": "computing",
+    "view": "piston-p1"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Piston one's displacement, on the same scale of time: driven off its band, it moves far less."
+  },
+  {
+   "id": "papn-short-cavity",
+   "action": "show",
+   "description": "The combining cavity: full wave and lumped network, strips shorted",
+   "params": {
+    "panel": "computing",
+    "view": "cavity-c2",
+    "play": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "And the combining cavity, full wave against the lumped network: the material state selected the band in the network's own geometry too."
+  },
+  {
    "id": "conclusion",
    "action": "pause",
-   "description": "A material state chose the band an acoustic network computes; every result is simulated and labelled so.",
+   "description": "A material state chose the band an acoustic network computes, in the lumped network and in PAPN-1's own full-wave geometry; every result is simulated and labelled so.",
    "params": {
-    "text": "Open strips: one band. Shorted strips: another. The material state programmed the operation of a physical network, and every result says how it was computed. All simulated; nothing measured."
+    "text": "Open strips: one band. Shorted strips: another - in the lumped network and in the reference network's full-wave geometry. The material state programmed a physical network's operation. All simulated; nothing measured."
    },
    "timeoutSeconds": 60
   }
