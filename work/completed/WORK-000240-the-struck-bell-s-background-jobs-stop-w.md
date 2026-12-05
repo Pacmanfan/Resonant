@@ -4,7 +4,7 @@
 **Type:** BUG
 **Request:** requests/processing/2026-12-04-cancelling-the-struck-bell-cal-req-chat-20261204-009.md
 **Requirements:** RES-BELLDEMO-010, RES-MECH-006
-**Test-Run:** 20261204T225646-533496
+**Test-Run:** 20261204T225646-533496, 20261204T231324-729174
 **Decision:** ADR-000255
 **Evidence:** VER-000244
 **Test-Suites:** core, app
