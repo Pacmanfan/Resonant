@@ -258,10 +258,13 @@ def _test_run_checks(ws, ev_files_text, claim, policy, passes, warns, fails) -> 
     return covering
 
 
-def _repository_checks(policy, passes, warns, fails):
+def _repository_checks(policy, passes, warns, fails, work_id=None):
     if policy.get("require_drift_clean", True):
         import drift_detect
-        bad = [f for f in drift_detect.consistent_check() if f[0] == "FAIL"]
+        # The evaluated work item's own earlier verdict is what this gate
+        # replaces: drift does not count it (REQ-CHAT-20261204-008, ADR-000322).
+        bad = [f for f in drift_detect.consistent_check(exclude_gate_of={work_id} if work_id else ())
+               if f[0] == "FAIL"]
         if bad:
             fails.append(f"drift_detect: {len(bad)} FAIL finding(s): " + "; ".join(f"{c}: {m}"[:120] for _, c, m in bad[:3]))
         else:
@@ -416,7 +419,7 @@ def check(work_id: str, agent_id=None):
         passes.append("Protected artifacts: none registered by the request")
 
     # -- repository-wide consistency
-    _repository_checks(policy, passes, warns, fails)
+    _repository_checks(policy, passes, warns, fails, work_id)
 
     # -- guidance (warnings only)
     low = ws.lower()

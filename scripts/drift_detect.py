@@ -302,7 +302,7 @@ def _check_stale_claims(root: Path, findings: list, now: float = None):
                              "recover or release (docs/process/recovery.md, scripts/claim.py --sweep)"))
 
 
-def _check_lifecycle(root: Path, findings: list):
+def _check_lifecycle(root: Path, findings: list, exclude_gate_of=()):
     """Completion and state integrity (CI_CD_ROADMAP COR-06/07/16):
 
     * a completed request must have been completed through scripts/claim.py
@@ -311,7 +311,13 @@ def _check_lifecycle(root: Path, findings: list):
     * completed work needs a PASS gate record and passing evidence;
     * two request files may not share a request id;
     * a request's sidecar belongs beside its markdown;
-    * a claim's recorded state must match its request's directory."""
+    * a claim's recorded state must match its request's directory.
+
+    ``exclude_gate_of`` names work items whose own gate-record verdict is not
+    checked: the completion gate passes the item it is evaluating, because
+    that verdict is the one the gate is about to replace. Otherwise one FAIL
+    verdict of a completed item made every later evaluation fail too
+    (REQ-CHAT-20261204-008, ADR-000322). Its other checks still apply."""
     import agent_process
     level = str(cfgmod.get("drift.unverified_completion", root, "FAIL")).upper()
     passing = [s.lower() for s in cfgmod.get("completion.passing_evidence_statuses", root, ["pass"])]
@@ -343,7 +349,7 @@ def _check_lifecycle(root: Path, findings: list):
         wid = m.group(0)
         gate = agent_process.read_gate_record(root, wid)
         if cfgmod.get("completion.enforce_on_transition", root, True) and level in ("FAIL", "WARN") and \
-                (gate is None or gate.get("verdict") != "PASS"):
+                wid not in exclude_gate_of and (gate is None or gate.get("verdict") != "PASS"):
             findings.append((level, "UNVERIFIED_COMPLETION",
                              f"{w.relative_to(root)} is completed without a PASS gate record "
                              f"(scripts/completion_gate.py --work {wid} --record)"))
@@ -405,7 +411,9 @@ def _check_evidence_status(root: Path, findings: list):
                              f"not in {sorted(ALLOWED_VER_STATUS)}"))
 
 
-def check():
+def check(exclude_gate_of=()):
+    """Every drift finding as (level, code, message). ``exclude_gate_of``: work
+    items whose own gate-record verdict is not checked (see _check_lifecycle)."""
     findings = []  # list of (level, code, message)
 
     # 1. duplicate IDs
@@ -583,7 +591,7 @@ def check():
     _check_work_state(ROOT, findings, work_txt)
     _check_stale_claims(ROOT, findings)
     _check_evidence_status(ROOT, findings)
-    _check_lifecycle(ROOT, findings)
+    _check_lifecycle(ROOT, findings, set(exclude_gate_of))
     _check_mirrors(ROOT, findings)
 
     # 11. duplicate requirement IDs across files (same ID in two different docs headers)
@@ -598,7 +606,7 @@ def check():
 
     return findings
 
-def consistent_check():
+def consistent_check(exclude_gate_of=()):
     """check() on a consistent view of the shared records. Work records, their
     manifest rows and request links change together under the "work" lock
     (work.py, evidence.py); a request's move and its resolution change
@@ -613,7 +621,7 @@ def consistent_check():
             held.enter_context(agent_process.exclusive(ROOT, "claims"))
         except agent_process.ProcessError:
             pass                    # a lock could not be taken in time: read as is
-        return check()
+        return check(exclude_gate_of)
 
 
 def main():
