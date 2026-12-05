@@ -625,6 +625,18 @@ class ManifestTest(unittest.TestCase):
         registered = {s.get("project") for s in manifest["suites"]}
         self.assertEqual(test_projects - registered, set())
 
+    def test_the_layering_suite_reruns_on_everything_its_check_reads(self):
+        # tools/check_layering.py reads the sources, the qmake projects (project.pro, every .pro and .pri:
+        # the build-order rule), the .proto files and the test sources (one file name per target): a
+        # change to any of them must not be reported CACHED (REQ-CHAT-20261203-001, ADR-000324).
+        layering = next((s for s in run_tests.load_manifest()["suites"] if s["id"] == "layering"), None)
+        if layering is None:
+            self.skipTest("this project has no layering suite")
+        for path in ("src/core/core.pro", "project.pro", "warnings.pri", "tests/core/core_tests.pro",
+                     "tests/app/app_tests.pro", "proto/resonant/project.proto", "tests/core/test_jobs.cpp",
+                     "tools/check_layering.py", "src/app/MainWindow.cpp"):
+            self.assertTrue(selection.matches(path, layering["inputs"]), path)
+
     def test_tiers_are_cumulative(self):
         manifest = run_tests.load_manifest()
         self.assertEqual(run_tests.tier_set(manifest, "t2"), {"t0", "t1", "t2"})
