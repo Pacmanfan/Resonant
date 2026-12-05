@@ -355,6 +355,59 @@ TEST(ComputingFullWave, TheExampleDrawsTheNetworkWhereTheFullWaveModelLaysItOut)
     }
 }
 
+TEST(ComputingFullWave, PapnOneIsDrawnWhereTheFullWaveModelLaysItOut)
+{
+    // PAPN-1's scene (REQ-CHAT-20261130-008): every cavity, neck and piston bore where the full-wave grid
+    // has it, each piston's disk at the bore's middle, and every node and coupling naming its object.
+    const std::filesystem::path path = std::filesystem::path(RESONANT_SOURCE_DIR) / "examples/computing/papn-1.resonant";
+    std::ifstream in(path);
+    const json file = json::parse(in);
+    std::map<std::string, json> objects;
+    for (const json& o : file["scene"]["objects"])
+        objects[o["id"].get<std::string>()] = o;
+    auto loaded = loadProjectFile(path);
+    ASSERT_TRUE(loaded) << loaded.message();
+    auto d = computing::designFromJson(loaded.value().project->extensions.at("physical-computing")["designs"].at(0));
+    ASSERT_TRUE(d) << d.message();
+    auto lay = coupling::layoutHelmholtzNetwork(d.value(), "papn");
+    ASSERT_TRUE(lay) << lay.message();
+    const auto at = [](const json& o, int i) { return o["transform"]["position"][i].get<double>(); };
+    for (const auto& n : d.value().devices[0].network.nodes) {
+        ASSERT_TRUE(objects.count(n.physicalRef)) << n.id << " names '" << n.physicalRef << "'";
+        const json& o = objects[n.physicalRef];
+        const auto* c = lay.value().cavity(n.id);
+        ASSERT_NE(c, nullptr) << n.id;
+        EXPECT_NEAR(at(o, 0), c->x, 1e-9) << n.id;
+        EXPECT_NEAR(at(o, 1), c->y, 1e-9) << n.id;
+        EXPECT_NEAR(at(o, 2), 0.5 * (c->zTop + c->zBottom), 1e-9) << n.id;
+        EXPECT_NEAR(o["geometry"]["parameters"]["radius"].get<double>(), c->radius, 1e-12) << n.id;
+        EXPECT_NEAR(o["geometry"]["parameters"]["height"].get<double>(), c->zTop - c->zBottom, 1e-12) << n.id;
+    }
+    int pistons = 0;
+    for (const auto& t : lay.value().tubes) {
+        std::string ref;
+        for (const auto& k : d.value().devices[0].network.couplings)
+            if (k.id == t.coupling)
+                ref = k.physicalRef;
+        ASSERT_TRUE(objects.count(ref)) << t.coupling << " names '" << ref << "'";
+        const json& o = objects[ref];
+        EXPECT_NEAR(at(o, 2), lay.value().zCouplings, 1e-9) << t.coupling;
+        EXPECT_NEAR(o["geometry"]["parameters"]["height"].get<double>(), t.gap, 1e-12) << t.coupling;
+        EXPECT_NEAR(o["geometry"]["parameters"]["radius"].get<double>(), t.radius, 1e-12) << t.coupling;
+        if (t.piston) {
+            ++pistons;
+            ASSERT_TRUE(objects.count(ref + "-disk")) << t.coupling;
+            const json& disk = objects[ref + "-disk"];
+            for (int i = 0; i < 3; ++i)
+                EXPECT_NEAR(at(disk, i), t.pistonAt(i), 1e-9) << t.coupling;
+            // The bore is centred on the disk: the disk lies at the bore's middle.
+            for (int i = 0; i < 3; ++i)
+                EXPECT_NEAR(at(o, i), t.pistonAt(i), 1e-9) << t.coupling;
+        }
+    }
+    EXPECT_EQ(pistons, 2);
+}
+
 TEST(ComputingFullWave, ARecordedRunIsUsedOnlyWhenAskedOrWithoutCuda)
 {
     laboratory_test::Fixture f("rapn-1.resonant", "computing");

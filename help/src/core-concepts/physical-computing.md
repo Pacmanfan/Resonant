@@ -102,8 +102,15 @@ between them, the mouths in a flat face - and computes the sound field of that g
 full-wave solver, driven by a source above a mouth. The Studio plays the field in the 3D view on
 the plane through the mouths or the plane through the necks (**Field** controls), and the cavity
 views draw the full wave and the lumped network together, with a marker at the frame shown. A
-plugged neck is closed in the grid; a lengthened neck is a sleeve into the cavity. Without a CUDA
-device a request can name a recorded run of the same design, which the result then says.
+plugged neck is closed in the grid; a lengthened neck is a sleeve into the cavity.
+
+A piston between two cavities is a disk of rigid cells in a short bore, moving on its suspension
+as the pressure on its two faces pushes it. A programmed piston gets the stiffness of its material
+state before the run. Each piston has a view of its displacement over the run (**Piston p1**, ...),
+with the same marker. A cavity given only by its volume is drawn as a closed cylinder that holds it.
+
+Without a CUDA device a request can name a recorded run of the same design, which the result then
+says.
 
 **Demo R - Computing With Waves** in Demo Studio follows RAPN-1 through a whole computation.
 
@@ -126,8 +133,10 @@ calibration did not use has passed.
 **Demo T - The Programmable Physical Computer** in Demo Studio follows a band-pass filter through
 two air cavities joined by a piston whose suspension is two piezoelectric strips. Opening or
 short-circuiting the strips' electrodes changes their stiffness, and the band the piston passes moves:
-the same network computes a different filter. Everything is computed; the network is a design and
-has not been built.
+the same network computes a different filter. It ends with PAPN-1 in the full-wave solver: a tone
+plays through its cavities and pistons with every strip open, then with every strip shorted, and the
+combining cavity fills only when the strips are open. Everything is computed; both networks are
+designs and have not been built.
 
 ## Inverse design
 

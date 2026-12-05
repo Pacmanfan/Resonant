@@ -569,9 +569,13 @@ double PhysicalComputingPanel::fieldTime() const { return controller_ ? controll
 
 void PhysicalComputingPanel::markTime(double t)
 {
-    // The time of the frame in the viewport, on a time view of a full-wave run (its axis is in ms).
+    // The time of the frame in the viewport, on a time view of a full-wave run (its axis is in ms): a
+    // cavity's pressure, or a piston's displacement (REQ-CHAT-20261130-008).
     const int index = ui_->viewCombo->currentIndex();
-    if (index < 0 || index >= static_cast<int>(views_.size()) || views_[static_cast<size_t>(index)].id.rfind("cavity-", 0) != 0)
+    if (index < 0 || index >= static_cast<int>(views_.size()))
+        return;
+    const std::string& id = views_[static_cast<size_t>(index)].id;
+    if (id.rfind("cavity-", 0) != 0 && id.rfind("piston-", 0) != 0)
         return;
     ui_->plot->setMarkers(QVector<double>{1e3 * t});
 }

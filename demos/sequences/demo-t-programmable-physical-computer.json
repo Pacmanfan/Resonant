@@ -507,6 +507,10 @@
     "seconds": 0.6,
     "easing": "smooth",
     "color": "#000000"
+   },
+   "caption": {
+    "text": "PAPN-1 (REQ-CHAT-20261128-171) is a design with illustrative dimensions and damping: it has not been built, and nothing is measured.",
+    "provenance": "idealized"
    }
   },
   {
@@ -651,7 +655,7 @@
    "action": "pause",
    "description": "A material state chose the band an acoustic network computes, in the lumped network and in PAPN-1's own full-wave geometry; every result is simulated and labelled so.",
    "params": {
-    "text": "Open strips: one band. Shorted strips: another - in the lumped network and in PAPN-1's own geometry in the full-wave solver. The material state programmed the operation of a physical network, and every result says how it was computed. All simulated; nothing measured."
+    "text": "Open strips: one band. Shorted strips: another - in the lumped network and in the reference network's full-wave geometry. The material state programmed a physical network's operation. All simulated; nothing measured."
    },
    "timeoutSeconds": 60
   }

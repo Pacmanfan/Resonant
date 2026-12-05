@@ -88,6 +88,18 @@ uncertainty.
   pressure agrees to a relative RMS of 0.007 with the grid's own disk and
   volumes, and 0.04 with the design's. The disk of 78 cells holds the piston's
   area to −0.7 %.
+- **PAPN-1, full-wave, in two material states** (`docs/computing/PAPN_1_FULL_WAVE.md`;
+  display runs at 2 mm, 0.2 s, 24 s each on the GPU). A 296 Hz tone at mouth 1
+  gives these results:
+  - The combining cavity c2 follows the lumped network to a relative RMS of 0.022
+    (open) and 0.020 (short).
+  - c2's peak pressure falls by 3.64 times from open to short, against 3.63 in the
+    lumped network.
+  - Piston 1's peak displacement falls from 0.507 to 0.139 µm.
+  - Each piston's ledger closes to 2e-12 of its work.
+  - Cavity c3, behind a neck four cells across, is not resolved well enough at
+    2 mm to state an agreement: the design's and the grid's lumped networks differ
+    by 79 % there.
 
 ## Consequences
 

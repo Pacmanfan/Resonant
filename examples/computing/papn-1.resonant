@@ -24,15 +24,15 @@
  "scene": {
   "objects": [
    {
-    "id": "pc-cavity-a",
+    "id": "papn-r1",
     "type": "geometry",
-    "name": "Open resonator A (cavity)",
+    "name": "Input resonator 1 (open mouth)",
     "visible": true,
     "transform": {
      "position": [
       0.0,
       0.0,
-      0.015
+      -0.019999999999999997
      ],
      "rotation": [
       0.0,
@@ -50,20 +50,20 @@
      "kind": "cylinder",
      "parameters": {
       "radius": 0.02,
-      "height": 0.03
+      "height": 0.029999999999999995
      }
     }
    },
    {
-    "id": "pc-neck-a",
+    "id": "papn-r1-mouth",
     "type": "geometry",
-    "name": "Neck of A (the loudspeaker's mouth)",
+    "name": "Mouth of r1, where its loudspeaker drives",
     "visible": true,
     "transform": {
      "position": [
       0.0,
       0.0,
-      0.0325
+      -0.0025
      ],
      "rotation": [
       0.0,
@@ -86,15 +86,15 @@
     }
    },
    {
-    "id": "pc-cavity-b",
+    "id": "papn-r2",
     "type": "geometry",
-    "name": "Closed cavity B (100 cm^3)",
+    "name": "Input resonator 2 (open mouth)",
     "visible": true,
     "transform": {
      "position": [
-      0.05,
       0.0,
-      0.02
+      -0.11714700158705599,
+      -0.019999999999999997
      ],
      "rotation": [
       0.0,
@@ -109,24 +109,147 @@
     },
     "children": [],
     "geometry": {
-     "kind": "box",
+     "kind": "cylinder",
      "parameters": {
-      "width": 0.05,
-      "depth": 0.05,
-      "height": 0.04
+      "radius": 0.02,
+      "height": 0.029999999999999995
      }
     }
    },
    {
-    "id": "pc-piston",
+    "id": "papn-r2-mouth",
     "type": "geometry",
-    "name": "Piston between A and B (radius 10 mm, 0.1 kg)",
+    "name": "Mouth of r2, where its loudspeaker drives",
     "visible": true,
     "transform": {
      "position": [
-      0.022,
       0.0,
-      0.015
+      -0.11714700158705599,
+      -0.0025
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.012,
+      "height": 0.005
+     }
+    }
+   },
+   {
+    "id": "papn-c1",
+    "type": "geometry",
+    "name": "Output cavity 1",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.08989422804014327,
+      0.0,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.03989422804014327,
+      "height": 0.029999999999999995
+     }
+    }
+   },
+   {
+    "id": "papn-c2",
+    "type": "geometry",
+    "name": "Output cavity 2, where the pistons combine",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.058573500793528,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.032573500793528,
+      "height": 0.029999999999999995
+     }
+    }
+   },
+   {
+    "id": "papn-c3",
+    "type": "geometry",
+    "name": "Output cavity 3",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.07413462481578878,
+      -0.11714700158705599,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.029134624815788778,
+      "height": 0.029999999999999995
+     }
+    }
+   },
+   {
+    "id": "papn-n1",
+    "type": "geometry",
+    "name": "Neck r1-c1",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.035,
+      0.0,
+      -0.019999999999999997
      ],
      "rotation": [
       0.0,
@@ -143,21 +266,83 @@
     "geometry": {
      "kind": "cylinder",
      "parameters": {
+      "radius": 0.004,
+      "height": 0.03
+     }
+    }
+   },
+   {
+    "id": "papn-p1",
+    "type": "geometry",
+    "name": "Programmable piston 1",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.023,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      1.5707963267948966,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
       "radius": 0.01,
-      "height": 0.003
+      "height": 0.006
      }
     }
    },
    {
-    "id": "pc-strip-1",
+    "id": "papn-p1-disk",
     "type": "geometry",
-    "name": "Suspension strip 1 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "name": "The rigid disk of p1",
     "visible": true,
     "transform": {
      "position": [
-      0.022,
+      0.0,
+      -0.023,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      1.5707963267948966,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.01,
+      "height": 0.002
+     }
+    }
+   },
+   {
+    "id": "papn-p1-strip-1",
+    "type": "geometry",
+    "name": "Suspension strip 1 of p1: shunted PZT-5A, 20 x 1 x 0.05 mm",
+    "visible": true,
+    "transform": {
+     "position": [
       0.012,
-      0.015
+      -0.023,
+      -0.019999999999999997
      ],
      "rotation": [
       0.0,
@@ -174,22 +359,22 @@
     "geometry": {
      "kind": "box",
      "parameters": {
-      "width": 0.02,
-      "depth": 0.001,
+      "width": 0.001,
+      "depth": 0.02,
       "height": 0.0005
      }
     }
    },
    {
-    "id": "pc-strip-2",
+    "id": "papn-p1-strip-2",
     "type": "geometry",
-    "name": "Suspension strip 2 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "name": "Suspension strip 2 of p1: shunted PZT-5A, 20 x 1 x 0.05 mm",
     "visible": true,
     "transform": {
      "position": [
-      0.022,
       -0.012,
-      0.015
+      -0.023,
+      -0.019999999999999997
      ],
      "rotation": [
       0.0,
@@ -206,9 +391,166 @@
     "geometry": {
      "kind": "box",
      "parameters": {
-      "width": 0.02,
-      "depth": 0.001,
+      "width": 0.001,
+      "depth": 0.02,
       "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "papn-p2",
+    "type": "geometry",
+    "name": "Programmable piston 2",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.094147001587056,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      1.5707963267948966,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.01,
+      "height": 0.006
+     }
+    }
+   },
+   {
+    "id": "papn-p2-disk",
+    "type": "geometry",
+    "name": "The rigid disk of p2",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.094147001587056,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      1.5707963267948966,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.01,
+      "height": 0.002
+     }
+    }
+   },
+   {
+    "id": "papn-p2-strip-1",
+    "type": "geometry",
+    "name": "Suspension strip 1 of p2: shunted PZT-5A, 20 x 1 x 0.05 mm",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.012,
+      -0.094147001587056,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.001,
+      "depth": 0.02,
+      "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "papn-p2-strip-2",
+    "type": "geometry",
+    "name": "Suspension strip 2 of p2: shunted PZT-5A, 20 x 1 x 0.05 mm",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.012,
+      -0.094147001587056,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.001,
+      "depth": 0.02,
+      "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "papn-n3",
+    "type": "geometry",
+    "name": "Neck r2-c3",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0325,
+      -0.11714700158705599,
+      -0.019999999999999997
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.004,
+      "height": 0.025
      }
     }
    }
@@ -327,7 +669,7 @@
           "id": "r1",
           "kind": "helmholtz-resonator",
           "name": "Input resonator 1 (open mouth)",
-          "physicalRef": "",
+          "physicalRef": "papn-r1",
           "domain": "",
           "parameters": {
            "cavityRadius": 0.02,
@@ -342,7 +684,7 @@
           "id": "r2",
           "kind": "helmholtz-resonator",
           "name": "Input resonator 2 (open mouth)",
-          "physicalRef": "",
+          "physicalRef": "papn-r2",
           "domain": "",
           "parameters": {
            "cavityRadius": 0.02,
@@ -357,7 +699,7 @@
           "id": "c1",
           "kind": "acoustic-cavity",
           "name": "Output cavity 1",
-          "physicalRef": "",
+          "physicalRef": "papn-c1",
           "domain": "",
           "parameters": {
            "volume": 0.00015
@@ -367,7 +709,7 @@
           "id": "c2",
           "kind": "acoustic-cavity",
           "name": "Output cavity 2, where the pistons combine",
-          "physicalRef": "",
+          "physicalRef": "papn-c2",
           "domain": "",
           "parameters": {
            "volume": 0.0001
@@ -377,7 +719,7 @@
           "id": "c3",
           "kind": "acoustic-cavity",
           "name": "Output cavity 3",
-          "physicalRef": "",
+          "physicalRef": "papn-c3",
           "domain": "",
           "parameters": {
            "volume": 8e-05
@@ -391,7 +733,7 @@
           "from": "r1",
           "to": "c1",
           "name": "Neck r1-c1",
-          "physicalRef": "",
+          "physicalRef": "papn-n1",
           "parameters": {
            "radius": 0.004,
            "length": 0.03
@@ -403,7 +745,7 @@
           "from": "r1",
           "to": "c2",
           "name": "Programmable piston 1",
-          "physicalRef": "",
+          "physicalRef": "papn-p1",
           "parameters": {
            "mass": 0.1,
            "radius": 0.01,
@@ -416,7 +758,7 @@
           "from": "r2",
           "to": "c2",
           "name": "Programmable piston 2",
-          "physicalRef": "",
+          "physicalRef": "papn-p2",
           "parameters": {
            "mass": 0.1,
            "radius": 0.01,
@@ -429,7 +771,7 @@
           "from": "r2",
           "to": "c3",
           "name": "Neck r2-c3",
-          "physicalRef": "",
+          "physicalRef": "papn-n3",
           "parameters": {
            "radius": 0.004,
            "length": 0.025
@@ -528,7 +870,7 @@
        ],
        "limitations": [
         "lumped acoustic model: the cavities, the necks and the pistons small against the wavelength",
-        "the pistons are rigid and their suspensions quasi-static strips; no full-wave layout of a piston path exists",
+        "the pistons are rigid and their suspensions quasi-static strips; in the full-wave model each piston is a disk of rigid cells on a lumped suspension (ADR-000332)",
         "the loudspeakers and microphones are models"
        ],
        "parentKey": "",

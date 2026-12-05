@@ -599,9 +599,19 @@ elsewhere; a disabled coupling is plugged, a longer coupling a sleeve into the c
 to (inside a rigid wall of at least one and a half cells); a configuration that changes a cavity
 is refused. The grid reports each neck's cross-section and each cavity's volume against the design.
 A loop, a cavity without a radius or a mouth without a baffle is refused with the reason.
+A piston coupling is a bore of its radius between the two cavities' side walls (its length, or 6 mm
+without one), the piston a disk of rigid cells at the bore's middle on its suspension
+(RES-FULLWAVE-020, ADR-000332); a programmed piston takes the stiffness of its material state,
+resolved before the run. An acoustic cavity given only by its volume is a closed cylinder as deep as
+the open cavities, of the radius that holds the volume. The grid reports each disk's area and counts a
+bore's air with the cavity it opens into; cells too coarse for air on both sides of a disk are refused
+(REQ-CHAT-20261130-008). The examples draw their networks where the layout puts them: RAPN-1's
+cavities and necks, and PAPN-1's cavities, necks, piston bores, disks and strips.
 *Verification:* `ComputingFullWave.TheNetworkIsLaidOutWithItsNecksAsTheGapsBetweenCavities`,
 `ComputingFullWave.ConfigurationsArePlugsAndSleevesInTheGrid`,
-`ComputingFullWave.TheExampleDrawsTheNetworkWhereTheFullWaveModelLaysItOut`.
+`ComputingFullWave.TheExampleDrawsTheNetworkWhereTheFullWaveModelLaysItOut`,
+`ComputingFullWave.ACavityGivenByItsVolumeAndAPistonAreLaidOut`,
+`ComputingFullWave.PapnOneIsDrawnWhereTheFullWaveModelLaysItOut`.
 
 ### RES-PHC-049 — The full-wave run against the lumped network
 
@@ -615,10 +625,18 @@ inviscid by default, as the solver is. A run of at least 0.2 s matches the cavit
 peaks to the lumped network's undamped modes. Two runs of different cell sizes give the grid
 uncertainty. Frames of the pressure on the plane through the mouths and the plane through the
 coupling necks are kept for display. The result is labelled simulated and states what the solver
-omits. It is a request kind (`full-wave`) of the service, the API and MCP.
+omits. It is a request kind (`full-wave`) of the service, the API and MCP. A network with pistons
+reports each piston's displacement, velocity and force over the run and its ledger (the pressure's
+work on it, its kinetic and spring energy, what its damper took), and the Studio shows each piston's
+displacement (the view `piston-<id>`) with the frame in the viewport marked, as on a cavity's view. A
+tone-burst run says that its spectrum is the driven response and matches no modes
+(REQ-CHAT-20261130-008).
 *Verification:* `ComputingFullWave.AShortRunAgreesWithTheLumpedNetworkAndHoldsItsFrames`,
-`ComputingFullWave.TheGridStudyAndTheFramesEncoding`; the recorded 1 mm and 1.5 mm reference runs
-(`docs/computing/RAPN_1_FULL_WAVE.md`).
+`ComputingFullWave.TheGridStudyAndTheFramesEncoding`,
+`ComputingFullWave.AProgrammedPistonPathRunsFullWaveInBothMaterialStates`,
+`PhysicalComputingPanelTest.PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField`; the recorded
+1 mm and 1.5 mm reference runs (`docs/computing/RAPN_1_FULL_WAVE.md`) and PAPN-1's recorded runs
+(`docs/computing/PAPN_1_FULL_WAVE.md`).
 
 ### RES-PHC-050 — Recorded full-wave runs
 
@@ -626,8 +644,12 @@ A full-wave request may name a recorded run of the same design revision and conf
 used when the machine has no usable CUDA device or the request asks for it, and the result says it
 is a recorded run, when and on what it was computed and where it came from. A recorded run of
 another revision of the design or of another configuration is refused. Recorded runs are the
-service's own results, written by `tools/computing/record_full_wave.py`.
-*Verification:* `ComputingFullWave.ARecordedRunIsUsedOnlyWhenAskedOrWithoutCuda`.
+service's own results, written by `tools/computing/record_full_wave.py` from the full-wave request of a
+demonstration's sequence (Demo R's by default, Demo T's for PAPN-1's open and short runs).
+*Verification:* `ComputingFullWave.ARecordedRunIsUsedOnlyWhenAskedOrWithoutCuda`,
+`PhysicalComputingPanelTest.PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField`,
+`PhysicalComputingPanelTest.EveryShippedRecordedRunBelongsToItsExampleAsItIsNow` (every recorded run a
+demonstration falls back on is accepted for its example as it is now).
 
 ### RES-PHC-051 — Demo R: Computing With Waves
 
@@ -1162,9 +1184,14 @@ resulting operation (the band moves below the requested one; three material stat
 accuracy, uncertainty, energy and integrity (the benchmark with Monte Carlo tolerances, a stated
 boundary and each model's integrity). It runs unattended and writes the comparison and the benchmark
 beside its artifact manifest. Its captions label every result simulated or reduced-order and say that
-nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, RES-PHC-094..097),
-a separate and larger design. Not shown: a wave field (no full-wave layout of a piston path exists) and a
-control field (the strips are shunt-controlled).
+nothing was built or measured. It then opens PAPN-1 (REQ-CHAT-20261128-171, RES-PHC-094..097), a separate
+and larger design whose pistons ride on strips of the same material, and shows its own geometry in the
+full-wave solver in both material states (REQ-CHAT-20261130-008, RES-PHC-048..050): a tone at the open
+state's band, the field played on the plane through the necks and pistons, piston 1's displacement and
+the combining cavity's pressure from the full wave and the lumped network, computed on a CUDA device or
+read from the recorded runs, which the Studio says. PAPN-1's operations, configurations and tolerances
+are its study's, not the demonstration's. Not shown: a wave field of the two-cavity network (its
+propagation is the lumped network's transfer) and a control field (the strips are shunt-controlled).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
 `ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
 
