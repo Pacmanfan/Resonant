@@ -52,7 +52,7 @@ headless host `resonant-automation`, tests), and the native module's
 
 - **Mutations** go through `Session::mutate`: authorize, replay an idempotency key, check expected revisions, build the command (on a copy for a dry run), push it, record the audit. A call that changes nothing adds no undo step.
 - **Revisions** are counted by listeners on the scene and the history: every committed change advances the project revision by one, including the GUI's own commands, undo, redo and direct Python edits; objects record their last revision.
-- **Events** are published to the `EventBus` (thread-safe, 10 000 retained, global sequence) by the same listeners, attributed to the call being executed.
+- **Events** are published to the `EventBus` (thread-safe, 10 000 retained, global sequence) by the same listeners, attributed to the call being executed. Its listeners are called on the publishing thread, several threads may publish at once, and `unsubscribe()` returns only when no other thread is still calling the listener, so its owner may then be destroyed; a listener may unsubscribe itself from inside its call (ADR-000333, as for job listeners in ADR-000295; the logger's sinks follow the same rule).
 - **Jobs** started by services are tracked; when they end, their results are registered on the owner's thread (`collectFinishedJobs`).
 
 ## Threads

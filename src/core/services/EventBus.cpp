@@ -1,6 +1,8 @@
 #include "services/EventBus.h"
 
 #include <algorithm>
+#include <optional>
+#include <utility>
 
 namespace resonant::services {
 
@@ -38,7 +40,7 @@ EventBus::EventBus(std::size_t capacity) : capacity_(std::max<std::size_t>(capac
 
 std::uint64_t EventBus::publish(Event event)
 {
-    std::vector<Listener> listeners;
+    std::vector<std::pair<int, Listener>> listeners;
     {
         std::lock_guard lock(mutex_);
         event.sequence = next_++;
@@ -48,10 +50,20 @@ std::uint64_t EventBus::publish(Event event)
         while (events_.size() > capacity_)
             events_.pop_front();
         for (const auto& [handle, listener] : listeners_)
-            listeners.push_back(listener);
+            listeners.emplace_back(handle, listener);
     }
-    for (const Listener& l : listeners)
-        l(event);
+    // Each call outside the lock (a listener may publish or unsubscribe), marked so that unsubscribing
+    // waits for it; a listener unsubscribed meanwhile is skipped (ADR-000333).
+    for (const auto& [handle, listener] : listeners) {
+        std::optional<ListenerCalls::Call> call;
+        {
+            std::lock_guard lock(mutex_);
+            if (!listeners_.contains(handle))
+                continue;
+            call.emplace(calls_, mutex_, handle);
+        }
+        listener(event);
+    }
     return event.sequence;
 }
 
@@ -96,8 +108,9 @@ int EventBus::subscribe(Listener listener)
 
 void EventBus::unsubscribe(int handle)
 {
-    std::lock_guard lock(mutex_);
+    std::unique_lock lock(mutex_);
     listeners_.erase(handle);
+    calls_.waitUntilIdle(lock, handle);
 }
 
 }  // namespace resonant::services

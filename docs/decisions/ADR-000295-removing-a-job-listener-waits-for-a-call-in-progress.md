@@ -102,6 +102,7 @@ can still deliver has the same defect: the session, and the GUI's
     which are published on the owner's thread.
 
   The Analysis panel's log sink is the exception: it posts to the panel from
-  any thread. It is left to the follow-up request REQ-AUTO-20261202-001.
+  any thread. It is left to the follow-up request REQ-AUTO-20261202-001,
+  which gave both registries the same rule (ADR-000333).
 - **Evidence.** The ASan and TSan reports, with and without the fix, are in
   the request's verification record.

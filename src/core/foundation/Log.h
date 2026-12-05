@@ -4,6 +4,8 @@
 // the entry over to its own thread.
 #pragma once
 
+#include "foundation/ListenerCalls.h"
+
 #include <chrono>
 #include <functional>
 #include <mutex>
@@ -35,6 +37,10 @@ public:
     static Logger& global();
 
     int addSink(Sink sink);
+    // Returns only when the sink is no longer being called on another thread: afterwards it is never
+    // called again, so its owner may be destroyed. A sink removed while an entry is being delivered is
+    // not called for it afterwards. Called from inside a sink's call, it returns at once (a sink may
+    // remove itself). Do not call it holding a lock the sink takes (REQ-AUTO-20261202-001, ADR-000333).
     void removeSink(int handle);
 
     void log(LogLevel level, std::string_view category, std::string_view message);
@@ -48,6 +54,7 @@ private:
 
     mutable std::mutex mutex_;
     std::vector<std::pair<int, Sink>> sinks_;
+    ListenerCalls calls_;  // the sinks' calls in progress
     std::vector<LogEntry> history_;
     int nextHandle_ = 1;
 };

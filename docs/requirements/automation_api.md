@@ -106,7 +106,15 @@ global sequence number, time, the causing session, client and interface,
 the resources, the project revision and a typed payload, whatever made the
 change (a client, the GUI, undo, a Python edit). Job progress is throttled
 (5 % or 250 ms).
-*Verification:* `Services.ChangesMadeOutsideTheServicesAdvanceRevisionsAndProduceEvents`, `Services.MaterialChangesProduceEventsAlsoOnUndoAndRedo`; `AutomationApi.ConcurrentClientsAreSerializedWithoutLostUpdates`; `AutomationServerTest.AWindowChangeReachesClientsAsAnEventFromTheGui`.
+
+Listeners are called on the publishing thread, and several threads may
+publish at once. Unsubscribing returns only when the listener is no longer
+being called on another thread; afterwards it is never called again, so its
+owner may then be destroyed. A listener unsubscribed while an event is being
+published is not called for it afterwards. A listener may unsubscribe itself,
+or another listener, from inside its call without waiting
+(REQ-AUTO-20261202-001, ADR-000333).
+*Verification:* `Services.ChangesMadeOutsideTheServicesAdvanceRevisionsAndProduceEvents`, `Services.MaterialChangesProduceEventsAlsoOnUndoAndRedo`, `Services.UnsubscribingWaitsForACallInProgressOnAnotherThread`, `Services.AListenerUnsubscribedDuringAPublicationIsNotCalledAgain`, `Services.AListenerMayUnsubscribeItselfWhileTwoThreadsAreCallingIt`; `AutomationApi.ConcurrentClientsAreSerializedWithoutLostUpdates`; `AutomationServerTest.AWindowChangeReachesClientsAsAnEventFromTheGui`.
 
 ### RES-API-EVT-002 — Subscriptions that resume and say what they missed
 

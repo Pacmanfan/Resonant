@@ -7,6 +7,7 @@
 // Thread-safe: jobs publish from worker threads, transports read from theirs.
 #pragma once
 
+#include "foundation/ListenerCalls.h"
 #include "services/ServiceTypes.h"
 
 #include <nlohmann/json.hpp>
@@ -72,9 +73,15 @@ public:
     EventBatch since(std::uint64_t afterSequence, const EventFilter& filter = {}, std::size_t limit = 1000) const;
     std::uint64_t lastSequence() const;
     std::uint64_t oldestRetained() const;
-    // Called (on the publishing thread) for every event; keep it short.
+    // Called (on the publishing thread) for every event; keep it short. Several threads may publish
+    // at once, so a listener may be called on several threads together.
     using Listener = std::function<void(const Event&)>;
     int subscribe(Listener listener);
+    // Returns only when the listener is no longer being called on another thread: afterwards it is
+    // never called again, so its owner may be destroyed. A listener unsubscribed during a publication
+    // is not called by it afterwards. Called from inside a listener's call, it returns at once (a
+    // listener may unsubscribe itself). Do not call it holding a lock the listener takes
+    // (REQ-AUTO-20261202-001, ADR-000333).
     void unsubscribe(int handle);
 
 private:
@@ -83,6 +90,7 @@ private:
     std::deque<Event> events_;
     std::uint64_t next_ = 1;
     std::map<int, Listener> listeners_;
+    ListenerCalls calls_;  // the listeners' calls in progress
     int nextListener_ = 1;
 };
 

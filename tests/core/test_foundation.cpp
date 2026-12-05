@@ -5,7 +5,10 @@
 
 #include <gtest/gtest.h>
 
+#include <atomic>
+#include <chrono>
 #include <set>
+#include <thread>
 
 using namespace resonant;
 
@@ -87,4 +90,76 @@ TEST(Log, SinksReceiveEntriesAndCanBeRemoved)
     EXPECT_EQ(received[0].message, "first");
     EXPECT_EQ(logger.history().size(), 2u);
     EXPECT_NE(formatLogEntry(received[0]).find("[warning] test: first"), std::string::npos);
+}
+
+// Removing a sink while another thread is inside it (REQ-AUTO-20261202-001, ADR-000333). The sinks are
+// held inside their call on purpose, so against the old registry - which erased the entry and returned
+// at once - the first two fail every time, not now and then. The third guards against a deadlock.
+TEST(Log, RemovingASinkWaitsForACallInProgressOnAnotherThread)
+{
+    using namespace std::chrono_literals;
+    Logger logger;
+    std::atomic<bool> entered{false}, inside{false};
+    std::atomic<int> calls{0};
+    const int handle = logger.addSink([&](const LogEntry&) {
+        ++calls;
+        inside.store(true);
+        entered.store(true);
+        std::this_thread::sleep_for(200ms);  // a worker still logging as the Analysis panel closes
+        inside.store(false);
+    });
+    std::thread worker([&] { logger.log(LogLevel::Info, "job", "finished"); });
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    logger.removeSink(handle);
+    EXPECT_FALSE(inside.load()) << "removeSink() returned while the sink was still being called";
+    worker.join();
+    logger.log(LogLevel::Info, "job", "after");
+    EXPECT_EQ(calls.load(), 1);  // never again
+}
+
+TEST(Log, ASinkRemovedWhileAnEntryIsBeingDeliveredIsNotCalledAgain)
+{
+    using namespace std::chrono_literals;
+    Logger logger;
+    std::atomic<bool> entered{false}, removed{false};
+    logger.addSink([&](const LogEntry&) {
+        entered.store(true);
+        // Held until the second sink is removed, so the order does not depend on the load.
+        const auto until = std::chrono::steady_clock::now() + 5s;
+        while (!removed.load() && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(1ms);
+    });
+    std::atomic<int> laterCalls{0};
+    const int later = logger.addSink([&](const LogEntry&) { ++laterCalls; });
+    std::thread worker([&] { logger.log(LogLevel::Info, "job", "finished"); });
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    // The worker is inside the first sink and has the second in its copy, not yet called.
+    logger.removeSink(later);
+    removed.store(true);
+    worker.join();
+    EXPECT_EQ(laterCalls.load(), 0);
+}
+
+TEST(Log, ASinkMayRemoveItselfWhileTwoThreadsAreCallingIt)
+{
+    using namespace std::chrono_literals;
+    Logger logger;
+    std::atomic<int> handle{-1}, inside{0}, calls{0};
+    handle.store(logger.addSink([&](const LogEntry&) {
+        ++calls;
+        ++inside;
+        const auto until = std::chrono::steady_clock::now() + 5s;  // both threads inside before either removes it
+        while (inside.load() < 2 && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(1ms);
+        logger.removeSink(handle.load());  // from inside its own call: returns at once, it does not wait for the other
+    }));
+    std::thread a([&] { logger.log(LogLevel::Info, "job", "a"); });
+    std::thread b([&] { logger.log(LogLevel::Info, "job", "b"); });
+    a.join();
+    b.join();
+    EXPECT_EQ(calls.load(), 2);
+    logger.log(LogLevel::Info, "job", "after");
+    EXPECT_EQ(calls.load(), 2);
 }

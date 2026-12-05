@@ -195,7 +195,15 @@ shutdown, dependency versions, graphics initialization, project load and
 save, scene modifications, job lifecycle and errors. A Console panel shows
 the log; a Diagnostics panel shows the environment and the project. Failed
 operations are reported, never swallowed.
-*Verification:* `Log.*`, `MainWindowTest.DiagnosticsReportTheEnvironmentAndTheProject`.
+
+Sinks receive entries on the thread that logged them, and several threads
+may log at once. Removing a sink returns only when the sink is no longer
+being called on another thread; afterwards it is never called again, so its
+owner (the Analysis panel, whose sink posts to the panel from any thread)
+may then be destroyed. A sink removed while an entry is being delivered is
+not called for it afterwards. A sink may remove itself, or another sink,
+from inside its call without waiting (REQ-AUTO-20261202-001, ADR-000333).
+*Verification:* `Log.*` (among them `Log.RemovingASinkWaitsForACallInProgressOnAnotherThread`, `Log.ASinkRemovedWhileAnEntryIsBeingDeliveredIsNotCalledAgain`, `Log.ASinkMayRemoveItselfWhileTwoThreadsAreCallingIt`), `MainWindowTest.DiagnosticsReportTheEnvironmentAndTheProject`.
 
 ### RES-APP-019 — Tests
 

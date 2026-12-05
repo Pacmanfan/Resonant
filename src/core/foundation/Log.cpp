@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <ctime>
+#include <optional>
+#include <utility>
 
 namespace resonant {
 
@@ -56,14 +58,15 @@ int Logger::addSink(Sink sink)
 
 void Logger::removeSink(int handle)
 {
-    std::lock_guard lock(mutex_);
+    std::unique_lock lock(mutex_);
     std::erase_if(sinks_, [handle](const auto& entry) { return entry.first == handle; });
+    calls_.waitUntilIdle(lock, handle);
 }
 
 void Logger::log(LogLevel level, std::string_view category, std::string_view message)
 {
     LogEntry entry{std::chrono::system_clock::now(), level, std::string(category), std::string(message)};
-    std::vector<Sink> sinks;
+    std::vector<std::pair<int, Sink>> sinks;
     {
         std::lock_guard lock(mutex_);
         if (history_.size() >= kMaxHistory)
@@ -71,11 +74,20 @@ void Logger::log(LogLevel level, std::string_view category, std::string_view mes
         history_.push_back(entry);
         sinks.reserve(sinks_.size());
         for (const auto& [handle, sink] : sinks_)
-            sinks.push_back(sink);
+            sinks.emplace_back(handle, sink);
     }
-    // Sinks run outside the lock so a sink may log.
-    for (const auto& sink : sinks)
+    // Sinks run outside the lock so a sink may log, each call marked so that removing the sink waits
+    // for it; a sink removed meanwhile is skipped (ADR-000333).
+    for (const auto& [handle, sink] : sinks) {
+        std::optional<ListenerCalls::Call> call;
+        {
+            std::lock_guard lock(mutex_);
+            if (std::none_of(sinks_.begin(), sinks_.end(), [handle](const auto& registered) { return registered.first == handle; }))
+                continue;
+            call.emplace(calls_, mutex_, handle);
+        }
         sink(entry);
+    }
 }
 
 std::vector<LogEntry> Logger::history() const

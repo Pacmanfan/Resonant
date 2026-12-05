@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000264",
+ "runs": [
+  {
+   "at": "2026-12-05T16:07:00.554528+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000264",
+   "request": "2026-12-02-two-more-listener-registries-c-req-auto-20261202-001.md",
+   "request_id": "REQ-AUTO-20261202-001",
+   "request_fingerprint": "5b86fbec1ad120a7d953459e2208da32f6733a4abb1fbd8f58de3ea89ef67aff",
+   "request_code_paths": [
+    "src/core/foundation/ListenerCalls.h",
+    "src/core/foundation/Log.cpp",
+    "src/core/foundation/Log.h",
+    "src/core/services/EventBus.cpp",
+    "src/core/services/EventBus.h",
+    "tests/core/test_foundation.cpp",
+    "tests/core/test_services.cpp"
+   ],
+   "test_runs": [
+    "20261205T105543-4087780"
+   ],
+   "evidence": [
+    "VER-000270"
+   ],
+   "head": "8da67f57a0f45a5ef4fc5046ab7e1d98ad4330d2",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

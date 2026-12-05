@@ -470,3 +470,77 @@ TEST(Services, WorkflowsCapabilitiesAndDiagnostics)
     EXPECT_GE(d.value().activeSessions, 1);
     EXPECT_GT(d.value().lastEventSequence, 0u);
 }
+
+// Unsubscribing while another thread is inside the listener (REQ-AUTO-20261202-001, ADR-000333). The
+// listeners are held inside their call on purpose, so against the old bus - which erased the entry and
+// returned at once - the first two fail every time, not now and then. The third guards against a
+// deadlock: several threads may publish at once, and a listener may unsubscribe itself.
+TEST(Services, UnsubscribingWaitsForACallInProgressOnAnotherThread)
+{
+    using namespace std::chrono_literals;
+    EventBus bus;
+    std::atomic<bool> entered{false}, inside{false};
+    std::atomic<int> calls{0};
+    const int handle = bus.subscribe([&](const Event&) {
+        ++calls;
+        inside.store(true);
+        entered.store(true);
+        std::this_thread::sleep_for(200ms);  // a worker still publishing as the listener's owner tears down
+        inside.store(false);
+    });
+    std::thread worker([&] { bus.publish(Event{}); });
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    bus.unsubscribe(handle);
+    EXPECT_FALSE(inside.load()) << "unsubscribe() returned while the listener was still being called";
+    worker.join();
+    bus.publish(Event{});
+    EXPECT_EQ(calls.load(), 1);  // never again
+}
+
+TEST(Services, AListenerUnsubscribedDuringAPublicationIsNotCalledAgain)
+{
+    using namespace std::chrono_literals;
+    EventBus bus;
+    std::atomic<bool> entered{false}, removed{false};
+    bus.subscribe([&](const Event&) {
+        entered.store(true);
+        // Held until the second listener is unsubscribed, so the order does not depend on the load.
+        const auto until = std::chrono::steady_clock::now() + 5s;
+        while (!removed.load() && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(1ms);
+    });
+    std::atomic<int> laterCalls{0};
+    const int later = bus.subscribe([&](const Event&) { ++laterCalls; });
+    std::thread worker([&] { bus.publish(Event{}); });
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    // The worker is inside the first listener and has the second in its copy, not yet called.
+    bus.unsubscribe(later);
+    removed.store(true);
+    worker.join();
+    EXPECT_EQ(laterCalls.load(), 0);
+}
+
+TEST(Services, AListenerMayUnsubscribeItselfWhileTwoThreadsAreCallingIt)
+{
+    using namespace std::chrono_literals;
+    EventBus bus;
+    std::atomic<int> handle{-1}, inside{0}, calls{0};
+    handle.store(bus.subscribe([&](const Event&) {
+        ++calls;
+        ++inside;
+        const auto until = std::chrono::steady_clock::now() + 5s;  // both threads inside before either unsubscribes
+        while (inside.load() < 2 && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(1ms);
+        bus.unsubscribe(handle.load());  // from inside its own call: returns at once, it does not wait for the other
+    }));
+    std::thread a([&] { bus.publish(Event{}); });
+    std::thread b([&] { bus.publish(Event{}); });
+    a.join();
+    b.join();
+    EXPECT_EQ(calls.load(), 2);
+    bus.publish(Event{});
+    EXPECT_EQ(calls.load(), 2);
+    EXPECT_EQ(bus.lastSequence(), 3u);  // the events themselves are all published
+}
