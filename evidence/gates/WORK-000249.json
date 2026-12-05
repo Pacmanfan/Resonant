@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000249",
+ "runs": [
+  {
+   "at": "2026-12-05T06:30:26.600396+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000249",
+   "request": "2026-12-04-the-gui-demos-test-group-runs--req-chat-20261204-004.md",
+   "request_id": "REQ-CHAT-20261204-004",
+   "request_fingerprint": "d8042490720fb73f5cb6dd9bff3c8fa6577a2ae64fdc8439240125e774fb63f9",
+   "request_code_paths": [
+    "scripts/run_tests.py",
+    "scripts/test_manifest.json",
+    "scripts/tests/test_run_tests.py"
+   ],
+   "test_runs": [
+    "20261205T004937-1715953",
+    "20261205T012159-1909450"
+   ],
+   "evidence": [
+    "VER-000255"
+   ],
+   "head": "4a2db0c786928012818c21401563c62b2ba233ef",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

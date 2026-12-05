@@ -41,10 +41,21 @@ void writeText(const fs::path& file, const std::string& text)
 }
 
 // A fresh folder of the test's own, removed afterwards.
+// Where the user's own files are put: outside Resonant's resources (the source tree of a development build), or
+// they are resources. The test runner's TMPDIR may be inside the checkout (scripts/run_tests.py scratch_root keeps
+// socket paths short), and then the system's /tmp is used (REQ-AUTO-20261202-002).
+fs::path outsideResources()
+{
+    const fs::path temp = fs::weakly_canonical(fs::temp_directory_path());
+    const fs::path relative = temp.lexically_relative(fs::weakly_canonical(kSource));
+    const bool inside = !relative.empty() && *relative.begin() != "..";
+    return inside ? fs::path("/tmp") : temp;
+}
+
 struct Scratch {
     fs::path path;
     explicit Scratch(const std::string& name)
-        : path(fs::temp_directory_path() / ("resonant-demo-package-" + name + "-" + std::to_string(::getpid())))
+        : path(outsideResources() / ("resonant-demo-package-" + name + "-" + std::to_string(::getpid())))
     {
         fs::remove_all(path);
         fs::create_directories(path);

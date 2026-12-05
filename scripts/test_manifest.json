@@ -322,18 +322,26 @@
       "DemoStudioTest/*",
       "ElectricBellDemo/*"
      ],
+     "together": [
+      [
+       "ElectricBellDemo/*",
+       "DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_i_*"
+      ]
+     ],
+     "shards": 3,
+     "display_base": 350,
      "wrapper": [
       "xvfb-run",
       "-a",
       "-n",
-      "350",
+      "{display}",
       "-s",
       "-screen 0 1600x1000x24"
      ],
      "requires": [
       "exe:xvfb-run"
      ],
-     "expected_seconds": 170,
+     "expected_seconds": 750,
      "timeout_seconds": 900
     }
    }

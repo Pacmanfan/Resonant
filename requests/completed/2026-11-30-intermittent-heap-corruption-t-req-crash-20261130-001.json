@@ -1,0 +1,140 @@
+{
+  "request_id": "REQ-CRASH-20261130-001",
+  "source": "crash",
+  "type": "CRASH",
+  "priority": "NORMAL",
+  "created": "2026-11-30T19:11:22-05:00",
+  "created_utc": "2026-12-01T00:11:22+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Intermittent heap corruption: the core test process aborted (SIGABRT, glibc 'corrupted double-linked list') in MultiphysicsServices.ACoupledSimulationRunsAsAJobWithProvenance (tests/core/test_multiphysics_services.cpp) during t2 run 20261130T190125-4056456 (core/unit shard 3 of 4, 280 tests in one process, load average about 49). The case passed when re-run alone, and 300 isolated repetitions pass, so the corruption is probably made earlier in the same process (a job thread outliving its fixture, or a race in the job system) and detected here. It passed in the earlier full run 20261130T053429-2164033 on the same code. No core file was written (gtest processes do not use the application's dump handler). Seen by p28-viz while verifying REQ-CHAT-20261128-026; the visualization code is not involved in this test.",
+  "file": "requests/inbox/2026-11-30-intermittent-heap-corruption-t-req-crash-20261130-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "908ddf4431b2bc8d36110713fd249c7fc19091f4041a33849bd7a7b696a8e624",
+  "classification": {
+    "proposed_type": "CRASH",
+    "proposed_source": "override",
+    "normalized_type": "CRASH",
+    "heuristic_type": "CRASH",
+    "final_type": "CRASH",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "reported fatal runtime failure: SIGABRT, aborted, heap corruption",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "heap corruption",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Intermittent heap corruption: the core test process aborted (SIGABRT, glibc 'corrupted double-linked list') in MultiphysicsServices.ACoupledSimulationRunsAsAJobWithProvenance (tests/core/test_multiphy"
+      },
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "aborted",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Intermittent heap corruption: the core test process aborted (SIGABRT, glibc 'corrupted double-linked list') in MultiphysicsServices.ACoupledSimulationRunsAsAJobWithProvenance (tests/core/test_multiphy"
+      },
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "SIGABRT",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Intermittent heap corruption: the core test process aborted (SIGABRT, glibc 'corrupted double-linked list') in MultiphysicsServices.ACoupledSimulationRunsAsAJobWithProvenance (tests/core/test_multiphy"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 4,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 3,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000177"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "805441a85660194ab25ebc3fa67a5031d78fef80",
+      "at": "2026-12-05T03:53:19.804877+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/decisions/ADR-000295-removing-a-job-listener-waits-for-a-call-in-progress.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/application_foundation.md",
+        "docs/requirements/requirements.txt",
+        "src/core/simulation/Job.cpp",
+        "src/core/simulation/Job.h",
+        "tests/core/test_jobs.cpp",
+        "tests/core/test_services.cpp",
+        "work/active/WORK-000177-job-listener-outlives-its-owner-heap-cor.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T05:56:47.458920+00:00",
+    "by": "agent-dev-20261130191418-e0dcf7",
+    "gates": [
+      {
+        "work": "WORK-000177",
+        "at": "2026-12-05T05:56:19.907691+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "aaf91d41f8fe9d9747e1b11f921bbd1e76101abc079acd88ff7a6db1af777db0",
+        "test_runs": [
+          "20261205T004004-1655254"
+        ]
+      }
+    ]
+  }
+}

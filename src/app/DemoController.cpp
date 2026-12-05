@@ -33,6 +33,8 @@
 #include "ScriptEditor.h"
 #include "WorkflowsDialog.h"
 #include "MainWindow.h"
+#include "MatterController.h"
+#include "MatterPanel.h"
 #include "VisualizationWorkspace.h"
 #include "visualization/Exploration.h"
 #include "MechanicsController.h"
@@ -40,6 +42,7 @@
 #include "AnnotationOverlay.h"
 #include "CameraDirector.h"
 #include "LayerAnimator.h"
+#include "SimulationAnimator.h"
 #include "TransitionOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
@@ -129,6 +132,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
         {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
+        {QStringLiteral("matter"), QStringLiteral("matterDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -320,6 +324,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             camera_->stop();
             if (layers_)
                 layers_->stop();
+            if (playback_)
+                playback_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         if (wait_ == Wait::Condition) {
@@ -661,6 +667,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
             camera_->setFrameLocked(true);
             transition_->setFrameLocked(true);
             layerAnimator().setFrameLocked(true);
+            simulationAnimator().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -911,6 +918,8 @@ void DemoController::restoreSafeState()
     transition_->stop();
     if (layers_)
         layers_->stop();
+    if (playback_)
+        playback_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -1176,6 +1185,11 @@ void DemoController::runStep()
         return;
     } else if (a == "pendulum") {
         if (!beginPendulum(p, step, error))
+            finishStep(false, error);
+        return;
+    } else if (a == "playback") {
+        // Scientific animation (RES-DEMO-027): it ends the step when it has played.
+        if (!beginPlayback(p, step, error))
             finishStep(false, error);
         return;
     } else if (a == "layers") {
@@ -1447,6 +1461,11 @@ void DemoController::concludeRun()
     transition_->setFrameLocked(false);
     if (layers_)
         layers_->setFrameLocked(false);
+    if (playback_) {
+        // The clock's statement and graph belong to the run: they go with it.
+        playback_->setFrameLocked(false);
+        playback_->close();
+    }
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1608,6 +1627,8 @@ void DemoController::stop()
         transition_->stop();
         if (layers_)
             layers_->stop();
+        if (playback_)
+            playback_->stop();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1748,6 +1769,14 @@ Status DemoController::doShow(const json& p)
         } else if (panel == QLatin1String("laboratory")) {
             if (!window_.laboratoryPanel().showTab(tab))
                 return Status::failure("the Laboratory panel has no tab '" + tab.toStdString() + "' (study, data, compare, calibrate, report)");
+        } else if (panel == QLatin1String("matter")) {
+            // The architecture and stack first: a tab shows what is selected.
+            if (p.contains("architecture"))
+                window_.matterPanel().selectArchitecture(qs(str(p, "architecture")));
+            if (p.contains("stack") && !window_.matterPanel().selectStack(qs(str(p, "stack"))))
+                return Status::failure("the architecture has no stack '" + str(p, "stack") + "'");
+            if (!window_.matterPanel().showTab(tab))
+                return Status::failure("the Matter panel has no tab '" + tab.toStdString() + "' (Regions, Stack, Analyze, Manufacture, Explore, 3D View, Workspace, History, Compare)");
         } else
             return Status::failure("the panel '" + panel.toStdString() + "' has no tabs to show");
     }
@@ -2166,6 +2195,45 @@ LayerAnimator& DemoController::layerAnimator()
         layers_->setFrameLocked(running_ && frameClocked());
     }
     return *layers_;
+}
+
+// --- scientific animation (RES-DEMO-027, ADR-000309) ----------------------------------------------------
+
+SimulationAnimator& DemoController::simulationAnimator()
+{
+    if (!playback_) {
+        playback_ = new SimulationAnimator(window_, this);
+        playback_->setFrameLocked(running_ && frameClocked());
+    }
+    return *playback_;
+}
+
+bool DemoController::beginPlayback(const json& p, const DemoStep& step, QString& error)
+{
+    SimulationAnimator& animator = simulationAnimator();
+    if (str(p, "op") == "close") {
+        animator.close();
+        finishStep(true, QString(), json{{"op", "close"}});
+        return true;
+    }
+    if (Status s = animator.play(p); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    connections_.append(connect(&animator, &SimulationAnimator::finished, this, [this] {
+        QTimer::singleShot(0, this, [this] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            const QString problem = playback_ ? playback_->problem() : QString();
+            finishStep(problem.isEmpty(), problem.isEmpty() ? QString() : QStringLiteral("a view left the simulation clock: %1").arg(problem),
+                       playback_ ? playback_->record() : json::object());
+        });
+    }));
+    publishState();
+    return true;
 }
 
 bool DemoController::beginLayers(const json& p, const DemoStep& step, QString& error)
@@ -2717,7 +2785,7 @@ void DemoController::frameTick()
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
     const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active() ||
-                                                        (layers_ && layers_->active()))) ||
+                                                        (layers_ && layers_->active()) || (playback_ && playback_->active()))) ||
                          transition_->active();
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
@@ -2739,6 +2807,8 @@ void DemoController::frameTick()
         transition_->advance(frame);
     if (playing && layers_ && layers_->active())
         layers_->advance(frame);
+    if (playing && playback_ && playback_->active())
+        playback_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -2774,7 +2844,7 @@ void DemoController::noteKeyframes(const DemoStep& step)
     const json pose = cameraPose();
     if (!pose.is_null() && (keyframes_.empty() || keyframes_.back()["camera"] != pose))
         keyframes_.push_back({{"step", step.id}, {"camera", pose}});
-    if (step.action == "visualization" || step.action == "animate") {
+    if (step.action == "visualization" || step.action == "animate" || step.action == "playback") {
         json settings = step.params;
         settings.erase("op");
         if (!settings.empty())
@@ -2873,6 +2943,9 @@ int DemoController::estimateFrames() const
         step = std::max(step, clock.framesFor(leastSeconds(k)));
         if (s.action == "layers" && isChoreography(str(s.params, "op")) && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / (layers_ ? layers_->timeScale() : 1.0)));
+        if (s.action == "playback" && str(s.params, "op") != "close")
+            if (auto plan = playbackPlanFromJson(s.params); plan && plan.value().playbackSeconds() > 0.0)
+                step = std::max(step, clock.framesFor(plan.value().playbackSeconds() / (playback_ ? playback_->timeScale() : 1.0)));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -3856,6 +3929,16 @@ bool DemoController::beginRun(const json& p, QString& error)
     } else if (what.rfind("structure.", 0) == 0 || what.rfind("metamaterial.", 0) == 0) {
         // Engineered structures (REQ-CHAT-20261128-049): their own waits (a panel's study, a focusing experiment's job).
         return beginStructureStep(what, p, error);
+    } else if (what.rfind("matter.", 0) == 0) {
+        // Architected matter (REQ-CHAT-20261128-050, Demo K): each operation runs within this call through the Matter panel.
+        auto outcome = runMatter(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
     } else if (what.rfind("harvester.", 0) == 0) {
         // The Energy Harvester workspace (REQ-CHAT-20261128-121): each operation runs within this call through the panel, and a
         // result that is not verified fails the step.
@@ -3884,6 +3967,136 @@ bool DemoController::beginRun(const json& p, QString& error)
 
 // The Energy Harvester steps of a demonstration (REQ-CHAT-20261128-121, Demo O): each one an operation of the workspace,
 // so what the viewer sees is what the panel computed; a result that is not verified, or a check that fails, fails the step.
+// Architected matter (REQ-CHAT-20261128-050, Demo K), through the Matter panel so that the presenter sees each operation:
+//   matter.analyze            a stack analysis (analysis, options) in the Analyze tab; its metrics, result, assumptions, warnings
+//   matter.view               the 3D material view (field, options, layers {regions, layerBoundaries, interfaces, directions,
+//                             field}) in the viewport; the field's statement and range
+//   matter.visualize          the internal architecture (options: feature or region, voxels, solve, ...; or a stack and
+//                             one of its fields) registered in the visualization workspace under matter/; the dataset
+//                             ids; "clearView" first takes the stack's body out of the viewport
+//   matter.manufacturability  the full report (internal geometry and layers) in the Manufacture tab; "status" expects one
+//   matter.compare            architectures side by side (architectures, analyses) in the Compare tab
+//   matter.evaluate           an evaluation of the service (operation, options); "tab" shows the panel's tab for it
+//                             (Explore: the evaluation written out there; Workspace: the guided workflow read again)
+// A refusal fails the step with the service's reason. Nothing here computes: the panel and the service do.
+resonant::Result<json> DemoController::runMatter(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    MatterPanel& panel = window_.matterPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("matter"))) {
+        dock->show();
+        dock->raise();
+    }
+    const std::string architecture = str(p, "architecture");
+    if (!architecture.empty()) {
+        if (window_.matter().architecture(qs(architecture)).empty())
+            return R::failure("the project has no architecture '" + architecture + "'");
+        panel.selectArchitecture(qs(architecture));
+    }
+    if (p.contains("stack") && !panel.selectStack(qs(str(p, "stack"))))
+        return R::failure("the architecture has no stack '" + str(p, "stack") + "'");
+    const json provenance = "computed (the architecture's models in this run, from handbook values and stated, illustrative limits; nothing measured)";
+    const json options = p.value("options", json::object());
+    if (what == "matter.analyze") {
+        const std::string analysis = str(p, "analysis");
+        panel.showTab(QStringLiteral("Analyze"));
+        panel.selectAnalysis(qs(analysis));
+        panel.setOptions(qs(options.dump()));
+        panel.runButton()->click();
+        const json& r = panel.lastAnalysis();
+        if (r.empty() || r.value("analysis", std::string()) != analysis)
+            return R::failure("the analysis '" + analysis + "' did not run: " + panel.resultText().left(600).toStdString());
+        return R(json{{"architecture", r.value("architecture", architecture)}, {"revision", r.value("revision", json())}, {"stack", r.value("stack", json())},
+                      {"analysis", analysis}, {"metrics", r.value("metrics", json::object())}, {"result", r.value("result", json::object())},
+                      {"assumptions", r.value("assumptions", json::array())}, {"warnings", r.value("warnings", json::array())}, {"provenance", provenance}});
+    }
+    if (what == "matter.view") {
+        panel.showTab(QStringLiteral("3D View"));
+        panel.selectViewField(qs(str(p, "field")));
+        panel.setViewOptions(options.empty() ? QString() : qs(options.dump()));
+        const json layers = p.value("layers", json::object());
+        panel.setViewLayers(layers.value("regions", true), layers.value("layerBoundaries", true), layers.value("interfaces", true), layers.value("directions", true),
+                            layers.value("field", true));
+        panel.viewShowButton()->click();
+        const json& view = panel.lastView();
+        if (view.empty())
+            return R::failure("the 3D view was not shown: " + panel.viewLegend().left(600).toStdString());
+        if (!str(p, "field").empty() && view.value("field", json::object()).value("key", std::string()) != str(p, "field"))
+            return R::failure("the 3D view does not show the field '" + str(p, "field") + "': " + panel.viewLegend().left(400).toStdString());
+        json out = view;
+        out["architecture"] = architecture;
+        out["provenance"] = provenance;
+        return R(out);
+    }
+    if (what == "matter.visualize") {
+        panel.showTab(QStringLiteral("3D View"));
+        if (p.value("clearView", false))
+            panel.clearView();  // the body is drawn in the architecture's frame, where the cell's voxels are
+        panel.setMicrostructureOptions(qs(options.dump()));
+        panel.visualizeButton()->click();
+        const QStringList ids = panel.lastRegistered();
+        if (ids.isEmpty())
+            return R::failure("nothing was registered in the visualization workspace: " + panel.visualizationText().left(600).toStdString());
+        json datasets = json::array();
+        for (const QString& id : ids)
+            datasets.push_back(id.toStdString());
+        return R(json{{"architecture", architecture}, {"datasets", datasets}, {"summary", panel.visualizationText().toStdString()}, {"provenance", provenance}});
+    }
+    if (what == "matter.manufacturability") {
+        panel.showTab(QStringLiteral("Manufacture"));
+        panel.manufactureButton()->click();
+        auto report = window_.matter().evaluate(qs(architecture), QStringLiteral("manufacturability"), json::object());
+        if (!report)
+            return R::failure("the manufacturability was not assessed: " + report.message());
+        const json& m = report.value();
+        json counts = json::object(), findings = json::array();
+        for (const json& f : m.value("findings", json::array())) {
+            const std::string state = f.value("status", std::string());
+            counts[state] = counts.value(state, 0) + 1;
+            if (state == "violated" || state == "satisfied")
+                findings.push_back({{"question", f.value("question", std::string())}, {"element", f.value("element", std::string())}, {"status", state},
+                                    {"message", f.value("message", std::string())}, {"values", f.value("values", json::object())}});
+        }
+        const std::string status = m.value("status", std::string());
+        if (p.contains("status") && status != str(p, "status"))
+            return R::failure("the manufacturability is '" + status + "', the step expects '" + str(p, "status") + "'");
+        return R(json{{"architecture", architecture}, {"status", status}, {"counts", counts}, {"findings", findings}, {"shown", panel.manufactureStatus().toStdString()},
+                      {"provenance", provenance}});
+    }
+    if (what == "matter.compare") {
+        QStringList ids;
+        for (const json& id : p.value("architectures", json::array()))
+            if (id.is_string())
+                ids << qs(id.get<std::string>());
+        panel.showTab(QStringLiteral("Compare"));
+        if (!panel.compareArchitectures(ids, p.value("analyses", json::array())))
+            return R::failure("the architectures were not compared: " + panel.statusText().toStdString());
+        const json& c = panel.lastComparison();
+        json refusals = json::object();
+        for (const json& column : c.value("architectures", json::array()))
+            if (!column.value("refusals", json::object()).empty())
+                refusals[column.value("architecture", std::string())] = column["refusals"];
+        return R(json{{"architectures", p.value("architectures", json::array())}, {"metrics", c.value("metrics", json::object())}, {"refusals", refusals},
+                      {"note", c.value("note", std::string())}, {"provenance", provenance}});
+    }
+    if (what == "matter.evaluate") {
+        if (p.contains("tab") && !panel.showTab(qs(str(p, "tab"))))
+            return R::failure("the Matter panel has no tab '" + str(p, "tab") + "'");
+        if (str(p, "tab") == "Workspace")
+            panel.showWorkspace();
+        auto r = window_.matter().evaluate(qs(architecture), qs(str(p, "operation")), options);
+        if (!r)
+            return R::failure("the evaluation '" + str(p, "operation") + "' was refused: " + r.message());
+        json out = r.value();
+        if (str(p, "tab") == "Explore")
+            panel.showEvaluation(qs(str(p, "operation")), out);
+        out["provenance"] = provenance;
+        return R(out);
+    }
+    return R::failure("no matter operation '" + what + "' (matter.analyze, matter.view, matter.visualize, matter.manufacturability, matter.compare, "
+                      "matter.evaluate)");
+}
+
 resonant::Result<json> DemoController::runHarvester(const std::string& what, const json& p)
 {
     using R = resonant::Result<json>;
@@ -5076,7 +5289,13 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
-    else if (a == "layers") {
+    else if (a == "playback") {
+        // Where the playback ended, at once (Back repeats no movement).
+        if (str(step.params, "op") == "close")
+            simulationAnimator().close();
+        else
+            status = simulationAnimator().showEnd(step.params);
+    } else if (a == "layers") {
         if (isChoreography(str(step.params, "op")))
             showLayersAgain(step.params);
         else {

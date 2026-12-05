@@ -68,6 +68,11 @@
    "narration": "Then: an energy-focusing metamaterial, a flat slab of rods that gathers sound by its inner structure."
   },
   {
+   "demo": "demo-k-architected-matter",
+   "optional": true,
+   "narration": "Then: architected matter, a panel whose behaviour comes from how its material is organized inside."
+  },
+  {
    "demo": "demo-n-resonant-pendulum",
    "optional": true,
    "narration": "Then: the resonant pendulum, two pendulums that share their energy through a twisting rod."

@@ -68,6 +68,7 @@ public:
     void setAnimating(bool animating);
     bool isAnimating() const { return timer_.isActive(); }
     void setPhase(double radians);
+    double phase() const { return phase_; }  // the phase the deformation is drawn at (rad)
     // While frame-locked (a recording on the frame clock, RES-DEMO-019) the animation does not follow
     // its timer: it starts from phase zero and advanceAnimation() moves it by exactly the playback
     // time given, one recorded frame at a time.

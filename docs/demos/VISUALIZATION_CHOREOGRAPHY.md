@@ -126,7 +126,10 @@ without moving.
 
 - The views checked by `sync` are the workspace's layers and probes. The
   analysis panels' plots, the accounting and laboratory panels, and the wave
-  experiment's or bell's presentations keep their own clocks.
+  experiment's or bell's presentations keep their own clocks. Playing time
+  or phase through several views at once (the workspace, the structure, the
+  acoustic field view and a graph) is the `playback` step
+  (`SCIENTIFIC_ANIMATION.md`, RES-DEMO-027).
 - What cannot be interpolated switches at the end; a smooth change of colour
   map or technique is a picture dissolve, not a blend of colour maps.
 - `compare` blends pictures of the window, so both states are shown at the

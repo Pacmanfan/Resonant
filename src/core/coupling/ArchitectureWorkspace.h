@@ -37,8 +37,10 @@ nlohmann::json architectureWorkspace(const matter::Workspace& workspace, const P
 // "<aspect>.<key>" -> value:
 //   geometry      regions, features by kind, families, stacks, layers, stack thickness, stated solid fractions
 //   constituents  each region's constituents' density, Young's modulus and thermal conductivity (library values)
-//   effective     each region's effective density, Young's modulus and thermal conductivity (as the analyses read them)
-//   mass          density x thickness summed over the first stack's layers (kg/m^2)
+//   effective     each region's effective density, Young's modulus and thermal conductivity (as the analyses read them;
+//                 a graded region's mean through its thickness)
+//   mass          density x thickness summed over the first stack's layers (kg/m^2; a graded layer's density integrated
+//                 through its thickness)
 //   uncertainty   values with and without a stated uncertainty, the largest relative one
 //   experiment    laboratory studies, kept calibrations and validations of the architecture, and how the validations ended
 // A value that cannot be formed is left out and named in "missing".

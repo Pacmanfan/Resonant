@@ -324,6 +324,22 @@
    "steps": 79
   },
   {
+   "id": "demo-k-architected-matter",
+   "name": "K. Architected Matter",
+   "status": "available",
+   "project": "examples/matter/k-architected-panel.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the panel's regions, layers, interfaces and graded core shown on the body the solver builds, and the lattice cell resolved voxel by voxel",
+    "the stress, displacement, strain energy and temperature of the three-dimensional layered solid, with the interface jumps and the joints' failure index",
+    "AP-1 feasible for the printer and the finer lattice infeasible, its too-thin struts mapped",
+    "AP-1, a uniform core of the same mass and the finer lattice compared side by side, computed in the run"
+   ],
+   "screenshots": [],
+   "steps": 79
+  },
+  {
    "id": "demo-n-resonant-pendulum",
    "name": "N. The Resonant Pendulum",
    "status": "available",

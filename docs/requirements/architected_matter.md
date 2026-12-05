@@ -1189,8 +1189,9 @@ writes to the project.
 The comparison of architectures (`MatterService.CompareArchitectures`, the
 Compare tab) adds to the analyses' metrics the geometry (regions, features
 by kind, families, layers, thickness, stated fractions), each region's
-constituent and effective density, Young's modulus and thermal conductivity,
-the mass per area of the first stack (density times thickness, summed), the
+constituent and effective density, Young's modulus and thermal conductivity
+(a graded region's: their mean through its thickness, RES-FAM-056), the
+mass per area of the first stack (density times thickness, summed), the
 uncertainty of the stated values (with and without one, the largest
 relative) and the laboratory's agreement (studies, calibrations,
 validations and how they ended); a value that cannot be formed is named,
@@ -1209,3 +1210,32 @@ structural error or the cell is not resolved. The laboratory steps (11-13)
 are done in the Laboratory: their measurement files live in the store next
 to a saved project, which a workflow does not hold.
 *Verification:* `ArchitectureWorkspace.*` (`tests/core/test_architecture_workspace.cpp`: the steps read from the example and after a lattice and a derived revision; the mass per area against the hand sum; the comparison through the service; the guided review through the workflow engine, its homogenized value equal to the homogenization's); `MatterPanelTest.TheWorkspaceGuidesTheFourteenStepsAndKeepsTheHistory`.
+
+### RES-FAM-056 — Demonstration K: architected matter
+
+Request REQ-CHAT-20261128-050. Demo Studio has the demonstration
+`demo-k-architected-matter` on the example `examples/matter/k-architected-panel.resonant`
+(AP-1: two brazed aluminium skins on a printed cubic lattice core graded through its
+thickness, a bonded PZT sensing skin, and two alternatives derived from it). In ten scenes
+it shows, each through the Matter panel and with every number computed in the run: the
+material and its regions; its layers on the three-dimensional body and the lattice cell
+and a block of cells resolved voxel by voxel in the visualization workspace; its declared
+interfaces and the through-thickness response with them; the graded density and stiffness
+of the core; the physical model, the cell's homogenized conductivity as a tensor glyph and
+the scale separation; the structural response under a stated pressure; steady conduction,
+with each joint's temperature jump equal to the heat flux times its contact resistance;
+the strain energy and the joints' failure index; the full manufacturability report, which
+finds AP-1 feasible and the finer lattice infeasible with its too-thin struts mapped; and
+the three architectures compared on the same loads at the same mass, with no single score.
+Its numerical checks are `verify` steps; a refusal of a service fails its step.
+The demonstration's steps are operations of the Matter panel (`run` with `matter.analyze`,
+`matter.view`, `matter.visualize`, `matter.manufacturability`, `matter.compare`,
+`matter.evaluate`). The panel's Analyze tab offers the through-thickness response with the
+interfaces, its Explore tab writes out an evaluation (scale separation), and its Clear
+takes the stack's body out of the viewport. The comparison and the Manufacture tab judge an
+architecture by the full manufacturability report (internal geometry and layers), not by
+the layers alone, and the comparison's effective properties and mass per area of a graded
+region are their mean through its thickness. What the demonstration does not show
+(experimental correlation, the unit-cell and multiscale scenes of REQ-CHAT-20261128-112) is
+stated in its profile.
+*Verification:* `ArchitectedMatterDemo.*` (`tests/core/test_architected_matter_demo.cpp`: the comparison, the averaged graded core, the joints' jump, the static solution and the most loaded joint, the scale separation and the manufacturability report on the example; `tests/app/test_architected_matter_demo.cpp`: the demonstration from a clean state in the real main window, every step done and every check met, and the matter steps' refusals); `MatterPanelTest.AStacksFieldGoesToTheVisualizationWorkspace`; `MatterServices.ComparisonsSystemsRecordsReportsAndLayerTables`; `MatterExamples.*`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`; `DemoAssets.*`.

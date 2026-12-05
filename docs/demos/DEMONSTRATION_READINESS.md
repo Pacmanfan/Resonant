@@ -83,6 +83,25 @@ balances (RES-META-033).
 nonlinear gravity torque, the rod's twist as the only coupling, and every
 motion's ledger.
 
+### 4. Architected matter
+
+*Internal organization → effective properties → structural and thermal response → interfaces → manufacturing → alternatives.*
+
+| Stage | Exists | Needed |
+|---|---|---|
+| An architecture with regions, layers, interfaces and graded fields | yes: architected matter (RES-FAM-*), the 3D material view (REQ-CHAT-20261128-110) | - |
+| The internal lattice, resolved | yes: the voxel model of a feature's cell and its representative block in the visualization workspace | - |
+| Structural and thermal response of the whole component | yes: the three-dimensional layered solid (hex20), static, modal and steady conduction | the deformed shape drawn in the viewport |
+| Interface behaviour | yes: interface models with strengths (failure index) and thermal contact resistance | damage evolution |
+| Manufacturing | yes: the full manufacturability report (feature size, support, orientation, access, deviation, layers) | a process simulation |
+| Alternatives compared | yes: architectures side by side at the same load, mass included, no single score | - |
+| Experimental correlation | no measured architected panel | measured data (REQ-CHAT-20261128-112) |
+
+**Ready, without experiment.** Demonstration K (`demo-k-architected-matter`,
+`docs/demos/ARCHITECTED_MATTER_DEMO.md`, REQ-CHAT-20261128-050) shows AP-1, a
+sandwich panel with a graded printed lattice core, from its regions to the
+comparison of three architectures.
+
 ## Rules the scenarios keep
 
 - **Computed and measured:** every number shown is computed in the run. A

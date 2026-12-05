@@ -235,6 +235,93 @@ TEST(Jobs, AListenerMaySubmitAJobAndAFailingListenerStopsNothing)
     EXPECT_EQ(recorder.statesOf(*next), (std::vector<JobState>{JobState::Queued, JobState::Running, JobState::Completed}));
 }
 
+// --- Removing a listener (REQ-CRASH-20261130-001) ----------------------------
+//
+// The core tests aborted now and then under load with a corrupted heap: a
+// Session removed its listener and was destroyed while a worker thread was
+// still inside that listener for the job's final notification (the finished
+// state is visible, and hasUnfinishedJobs() false, before the listeners are
+// told). removeListener() returned at once, so the worker wrote into freed
+// memory. The first two tests hold a listener inside its call on purpose, so
+// they fail every time against that defect rather than now and then; the third
+// checks that the fix does not make a listener wait for itself.
+
+TEST(Jobs, RemovingAListenerWaitsForACallInProgressOnAnotherThread)
+{
+    JobManager manager;
+    std::atomic<bool> entered{false};
+    std::atomic<bool> inside{false};
+    const int handle = manager.addListener([&](const JobInfo& info) {
+        if (!isFinished(info.state))
+            return;
+        inside.store(true);
+        entered.store(true);
+        std::this_thread::sleep_for(200ms);  // a worker still telling its listener, as under load
+        inside.store(false);
+    });
+    const Id id = manager.submit(std::make_shared<DemonstratorJob>(1, 1ms));
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    EXPECT_FALSE(manager.hasUnfinishedJobs());  // what a host polls before it tears its listener down
+
+    manager.removeListener(handle);
+    EXPECT_FALSE(inside.load()) << "removeListener() returned while the listener was still being called";
+    ASSERT_TRUE(manager.wait(id, 5s).has_value());
+}
+
+TEST(Jobs, AListenerRemovedDuringADeliveryIsNotCalledAgain)
+{
+    JobManager manager;
+    std::atomic<bool> entered{false};
+    std::atomic<bool> removed{false};
+    manager.addListener([&](const JobInfo& info) {
+        if (!isFinished(info.state))
+            return;
+        entered.store(true);
+        // Held until the second listener is removed, so the order does not depend on the load.
+        const auto until = std::chrono::steady_clock::now() + 5s;
+        while (!removed.load() && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(1ms);
+    });
+    std::atomic<int> finishedCalls{0};
+    const int later = manager.addListener([&](const JobInfo& info) {
+        if (isFinished(info.state))
+            ++finishedCalls;
+    });
+    const Id id = manager.submit(std::make_shared<DemonstratorJob>(1, 1ms));
+    while (!entered.load())
+        std::this_thread::sleep_for(1ms);
+    // The first listener is being told the job finished; the second has not been called yet.
+    manager.removeListener(later);
+    removed.store(true);
+    ASSERT_TRUE(manager.wait(id, 5s).has_value());
+    EXPECT_EQ(finishedCalls.load(), 0) << "a listener was called after removeListener() returned";
+}
+
+TEST(Jobs, AListenerMayRemoveItselfWhileItIsBeingCalled)
+{
+    JobManager manager;
+    std::atomic<int> handle{0};
+    std::atomic<int> calls{0};
+    handle.store(manager.addListener([&](const JobInfo& info) {
+        ++calls;
+        if (isFinished(info.state))
+            manager.removeListener(handle.load());  // on the delivering thread: must not wait for itself
+    }));
+    StateRecorder recorder(manager);
+    const Id first = manager.submit(std::make_shared<TimedJob>("first", 1ms));
+    const auto info = manager.wait(first, 5s);
+    ASSERT_TRUE(info.has_value());
+    EXPECT_EQ(info->state, JobState::Completed);
+    const int afterFirst = calls.load();
+    EXPECT_EQ(afterFirst, 3);  // queued, running, completed
+
+    const Id second = manager.submit(std::make_shared<TimedJob>("second", 1ms));
+    ASSERT_TRUE(manager.wait(second, 5s).has_value());
+    EXPECT_EQ(calls.load(), afterFirst);
+    EXPECT_EQ(recorder.statesOf(second), (std::vector<JobState>{JobState::Queued, JobState::Running, JobState::Completed}));
+}
+
 TEST(Jobs, QueuedJobIsCancelledWithoutRunning)
 {
     JobManager manager(1);

@@ -47,7 +47,7 @@ TEST(MatterExamples, EveryExampleOpensValidatesAndAnalyzes)
             EXPECT_TRUE(ex.contains("disclaimer"));
         }
     }
-    EXPECT_EQ(files, 8);
+    EXPECT_EQ(files, 9);  // a ... h, and k-architected-panel (Demonstration K, REQ-CHAT-20261128-050)
 }
 
 TEST(MatterExamples, WhatEachExampleShows)

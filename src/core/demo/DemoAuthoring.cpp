@@ -82,6 +82,8 @@ json templateParams(const std::string& action, const DemoSequence& s, const std:
         return {{"name", id}};
     if (action == "wait")
         return {{"until", "idle"}};
+    if (action == "playback")  // RES-DEMO-027: a millisecond of simulated time over ten seconds; the author names the data
+        return {{"kind", "transient"}, {"from", 0.0}, {"to", 1e-3}, {"rate", 1e-4}};
     if (action == "use")
         return {{"component", "orbit-reveal"}};  // a reusable component (RES-DEMO-029); its parameters go in `with`
     if (action == "verify") {

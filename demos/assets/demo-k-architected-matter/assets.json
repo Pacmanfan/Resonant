@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-k-architected-matter --demo-assets demos/assets --demo-preview-step graded-shot",
+ "demonstration": "demo-k-architected-matter",
+ "files": [
+  {
+   "bytes": 99343,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "2d12a30bba05812080b5a8de1ca64eca2bb63f23faa23f5f1721b7aa65ad52af",
+   "source": "the application's main window after step graded-shot of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 20782,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "4018da19b1d729f8cd244c122476310a63d4473bc6ab6fd5a3073f2438ad65e4",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 7852,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "0348911db8e4d4c965b62ca66f9c5acdbd85ad8689d6353d57497d72afa79b5b",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "graded-shot"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-05T05:36:14Z",
+  "mode": "unattended",
+  "profile": "demo-k-architected-matter",
+  "profileVersion": "1",
+  "project": "examples/matter/k-architected-panel.resonant",
+  "projectSha256": "da5e926c41b2c18780e4f1e9167de591d82adba6b4a2395408520665f2dde029",
+  "sequence": "demo-k-architected-matter",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-05T05:36:06Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

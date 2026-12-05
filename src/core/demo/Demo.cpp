@@ -1,6 +1,7 @@
 #include "demo/Demo.h"
 
 #include "demo/Recording.h"
+#include "demo/ScientificAnimation.h"
 #include "demo/VisualizationChoreography.h"
 
 #include <algorithm>
@@ -33,7 +34,7 @@ const std::vector<std::string>& stepActions()
         "run",            // params: what (acoustics.field|acoustics.focus|full-wave|mechanics.modal|mechanics.harmonic|
                           //         mechanics.transient|mechanics.static|em.analyse|em.pattern|em.array|optimization|experiment|
                           //         computing.request|adaptive.study|programmable.study|harvester.*|structure.analyze|structure.sweep|
-                          //         metamaterial.focus|metamaterial.compare), ...; waits for completion
+                          //         metamaterial.focus|metamaterial.compare|matter.*), ...; waits for completion
         "show",           // params: panel, tab, result (index), item
         "help",           // params: topic
         "capture",        // params: name, target (window|viewport|<dock>), page, annotations
@@ -60,6 +61,9 @@ const std::vector<std::string>& stepActions()
         "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
         "wait",           // params: until (idle: every running calculation has finished); event-based, bounded by the time limit
         "verify",         // params: a numerical verification criterion (step or file, pointer, min and/or max, unit, description)
+        "playback",       // params: kind (transient | harmonic | modal: RES-DEMO-027, ScientificAnimation) with from, to, rate or seconds;
+                          //         frequency, phase, phaseReference, cyclesPerSecond, cycles, amplitudeScale; mode or modes, result,
+                          //         dataset; graph {dataset, point, component}; overlay; or op close: plays simulation data on one clock
         "use",            // params: component (a reusable component's id: camera sequence, visualization preset, presentation
                           //         sequence or data display), with (its parameters); replaced by the component's steps before
                           //         the sequence is checked, laid out or run (RES-DEMO-029, DemoComponents)
@@ -81,6 +85,8 @@ const std::vector<std::string>& physicsCapabilities()
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
         "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "metamaterial.difference",
         "fpcm.evaluate", "distributed.evaluate",
+        // architected matter (Demo K: REQ-CHAT-20261128-050)
+        "matter.analyze", "matter.view", "matter.visualize", "matter.manufacturability", "matter.compare", "matter.evaluate",
         // the laboratory's operations (Demo L, and Demo G's calibration and validation: REQ-CHAT-20261128-047)
         "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
         "laboratory.report",
@@ -719,6 +725,10 @@ Status DemoSequence::validate() const
         // The visualization choreography's operations (RES-DEMO-026); the workspace's own are checked when they run.
         if (s.action == "layers" && s.params.is_object() && isChoreography(s.params.value("op", std::string())))
             if (Status st = validateChoreography(s.params); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+        // Scientific animation (RES-DEMO-027): the kind and its clock, checked before a run; the data decide the rest when it plays.
+        if (s.action == "playback")
+            if (Status st = validatePlayback(s.params); !st)
                 return Status::failure(id + "/" + s.id + ": " + st.message());
         if (s.action == "marker") {
             const auto markerName = s.params.find("name");
