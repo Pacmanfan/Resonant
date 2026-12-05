@@ -12,7 +12,9 @@
 
 #include <gtest/gtest.h>
 
+#include <atomic>
 #include <chrono>
+#include <memory>
 #include <thread>
 
 using namespace resonant;
@@ -47,6 +49,10 @@ struct Fixture {
     {
         for (int k = 0; k < 600; ++k) {
             if (!host.jobs().hasUnfinishedJobs()) {
+                // A finished state is visible before the listeners are told: wait until the
+                // session has published each job's final event too (REQ-CRASH-20261130-001).
+                for (const JobInfo& info : host.jobs().jobs())
+                    host.jobs().wait(info.id, std::chrono::seconds(5));
                 session.collectFinishedJobs();
                 return true;
             }
@@ -57,6 +63,40 @@ struct Fixture {
 };
 
 }  // namespace
+
+// The core tests aborted now and then under load with a corrupted heap
+// (REQ-CRASH-20261130-001): a test saw its job finished, ended, and destroyed
+// its session while the worker thread was still inside the session's job
+// listener (publishing the job's final event), which then wrote into freed
+// memory. A session must not be destroyed while a worker is still in it. The
+// worker is held inside on purpose, so this fails every time against that defect.
+TEST(Services, ASessionIsNotDestroyedWhileAWorkerIsStillTellingItAJobFinished)
+{
+    OwnedProjectHost host{Project::createNew("teardown")};
+    auto session = std::make_unique<Session>(host);
+    host.setSession(session.get());
+    std::atomic<bool> entered{false};
+    std::atomic<bool> sessionGone{false};
+    std::atomic<bool> sawSessionGone{false};
+    // Event subscribers run on the publishing thread: for a job event, the worker inside the session.
+    session->events().subscribe([&](const Event& e) {
+        if (e.type != "job.completed")
+            return;
+        entered.store(true);
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));  // a worker held up, as under load
+        sawSessionGone.store(sessionGone.load());
+    });
+    const Id id = host.jobs().submit(std::make_shared<DemonstratorJob>(1, std::chrono::milliseconds(1)));
+    while (!entered.load())
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    EXPECT_FALSE(host.jobs().hasUnfinishedJobs());  // what the tests' waitForJobs() polled before tearing down
+
+    host.setSession(nullptr);
+    session.reset();
+    sessionGone.store(true);
+    ASSERT_TRUE(host.jobs().wait(id, std::chrono::seconds(5)).has_value());
+    EXPECT_FALSE(sawSessionGone.load()) << "the session was destroyed while a worker was still inside it";
+}
 
 TEST(Services, CreateUpdateDeleteWithRevisionsUndoAndEvents)
 {

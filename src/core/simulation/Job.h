@@ -100,6 +100,11 @@ public:
     std::optional<JobInfo> wait(const Id& id, std::chrono::milliseconds timeout = std::chrono::milliseconds::max());
 
     int addListener(Listener listener);
+    // After it returns the listener is never called again, so whatever it uses may
+    // be destroyed: a call in progress on another thread is waited for
+    // (REQ-CRASH-20261130-001). A listener may remove itself, or another one, from
+    // inside its call; that returns at once. Do not remove a listener while
+    // holding a lock that the listener takes.
     void removeListener(int handle);
 
 private:
@@ -128,8 +133,11 @@ private:
     bool delivering_ = false;          // guarded by mutex_: one thread delivers at a time
 
     std::mutex listenerMutex_;
+    std::condition_variable listenerReturned_;
     std::vector<std::pair<int, Listener>> listeners_;
     int nextListener_ = 1;
+    int calling_ = 0;                // guarded by listenerMutex_: the listener being called (0: none)
+    std::thread::id callingThread_;  // guarded by listenerMutex_: the thread calling it
 };
 
 // A job that exercises the job system and nothing else: it waits through a

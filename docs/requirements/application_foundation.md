@@ -169,10 +169,23 @@ Listeners hear a job's changes one at a time, in the order they happened:
 only after every listener has been told it finished. A listener that fails
 stops neither the other listeners nor the waiters, and a listener may
 submit or cancel jobs (REQ-CHAT-20261128-003, ADR-000231).
+
+Removing a listener returns only when that listener is no longer being
+called on another thread; afterwards it is never called again, so its owner
+may then be destroyed. A job's finished state is visible before the
+listeners are told, so an owner that tears down after seeing its jobs
+finished (a session, a test) relies on this. A listener may remove itself,
+or another listener, from inside its call without waiting
+(REQ-CRASH-20261130-001: a session destroyed while a worker was still inside
+its job listener corrupted the heap of the core tests under load).
 *Verification:* `Jobs.*` (among them
 `Jobs.WaitReturnsOnlyAfterTheListenersWereToldTheJobFinished`,
 `Jobs.ListenersHearEachJobsStatesInTheOrderTheyHappened`,
-`Jobs.CancellationIsAnnouncedBeforeWaitReturnsEveryTime`), `Simulation.*`,
+`Jobs.CancellationIsAnnouncedBeforeWaitReturnsEveryTime`,
+`Jobs.RemovingAListenerWaitsForACallInProgressOnAnotherThread`,
+`Jobs.AListenerRemovedDuringADeliveryIsNotCalledAgain`,
+`Jobs.AListenerMayRemoveItselfWhileItIsBeingCalled`), `Simulation.*`,
+`Services.ASessionIsNotDestroyedWhileAWorkerIsStillTellingItAJobFinished`,
 `MainWindowTest.DemonstratorJobRunsReportsProgressAndCancels`.
 
 ### RES-APP-018 — Logging and diagnostics

@@ -86,7 +86,7 @@ Architectural preparation is never described as completed scientific functionali
 | Schema version check, migration chain, refusal of newer files | Tested | no migration step exists yet because format 1 is the first |
 | External / binary assets beside the project file | Deferred | no large data exists before the simulation milestones; the format reserves `extensions` and a later version adds referenced binary files |
 | Simulation configuration and result-metadata records | Tested | data structures only; no solver uses them yet |
-| Background jobs: states, progress, cancellation | Tested | listeners hear each job's changes in order; waiting returns after they were told (ADR-000231; the flaky cancellation test fixed) |
+| Background jobs: states, progress, cancellation | Tested | listeners hear each job's changes in order; waiting returns after they were told (ADR-000231; the flaky cancellation test fixed); a removed listener is never called again once `removeListener()` returns, so its owner may then be destroyed (ADR-000295; the intermittent heap corruption of the core tests under load fixed). The event bus and the log sinks do not wait for a call in progress yet (REQ-AUTO-20261202-001) |
 | Demonstrator job | Tested | performs no calculation; it only exercises the job system |
 | Structured logging, Console panel, Diagnostics panel | Tested | |
 | Example project `examples/foundation/primitives.resonant` | Tested | loaded by a test |
