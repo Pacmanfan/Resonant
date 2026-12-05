@@ -387,7 +387,19 @@ over the built-in server (its socket or loopback TCP port, with pooled
 sessions for unary calls and a session per stream, which closing cancels), the
 gRPC gateway, or in process. With no endpoint given it uses the newest running
 server from the discovery files. The `resonant` package (API 1.0) is kept.
-*Verification:* `AutomationApiTests.*`.
+It works with every protobuf release the build accepts, the distribution's
+(4.21, Ubuntu's python3-protobuf) and the newer ones (6.x) alike: message
+classes come from `message_factory.GetMessageClass` where it exists and from
+`MessageFactory.GetPrototype` (one factory for the contract's descriptor pool)
+otherwise, and `to_dict` names the defaults option as the running release
+does. A release that lacks what the client needs is refused with the reason
+(`protobuf_problem()`), and the CMake verification stops before CTest with
+that reason when its private profile loads such a release
+(REQ-CHAT-20261202-007).
+*Verification:* `AutomationApiTests.*`; `ProtobufCompatibilityTests.*`
+(`python/tests/test_protobuf_compatibility.py`: the client's offline calls with
+this interpreter's protobuf and, under `python3 -s`, with the distribution's,
+giving the same results).
 
 ### RES-API-PY-002 — The same contract in process
 

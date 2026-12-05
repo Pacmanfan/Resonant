@@ -42,6 +42,7 @@ struct FocusResult;
 class AccountingPanel;
 class CameraDirector;
 class LayerAnimator;
+class SimulationAnimator;
 class MainWindow;
 class TransitionOverlay;
 class NarrationVoice;
@@ -238,6 +239,10 @@ public:
     // --- Visualization choreography (RES-DEMO-026, REQ-CHAT-20261128-038) ------------------------
     // The layer transitions of `layers` animate and spotlight steps (created with the first one).
     LayerAnimator& layerAnimator();
+    // --- Scientific animation (RES-DEMO-027, REQ-CHAT-20261128-039) --------------------------------
+    // The player of `playback` steps: transient, frequency-domain and modal animation on one simulation
+    // clock that every view follows (created with the first one).
+    SimulationAnimator& simulationAnimator();
     // --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) ---------------
     // What this installation and this machine provide to a demonstration (engines, Python, workflows,
     // projects, bookmarks, the recording and the output folder of the next run), and a demonstration
@@ -482,6 +487,10 @@ private:
     bool beginLayers(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
     void showLayersAgain(const nlohmann::json& p);  // Back: where the operation ended, at once
     LayerAnimator* layers_ = nullptr;
+    // A `playback` step (RES-DEMO-027): planned against what the application shows, then played on one
+    // clock; it ends the step when it has played. False with `error` when it cannot start.
+    bool beginPlayback(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    SimulationAnimator* playback_ = nullptr;
     // What a spotlight dimmed, by layer, to restore when it is switched off.
     std::vector<resonant::visualization::Layer> spotlightSaved_;
     int paceStage_ = 0;
