@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000242",
+ "runs": [
+  {
+   "at": "2026-12-05T04:42:32.933342+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000242",
+   "request": "2026-11-30-acoustic-radiation-force-promp-req-chat-20261130-013.md",
+   "request_id": "REQ-CHAT-20261130-013",
+   "request_fingerprint": "062574852b3e51934fc84928c81340b18456de03046ccf946d677c2e7de12387",
+   "request_code_paths": [
+    "src/core/acoustics/FieldEvaluator.cpp",
+    "src/core/acoustics/FieldEvaluator.h",
+    "src/core/acoustics/PlaneWaveField.cpp",
+    "src/core/acoustics/PlaneWaveField.h",
+    "src/core/acoustics/Propagation.cpp",
+    "src/core/acoustics/Propagation.h",
+    "src/core/coupling/AcousticRadiationForce.cpp",
+    "src/core/coupling/AcousticRadiationForce.h",
+    "tests/core/test_radiation_force.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261204T232820-1134821"
+   ],
+   "evidence": [
+    "VER-000249"
+   ],
+   "head": "4b1f96196d5ec3444fc511bd7e0224eca2584554",
+   "agent_id": "agent-dev-20261204122642-76a903",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
