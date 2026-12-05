@@ -1,0 +1,51 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-k-architected-matter",
+ "name": "K. Architected Matter",
+ "description": "How the internal organization of a material decides its behaviour: an aluminium sandwich panel with a graded lattice core and a bonded piezoelectric skin, from its regions, layers, interfaces and graded fields to its structural and thermal response, its stress concentrations, what the printer can make, and two alternative architectures.",
+ "audience": "mechanical, materials and manufacturing engineers: what an architected material is and how its organization is analysed",
+ "domain": "materials",
+ "status": "available",
+ "project": "examples/matter/k-architected-panel.resonant",
+ "workspace": "matter",
+ "requires": [],
+ "datasets": [],
+ "sequence": "demos/sequences/demo-k-architected-matter.json",
+ "expected": [
+  "the panel's regions, layers, interfaces and graded core shown on the body the solver builds, and the lattice cell resolved voxel by voxel",
+  "the stress, displacement, strain energy and temperature of the three-dimensional layered solid, with the interface jumps and the joints' failure index",
+  "AP-1 feasible for the printer and the finer lattice infeasible, its too-thin struts mapped",
+  "AP-1, a uniform core of the same mass and the finer lattice compared side by side, computed in the run"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-k-architected-matter.md",
+ "durationMinutes": 7,
+ "completion": [
+  "every step done",
+  "every verification within its range"
+ ],
+ "limitations": [
+  "the core is an effective open-cell material (Gibson-Ashby) in sublayers of constant properties: the panel analyses do not resolve the struts; the cell is resolved only in its own voxel model",
+  "linear elasticity and steady conduction; the joints' failure index is an initiation criterion, with no damage evolution",
+  "the piezoelectric skin counts with its stiffness and mass only: its coupling is not modelled in these analyses",
+  "handbook material values, illustrative process limits and interface strengths: not those of a built panel",
+  "simulated data only: no measurement, not experimentally validated"
+ ],
+ "remaining": [
+  "the deformed shape drawn in the viewport (the displacement is shown as a colour)",
+  "a measured panel to compare with, and the unit cell, multiscale, optimization and experiment scenes of the flagship demonstration (REQ-CHAT-20261128-112)"
+ ],
+ "story": {
+  "problem": "Two panels of the same aluminium and the same mass can behave differently: the organization inside decides.",
+  "configure": "AP-1: two brazed skins on a printed cubic lattice core graded through its thickness, with a PZT sensing skin bonded on top (the example project), and two alternatives of it.",
+  "calculate": "The three-dimensional layered solid under pressure and between two temperatures, the through-thickness response with the interfaces, the manufacturability of the lattice and of the layers, and the comparison of the three architectures.",
+  "meaning": "The skins carry the bending, the core the shear and the heat; the joints hold with a margin; the grading trades stiffness for insulation; the finer lattice cannot be printed.",
+  "inspect": "The 3D material view with its layer boundaries, interfaces and fields, the lattice in the visualization workspace, the Manufacture and Compare tabs.",
+  "value": "An architecture is analysed and its alternatives compared before anything is made.",
+  "assumptions": "Linear elasticity, steady conduction, an effective lattice core, declared interface models, stated process limits; simulated, not measured."
+ }
+}

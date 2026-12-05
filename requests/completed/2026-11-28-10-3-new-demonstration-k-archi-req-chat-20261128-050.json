@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-050",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.3 New demonstration K \u2014 Architected Matter\n\nScientific objective:\n\nShow how internal material organization affects physical behavior.\n\nSequence:\n\n1. Introduce the material.\n2. Reveal its regions and layers.\n3. Display interface properties.\n4. Reveal graded material fields.\n5. Show the physical model.\n6. Display structural response.\n7. Display thermal response.\n8. Highlight stress concentrations.\n9. Explore manufacturing constraints.\n10. Compare alternative architectures.\n\nUse:\n\n- 3D material visualization.\n- Layer boundaries.\n- Tensor glyphs.\n- Stress and strain.\n- Thermal fields.\n- Interface visualization.\n- Deformation.\n- Manufacturing feasibility displays.",
+  "file": "requests/inbox/2026-11-28-10-3-new-demonstration-k-archi-req-chat-20261128-050.md",
+  "attachments": [],
+  "context": "Step 18 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration K - Architected Matter. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "802e8b20b33d04be8e1acab63dd5fbff4b69f3dd0568128d31462c62b217c05d",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the material."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000250"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T06:07:11.629407+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000250",
+        "at": "2026-12-05T06:06:47.898881+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7d699f02c7234cd1527b59d0f31ad7ede2beca7d503dff968772ec59776ffdee",
+        "test_runs": [
+          "20261205T005556-1780759"
+        ]
+      }
+    ]
+  }
+}

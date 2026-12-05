@@ -34,7 +34,7 @@ const std::vector<std::string>& stepActions()
         "run",            // params: what (acoustics.field|acoustics.focus|full-wave|mechanics.modal|mechanics.harmonic|
                           //         mechanics.transient|mechanics.static|em.analyse|em.pattern|em.array|optimization|experiment|
                           //         computing.request|adaptive.study|programmable.study|harvester.*|structure.analyze|structure.sweep|
-                          //         metamaterial.focus|metamaterial.compare), ...; waits for completion
+                          //         metamaterial.focus|metamaterial.compare|matter.*), ...; waits for completion
         "show",           // params: panel, tab, result (index), item
         "help",           // params: topic
         "capture",        // params: name, target (window|viewport|<dock>), page, annotations
@@ -85,6 +85,8 @@ const std::vector<std::string>& physicsCapabilities()
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
         "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "metamaterial.difference",
         "fpcm.evaluate", "distributed.evaluate",
+        // architected matter (Demo K: REQ-CHAT-20261128-050)
+        "matter.analyze", "matter.view", "matter.visualize", "matter.manufacturability", "matter.compare", "matter.evaluate",
         // the laboratory's operations (Demo L, and Demo G's calibration and validation: REQ-CHAT-20261128-047)
         "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
         "laboratory.report",

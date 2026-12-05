@@ -51,7 +51,8 @@ public:
     resonant::Result<nlohmann::json> evaluate(const QString& architecture, const QString& operation, const nlohmann::json& options) const;
     resonant::Result<nlohmann::json> explore(const QString& architecture) const;
     resonant::Result<nlohmann::json> mechanisms(const QString& from, const QString& to, const QString& architecture) const;
-    resonant::Result<nlohmann::json> compare(const nlohmann::json& architectures) const;
+    // The architectures side by side; `analyses`: the stack analyses with their options (empty: the service's defaults).
+    resonant::Result<nlohmann::json> compare(const nlohmann::json& architectures, const nlohmann::json& analyses = nlohmann::json::array()) const;
     resonant::Result<nlohmann::json> duplicate(const QString& architecture, const QString& newId);
     resonant::Result<nlohmann::json> createPhysicalSystem(const QString& architecture, const QString& stack);
     resonant::Result<QString> report(const QString& architecture, const QString& format) const;
