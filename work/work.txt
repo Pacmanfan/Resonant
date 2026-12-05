@@ -237,7 +237,7 @@ WORK-000237 | completed | Programmable structures stage 10: verification against
 WORK-000238 | completed | Scientific validation of architected matter (Part XV): every item mapped to its test and independent reference | completed/WORK-000238-scientific-validation-of-architected-mat.md | RES-FAM-020 | VER-000240
 WORK-000241 | completed | REH-1 verified as an engineering system: independent checks of every model and Demo O's numbers | completed/WORK-000241-reh-1-verified-as-an-engineering-system.md | RES-REH-046, RES-REH-047 | VER-000242
 WORK-000239 | completed | Distributed physical systems stage 8: numerical integrity, model cards and the milestone's verification | completed/WORK-000239-distributed-physical-systems-stage-8-num.md | RES-DPS-042 | VER-000241
-WORK-000212 | active | scientific animation transient frequency | active/WORK-000212-scientific-animation-transient-frequency.md | RES-DEMO-027 | pending
+WORK-000212 | completed | scientific animation transient frequency | completed/WORK-000212-scientific-animation-transient-frequency.md | RES-DEMO-027 | VER-000251
 WORK-000240 | completed | The struck bell's background jobs stop within a fraction of a second of a cancellation | completed/WORK-000240-the-struck-bell-s-background-jobs-stop-w.md | RES-BELLDEMO-010, RES-MECH-006 | VER-000244
 WORK-000243 | completed | The completion gate does not count the work item's own earlier verdict | completed/WORK-000243-the-completion-gate-does-not-count-the-w.md | REQ-DEVOPS-020, REQ-DEVOPS-019 | VER-000243
 WORK-000245 | completed | The sweep checks every worktree and unmerged commits before it calls a claim safe | completed/WORK-000245-the-sweep-checks-every-worktree-and-unme.md | REQ-DEVOPS-025 | VER-000245
