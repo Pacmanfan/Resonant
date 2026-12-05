@@ -55,7 +55,7 @@ Read from the sources, their tests and `IMPLEMENTATION_STATUS.md` on
 |---|---|---|---|
 | Acoustic fields: sources, arrays (linear, planar, circular, spherical, custom), free-field superposition, focusing, least-squares inverse design for point targets | yes | `src/core/acoustics` (`FieldEvaluator`, `FreeFieldModel`, `Focusing`, `InverseDesign`); RES-ACOUSTIC; ADR-000207..209 | **implemented** as field sources and distributions; no scattering by objects in the free-field model |
 | Full-wave acoustics with per-cell density and sound speed | yes | `src/core/fdtd`; RES-FULLWAVE | **implemented** (3D partial; monopole emitters) |
-| Acoustic radiation force (Gor'kov), contrast factor, streaming, trapping, levitation | no | `docs/physics/FORCE_AND_MOMENTUM.md` lists the radiation force as a planned adapter | **planned** (Prompt 40, REQ-CHAT-20261129-004, in the inbox) |
+| Acoustic radiation force (Gor'kov), contrast factor, streaming, trapping, levitation | partly | the Gor'kov force and trap stiffness on small spheres with their contrast factors (`docs/physics/ACOUSTIC_RADIATION_FORCE.md`, RES-VMF-030..033) | **implemented** for small spheres in the free field (Prompt 40 stage 4a, REQ-CHAT-20261130-013); streaming, trapping dynamics and levitation **planned** (stages 4b, 5) |
 | Particle dynamics in external fields, trajectories, discrete elements | no (molecular dynamics only) | `visualization/ParticleDataset` (data), `atomistic/MolecularDynamics`, `dynamics/Integrators` | **planned** (Prompt 40); the dataset and integrators are reused |
 | Full-wave electromagnetics, layered media with absorbed power | yes | `electromagnetics/Yee`, `LayeredMedia`; RES-EM; ADR-000211 | **implemented**; not a particle force |
 | Electrostatics | inside piezoelectric bodies only | `mechanics/PiezoelectricSolid`, `coupling/FpcmElectrostatics`; RES-FPCM-010..012 | **partial**: no solver for arbitrary dielectrics |
@@ -279,7 +279,7 @@ architecture and keep their own physics (RES-FPM-012).
 |---|---|---|---|
 | 1. characterized particle feedstock | contrast factors, size distribution | material values with provenance (`matter`, `materials`) | particle feedstock records |
 | 2. carrier medium (liquid resin) | density, sound speed, viscosity, absorption | material values | temperature and conversion dependence |
-| 3. acoustic manipulation | A1, A3 | the pressure and velocity fields (`acoustics`, `fdtd`) | the radiation force (planned, Prompt 40) |
+| 3. acoustic manipulation | A1, A3 | the pressure and velocity fields (`acoustics`, `fdtd`); the radiation force on small spheres (`coupling::RadiationForceModel`) | particle dynamics and trapping (planned, Prompt 40 stages 4b, 5) |
 | 4. 3D organization, trajectories | A1, A2 | nothing (data model `ParticleDataset` only) | particle dynamics with drag (planned, Prompt 40) |
 | 5. local packing and contacts | A1 at high concentration | nothing | secondary forces, packing metrics |
 | 6. photoinitiator activation | C1 (wavelength, irradiance, absorption, penetration depth) | absorption in planar layers only | a cure-dose model |

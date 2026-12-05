@@ -1026,7 +1026,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261129-004 is stage 
 | Chladni patterns: grains moved by the computed deflection, the plate-grain ledger, grains as a particle dataset (RES-VMF-015..019) | 2 | Level 2 reduced-order hop-diffusion; grains line the quiet band's edges; the time scale rests on an uncalibrated horizontal ratio; no grain collisions, sliding, slope drift or air streaming; one-way (coupling error reported, flagged above 1 %); not compared with a measurement; no studio or demo yet (stages 8, 9) |
 | The singing bowl's water: surface waves, added mass, onset of nonlinearity | 5 | Missing: Resonant has no fluid dynamics; a reduced Level 2 model is planned (stage 3) |
 | Droplet ejection, wave breaking, surface fracture | 5 | Deferred (Level 3): needs a nonlinear free-surface solver; never drawn |
-| Acoustic radiation force, particle dynamics, trapping, assembly, VMA-1 | 5 | Missing: planned (stages 4, 5); the phased-array pressure and velocity fields exist (Level 1) |
+| Acoustic radiation force on small spheres: the field's second derivatives, Gor'kov's potential, force and trap stiffness, validity checks (RES-VMF-030..033) | 2 | Level 2 reduced-order; references: the one-dimensional standing wave and the trap stiffness (registered); refused outside k a <= 0.4, a viscous boundary layer <= 0.1 a, a sphere, exact second derivatives and no travelling-wave dominance; no viscous or thermal corrections, no large or non-spherical particles, no streaming or secondary forces (`docs/physics/ACOUSTIC_RADIATION_FORCE.md`) |
+| Particle dynamics, trapping, assembly, VMA-1 | 5 | Missing: planned (stages 4b, 5); the radiation force they need exists (stage 4a) |
 | Consolidation of an assembled structure | 5 | Deferred: research-only in the frame of Prompt 41 (ADR-000287); arrangements are temporary |
 | Matter Fabricator Studio, Demo W | 5 | Missing: planned (stages 8, 9) |
 
