@@ -238,3 +238,4 @@ WORK-000238 | completed | Scientific validation of architected matter (Part XV):
 WORK-000241 | completed | REH-1 verified as an engineering system: independent checks of every model and Demo O's numbers | completed/WORK-000241-reh-1-verified-as-an-engineering-system.md | RES-REH-046, RES-REH-047 | VER-000242
 WORK-000239 | completed | Distributed physical systems stage 8: numerical integrity, model cards and the milestone's verification | completed/WORK-000239-distributed-physical-systems-stage-8-num.md | RES-DPS-042 | VER-000241
 WORK-000243 | completed | The completion gate does not count the work item's own earlier verdict | completed/WORK-000243-the-completion-gate-does-not-count-the-w.md | REQ-DEVOPS-020, REQ-DEVOPS-019 | VER-000243
+WORK-000245 | completed | The sweep checks every worktree and unmerged commits before it calls a claim safe | completed/WORK-000245-the-sweep-checks-every-worktree-and-unme.md | REQ-DEVOPS-025 | VER-000245
