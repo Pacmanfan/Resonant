@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..019`
+**Owner of:** `RES-VMF-001..019`, `RES-VMF-030..033`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -181,3 +181,38 @@ one-way coupling error, the ledger closes only within the stated bound, and a re
 The grains are a simulated particle dataset (representation "grain") with their state and local peak
 acceleration, the fidelity label and the model's assumptions; a run that cannot be computed is refused.
 *Verification:* `ChladniPlate.TheGrainsAreAParticleDatasetThatSaysWhatTheyAre`, `ChladniPlate.WhatCannotBeComputedIsRefused`.
+
+### RES-VMF-030 — Second derivatives of the acoustic field (REQ-CHAT-20261130-013)
+The acoustics domain gives the complex pressure with its gradient and its matrix of second derivatives at
+any point: the free-field transfer of a point source in closed form, exact for omnidirectional sources (for a
+directional source the directivity's angular derivatives are not included and the result says it is not
+exact), summed over the sources by the field evaluator; and a superposition of plane waves, which gives the
+one-dimensional standing wave. Inside a source's near-source limit the derivatives are not given and the
+sample is flagged; an evaluator without particle velocity (the Kirchhoff reflector) offers none.
+*Verification:* `FieldDerivatives.TheSecondDerivativesOfAMonopoleAreTheClosedFormAndSatisfyHelmholtz`, `FieldDerivatives.ASuperpositionMatchesFiniteDifferencesAndDirectionalSourcesAreNotExact`, `FieldDerivatives.TwoCounterPropagatingPlaneWavesAreTheStandingWave`.
+
+### RES-VMF-031 — The Gor'kov potential and force on a small sphere
+For a small sphere (radius, density, compressibility) in a carrier fluid (the acoustic medium with its
+viscosity), the radiation-force adapter computes the contrast factors f1 = 1 - kappa_p / kappa_0,
+f2 = 2 (rho_p - rho_0) / (2 rho_p + rho_0) and Phi = f1 / 3 + f2 / 2, the time-averaged potential
+U = V_p (f1 kappa_0 <p^2> / 2 - 3 f2 rho_0 <|v|^2> / 4) and the force -grad U from the field's second
+derivatives, the trap stiffness (the Hessian of U, by central differences of the exact force with a stated
+step), and reports beside them the neglected travelling-wave scattering force estimated along the active
+intensity. Where a particle collects follows from the computed potential, never from an assumption.
+*Verification:* `RadiationForce.ContrastFactorsFollowTheirDefinitionsAndThePublishedValues`, `RadiationForce.TheOneDimensionalStandingWaveMatchesTheClosedForm`.
+
+### RES-VMF-032 — Validity evaluated, configurations outside it refused
+The adapter refuses, with the reason and the value: k a above its stated limit (0.4); a viscous boundary
+layer sqrt(2 nu / omega) above its stated fraction of the radius (0.1; the viscous correction is not
+implemented); a particle that is not a sphere (aspect ratio beyond 1.05); a field without exact second
+derivatives (directional sources, reflectors) or of another medium or frequency; and a region whose
+travelling-wave scattering estimate exceeds the stated fraction (0.1) of its largest gradient force.
+*Verification:* `RadiationForce.ConfigurationsOutsideTheValidityAreRefusedWithTheReason`, `RadiationForce.ATravellingWaveIsRefusedAndItsForceEstimateIsKingsResult`.
+
+### RES-VMF-033 — References: the standing wave and the trap stiffness
+In the one-dimensional standing wave p = P0 cos(k z) cos(omega t) the potential is
+V_p E_ac (f1 cos^2 kz - 3/2 f2 sin^2 kz) and the force 4 pi a^3 Phi k E_ac sin(2 k z), with
+E_ac = P0^2 / (4 rho_0 c_0^2); particles with Phi > 0 collect at the pressure nodes and with Phi < 0 at the
+antinodes, where the trap stiffness is 8 pi a^3 |Phi| k^2 E_ac. Both hold for plane waves and for two
+distant opposed point sources (the free-field second derivatives); the reference is registered (RES-REL-006).
+*Verification:* `RadiationForce.TheOneDimensionalStandingWaveMatchesTheClosedForm`, `RadiationForce.TheTrapStiffnessIsEightPiACubedPhiKSquaredEac`, `RadiationForce.TwoDistantOpposedMonopolesGiveTheStandingWaveForce`.

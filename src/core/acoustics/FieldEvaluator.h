@@ -23,6 +23,16 @@ struct FieldSample {
     bool nearSource = false;  // within the near-source limit of at least one source
 };
 
+// The pressure with its first and second spatial derivatives at a point
+// (RES-VMF-030): P (Pa, peak), grad P (Pa/m), d2P/dx_i dx_j (Pa/m^2).
+struct FieldDerivatives {
+    Complex pressure = Complex(0.0, 0.0);
+    Eigen::Vector3cd gradient = Eigen::Vector3cd::Zero();
+    Eigen::Matrix3cd hessian = Eigen::Matrix3cd::Zero();
+    bool nearSource = false;  // within a source's near-source limit: not valid there
+    bool exact = true;        // every contribution is exact (omnidirectional sources, no near-source point)
+};
+
 class FieldEvaluator {
 public:
     // Uses the sources whose frequency equals `frequencyHz` (within one part
@@ -50,6 +60,11 @@ public:
     virtual bool providesVelocity() const { return true; }
     virtual Eigen::Vector3cd particleVelocity(const Vec3& point) const;
     Vec3 activeIntensity(const Vec3& point) const;
+    // Second derivatives (RES-VMF-030): offered when the evaluator has a
+    // particle velocity and its model gives second derivatives; otherwise
+    // derivatives() returns the pressure only with `exact` false.
+    virtual bool providesSecondDerivatives() const { return providesVelocity() && model_->providesSecondDerivatives(); }
+    virtual FieldDerivatives derivatives(const Vec3& point) const;
     // What the evaluator assumes, for the user and for result metadata.
     virtual std::vector<std::string> assumptions() const { return model_->assumptions(); }
     // Identification of the calculation as a whole.
@@ -70,5 +85,7 @@ double soundPressureLevel(const Complex& pressure, double referencePressure);
 double planeWaveIntensity(const Complex& pressure, const Medium& medium);
 // Re{P exp(j * phase)}: the pressure at the instant when omega t = phase.
 double instantaneousPressure(const Complex& pressure, double phase);
+// The particle velocity of a pressure gradient, V = -grad P / (j omega rho), m/s (peak).
+Eigen::Vector3cd velocityFromGradient(const Eigen::Vector3cd& gradient, double frequencyHz, const Medium& medium);
 
 }  // namespace resonant::acoustics
