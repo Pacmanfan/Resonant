@@ -62,6 +62,7 @@ src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, -
                            --run-workflow, --presenter, --window-size
                            --demo-assets, --demo-preview-step, --demo-catalog
 tools/narration/           voice commands for local speech engines (none bundled)
+tools/demo/                benchmarks of the demonstrations (DEMO_REGRESSION_TESTING.md)
 ```
 
 The demonstration infrastructure is separate from the physics: `src/core/demo`

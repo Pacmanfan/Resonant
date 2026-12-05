@@ -329,7 +329,25 @@ The benchmarks are:
   - the in-plane orientation of an anisotropic film;
 - an optimization variable that moves a result in the expected direction,
   competing objectives kept apart, and an infeasible architecture identified.
-*Verification:* `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`.
+
+**Scientific validation (Part XV, REQ-CHAT-20261128-113).** Every item of the
+geometry, material, multiscale, interface, manufacturing, experimental and
+visualization validation is mapped to its test and to the independent
+reference its expectation is computed from; a round trip or a comparison of
+the code with itself is called structural, and a check weaker than a
+benchmark is stated as such. Added benchmarks: the 6 x 6 stiffness rotation
+against the fourth-order transformation, its invariants and the closed-form
+off-axis modulus; an off-axis ply's transformed reduced stiffness; the
+two-phase Hashin-Shtrikman bulk and shear bounds; Levin's exact relation for
+the thermal expansion of two phases (Turner's estimate is its uniform-strain
+end, and the estimate's bounds are that range); Hashin's composite cylinders
+for the lamina's shear modulus; the exact Bloch wave of a layered cell
+against the quasi-static homogenized one, the error growing as (a/lambda)^2,
+measured at the scale-separation thresholds; contact resistances in series
+through a stack; the calibration's least-squares estimate and validation
+residuals in closed form. An interface model without a parameter it declares is
+refused by every analysis with the parameter named.
+*Verification:* `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`; `MatterValidation.*` (`tests/core/test_matter_validation.cpp`).
 
 ### RES-FAM-021 — Tensor-valued material fields
 

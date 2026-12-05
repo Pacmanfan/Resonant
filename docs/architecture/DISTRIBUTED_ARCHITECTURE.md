@@ -166,4 +166,4 @@ is the general free-space form.
 | 5 | -177 | faults and recovery, distributed optimization, network energy accounting |
 | 6 | -178 | the Distributed Physical Systems Studio, visualization, automation and MCP |
 | 7 | -179 | laboratory integration, CAN-1 and Demo U (delivered: `coupling/DistributedLaboratory`, `coupling/DistributedCan1`, ADR-000319, `docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md`) |
-| 8 | -180 | numerical integrity and model fidelity |
+| 8 | -180 | numerical integrity and model fidelity (delivered: `coupling/DistributedIntegrity` - the model cards and the integrity checks of a run, the run's own warnings and books, ADR-000321, `docs/distributed/NUMERICAL_INTEGRITY.md`) |

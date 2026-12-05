@@ -776,6 +776,12 @@ Result<json> electromagneticAnalysis(const Architecture& a, const Stack& s, cons
 
 Result<json> interfacesAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib)
 {
+    // A model without a parameter it declares is refused, never read (this analysis does not go through checkStack).
+    for (size_t i = 0; i + 1 < s.layers.size(); ++i)
+        if (s.layers[i].region != s.layers[i + 1].region)
+            if (const Interface* in = interfaceBetweenLayers(a, s, i))
+                if (const std::vector<std::string> missing = missingInterfaceParameters(*in); !missing.empty())
+                    return Result<json>::failure(missing.front());
     json list = json::array();
     double worstStress = 0.0, minTransmission = 1.0;
     json thermalStress;

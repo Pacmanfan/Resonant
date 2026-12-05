@@ -1,0 +1,209 @@
+{
+  "request_id": "REQ-CHAT-20261128-122",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:59-05:00",
+  "created_utc": "2026-11-28T16:51:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 19. Scientific verification and testing\n\nThis milestone must be verified as an engineering system, not merely as a UI feature.\n\nAdd automated tests covering the following.\n\n## 19.1 Acoustic model\n\n- Plane-wave pressure/intensity relationship under its stated assumptions.\n- Correct units and scaling.\n- Reflection and transmission behavior.\n- Energy accounting at acoustic boundaries.\n- Frequency-response consistency.\n\n## 19.2 Mechanical model\n\n- Modal frequencies against analytical reference cases.\n- Forced-response behavior.\n- Damping behavior.\n- Resonator mass and stiffness sensitivity.\n- Energy dissipation.\n\n## 19.3 Piezoelectric model\n\n- Open-circuit behavior.\n- Short-circuit behavior.\n- Load-dependent output.\n- Constitutive tensor orientation.\n- Voltage, charge, current, and power consistency.\n- Electromechanical coupling energy.\n\n## 19.4 Integrated system\n\n- Acoustic-to-mechanical transfer.\n- Mechanical-to-electrical conversion.\n- Correct coupling direction and signs.\n- Energy conservation.\n- Correct interval integration.\n- No double-counting of internal energy transfers.\n- Numerical stability.\n\n## 19.5 Optimization\n\n- Objective evaluation.\n- Constraint enforcement.\n- Reproducibility.\n- Feasible and infeasible candidates.\n- Sensitivity to parameter changes.\n- Independent verification of the selected optimum.\n\n## 19.6 Laboratory\n\n- Measurement import.\n- Unit handling.\n- Calibration.\n- Independent validation.\n- Original-file preservation.\n- Revision provenance.\n\n## 19.7 GUI and Demo Studio\n\n- Device creation and editing.\n- Configuration persistence.\n- Simulation execution.\n- Result visualization.\n- Design comparison.\n- Optimization workflow.\n- Report export.\n- Demo O execution from a clean state.\n- Video export and manifest generation where supported.\n\nInclude analytical reference cases and at least one independent numerical or cross-model comparison where feasible.\n\nTests must not merely verify that a solver returns a nonempty result.\n\n# 22. Documentation and governance\n\nCreate or update:\n\n- Architecture documentation.\n- Device and component model documentation.\n- Physics and equation references.\n- Solver fidelity documentation.\n- Assumptions and limitations.\n- User guide.\n- Engineering workflow guide.\n- Reference study documentation.\n- Demo O documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using the project's established conventions.\n\nUpdate all relevant feature-to-demo coverage.\n\nDo not mark a capability complete simply because a class or placeholder UI exists.\n\n# 24. Completion criteria\n\nThis milestone is complete only when:\n\n1. REH-1 can be configured and saved.\n2. The acoustic input is physically defined.\n3. The mechanical resonator is modeled.\n4. The piezoelectric conversion stage is genuinely coupled to the supported mechanical model.\n5. The electrical load is modeled.\n6. Useful electrical output is calculated.\n7. The device energy ledger is operational.\n8. Energy conservation diagnostics are tested.\n9. Frequency-response analysis is available.\n10. Conventional and engineered designs can be compared.\n11. Optimization operates on actual device parameters.\n12. Material architecture and supported metamaterial designs can be evaluated.\n13. The integrated workspace is usable.\n14. Visualization uses actual simulation data.\n15. Laboratory measurements can be imported and compared.\n16. Calibration and independent validation remain distinct.\n17. Demo O runs from a clean state.\n18. Reports and exports preserve provenance.\n19. Core, GUI, CMake build, CTest, and relevant audits pass.\n20. The formal T2 completion gate passes.\n21. ADR, WORK, VER, and project documentation are complete.\n22. The work is committed and pushed according to project conventions.\n\nDo not declare success while a mandatory criterion remains unfulfilled. Report partial completion honestly.",
+  "file": "requests/inbox/2026-11-28-19-scientific-verification-and-req-chat-20261128-122.md",
+  "attachments": [],
+  "context": "Step 9 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Verification and completion. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "1c8205fea4eb4f3059e9686ede5d85999569f20555a0fa02273c143933750579",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: feature, milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone must be verified as an engineering system, not merely as a UI feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone must be verified as an engineering system, not merely as a UI feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add automated tests covering the following."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Correct interval integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective evaluation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design comparison."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization workflow."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage reports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate ADR, WORK item, and VER evidence record using the project's established conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update all relevant feature-to-demo coverage."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not mark a capability complete simply because a class or placeholder UI exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization operates on actual device parameters."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 10
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 8
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 31,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000241"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T17:32:48.587316+00:00",
+    "by": "agent-dev-20261204070859-e0e9ee",
+    "gates": [
+      {
+        "work": "WORK-000241",
+        "at": "2026-12-04T17:32:48.054892+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "dee5261980072bd083938b86574e05292965e0832ed4cb8bc2bc130934c64db6",
+        "test_runs": [
+          "20261204T121204-3294446"
+        ]
+      }
+    ]
+  }
+}

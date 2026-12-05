@@ -5,6 +5,7 @@
 #include "coupling/DistributedLaboratory.h"
 #include "coupling/DistributedCoordination.h"
 #include "coupling/DistributedFullWave.h"
+#include "coupling/DistributedIntegrity.h"
 #include "coupling/DistributedMaterials.h"
 #include "coupling/DistributedOptimization.h"
 #include "coupling/DistributedResilience.h"
@@ -120,7 +121,11 @@ json distributedCatalog()
                              "removeObjective", "setEnvironment", "setCoordination"})},
             {"evaluations", names({"describe", "view", "solve", "sweep", "region", "influence", "inspect", "analyze", "resilience", "energy", "coordinate",
                                    "compareStrategies", "compareOptimization", "stability", "validation", "scene", "export", "replay", "can1",
-                                   "laboratory"})},
+                                   "laboratory", "integrity"})},
+            // Every model with its equations, assumptions, resolution, solver, stability, convergence,
+            // fidelity and limitations, and the run's integrity checks (RES-DPS-042).
+            {"modelCards", distributedModelCards()},
+            {"integrityChecks", distributedIntegrityCheckIds()},
             {"referenceApplications", json::array({json{{"id", "CAN-1"}, {"title", "Cooperative Acoustic Network"}, {"evaluation", "can1"},
                                                         {"experiments", names({"A independent", "B centralized", "C decentralized", "D material-state",
                                                                                "E fault and recovery", "F synchronization"})},
@@ -632,6 +637,18 @@ Result<json> evaluateDistributed(const json& request, const Project* project)
         for (const auto& r : st.roots)
             roots.push_back(cplx(r));
         out["result"] = {{"established", st.established}, {"stable", st.stable}, {"spectralRadius", st.spectralRadius}, {"roots", roots}, {"scope", st.scope}};
+        return out;
+    }
+    if (op == "integrity") {
+        auto o = runOptions(request.value("options", json::object()), net);
+        if (!o)
+            return R::failure(o.message());
+        DistributedIntegrityOptions io;
+        io.run = request.value("run", true);
+        auto r = checkDistributedIntegrity(s, o.value(), io);
+        if (!r)
+            return R::failure(r.message());
+        out["result"] = r.take();
         return out;
     }
     if (op == "coordinate" || op == "compareStrategies") {

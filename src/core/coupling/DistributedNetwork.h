@@ -163,6 +163,10 @@ struct NetworkSolution {
     // scattering: || y_acoustic - approximation || / || y_acoustic ||.
     double independentResponseError = 0.0, singleScatteringError = 0.0;
     bool reciprocal = true;   // no one-way coupling
+    // The acoustic linear solve (RES-DPS-042): || A T - B || / || B || of the factorized system and the
+    // LU's reciprocal condition estimate (1: perfectly conditioned; near 0: the result is not to be trusted).
+    double solveResidual = 0.0;
+    double reciprocalCondition = 1.0;
     bool complete = true;     // every pair of radiating apertures joined by a free-field coupling
     std::string fidelity;
     std::vector<std::string> assumptions, warnings, notComputed;
@@ -187,6 +191,21 @@ Result<NetworkSolution> solveNetwork(const distributed::System& system, double f
                                      const std::map<std::string, Complex>& drive, const NetworkOptions& options = {});
 Result<std::vector<NetworkSolution>> sweepNetwork(const distributed::System& system, const std::vector<double>& frequenciesHz,
                                                   const std::map<std::string, Complex>& drive, const NetworkOptions& options = {});
+
+// How long each resonant port rings after a change (RES-DPS-042): its amplitude decay time at the
+// frequency, from its own parameters - a Helmholtz port 2 M / (R_viscous + R_radiation), a piezo membrane
+// 2 m / (c + R_radiation S^2), a mechanical.lumped or piezo-shunted port 2 m / c with its own damper (infinite without
+// one). Ports without a resonance (rigid, impedance) have none. The radiation resistance is the free
+// monopole's rho c k^2 / (4 pi). With a solution of the network at the frequency, a material port's shunt
+// adds its loss, Im(k_layer) / w = lossFactor k_layer / w, to the damping; without one it is left out, as
+// coupling dampers are (both shorten the decay, so the estimate errs long).
+struct PortDecay {
+    std::string port;   // node.interface
+    std::string model;
+    double time = 0.0;  // s
+    std::string basis;
+};
+std::vector<PortDecay> portDecayTimes(const distributed::System& system, double frequencyHz, const NetworkSolution* solved = nullptr);
 
 // The pressure the solved network radiates at a point (the sum of every radiating aperture's
 // monopole field), and the contribution of each input to it.

@@ -139,3 +139,4 @@ uncertainty and agreement with experiment to the analyses' results.
 - Piezoelectric conversion is a single-mode cantilever model.
 - The example data are representative handbook values, labelled as such.
 - An optimized or explored architecture is a prediction until it is measured.
+- An effective (homogenized) value stands for the cells only when the wavelength is long against them: for a steel and epoxy layered cell the wave speed it gives is about 1 % off at ten cells per wavelength and 10 % off at four.
