@@ -1,0 +1,135 @@
+{
+  "request_id": "REQ-CHAT-20261130-011",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:15-05:00",
+  "created_utc": "2026-11-30T20:32:15+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Singing bowl wall (Prompt 40 stage 3a): build a configurable bowl of revolution (rim radius, height, wall thickness along the profile, closed bottom, material) on the layered 20-node solid, its modes classified by nodal diameters and circles, and its steady response to a rim excitation with a free or softly supported base; validate the closed revolved bottom and the thin-ring and shell limits against independent references.",
+  "file": "requests/inbox/2026-11-30-singing-bowl-wall-prompt-40-st-req-chat-20261130-011.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 3a of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "c6944f56f8593f947ce8ff50337b63b62c7ae5bb614d737b50f35fd74407f5ee",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: build a , configurable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Singing bowl wall (Prompt 40 stage 3a): build a configurable bowl of revolution (rim radius, height, wall thickness along the profile, closed bottom, material) on the layered 20-node solid, its modes "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Singing bowl wall (Prompt 40 stage 3a): build a configurable bowl of revolution (rim radius, height, wall thickness along the profile, closed bottom, material) on the layered 20-node solid, its modes "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000255"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "ed0cb83d360d6f4f613a731cf2a03f359cd7a924",
+      "at": "2026-12-05T09:27:14.784632+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md",
+        "docs/mechanics/LAYERED_SOLIDS.md",
+        "docs/mechanics/STRUCTURAL_MECHANICS.md",
+        "docs/physics/SINGING_BOWL.md",
+        "docs/requirements/matter_fabricator.md",
+        "docs/requirements/requirements.txt",
+        "src/core/coupling/SingingBowl.cpp",
+        "src/core/coupling/SingingBowl.h",
+        "src/core/mechanics/StructuralModel.cpp",
+        "src/core/mechanics/StructuralModel.h",
+        "tests/core/test_singing_bowl.cpp",
+        "work/active/WORK-000255-the-singing-bowl-s-wall-a-closed-bowl-of.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T09:42:13.841872+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000255",
+        "at": "2026-12-05T09:42:09.313006+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e662595d15554a1966784555eec2ff9cd30e77c9ade1828c58cd3a560e0ca48f",
+        "test_runs": [
+          "20261205T042938-2765595"
+        ]
+      }
+    ]
+  }
+}
