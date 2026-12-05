@@ -90,6 +90,7 @@ development-control system, not the application.
 | [ADR-000277](docs/decisions/ADR-000277-cmake-verified-periodically-on-master.md) | CMake verified periodically on master, not in each ticket's t2; batching small tickets (process change) | ACCEPTED |
 | [ADR-000294](docs/decisions/ADR-000294-programmable-physical-computing.md) | Programmable physical computing (Prompt 37): material states of field-programmable materials program a computing network's elements, by reference at the materials' revisions; calibration makes revisions; the full wave carries a programmed element as a lumped boundary | Prompt 37 |
 | [ADR-000285](docs/decisions/ADR-000285-repository-content-tests-run-on-every-run.md) | The scripts tests that read repository content run in `audits/repository` on every run, never CACHED (process change) | ACCEPTED |
+| [ADR-000295](docs/decisions/ADR-000295-removing-a-job-listener-waits-for-a-call-in-progress.md) | Removing a job listener waits for a call in progress on another thread, so a session may be destroyed once it returns: the cause of the intermittent heap corruption in the core tests under load; amends ADR-000231 | ACCEPTED |
 
 ## Deviations from requests
 

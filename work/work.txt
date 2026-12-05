@@ -183,3 +183,4 @@ WORK-000191 | completed | Visualization workspace in the application and the Dem
 WORK-000166 | completed | Record the atomistic-to-continuum bridge as a workflow ending in a derived revision | completed/WORK-000166-record-the-atomistic-to-continuum-bridge.md | RES-MSC-020 | VER-000185
 WORK-000167 | completed | Connect the laboratory to architectures: specimen records, cell-property model, as-built plans | completed/WORK-000167-connect-the-laboratory-to-architectures.md | RES-FAM-052 | VER-000186
 WORK-000168 | completed | Apply a kept calibration of an architecture as a derived revision, never in place | completed/WORK-000168-apply-a-kept-calibration-of-an-architect.md | RES-FAM-053 | VER-000187
+WORK-000177 | active | Job listener outlives its owner: heap corruption in the core tests under load | active/WORK-000177-job-listener-outlives-its-owner-heap-cor.md | RES-APP-017 | pending
