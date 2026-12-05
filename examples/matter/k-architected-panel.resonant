@@ -1,0 +1,1967 @@
+{
+  "application": {
+    "name": "Resonant",
+    "version": "0.1.0"
+  },
+  "extensions": {
+    "matter": {
+      "architectures": [
+        {
+          "adaptive": {
+            "controlInput": "",
+            "kind": "static",
+            "reversible": null,
+            "states": []
+          },
+          "description": "Two 1 mm aluminium skins on a 10 mm cubic lattice core printed by powder-bed fusion, densest at the skins (solid fraction 0.12) and lightest at the mid-plane (0.06), with a 0.2 mm PZT-5A sensing skin bonded on top.",
+          "features": [
+            {
+              "count": null,
+              "dimensions": {
+                "cellSize": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.0025
+                },
+                "strutDiameter": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.000422
+                }
+              },
+              "distribution": "graded",
+              "family": "cubic",
+              "function": "",
+              "geometryRevision": "",
+              "geometrySource": "",
+              "id": "core-lattice",
+              "kind": "lattice",
+              "materialId": "mat-fam-al6061",
+              "name": "core-lattice",
+              "note": "the struts thicken from 0.42 mm at the mid-plane (solid fraction 0.06) to 0.61 mm at the skins (0.12), as the field fld-core-solid states; the dimension given is the thinnest strut, the one the printer must make",
+              "orientation": null,
+              "position": {},
+              "region": "core",
+              "shape": "strut-network",
+              "substance": "",
+              "unitCell": "",
+              "volumeFraction": null
+            }
+          ],
+          "fields": [
+            {
+              "axis": "stack",
+              "exponent": 1.0,
+              "from": 0.12,
+              "id": "fld-core-solid",
+              "kind": "power-law",
+              "measure": "distance",
+              "note": "a graded strut diameter: the lattice is densest at the skins, where the bending stress is highest; its mean solid fraction is 0.09, as in the uniform core",
+              "process": "proc-pbf-al",
+              "property": "fraction:solid",
+              "provenance": "assumed",
+              "realizable": true,
+              "region": "core",
+              "table": [],
+              "to": 0.06,
+              "unit": ""
+            }
+          ],
+          "functions": [
+            {
+              "id": "f-carry",
+              "kind": "load-bearing",
+              "name": "Carry the load",
+              "note": "",
+              "regions": [
+                "skin-lower",
+                "core",
+                "skin-upper"
+              ],
+              "stages": [],
+              "targets": {}
+            },
+            {
+              "id": "f-sense",
+              "kind": "sensing",
+              "name": "Sense strain",
+              "note": "",
+              "regions": [
+                "sensor"
+              ],
+              "stages": [],
+              "targets": {}
+            }
+          ],
+          "id": "ap-graded",
+          "interfaces": [
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-lower-core",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lower skin to lattice (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "skin-lower",
+                "core"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-core-upper",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lattice to upper skin (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "core",
+                "skin-upper"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-upper-sensor",
+              "models": [
+                {
+                  "kind": "finite-stiffness",
+                  "parameters": {
+                    "normalStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 10000000000000.0
+                    },
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 25000000.0
+                    },
+                    "shearStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 4000000000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 15000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "perfect",
+                  "parameters": {}
+                }
+              ],
+              "name": "Upper skin to sensor (epoxy bond line)",
+              "note": "",
+              "preparation": "bonded with epoxy",
+              "regions": [
+                "skin-upper",
+                "sensor"
+              ],
+              "residualStress": null
+            }
+          ],
+          "name": "AP-1: graded lattice core",
+          "note": "",
+          "objects": [
+            "ex-fam-frame"
+          ],
+          "parent": "",
+          "processes": [
+            {
+              "constraints": {
+                "dimensionalTolerance": 5e-05,
+                "emptiesEnclosedVoids": true,
+                "featureKinds": [
+                  "lattice"
+                ],
+                "materialClasses": [
+                  "metal"
+                ],
+                "maxBridgeLength": 0.005,
+                "maxDimension": 0.25,
+                "minFeatureSize": 0.0003,
+                "minLayerThickness": 3e-05,
+                "minSelfSupportingAngle": 0.7853981633974483,
+                "minStrutDiameter": 0.0004,
+                "source": "illustrative process limits for the example; not a machine's specification"
+              },
+              "id": "proc-pbf-al",
+              "kind": "powder-bed-fusion",
+              "name": "Laser powder-bed fusion (aluminium)",
+              "note": "",
+              "parameters": {
+                "buildDirection": [
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "constraints": {
+                "maxDimension": 1.0,
+                "minWallThickness": 0.0005,
+                "source": "illustrative limits for machining rolled aluminium sheet"
+              },
+              "id": "proc-sheet",
+              "kind": "machining",
+              "name": "Rolled sheet, machined to size",
+              "note": "",
+              "parameters": {}
+            },
+            {
+              "constraints": {
+                "materialClasses": [
+                  "piezoelectric"
+                ],
+                "maxLayerThickness": 0.001,
+                "minLayerThickness": 0.0001,
+                "source": "illustrative limits of an adhesive bonding step",
+                "substrateClasses": [
+                  "metal"
+                ]
+              },
+              "id": "proc-bond-sensor",
+              "kind": "lamination",
+              "name": "Bonding the sensing skin",
+              "note": "",
+              "parameters": {}
+            }
+          ],
+          "provenance": "unstated",
+          "records": [],
+          "regions": [
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-lower",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Lower skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [
+                  {
+                    "formula": "",
+                    "fraction": 0.09,
+                    "fractionUncertainty": null,
+                    "id": "solid",
+                    "materialClass": "metal",
+                    "materialId": "mat-fam-al6061",
+                    "substance": ""
+                  },
+                  {
+                    "formula": "",
+                    "fraction": 0.91,
+                    "fractionUncertainty": null,
+                    "id": "pores",
+                    "materialClass": "void",
+                    "materialId": "",
+                    "substance": "void"
+                  }
+                ],
+                "kind": "cellular",
+                "matrix": "solid",
+                "method": "gibson-ashby-open-cell, hashin-shtrikman-upper",
+                "note": "Gibson-Ashby for the stiffness of the open cells; the conductivity only as its upper bound"
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "core",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "",
+              "microstructure": null,
+              "name": "Graded lattice core",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-pbf-al",
+              "properties": {},
+              "role": "damping",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-upper",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Upper skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {
+                "piezoelectric": {
+                  "poling": "+3",
+                  "values": {
+                    "d31": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d32": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d33": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": 3.74e-10
+                    },
+                    "eps33T": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "",
+                      "value": 1700.0
+                    }
+                  }
+                }
+              },
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "sensor",
+              "limits": {},
+              "materialClass": "piezoelectric",
+              "materialId": "mat-fam-pzt5a",
+              "microstructure": null,
+              "name": "Sensing skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-bond-sensor",
+              "properties": {},
+              "role": "sensing",
+              "subvolume": {}
+            }
+          ],
+          "representation": "idealized",
+          "stacks": [
+            {
+              "axis": "+z",
+              "id": "st-panel",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sensor.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "sensor",
+                  "thickness": 0.0002,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Panel through its thickness",
+              "object": "ex-fam-frame",
+              "width": 0.1
+            }
+          ]
+        },
+        {
+          "adaptive": {
+            "controlInput": "",
+            "kind": "static",
+            "reversible": null,
+            "states": []
+          },
+          "description": "The same panel with a uniform lattice core of the same mass: solid fraction 0.09 through the thickness.",
+          "features": [
+            {
+              "count": null,
+              "dimensions": {
+                "cellSize": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.0025
+                },
+                "strutDiameter": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.000521
+                }
+              },
+              "distribution": "periodic",
+              "family": "cubic",
+              "function": "",
+              "geometryRevision": "",
+              "geometrySource": "",
+              "id": "core-lattice",
+              "kind": "lattice",
+              "materialId": "mat-fam-al6061",
+              "name": "core-lattice",
+              "note": "uniform struts of 0.52 mm: solid fraction 0.09 everywhere, the graded core's mean",
+              "orientation": null,
+              "position": {},
+              "region": "core",
+              "shape": "strut-network",
+              "substance": "",
+              "unitCell": "",
+              "volumeFraction": null
+            }
+          ],
+          "fields": [],
+          "functions": [
+            {
+              "id": "f-carry",
+              "kind": "load-bearing",
+              "name": "Carry the load",
+              "note": "",
+              "regions": [
+                "skin-lower",
+                "core",
+                "skin-upper"
+              ],
+              "stages": [],
+              "targets": {}
+            },
+            {
+              "id": "f-sense",
+              "kind": "sensing",
+              "name": "Sense strain",
+              "note": "",
+              "regions": [
+                "sensor"
+              ],
+              "stages": [],
+              "targets": {}
+            }
+          ],
+          "history": [
+            {
+              "basis": "",
+              "changes": [],
+              "date": "",
+              "evidence": [],
+              "from": "",
+              "note": "the definition of 'ap-graded' this lineage starts from",
+              "reason": "original",
+              "revision": "0a1bcbed0d115929"
+            },
+            {
+              "basis": "",
+              "changes": [
+                "description changed",
+                "features: 'core-lattice' changed (dimensions, distribution, note)",
+                "fields: 'fld-core-solid' removed"
+              ],
+              "date": "2026-12-05T05:41:34Z",
+              "evidence": [],
+              "from": "ap-graded@0a1bcbed0d115929",
+              "note": "",
+              "reason": "alternative",
+              "revision": "a4c86da72898a3c8"
+            }
+          ],
+          "id": "ap-uniform",
+          "interfaces": [
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-lower-core",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lower skin to lattice (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "skin-lower",
+                "core"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-core-upper",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lattice to upper skin (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "core",
+                "skin-upper"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-upper-sensor",
+              "models": [
+                {
+                  "kind": "finite-stiffness",
+                  "parameters": {
+                    "normalStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 10000000000000.0
+                    },
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 25000000.0
+                    },
+                    "shearStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 4000000000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 15000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "perfect",
+                  "parameters": {}
+                }
+              ],
+              "name": "Upper skin to sensor (epoxy bond line)",
+              "note": "",
+              "preparation": "bonded with epoxy",
+              "regions": [
+                "skin-upper",
+                "sensor"
+              ],
+              "residualStress": null
+            }
+          ],
+          "name": "AP-1 alternative: uniform lattice core",
+          "note": "",
+          "objects": [
+            "ex-fam-frame"
+          ],
+          "parent": "ap-graded",
+          "processes": [
+            {
+              "constraints": {
+                "dimensionalTolerance": 5e-05,
+                "emptiesEnclosedVoids": true,
+                "featureKinds": [
+                  "lattice"
+                ],
+                "materialClasses": [
+                  "metal"
+                ],
+                "maxBridgeLength": 0.005,
+                "maxDimension": 0.25,
+                "minFeatureSize": 0.0003,
+                "minLayerThickness": 3e-05,
+                "minSelfSupportingAngle": 0.7853981633974483,
+                "minStrutDiameter": 0.0004,
+                "source": "illustrative process limits for the example; not a machine's specification"
+              },
+              "id": "proc-pbf-al",
+              "kind": "powder-bed-fusion",
+              "name": "Laser powder-bed fusion (aluminium)",
+              "note": "",
+              "parameters": {
+                "buildDirection": [
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "constraints": {
+                "maxDimension": 1,
+                "minWallThickness": 0.0005,
+                "source": "illustrative limits for machining rolled aluminium sheet"
+              },
+              "id": "proc-sheet",
+              "kind": "machining",
+              "name": "Rolled sheet, machined to size",
+              "note": "",
+              "parameters": {}
+            },
+            {
+              "constraints": {
+                "materialClasses": [
+                  "piezoelectric"
+                ],
+                "maxLayerThickness": 0.001,
+                "minLayerThickness": 0.0001,
+                "source": "illustrative limits of an adhesive bonding step",
+                "substrateClasses": [
+                  "metal"
+                ]
+              },
+              "id": "proc-bond-sensor",
+              "kind": "lamination",
+              "name": "Bonding the sensing skin",
+              "note": "",
+              "parameters": {}
+            }
+          ],
+          "provenance": "unstated",
+          "records": [],
+          "regions": [
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-lower",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Lower skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [
+                  {
+                    "formula": "",
+                    "fraction": 0.09,
+                    "fractionUncertainty": null,
+                    "id": "solid",
+                    "materialClass": "metal",
+                    "materialId": "mat-fam-al6061",
+                    "substance": ""
+                  },
+                  {
+                    "formula": "",
+                    "fraction": 0.91,
+                    "fractionUncertainty": null,
+                    "id": "pores",
+                    "materialClass": "void",
+                    "materialId": "",
+                    "substance": "void"
+                  }
+                ],
+                "kind": "cellular",
+                "matrix": "solid",
+                "method": "gibson-ashby-open-cell, hashin-shtrikman-upper",
+                "note": "Gibson-Ashby for the stiffness of the open cells; the conductivity only as its upper bound"
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "core",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "",
+              "microstructure": null,
+              "name": "Graded lattice core",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-pbf-al",
+              "properties": {},
+              "role": "damping",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-upper",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Upper skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {
+                "piezoelectric": {
+                  "poling": "+3",
+                  "values": {
+                    "d31": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d32": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d33": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": 3.74e-10
+                    },
+                    "eps33T": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "",
+                      "value": 1700.0
+                    }
+                  }
+                }
+              },
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "sensor",
+              "limits": {},
+              "materialClass": "piezoelectric",
+              "materialId": "mat-fam-pzt5a",
+              "microstructure": null,
+              "name": "Sensing skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-bond-sensor",
+              "properties": {},
+              "role": "sensing",
+              "subvolume": {}
+            }
+          ],
+          "representation": "idealized",
+          "stacks": [
+            {
+              "axis": "+z",
+              "id": "st-panel",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sensor.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "sensor",
+                  "thickness": 0.0002,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Panel through its thickness",
+              "object": "ex-fam-frame",
+              "width": 0.1
+            }
+          ]
+        },
+        {
+          "adaptive": {
+            "controlInput": "",
+            "kind": "static",
+            "reversible": null,
+            "states": []
+          },
+          "description": "The graded panel in a lattice of 1 mm cells: ten cells across the core, so the continuum model of the core holds, but struts from 0.17 to 0.24 mm, thinner than the 0.4 mm the printer makes.",
+          "features": [
+            {
+              "count": null,
+              "dimensions": {
+                "cellSize": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.001
+                },
+                "strutDiameter": {
+                  "provenance": "assumed",
+                  "source": "",
+                  "uncertainty": null,
+                  "unit": "m",
+                  "value": 0.000169
+                }
+              },
+              "distribution": "graded",
+              "family": "cubic",
+              "function": "",
+              "geometryRevision": "",
+              "geometrySource": "",
+              "id": "core-lattice",
+              "kind": "lattice",
+              "materialId": "mat-fam-al6061",
+              "name": "core-lattice",
+              "note": "the same grading in 1 mm cells: struts from 0.17 mm at the mid-plane to 0.24 mm at the skins",
+              "orientation": null,
+              "position": {},
+              "region": "core",
+              "shape": "strut-network",
+              "substance": "",
+              "unitCell": "",
+              "volumeFraction": null
+            }
+          ],
+          "fields": [
+            {
+              "axis": "stack",
+              "exponent": 1.0,
+              "from": 0.12,
+              "id": "fld-core-solid",
+              "kind": "power-law",
+              "measure": "distance",
+              "note": "a graded strut diameter: the lattice is densest at the skins, where the bending stress is highest; its mean solid fraction is 0.09, as in the uniform core",
+              "process": "proc-pbf-al",
+              "property": "fraction:solid",
+              "provenance": "assumed",
+              "realizable": true,
+              "region": "core",
+              "table": [],
+              "to": 0.06,
+              "unit": ""
+            }
+          ],
+          "functions": [
+            {
+              "id": "f-carry",
+              "kind": "load-bearing",
+              "name": "Carry the load",
+              "note": "",
+              "regions": [
+                "skin-lower",
+                "core",
+                "skin-upper"
+              ],
+              "stages": [],
+              "targets": {}
+            },
+            {
+              "id": "f-sense",
+              "kind": "sensing",
+              "name": "Sense strain",
+              "note": "",
+              "regions": [
+                "sensor"
+              ],
+              "stages": [],
+              "targets": {}
+            }
+          ],
+          "history": [
+            {
+              "basis": "",
+              "changes": [],
+              "date": "",
+              "evidence": [],
+              "from": "",
+              "note": "the definition of 'ap-graded' this lineage starts from",
+              "reason": "original",
+              "revision": "0a1bcbed0d115929"
+            },
+            {
+              "basis": "",
+              "changes": [
+                "description changed",
+                "features: 'core-lattice' changed (dimensions, note)"
+              ],
+              "date": "2026-12-05T05:41:34Z",
+              "evidence": [],
+              "from": "ap-graded@0a1bcbed0d115929",
+              "note": "",
+              "reason": "alternative",
+              "revision": "e1cf41279ab74e78"
+            }
+          ],
+          "id": "ap-fine",
+          "interfaces": [
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-lower-core",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lower skin to lattice (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "skin-lower",
+                "core"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-core-upper",
+              "models": [
+                {
+                  "kind": "perfect-bonding",
+                  "parameters": {
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 8000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint between a skin and a lattice",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 6000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "thermal-contact-resistance",
+                  "parameters": {
+                    "resistance": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a brazed joint",
+                      "uncertainty": null,
+                      "unit": "m^2 K/W",
+                      "value": 0.0001
+                    }
+                  }
+                }
+              ],
+              "name": "Lattice to upper skin (brazed)",
+              "note": "",
+              "preparation": "vacuum brazed",
+              "regions": [
+                "core",
+                "skin-upper"
+              ],
+              "residualStress": null
+            },
+            {
+              "adhesionEnergy": null,
+              "chemicalCompatibility": "",
+              "defects": [],
+              "id": "i-upper-sensor",
+              "models": [
+                {
+                  "kind": "finite-stiffness",
+                  "parameters": {
+                    "normalStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 10000000000000.0
+                    },
+                    "normalStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 25000000.0
+                    },
+                    "shearStiffness": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: a 0.1 mm epoxy bond line",
+                      "uncertainty": null,
+                      "unit": "Pa/m",
+                      "value": 4000000000000.0
+                    },
+                    "shearStrength": {
+                      "provenance": "illustrative",
+                      "source": "illustrative: an epoxy bond",
+                      "uncertainty": null,
+                      "unit": "Pa",
+                      "value": 15000000.0
+                    }
+                  }
+                },
+                {
+                  "kind": "perfect",
+                  "parameters": {}
+                }
+              ],
+              "name": "Upper skin to sensor (epoxy bond line)",
+              "note": "",
+              "preparation": "bonded with epoxy",
+              "regions": [
+                "skin-upper",
+                "sensor"
+              ],
+              "residualStress": null
+            }
+          ],
+          "name": "AP-1 alternative: fine lattice (1 mm cells)",
+          "note": "",
+          "objects": [
+            "ex-fam-frame"
+          ],
+          "parent": "ap-graded",
+          "processes": [
+            {
+              "constraints": {
+                "dimensionalTolerance": 5e-05,
+                "emptiesEnclosedVoids": true,
+                "featureKinds": [
+                  "lattice"
+                ],
+                "materialClasses": [
+                  "metal"
+                ],
+                "maxBridgeLength": 0.005,
+                "maxDimension": 0.25,
+                "minFeatureSize": 0.0003,
+                "minLayerThickness": 3e-05,
+                "minSelfSupportingAngle": 0.7853981633974483,
+                "minStrutDiameter": 0.0004,
+                "source": "illustrative process limits for the example; not a machine's specification"
+              },
+              "id": "proc-pbf-al",
+              "kind": "powder-bed-fusion",
+              "name": "Laser powder-bed fusion (aluminium)",
+              "note": "",
+              "parameters": {
+                "buildDirection": [
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "constraints": {
+                "maxDimension": 1,
+                "minWallThickness": 0.0005,
+                "source": "illustrative limits for machining rolled aluminium sheet"
+              },
+              "id": "proc-sheet",
+              "kind": "machining",
+              "name": "Rolled sheet, machined to size",
+              "note": "",
+              "parameters": {}
+            },
+            {
+              "constraints": {
+                "materialClasses": [
+                  "piezoelectric"
+                ],
+                "maxLayerThickness": 0.001,
+                "minLayerThickness": 0.0001,
+                "source": "illustrative limits of an adhesive bonding step",
+                "substrateClasses": [
+                  "metal"
+                ]
+              },
+              "id": "proc-bond-sensor",
+              "kind": "lamination",
+              "name": "Bonding the sensing skin",
+              "note": "",
+              "parameters": {}
+            }
+          ],
+          "provenance": "unstated",
+          "records": [],
+          "regions": [
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-lower",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Lower skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [
+                  {
+                    "formula": "",
+                    "fraction": 0.09,
+                    "fractionUncertainty": null,
+                    "id": "solid",
+                    "materialClass": "metal",
+                    "materialId": "mat-fam-al6061",
+                    "substance": ""
+                  },
+                  {
+                    "formula": "",
+                    "fraction": 0.91,
+                    "fractionUncertainty": null,
+                    "id": "pores",
+                    "materialClass": "void",
+                    "materialId": "",
+                    "substance": "void"
+                  }
+                ],
+                "kind": "cellular",
+                "matrix": "solid",
+                "method": "gibson-ashby-open-cell, hashin-shtrikman-upper",
+                "note": "Gibson-Ashby for the stiffness of the open cells; the conductivity only as its upper bound"
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "core",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "",
+              "microstructure": null,
+              "name": "Graded lattice core",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-pbf-al",
+              "properties": {},
+              "role": "damping",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {},
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "skin-upper",
+              "limits": {},
+              "materialClass": "metal",
+              "materialId": "mat-fam-al6061",
+              "microstructure": null,
+              "name": "Upper skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-sheet",
+              "properties": {},
+              "role": "load-bearing",
+              "subvolume": {}
+            },
+            {
+              "anisotropic": {
+                "piezoelectric": {
+                  "poling": "+3",
+                  "values": {
+                    "d31": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d32": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": -1.71e-10
+                    },
+                    "d33": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "C/N",
+                      "value": 3.74e-10
+                    },
+                    "eps33T": {
+                      "provenance": "literature",
+                      "source": "PZT-5A (Navy type II) handbook coefficients; a bulk ceramic, not a measured batch",
+                      "uncertainty": null,
+                      "unit": "",
+                      "value": 1700.0
+                    }
+                  }
+                }
+              },
+              "composition": {
+                "basis": "volume",
+                "constituents": [],
+                "kind": "homogeneous",
+                "matrix": "",
+                "method": "",
+                "note": ""
+              },
+              "extent": "layer",
+              "functions": [],
+              "id": "sensor",
+              "limits": {},
+              "materialClass": "piezoelectric",
+              "materialId": "mat-fam-pzt5a",
+              "microstructure": null,
+              "name": "Sensing skin",
+              "note": "",
+              "object": "ex-fam-frame",
+              "operating": {},
+              "orientation": null,
+              "phases": [],
+              "process": "proc-bond-sensor",
+              "properties": {},
+              "role": "sensing",
+              "subvolume": {}
+            }
+          ],
+          "representation": "idealized",
+          "stacks": [
+            {
+              "axis": "+z",
+              "id": "st-panel",
+              "layers": [
+                {
+                  "angle": 0.0,
+                  "id": "skin-lower.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-lower",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "core.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "core",
+                  "thickness": 0.01,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "skin-upper.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "skin-upper",
+                  "thickness": 0.001,
+                  "thicknessUncertainty": null
+                },
+                {
+                  "angle": 0.0,
+                  "id": "sensor.0",
+                  "pattern": {
+                    "end": 1.0,
+                    "featureSize": 0.0,
+                    "fill": 1.0,
+                    "gap": 0.0,
+                    "kind": "uniform",
+                    "note": "",
+                    "period": 0.0,
+                    "segments": 1,
+                    "start": 0.0
+                  },
+                  "region": "sensor",
+                  "thickness": 0.0002,
+                  "thicknessUncertainty": null
+                }
+              ],
+              "length": 0.2,
+              "name": "Panel through its thickness",
+              "object": "ex-fam-frame",
+              "width": 0.1
+            }
+          ]
+        }
+      ],
+      "comparisons": [],
+      "format": "resonant.matter",
+      "version": 1
+    }
+  },
+  "format": "resonant-project",
+  "materials": [
+    {
+      "description": "Representative handbook values for the architected-matter examples.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 2700.0
+          },
+          "soundSpeed": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 6320.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 25000000.0
+          },
+          "lossTangent": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.0
+          },
+          "relativePermeability": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 2700.0
+          },
+          "lossFactor": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.001
+          },
+          "poissonsRatio": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.33
+          },
+          "youngsModulus": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 69000000000.0
+          }
+        },
+        "thermal": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 2700.0
+          },
+          "specificHeat": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 896.0
+          },
+          "thermalConductivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 167.0
+          },
+          "thermalExpansion": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 2.36e-05
+          }
+        }
+      },
+      "id": "mat-fam-al6061",
+      "name": "Aluminium 6061"
+    },
+    {
+      "description": "Representative handbook values for the architected-matter examples.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 7750.0
+          },
+          "soundSpeed": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 4350.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1e-10
+          },
+          "lossTangent": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.02
+          },
+          "relativePermeability": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1700.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 7750.0
+          },
+          "lossFactor": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.012
+          },
+          "poissonsRatio": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 0.35
+          },
+          "youngsModulus": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 61000000000.0
+          }
+        },
+        "thermal": {
+          "density": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 7750.0
+          },
+          "specificHeat": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 420.0
+          },
+          "thermalConductivity": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 1.1
+          },
+          "thermalExpansion": {
+            "provenance": "literature",
+            "source": "representative handbook value (example data; not a supplier's data sheet)",
+            "value": 4e-06
+          }
+        }
+      },
+      "id": "mat-fam-pzt5a",
+      "name": "PZT-5A (bulk ceramic)"
+    }
+  ],
+  "project": {
+    "createdUtc": "2026-11-28T00:00:00Z",
+    "id": "ex-fam-k",
+    "modifiedUtc": "2026-12-05T05:41:34Z",
+    "name": "AP-1 architected sandwich panel"
+  },
+  "scene": {
+    "objects": [
+      {
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "depth": 0.1,
+            "height": 0.0122,
+            "width": 0.2
+          }
+        },
+        "id": "ex-fam-frame",
+        "material": "mat-fam-al6061",
+        "name": "Panel",
+        "transform": {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "type": "geometry",
+        "visible": false
+      }
+    ]
+  },
+  "schemaVersion": 1,
+  "simulations": [],
+  "units": {
+    "angle": "rad",
+    "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+    "frequency": "Hz",
+    "length": "m",
+    "mass": "kg",
+    "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+    "time": "s"
+  }
+}

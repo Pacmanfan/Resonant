@@ -46,6 +46,7 @@ public:
     int plottedPoints() const;
     QString manufactureStatus() const;
     int manufactureRows() const;
+    QString manufactureCell(int row, int column) const;
     QString exploreText() const;
     int compareRows() const;
     int compareColumns() const;
@@ -61,6 +62,10 @@ public:
     void setMicrostructureOptions(const QString& options);
     QPushButton* visualizeButton() const;
     QString visualizationText() const;
+    QStringList lastRegistered() const { return lastRegistered_; }  // the dataset ids of the last registration
+    // The last 3D view drawn, without its geometry: field (key, label, unit, sampling, source, range), regions,
+    // interfaces with their models, the number of directions, elements, notes; empty after a refusal.
+    const nlohmann::json& lastView() const { return lastView_; }
     // What was registered: the service's report (rows, levels, manufacturing, warnings) and the ids, or why nothing was.
     void setVisualizationResult(const nlohmann::json& report, const QStringList& registered);
     void setVisualizationError(const QString& message);
@@ -76,6 +81,20 @@ public:
     int historyRows() const;
     QString historyDerived() const;
     QString currentTabTitle() const;
+    // A tab by its title ("Regions", "Stack", "3D View", ...), a stack by its id; false when there is none.
+    bool showTab(const QString& title);
+    // Takes the stack's body out of the viewport, as the 3D View tab's Clear button does.
+    void clearView();
+    bool selectStack(const QString& id);
+    // The architectures side by side with the stack analyses named (empty: the service's defaults), in the
+    // Compare tab (REQ-CHAT-20261128-050); the result stays readable as lastComparison().
+    bool compareArchitectures(const QStringList& ids, const nlohmann::json& analyses);
+    const nlohmann::json& lastComparison() const { return lastComparison_; }
+    // The last analysis the Analyze tab ran (empty after a refusal).
+    const nlohmann::json& lastAnalysis() const { return lastAnalysis_; }
+    // An evaluation of the architecture (scale separation, finite cells, ...) written out in the Explore
+    // tab: each criterion with its status, value and message, then the notes (REQ-CHAT-20261128-050).
+    void showEvaluation(const QString& operation, const nlohmann::json& result);
     // Writes the CAD file (as the Export button does, without its file dialog); returns an error or empty.
     QString exportCadTo(const QString& path, const QString& format);
     MatterEditorDialog* showEditor();
@@ -97,6 +116,10 @@ private:
     void goToSelectedStep();
     nlohmann::json current_ = nlohmann::json::object();
     nlohmann::json workspace_ = nlohmann::json::object();
+    nlohmann::json lastComparison_ = nlohmann::json::object();
+    nlohmann::json lastAnalysis_ = nlohmann::json::object();
+    nlohmann::json lastView_ = nlohmann::json::object();
+    QStringList lastRegistered_;
     MatterEditorDialog* editor_ = nullptr;
     std::unique_ptr<Ui::MatterPanel> ui_;
     MatterController* controller_ = nullptr;

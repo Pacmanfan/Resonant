@@ -1,0 +1,320 @@
+{
+ "datasets": [],
+ "demonstration": "demo-k-architected-matter",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "K. Architected Matter",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-05T05:36:14Z",
+  "mode": "unattended",
+  "profile": "demo-k-architected-matter",
+  "profileVersion": "1",
+  "project": "examples/matter/k-architected-panel.resonant",
+  "projectSha256": "da5e926c41b2c18780e4f1e9167de591d82adba6b4a2395408520665f2dde029",
+  "sequence": "demo-k-architected-matter",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-05T05:36:06Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "demo-k-1-material.png",
+  "demo-k-2-layers.png",
+  "demo-k-2-lattice.png",
+  "demo-k-3-interfaces.png",
+  "demo-k-3-interface-response.png",
+  "demo-k-4-graded.png",
+  "demo-k-4-modulus.png",
+  "demo-k-5-model.png",
+  "demo-k-5-tensor.png",
+  "demo-k-5-validity.png",
+  "demo-k-6-stress.png",
+  "demo-k-6-deformation.png",
+  "demo-k-7-thermal.png",
+  "demo-k-8-concentration.png",
+  "demo-k-9-feasible.png",
+  "demo-k-9-too-thin.png",
+  "demo-k-10-compare.png"
+ ],
+ "steps": [
+  {
+   "action": "run",
+   "id": "material-view",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "layers-view",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "lattice",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "10 dataset(s) in the visualization workspace:\n- component (homogenized): thermal_conductivity, thermal_conductivity-directional\n- representative (resolved): phase\n- cell (resolved): phase, interfaces, temperature-gradient, heat-flux, unsupported\n- local (resolved): temperature-gradient, heat-flux\nManufacturing, thin: not-assessed (the minimum feature (300 um) spans fewer than four voxels of 104...",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "interfaces-view",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "graded",
+   "numbers": {
+    "directions": 48,
+    "elements": 432
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "graded-data",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "1 dataset(s) in the visualization workspace:\n- matter/ap-graded/st-panel/view",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "graded-check",
+   "numbers": {
+    "value": 175.5
+   },
+   "outcome": "done",
+   "text": "175.5 kg/m^3 within [150, 230] kg/m^3"
+  },
+  {
+   "action": "run",
+   "id": "graded-modulus",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "1 dataset(s) in the visualization workspace:\n- matter/ap-graded/st-panel/view",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "separation-check",
+   "numbers": {
+    "value": 4.0
+   },
+   "outcome": "done",
+   "text": "4 within [4, 9.99]"
+  },
+  {
+   "action": "run",
+   "id": "stress",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "deformation",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "deflection-check",
+   "numbers": {
+    "value": 0.000139936583833955
+   },
+   "outcome": "done",
+   "text": "0.000139937 m within [0.000136, 0.0005] m"
+  },
+  {
+   "action": "run",
+   "id": "thermal",
+   "numbers": {
+    "directions": 0,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "jump-check",
+   "numbers": {
+    "value": 5.753853726201054
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "5.75385 K within [1, 20] K"
+  },
+  {
+   "action": "run",
+   "id": "concentration",
+   "numbers": {
+    "directions": 48,
+    "elements": 240
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "stress-check",
+   "numbers": {
+    "value": 13296824.496943502
+   },
+   "outcome": "done",
+   "text": "1.32968e+07 Pa within [1e+06, 1e+08] Pa"
+  },
+  {
+   "action": "verify",
+   "id": "joint-check",
+   "numbers": {
+    "value": 0.275300326447058
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "0.2753 within [0, 1]"
+  },
+  {
+   "action": "run",
+   "id": "make",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "feasible",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "make-fine",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "infeasible",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "make-fine-map",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "5 dataset(s) in the visualization workspace:\n- component (homogenized): nothing yet: the effective tensor is computed with \"solve\": \"thermal\"\n- representative (resolved): phase\n- cell (resolved): phase, interfaces, thin-features, unsupported\nManufacturing, thin: violated\nManufacturing, support: violated\n- the voxel model does not resolve every phase: refine it (\"voxels\") before reading fields i...",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "mass-check",
+   "numbers": {
+    "value": 9.38
+   },
+   "outcome": "done",
+   "text": "9.38 kg/m^2 within [9.3, 9.45] kg/m^2"
+  },
+  {
+   "action": "verify",
+   "id": "stiffness-check",
+   "numbers": {
+    "value": 0.00013243542433948513
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "0.000132435 m within [1e-05, 0.000136] m"
+  }
+ ],
+ "verification": [
+  {
+   "description": "the lightest elements, at the mid-plane of the core, are below its mean density",
+   "id": "graded-check",
+   "message": "175.5 kg/m^3 within [150, 230] kg/m^3",
+   "passed": true,
+   "unit": "kg/m^3",
+   "value": 175.5
+  },
+  {
+   "description": "the core holds between four and ten cells across its thickness",
+   "id": "separation-check",
+   "message": "4 within [4, 9.99]",
+   "passed": true,
+   "unit": "",
+   "value": 4.0
+  },
+  {
+   "description": "the largest displacement is a fraction of a millimetre",
+   "id": "deflection-check",
+   "message": "0.000139937 m within [0.000136, 0.0005] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.000139936583833955
+  },
+  {
+   "description": "each brazed joint takes a jump of a few kelvin",
+   "id": "jump-check",
+   "message": "5.75385 K within [1, 20] K",
+   "passed": true,
+   "unit": "K",
+   "value": 5.753853726201054
+  },
+  {
+   "description": "the highest von Mises stress, in the skins, is far below the yield strength of the alloy",
+   "id": "stress-check",
+   "message": "1.32968e+07 Pa within [1e+06, 1e+08] Pa",
+   "passed": true,
+   "unit": "Pa",
+   "value": 13296824.496943502
+  },
+  {
+   "description": "the most loaded joint stays below the initiation of failure",
+   "id": "joint-check",
+   "message": "0.2753 within [0, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.275300326447058
+  },
+  {
+   "description": "the graded panel has the mass of the uniform one",
+   "id": "mass-check",
+   "message": "9.38 kg/m^2 within [9.3, 9.45] kg/m^2",
+   "passed": true,
+   "unit": "kg/m^2",
+   "value": 9.38
+  },
+  {
+   "description": "the uniform core of the same mass bends less than AP-1 (0.14 mm)",
+   "id": "stiffness-check",
+   "message": "0.000132435 m within [1e-05, 0.000136] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.00013243542433948513
+  }
+ ],
+ "version": 1
+}

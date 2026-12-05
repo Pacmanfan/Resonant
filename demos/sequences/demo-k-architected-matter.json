@@ -1,0 +1,1320 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-k-architected-matter",
+ "sequenceVersion": "1",
+ "name": "K. Architected Matter",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open AP-1, the architected sandwich panel",
+   "params": {
+    "path": "examples/matter/k-architected-panel.resonant"
+   },
+   "timeoutSeconds": 120,
+   "narration": "This is an aluminium sandwich panel twenty centimetres long and twelve millimetres thick. Its behaviour does not come from aluminium alone: it comes from how the material is organized inside it.",
+   "caption": {
+    "text": "The example project: one panel, its architecture and two alternatives of it. A design studied by calculation, not a built part.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Matter panel beside the viewport",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 620
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "material",
+   "action": "show",
+   "description": "Scene 1 - the material and its architecture",
+   "params": {
+    "panel": "matter",
+    "tab": "Regions",
+    "architecture": "ap-graded"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The panel is described as an architecture: regions of material, each with its constituents, its process and its role. Two skins carry the bending, a lattice core keeps them apart, and a piezoelectric skin senses strain.",
+   "caption": {
+    "text": "The architecture AP-1 as the project states it: four regions, their materials and processes.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "material-view",
+   "action": "run",
+   "description": "Its three-dimensional body",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "",
+    "layers": {
+     "regions": true,
+     "layerBoundaries": false,
+     "interfaces": false,
+     "directions": false,
+     "field": false
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "This is the panel as the solver builds it: one body, meshed in quadratic elements, the same body every analysis of this demonstration solves.",
+   "caption": {
+    "text": "The region surfaces of the three-dimensional body of the stack. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "material-camera",
+   "action": "camera",
+   "description": "The whole panel",
+   "params": {
+    "yaw": -20,
+    "pitch": 30,
+    "distance": 0.4,
+    "target": [
+     0.1,
+     0.05,
+     0.0
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "material-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-1-material.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "layers-tab",
+   "action": "show",
+   "description": "Scene 2 - its regions and layers",
+   "params": {
+    "panel": "matter",
+    "tab": "Stack",
+    "architecture": "ap-graded",
+    "stack": "st-panel"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Through its thickness the panel is four layers: a one-millimetre lower skin, a ten-millimetre lattice core, a one-millimetre upper skin and a fifth of a millimetre of PZT on top.",
+   "caption": {
+    "text": "The stack: layer, region, thickness. As stated in the project.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "layers-view",
+   "action": "run",
+   "description": "The layer boundaries on the body",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "",
+    "layers": {
+     "regions": true,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": false
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The lines where one layer meets the next run around the body. The core is not solid aluminium: inside it is a lattice.",
+   "caption": {
+    "text": "Layer boundaries where two layers meet on the outer surface. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "layers-camera",
+   "action": "camera",
+   "description": "Close to its edge",
+   "params": {
+    "yaw": -75,
+    "pitch": 12,
+    "distance": 0.05,
+    "target": [
+     0.03,
+     0.0,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "layers-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-2-layers.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lattice",
+   "action": "run",
+   "description": "The lattice inside the core",
+   "params": {
+    "what": "matter.visualize",
+    "architecture": "ap-graded",
+    "options": {
+     "feature": "core-lattice",
+     "voxels": 24,
+     "repeat": 2,
+     "solve": "thermal",
+     "voidConductivity": 0.026,
+     "directional": true
+    },
+    "clearView": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "The core is a cubic lattice of aluminium struts in two-and-a-half-millimetre cells, printed by powder-bed fusion. Here is one cell and a block of them, voxel by voxel: strut or void.",
+   "caption": {
+    "text": "The voxel model of the lattice cell, resolved, and the cell repeated twice along each axis (a representative block). Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lattice-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lattice-layer",
+   "action": "layers",
+   "description": "The phases of the representative block",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "phase",
+     "name": "phase",
+     "technique": "volume",
+     "dataset": "matter/ap-graded/core-lattice/representative/phase"
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Struts and void. The struts shown are the thinnest of the core, those at its mid-plane.",
+   "caption": {
+    "text": "Each voxel's phase in the cell repeated two by two by two; the nominal strut, not the grading through the core. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "lattice-workspace",
+   "action": "workspace",
+   "description": "The visualization workspace",
+   "params": {
+    "panel": "visualization",
+    "docks": [
+     "matter",
+     "visualization"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lattice-camera",
+   "action": "camera",
+   "description": "The block of cells",
+   "params": {
+    "yaw": -40,
+    "pitch": 28,
+    "distance": 0.016,
+    "target": [
+     0.0025,
+     0.0025,
+     0.0025
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "lattice-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-2-lattice.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-workspace",
+   "action": "workspace",
+   "description": "The Matter panel beside the viewport",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 620
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-view",
+   "action": "run",
+   "description": "Scene 3 - its interfaces",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "",
+    "layers": {
+     "regions": true,
+     "layerBoundaries": false,
+     "interfaces": true,
+     "directions": false,
+     "field": false
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Where the layers meet, each interface has its own model. The skins are brazed to the lattice, with a stated strength and a thermal contact resistance; the sensor sits on a compliant epoxy bond line.",
+   "caption": {
+    "text": "The declared interfaces, each outlined and coloured by its mechanical model. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "interfaces-camera",
+   "action": "camera",
+   "description": "The corner of the panel",
+   "params": {
+    "yaw": -55,
+    "pitch": 22,
+    "distance": 0.09,
+    "target": [
+     0.02,
+     0.0,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-3-interfaces.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "interfaces-run",
+   "action": "run",
+   "description": "What the interfaces do through the thickness",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "interface-response",
+    "options": {}
+   },
+   "timeoutSeconds": 120,
+   "narration": "Calculated through the thickness with the interfaces as they are: the compliant bond line makes the stack softer than the same layers perfectly bonded, and the result says by how much.",
+   "caption": {
+    "text": "Through-thickness response with the declared interface models. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "interfaces-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-3-interface-response.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded",
+   "action": "run",
+   "description": "Scene 4 - the graded core",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "property.density",
+    "options": {
+     "sublayers": 12
+    },
+    "layers": {
+     "regions": true,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The lattice is graded. Its struts thicken towards the skins: the solid fraction falls from twelve per cent at each skin to six per cent at the mid-plane, so the density changes through the core.",
+   "caption": {
+    "text": "Density of every element, from the field fld-core-solid through the core's sublayers. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "graded-data",
+   "action": "run",
+   "description": "The core's density on its own colour range",
+   "params": {
+    "what": "matter.visualize",
+    "architecture": "ap-graded",
+    "options": {
+     "stack": "st-panel",
+     "field": "property.density",
+     "viewOptions": {
+      "sublayers": 12
+     }
+    },
+    "clearView": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "On a colour range that spans the core alone, the grading shows: densest next to each skin, lightest at the mid-plane.",
+   "caption": {
+    "text": "Density of every element of the body as a dataset; colours from 200 to 330 kg/m^3, denser elements drawn at the top colour. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "graded-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-layer",
+   "action": "layers",
+   "description": "The core's density",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "density",
+     "name": "density",
+     "technique": "color-map",
+     "dataset": "matter/ap-graded/st-panel/view",
+     "scale": {
+      "colorMap": "viridis",
+      "automaticRange": false,
+      "minimum": 200,
+      "maximum": 330
+     }
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-workspace",
+   "action": "workspace",
+   "description": "The visualization workspace",
+   "params": {
+    "panel": "visualization",
+    "docks": [
+     "matter",
+     "visualization"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-camera",
+   "action": "camera",
+   "description": "Close to its edge",
+   "params": {
+    "yaw": -75,
+    "pitch": 12,
+    "distance": 0.05,
+    "target": [
+     0.03,
+     0.0,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-check",
+   "action": "verify",
+   "description": "The lightest elements, at the mid-plane of the core, are below its mean density",
+   "params": {
+    "step": "graded",
+    "pointer": "/field/minimum",
+    "description": "the lightest elements, at the mid-plane of the core, are below its mean density",
+    "unit": "kg/m^3",
+    "min": 150,
+    "max": 230
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-4-graded.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-modulus",
+   "action": "run",
+   "description": "Its stiffness through the thickness",
+   "params": {
+    "what": "matter.visualize",
+    "architecture": "ap-graded",
+    "options": {
+     "stack": "st-panel",
+     "field": "property.youngsModulus",
+     "viewOptions": {
+      "sublayers": 12
+     }
+    },
+    "clearView": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "The stiffness follows the density, but faster: for an open-cell lattice, Young's modulus grows with the square of the solid fraction.",
+   "caption": {
+    "text": "Young's modulus of every element (Gibson-Ashby, open cells); colours from 0.2 to 1 GPa, stiffer elements at the top colour. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "modulus-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "modulus-layer",
+   "action": "layers",
+   "description": "The core's stiffness",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "modulus",
+     "name": "modulus",
+     "technique": "color-map",
+     "dataset": "matter/ap-graded/st-panel/view",
+     "scale": {
+      "colorMap": "viridis",
+      "automaticRange": false,
+      "minimum": 200000000.0,
+      "maximum": 1000000000.0
+     }
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "graded-modulus-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-4-modulus.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "model",
+   "action": "run",
+   "description": "Scene 5 - the physical model",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "layered-solid",
+    "options": {
+     "analysis": "modal",
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The model: linear elasticity in twenty-node elements, the graded core in sublayers, the lattice as an effective open-cell material, the interfaces as declared. Every assumption is listed with the result.",
+   "caption": {
+    "text": "The three-dimensional layered solid and its first modes, clamped at both ends. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "model-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-5-model.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "tensor-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "tensor-cell",
+   "action": "layers",
+   "description": "The cell it replaces",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "cell",
+     "name": "cell",
+     "technique": "volume",
+     "dataset": "matter/ap-graded/core-lattice/cell/phase",
+     "opacity": 0.35
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "tensor",
+   "action": "layers",
+   "description": "The effective conductivity of the lattice as a tensor glyph",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "tensor",
+     "name": "tensor",
+     "technique": "tensor-glyphs",
+     "dataset": "matter/ap-graded/core-lattice/component/thermal_conductivity",
+     "glyphScale": 0.00019
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the scale of the panel the lattice is replaced by an effective material. Its conductivity is a tensor: for this cubic cell it is the same in every direction, and the glyph is a sphere.",
+   "caption": {
+    "text": "The homogenized thermal conductivity of the cell (derived from the resolved cell), drawn as tensor glyphs. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "tensor-camera",
+   "action": "camera",
+   "description": "The cell",
+   "params": {
+    "yaw": -40,
+    "pitch": 28,
+    "distance": 0.009,
+    "target": [
+     0.00125,
+     0.00125,
+     0.00125
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "tensor-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-5-tensor.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "separation",
+   "action": "run",
+   "description": "Where the effective material is valid",
+   "params": {
+    "what": "matter.evaluate",
+    "architecture": "ap-graded",
+    "operation": "scale-separation",
+    "options": {
+     "feature": "core-lattice"
+    },
+    "tab": "Explore"
+   },
+   "timeoutSeconds": 120,
+   "narration": "An effective material is valid only when the cells are small against the part. The core holds four cells across its thickness: marginal, half of them at a skin. The finer lattice would put ten across.",
+   "caption": {
+    "text": "The scale-separation criteria of the lattice in the core: wavelength, cells across the component, periodicity. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "separation-check",
+   "action": "verify",
+   "description": "The core holds between four and ten cells across its thickness",
+   "params": {
+    "step": "separation",
+    "pointer": "/criteria/1/value",
+    "description": "the core holds between four and ten cells across its thickness",
+    "min": 4.0,
+    "max": 9.99
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "separation-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-5-validity.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-workspace",
+   "action": "workspace",
+   "description": "Back to the body",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 620
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stress",
+   "action": "run",
+   "description": "Scene 6 - the structural response",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "stress.vonMises",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    },
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now a load: fifty kilopascals of pressure on the sensing face, the panel clamped at both ends. The skins carry the bending; the core carries the shear between them.",
+   "caption": {
+    "text": "Von Mises stress of the static solution, per element. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "stress-camera",
+   "action": "camera",
+   "description": "The whole panel",
+   "params": {
+    "yaw": -20,
+    "pitch": 30,
+    "distance": 0.4,
+    "target": [
+     0.1,
+     0.05,
+     0.0
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stress-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-6-stress.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "deformation",
+   "action": "run",
+   "description": "Its deformation",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "displacement.magnitude",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    },
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The panel bends, most at its centre. The largest displacement is about a seventh of a millimetre.",
+   "caption": {
+    "text": "Displacement magnitude at the nodes of the static solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "deformation-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-6-deformation.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure-run",
+   "action": "run",
+   "description": "The static solution in numbers",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "layered-solid",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The same solution in the Analyze tab: the largest displacement, the highest stress, the compliance and the joints' failure index.",
+   "caption": {
+    "text": "Metrics of the static solution of the three-dimensional layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "deflection-check",
+   "action": "verify",
+   "description": "The largest displacement is a fraction of a millimetre",
+   "params": {
+    "step": "structure-run",
+    "pointer": "/metrics/maxDisplacement",
+    "description": "the largest displacement is a fraction of a millimetre",
+    "unit": "m",
+    "min": 0.000136,
+    "max": 0.0005
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal",
+   "action": "run",
+   "description": "Scene 7 - the thermal response",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "temperature",
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": false,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now heat: one face at one hundred degrees Celsius, the other at twenty. The temperature falls almost entirely across the core, and it jumps at each brazed joint.",
+   "caption": {
+    "text": "Temperature at the nodes of steady conduction, 373.15 K on one face and 293.15 K on the other. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "thermal-camera",
+   "action": "camera",
+   "description": "Close to its edge",
+   "params": {
+    "yaw": -75,
+    "pitch": 12,
+    "distance": 0.05,
+    "target": [
+     0.03,
+     0.0,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-7-thermal.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "thermal-run",
+   "action": "run",
+   "description": "The conduction in numbers",
+   "params": {
+    "what": "matter.analyze",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "analysis": "layered-solid-thermal",
+    "options": {}
+   },
+   "timeoutSeconds": 120,
+   "narration": "The conduction in numbers: the heat flux through the panel and the temperature jump at each interface.",
+   "caption": {
+    "text": "Metrics of steady conduction through the layered solid. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "jump-check",
+   "action": "verify",
+   "description": "Each brazed joint takes a jump of a few kelvin",
+   "params": {
+    "step": "thermal-run",
+    "pointer": "/metrics/maxInterfaceJump",
+    "description": "each brazed joint takes a jump of a few kelvin",
+    "unit": "K",
+    "min": 1.0,
+    "max": 20.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "Each brazed joint takes a jump of nearly six kelvin: the heat flux times the joint's contact resistance.",
+   "caption": {
+    "text": "The largest temperature jump at an interface of the conduction solution. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "concentration",
+   "action": "run",
+   "description": "Scene 8 - where the stress concentrates",
+   "params": {
+    "what": "matter.view",
+    "architecture": "ap-graded",
+    "stack": "st-panel",
+    "field": "energy.strainDensity",
+    "options": {
+     "analysis": "static",
+     "loads": {
+      "outerPressure": 50000
+     },
+     "supports": {
+      "clamped": [
+       "u0",
+       "u1"
+      ]
+     }
+    },
+    "layers": {
+     "regions": false,
+     "layerBoundaries": true,
+     "interfaces": true,
+     "directions": false,
+     "field": true
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The strain energy gathers at the clamped ends, in the skins, and at the joints between the skins and the core.",
+   "caption": {
+    "text": "Strain-energy density of the static solution, per element, with the interfaces outlined. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "concentration-camera",
+   "action": "camera",
+   "description": "The clamped end",
+   "params": {
+    "yaw": -60,
+    "pitch": 25,
+    "distance": 0.12,
+    "target": [
+     0.0,
+     0.05,
+     0.006
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "concentration-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-8-concentration.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stress-check",
+   "action": "verify",
+   "description": "The highest von Mises stress, in the skins, is far below the yield strength of the alloy",
+   "params": {
+    "step": "structure-run",
+    "pointer": "/metrics/maxVonMises",
+    "description": "the highest von Mises stress, in the skins, is far below the yield strength of the alloy",
+    "unit": "Pa",
+    "min": 1000000.0,
+    "max": 100000000.0
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "joint-check",
+   "action": "verify",
+   "description": "The most loaded joint stays below the initiation of failure",
+   "params": {
+    "step": "structure-run",
+    "pointer": "/metrics/maxFailureIndex",
+    "description": "the most loaded joint stays below the initiation of failure",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "The most loaded joint is the lower braze, between the lower skin and the core. Its failure index is a little over a quarter: the joint holds this load with a margin, according to the strengths the project states.",
+   "caption": {
+    "text": "The quadratic initiation index of the interfaces, from the tractions of the static solution and the stated strengths. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "make",
+   "action": "run",
+   "description": "Scene 9 - can it be made?",
+   "params": {
+    "what": "matter.manufacturability",
+    "architecture": "ap-graded",
+    "status": "feasible"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Can it be made? The printer states its limits: struts of at least four tenths of a millimetre, overhangs no flatter than forty-five degrees unless bridged. The thinnest strut of AP-1, at the mid-plane, is just above that limit.",
+   "caption": {
+    "text": "Every question the stated process limits answer, for the lattice and the layers. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "make-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-9-feasible.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "make-fine",
+   "action": "run",
+   "description": "A finer lattice that cannot be made",
+   "params": {
+    "what": "matter.manufacturability",
+    "architecture": "ap-fine",
+    "status": "infeasible"
+   },
+   "timeoutSeconds": 120,
+   "narration": "A finer lattice, with one-millimetre cells, would put ten cells across the core, so the core would behave like a continuum. But its struts would be less than a quarter of a millimetre thick, and the printer cannot make them.",
+   "caption": {
+    "text": "The same questions for the alternative ap-fine. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "make-fine-map",
+   "action": "run",
+   "description": "Where the fine lattice is too thin",
+   "params": {
+    "what": "matter.visualize",
+    "architecture": "ap-fine",
+    "options": {
+     "feature": "core-lattice",
+     "voxels": 24
+    },
+    "clearView": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "The fine cell, voxel by voxel, against the smallest feature the printer can make.",
+   "caption": {
+    "text": "The voxel model of the fine lattice cell and its comparison with the process's minimum feature. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "make-fine-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "make-fine-layer",
+   "action": "layers",
+   "description": "The voxels thinner than the printer makes",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "thin",
+     "name": "thin",
+     "technique": "volume",
+     "dataset": "matter/ap-fine/core-lattice/cell/thin-features"
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Every strut of the fine cell is thinner than the smallest feature the printer makes.",
+   "caption": {
+    "text": "Solid voxels of the fine cell that no ball of the process's minimum feature fits into (a morphological opening). Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "make-workspace",
+   "action": "workspace",
+   "description": "The visualization workspace",
+   "params": {
+    "panel": "visualization",
+    "docks": [
+     "matter",
+     "visualization"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "make-camera",
+   "action": "camera",
+   "description": "The fine cell",
+   "params": {
+    "yaw": -40,
+    "pitch": 28,
+    "distance": 0.0035,
+    "target": [
+     0.0005,
+     0.0005,
+     0.0005
+    ],
+    "grid": false
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "make-shot",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-9-too-thin.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "compare",
+   "action": "run",
+   "description": "Scene 10 - the alternatives compared",
+   "params": {
+    "what": "matter.compare",
+    "architectures": [
+     "ap-graded",
+     "ap-uniform",
+     "ap-fine"
+    ],
+    "analyses": [
+     {
+      "analysis": "layered-solid",
+      "options": {
+       "analysis": "static",
+       "loads": {
+        "outerPressure": 50000
+       },
+       "supports": {
+        "clamped": [
+         "u0",
+         "u1"
+        ]
+       }
+      }
+     },
+     {
+      "analysis": "layered-solid-thermal",
+      "options": {}
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Three architectures side by side: AP-1, the same panel with a uniform core of the same mass, and the fine lattice. No single score is formed: each line is a calculated quantity.",
+   "caption": {
+    "text": "The architectures compared on the same load and the same temperatures, with mass, properties and manufacturing. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "mass-check",
+   "action": "verify",
+   "description": "The graded panel has the mass of the uniform one",
+   "params": {
+    "step": "compare",
+    "pointer": "/metrics/mass.perArea/ap-graded",
+    "description": "the graded panel has the mass of the uniform one",
+    "unit": "kg/m^2",
+    "min": 9.3,
+    "max": 9.45
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "stiffness-check",
+   "action": "verify",
+   "description": "The uniform core of the same mass bends less than AP-1 (0.14 mm)",
+   "params": {
+    "step": "compare",
+    "pointer": "/metrics/layered-solid.maxDisplacement/ap-uniform",
+    "description": "the uniform core of the same mass bends less than AP-1 (0.14 mm)",
+    "unit": "m",
+    "min": 1e-05,
+    "max": 0.000136
+   },
+   "timeoutSeconds": 120,
+   "narration": "With the same mass, the uniform core is the stiffer one: grading the core costs shear stiffness. The graded core conducts less heat. The fine lattice behaves like AP-1 at the scale of the panel, but cannot be made.",
+   "caption": {
+    "text": "Largest displacement of the uniform-core alternative under the same load. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "compare-workspace",
+   "action": "workspace",
+   "description": "The comparison",
+   "params": {
+    "panel": "matter",
+    "docks": [
+     "matter"
+    ],
+    "dockWidths": {
+     "matter": 900
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "compare-panel",
+   "action": "capture",
+   "description": "Capture",
+   "params": {
+    "name": "demo-k-10-compare.png",
+    "target": "matter"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "The engineering conclusion",
+   "params": {
+    "text": "The same aluminium, organized differently, behaves differently. The graded core of the same mass trades some stiffness for less heat flow; the brazed joints hold the load with a margin; the finer lattice would make the continuum model of the core exact but cannot be printed. Every number was calculated in this run from handbook values and illustrative limits: it is a prediction of a design, not a measured or validated result."
+   },
+   "timeoutSeconds": 120,
+   "narration": "The same aluminium, organized differently, behaves differently. Every number shown was calculated here; none was measured.",
+   "caption": {
+    "text": "A prediction of a design, not a validated result.",
+    "provenance": "explanatory"
+   }
+  }
+ ]
+}

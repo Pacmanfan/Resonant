@@ -339,6 +339,7 @@ private:
     resonant::Status doVisualization(const nlohmann::json& p);
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
+    resonant::Result<nlohmann::json> runMatter(const std::string& what, const nlohmann::json& p);  // Demo K (REQ-CHAT-20261128-050)
     resonant::Result<nlohmann::json> runLaboratory(const std::string& what, const nlohmann::json& p);  // Demo L (REQ-CHAT-20261128-051)
     resonant::Result<nlohmann::json> runAccounting(const std::string& what, const nlohmann::json& p);  // Demo M (REQ-CHAT-20261128-052)
     nlohmann::json accountingOutcome(AccountingPanel& panel, const nlohmann::json& p, QString& problem);

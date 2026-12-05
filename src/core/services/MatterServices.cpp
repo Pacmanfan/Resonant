@@ -514,9 +514,12 @@ Outcome<MatterChange> MatterService::compare(const CallContext& c, const json& s
             for (const auto& [k, v] : r.value()["metrics"].items())
                 table[analysis + "." + k][a.value().id] = v;
         }
-        const auto mc = fam::checkManufacturing(a.value(), residualOf(a.value(), s_.project().materials));
-        table["manufacturing.status"][a.value().id] = mc.status;
-        table["manufacturing.violations"][a.value().id] = mc.violations.size();
+        // The internal geometry and the layers together (RES-FAM-049), as the optimizer and the guided workflow
+        // count them (REQ-CHAT-20261128-050): a lattice the process cannot make is not feasible because its layers are.
+        const auto report = fam::manufacturabilityReport(a.value(), residualOf(a.value(), s_.project().materials));
+        table["manufacturing.status"][a.value().id] = report.status;
+        table["manufacturing.violations"][a.value().id] = report.count("", "violated");
+        table["manufacturing.unassessed"][a.value().id] = report.count("", "not-assessed");
         // Geometry, constituent and effective properties, mass, uncertainty and the laboratory's agreement
         // (REQ-CHAT-20261128-111, section 13.2).
         const json aspects = coupling::comparisonAspects(a.value(), s_.project());

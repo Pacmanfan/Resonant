@@ -60,6 +60,7 @@ MatterPanel::MatterPanel(QWidget* parent) : QWidget(parent), ui_(std::make_uniqu
                                                                            {"electrical", tr("Through-thickness electrical")},
                                                                            {"electromagnetic", tr("Layered plane-wave solver")},
                                                                            {"interfaces", tr("Interface quantities")},
+                                                                           {"interface-response", tr("Through-thickness response with the interfaces")},
                                                                            {"layered-solid", tr("Three-dimensional layered solid")},
                                                                            {"layered-solid-thermal", tr("Three-dimensional layered conduction")},
                                                                            {"piezoelectric-solid", tr("Three-dimensional piezoelectric harvester")}})
@@ -104,12 +105,14 @@ void MatterPanel::setController(MatterController* controller)
         const QString analysis = ui_->analysisCombo->currentData().toString();
         if (analysis == QLatin1String("harvester") && !options.contains("sweep"))
             options["sweep"] = {{"points", 201}};
+        lastAnalysis_ = json::object();
         auto r = controller_->analyze(currentId(), ui_->stackCombo->currentData().toString(), analysis, options);
         ui_->resultPlot->clear();
         if (!r) {
             ui_->resultText->setPlainText(tr("Not run: %1").arg(QString::fromStdString(r.message())));
             return;
         }
+        lastAnalysis_ = r.value();
         const json& res = r.value();
         QStringList lines{tr("%1 - %2").arg(ui_->analysisCombo->currentText(), text(res, "representation"))};
         for (const auto& [k, v] : res["metrics"].items())
@@ -149,7 +152,9 @@ void MatterPanel::setController(MatterController* controller)
         }
     });
     connect(ui_->manufactureButton, &QPushButton::clicked, this, [this] {
-        auto r = controller_->manufacturability(currentId());
+        // The internal geometry and the layers together (RES-FAM-049), as the guided workflow and the optimizer
+        // read them (REQ-CHAT-20261128-050): a lattice the process cannot make is not feasible because its layers are.
+        auto r = controller_->evaluate(currentId(), QStringLiteral("manufacturability"), json::object());
         ui_->manufactureTable->setRowCount(0);
         if (!r) {
             ui_->manufactureStatus->setText(QString::fromStdString(r.message()));
@@ -159,12 +164,19 @@ void MatterPanel::setController(MatterController* controller)
         ui_->manufactureStatus->setText(status == QLatin1String("feasible") ? tr("Feasible within the stated constraints (not a validation)")
                                         : status == QLatin1String("infeasible") ? tr("Infeasible: the stated constraints are violated")
                                                                                  : tr("Not assessed: limits or processes are missing, or the architecture is idealized"));
+        // What is violated first, then what is not assessed, then what holds; the layer check's notes last.
         int row = 0;
-        for (const char* group : {"violations", "unassessed", "notes"})
-            for (const json& i : r.value()[group]) {
-                ui_->manufactureTable->setRowCount(row + 1);
-                fill(ui_->manufactureTable, row++, {QString::fromLatin1(group), text(i, "element"), text(i, "message")});
-            }
+        const json findings = r.value().value("findings", json::array());
+        for (const char* state : {"violated", "not-assessed", "satisfied"})
+            for (const json& f : findings)
+                if (text(f, "status") == QLatin1String(state)) {
+                    ui_->manufactureTable->setRowCount(row + 1);
+                    fill(ui_->manufactureTable, row++, {QStringLiteral("%1 (%2)").arg(QString::fromLatin1(state), text(f, "question")), text(f, "element"), text(f, "message")});
+                }
+        for (const json& n : r.value().value("layers", json::object()).value("notes", json::array())) {
+            ui_->manufactureTable->setRowCount(row + 1);
+            fill(ui_->manufactureTable, row++, {tr("note"), text(n, "element"), text(n, "message")});
+        }
     });
     connect(ui_->exploreButton, &QPushButton::clicked, this, [this] {
         auto r = controller_->explore(currentId());
@@ -215,36 +227,10 @@ void MatterPanel::setController(MatterController* controller)
             selectArchitecture(id);
     });
     connect(ui_->compareButton, &QPushButton::clicked, this, [this] {
-        json ids = json::array();
+        QStringList ids;
         for (int i = 0; i < ui_->architectureCombo->count(); ++i)
-            ids.push_back(ui_->architectureCombo->itemData(i).toString().toStdString());
-        auto r = controller_->compare(ids);
-        ui_->compareTable->clear();
-        ui_->compareTable->setRowCount(0);
-        if (!r) {
-            ui_->statusLabel->setText(tr("Not compared: %1").arg(QString::fromStdString(r.message())));
-            return;
-        }
-        QStringList headers{tr("Metric")};
-        for (const json& id : ids)
-            headers << QString::fromStdString(id.get<std::string>());
-        ui_->compareTable->setColumnCount(static_cast<int>(headers.size()));
-        ui_->compareTable->setHorizontalHeaderLabels(headers);
-        int row = 0;
-        for (const auto& [metric, values] : r.value()["metrics"].items()) {
-            ui_->compareTable->setRowCount(row + 1);
-            ui_->compareTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(metric)));
-            for (size_t c = 0; c < ids.size(); ++c) {
-                const std::string id = ids[c].get<std::string>();
-                if (!values.contains(id))
-                    continue;
-                const json& v = values[id];
-                ui_->compareTable->setItem(row, static_cast<int>(c) + 1,
-                                           new QTableWidgetItem(v.is_number() ? number(v.get<double>()) : QString::fromStdString(v.is_string() ? v.get<std::string>() : v.dump())));
-            }
-            ++row;
-        }
-        ui_->statusLabel->setText(text(r.value(), "note"));
+            ids << ui_->architectureCombo->itemData(i).toString();
+        compareArchitectures(ids, json::array());
     });
     connect(ui_->systemButton, &QPushButton::clicked, this, [this] {
         auto r = controller_->createPhysicalSystem(currentId(), ui_->stackCombo->currentData().toString());
@@ -308,6 +294,95 @@ void MatterPanel::setController(MatterController* controller)
     refresh();
 }
 
+bool MatterPanel::compareArchitectures(const QStringList& ids, const json& analyses)
+{
+    json list = json::array();
+    for (const QString& id : ids)
+        list.push_back(id.toStdString());
+    auto r = controller_->compare(list, analyses);
+    ui_->compareTable->clear();
+    ui_->compareTable->setRowCount(0);
+    lastComparison_ = json::object();
+    if (!r) {
+        ui_->statusLabel->setText(tr("Not compared: %1").arg(QString::fromStdString(r.message())));
+        return false;
+    }
+    lastComparison_ = r.value();
+    QStringList headers{tr("Metric")};
+    headers << ids;
+    ui_->compareTable->setColumnCount(static_cast<int>(headers.size()));
+    ui_->compareTable->setHorizontalHeaderLabels(headers);
+    int row = 0;
+    const json metrics = lastComparison_.value("metrics", json::object());  // held: items() of a temporary would dangle
+    for (const auto& [metric, values] : metrics.items()) {
+        ui_->compareTable->setRowCount(row + 1);
+        ui_->compareTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(metric)));
+        for (int c = 0; c < ids.size(); ++c) {
+            const std::string id = ids[c].toStdString();
+            if (!values.contains(id))
+                continue;
+            const json& v = values[id];
+            ui_->compareTable->setItem(row, c + 1,
+                                       new QTableWidgetItem(v.is_number() ? number(v.get<double>()) : QString::fromStdString(v.is_string() ? v.get<std::string>() : v.dump())));
+        }
+        ++row;
+    }
+    // What an analysis refused for an architecture is said, not left as an empty cell.
+    QStringList refused;
+    const json columns = lastComparison_.value("architectures", json::array());
+    for (const json& column : columns) {
+        const json refusals = column.value("refusals", json::object());
+        for (const auto& [analysis, why] : refusals.items())
+            refused << tr("%1 refused %2").arg(QString::fromStdString(analysis), text(column, "architecture"));
+    }
+    ui_->statusLabel->setText(text(lastComparison_, "note") + (refused.isEmpty() ? QString() : QStringLiteral(" (") + refused.join(QStringLiteral("; ")) + QLatin1Char(')')));
+    return true;
+}
+
+void MatterPanel::clearView() { ui_->viewClearButton->click(); }
+
+bool MatterPanel::showTab(const QString& title)
+{
+    for (int i = 0; i < ui_->tabs->count(); ++i)
+        if (ui_->tabs->tabText(i) == title) {
+            ui_->tabs->setCurrentIndex(i);
+            return true;
+        }
+    return false;
+}
+
+void MatterPanel::showEvaluation(const QString& operation, const json& result)
+{
+    QStringList lines{tr("%1 of %2:").arg(operation, currentId())};
+    for (const json& c : result.value("criteria", json::array())) {
+        const QString value = c.contains("value") && c["value"].is_number() ? QStringLiteral(" (%1)").arg(c["value"].get<double>()) : QString();
+        lines << QStringLiteral("  - %1: %2%3 - %4").arg(text(c, "title"), text(c, "status"), value, text(c, "message"));
+    }
+    for (const json& n : result.value("notes", json::array()))
+        if (n.is_string())
+            lines << QStringLiteral("  %1").arg(QString::fromStdString(n.get<std::string>()));
+    if (result.contains("source"))
+        lines << tr("Source: %1").arg(text(result, "source"));
+    if (lines.size() == 1)
+        lines << QString::fromStdString(result.dump(1));
+    ui_->exploreText->setPlainText(lines.join(QLatin1Char('\n')));
+}
+
+bool MatterPanel::selectStack(const QString& id)
+{
+    const int index = ui_->stackCombo->findData(id);
+    if (index < 0)
+        return false;
+    ui_->stackCombo->setCurrentIndex(index);
+    return true;
+}
+
+QString MatterPanel::manufactureCell(int row, int column) const
+{
+    const QTableWidgetItem* item = ui_->manufactureTable->item(row, column);
+    return item ? item->text() : QString();
+}
+
 void MatterPanel::showView()
 {
     json options = json::object();
@@ -326,6 +401,7 @@ void MatterPanel::showView()
     layers.directions = ui_->viewDirectionsCheck->isChecked();
     layers.field = ui_->viewFieldCheck->isChecked();
     layers.opacity = static_cast<float>(ui_->viewOpacitySlider->value()) / 100.0f;
+    lastView_ = json::object();
     auto r = controller_->showView(currentId(), ui_->stackCombo->currentData().toString(), ui_->viewFieldCombo->currentData().toString(), options, layers);
     ui_->viewScaleLabel->clear();
     if (!r) {
@@ -333,6 +409,18 @@ void MatterPanel::showView()
         return;
     }
     const json& view = r.value();
+    // What was drawn, without the geometry: the field's statement and range, the regions, interfaces and directions.
+    lastView_ = {{"elements", view.value("elements", 0)}, {"directions", view.value("directions", json::array()).size()},
+                 {"notes", view.value("notes", json::array())}, {"regions", json::array()}, {"interfaces", json::array()}};
+    for (const json& region : view.value("regions", json::array()))
+        lastView_["regions"].push_back(region.value("id", std::string()));
+    for (const json& in : view.value("interfaces", json::array()))
+        lastView_["interfaces"].push_back({{"id", in.value("id", std::string())}, {"mechanical", in.value("mechanical", std::string())},
+                                           {"thermal", in.value("thermal", std::string())}});
+    if (view.contains("field") && view["field"].is_object())
+        for (const char* key : {"key", "label", "unit", "sampling", "source", "minimum", "maximum"})
+            if (view["field"].contains(key))
+                lastView_["field"][key] = view["field"][key];
     QStringList lines;
     if (view.contains("field")) {
         const json& f = view["field"];
@@ -532,15 +620,21 @@ QString MatterPanel::visualizationText() const
 
 void MatterPanel::setVisualizationError(const QString& message)
 {
+    lastRegistered_.clear();
     ui_->visualizeLabel->setText(tr("Not registered: %1").arg(message));
 }
 
 void MatterPanel::setVisualizationResult(const json& report, const QStringList& registered)
 {
+    lastRegistered_ = registered;
     QStringList lines;
     lines << tr("%n dataset(s) in the visualization workspace:", nullptr, static_cast<int>(registered.size()));
     // Level by level, each with whether it is resolved or homogenized.
-    const json levels = report.value("navigation", json::object()).value("levels", json::array());
+    // A stack's field has no navigation and no manufacturing maps: the report carries them as null, which
+    // value() returns as it is (it falls back only for a missing key).
+    const auto object = [&report](const char* key) { return report.contains(key) && report[key].is_object() ? report[key] : json::object(); };
+    const json navigation = object("navigation");
+    const json levels = navigation.value("levels", json::array());
     for (const json& l : levels) {
         QStringList names;
         for (const json& id : l.value("datasets", json::array()))
@@ -550,13 +644,15 @@ void MatterPanel::setVisualizationResult(const json& report, const QStringList& 
     if (levels.empty())
         for (const QString& id : registered)
             lines << QStringLiteral("- %1").arg(id);
-    const json manufacturing = report.value("manufacturing", json::object());
+    const json manufacturing = object("manufacturing");
     for (const char* check : {"thin", "support"})
         if (manufacturing.contains(check))
             lines << tr("Manufacturing, %1: %2").arg(QString::fromLatin1(check), text(manufacturing[check], "status")) +
                          (manufacturing[check].contains("reason") ? QStringLiteral(" (%1)").arg(text(manufacturing[check], "reason")) : QString());
-    for (const json& w : report.value("warnings", json::array()))
-        lines << QStringLiteral("- %1").arg(QString::fromStdString(w.get<std::string>()));
+    if (report.contains("warnings") && report["warnings"].is_array())
+        for (const json& w : report["warnings"])
+            if (w.is_string())
+                lines << QStringLiteral("- %1").arg(QString::fromStdString(w.get<std::string>()));
     ui_->visualizeLabel->setText(lines.join(QLatin1Char('\n')));
 }
 
