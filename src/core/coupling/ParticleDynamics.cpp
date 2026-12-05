@@ -377,6 +377,14 @@ Result<ParticleRun> runParticles(const FieldSchedule& schedule, const ParticleRu
         for (size_t f = 0; f < schedule.fields.size(); ++f) {
             if (isCancelled(context))
                 return R::failure("cancelled");
+            // A field switched off exerts no force: there is nothing to check.
+            bool silent = true;
+            for (size_t q = 0; q < region.size() && silent; ++q) {
+                const acoustics::FieldDerivatives d = schedule.fields[f]->derivatives(region[q]);
+                silent = std::abs(d.pressure) == 0.0 && d.gradient.norm() == 0.0;
+            }
+            if (silent)
+                continue;
             for (size_t i : distinct)
                 if (Status s = bodies[i].model->checkRegion(*schedule.fields[f], region); !s)
                     return R::failure("field " + std::to_string(f + 1) + " of " + std::to_string(schedule.fields.size()) + ", particle " +
@@ -743,9 +751,11 @@ Result<ParticleRun> runParticles(const FieldSchedule& schedule, const ParticleRu
                 const Vec3 relative = q.isWall ? v[q.i] : Vec3(v[q.i] - v[q.j]);
                 const double approach = std::max(0.0, -relative.dot(normal));
                 const double gap = -delta;
-                if (delta > 0.0 || gap < 2.0 * relative.norm() * dt) {
-                    const double tc = hertzContactTime(q.contact, std::max(relative.norm(), 1e-9));
-                    dt = std::min(dt, std::max(tc / 8.0, delta > 0.0 ? 0.0 : 0.5 * gap / std::max(approach + relative.norm(), 1e-300)));
+                // An approaching pair: short enough sub-intervals that its contact begins at the end of one (it is
+                // counted there); a pair in contact is left to the adaptive steps.
+                if (delta <= 0.0 && approach > 0.0 && gap < 2.0 * approach * dt) {
+                    const double tc = hertzContactTime(q.contact, approach);
+                    dt = std::min(dt, std::max(tc / 8.0, 0.5 * gap / approach));
                 }
             }
         dt = std::max(dt, 1e-12 * settings.duration);

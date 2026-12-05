@@ -78,6 +78,7 @@ struct TrapSpec {
     TrapSignature signature = TrapSignature::Node;
     Vec3 nodeNormal = Vec3::UnitZ();  // Node: the elements on the + side of the plane through the point are in antiphase
     double weight = 1.0;              // relative share of the drive (several traps)
+    double phase = 0.0;               // the trap's own phase, rad: free, chosen to balance several traps (balanceTraps)
 };
 
 struct TrappingSetup {
@@ -105,6 +106,16 @@ TrappingSetup airLevitatorSetup();
 // The complex drive of every element (Pa at 1 m, with its phase) for the traps: phase-only, every element
 // at its full amplitude times `amplitudeScale`.
 Result<std::vector<Complex>> programDrive(const TrappingSetup& setup, const std::vector<TrapSpec>& traps, double amplitudeScale = 1.0);
+// Several traps share a phase-only drive: their own phases are free, and a poor choice cancels them (a node
+// trap half a wavelength above another, between opposed arrays, arrives in antiphase). Iterative
+// backpropagation (Marzo and Drinkwater, PNAS 116, 84, 2019), with the traps' signatures: each trap's phase
+// is set to that of its signature-corrected focus sum over the drive, and its weight to equalise those sums,
+// until they change by less than `tolerance` (rad). With `restarts`, also from three deterministic spreads
+// of phases (a symmetric arrangement is a fixed point of the iteration), keeping the start whose weakest
+// trap is strongest; without, warm-started only (continuous along a program). Returns the traps with their
+// phases and weights (the weights' mean 1).
+std::vector<TrapSpec> balanceTraps(const TrappingSetup& setup, std::vector<TrapSpec> traps, int iterations = 40, double tolerance = 1e-4,
+                                   bool restarts = true);
 // The field of the setup at a drive: the elements as omnidirectional point sources, and their images in the wall.
 Result<std::shared_ptr<const acoustics::FieldEvaluator>> trappingField(const TrappingSetup& setup, const std::vector<Complex>& drive);
 
@@ -113,6 +124,38 @@ struct ProgramStep {
     std::vector<TrapSpec> from, to;       // `to` empty: the traps stay; otherwise as many as `from`, moved linearly
     double amplitudeFrom = 1.0, amplitudeTo = 1.0;
 };
+
+// Designed drives (REQ-CHAT-20261130-015). Superposed traps displace one another, and correcting their
+// programmed points does not converge for several traps in disorder, so the drive is designed directly from
+// the radiation force (holographic acoustic elements, Marzo et al., Nature Communications 6, 8661, 2015):
+// the element phases (the amplitudes stay at the arrays', a phase-only drive) minimise, over the traps,
+//
+//   J = sum_t [ |F(x_t) + W|^2 / (k_ref d_eq)^2 + sum_m exp(-lambda_m(x_t) / k_ref) ],
+//
+// F = -grad U the Gor'kov force (from the model's own coefficients), W the buoyant weight, lambda_m the
+// eigenvalues of the stiffness matrix (central differences of the exact force over a hundredth of a
+// wavelength, symmetrised), k_ref the mean stiffness of the starting drive: every trap at equilibrium to
+// about d_eq and stable in every direction, as stiff as the drive allows.
+// The gradient over the phases is analytic; limited-memory BFGS with a backtracking line search.
+struct DriveDesignOptions {
+    double equilibriumScale = 2e-5;  // m: d_eq
+    int iterations = 1000;
+    double tolerance = 1e-9;         // the relative change of J that ends the search
+    double referenceStiffness = 0.0; // N/m: k_ref (0: the starting drive's mean stiffness)
+};
+struct DriveDesign {
+    std::vector<Complex> drive;      // per element, the arrays' order
+    double objective = 0.0, startObjective = 0.0;
+    double referenceStiffness = 0.0;
+    std::vector<Vec3> netForce;      // N: F + W at each trap point
+    std::vector<Vec3> stiffness;     // N/m: the stiffness matrix's eigenvalues at each trap point, ascending
+    int iterations = 0;
+    bool converged = false;
+    nlohmann::json toJson() const;
+};
+// From `start` (a drive), or from the balanced superposition of node traps at the points.
+Result<DriveDesign> designDrive(const TrappingSetup& setup, const RadiationForceModel& model, const std::vector<Vec3>& traps,
+                                const Vec3& gravity, const std::vector<Complex>* start = nullptr, const DriveDesignOptions& options = {});
 
 struct TrappingProgram {
     std::vector<ProgramStep> steps;

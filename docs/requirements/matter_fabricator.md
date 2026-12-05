@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..039`
+**Owner of:** `RES-VMF-001..044`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -320,10 +320,15 @@ element with its own amplitude and phase, by free-field superposition; a rigid w
 mirror image (exact for an infinite rigid plane, a stated idealization otherwise), and an element behind
 the wall is refused. A trap is programmed by a point and a phase signature: a focus (every element arrives
 in phase there) or a node (the elements on one side of a plane through the point in antiphase); several
-traps by phase-only superposition of their drives. A program is a sequence of steps over which the traps
-move linearly and the amplitude changes; the array updates at a stated rate and the field is constant
-between updates.
-*Verification:* `TrappingField.ARigidWallsImagesGiveZeroNormalVelocityAndTwiceThePressure`, `TrappingField.AFocusArrivesInPhaseAndANodeCancelsBetweenOpposedArrays`, `ParticleDynamics.AMovingTrapCarriesBeadsAndTheLedgerCloses`.
+traps by phase-only superposition of their drives, each trap with its own phase. Because equal phases can
+cancel (a node trap half a wavelength above another between opposed arrays), the traps' phases and weights
+can be balanced by iterative backpropagation with their signatures (REQ-CHAT-20261130-015). A phase-only
+drive can also be designed for traps at given points from the radiation force: the net force (Gor'kov's and
+the buoyant weight) minimised and the stiffness's eigenvalues maximised at every point, with the analytic
+gradient, the design's force being the radiation model's (REQ-CHAT-20261130-015). A program is a sequence of
+steps over which the traps move linearly (their phases the shorter way round) and the amplitude changes; the
+array updates at a stated rate and the field is constant between updates.
+*Verification:* `TrappingField.ARigidWallsImagesGiveZeroNormalVelocityAndTwiceThePressure`, `TrappingField.AFocusArrivesInPhaseAndANodeCancelsBetweenOpposedArrays`, `ParticleDynamics.AMovingTrapCarriesBeadsAndTheLedgerCloses`, `AcousticAssembly.BalancedTrapsShareTheDriveInsteadOfCancelling`, `AcousticAssembly.DesignedDrivesFormTheTrapsWhereSuperpositionCannot`.
 
 ### RES-VMF-035 — Traps found from the computed potential
 Traps are the local minima of the particle's total potential (Gor'kov's U and the buoyant weight's) over a
@@ -369,3 +374,48 @@ radiation force per frame. Two reference regimes are carried: air (40 kHz oppose
 polystyrene beads, inertial, the weight held and reported) and liquid (water, megahertz, 10 to 100 micrometre
 polystyrene or silica, overdamped).
 *Verification:* `ParticleDynamics.AMovingTrapCarriesBeadsAndTheLedgerCloses`, `ParticleDynamics.OverdampedParticlesMeetAtTheNodeWithoutOverlapping`, `TrappingField.OpposedArraysHoldABeadAndTheTrapFollowsItsTarget`.
+
+### RES-VMF-040 — Assembly targets (REQ-CHAT-20261130-015)
+A target arrangement is a set of positions with a tolerance: a line, a ring, a square lattice, a
+three-dimensional grid or a user-defined object, which can be turned, scaled and shifted, and written and read
+as `resonant.assembly-target` version 1. A target without positions or tolerance, or with two positions closer
+than a particle's diameter, is refused.
+*Verification:* `AcousticAssembly.TargetsHaveTheirShapes`, `AcousticAssembly.WhatCannotBeAssembledIsRefused`.
+
+### RES-VMF-041 — Field programs that assemble and reconfigure
+Particles are assembled through the physical model, never placed: each particle is trapped where it is (a drawn
+start is redrawn, a stated number of times, until the field can capture it), assigned the target of least total
+squared travel (the Hungarian method, checked against every permutation), and the traps move along straight
+lines to the targets, hold, move to a reconfigured arrangement of the same count, hold, and the field is ramped
+down and switched off; the particles are integrated through the whole program (RES-VMF-036..039). At every
+update of the array the drive is designed for the traps' positions then (RES-VMF-034), warm-started from the
+update before; the traps found at the start, the targets and the reconfigured targets are reported with their
+distances. More particles than target positions, or a reconfiguration of another count, is refused.
+*Verification:* `AcousticAssembly.TheAssignmentIsTheLeastTravelAgainstEveryPermutation`, `AcousticAssembly.DesignedDrivesFormTheTrapsWhereSuperpositionCannot`, `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`, `AcousticAssembly.WhatCannotBeAssembledIsRefused`, `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.
+
+### RES-VMF-042 — Assembly metrics measured from the trajectories
+Every assembly reports, from its trajectories and fields: the number of particles and their size distribution,
+the target-position errors, the assembly time and order, the collisions, the trapping stability (the traps of
+the holding field at the targets: stiffness, holding ratio, depth), the particles lost, the field's pressure and
+energy density at the targets, the largest radiation force, the control energy (the acoustic power the sources
+radiate, mutual radiation included, over the program, checked against the intensity through a far sphere), the
+dissipation, the final geometric deviation (after the best rigid alignment) and the reconfiguration's errors.
+*Verification:* `AcousticAssembly.TheRadiatedPowerIsTheIntensityThroughAFarSphere`, `AcousticAssembly.TheAlignedDeviationRemovesARigidMotionAndKeepsTheRest`, `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`.
+
+### RES-VMF-043 — Assembled is not stable: the field removed
+The stability after the field is removed is calculated, not asserted: the run continues with the field off and
+reports when the arrangement leaves its tolerance (a fall in air, sedimentation in a liquid), which matches the
+one-dimensional fall with the same drag law. An arrangement held by the field is labelled temporary.
+*Verification:* `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`, `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.
+
+### RES-VMF-044 — The VMA-1 reference study
+VMA-1 assembles a small open lattice of expanded polystyrene beads in air between two opposed 40 kHz arrays of
+16 x 16 elements: the eight corners of a cube of side one wavelength (on node planes), reconfigured by an eighth
+of a turn about the vertical. When the lattice cannot be
+assembled under the model, the particle count is reduced (a regular tetrahedron of alternate corners, a pair,
+one) and every attempt is reported with its verdict; a failed assembly is never reported as assembled. The
+study reports the request's ten steps from the run - the disordered start, the field, the traps formed, the
+movement, the assembly order, the reconfiguration, the final geometry, the field's removal, the stability
+assessment, and consolidation stated as not performed (no validated model) - with the metrics of RES-VMF-042,
+and states the difference between the pattern held by the field and a stable material structure.
+*Verification:* `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.

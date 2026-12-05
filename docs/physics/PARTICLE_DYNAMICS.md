@@ -33,8 +33,23 @@ The reference: one element 30 mm above the plane.
 | node | k r, plus pi for the elements on the positive side of a plane through the point | between opposed arrays, a pressure node |
 
 - **Several traps:** the drives of the traps are summed, and each element keeps the phase of the sum at
-  its full amplitude (phase-only superposition).
-- **A program:** a sequence of steps over which the traps move linearly and the amplitude changes.
+  its full amplitude (phase-only superposition). Each trap has its own phase.
+- **Balanced traps** (`balanceTraps`, REQ-CHAT-20261130-015). Equal phases can cancel. Between opposed
+  arrays a node trap already has a node half a wavelength above it, so a second node trap programmed
+  there arrives in antiphase at every element. Iterative backpropagation (Marzo and Drinkwater, PNAS
+  116, 84, 2019) fixes this, with the signatures:
+  - each trap's phase becomes that of its signature-corrected focus sum over the drive;
+  - its weight equalises those sums.
+
+  A symmetric arrangement can stay at equal phases, which is a fixed point of the iteration. So the
+  iteration also starts from three deterministic phase spreads and keeps the start whose weakest trap
+  is strongest. The figures and the check are in `ACOUSTIC_ASSEMBLY.md`.
+- **A program:** a sequence of steps over which the traps move linearly (their phases the shorter way
+  round) and the amplitude changes.
+- **Designed drives** (`designDrive`, REQ-CHAT-20261130-015). Superposed traps displace one another, so
+  the drive can instead be designed from the radiation force. The phases minimise the net force
+  (Gor'kov's plus the buoyant weight) at every trap and maximise the eigenvalues of its stiffness. The
+  figures are in `ACOUSTIC_ASSEMBLY.md`.
 - **Updates:** the array updates at a stated rate (default 1 kHz), and the field is constant between
   updates.
 

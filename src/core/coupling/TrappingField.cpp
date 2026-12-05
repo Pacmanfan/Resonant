@@ -8,6 +8,7 @@
 #include <Eigen/Eigenvalues>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <numeric>
@@ -187,12 +188,98 @@ Result<std::vector<Complex>> programDrive(const TrappingSetup& setup, const std:
             for (const TrapSpec& t : traps) {
                 const double r = (p - t.point).norm();
                 const double sigma = t.signature == TrapSignature::Node && (p - t.point).dot(t.nodeNormal) > 0.0 ? kPi : 0.0;
-                sum += t.weight * std::polar(1.0, k * r + sigma);
+                sum += t.weight * std::polar(1.0, k * r + sigma + t.phase);
             }
             const double phase = std::abs(sum) > 1e-12 ? std::arg(sum) : 0.0;
             drive.push_back(std::polar(a.amplitudePa * amplitudeScale, phase));
         }
     return drive;
+}
+
+namespace {
+
+// One run of iterative backpropagation from the traps' current phases and weights; returns the smallest
+// focus sum over the traps (its efficiency: the weakest trap's share of the drive).
+double backpropagate(const std::vector<std::vector<Complex>>& g, std::vector<TrapSpec>& traps, int iterations, double tolerance)
+{
+    const size_t elements = g.front().size();
+    std::vector<Complex> drive(elements);
+    double weakest = 0.0;
+    for (int it = 0; it < iterations; ++it) {
+        for (size_t e = 0; e < elements; ++e) {
+            Complex sum(0.0, 0.0);
+            for (size_t t = 0; t < traps.size(); ++t)
+                sum += traps[t].weight * std::polar(1.0, traps[t].phase) * g[t][e];
+            drive[e] = std::abs(sum) > 1e-12 ? sum / std::abs(sum) : Complex(1.0, 0.0);
+        }
+        std::vector<double> magnitude(traps.size());
+        double mean = 0.0, change = 0.0;
+        weakest = std::numeric_limits<double>::infinity();
+        for (size_t t = 0; t < traps.size(); ++t) {
+            Complex focus(0.0, 0.0);
+            for (size_t e = 0; e < elements; ++e)
+                focus += std::conj(g[t][e]) * drive[e];
+            const double phase = std::arg(focus);
+            change = std::max(change, std::abs(std::arg(std::polar(1.0, phase - traps[t].phase))));
+            traps[t].phase = phase;
+            magnitude[t] = std::abs(focus);
+            mean += magnitude[t] / static_cast<double>(traps.size());
+            weakest = std::min(weakest, magnitude[t] / static_cast<double>(elements));
+        }
+        for (size_t t = 0; t < traps.size(); ++t)
+            if (magnitude[t] > 1e-12 * mean)
+                traps[t].weight = std::clamp(traps[t].weight * mean / magnitude[t], 0.05, 20.0);
+        if (change < tolerance && it > 0)
+            break;
+    }
+    return weakest;
+}
+
+}  // namespace
+
+std::vector<TrapSpec> balanceTraps(const TrappingSetup& setup, std::vector<TrapSpec> traps, int iterations, double tolerance, bool restarts)
+{
+    if (traps.size() < 2 || !setup.validate())
+        return traps;
+    const double k = setup.wavenumber();
+    std::vector<Vec3> elements;
+    for (const PhasedArray& a : setup.arrays)
+        for (const Vec3& p : a.elementPositions())
+            elements.push_back(p);
+    // The propagation with the signature, per trap and element: exp(j (k r + sigma)).
+    std::vector<std::vector<Complex>> g(traps.size(), std::vector<Complex>(elements.size()));
+    for (size_t t = 0; t < traps.size(); ++t)
+        for (size_t e = 0; e < elements.size(); ++e) {
+            const double r = (elements[e] - traps[t].point).norm();
+            const double sigma =
+                traps[t].signature == TrapSignature::Node && (elements[e] - traps[t].point).dot(traps[t].nodeNormal) > 0.0 ? kPi : 0.0;
+            g[t][e] = std::polar(1.0, k * r + sigma);
+        }
+    // From the traps' own phases, and - because a symmetric arrangement is a fixed point of the iteration
+    // (equal phases can stay equal while cancelling) - from three deterministic spreads of phases (the golden
+    // ratio's multiples); the start whose weakest trap is strongest is kept.
+    std::vector<TrapSpec> best = traps;
+    double bestWeakest = backpropagate(g, best, iterations, tolerance);
+    for (int start = 1; restarts && start <= 3; ++start) {
+        std::vector<TrapSpec> trial = traps;
+        for (size_t t = 0; t < trial.size(); ++t) {
+            const double fraction = std::fmod(0.6180339887498949 * static_cast<double>((t + 1) * static_cast<size_t>(start)), 1.0);
+            trial[t].phase = 2.0 * kPi * fraction;
+            trial[t].weight = 1.0;
+        }
+        const double weakest = backpropagate(g, trial, iterations, tolerance);
+        if (weakest > bestWeakest * (1.0 + 1e-9)) {
+            bestWeakest = weakest;
+            best = std::move(trial);
+        }
+    }
+    // Normalised weights (their mean 1).
+    double mean = 0.0;
+    for (const TrapSpec& t : best)
+        mean += t.weight / static_cast<double>(best.size());
+    for (TrapSpec& t : best)
+        t.weight /= mean;
+    return best;
 }
 
 Result<std::shared_ptr<const acoustics::FieldEvaluator>> trappingField(const TrappingSetup& setup, const std::vector<Complex>& drive)
@@ -319,6 +406,8 @@ Result<FieldSchedule> programSchedule(const TrappingSetup& setup, const Trapping
                 for (size_t t = 0; t < traps.size(); ++t) {
                     traps[t].point = (1.0 - fraction) * step.from[t].point + fraction * step.to[t].point;
                     traps[t].weight = (1.0 - fraction) * step.from[t].weight + fraction * step.to[t].weight;
+                    // The phase along the shorter way round.
+                    traps[t].phase = step.from[t].phase + fraction * std::arg(std::polar(1.0, step.to[t].phase - step.from[t].phase));
                 }
             const double amplitude = (1.0 - fraction) * step.amplitudeFrom + fraction * step.amplitudeTo;
             auto drive = programDrive(setup, traps, amplitude);
@@ -621,6 +710,342 @@ Result<TrapSearch> findTraps(const RadiationForceModel& model, const acoustics::
                             " grid minimum(s) did not refine to a stable trap inside the region (a flat direction, an edge, or no convergence)");
     std::sort(out.traps.begin(), out.traps.end(), [](const Trap& a, const Trap& b) { return a.depth > b.depth; });
     out.notes.push_back("depth: the lowest barrier on a grid of " + number(h * 1e3) + " mm, to its resolution");
+    return out;
+}
+
+
+// --- designed drives ----------------------------------------------------------------------------------
+
+namespace {
+
+// The unit-drive transfer of every element to one point: value, gradient and the six distinct second
+// derivatives (xx, yy, zz, xy, xz, yz), images included.
+struct PointTransfer {
+    std::vector<Complex> a;
+    std::array<std::vector<Complex>, 3> b;
+    std::array<std::vector<Complex>, 6> c;
+};
+constexpr int kHessianIndex[3][3] = {{0, 3, 4}, {3, 1, 5}, {4, 5, 2}};
+
+struct PointField {
+    Complex p;
+    std::array<Complex, 3> g;
+    std::array<Complex, 6> h;
+};
+
+PointField evaluate(const PointTransfer& t, const std::vector<Complex>& d)
+{
+    PointField f{Complex(0.0, 0.0), {}, {}};
+    for (size_t e = 0; e < d.size(); ++e) {
+        f.p += t.a[e] * d[e];
+        for (int i = 0; i < 3; ++i)
+            f.g[static_cast<size_t>(i)] += t.b[static_cast<size_t>(i)][e] * d[e];
+        for (int i = 0; i < 6; ++i)
+            f.h[static_cast<size_t>(i)] += t.c[static_cast<size_t>(i)][e] * d[e];
+    }
+    return f;
+}
+
+// F = -grad U, U = cP |p|^2 - cG |grad p|^2.
+Vec3 gorkovForce(const PointField& f, double cP, double cG)
+{
+    Vec3 F;
+    for (int i = 0; i < 3; ++i) {
+        double v = -2.0 * cP * (std::conj(f.p) * f.g[static_cast<size_t>(i)]).real();
+        for (int j = 0; j < 3; ++j)
+            v += 2.0 * cG * (std::conj(f.g[static_cast<size_t>(j)]) * f.h[static_cast<size_t>(kHessianIndex[i][j])]).real();
+        F[i] = v;
+    }
+    return F;
+}
+
+// Adds dJ/dphi_e = Im(conj(d_e) S_e) contributions to S for one point, given G = dJ/dF there.
+void accumulate(const PointTransfer& t, const PointField& f, const Vec3& G, double cP, double cG, std::vector<Complex>& S)
+{
+    if (G.squaredNorm() == 0.0)
+        return;
+    Complex qa(0.0, 0.0);
+    std::array<Complex, 3> qb{};
+    std::array<Complex, 6> qc{};
+    for (int i = 0; i < 3; ++i)
+        qa += -2.0 * cP * G[i] * f.g[static_cast<size_t>(i)];
+    for (int j = 0; j < 3; ++j) {
+        Complex q = -2.0 * cP * G[j] * f.p;
+        for (int i = 0; i < 3; ++i)
+            q += 2.0 * cG * G[i] * f.h[static_cast<size_t>(kHessianIndex[i][j])];
+        qb[static_cast<size_t>(j)] = q;
+    }
+    for (int i = 0; i < 3; ++i)
+        qc[static_cast<size_t>(i)] = 2.0 * cG * G[i] * f.g[static_cast<size_t>(i)];
+    qc[3] = 2.0 * cG * (G[0] * f.g[1] + G[1] * f.g[0]);
+    qc[4] = 2.0 * cG * (G[0] * f.g[2] + G[2] * f.g[0]);
+    qc[5] = 2.0 * cG * (G[1] * f.g[2] + G[2] * f.g[1]);
+    for (size_t e = 0; e < S.size(); ++e) {
+        Complex sum = std::conj(t.a[e]) * qa;
+        for (size_t j = 0; j < 3; ++j)
+            sum += std::conj(t.b[j][e]) * qb[j];
+        for (size_t i = 0; i < 6; ++i)
+            sum += std::conj(t.c[i][e]) * qc[i];
+        S[e] += sum;
+    }
+}
+
+}  // namespace
+
+nlohmann::json DriveDesign::toJson() const
+{
+    nlohmann::json net = nlohmann::json::array(), k = nlohmann::json::array();
+    for (const Vec3& f : netForce)
+        net.push_back({f.x(), f.y(), f.z()});
+    for (const Vec3& s : stiffness)
+        k.push_back({s.x(), s.y(), s.z()});
+    return {{"objective", objective}, {"startObjective", startObjective}, {"referenceStiffness", referenceStiffness}, {"netForce", net},
+            {"stiffness", k}, {"iterations", iterations}, {"converged", converged}};
+}
+
+Result<DriveDesign> designDrive(const TrappingSetup& setup, const RadiationForceModel& model, const std::vector<Vec3>& traps,
+                                const Vec3& gravity, const std::vector<Complex>* start, const DriveDesignOptions& options)
+{
+    using R = Result<DriveDesign>;
+    if (Status s = setup.validate(); !s)
+        return R::failure(s.message());
+    if (traps.empty())
+        return R::failure("a design needs at least one trap");
+    for (const Vec3& x : traps)
+        if (!finiteVec(x))
+            return R::failure("a trap point is not finite");
+    if (!(options.equilibriumScale > 0.0) || options.iterations < 0)
+        return R::failure("the design needs a positive equilibrium scale and non-negative iterations");
+    const size_t elements = setup.elementCount();
+    if (start && start->size() != elements)
+        return R::failure("the starting drive has " + std::to_string(start->size()) + " values for " + std::to_string(elements) + " elements");
+    // The model's own coefficients: U = cP |p|^2 - cG |grad p|^2.
+    acoustics::FieldDerivatives unit;
+    unit.pressure = Complex(1.0, 0.0);
+    const double cP = model.sample(unit).potential;
+    unit.pressure = Complex(0.0, 0.0);
+    unit.gradient = Eigen::Vector3cd(Complex(1.0, 0.0), Complex(0.0, 0.0), Complex(0.0, 0.0));
+    const double cG = -model.sample(unit).potential;
+    const SmallParticle& particle = model.particle();
+    const Vec3 weight = (particle.mass() - model.fluid().medium.density * particle.volume()) * gravity;
+    // The starting drive and the amplitudes.
+    std::vector<Complex> drive;
+    if (start) {
+        drive = *start;
+    } else {
+        std::vector<TrapSpec> specs;
+        for (const Vec3& x : traps)
+            specs.push_back(TrapSpec{x, TrapSignature::Node, Vec3::UnitZ(), 1.0});
+        auto d = programDrive(setup, balanceTraps(setup, specs));
+        if (!d)
+            return R::failure(d.message());
+        drive = d.value();
+    }
+    std::vector<double> amplitude(elements), phase(elements);
+    for (size_t e = 0; e < elements; ++e) {
+        amplitude[e] = std::abs(drive[e]);
+        phase[e] = std::arg(drive[e]);
+    }
+    // The unit transfers to the trap points and their neighbours.
+    const double h = 2.0 * kPi / setup.wavenumber() / 100.0;
+    auto unitField = trappingField(setup, std::vector<Complex>(elements, Complex(1.0, 0.0)));
+    if (!unitField)
+        return R::failure(unitField.message());
+    const auto& sources = unitField.value()->sources();
+    const size_t perElement = sources.size() / elements;
+    const auto& propagation = unitField.value()->model();
+    const auto& medium = unitField.value()->medium();
+    std::vector<Vec3> points;
+    for (const Vec3& x : traps) {
+        points.push_back(x);
+        for (int i = 0; i < 3; ++i)
+            for (double sign : {1.0, -1.0})
+                points.push_back(x + sign * h * Vec3::Unit(i));
+    }
+    std::vector<PointTransfer> transfer(points.size());
+    for (size_t q = 0; q < points.size(); ++q) {
+        PointTransfer& t = transfer[q];
+        t.a.assign(elements, Complex(0.0, 0.0));
+        for (auto& v : t.b)
+            v.assign(elements, Complex(0.0, 0.0));
+        for (auto& v : t.c)
+            v.assign(elements, Complex(0.0, 0.0));
+        for (size_t s = 0; s < sources.size(); ++s) {
+            const size_t e = s / perElement;
+            const acoustics::TransferDerivatives d = propagation.derivatives(sources[s], points[q], medium);
+            if (d.nearSource)
+                return R::failure("a trap point lies within a source's near-source limit");
+            t.a[e] += d.value;
+            for (int i = 0; i < 3; ++i)
+                t.b[static_cast<size_t>(i)][e] += d.gradient[i];
+            for (int i = 0; i < 3; ++i)
+                for (int j = i; j < 3; ++j)
+                    t.c[static_cast<size_t>(kHessianIndex[i][j])][e] += d.hessian(i, j);
+        }
+    }
+    // The objective and its gradient over the phases.
+    double kRef = options.referenceStiffness;
+    // The stiffness matrix, K_ij = -dF_i/dx_j by central differences, symmetrised.
+    const auto stiffnessMatrix = [&](const std::vector<PointField>& f, size_t trap) {
+        Eigen::Matrix3d K;
+        for (int j = 0; j < 3; ++j) {
+            const Vec3 plus = gorkovForce(f[trap * 7 + 1 + 2 * static_cast<size_t>(j)], cP, cG);
+            const Vec3 minus = gorkovForce(f[trap * 7 + 2 + 2 * static_cast<size_t>(j)], cP, cG);
+            K.col(j) = -(plus - minus) / (2.0 * h);
+        }
+        return Eigen::Matrix3d(0.5 * (K + K.transpose()));
+    };
+    const auto stiffnessAt = [&](const std::vector<PointField>& f, size_t trap) {
+        return Vec3(Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d>(stiffnessMatrix(f, trap)).eigenvalues());
+    };
+    const auto fieldsOf = [&](const std::vector<double>& ph, std::vector<Complex>& d) {
+        d.resize(elements);
+        for (size_t e = 0; e < elements; ++e)
+            d[e] = std::polar(amplitude[e], ph[e]);
+        std::vector<PointField> f(points.size());
+        for (size_t q = 0; q < points.size(); ++q)
+            f[q] = evaluate(transfer[q], d);
+        return f;
+    };
+    if (!(kRef > 0.0)) {
+        std::vector<Complex> d;
+        const auto f = fieldsOf(phase, d);
+        double sum = 0.0;
+        for (size_t t = 0; t < traps.size(); ++t)
+            sum += stiffnessAt(f, t).cwiseAbs().sum();
+        kRef = std::max(sum / (3.0 * static_cast<double>(traps.size())), 1e-12);
+    }
+    const double forceScale = kRef * options.equilibriumScale;
+    const auto objective = [&](const std::vector<double>& ph, std::vector<double>* gradient) {
+        std::vector<Complex> d;
+        const auto f = fieldsOf(ph, d);
+        double J = 0.0;
+        std::vector<Complex> S(elements, Complex(0.0, 0.0));
+        for (size_t t = 0; t < traps.size(); ++t) {
+            const Vec3 r = gorkovForce(f[t * 7], cP, cG) + weight;
+            J += r.squaredNorm() / (forceScale * forceScale);
+            const Vec3 G0 = 2.0 * r / (forceScale * forceScale);
+            if (gradient)
+                accumulate(transfer[t * 7], f[t * 7], G0, cP, cG, S);
+            // sum over the eigenvalues lambda_m of exp(-lambda_m / k_ref); dlambda_m / dK = v_m v_m^T.
+            const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eig(stiffnessMatrix(f, t));
+            Eigen::Matrix3d D = Eigen::Matrix3d::Zero();  // dJ/dK
+            for (int m = 0; m < 3; ++m) {
+                const double w = std::exp(std::min(-eig.eigenvalues()[m] / kRef, 50.0));
+                J += w;
+                D -= (w / kRef) * eig.eigenvectors().col(m) * eig.eigenvectors().col(m).transpose();
+            }
+            if (gradient)
+                for (int j = 0; j < 3; ++j) {
+                    // K_ij = -(F_i(x + h e_j) - F_i(x - h e_j)) / (2 h): dJ/dF(x +- h e_j) = -+ D_.j / (2 h).
+                    const Vec3 g = -D.col(j) / (2.0 * h);
+                    accumulate(transfer[t * 7 + 1 + 2 * static_cast<size_t>(j)], f[t * 7 + 1 + 2 * static_cast<size_t>(j)], g, cP, cG, S);
+                    accumulate(transfer[t * 7 + 2 + 2 * static_cast<size_t>(j)], f[t * 7 + 2 + 2 * static_cast<size_t>(j)], -g, cP, cG, S);
+                }
+        }
+        if (gradient) {
+            gradient->resize(elements);
+            for (size_t e = 0; e < elements; ++e)
+                (*gradient)[e] = (std::conj(d[e]) * S[e]).imag();
+        }
+        return J;
+    };
+    // Limited-memory BFGS (memory 8) with an Armijo backtracking line search.
+    DriveDesign out;
+    out.referenceStiffness = kRef;
+    std::vector<double> x = phase, g;
+    double J = objective(x, &g);
+    out.startObjective = J;
+    std::vector<std::vector<double>> sHistory, yHistory;
+    std::vector<double> rhoHistory;
+    const auto dot = [](const std::vector<double>& u, const std::vector<double>& v) {
+        double sum = 0.0;
+        for (size_t i = 0; i < u.size(); ++i)
+            sum += u[i] * v[i];
+        return sum;
+    };
+    int iteration = 0;
+    for (; iteration < options.iterations; ++iteration) {
+        // The two-loop recursion: direction = -H g.
+        std::vector<double> q = g;
+        std::vector<double> alpha(sHistory.size());
+        for (size_t m = sHistory.size(); m-- > 0;) {
+            alpha[m] = rhoHistory[m] * dot(sHistory[m], q);
+            for (size_t i = 0; i < q.size(); ++i)
+                q[i] -= alpha[m] * yHistory[m][i];
+        }
+        double gamma = 1.0;
+        if (!sHistory.empty())
+            gamma = dot(sHistory.back(), yHistory.back()) / std::max(dot(yHistory.back(), yHistory.back()), 1e-300);
+        else
+            gamma = 0.1 / std::max(std::sqrt(dot(g, g)), 1e-300);  // a first step of about 0.1 rad
+        for (double& v : q)
+            v *= gamma;
+        for (size_t m = 0; m < sHistory.size(); ++m) {
+            const double beta = rhoHistory[m] * dot(yHistory[m], q);
+            for (size_t i = 0; i < q.size(); ++i)
+                q[i] += sHistory[m][i] * (alpha[m] - beta);
+        }
+        for (double& v : q)
+            v = -v;
+        double slope = dot(g, q);
+        if (slope >= 0.0) {  // not a descent direction: restart along the gradient
+            sHistory.clear();
+            yHistory.clear();
+            rhoHistory.clear();
+            const double scale = 0.1 / std::max(std::sqrt(dot(g, g)), 1e-300);
+            for (size_t i = 0; i < q.size(); ++i)
+                q[i] = -scale * g[i];
+            slope = dot(g, q);
+        }
+        double step = 1.0, Jn = 0.0;
+        std::vector<double> xn(x.size()), gn;
+        bool accepted = false;
+        for (int backtrack = 0; backtrack < 30; ++backtrack) {
+            for (size_t i = 0; i < x.size(); ++i)
+                xn[i] = x[i] + step * q[i];
+            Jn = objective(xn, &gn);
+            if (Jn <= J + 1e-4 * step * slope) {
+                accepted = true;
+                break;
+            }
+            step *= 0.5;
+        }
+        if (!accepted)
+            break;
+        std::vector<double> sv(x.size()), yv(x.size());
+        for (size_t i = 0; i < x.size(); ++i) {
+            sv[i] = xn[i] - x[i];
+            yv[i] = gn[i] - g[i];
+        }
+        const double sy = dot(sv, yv);
+        if (sy > 1e-300) {
+            if (sHistory.size() == 8) {
+                sHistory.erase(sHistory.begin());
+                yHistory.erase(yHistory.begin());
+                rhoHistory.erase(rhoHistory.begin());
+            }
+            sHistory.push_back(sv);
+            yHistory.push_back(yv);
+            rhoHistory.push_back(1.0 / sy);
+        }
+        const double change = (J - Jn) / std::max(std::abs(J), 1e-300);
+        x = xn;
+        g = gn;
+        J = Jn;
+        if (change < options.tolerance) {
+            out.converged = true;
+            ++iteration;
+            break;
+        }
+    }
+    out.iterations = iteration;
+    out.objective = J;
+    const auto f = fieldsOf(x, out.drive);
+    for (size_t t = 0; t < traps.size(); ++t) {
+        out.netForce.push_back(gorkovForce(f[t * 7], cP, cG) + weight);
+        out.stiffness.push_back(stiffnessAt(f, t));
+    }
     return out;
 }
 

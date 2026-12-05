@@ -286,8 +286,12 @@ FDTD solver (pressure) where the free field is not the right model.
 
 A target is a set of positions with tolerances: a line, a ring, a square
 lattice, a three-dimensional grid and a user-defined object. The field program
-that moves particles towards them is calculated (stage 7 designs it), the
-trajectories are integrated, and the metrics are measured from the
+that moves particles towards them is calculated: stage 5 traps each particle
+where it is and moves the traps to the targets of least travel, the phase-only
+drive designed from the radiation force for the traps' positions at every update
+(`docs/physics/ACOUSTIC_ASSEMBLY.md`); stage 7 adds the optimization adapter
+around it (amplitudes, frequency, the assembly as objective, NSGA-II).
+The trajectories are integrated, and the metrics are measured from the
 trajectories: number of particles and size distribution, target-position
 error, assembly time, collision count, trapping stability (stiffness,
 depth, escape), particle loss, field intensity, radiation force, control energy
@@ -302,7 +306,10 @@ reduced and the reduction reported; a failed assembly is reported as failed.
 
 The question "what acoustic field assembles this?" is an optimization problem
 in the existing framework, through a new adapter registered in
-`coupling/OptimizationRegistry`. Variables: source phases and amplitudes (and
+`coupling/OptimizationRegistry`. Stage 5 already designs the phase-only drive
+for traps at given points by gradient descent on the Gor'kov force balance and
+stiffness (`designDrive`, `docs/physics/ACOUSTIC_ASSEMBLY.md`); the adapter
+builds on it. Variables: source phases and amplitudes (and
 frequency, positions where the rig allows); objectives and constraints:
 U and its Laplacian at the targets (trap strength), the force balance with
 gravity, side traps, and, for the final check, the simulated assembly
@@ -418,7 +425,7 @@ reference tests and its evidence.
 | Phased-array pressure and velocity fields | implemented (reused, Level 1) |
 | Acoustic radiation force on small spheres | implemented (stage 4a, REQ-CHAT-20261130-013) |
 | Particle dynamics, trapping | implemented, Level 2: phased arrays and rigid-wall images, programs, traps with stiffness and depth, the force balance, the overdamped limit where it holds, Hertz contact, the energy ledger, the air and liquid regimes (stage 4b, REQ-CHAT-20261130-014, `docs/physics/PARTICLE_DYNAMICS.md`) |
-| Assembly, VMA-1 | planned (stage 5) |
+| Assembly, VMA-1 | implemented, Level 2: targets, field programs with drives designed from the radiation force at every update, metrics from the trajectories, stability after the field's removal, the VMA-1 study with its reductions (stage 5, REQ-CHAT-20261130-015, `docs/physics/ACOUSTIC_ASSEMBLY.md`) |
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
 | Inverse design of trapping fields | planned (stage 7) |
 | Matter Fabricator Studio, Demo W | planned (stages 8, 9) |
