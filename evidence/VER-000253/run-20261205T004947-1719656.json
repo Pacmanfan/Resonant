@@ -1,0 +1,444 @@
+{
+ "run_id": "20261205T004947-1719656",
+ "runner_version": 2,
+ "started_at": "2026-12-05T05:49:51.468672+00:00",
+ "wall_seconds": 3.6,
+ "tier": "t2",
+ "scope": "all",
+ "changes_from": "request 2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+ "changed": [
+  "docs/requirements/automation_api.md",
+  "python/tests/test_automation_api.py",
+  "requests/inbox/2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.json",
+  "requests/inbox/2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+  "requests/processing/2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.json",
+  "requests/processing/2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+  "tests/app/test_demo_packages.cpp",
+  "tests/core/test_demo_package.cpp",
+  "work/active/WORK-000244-the-desktop-application-s-automation-tes.md",
+  "work/work.txt"
+ ],
+ "unmapped": [
+  "python/tests/test_automation_api.py"
+ ],
+ "head": "ff99a30c3cf54614eff17a02c56e316087c8b0da",
+ "describe": "ff99a30c",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 5,
+  "diff_sha256": "5f127c7be37ca8aa9cdbaa3c769412d6e6667cbb453419dcc64e2cb530662f17",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "654e0d18b93482dc766aef10932dbd259e18c39dac287de829e7f2f1d99e8408",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "build/debug",
+ "jobs": 6,
+ "host": "dev",
+ "request": "2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+ "request_fingerprint": "e33d50cba0e2e8bc48cbcbaa281cf7874a1396569ad8afb61f64b9d3ad5b8234",
+ "request_code_paths": [
+  "python/tests/test_automation_api.py",
+  "tests/app/test_demo_packages.cpp",
+  "tests/core/test_demo_package.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11969200102612376,
+   "wall": 0.11969200102612376,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.520887296879664,
+   "wall": 1.520887296879664,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.26790225016884506,
+   "wall": 0.26790225016884506,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06749260192736983,
+   "wall": 0.06749260192736983,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "repository",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 3.5779508149717003,
+   "wall": 3.5779508149717003,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 -m unittest scripts.tests.test_workers.Identity scripts.tests.test_root_readme.RootReadme scripts.tests.test_run_tests.ManifestTest scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "evidence_paths",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.5678252901416272,
+   "wall": 0.5678252901416272,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/evidence.py check-paths",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T002949-1570114 (2026-12-05T05:36:27)"
+   ],
+   "reasons": [
+    "all scope"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "audit_py",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T002949-1570114 (2026-12-05T05:36:27)"
+   ],
+   "reasons": [
+    "all scope"
+   ],
+   "command": "python3 -m unittest discover -s tools/audit_system/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 2,
+   "statuses": [
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui-demos",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)"
+   ],
+   "reasons": [
+    "input tests/app/test_demo_packages.cpp (+1)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.52,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.27,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.07,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/repository",
+   "status": "PASS",
+   "seconds": 3.58,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/evidence_paths",
+   "status": "PASS",
+   "seconds": 0.57,
+   "rc": 0,
+   "detail": "",
+   "log": "tmp/tr/47-1719656/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T002949-1570114 (2026-12-05T05:36:27)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "audit_py/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T002949-1570114 (2026-12-05T05:36:27)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[1/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[2/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261205T004004-1655254 (2026-12-05T05:49:47)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

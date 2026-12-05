@@ -47,6 +47,58 @@ def _start_host(directory: pathlib.Path, *extra):
     return process, info, pathlib.Path(info["tokenFile"]).read_text().strip()
 
 
+# The application's socket inside its runtime directory, and the longest path a Unix socket address holds
+# (sun_path is 108 bytes on Linux, one of them the terminating NUL).
+_APP_SOCKET = pathlib.Path("resonant") / "automation.sock"
+_SUN_PATH_MAX = 107
+
+
+def _runtime_dir_whose_socket_fits() -> pathlib.Path:
+    """A fresh XDG_RUNTIME_DIR for the desktop application whose socket path fits sun_path: under the
+    test's TMPDIR when it fits, else a short directory under /tmp, as scripts/run_tests.py falls back
+    for its own scratch. A checkout whose path just meets the runner's budget gave an 86-character
+    runtime directory, the application refused to start ("the socket path is too long") and the test
+    failed without saying why (REQ-AUTO-20261202-002)."""
+    runtime = pathlib.Path(tempfile.mkdtemp(prefix="resonant-runtime-"))
+    if len(os.fsencode(runtime / _APP_SOCKET)) <= _SUN_PATH_MAX:
+        return runtime
+    shutil.rmtree(runtime, ignore_errors=True)
+    return pathlib.Path(tempfile.mkdtemp(prefix="rrt-", dir="/tmp"))
+
+
+class DesktopRuntimeDirectory(unittest.TestCase):
+    """The runtime directory the desktop test gives the application (REQ-AUTO-20261202-002)."""
+
+    def test_a_runtime_directory_under_a_long_tmpdir_falls_back_to_one_whose_socket_fits(self):
+        base = pathlib.Path(tempfile.mkdtemp(prefix="resonant-long-"))
+        long_dir = base / ("d" * (100 - len(str(base))))
+        long_dir.mkdir()
+        saved = tempfile.tempdir
+        try:
+            tempfile.tempdir = str(long_dir)
+            runtime = _runtime_dir_whose_socket_fits()
+            try:
+                self.assertLessEqual(len(os.fsencode(runtime / _APP_SOCKET)), _SUN_PATH_MAX)
+                self.assertFalse(str(runtime).startswith(str(long_dir)))
+                self.assertEqual(list(long_dir.iterdir()), [], "the directory that did not fit was left behind")
+            finally:
+                shutil.rmtree(runtime, ignore_errors=True)
+        finally:
+            tempfile.tempdir = saved
+            shutil.rmtree(base, ignore_errors=True)
+
+    def test_a_runtime_directory_under_a_short_tmpdir_is_kept_there(self):
+        base = pathlib.Path(tempfile.mkdtemp(prefix="rs-", dir="/tmp"))
+        saved = tempfile.tempdir
+        try:
+            tempfile.tempdir = str(base)
+            runtime = _runtime_dir_whose_socket_fits()
+            self.assertEqual(runtime.parent, base)
+        finally:
+            tempfile.tempdir = saved
+            shutil.rmtree(base, ignore_errors=True)
+
+
 @unittest.skipUnless(AVAILABLE, "this build has no automation API (protobuf) or the host was not given")
 class AutomationApiTests(unittest.TestCase):
     @classmethod
@@ -436,10 +488,14 @@ class AutomationApiTests(unittest.TestCase):
         app_binary = pathlib.Path(HOST).resolve().parents[1] / "main" / "resonant"
         if not app_binary.is_file() or shutil.which("xvfb-run") is None:
             self.skipTest("the desktop application or xvfb-run is not available here")
-        runtime = pathlib.Path(tempfile.mkdtemp(prefix="resonant-runtime-"))
+        runtime = _runtime_dir_whose_socket_fits()
+        self.assertLessEqual(len(os.fsencode(runtime / _APP_SOCKET)), _SUN_PATH_MAX,
+                             f"the application's socket path would not fit: {runtime / _APP_SOCKET}")
         env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), QT_QPA_PLATFORM="xcb")
+        # The application's own output is kept for the failure message (outside the checked runtime/resonant).
+        app_err = open(runtime / "application.err", "w+")
         app = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x800x24", str(app_binary), "--automation-server", "--automation-tcp", "127.0.0.1:0"],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+                               stdout=subprocess.PIPE, stderr=app_err, text=True, env=env)
         info = None
         try:
             deadline = time.monotonic() + 120
@@ -449,7 +505,12 @@ class AutomationApiTests(unittest.TestCase):
                     break
                 if line.startswith("{"):
                     info = json.loads(line)
-            self.assertIsNotNone(info, "the application did not report its automation server")
+            if info is None:
+                app_err.flush()
+                app_err.seek(0)
+                said = app_err.read()[-2000:]
+            self.assertIsNotNone(info, "the application did not report its automation server"
+                                 + (f"; it said:\n{said}" if info is None and said else ""))
             self.assertTrue(info["tcp"].startswith("127.0.0.1:"))
             found = find_servers(str(runtime / "resonant" / "servers"))
             self.assertEqual([s["host"] for s in found], ["gui"])
@@ -469,6 +530,7 @@ class AutomationApiTests(unittest.TestCase):
                 app.kill()
                 app.wait(10)
             app.stdout.close()
+            app_err.close()
             shutil.rmtree(runtime, ignore_errors=True)
 
     def test_call_latency(self):

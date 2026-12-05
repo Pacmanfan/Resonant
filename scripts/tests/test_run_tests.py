@@ -458,6 +458,21 @@ class SchedulingTest(unittest.TestCase):
         self.assertEqual(loads, [110.0, 115.0])
         self.assertEqual(sorted(c for b in bins for c in b), sorted(known))
 
+    def test_cases_that_share_a_cache_stay_in_one_shard(self):
+        # REQ-CHAT-20261204-004 (ADR-000327): the first case of a "together" set computes what the others
+        # reuse, so the set is placed as one unit; the rest is balanced around it.
+        known = {"bell/first": 200.0, "bell/reuse1": 5.0, "bell/reuse2": 1.0, "j": 110.0, "s": 95.0, "o": 65.0,
+                 "r": 30.0, "x": 3.0}
+        bins = run_tests.balance(list(known), known, 3, 1.0, [["bell/*"]])
+        holding = [b for b in bins if any(c.startswith("bell/") for c in b)]
+        self.assertEqual(len(holding), 1)
+        self.assertTrue({"bell/first", "bell/reuse1", "bell/reuse2"} <= set(holding[0]))
+        self.assertEqual(sorted(c for b in bins for c in b), sorted(known))
+        loads = sorted(sum(known[c] for c in b) for b in bins)
+        self.assertLess(loads[-1], 0.5 * sum(known.values()))      # still spread over the shards
+        one = run_tests.balance(list(known), known, 1, 1.0, [["bell/*"]])
+        self.assertEqual([sorted(b) for b in one], [sorted(known)])     # one shard: every case, once
+
     def plan(self, suite, group, durations=None):
         class Args:
             allow_stale = False
@@ -481,6 +496,18 @@ class SchedulingTest(unittest.TestCase):
         subsets = [j.case_subset for j in jobs]
         self.assertEqual(sorted(c for s in subsets for c in s), sorted(f"unit/case{i}" for i in range(8)))
         self.assertIn(["unit/case0"], subsets)          # the long case gets a shard of its own
+
+    def test_a_together_set_and_a_display_range_of_its_own_in_a_sharded_group(self):
+        durations = {"fake": {"unit/case0": 40.0, "unit/case5": 1.0, "unit/case6": 1.0}}
+        jobs = self.plan({}, {"args": [], "shards": 3, "expected_seconds": 60, "display_base": 350,
+                              "together": [["unit/case0", "unit/case[56]"]],
+                              "wrapper": ["xvfb-run", "-a", "-n", "{display}"]}, durations)
+        self.assertEqual(len(jobs), 3)
+        self.assertIn(["unit/case0", "unit/case5", "unit/case6"], [j.case_subset for j in jobs])  # registration order
+        self.assertEqual(sorted(j.command[3] for j in jobs), ["350", "360", "370"])
+        self.assertEqual(sorted(c for j in jobs for c in j.case_subset), sorted(f"unit/case{i}" for i in range(8)))
+        plain = self.plan({}, {"args": [], "shards": 2, "wrapper": ["xvfb-run", "-a", "-n", "{display}"]})
+        self.assertEqual(sorted(j.command[3] for j in plain), ["300", "310"])
 
     def test_load_sensitive_cases_run_alone_after_the_parallel_phase(self):
         jobs = self.plan({"load_sensitive": ["unit/case2", "unit/case5"]}, {"args": [], "shards": 2})
@@ -636,6 +663,23 @@ class ManifestTest(unittest.TestCase):
                      "tests/app/app_tests.pro", "proto/resonant/project.proto", "tests/core/test_jobs.cpp",
                      "tools/check_layering.py", "src/app/MainWindow.cpp"):
             self.assertTrue(selection.matches(path, layering["inputs"]), path)
+
+    def test_sharded_display_groups_of_one_runner_search_separate_display_ranges(self):
+        # Every shard of a group that needs a display starts its search at display_base + 10 * shard (and the
+        # load-sensitive job one range further): two groups of one runner must not share a range, or their
+        # parallel xvfb-run starts can race for one display (REQ-CHAT-20261204-004, ADR-000327).
+        for suite in run_tests.load_manifest()["suites"]:
+            taken = {}
+            for name, group in suite["groups"].items():
+                if "{display}" not in (group.get("wrapper") or []):
+                    continue
+                base, shards = int(group.get("display_base", 300)), int(group.get("shards", 1))
+                for display in range(base, base + 10 * (shards + 1), 10):
+                    self.assertNotIn(display, taken, f"{suite['id']}/{name} and {suite['id']}/{taken.get(display)}")
+                    taken[display] = name
+            for name, group in suite["groups"].items():
+                for patterns in group.get("together") or []:
+                    self.assertTrue(patterns and all(isinstance(p, str) for p in patterns), f"{suite['id']}/{name}")
 
     def test_tiers_are_cumulative(self):
         manifest = run_tests.load_manifest()

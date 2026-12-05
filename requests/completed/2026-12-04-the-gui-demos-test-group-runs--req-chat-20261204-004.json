@@ -1,0 +1,112 @@
+{
+  "request_id": "REQ-CHAT-20261204-004",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-04T03:09:18-05:00",
+  "created_utc": "2026-12-04T08:09:18+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The gui-demos test group runs as a single process with no shards, so its total time grows with every bundled demonstration: after REQ-CHAT-20261204-002 (commit c65bee3) split the all-demos case into one case per demo, each case is far inside the 600 s per-case watchdog (longest 199-211 s, demo I), but the group as a whole takes 449-559 s against its 900 s limit and gets longer with each new demo. Expected: scripts/test_manifest.json gives app/gui-demos shards (for example 2-3, splitting the DemoStudioTest per-demo cases), keeping the one cached calculation the demo suites share working, so the group stays well inside its limit as the catalog grows.",
+  "file": "requests/inbox/2026-12-04-the-gui-demos-test-group-runs--req-chat-20261204-004.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "f726024237e44d48efcc62c7f2f222b01121055e5117cb06759b46fb8c34cfa3",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000249"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "39fa8c99f16c297e6c4de589952f4b7adb402d28",
+      "at": "2026-12-05T04:30:36.754698+00:00",
+      "paths": [
+        "docs/decisions/ADR-000327-gui-demos-in-shards-that-keep-shared-cases-together.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/development_operations.md",
+        "docs/verification/tests.md",
+        "scripts/run_tests.py",
+        "scripts/tests/test_run_tests.py",
+        "work/active/WORK-000249-the-demonstration-suites-in-shards-that.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T06:30:33.001502+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000249",
+        "at": "2026-12-05T06:30:26.600396+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d8042490720fb73f5cb6dd9bff3c8fa6577a2ae64fdc8439240125e774fb63f9",
+        "test_runs": [
+          "20261205T004937-1715953",
+          "20261205T012159-1909450"
+        ]
+      }
+    ]
+  }
+}
