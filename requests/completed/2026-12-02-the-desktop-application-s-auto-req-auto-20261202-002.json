@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-AUTO-20261202-002",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-02T14:28:08-05:00",
+  "created_utc": "2026-12-02T19:28:08+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The desktop application's automation test fails in every t2 run from the crash track's worktree. test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal (python/tests/test_automation_api.py, run by the core test PythonApi.ThePackageTestsPassAgainstThisBuildsModule) makes the application's XDG_RUNTIME_DIR with tempfile.mkdtemp() under the test runner's TMPDIR. scripts/run_tests.py keeps its scratch inside the checkout while <checkout>/tmp/tr/<id> plus 8 characters fits its 60-character socket budget; the worktree Resonant-worktrees/crash meets that budget exactly (longer worktree names fall back to /tmp/art-...), so the runtime directory is 86 characters long and $XDG_RUNTIME_DIR/resonant/automation.sock no longer fits the 107 bytes of sun_path. The application prints 'automation server: the socket path is too long' and exits with status 1 before it reports its server, and the test fails with 'the application did not report its automation server' (t2 runs 20261202T134609-603558 and 20261202T141722-856809 of REQ-CRASH-20261130-001; reproduced by hand with the same 86-character path; with a short TMPDIR the test passes in 7 s). The test also discards the application's stderr, which hid the reason. Make the test choose a runtime directory whose socket path fits (TMPDIR when it fits, else a short directory under /tmp, as run_tests' own fallback does), assert that it fits, and keep the application's output for the failure message.",
+  "file": "requests/inbox/2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+  "attachments": [],
+  "context": "Diagnosed by the crash track (Sage) while verifying REQ-CRASH-20261130-001; the lead (Cody) asked for this request and authorised its claim (MSG-a354de27e0).",
+  "text_sha256": "fe931124b76ad6003614f7b08912d69787402a22b6afc4e900aecbddb537efdc",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: failure",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "crash",
+        "strength": "weak",
+        "note": "",
+        "sentence": "The desktop application's automation test fails in every t2 run from the crash track's worktree. test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal (python/tests/test_auto"
+      },
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "CRASH",
+        "strength": "weak",
+        "note": "",
+        "sentence": "The application prints 'automation server: the socket path is too long' and exits with status 1 before it reports its server, and the test fails with 'the application did not report its automation ser"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "failure",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make the test choose a runtime directory whose socket path fits (TMPDIR when it fits, else a short directory under /tmp, as run_tests' own fallback does), assert that it fits, and keep the application"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 2,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 1,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000244"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T06:13:32.179100+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000244",
+        "at": "2026-12-05T06:13:17.588505+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e33d50cba0e2e8bc48cbcbaa281cf7874a1396569ad8afb61f64b9d3ad5b8234",
+        "test_runs": [
+          "20261205T004947-1719656"
+        ]
+      }
+    ]
+  }
+}

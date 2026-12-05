@@ -59,9 +59,12 @@ Result<json> MatterController::mechanisms(const QString& from, const QString& to
     return unwrap(document_->services().matter.mechanisms(DocumentController::guiContext(), from.toStdString(), to.toStdString(), architecture.toStdString()));
 }
 
-Result<json> MatterController::compare(const json& architectures) const
+Result<json> MatterController::compare(const json& architectures, const json& analyses) const
 {
-    auto r = document_->services().matter.compare(DocumentController::guiContext(), {{"architectures", architectures}});
+    json spec{{"architectures", architectures}};
+    if (analyses.is_array() && !analyses.empty())
+        spec["analyses"] = analyses;
+    auto r = document_->services().matter.compare(DocumentController::guiContext(), spec);
     if (!r)
         return Result<json>::failure(r.error().message);
     return r.value().result;

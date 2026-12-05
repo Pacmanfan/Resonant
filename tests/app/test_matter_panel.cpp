@@ -287,6 +287,25 @@ TEST_F(MatterPanelTest, TheLatticeCoreGoesToTheVisualizationWorkspaceWithEachLev
     EXPECT_TRUE(panel().visualizationText().startsWith("Not registered")) << panel().visualizationText().toStdString();
 }
 
+TEST_F(MatterPanelTest, AStacksFieldGoesToTheVisualizationWorkspace)
+{
+    // REQ-CHAT-20261128-050: a stack and one of its fields as "Inside" options register the field on the stack's
+    // body; the report has no levels and no manufacturing maps (null), which once ended the application.
+    open("d-graded-metal-ceramic.resonant");
+    panel().selectArchitecture("arch-step");
+    const auto stacks = window_->matter().architecture("arch-step")["stacks"];
+    ASSERT_FALSE(stacks.empty());
+    const std::string stack = stacks[0]["id"].get<std::string>();
+    panel().setMicrostructureOptions(QString::fromStdString(nlohmann::json{{"stack", stack}, {"field", "property.density"}}.dump()));
+    panel().visualizeButton()->click();
+    QCoreApplication::processEvents();
+    const auto field = window_->visualization().registry().field("matter/arch-step/" + stack + "/view");
+    ASSERT_NE(field, nullptr) << panel().visualizationText().toStdString();
+    EXPECT_GT(field->tupleCount(), 0u);
+    EXPECT_EQ(panel().lastRegistered().size(), 1);
+    EXPECT_TRUE(panel().visualizationText().contains(QString::fromStdString("matter/arch-step/" + stack + "/view"))) << panel().visualizationText().toStdString();
+}
+
 TEST_F(MatterPanelTest, TheWorkspaceGuidesTheFourteenStepsAndKeepsTheHistory)
 {
     // REQ-CHAT-20261128-111: the guided workflow read from the project, each step opening where it is done;

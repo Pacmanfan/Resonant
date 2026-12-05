@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000177",
+ "runs": [
+  {
+   "at": "2026-12-05T05:56:19.907691+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000177",
+   "request": "2026-11-30-intermittent-heap-corruption-t-req-crash-20261130-001.md",
+   "request_id": "REQ-CRASH-20261130-001",
+   "request_fingerprint": "aaf91d41f8fe9d9747e1b11f921bbd1e76101abc079acd88ff7a6db1af777db0",
+   "request_code_paths": [
+    "src/core/simulation/Job.cpp",
+    "src/core/simulation/Job.h",
+    "tests/core/test_jobs.cpp",
+    "tests/core/test_services.cpp"
+   ],
+   "test_runs": [
+    "20261205T004004-1655254"
+   ],
+   "evidence": [
+    "VER-000252"
+   ],
+   "head": "ff99a30c3cf54614eff17a02c56e316087c8b0da",
+   "agent_id": "agent-dev-20261130191418-e0dcf7",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261205T004952-1722493: PASS (tier t1, affected scope) \u2014 does not include tier t2"
+   ],
+   "passes": 14
+  }
+ ]
+}

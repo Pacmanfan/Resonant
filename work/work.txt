@@ -238,6 +238,7 @@ WORK-000237 | completed | Programmable structures stage 10: verification against
 WORK-000238 | completed | Scientific validation of architected matter (Part XV): every item mapped to its test and independent reference | completed/WORK-000238-scientific-validation-of-architected-mat.md | RES-FAM-020 | VER-000240
 WORK-000241 | completed | REH-1 verified as an engineering system: independent checks of every model and Demo O's numbers | completed/WORK-000241-reh-1-verified-as-an-engineering-system.md | RES-REH-046, RES-REH-047 | VER-000242
 WORK-000239 | completed | Distributed physical systems stage 8: numerical integrity, model cards and the milestone's verification | completed/WORK-000239-distributed-physical-systems-stage-8-num.md | RES-DPS-042 | VER-000241
+WORK-000177 | completed | Job listener outlives its owner: heap corruption in the core tests under load | completed/WORK-000177-job-listener-outlives-its-owner-heap-cor.md | RES-APP-017 | VER-000252
 WORK-000212 | completed | scientific animation transient frequency | completed/WORK-000212-scientific-animation-transient-frequency.md | RES-DEMO-027 | VER-000251
 WORK-000240 | completed | The struck bell's background jobs stop within a fraction of a second of a cancellation | completed/WORK-000240-the-struck-bell-s-background-jobs-stop-w.md | RES-BELLDEMO-010, RES-MECH-006 | VER-000244
 WORK-000243 | completed | The completion gate does not count the work item's own earlier verdict | completed/WORK-000243-the-completion-gate-does-not-count-the-w.md | REQ-DEVOPS-020, REQ-DEVOPS-019 | VER-000243
@@ -248,3 +249,5 @@ WORK-000247 | completed | Evidence carries no machine paths, checked in the stat
 WORK-000246 | completed | The layering suite reruns on everything its check reads | completed/WORK-000246-the-layering-suite-reruns-on-everything.md | REQ-DEVOPS-046 | VER-000246
 WORK-000249 | active | The demonstration suites in shards that keep cache-sharing cases together | active/WORK-000249-the-demonstration-suites-in-shards-that.md | REQ-DEVOPS-046 | pending
 WORK-000248 | completed | Shared manifests are attributed line by line for removed and rewritten lines | completed/WORK-000248-shared-manifests-are-attributed-line-by.md | REQ-DEVOPS-042 | VER-000247
+WORK-000244 | completed | The desktop application's automation test gives the application a runtime directory whose socket path fits | completed/WORK-000244-the-desktop-application-s-automation-tes.md | RES-API-GUI-002 | VER-000253
+WORK-000250 | completed | Demonstration K, Architected Matter: AP-1 in ten scenes through the Matter panel | completed/WORK-000250-demonstration-k-architected-matter-ap-1.md | RES-FAM-056, RES-FAM-055 | VER-000254

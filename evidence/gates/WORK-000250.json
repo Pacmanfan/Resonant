@@ -1,0 +1,59 @@
+{
+ "work": "WORK-000250",
+ "runs": [
+  {
+   "at": "2026-12-05T06:06:47.898881+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000250",
+   "request": "2026-11-28-10-3-new-demonstration-k-archi-req-chat-20261128-050.md",
+   "request_id": "REQ-CHAT-20261128-050",
+   "request_fingerprint": "7d699f02c7234cd1527b59d0f31ad7ede2beca7d503dff968772ec59776ffdee",
+   "request_code_paths": [
+    "demos/assets/demo-k-architected-matter",
+    "demos/assets/demo-k-architected-matter/assets.json",
+    "demos/assets/demo-k-architected-matter/preview.png",
+    "demos/assets/demo-k-architected-matter/results.json",
+    "demos/assets/demo-k-architected-matter/thumbnail.png",
+    "demos/coverage.json",
+    "demos/manifest.json",
+    "demos/profiles/demo-k-architected-matter.json",
+    "demos/screenshots.json",
+    "demos/sequences/demo-k-architected-matter.json",
+    "demos/tours/standard-tour.json",
+    "examples/matter/k-architected-panel.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MatterController.cpp",
+    "src/app/MatterController.h",
+    "src/app/MatterPanel.cpp",
+    "src/app/MatterPanel.h",
+    "src/core/coupling/ArchitectureWorkspace.cpp",
+    "src/core/coupling/ArchitectureWorkspace.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/services/MatterServices.cpp",
+    "tests/app/test_architected_matter_demo.cpp",
+    "tests/app/test_matter_panel.cpp",
+    "tests/core/test_architected_matter_demo.cpp",
+    "tests/core/test_matter_examples.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tools/demo/make_architected_panel.py",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261205T005556-1780759"
+   ],
+   "evidence": [
+    "VER-000254"
+   ],
+   "head": "57f770601d0afb336ec74ef6053483c02d9cff94",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "47 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -368,7 +368,7 @@ On SIGINT or SIGTERM the application ends its event loop without a prompt and
 the server removes its socket, token file and discovery file. Remote calls run on the user-interface thread,
 so a remote change is a GUI change; stopping with calls or streams open
 completes without hanging.
-*Verification:* `AutomationServerTest.*`. `AutomationApiTests.test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal`.
+*Verification:* `AutomationServerTest.*`. `AutomationApiTests.test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal` (the application's runtime directory is chosen so that its socket path fits `sun_path`, and the application's own output is kept for the failure message: `DesktopRuntimeDirectory.*`, REQ-AUTO-20261202-002).
 
 ### RES-API-GUI-003 — No dependency of the GUI on the API
 

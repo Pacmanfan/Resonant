@@ -197,8 +197,12 @@ int JobManager::addListener(Listener listener)
 
 void JobManager::removeListener(int handle)
 {
-    std::lock_guard lock(listenerMutex_);
+    std::unique_lock lock(listenerMutex_);
     std::erase_if(listeners_, [handle](const auto& entry) { return entry.first == handle; });
+    // A call to it in progress on another thread ends first, so the caller may then destroy
+    // what the listener uses (REQ-CRASH-20261130-001). One thread delivers at a time, so
+    // there is at most one such call; from inside that call this returns at once.
+    listenerReturned_.wait(lock, [&] { return calling_ != handle || callingThread_ == std::this_thread::get_id(); });
 }
 
 void JobManager::notifyLocked(const std::shared_ptr<Entry>& entry)
@@ -227,13 +231,22 @@ void JobManager::deliver()
             next = std::move(outbox_.front());
             outbox_.pop_front();
         }
-        std::vector<Listener> listeners;
+        std::vector<std::pair<int, Listener>> listeners;
         {
             std::lock_guard lock(listenerMutex_);
-            for (const auto& [handle, listener] : listeners_)
-                listeners.push_back(listener);
+            listeners = listeners_;
         }
-        for (const auto& listener : listeners) {
+        for (const auto& [handle, listener] : listeners) {
+            {
+                // One removed since the copy was taken is not called any more; the one being
+                // called is marked, so removeListener() on another thread waits for it.
+                std::lock_guard lock(listenerMutex_);
+                const int h = handle;
+                if (std::none_of(listeners_.begin(), listeners_.end(), [h](const auto& entry) { return entry.first == h; }))
+                    continue;
+                calling_ = h;
+                callingThread_ = std::this_thread::get_id();
+            }
             // A failing listener must not stop the others, nor leave waiters blocked.
             try {
                 listener(next.info);
@@ -242,6 +255,12 @@ void JobManager::deliver()
             } catch (...) {
                 logError("simulation", "a job listener failed with an error of unknown type");
             }
+            {
+                std::lock_guard lock(listenerMutex_);
+                calling_ = 0;
+                callingThread_ = std::thread::id();
+            }
+            listenerReturned_.notify_all();
         }
         if (isFinished(next.info.state)) {
             {

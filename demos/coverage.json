@@ -427,8 +427,18 @@
    "introduced": "existing",
    "helpTopic": "concepts.architected-matter",
    "documentation": "docs/requirements/architected_matter.md",
-   "demonstrations": [],
-   "notes": "Demonstration K (Architected Matter, REQ-CHAT-20261128-050) is held for the owner's decision"
+   "evidence": {
+    "runs": [
+     "matter.analyze",
+     "matter.view",
+     "matter.visualize",
+     "matter.manufacturability",
+     "matter.compare"
+    ]
+   },
+   "demonstrations": [
+    "demo-k-architected-matter"
+   ]
   },
   {
    "id": "laboratory",

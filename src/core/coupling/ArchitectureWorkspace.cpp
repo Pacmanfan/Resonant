@@ -91,6 +91,28 @@ std::pair<std::vector<std::string>, size_t> optimizationsOf(const Project& proje
     return {problems, runs};
 }
 
+// A property through a region's thickness (s from 0 to 1): a graded region's mass and its effective values
+// in a comparison are the mean over the thickness, not the value at one point (REQ-CHAT-20261128-050: the
+// mid-thickness of a field measured from the nearest face is its extreme). Midpoint rule on 64 points: exact
+// for a constant and for a profile linear on each half, second order otherwise.
+matter::ResolvedProperty meanThrough(const matter::Architecture& a, const matter::FunctionalRegion& r, const std::string& key,
+                                     const MaterialLibrary& library)
+{
+    constexpr int n = 64;
+    matter::ResolvedProperty mean = matter::resolve(a, r, key, 0.5, library);
+    if (!mean.ok() || !std::isfinite(mean.value))
+        return mean;
+    double sum = 0.0;
+    for (int i = 0; i < n; ++i) {
+        const matter::ResolvedProperty p = matter::resolve(a, r, key, (i + 0.5) / n, library);
+        if (!p.ok() || !std::isfinite(p.value))
+            return p;
+        sum += p.value;
+    }
+    mean.value = sum / n;
+    return mean;
+}
+
 }  // namespace
 
 json architectureWorkspace(const matter::Workspace& workspace, const Project& project, const std::string& id)
@@ -296,7 +318,7 @@ json comparisonAspects(const matter::Architecture& a, const Project& project)
             }
         }
         for (const std::string& key : keys) {
-            const matter::ResolvedProperty p = matter::resolve(a, r, key, 0.5, project.materials);
+            const matter::ResolvedProperty p = meanThrough(a, r, key, project.materials);
             if (p.ok() && std::isfinite(p.value))
                 rows["effective." + r.id + "." + key] = p.value;
             else
@@ -308,7 +330,7 @@ json comparisonAspects(const matter::Architecture& a, const Project& project)
         bool complete = true;
         for (const auto& l : a.stacks.front().layers) {
             const matter::FunctionalRegion* r = a.region(l.region);
-            const matter::ResolvedProperty rho = r ? matter::resolve(a, *r, "mechanical.density", 0.5, project.materials) : matter::ResolvedProperty{};
+            const matter::ResolvedProperty rho = r ? meanThrough(a, *r, "mechanical.density", project.materials) : matter::ResolvedProperty{};
             if (!r || !rho.ok() || !std::isfinite(rho.value)) {
                 complete = false;
                 missing.push_back("mass: the density of layer " + l.id + " is not known");
