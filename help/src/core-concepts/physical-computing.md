@@ -82,6 +82,7 @@ Choose a request kind on the **Run** page and press **Run**:
 | material-encoding | values carried by a material state and read back, with their error and uncertainty |
 | reference | the operation's conventional digital reference, labelled as such |
 | decode | recorded samples decoded, carrying the label you give them |
+| nonlinear-response | a nonlinear network over frequency and drive: jumps, hysteresis, the range where it still behaves linearly, coupled modes, which state it reaches, noise and chaos - and which nonlinear operations are offered and which are not |
 | programmability | what a device's programmable materials can change - stiffness, damping, resonances, coupling paths, supports - with the ranges, and what they cannot |
 | operation-profile | an operation on a device: what it needs, what each configuration actually performs, and whether the materials can reach it |
 | switching | a sequence of configurations, checked to give the same response each time it returns, with each switch's cost and transient |

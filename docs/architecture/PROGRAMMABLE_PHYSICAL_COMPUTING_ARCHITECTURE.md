@@ -1,6 +1,6 @@
 # Programmable physical computing: audit, dependency map and architecture
 
-**Status:** current (REQ-CHAT-20261128-163, RES-PHC-053..056, ADR-000259, ADR-000294; extended by REQ-CHAT-20261128-166, ADR-000314). Prompt 37, sections 1 and 2. It extends the physical computing architecture of
+**Status:** current (REQ-CHAT-20261128-163, RES-PHC-053..056, ADR-000259, ADR-000294; extended by REQ-CHAT-20261128-166, ADR-000314; REQ-CHAT-20261128-169, ADR-000318). Prompt 37, sections 1 and 2. It extends the physical computing architecture of
 Prompt 36 (`PHYSICAL_COMPUTING_ARCHITECTURE.md`, REQ-CHAT-20261128-143..152) with the
 field-programmable constitutive materials of `FPCM_ARCHITECTURE.md` (REQ-CHAT-20261128-153..162).
 Nothing here is a second computing, material-state, solver, optimization or visualization system.
@@ -79,7 +79,7 @@ the domains and their adapters in `coupling`.
 | Convolution | the network's impulse response | as above | no |
 | Correlation | digital analysis of physical outputs (hybrid) | - | no physical correlator is claimed |
 | Feature extraction | resonances, ratios, decay | the material state moves the features | no |
-| Threshold, hysteretic memory | polynomial-spring nonlinear network | a shunt changes the linear stiffness of a bistable element | REQ-CHAT-20261128-169 |
+| Threshold, hysteretic memory | polynomial-spring nonlinear network | a shunt changes the linear stiffness of a bistable element | no: programmed strips in parallel with the element (REQ-CHAT-20261128-169, `coupling/ComputingNonlinearResponse` characterizes it) |
 | Material-state encoding | the FPCM state and its transition | control channels | REQ-CHAT-20261128-164 |
 | Anisotropy, orientation, magnetostriction, dielectric elastomers, phase change | interfaces only in the FPCM catalogue | - | not implemented: refused, never approximated |
 

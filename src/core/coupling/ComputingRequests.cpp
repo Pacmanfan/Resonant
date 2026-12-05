@@ -9,6 +9,7 @@
 #include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingMaterialState.h"
 #include "coupling/ComputingNonlinear.h"
+#include "coupling/ComputingNonlinearResponse.h"
 #include "coupling/ComputingProgrammable.h"
 #include "coupling/ComputingReconfiguration.h"
 #include "coupling/ComputingFullWave.h"
@@ -48,6 +49,8 @@ const std::map<std::string, std::set<std::string>>& fields()
         {"material-encoding", {"encoding", "values", "samples", "seed", "coverage"}},
         {"reference", {"operation", "inputs", "frequencies"}},
         {"decode", {"encoding", "measured", "label", "analysisStart", "delay", "noiseRms", "quantizationStep"}},
+        {"nonlinear-response", {"configuration", "input", "output", "levels", "from", "to", "points", "transferFrequency", "amplitudes", "linearTolerance",
+                                "noiseRms", "noiseTrials", "seed", "sensitivity", "lyapunovPeriods"}},
         {"programmability", {"device", "frequency"}},
         {"operation-profile", {"operation", "device"}},
         {"switching", {"sequence", "frequencies", "switchEnergyPerCell", "transient", "amplitude", "frequency", "input", "output", "tolerance"}},
@@ -536,6 +539,9 @@ json computingRequestCatalog()
         {"reference", "the conventional digital reference of an operation from its own parameters (digital, labelled reference); refused where the "
                       "reference is the network's own response"},
         {"decode", "recorded samples decoded by an encoding's decoder, with their uncertainty; the samples' data label is stated and carried"},
+        {"nonlinear-response", "a nonlinear configuration as a processing system: frequency sweeps up and down with jumps and hysteresis (the harmonic "
+                               "balance of a Duffing resonator as reference), the nonlinear transfer and its linear operating range, coupled modes, "
+                               "initial-condition dependence, noise, sensitivity, deterministic or chaotic, and the register of nonlinear operations"},
         {"programmability", "what a device's field-programmable materials can change - stiffness, effective coupling, damping, resonances, wave "
                             "impedance, coupling paths, boundary conditions - computed with their ranges, and what they cannot (anisotropy, orientation)"},
         {"operation-profile", "an operation on a device: task, mechanism, material family, structure, encodings, controls, operating range, measurement, "
@@ -681,6 +687,28 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             out = referenceRequest(design, r);
         } else if (kind == "decode") {
             out = decodeRequest(design, r);
+        } else if (kind == "nonlinear-response") {
+            NonlinearResponseOptions o;
+            o.input = r.value("input", std::string());
+            o.output = r.value("output", std::string());
+            o.levels = r.value("levels", std::vector<double>());
+            o.fromHz = r.value("from", 0.0);
+            o.toHz = r.value("to", 0.0);
+            o.points = r.value("points", o.points);
+            o.transferFrequencyHz = r.value("transferFrequency", 0.0);
+            o.amplitudes = r.value("amplitudes", std::vector<double>());
+            o.linearTolerance = r.value("linearTolerance", o.linearTolerance);
+            o.noiseRms = r.value("noiseRms", 0.0);
+            o.noiseTrials = r.value("noiseTrials", o.noiseTrials);
+            o.seed = r.value("seed", static_cast<std::uint64_t>(1));
+            o.sensitivity = r.value("sensitivity", true);
+            o.lyapunovPeriods = r.value("lyapunovPeriods", o.lyapunovPeriods);
+            auto on = resolveFor(design, materials, {r.value("configuration", std::string())});
+            if (!on)
+                return R::failure(on.message());
+            resolved = on.take();
+            involved = {r.value("configuration", std::string())};
+            out = nonlinearResponse(resolved.design, r.value("configuration", std::string()), o, job);
         } else if (kind == "programmability") {
             const std::string device = r.value("device", std::string());
             const computing::PhysicalComputingDevice* dev = design.device(device);
