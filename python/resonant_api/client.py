@@ -22,7 +22,7 @@ from typing import Any, Dict, Iterator, Optional
 
 from google.protobuf import json_format
 
-from .contract import Contract, Method, load_contract
+from .contract import PRINT_DEFAULTS_OPTION, Contract, Method, load_contract, protobuf_problem
 from .transports import ApiError, GrpcTransport, InProcessTransport, ServerTransport, default_socket_path, find_servers, read_token
 
 PERMISSIONS = ("PERMISSION_READ", "PERMISSION_MODIFY", "PERMISSION_EXECUTE", "PERMISSION_FILES", "PERMISSION_ADMIN")
@@ -30,7 +30,9 @@ PERMISSIONS = ("PERMISSION_READ", "PERMISSION_MODIFY", "PERMISSION_EXECUTE", "PE
 
 def to_dict(message) -> Dict[str, Any]:
     """A message as a plain dict (proto field names, defaults included)."""
-    return json_format.MessageToDict(message, preserving_proto_field_name=True, always_print_fields_with_no_presence=True)
+    if PRINT_DEFAULTS_OPTION is None:  # the option's name differs between protobuf releases (contract.py)
+        raise RuntimeError(protobuf_problem())
+    return json_format.MessageToDict(message, preserving_proto_field_name=True, **{PRINT_DEFAULTS_OPTION: True})
 
 
 class _Service:
