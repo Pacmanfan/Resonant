@@ -1,6 +1,7 @@
 #include "demo/PresentationTimeline.h"
 
 #include "demo/CameraChoreography.h"
+#include "demo/ScientificAnimation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,6 +41,14 @@ ActionTime actionTime(const DemoStep& s, const TimelineOptions& o)
         return {plannedSeconds(s.params) / std::max(o.cameraTimeScale, 1e-9), false, {}};
     if ((a == "animate" || a == "pendulum" || a == "bell") && (op == "play" || op == "move"))
         return {numberOf(s.params, "seconds") / std::max(o.playbackTimeScale, 1e-9), false, {}};
+    if (a == "playback" && op != "close") {
+        // Its length as planned; a transient given by its rate depends on the data's range: at least the open length.
+        const auto plan = playbackPlanFromJson(s.params);
+        const double seconds = plan ? plan.value().playbackSeconds() : 0.0;
+        if (seconds > 0.0)
+            return {seconds / std::max(o.playbackTimeScale, 1e-9), false, {}};
+        return {0.0, true, "calculation"};
+    }
     if (a == "run" || a == "workflow" || a == "python" || a == "wait" || ((a == "animate" || a == "bell" || a == "pendulum") && (op == "prepare" || op == "await")))
         return {0.0, true, "calculation"};
     if (a == "pause")
@@ -52,14 +61,15 @@ bool simulationEvent(const DemoStep& s)
     const std::string& a = s.action;
     const std::string op = opOf(s);
     return a == "run" || a == "workflow" || a == "python" || a == "wait" || a == "project-action" || a == "promote" || a == "experiment-data" ||
-           ((a == "animate" || a == "bell" || a == "pendulum") && (op == "prepare" || op == "await" || op == "play" || op == "sound"));
+           ((a == "animate" || a == "bell" || a == "pendulum") && (op == "prepare" || op == "await" || op == "play" || op == "sound")) ||
+           (a == "playback" && op != "close");  // simulated time (or a phase) played
 }
 
 bool visualizationChange(const DemoStep& s)
 {
     const std::string& a = s.action;
     const std::string op = opOf(s);
-    return a == "visualization" || a == "layers" || ((a == "animate" || a == "bell" || a == "pendulum") && (op == "present" || op == "show")) ||
+    return a == "visualization" || a == "layers" || a == "playback" || ((a == "animate" || a == "bell" || a == "pendulum") && (op == "present" || op == "show")) ||
            (a == "show" && (s.params.contains("domain") || s.params.contains("result") || s.params.contains("pattern3d")));
 }
 
@@ -67,6 +77,7 @@ bool graphChange(const DemoStep& s)
 {
     // Panels with plots and tables shown or hidden: a panel or tab shown, the docks arranged.
     return (s.action == "show" && (s.params.contains("panel") || s.params.contains("tab") || s.params.contains("curve"))) ||
+           (s.action == "playback" && s.params.contains("graph")) ||  // a graph on the simulation clock (RES-DEMO-027)
            (s.action == "workspace" && (s.params.contains("docks") || s.params.contains("tab") || s.params.contains("panel")));
 }
 
@@ -145,7 +156,9 @@ PresentationTimeline buildTimeline(const DemoSequence& sequence, const TimelineO
         if (visualizationChange(s))
             t.items.push_back({TimelineLane::Visualization, index, s.action + (opOf(s).empty() ? "" : " " + opOf(s)), clock, action.seconds, false, {}, -1, {}});
         if (graphChange(s))
-            t.items.push_back({TimelineLane::Graphs, index, s.action + " " + (s.params.contains("tab") ? s.params.value("tab", std::string()) : s.params.value("panel", std::string())),
+            t.items.push_back({TimelineLane::Graphs, index,
+                               s.action == "playback" ? "playback graph " + (s.params["graph"].is_object() ? s.params["graph"].value("dataset", std::string()) : std::string())
+                                                      : s.action + " " + (s.params.contains("tab") ? s.params.value("tab", std::string()) : s.params.value("panel", std::string())),
                                clock, seconds, open, {}, -1, {}});
         for (size_t n = 0; n < s.annotations.size(); ++n) {
             const StepAnnotation& a = s.annotations[n];

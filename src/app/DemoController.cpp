@@ -38,6 +38,7 @@
 #include "AnnotationOverlay.h"
 #include "CameraDirector.h"
 #include "LayerAnimator.h"
+#include "SimulationAnimator.h"
 #include "TransitionOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
@@ -310,6 +311,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             camera_->stop();
             if (layers_)
                 layers_->stop();
+            if (playback_)
+                playback_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         if (wait_ == Wait::Condition) {
@@ -536,6 +539,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             camera_->setFrameLocked(true);
             transition_->setFrameLocked(true);
             layerAnimator().setFrameLocked(true);
+            simulationAnimator().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -785,6 +789,8 @@ void DemoController::restoreSafeState()
     transition_->stop();
     if (layers_)
         layers_->stop();
+    if (playback_)
+        playback_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -1050,6 +1056,11 @@ void DemoController::runStep()
         return;
     } else if (a == "pendulum") {
         if (!beginPendulum(p, step, error))
+            finishStep(false, error);
+        return;
+    } else if (a == "playback") {
+        // Scientific animation (RES-DEMO-027): it ends the step when it has played.
+        if (!beginPlayback(p, step, error))
             finishStep(false, error);
         return;
     } else if (a == "layers") {
@@ -1321,6 +1332,11 @@ void DemoController::concludeRun()
     transition_->setFrameLocked(false);
     if (layers_)
         layers_->setFrameLocked(false);
+    if (playback_) {
+        // The clock's statement and graph belong to the run: they go with it.
+        playback_->setFrameLocked(false);
+        playback_->close();
+    }
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1482,6 +1498,8 @@ void DemoController::stop()
         transition_->stop();
         if (layers_)
             layers_->stop();
+        if (playback_)
+            playback_->stop();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -2015,6 +2033,45 @@ LayerAnimator& DemoController::layerAnimator()
         layers_->setFrameLocked(running_ && frameClocked());
     }
     return *layers_;
+}
+
+// --- scientific animation (RES-DEMO-027, ADR-000309) ----------------------------------------------------
+
+SimulationAnimator& DemoController::simulationAnimator()
+{
+    if (!playback_) {
+        playback_ = new SimulationAnimator(window_, this);
+        playback_->setFrameLocked(running_ && frameClocked());
+    }
+    return *playback_;
+}
+
+bool DemoController::beginPlayback(const json& p, const DemoStep& step, QString& error)
+{
+    SimulationAnimator& animator = simulationAnimator();
+    if (str(p, "op") == "close") {
+        animator.close();
+        finishStep(true, QString(), json{{"op", "close"}});
+        return true;
+    }
+    if (Status s = animator.play(p); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    connections_.append(connect(&animator, &SimulationAnimator::finished, this, [this] {
+        QTimer::singleShot(0, this, [this] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            const QString problem = playback_ ? playback_->problem() : QString();
+            finishStep(problem.isEmpty(), problem.isEmpty() ? QString() : QStringLiteral("a view left the simulation clock: %1").arg(problem),
+                       playback_ ? playback_->record() : json::object());
+        });
+    }));
+    publishState();
+    return true;
 }
 
 bool DemoController::beginLayers(const json& p, const DemoStep& step, QString& error)
@@ -2557,7 +2614,7 @@ void DemoController::frameTick()
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
     const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active() ||
-                                                        (layers_ && layers_->active()))) ||
+                                                        (layers_ && layers_->active()) || (playback_ && playback_->active()))) ||
                          transition_->active();
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
@@ -2579,6 +2636,8 @@ void DemoController::frameTick()
         transition_->advance(frame);
     if (playing && layers_ && layers_->active())
         layers_->advance(frame);
+    if (playing && playback_ && playback_->active())
+        playback_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -2610,7 +2669,7 @@ void DemoController::noteKeyframes(const DemoStep& step)
     const json pose = cameraPose();
     if (keyframes_.empty() || keyframes_.back()["camera"] != pose)
         keyframes_.push_back({{"step", step.id}, {"camera", pose}});
-    if (step.action == "visualization" || step.action == "animate") {
+    if (step.action == "visualization" || step.action == "animate" || step.action == "playback") {
         json settings = step.params;
         settings.erase("op");
         if (!settings.empty())
@@ -2709,6 +2768,9 @@ int DemoController::estimateFrames() const
         step = std::max(step, clock.framesFor(leastSeconds(k)));
         if (s.action == "layers" && isChoreography(str(s.params, "op")) && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / (layers_ ? layers_->timeScale() : 1.0)));
+        if (s.action == "playback" && str(s.params, "op") != "close")
+            if (auto plan = playbackPlanFromJson(s.params); plan && plan.value().playbackSeconds() > 0.0)
+                step = std::max(step, clock.framesFor(plan.value().playbackSeconds() / (playback_ ? playback_->timeScale() : 1.0)));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -4765,7 +4827,13 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
-    else if (a == "layers") {
+    else if (a == "playback") {
+        // Where the playback ended, at once (Back repeats no movement).
+        if (str(step.params, "op") == "close")
+            simulationAnimator().close();
+        else
+            status = simulationAnimator().showEnd(step.params);
+    } else if (a == "layers") {
         if (isChoreography(str(step.params, "op")))
             showLayersAgain(step.params);
         else {

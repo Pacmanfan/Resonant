@@ -871,3 +871,72 @@ only how data are shown, never the data.
   demonstration without these operations behave as before.
   (REQ-CHAT-20261128-038, ADR-000308)
 *Verification:* `VisualizationChoreography.*` (`tests/core/test_visualization_choreography.cpp`); `VisualizationChoreographyTest.*` (`tests/app/test_visualization_choreography.cpp`).
+
+### RES-DEMO-027 — Scientific animation: transient, frequency-domain and modal playback on one simulation clock
+
+A demonstration animates simulation data with the `playback` step
+(`src/core/demo/ScientificAnimation`, played by `SimulationAnimator`;
+`docs/demos/SCIENTIFIC_ANIMATION.md`). Every animation is driven by
+simulation time or phase and data, never by a wall-clock effect.
+- **What the data are decides what may be played.** Each dataset's time
+  dependence is read from its own statements: a series computed (or recorded)
+  in time is a transient; a series made from phasors (Re{X e^{j omega t}} at
+  instants) is a reconstruction; complex phasors at one frequency are a
+  steady-state solution; phasors that name a mode are a mode shape; anything
+  else is a single state.
+- **Time-dependent animation** (`kind: transient`). Simulated time plays from
+  `from` to `to` (default: the range every driven view covers) at `rate`
+  simulated seconds per second of playback, or over `seconds` of playback.
+  Every layer of the visualization workspace that follows the scene's time
+  shows the frame at or before the clock's time: transient fields, waves,
+  volumes, vector fields and particle populations. The structure's
+  deformation shows the transient snapshot at or before that time, with one
+  magnification for the whole animation. A reconstructed series is refused,
+  because it would present a harmonic solution as a transient. So is a time
+  outside a driven series.
+- **Frequency-domain animation** (`kind: harmonic`). The phase advances
+  `cyclesPerSecond` periods per second of playback (the speed), for `cycles`
+  periods (the cycle count), from `phase` (the phase selection). What is drawn
+  is Re{X e^{j(omega t - reference)}}. The `phaseReference` is an angle, or a
+  point whose phase becomes the reference, so that the point peaks at
+  omega t = 0. The frequency is selected by `frequency`; for a structural
+  harmonic result, the computed frequency nearest to it is used and recorded.
+  Otherwise the frequency is the data's own. The phasors' layers, a
+  reconstructed series (at the time within the period that the phase stands
+  for), the structure's harmonic response and the acoustic field view take
+  the phase. Data at another frequency, or a mode shape, are refused.
+  `amplitudeScale` scales the drawn amplitude: one fixed colour range of
+  +-|X|max / scale over the period, and the deformation's magnification. The
+  clock, the statement shown and the record say that this is a reconstruction
+  of a steady-state solution, not a transient simulation.
+- **Modal animation** (`kind: modal`). Modes are selected with `mode` or
+  `modes`, from the structural result shown (or `result`) or a mode dataset
+  of the workspace (`dataset`). They are shown one after the other, `cycles`
+  periods each, at their natural frequencies, which are displayed and
+  recorded with their ratios to the first. The mode shape is the
+  deformation, with its amplitude scaled and its phase controlled. The
+  undeformed reference geometry is outlined. The shape is stated as arbitrary
+  in amplitude and not a transient response. A steady-state solution is
+  refused as a mode.
+- **One timeline reference.** One clock reading sets every participant at
+  every tick: the workspace's scene time and harmonic phases (fields,
+  particles, volumes, vectors), the structure's deformation, the acoustic
+  field view's phase, and a graph (`graph`: a dataset at a point, drawn with
+  a cursor). Each participant is then read back: a series' frame, a phase, a
+  snapshot, the cursor, and the graph's value against the field's at the same
+  point and time. A participant that disagrees fails the step with the
+  reason. Animations with their own timers are stopped while the step plays,
+  and the step says which.
+- **Deterministic and recorded.** On the frame clock (RES-DEMO-019), the
+  animation moves by one frame's time per frame. The step's result records
+  the plan, the participants and what was stopped, and every frame's clock
+  reading with each participant's reading (up to a bound, then every tenth,
+  and always the last). The statement and the graph are painted over the
+  viewport while the run lasts, and `op: close` removes them. Back shows
+  where the animation ended. The presentation timeline lays out the step's
+  playback length.
+- **Not required.** Every demonstration without a `playback` step behaves as
+  before; the `visualization` step's animate and the wave experiment's,
+  bell's and pendulum's own playbacks are unchanged.
+  (REQ-CHAT-20261128-039, ADR-000309)
+*Verification:* `ScientificAnimation.*` (`tests/core/test_scientific_animation.cpp`); `ScientificAnimationTest.*` (`tests/app/test_scientific_animation.cpp`).

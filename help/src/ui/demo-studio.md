@@ -147,6 +147,30 @@ labels, arrows, leader lines, highlighted regions, an object's box,
 coordinate markers, numbers the run computed with their units, quantities,
 equations and legends, on the screen or attached to objects in the 3D view.
 
+## Animations of simulation data
+
+A demonstration can play its results on one clock, so every view shows the
+same moment.
+
+- **A transient result** plays its simulated time. The structure deforms
+  snapshot by snapshot, with one magnification throughout. Fields, volumes,
+  vector fields and particles in the visualization workspace show the same
+  instant, and a graph's cursor follows it.
+- **A steady-state (time-harmonic) result** is animated by its phase. You
+  choose the frequency, the starting phase, the speed, the number of cycles,
+  the phase reference (an angle, or a point that peaks at the start) and how
+  much the amplitude is magnified. The picture says that this motion is
+  reconstructed from the steady-state solution and is not a transient
+  simulation.
+- **Mode shapes** are shown one after the other at their natural frequencies,
+  with the undeformed shape outlined. The picture says that a mode's
+  amplitude is arbitrary and that it is not a response in time.
+
+Every view is checked against the clock at every frame. Data that would be
+shown as something they are not are refused, with the reason: a
+reconstruction is never played as a transient, and a steady-state field is
+never played as a mode.
+
 ## Presenter mode
 
 **Tools > Presenter Mode** (F11), or **Run in presenter mode**, hides the menus,

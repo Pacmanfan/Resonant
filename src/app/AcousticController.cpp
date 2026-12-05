@@ -422,6 +422,12 @@ void AcousticController::advanceAnimation(double playbackSeconds)
     emit displayChanged();
 }
 
+void AcousticController::setAnimationPhase(double radians)
+{
+    display_.animationPhase = radians;
+    emit displayChanged();
+}
+
 void AcousticController::setAnimationRate(double cyclesPerSecond)
 {
     animationRate_ = std::clamp(cyclesPerSecond, 0.01, 10.0);

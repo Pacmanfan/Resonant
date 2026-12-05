@@ -119,6 +119,9 @@ public:
     void setFrameLocked(bool locked);
     bool frameLocked() const { return frameLocked_; }
     void advanceAnimation(double playbackSeconds);
+    // The phase the instantaneous pressure is drawn at (rad), set by one clock for every view
+    // (a scientific animation, RES-DEMO-027): Re{p e^{j phase}}.
+    void setAnimationPhase(double radians);
     // "Pa (peak), absolute, scale 12.3 Pa" - what the colours mean right now.
     QString displayDescription() const;
     // The field handed to the renderer, or an empty grid.
