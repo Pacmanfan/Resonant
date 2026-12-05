@@ -7,8 +7,8 @@ is printed by those tests.
 
 A bowl of revolution with a closed bottom, at fidelity Level 1: the linear elasticity of the wall
 in 20-node solid elements (`../architecture/MATTER_FABRICATOR_ARCHITECTURE.md` section 4.3). This
-stage computes the wall only. The water in the bowl is stage 3b (REQ-CHAT-20261130-012), and the
-sound in air is not computed here.
+stage computes the wall only. The water in the bowl is stage 3b (REQ-CHAT-20261130-012,
+`BOWL_WATER.md`), and the sound in air is not computed here.
 
 ## The bowl
 

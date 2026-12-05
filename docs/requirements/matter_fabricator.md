@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..024`, `RES-VMF-030..033`
+**Owner of:** `RES-VMF-001..033`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -231,6 +231,53 @@ frequency the rim shows that mode's shape (a node at 45 degrees, the opposite mo
 rubbing are represented as a force of one frequency: their contact and stick-slip are not modelled, and the
 results say so with the fidelity label.
 *Verification:* `SingingBowl.TheRimResponsePeaksAtTheSingingModeAndItsPowerBalances`.
+
+### RES-VMF-025 — The water in the bowl, a labelled reduced model (REQ-CHAT-20261130-012)
+Water in a singing bowl (RES-VMF-020) is a Level 2 reduced-order linear model, labelled so on every
+result, driven by the bowl's computed wall: the liquid's density, surface tension, viscosity, gravity and
+surface condition (inextensible, the default, or clean) and a fill depth below 95 % of the bowl's height. A
+bowl whose meridian does not rise steadily outwards, a fill outside it, a driven mode other than an (n, 0)
+mode with n >= 2, a wave that cannot oscillate and a water section that cannot be seen whole from its
+surface's centre are refused with the reason. Droplet ejection, wave breaking and surface fracture are Level
+3 and stated "not calculated". The literature the model relies on was checked before use (Terwagne and Bush,
+Nonlinearity 24 (2011) R51; Lamb; Benjamin and Ursell; Havelock), and each formula taken from it is
+verified by an independent computation.
+*Verification:* `BowlWater.WhatCannotBeComputedIsRefused`, `BowlWater.TheWaterLowersTheSingingFrequencyAndTheModelStatesItsOnsets`.
+
+### RES-VMF-026 — Capillary-gravity waves and their viscous damping
+Surface waves follow omega^2 = (g k + sigma k^3 / rho) tanh(k h), with the minimum phase speed (4 g sigma /
+rho)^(1/4) and the deep, shallow and capillary limits. Their damping is the root of the exact linearized
+Navier-Stokes dispersion relation of a deep free surface, clean or inextensible, which tends to Lamb's 2 nu k^2
+and k sqrt(nu omega) / (2 sqrt 2) where those limits hold, and carries the next term (about 5 % for water at
+the bowl's wavelengths).
+*Verification:* `BowlWater.TheDispersionRelationHasItsClosedFormLimits`, `BowlWater.TheViscousDampingIsLambsForACleanAndForAnInextensibleSurface`.
+
+### RES-VMF-027 — The added mass of the water and the frequency drop
+The water's added mass on each singing mode comes from the potential flow in the bowl's own section below the
+waterline, driven by the computed normal motion of the wall (the mode's n-th harmonic), the free surface at
+zero potential; the wet frequency is f_dry / sqrt(1 + mu). The potential flow agrees with the analytic flow in
+a cylindrical container within 0.5 % and with the two-dimensional interior limit rho pi R^2 / n. More water
+lowers the note; French's relation as Terwagne and Bush quote it is reported beside the computed drop.
+*Verification:* `BowlWater.TheAddedMassMatchesThePotentialFlowInACylinder`, `BowlWater.TheWaterLowersTheSingingFrequencyAndTheModelStatesItsOnsets`.
+
+### RES-VMF-028 — The direct waves and the water's share of the energy
+The wall at the waterline makes waves at the singing frequency of Havelock's piston amplitude (twice the
+wall's motion in deep water, k h in shallow water), across an idealized cylindrical container of the
+waterline's radius, damped by their viscous decay. The power they take equals the flux the wall sends into
+them (within the reflections, 10 %); the wall's Stokes boundary layer, from the potential flow's slip along the
+wetted wall, is added. The energy ledger of the singing mode at a stated rim amplitude closes: the input
+sustains the wall's, the waves' and the boundary layer's losses, and the water's loss factor is reported.
+*Verification:* `BowlWater.HavelocksPistonGivesTwiceItsStrokeInDeepWaterAndKhInShallow`, `BowlWater.TheWallsBoundaryLayerUsesTheFlowsSlipOnTheWall`, `BowlWater.TheWaterLowersTheSingingFrequencyAndTheModelStatesItsOnsets`.
+
+### RES-VMF-029 — The onset of nonlinear behaviour, by the model's own criteria
+Two criteria, each as a rim amplitude: the direct waves' steepness k A against a stated limit, and the
+parametric (Faraday) instability of waves at half the singing frequency forced at the waterline (Benjamin and
+Ursell's Mathieu equation with the waves' viscous damping, Gamma_F = 4 beta (1 + 1/Bo) / omega_F, Gamma = X
+omega^2 / g). The threshold agrees with Floquet integration of the damped Mathieu equation; for an
+inextensible surface it lies within 15 % of Terwagne and Bush's measured onset in water-filled bowls from 144 to
+300 Hz, a clean surface's being 2 to 3.2 times lower. Which criterion is reached first is computed, and above
+it the result reads "the model predicts nonlinear behaviour above this drive".
+*Verification:* `BowlWater.TheDampedMathieuThresholdMatchesFloquetIntegration`, `BowlWater.TheFaradayOnsetLiesBetweenItsBoundsAndNearTerwagneAndBushsMeasurement`, `BowlWater.TheWaterLowersTheSingingFrequencyAndTheModelStatesItsOnsets`.
 
 ### RES-VMF-030 — Second derivatives of the acoustic field (REQ-CHAT-20261130-013)
 The acoustics domain gives the complex pressure with its gradient and its matrix of second derivatives at
