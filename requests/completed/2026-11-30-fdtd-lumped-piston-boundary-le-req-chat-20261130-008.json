@@ -1,0 +1,182 @@
+{
+  "request_id": "REQ-CHAT-20261130-008",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T13:53:57-05:00",
+  "created_utc": "2026-11-30T18:53:57+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "FDTD lumped-piston boundary: let the acoustic FDTD solver (CPU and CUDA backends) carry a rigid piston face on a mass-spring-damper suspension, driven by the pressure difference across it, so that a network with a programmable piston path (PAPN-1 of Prompt 37) can be computed full-wave. Validate it before anything uses it: (a) against a closed form (a piston-in-duct transmission or a piston-backed cavity against the lumped model); (b) the boundary's energy balance (the work of the pressure equals the kinetic and spring energy plus the damper loss); (c) CPU against CUDA agreement; (d) the change with the grid resolution stated as the uncertainty. Demo T (REQ-CHAT-20261128-172) then shows PAPN-1's own full-wave field in both material states, with recorded runs, labelled, for machines without CUDA.",
+  "file": "requests/inbox/2026-11-30-fdtd-lumped-piston-boundary-le-req-chat-20261130-008.md",
+  "attachments": [],
+  "context": "Prompt 37 Demo T (REQ-CHAT-20261128-172) needs PAPN-1's own full-wave field; PAPN-1 (REQ-CHAT-20261128-171) has a resonant piston path on programmable PZT-5A strips; the FDTD solver has rigid walls only. Directed by Cody (lead), MSG-47767f5cc3: a reusable solver capability filed as its own request, validated before Demo T uses it.",
+  "text_sha256": "7f81ce526ee066ff37eea9f5ca4adcae3260d311dbd1985aa022c15367379c1a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "REFACTOR",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests REFACTOR: request statement is framed as refactor: boundary)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "boundary",
+        "strength": "strong",
+        "note": "",
+        "sentence": "FDTD lumped-piston boundary: let the acoustic FDTD solver (CPU and CUDA backends) carry a rigid piston face on a mass-spring-damper suspension, driven by the pressure difference across it, so that a n"
+      },
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "boundary",
+        "strength": "strong",
+        "note": "",
+        "sentence": "(b) the boundary's energy balance (the work of the pressure equals the kinetic and spring energy plus the damper loss);"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 2,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000254"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "f4afc1cb38dd2ccdd79e6432e30b4925028b4074",
+      "at": "2026-12-05T08:09:30.620071+00:00",
+      "paths": [
+        "docs/decisions/ADR-000332-fdtd-lumped-piston-boundary.md",
+        "docs/requirements/full_wave_acoustics.md",
+        "docs/requirements/requirements.txt",
+        "src/core/coupling/ComputingFullWave.cpp",
+        "src/core/coupling/ComputingFullWave.h",
+        "src/core/coupling/ComputingViews.cpp",
+        "src/core/fdtd/FdtdDevice.cu",
+        "src/core/fdtd/FdtdDevice.h",
+        "src/core/fdtd/FdtdDeviceStub.cpp",
+        "src/core/fdtd/FdtdGrid.cpp",
+        "src/core/fdtd/FdtdGrid.h",
+        "src/core/fdtd/FdtdRun.cpp",
+        "src/core/fdtd/FdtdRun.h",
+        "tests/core/test_computing_full_wave.cpp",
+        "tests/core/test_fdtd_piston.cpp",
+        "work/active/WORK-000254-a-rigid-piston-on-a-suspension-in-the-ac.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "9175a316bedea17d555e31f1743ad36dbc37ca66",
+      "at": "2026-12-05T08:15:05.174547+00:00",
+      "paths": [
+        "demos/presenter_notes/demo-t-programmable-physical-computer.md",
+        "demos/sequences/demo-t-programmable-physical-computer.json",
+        "tools/computing/record_full_wave.py"
+      ]
+    },
+    {
+      "sha": "c812b5e27251a81514c24041b394d8d4278b04db",
+      "at": "2026-12-05T08:33:23.789004+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/profiles/demo-r-computing-with-waves.json",
+        "demos/profiles/demo-t-programmable-physical-computer.json",
+        "demos/sequences/demo-t-programmable-physical-computer.json",
+        "docs/README.md",
+        "docs/computing/API_AND_MCP.md",
+        "docs/computing/DEMO_T.md",
+        "docs/computing/FIDELITY_AND_LIMITATIONS.md",
+        "docs/computing/PAPN_1.md",
+        "docs/computing/PAPN_1_FULL_WAVE.md",
+        "docs/computing/VALIDATION_PROCEDURES.md",
+        "docs/decisions/ADR-000332-fdtd-lumped-piston-boundary.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMONSTRATION_COVERAGE.md",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/requirements/physical_computing.md",
+        "docs/requirements/requirements.txt",
+        "examples/README.md",
+        "examples/computing/data/papn-1-full-wave-open.json",
+        "examples/computing/data/papn-1-full-wave-short.json",
+        "examples/computing/data/rapn-1-full-wave-A.json",
+        "examples/computing/data/rapn-1-full-wave-C.json",
+        "examples/computing/papn-1.resonant",
+        "help/src/core-concepts/physical-computing.md",
+        "src/app/PhysicalComputingPanel.cpp",
+        "tests/app/test_physical_computing_panel.cpp",
+        "tests/core/test_computing_full_wave.cpp",
+        "tools/computing/make_papn1.py",
+        "work/active/WORK-000254-a-rigid-piston-on-a-suspension-in-the-ac.md"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T08:42:47.515492+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000254",
+        "at": "2026-12-05T08:42:45.249828+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "851569a3bd78d71593612b98bb2f86623a3aacf923c53f386212f12aac1d7c32",
+        "test_runs": [
+          "20261205T033332-2556638"
+        ]
+      }
+    ]
+  }
+}
