@@ -1,0 +1,274 @@
+{
+ "datasets": [],
+ "demonstration": "demo-w-vibrational-matter-fabricator",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "W. The Vibrational Matter Fabricator",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-05T14:34:49Z",
+  "mode": "unattended",
+  "profile": "demo-w-vibrational-matter-fabricator",
+  "profileVersion": "1",
+  "project": "examples/fabricator/demo-w.resonant",
+  "projectSha256": "1a2db385ba2fc8d2c93c765504b15523f4e3068fe33c82136e7cc89f70cdb0d8",
+  "sequence": "demo-w-vibrational-matter-fabricator",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-05T14:32:59Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "act-1-square-plate-pattern.png",
+  "act-1-square-plate-close-up.png",
+  "act-1-second-plate.png",
+  "act-2-bowl-second-mode.png",
+  "act-2-bowl-from-above.png",
+  "act-2-bowl-third-mode.png",
+  "act-3-cloud.png",
+  "act-3-lattice.png",
+  "act-3-assembly.png",
+  "act-3-field-off.png",
+  "closing-message.png"
+ ],
+ "steps": [
+  {
+   "action": "fabricator",
+   "id": "plate",
+   "numbers": {
+    "layers": 4,
+    "seconds": 2.686332628,
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "plate-emerges",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 14.0,
+    "to": 20.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "plate-close",
+   "numbers": {
+    "layers": 4,
+    "seconds": 2.686332628,
+    "time": 20.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "plate-2",
+   "numbers": {
+    "layers": 4,
+    "seconds": 3.509298952,
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "plate-2-emerges",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 12.0,
+    "to": 20.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "bowl",
+   "numbers": {
+    "layers": 2,
+    "seconds": 51.013921595,
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "bowl-rings",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 0.008813808090087989
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "bowl-third",
+   "numbers": {
+    "layers": 2,
+    "seconds": 51.03765651,
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "bowl-third-rings",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 10.0,
+    "to": 0.00329589290962083
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "bowl-limits",
+   "numbers": {
+    "layers": 2,
+    "seconds": 51.03765651,
+    "time": 0.00329589290962083
+   },
+   "outcome": "done",
+   "provenance": "idealized"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly",
+   "numbers": {
+    "layers": 6,
+    "seconds": 76.496143035,
+    "time": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly-capture",
+   "numbers": {
+    "from": 0.0,
+    "seconds": 12.0,
+    "to": 0.32
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly-hold",
+   "numbers": {
+    "from": 0.32,
+    "seconds": 4.0,
+    "to": 0.42000000000000004
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly-turn",
+   "numbers": {
+    "from": 0.42000000000000004,
+    "seconds": 10.0,
+    "to": 0.7200000000000001
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly-measured",
+   "numbers": {
+    "layers": 6,
+    "seconds": 76.496143035,
+    "time": 0.7200000000000001
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "assembly-off",
+   "numbers": {
+    "from": 0.7200000000000001,
+    "seconds": 6.0,
+    "to": 0.7900000000000001
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "fabricator",
+   "id": "message",
+   "numbers": {
+    "layers": 6,
+    "seconds": 76.496143035,
+    "time": 0.6200000000000001
+   },
+   "outcome": "done",
+   "provenance": "explanatory"
+  }
+ ],
+ "verification": [
+  {
+   "description": "most of the grains on the square plate end in its nodal band (the computed pattern, not a drawing)",
+   "id": "plate-pattern",
+   "message": "0.8135 within [0.6, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.8135
+  },
+  {
+   "description": "the square plate is driven at its tenth mode",
+   "id": "plate-mode",
+   "message": "10 within [10, 10]",
+   "passed": true,
+   "unit": "",
+   "value": 10.0
+  },
+  {
+   "description": "the bowl's water stays below the linear model's stated steepness limit (k A 0.3) at its second singing mode",
+   "id": "bowl-linear",
+   "message": "0.0723428 within [0, 0.3]",
+   "passed": true,
+   "unit": "",
+   "value": 0.07234283182668798
+  },
+  {
+   "description": "the second bowl run is the bowl's third singing mode",
+   "id": "bowl-third-mode",
+   "message": "3 within [3, 3]",
+   "passed": true,
+   "unit": "",
+   "value": 3.0
+  },
+  {
+   "description": "all eight beads reach the corners of the cube within their tolerance",
+   "id": "cube-assembled",
+   "message": "8 within [8, 8]",
+   "passed": true,
+   "unit": "",
+   "value": 8.0
+  },
+  {
+   "description": "all eight beads are placed after the cube is turned",
+   "id": "cube-turned",
+   "message": "8 within [8, 8]",
+   "passed": true,
+   "unit": "",
+   "value": 8.0
+  }
+ ],
+ "version": 1
+}

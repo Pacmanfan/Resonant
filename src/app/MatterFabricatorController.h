@@ -65,6 +65,8 @@ public:
     const std::vector<std::string>& styleNotes() const { return styleNotes_; }
     // The layers the Studio added (ids), in drawing order.
     std::vector<std::string> layerIds() const { return layers_; }
+    // Removes the Studio's layers from the viewport (the run stays the last one).
+    void clearLayers();
 
     // Playback of the run's span: `seconds` of wall time from its start to its end (the simulated time is scaled).
     void play();
@@ -90,7 +92,6 @@ signals:
 
 private:
     void onJobChanged(const resonant::JobInfo& info);
-    void clearLayers();
     resonant::Status addRunLayers();
     void tick();
 

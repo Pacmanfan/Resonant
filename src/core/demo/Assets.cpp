@@ -99,7 +99,7 @@ json numbersOf(const json& result)
 bool calculating(const std::string& action)
 {
     static const std::vector<std::string> actions = {"run",    "project-action", "promote", "python", "workflow", "experiment-data",
-                                                      "verify", "animate",        "bell",    "pendulum"};
+                                                      "verify", "animate",        "bell",    "pendulum", "fabricator"};
     return contains(actions, action);
 }
 

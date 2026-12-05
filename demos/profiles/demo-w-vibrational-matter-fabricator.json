@@ -1,0 +1,131 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-w-vibrational-matter-fabricator",
+ "name": "W. The Vibrational Matter Fabricator",
+ "description": "Three acts in which vibration and sound arrange matter, each calculated when it runs: sand gathering on the nodal lines of two vibrating steel plates, the water in a ringing singing bowl moving with its wall at two singing modes, and a disordered cloud of polystyrene beads carried by a designed ultrasonic field into the corners of a cube, turned, measured and released - with what the models do not calculate, droplets among them, said so.",
+ "audience": "students, teachers, engineers and researchers: vibration, resonance, waves and acoustic manipulation of matter",
+ "domain": "cross-domain",
+ "status": "available",
+ "project": "examples/fabricator/demo-w.resonant",
+ "workspace": "viewport",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show, on calculated results only, the path from vibration revealing the geometry of a structure's modes to sound designed to move and organize matter - and where each model stops.",
+ "learningObjectives": [
+  "why sand on a vibrating plate collects on its nodal lines, and why the plate's outline and the frequency decide the pattern",
+  "how a singing bowl's wall drives its water at the waterline, and why a higher mode gives a more intricate surface",
+  "when surface waves become nonlinear, and why the droplets beyond that point need a model this one does not have",
+  "how a field designed at every instant traps beads and carries them into a three-dimensional arrangement, and reconfigures it",
+  "why an arrangement held by sound is temporary until something bonds it"
+ ],
+ "capabilities": [
+  "matter-fabricator"
+ ],
+ "simulation": {
+  "model": "the Matter Fabricator Studio's experiments (coupling/MatterFabricator): each the run of one stated model",
+  "analyses": [
+   "plates: triangular Kirchhoff plate elements, modes and the direct harmonic response at a mode; grains moved by the computed deflection (reduced hop-diffusion transport)",
+   "bowl: a revolved 20-node solid wall's modes; the water's capillary-gravity surface waves driven by the computed wall, the added mass and the onsets of Faraday and steep waves",
+   "assembly: two opposed 16 x 16 arrays of 40 kHz point sources, the phase-only drive designed at every update, Gor'kov's radiation force, particle dynamics with drag, gravity and contact, the fall after the field is removed"
+  ],
+  "projects": [
+   "examples/fabricator/demo-w.resonant"
+  ]
+ },
+ "geometry": [
+  "a 240 mm square steel plate 1 mm thick held at its centre, free at its edges",
+  "a second steel plate of another outline (see the sequence), 1 mm thick",
+  "a bell-bronze singing bowl 180 mm across and 75 mm deep holding 40 mm of water",
+  "two opposed 16 x 16 arrays of 40 kHz elements 60 mm apart and eight 1 mm expanded polystyrene beads"
+ ],
+ "materials": [
+  "steel, bell bronze, water, air and expanded polystyrene from the project's and the example library's materials: illustrative values"
+ ],
+ "sequence": "demos/sequences/demo-w-vibrational-matter-fabricator.json",
+ "expected": [
+  "sand gathering, frame by frame, on the computed nodal band of each plate, most of the grains in it at the end",
+  "a different pattern on the second plate at its own mode frequency",
+  "the bowl's wall and the water's surface moving together at the singing frequency, in four and then six lobes, below the onset of nonlinear waves",
+  "the eight beads captured from a disordered cloud, placed at the corners of the cube within their tolerance, turned an eighth of a turn and falling when the field is off"
+ ],
+ "story": {
+  "problem": "Can vibration and sound arrange matter - and what does it take to calculate it rather than draw it?",
+  "configure": "Two steel plates with sand, a bronze singing bowl with water, and two opposed ultrasonic arrays with a cloud of polystyrene beads, each a Matter Fabricator Studio experiment of the project",
+  "calculate": "The plates' modes and responses and the grains' transport; the bowl's singing modes and the water's surface waves driven by its wall; the field designed at every update, the radiation force and the beads' trajectories",
+  "meaning": "The plate's geometry and frequency decide where sand collects; a bowl's wall drives its water at the waterline; a designed field can carry beads into a three-dimensional arrangement and change it",
+  "inspect": "The panel in the viewport gives each run's own numbers and what its model does not calculate; the Matter Fabricator Studio and the Visualization panel show every dataset",
+  "value": "Every result is calculated when it runs, from stated models, with the limits of each model stated where it stops",
+  "assumptions": "Reduced models: grain transport without collisions, linear water waves without droplets, point sources without directivity, no consolidation of the assembled beads"
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-w-vibrational-matter-fabricator.md",
+ "durationMinutes": 5.0,
+ "timing": {
+  "budgetSeconds": 900
+ },
+ "limitations": [
+  "the grains' transport is a reduced model: no collisions between grains, no air streaming; the plate is drawn flat with its acceleration as the colour",
+  "the water is a linear reduced model: droplets, jets, wave breaking and the Faraday pattern above its onset are not calculated, so they are not shown",
+  "the assembly's sources are ideal point sources without directivity or crosstalk; acoustic streaming and forces between beads are not calculated; nothing consolidates the arrangement"
+ ],
+ "verification": [
+  {
+   "id": "plate-pattern",
+   "description": "most of the grains on the square plate end in its nodal band (the computed pattern, not a drawing)",
+   "step": "plate-close",
+   "pointer": "/quantities/grains in the nodal band at the end",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  },
+  {
+   "id": "plate-mode",
+   "description": "the square plate is driven at its tenth mode",
+   "step": "plate",
+   "pointer": "/quantities/mode",
+   "unit": "",
+   "min": 10,
+   "max": 10
+  },
+  {
+   "id": "bowl-linear",
+   "description": "the bowl's water stays below the linear model's stated steepness limit (k A 0.3) at its second singing mode",
+   "step": "bowl",
+   "pointer": "/quantities/wave steepness k A",
+   "unit": "",
+   "min": 0.0,
+   "max": 0.3
+  },
+  {
+   "id": "bowl-third-mode",
+   "description": "the second bowl run is the bowl's third singing mode",
+   "step": "bowl-third",
+   "pointer": "/quantities/singing mode",
+   "unit": "",
+   "min": 3,
+   "max": 3
+  },
+  {
+   "id": "cube-assembled",
+   "description": "all eight beads reach the corners of the cube within their tolerance",
+   "step": "assembly-measured",
+   "pointer": "/quantities/placed within the tolerance",
+   "unit": "",
+   "min": 8,
+   "max": 8
+  },
+  {
+   "id": "cube-turned",
+   "description": "all eight beads are placed after the cube is turned",
+   "step": "assembly-measured",
+   "pointer": "/quantities/placed after the reconfiguration",
+   "unit": "",
+   "min": 8,
+   "max": 8
+  }
+ ]
+}

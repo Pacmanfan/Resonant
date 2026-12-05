@@ -116,7 +116,7 @@ std::string primaryKind(const DemoStep& step)
     const std::string& a = step.action;
     if (a == "run" || a == "workflow" || a == "python" || a == "project-action" || a == "promote" || a == "experiment-data")
         return "scientific";
-    if (a == "animate" || a == "bell" || a == "pendulum") {
+    if (presentationAction(a)) {
         const std::string op = opOf(step);
         if (op == "prepare" || op == "await" || op == "sound")  // `sound`: the bell's ringing computed at a listener
             return "scientific";
@@ -154,7 +154,8 @@ std::vector<std::string> stepOperations(const DemoStep& step)
     const std::string op = opOf(step);
     const bool waits = a == "run" || a == "workflow" || a == "python" || a == "pause" || a == "wait" ||
                        ((a == "animate" || a == "bell") && (op == "prepare" || op == "await" || op == "move" || op == "play" || op == "show")) ||
-                       (a == "pendulum" && (op == "prepare" || op == "play")) || (a == "camera" && plannedSeconds(step.params) > 0.0) ||
+                       (a == "pendulum" && (op == "prepare" || op == "play")) ||
+                       (a == "fabricator" && (op == "await" || op == "show" || op == "play")) || (a == "camera" && plannedSeconds(step.params) > 0.0) ||
                        (a == "layers" && (op == "animate" || op == "spotlight" || op == "compare") && step.params.value("seconds", 0.0) > 0.0) ||
                        (a == "playback" && op != "close") ||  // a scientific animation plays (RES-DEMO-027)
                        !step.pace.empty();  // a camera shot plays (RES-DEMO-024); a pace waits (RES-DEMO-025)

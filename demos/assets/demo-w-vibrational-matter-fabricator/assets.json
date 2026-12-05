@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-w-vibrational-matter-fabricator --demo-assets demos/assets --demo-preview-step message",
+ "demonstration": "demo-w-vibrational-matter-fabricator",
+ "files": [
+  {
+   "bytes": 572807,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "9e6120479f76a65ba725d725f60d9cd396f4194e5c9722911733fc127240a086",
+   "source": "the application's main window after step message of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 105835,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "358f171d2b5172cc88b4be4469e454a692e6517767097a6449d089f6b97b01b4",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 5838,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "b8a8d45375b74495652b642313d1ad8968127fa4247742aaca46d6b7ca0612c9",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "message"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-05T14:34:49Z",
+  "mode": "unattended",
+  "profile": "demo-w-vibrational-matter-fabricator",
+  "profileVersion": "1",
+  "project": "examples/fabricator/demo-w.resonant",
+  "projectSha256": "1a2db385ba2fc8d2c93c765504b15523f4e3068fe33c82136e7cc89f70cdb0d8",
+  "sequence": "demo-w-vibrational-matter-fabricator",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-05T14:32:59Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

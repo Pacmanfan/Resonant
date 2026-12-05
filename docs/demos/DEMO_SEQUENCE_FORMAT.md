@@ -123,6 +123,7 @@ sequence's own bookmark replaces a bundled or user bookmark of the same id.
 | `experiment-data` | `op` (`import-touchstone` with `file`, `compare`), `experiment` | imports labelled data, compares with the simulation |
 | `promote` | `candidate` (`best` or an id) | promotes an optimization candidate |
 | `pendulum` | `op`: `prepare` (waits for the project's Resonant Pendulum calculation; its result holds every quantity), `show` (`scene`, `run`, `time`, `trail`, `camera`), `play` (`scene`, `run`, `from`, `to` in simulated s, or `sweep` with `from`, `to` in Hz; `seconds` of playback, `trail`, `camera`; waits), `export` (`file`: the report in the run folder), `close` | Demonstration N's presentation in the viewport (`RESONANT_PENDULUM_DEMO.md`, REQ-CHAT-20261128-053) |
+| `fabricator` | `op`: `prepare` (`experiments`: ids, every experiment of the project by default; starts their runs in the background on a copy of the project and ends the step at once; its result lists those calculating and those ready), `await` (`experiment`, or all; waits for the runs), `show` (`experiment`; `time`: simulated s, `start`, `end` or a phase of the field program, its start; `style`: studio, engineering, cinematic, analytical; `field`: the colour map's dataset; `quantities`: the run's quantity names, or `{name, label, percent}`, for the panel; `title`, `subtitle`; `notCalculated`: false to leave out what the model does not calculate; `panel`: false for the heading alone; `hide`: the run's layer names not to draw; `camera`; waits for the run if needed), `play` (`from`, `to`: simulated s, `start`, `end` or a phase - from its start, to its end; `seconds` of playback; `camera`; `hide`; `title`, `subtitle`; waits), `close` | Demo W's presentation of the Matter Fabricator Studio's runs (`VIBRATIONAL_MATTER_FABRICATOR_DEMO.md`, REQ-CHAT-20261130-019, RES-VMF-057). A `camera` has `yaw` and `pitch` in degrees, `distance` and `target` in metres, `zoom` (the run's framing distance divided by it, never compounded) and `at` ([x, y], where the target appears as fractions of the viewport from its top left). The panel's numbers are the run's summary; a step's result holds them for `verification` (`/quantities/<name>`). While frames are captured, a play advances by each frame's time |
 | `python` | `code` (`${runDirectory}` is replaced), `label`, `sendProject` | runs code in the console's worker |
 | `help` | `topic` | opens a help topic |
 | `capture` | `name`, `target`, `size`, `open`, `annotations`, `directory`, `page` | writes a screenshot (and an annotated copy) |
@@ -180,8 +181,8 @@ did: its primary kind first, then the others it has.
 
 | Kind | Steps |
 |---|---|
-| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; `pendulum` `prepare`; any action not listed here |
-| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`, `playback`; the other `animate`, `bell` and `pendulum` operations |
+| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; `pendulum` `prepare`; `fabricator` `prepare` and `await`; any action not listed here |
+| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`, `playback`; the other `animate`, `bell`, `pendulum` and `fabricator` operations |
 | camera | `camera` |
 | data | `open-project`, `select`, `export`; `animate`, `bell` and `pendulum` `export` |
 | verification | `expect`, `verify`; `animate` and `bell` `expect`; any step with `expect` checks |

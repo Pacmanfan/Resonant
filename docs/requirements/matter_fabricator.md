@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..055`
+**Owner of:** `RES-VMF-001..059`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -566,3 +566,52 @@ by the play button and the time slider; the time shown is the simulated time wit
 every layer shows the frame at or before it (the scene's time). No frame is interpolated or invented between the
 computed ones.
 *Verification:* `MatterFabricatorPanelTest.AChladniPlateRunsAndPlaysInTheViewport`.
+
+### RES-VMF-056 — The bowl's wall moves with its water (REQ-CHAT-20261130-019)
+The spouting bowl's run draws the wall's inner surface as a surface coloured by its radial displacement through the
+same drive periods as the water's surface: the driven singing mode's shape on the inner surface (the water model's
+own rings), scaled so that at the waterline it is the waterline amplitude in the water's phase reference. The wall's
+vibration and the water's response are seen together, and at the waterline the two agree. The water's surface is
+drawn on rings around the axis, a sixth of a surface wavelength apart or closer where the waves are (within four
+decay lengths of the wall), each sample the water model's own elevation, so that waves shorter than a millimetre are
+drawn and not lost between samples. Both surfaces are opaque, so the wall below the waterline does not show through
+the water. A bowl's dry modes are calculated once per configuration in a session and shared by its runs (the second
+harmonic and the third need one eigensolution); nothing is stored with the project.
+*Verification:* `MatterFabricator.TheBowlShowsTheComputedWaterSurface`.
+
+### RES-VMF-057 — The `fabricator` action of Demo Studio
+A demonstration step's `fabricator` action presents the open project's Studio experiments: `prepare` starts their
+runs in the background and returns at once, each run available as soon as it has finished; `await` waits for one or
+all of them; `show` waits for its run if needed and draws it in the viewport through the Studio (its layers, a style,
+the colour map's field, a time), with a panel in the viewport of the run's own quantities, the time with its program
+phase and what the model does not calculate; `play` plays a part of the run's span over a stated time with an
+optional camera move, following the recording's frames when a video is recorded; `close` removes the Studio's
+layers. A camera is stated by its angles, distance or a zoom relative to the run's framing (never compounded) and
+where its target appears in the viewport, so that the subject stays clear of the panels; `hide` names the run's
+layers not to draw; a play may change the heading. Every colour map of a Studio run keeps one range over the whole
+run, so that a colour means the same value at every time and the colour bar the panel draws states what every frame
+shows. A step whose experiment, layer, phase or operation does not exist, a play with nothing shown, or a run that
+failed fails with the reason; the step's result holds the run's quantities for the profile's verification criteria.
+*Verification:* `FabricatorDemo.TheActionPreparesShowsAndPlaysTheStudiosRuns`,
+`FabricatorDemo.WhatTheActionCannotDoIsRefusedWithTheReason`, `MatterFabricator.TheBowlShowsTheComputedWaterSurface`.
+
+### RES-VMF-058 — Demo W, the Vibrational Matter Fabricator
+Demo W is a Demo Studio profile and sequence on its own project with three acts, every result calculated when it
+runs: I - a plate begins vibrating and its grains gather into a Chladni pattern, the mode shown beside the pattern,
+then a plate of another outline at another frequency makes another; II - a singing bowl with water at its singing
+mode, the wall's motion with the water's, then a higher singing mode with a more complex surface, with the onset of
+nonlinear waves stated and droplets stated as not calculated; III - the three-dimensional acoustic workspace, a
+disordered cloud of beads captured and moved into the corners of a cube, the field changed to turn it, the final
+structure with its measured geometry and its stability after the field is off, and the closing message. The
+profile's verification criteria check the numbers from the run (the grains in the nodal band, the bowl's regime,
+the beads placed). No pre-positioned particle, artificial jet or droplet, or invented metric appears.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults/demo_w_vibrational_matter_fabricator`,
+`FabricatorDemo.DemoWRunsItsThreeActsWithTheRunsNumbers`.
+
+### RES-VMF-059 — Demo W verified on screen
+The demonstration is launched in the application and played to the end, and its acts are looked at on screen
+(captures of each act are kept in the evidence): the grains forming the patterns, the bowl's wall and water moving
+together, the beads assembling and turning. Its preview and result summary are recorded from such a run
+(`demos/assets/demo-w-vibrational-matter-fabricator/`), and it is the last stop of the standard tour.
+*Verification:* the evidence of REQ-CHAT-20261130-019 (captures of a run with `--run-demo`).
+

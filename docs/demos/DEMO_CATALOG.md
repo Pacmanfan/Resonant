@@ -19,7 +19,7 @@ Every demonstration is narrated and follows `DEMO_STANDARD.md`: it is walked liv
 recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standard-tour`
 (`--run-tour standard-tour`).
 
-**22 demonstrations**, 22 with a preview image.
+**23 demonstrations**, 23 with a preview image.
 
 | Preview | Demonstration | Status | Domain | Minutes | Steps | Calculations |
 |---|---|---|---|---|---|---|
@@ -45,6 +45,7 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![T. The Programmable Physical Computer](../../demos/assets/demo-t-programmable-physical-computer/thumbnail.png) | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | 11 | 44 | computing.request |
 | ![U. A Cooperative Physical Network](../../demos/assets/demo-u-cooperative-physical-network/thumbnail.png) | U. A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | available | acoustic | 6 | 20 | distributed.evaluate |
 | ![V. The Living Wave Engine](../../demos/assets/demo-v-living-wave-engine/thumbnail.png) | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | 3 | 37 | wave-experiment |
+| ![W. The Vibrational Matter Fabricator](../../demos/assets/demo-w-vibrational-matter-fabricator/thumbnail.png) | W. The Vibrational Matter Fabricator (`demo-w-vibrational-matter-fabricator`) | available | cross-domain | 5 | 32 | matter-fabricator |
 
 ## A. Resonant overview
 
@@ -677,3 +678,32 @@ Watch energy move through an engineered material: a computed ultrasonic burst cr
   - Exported video: none kept in the repository; `--demo-video` writes `demo-v-living-wave-engine.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
   - Scientific result summary: `demos/assets/demo-v-living-wave-engine/results.json` from a run on 2026-12-04 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
 - **Steps:** open → calculate → stage → set-up → ready → material → establish → open-up → inside → all-ready → close-up → source → generation → approach → cut-for-entry → penetration → close-again → focusing → shot-focus → wide → peak-map → peak-orbit → compare → comparison → compare-peak → comparison-peak → shot-compare → engineering → engineering-hold → shot-engineering → analytical → analytical-hold → shot-analytical → check → export → final → panel
+
+## W. The Vibrational Matter Fabricator
+
+[![W. The Vibrational Matter Fabricator: the application after step message](../../demos/assets/demo-w-vibrational-matter-fabricator/thumbnail.png)](../../demos/assets/demo-w-vibrational-matter-fabricator/preview.png)
+
+Three acts in which vibration and sound arrange matter, each calculated when it runs: sand gathering on the nodal lines of two vibrating steel plates, the water in a ringing singing bowl moving with its wall at two singing modes, and a disordered cloud of polystyrene beads carried by a designed ultrasonic field into the corners of a cube, turned, measured and released - with what the models do not calculate, droplets among them, said so.
+
+- **Scientific objective:** Show, on calculated results only, the path from vibration revealing the geometry of a structure's modes to sound designed to move and organize matter - and where each model stops.
+- **Duration:** about 5 minutes, 32 steps; an unattended run is stopped after 900 s
+- **Required capabilities:** calculations matter-fabricator; declared physics matter-fabricator; the project `examples/fabricator/demo-w.resonant`; the viewport workspace
+- **Preview image:** `demos/assets/demo-w-vibrational-matter-fabricator/preview.png`, captured after step `message`
+- **Visualization techniques:** presentation controller (fabricator)
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-w-vibrational-matter-fabricator`; as a narrated video: `resonant --run-demo demo-w-vibrational-matter-fabricator --demo-video --demo-output <folder>`; in the tour `standard-tour` (`resonant --run-tour standard-tour`)
+- **Limitations:** the grains' transport is a reduced model: no collisions between grains, no air streaming; the plate is drawn flat with its acceleration as the colour; the water is a linear reduced model: droplets, jets, wave breaking and the Faraday pattern above its onset are not calculated, so they are not shown; the assembly's sources are ideal point sources without directivity or crosstalk; acoustic streaming and forces between beads are not calculated; nothing consolidates the arrangement
+- **Problem:** Can vibration and sound arrange matter - and what does it take to calculate it rather than draw it?
+- **Calculated:** The plates' modes and responses and the grains' transport; the bowl's singing modes and the water's surface waves driven by its wall; the field designed at every update, the radiation force and the beads' trajectories
+- **Assumptions:** Reduced models: grain transport without collisions, linear water waves without droplets, point sources without directivity, no consolidation of the assembled beads
+- **Checked in every run:** most of the grains on the square plate end in its nodal band (the computed pattern, not a drawing); the square plate is driven at its tenth mode; the bowl's water stays below the linear model's stated steepness limit (k A 0.3) at its second singing mode; the second bowl run is the bowl's third singing mode; all eight beads reach the corners of the cube within their tolerance; all eight beads are placed after the cube is turned
+- **Recorded run:** 2026-12-05, application 0.1.0, profile version 1: completed; 17 calculating steps recorded; plate-pattern 0.8135 within [0.6, 1] (passed); plate-mode 10 within [10, 10] (passed); bowl-linear 0.0723428 within [0, 0.3] (passed); bowl-third-mode 3 within [3, 3] (passed); cube-assembled 8 within [8, 8] (passed); cube-turned 8 within [8, 8] (passed). Summary: `demos/assets/demo-w-vibrational-matter-fabricator/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-w-vibrational-matter-fabricator/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-w-vibrational-matter-fabricator/preview.png` (960 x 1019); captured from the application's window after step `message` of a run on 2026-12-05 (application 0.1.0, profile version 1)
+  - Screenshots: 11 captures written into the run folder by its `capture` steps, each with its size in the run manifest; the help's are captured again with `resonant --capture-screenshots help/screenshots/manifest.json`
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-w-vibrational-matter-fabricator.json`; every run records the camera's poses in its reproduction record
+  - Narration: 17 narrated steps (computed 14, explanatory 2, idealized 1); authored in `demos/sequences/demo-w-vibrational-matter-fabricator.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 19 captions (computed 16, explanatory 2, idealized 1); authored in `demos/sequences/demo-w-vibrational-matter-fabricator.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-w-vibrational-matter-fabricator.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-w-vibrational-matter-fabricator/results.json` from a run on 2026-12-05 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → stage → prepare → plate → plate-emerges → capture-plate-whole → plate-close → capture-plate → plate-2 → plate-2-emerges → capture-plate-2 → bowl → bowl-rings → capture-bowl-second → bowl-third → bowl-third-rings → capture-water → bowl-limits → capture-bowl → assembly → capture-cloud → assembly-capture → assembly-hold → capture-lattice → assembly-turn → assembly-measured → capture-assembly → assembly-off → capture-fall → message → capture-message → close

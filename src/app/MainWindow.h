@@ -56,6 +56,7 @@ class AccountingController;
 class ElectricBellController;
 class EnergyHarvesterController;
 class MatterFabricatorController;
+class FabricatorPresentationController;
 class AdaptiveController;
 class MaterialStateController;
 class MultiscaleController;
@@ -142,6 +143,7 @@ public:
     EnergyHarvesterController& energyHarvester() { return *energyHarvester_; }
     MatterFabricatorPanel& matterFabricatorPanel();
     MatterFabricatorController& matterFabricator() { return *matterFabricator_; }
+    FabricatorPresentationController& fabricatorPresentation() { return *fabricatorPresentation_; }
     ElectricBellController& electricBell() { return *electricBell_; }
     AdaptivePanel& adaptivePanel();
     ProgrammablePanel& programmablePanel();
@@ -287,6 +289,7 @@ private:
     ElectricBellController* electricBell_ = nullptr;
     EnergyHarvesterController* energyHarvester_ = nullptr;
     MatterFabricatorController* matterFabricator_ = nullptr;
+    FabricatorPresentationController* fabricatorPresentation_ = nullptr;
     AdaptiveController* adaptive_ = nullptr;
     ProgrammableController* programmable_ = nullptr;
     DistributedController* distributed_ = nullptr;

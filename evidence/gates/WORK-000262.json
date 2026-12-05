@@ -1,0 +1,62 @@
+{
+ "work": "WORK-000262",
+ "runs": [
+  {
+   "at": "2026-12-05T15:07:02.476733+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000262",
+   "request": "2026-11-30-demo-w-the-vibrational-matter--req-chat-20261130-019.md",
+   "request_id": "REQ-CHAT-20261130-019",
+   "request_fingerprint": "fb08c9c091d7229d4dbf734104decd394f92e75d454e6c0550dcf4c225425f2a",
+   "request_code_paths": [
+    "demos/assets/demo-w-vibrational-matter-fabricator/assets.json",
+    "demos/assets/demo-w-vibrational-matter-fabricator/preview.png",
+    "demos/assets/demo-w-vibrational-matter-fabricator/results.json",
+    "demos/assets/demo-w-vibrational-matter-fabricator/thumbnail.png",
+    "demos/coverage.json",
+    "demos/manifest.json",
+    "demos/profiles/demo-w-vibrational-matter-fabricator.json",
+    "demos/sequences/demo-w-vibrational-matter-fabricator.json",
+    "demos/tours/standard-tour.json",
+    "examples/fabricator/demo-w.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/FabricatorPresentationController.cpp",
+    "src/app/FabricatorPresentationController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/MatterFabricatorController.cpp",
+    "src/app/MatterFabricatorController.h",
+    "src/core/coupling/BowlWater.cpp",
+    "src/core/coupling/BowlWater.h",
+    "src/core/coupling/MatterFabricator.cpp",
+    "src/core/coupling/MatterFabricator.h",
+    "src/core/demo/Assets.cpp",
+    "src/core/demo/Coverage.cpp",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/DemoAuthoring.cpp",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/demo/PresentationTimeline.cpp",
+    "src/core/demo/RunState.cpp",
+    "tests/app/test_matter_fabricator_demo.cpp",
+    "tests/core/test_examples.cpp",
+    "tests/core/test_matter_fabricator.cpp"
+   ],
+   "test_runs": [
+    "20261205T095641-3889668"
+   ],
+   "evidence": [
+    "VER-000268"
+   ],
+   "head": "d421e73ab60f6d0fac2d70d41cf5ad6bc406a5ba",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "60 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

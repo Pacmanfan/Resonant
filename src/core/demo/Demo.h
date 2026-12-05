@@ -341,9 +341,13 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& resourceRoot);
 // step exists; a criterion's file is written by an `export` step.
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence);
 // The calculation a step runs, as a capability: a `run` step's kind, `workflow`, `python`,
-// `experiment-data`, and `wave-experiment`, `electric-bell`, `resonant-pendulum` for the `prepare`
-// of `animate`, `bell` and `pendulum`. Empty: the step calculates nothing (REQ-CHAT-20261128-055).
+// `experiment-data`, and `wave-experiment`, `electric-bell`, `resonant-pendulum`, `matter-fabricator` for the
+// `prepare` of `animate`, `bell`, `pendulum` and `fabricator`. Empty: the step calculates nothing
+// (REQ-CHAT-20261128-055).
 std::string stepCalculation(const DemoStep& step);
+// The actions of a presentation controller that calculates in the background and then plays: `animate`, `bell`,
+// `pendulum` and `fabricator` (REQ-CHAT-20261130-019).
+bool presentationAction(const std::string& action);
 Result<DemoSequence> loadSequence(const std::filesystem::path& file);
 
 // The manifest of one run (request section 33).

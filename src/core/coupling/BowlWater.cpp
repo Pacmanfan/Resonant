@@ -639,6 +639,9 @@ Result<BowlWater> bowlWater(const SingingBowl& bowl, const SingingBowlModes& dry
     out.mass = w.density * out.volume;
     const Ring rim = driven->rings.back();
     out.waterlineRatio = std::abs(top.radial / rim.radial);
+    if (std::abs(top.radial) > 0.0)
+        for (const Ring& ring : driven->rings)
+            out.wall.push_back({ring.r, ring.z, ring.radial / top.radial, ring.normal / top.radial});
     // The direct waves at the wet singing frequency, per unit waterline amplitude.
     const double omega = 2.0 * kPi * out.driven.wetFrequency;
     out.frequency = out.driven.wetFrequency;

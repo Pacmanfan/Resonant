@@ -28,6 +28,7 @@
 #include "ElectricBellPanel.h"
 #include "EnergyHarvesterController.h"
 #include "EnergyHarvesterPanel.h"
+#include "FabricatorPresentationController.h"
 #include "MatterFabricatorController.h"
 #include "MatterFabricatorPanel.h"
 #include "AdaptiveController.h"
@@ -918,6 +919,8 @@ void MainWindow::connectMatterFabricator()
 {
     matterFabricator_ = new MatterFabricatorController(controller_, this);
     matterFabricator_->setVisualization(visualization_);
+    // Demo W's presentation of the Studio's runs (REQ-CHAT-20261130-019): the `fabricator` action of Demo Studio.
+    fabricatorPresentation_ = new FabricatorPresentationController(controller_, matterFabricator_, ui_->viewport, this);
     ui_->matterFabricatorPanel->setController(matterFabricator_);
     connect(matterFabricator_, &MatterFabricatorController::failed, this,
             [this](const QString& message) { statusBar()->showMessage(tr("Matter Fabricator Studio: %1").arg(message), 8000); });

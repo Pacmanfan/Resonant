@@ -394,6 +394,22 @@
    ],
    "screenshots": [],
    "steps": 20
+  },
+  {
+   "id": "demo-w-vibrational-matter-fabricator",
+   "name": "W. The Vibrational Matter Fabricator",
+   "status": "available",
+   "project": "examples/fabricator/demo-w.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "sand gathering, frame by frame, on the computed nodal band of each plate, most of the grains in it at the end",
+    "a different pattern on the second plate at its own mode frequency",
+    "the bowl's wall and the water's surface moving together at the singing frequency, in four and then six lobes, below the onset of nonlinear waves",
+    "the eight beads captured from a disordered cloud, placed at the corners of the cube within their tolerance, turned an eighth of a turn and falling when the field is off"
+   ],
+   "screenshots": [],
+   "steps": 32
   }
  ]
 }

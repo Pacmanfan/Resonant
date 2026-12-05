@@ -56,6 +56,7 @@
 #include "WaveAnimationController.h"
 #include "render/Renderer.h"
 #include "BellPresentationController.h"
+#include "FabricatorPresentationController.h"
 #include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
@@ -321,6 +322,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.waveAnimation().cancel();
             window_.bellPresentation().cancel();
             window_.pendulumPresentation().cancel();
+            window_.fabricatorPresentation().cancel();
             camera_->stop();
             if (layers_)
                 layers_->stop();
@@ -664,6 +666,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
             window_.waveAnimation().setFrameLocked(true);
             window_.bellPresentation().setFrameLocked(true);
             window_.pendulumPresentation().setFrameLocked(true);
+            window_.fabricatorPresentation().setFrameLocked(true);
             camera_->setFrameLocked(true);
             transition_->setFrameLocked(true);
             layerAnimator().setFrameLocked(true);
@@ -914,6 +917,7 @@ void DemoController::restoreSafeState()
     window_.waveAnimation().cancel();
     window_.bellPresentation().cancel();
     window_.pendulumPresentation().cancel();
+    window_.fabricatorPresentation().cancel();
     camera_->stop();
     transition_->stop();
     if (layers_)
@@ -1187,6 +1191,10 @@ void DemoController::runStep()
         if (!beginPendulum(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "fabricator") {
+        if (!beginFabricator(p, step, error))
+            finishStep(false, error);
+        return;
     } else if (a == "playback") {
         // Scientific animation (RES-DEMO-027): it ends the step when it has played.
         if (!beginPlayback(p, step, error))
@@ -1457,6 +1465,7 @@ void DemoController::concludeRun()
     window_.mechanics().setFrameLocked(false);
     window_.bellPresentation().setFrameLocked(false);
     window_.pendulumPresentation().setFrameLocked(false);
+    window_.fabricatorPresentation().setFrameLocked(false);
     camera_->setFrameLocked(false);
     transition_->setFrameLocked(false);
     if (layers_)
@@ -1623,6 +1632,7 @@ void DemoController::stop()
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
         window_.pendulumPresentation().cancel();
+        window_.fabricatorPresentation().cancel();
         camera_->stop();
         transition_->stop();
         if (layers_)
@@ -2784,7 +2794,9 @@ void DemoController::frameTick()
     }
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
-    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active() ||
+    FabricatorPresentationController& fabricator = window_.fabricatorPresentation();
+    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() ||
+                                                        fabricator.segmentActive() || camera_->active() ||
                                                         (layers_ && layers_->active()) || (playback_ && playback_->active()))) ||
                          transition_->active();
     if (!holding && !playing && !owesFrame_) {
@@ -2801,6 +2813,8 @@ void DemoController::frameTick()
         bell.advance(frame);
     if (playing && pendulum.segmentActive())
         pendulum.advance(frame);
+    if (playing && fabricator.segmentActive())
+        fabricator.advance(frame);
     if (playing && camera_->active())
         camera_->advance(frame);
     if (transition_->active())
@@ -2938,6 +2952,8 @@ int DemoController::estimateFrames() const
         long long step = 1;
         if ((s.action == "animate" || s.action == "pendulum") && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
+        if (s.action == "fabricator" && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
+            step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / window_.fabricatorPresentation().segmentTimeScale()));
         if (s.action == "camera")
             step = std::max(step, clock.framesFor(plannedSeconds(s.params) / camera_->timeScale()));
         step = std::max(step, clock.framesFor(leastSeconds(k)));
@@ -5310,6 +5326,8 @@ void DemoController::replayStep()
         json shown;
         bool waits = false;
         status = window_.pendulumPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    } else if (a == "fabricator" && (str(step.params, "op") == "show" || str(step.params, "op") == "play")) {
+        status = window_.fabricatorPresentation().showAgain(step.params);
     }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
@@ -5732,6 +5750,35 @@ bool DemoController::beginBell(const json& p, const DemoStep& step, QString& err
         }));
     else
         connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Matter Fabricator's presentation (Demo W, REQ-CHAT-20261130-019: see FabricatorPresentationController) ---
+
+bool DemoController::beginFabricator(const json& p, const DemoStep& step, QString& error)
+{
+    FabricatorPresentationController& fabricator = window_.fabricatorPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = fabricator.demoStep(p, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    connections_.append(connect(&fabricator, &FabricatorPresentationController::finished, this, [this](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            finishStep(ok, message, window_.fabricatorPresentation().lastResult());
+        });
+    }));
     return true;
 }
 

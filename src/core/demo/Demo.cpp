@@ -55,6 +55,9 @@ const std::vector<std::string>& stepActions()
         "pendulum",       // params: op (prepare | show | play | export | close) of the project's Resonant Pendulum (REQ-CHAT-20261128-053):
                           //         calculates it in the background, shows a scene, a run and a time, plays a run's time (or the resonance
                           //         sweep) with a camera move, writes its report into the run folder
+        "fabricator",     // params: op (prepare | await | show | play | close) of the project's Matter Fabricator Studio experiments
+                          //         (REQ-CHAT-20261130-019): runs them in the background, shows a run through the Studio with its
+                          //         quantities in the viewport, plays a part of its span (times, "start", "end" or phases) with a camera move
         "layers",         // params: op (animate | spotlight | sync | compare | ensemble: RES-DEMO-026, VisualizationChoreography;
                           //         import | add | update | remove | visible | move | technique | preset | clear | time | probe |
                           //         save-state | restore-state | transition | screenshot) of the visualization workspace (REQ-CHAT-20261128-030)
@@ -91,7 +94,9 @@ const std::vector<std::string>& physicsCapabilities()
         "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
         "laboratory.report",
         // the calculations of other step actions
-        "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"};
+        "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum",
+        // the Matter Fabricator Studio's runs (Demo W: REQ-CHAT-20261130-019)
+        "matter-fabricator"};
     return c;
 }
 
@@ -861,7 +866,14 @@ std::string stepCalculation(const DemoStep& step)
         return "electric-bell";
     if (op == "prepare" && step.action == "pendulum")
         return "resonant-pendulum";
+    if (op == "prepare" && step.action == "fabricator")
+        return "matter-fabricator";
     return std::string();
+}
+
+bool presentationAction(const std::string& action)
+{
+    return action == "animate" || action == "bell" || action == "pendulum" || action == "fabricator";
 }
 
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)

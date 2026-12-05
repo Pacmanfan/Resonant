@@ -370,7 +370,7 @@ or function is claimed without a material and mechanical model.
 
 Consolidation is "none modelled", and a named mechanism is refused (RES-VMF-046).
 
-## 7. Visualization, the Matter Fabricator Studio and Demo W (stages 2-8)
+## 7. Visualization, the Matter Fabricator Studio and Demo W (stages 2-9)
 
 - **Data:** every view is a dataset of the visualization model computed by the
   models above (ADR-000248): the plate's deformed surface with the deflection
@@ -407,7 +407,15 @@ Deviations from the plan above: the plate is drawn flat with its acceleration as
 deformed surface), the bowl's wall as lines and the water surface as a grid (not as meshes); the cinematic,
 engineering and analytical modes are the layer stack's presets (`visualization/Presets.h`, the same layers and
 renderers), chosen in the Studio's **Style**, rather than the wave animation's own modes, which belong to its
-separate renderer. Demo W is stage 9.
+separate renderer.
+
+**Implemented** (REQ-CHAT-20261130-019, `docs/demos/VIBRATIONAL_MATTER_FABRICATOR_DEMO.md`): Demo W, its project
+`examples/fabricator/demo-w.resonant` and the `fabricator` action (`src/app/FabricatorPresentationController`):
+the project's runs side by side in one background job, each shown through the Studio's controller with a panel of
+the run's own quantities and played with a camera move; nothing is stored with the demonstration. The bowl's run
+now draws its wall's motion (the driven mode on the inner surface, in the water's phase reference) beside the
+water, the water on rings fine enough for its waves, and a session keeps a bowl's dry modes for its runs. The plate
+is still drawn flat and the bowl's wall and water in their rest shape, their motion as colour.
 
 ## 8. Module placement (layering)
 
@@ -463,7 +471,7 @@ reference tests and its evidence.
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
 | Inverse design of trapping fields | implemented: the `acoustic.trapping` adapter (the arrays' amplitudes and, where allowed, the frequency; phases designed in each evaluation; no position a variable), the Gor'kov and assembly models, NSGA-II runs with the front checked by the assembly, infeasible targets with their binding limit (stage 7, REQ-CHAT-20261130-017, `docs/physics/TRAPPING_INVERSE_DESIGN.md`) |
 | Matter Fabricator Studio | implemented: the extension `matterFabricator`, the four experiments as runs of their stated models with datasets and summaries, the service and automation API, the panel with the target-design view, the run drawn by the viewport's layer stack and played back, the VMA-1 example (stage 8, REQ-CHAT-20261130-018, `docs/physics/MATTER_FABRICATOR_STUDIO.md`) |
-| Demo W | planned (stage 9) |
+| Demo W | implemented: three acts on five runs calculated when it runs, the `fabricator` action, the verification of six of the runs' numbers, captures of every act looked at, the assets and the last stop of the standard tour (stage 9, REQ-CHAT-20261130-019, `docs/demos/VIBRATIONAL_MATTER_FABRICATOR_DEMO.md`) |
 
 ## 11. Literature named by this page
 

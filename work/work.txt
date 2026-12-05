@@ -262,3 +262,4 @@ WORK-000258 | completed | Acoustic assembly and the VMA-1 reference study | comp
 WORK-000259 | completed | Fabrication record and stability after field removal | completed/WORK-000259-fabrication-record-and-stability-after-f.md | RES-VMF-007, RES-VMF-043, RES-VMF-045, RES-VMF-046 | VER-000264
 WORK-000260 | completed | Inverse design of trapping fields | completed/WORK-000260-inverse-design-of-trapping-fields.md | RES-VMF-034, RES-VMF-047, RES-VMF-048, RES-VMF-049 | VER-000265
 WORK-000261 | completed | Matter Fabricator Studio | completed/WORK-000261-matter-fabricator-studio.md | RES-VMF-044, RES-VMF-050, RES-VMF-051, RES-VMF-052, RES-VMF-053, RES-VMF-054, RES-VMF-055 | VER-000266, VER-000267
+WORK-000262 | completed | Demo W, the Vibrational Matter Fabricator | completed/WORK-000262-demo-w-the-vibrational-matter-fabricator.md | RES-VMF-009, RES-VMF-056, RES-VMF-057, RES-VMF-058, RES-VMF-059 | VER-000268

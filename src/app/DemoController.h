@@ -381,6 +381,9 @@ private:
     bool beginBell(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
     // The `pendulum` action: the project's Resonant Pendulum (PendulumPresentationController, REQ-CHAT-20261128-053).
     bool beginPendulum(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    // Demo W's `fabricator` action (REQ-CHAT-20261130-019): the Matter Fabricator Studio's runs, prepared in the
+    // background and shown and played through the Studio (FabricatorPresentationController).
+    bool beginFabricator(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     CameraDirector* camera_ = nullptr;

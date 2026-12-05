@@ -945,10 +945,18 @@
    "name": "The matter fabricator",
    "domain": "materials",
    "introduced": "new",
-   "helpTopic": "",
+   "helpTopic": "ui.matter-fabricator-studio",
    "documentation": "docs/requirements/matter_fabricator.md",
-   "demonstrations": [],
-   "notes": "no demonstration yet"
+   "demonstrations": [
+    "demo-w-vibrational-matter-fabricator"
+   ],
+   "evidence": {
+    "operations": [
+     "fabricator:prepare",
+     "fabricator:show",
+     "fabricator:play"
+    ]
+   }
   },
   {
    "id": "scientific-animation",

@@ -11,14 +11,17 @@
 #include "mechanics/ElasticMaterial.h"
 #include "mechanics/PlateOutline.h"
 #include "project/Project.h"
+#include "visualization/ColorMap.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <chrono>
+#include <future>
 #include <cmath>
 #include <iomanip>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
 
@@ -429,6 +432,13 @@ Result<MatterRun> runChladniExperiment(const MatterExperiment& e, const json& p,
     // The summary.
     json q = json::array();
     q.push_back(quantity("drive frequency", result->frequencyHz, "Hz", frequencyNote));
+    if (mode > 0)
+        q.push_back(quantity("mode", mode, "1", "in the plate model's order of frequency"));
+    // The plate (RES-VMF-058: Demo W shows the material beside the pattern).
+    q.push_back(quantity("plate thickness", s.plate.thickness, "m"));
+    q.push_back(quantity("Young's modulus", s.plate.material.youngsModulus, "Pa", s.plate.material.name));
+    q.push_back(quantity("density", s.plate.material.density, "kg/m^3", s.plate.material.name));
+    q.push_back(quantity("Poisson's ratio", s.plate.material.poissonsRatio, "1", s.plate.material.name));
     q.push_back(quantity("drive force (peak)", result->driveForce, "N", s.targetPeakAcceleration > 0.0 ? "scaled to the stated peak acceleration" : "stated"));
     q.push_back(quantity("largest peak acceleration / g", result->gammaMax, "1"));
     q.push_back(quantity("plate area below one g", result->quietAreaFraction, "1", "where grains stop"));
@@ -458,6 +468,54 @@ Result<MatterRun> runChladniExperiment(const MatterExperiment& e, const json& p,
 }
 
 // --- the bowl ----------------------------------------------------------------------------------------
+
+using DryModes = std::shared_ptr<const SingingBowlModes>;
+
+// A bowl's dry modes, calculated once per configuration in this process (RES-VMF-056): a bowl's second and third
+// harmonics share one eigensolution, and a run that needs modes another run is calculating waits for them. At most
+// two bowls are kept; nothing is stored with the project.
+Result<DryModes> dryModesOf(const SingingBowl& bowl, JobContext* context)
+{
+    static std::mutex mutex;
+    static std::vector<std::pair<std::string, std::shared_future<DryModes>>> cache;  // newest last
+    std::ostringstream key;
+    key << std::setprecision(17) << bowl.toJson().dump() << '|' << bowl.material.density << '|' << bowl.material.youngsModulus << '|'
+        << bowl.material.poissonsRatio << '|' << bowl.elementsAlong << '|' << bowl.elementsAround << '|' << bowl.elementsThrough;
+    std::promise<DryModes> promise;
+    std::shared_future<DryModes> pending;
+    {
+        std::lock_guard lock(mutex);
+        for (const auto& [k, modes] : cache)
+            if (k == key.str())
+                pending = modes;
+        if (!pending.valid()) {
+            cache.emplace_back(key.str(), promise.get_future().share());
+            if (cache.size() > 2)
+                cache.erase(cache.begin());
+        }
+    }
+    const auto compute = [&]() -> Result<DryModes> {
+        auto dry = singingBowlModes(bowl, 24, context);
+        if (!dry)
+            return Result<DryModes>::failure(dry.message());
+        return DryModes(std::make_shared<const SingingBowlModes>(dry.take()));
+    };
+    if (pending.valid()) {
+        while (pending.wait_for(std::chrono::milliseconds(100)) != std::future_status::ready)
+            if (isCancelled(context))
+                return Result<DryModes>::failure("cancelled");
+        if (DryModes modes = pending.get())
+            return modes;
+        return compute();  // the run that was calculating them failed or stopped
+    }
+    auto computed = compute();
+    promise.set_value(computed ? computed.value() : nullptr);
+    if (!computed) {
+        std::lock_guard lock(mutex);
+        cache.erase(std::remove_if(cache.begin(), cache.end(), [&](const auto& e) { return e.first == key.str(); }), cache.end());
+    }
+    return computed;
+}
 
 Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobContext* context)
 {
@@ -496,19 +554,20 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
     auto rim = numberOf(drive, "rimAmplitude", 0.0, "drive"), fraction = numberOf(drive, "onsetFraction", 0.8, "drive");
     if (!rim || !fraction)
         return R::failure(!rim ? rim.message() : fraction.message());
-    auto dry = singingBowlModes(bowl, 24, context);
-    if (!dry)
-        return R::failure(dry.message());
+    auto dryShared = dryModesOf(bowl, context);
+    if (!dryShared)
+        return R::failure(dryShared.message());
+    const SingingBowlModes& dryModes = *dryShared.value();
     // The thresholds first; then the drive (stated, or a fraction of the first onset).
     settings.rimAmplitude = 0.0;
-    auto thresholds = bowlWater(bowl, dry.value(), settings, context);
+    auto thresholds = bowlWater(bowl, dryModes, settings, context);
     if (!thresholds)
         return R::failure(thresholds.message());
     const double onset = std::min(thresholds.value().faradayOnsetRim, thresholds.value().steepnessOnsetRim);
     settings.rimAmplitude = rim.value() > 0.0 ? rim.value() : fraction.value() * onset;
     if (!(settings.rimAmplitude > 0.0))
         return R::failure("the rim's amplitude must be positive");
-    auto computed = bowlWater(bowl, dry.value(), settings, context);
+    auto computed = bowlWater(bowl, dryModes, settings, context);
     if (!computed)
         return R::failure(computed.message());
     const BowlWater& w = computed.value();
@@ -516,20 +575,16 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
     out.kind = MatterExperimentKind::Bowl;
     const std::string solver = "coupling.bowl-water (revolved 20-node wall; linear capillary-gravity waves; potential-flow added mass)";
     const std::string source = "singing mode (" + std::to_string(w.driven.n) + ", 0) at " + number(w.driven.wetFrequency, 5) + " Hz with water";
-    // The water surface: eta(r, theta, t) = Re[X_w eta_n(r) cos(n theta) e^{j omega t}] over the waterline's disc.
+    // The water surface: eta(r, theta, t) = Re[X_w eta_n(r) cos(n theta) e^{j omega t}] over the waterline's disc, on
+    // rings around the axis. The waves are short (a few millimetres or less) and live near the wall: within four decay
+    // lengths of the waterline the rings are a sixth of a wavelength apart (RES-VMF-056); inside, where the waves are
+    // below about two percent of their amplitude at the waterline, they are coarser. Each sample is the model's own
+    // eta_n(r) (interpolated between its sixteen samples per wavelength).
     const json playback = p.value("playback", json::object());
-    const int n = std::clamp(playback.value("gridPoints", 81), 21, 201);
+    const int aroundWater = std::clamp(playback.value("around", 180), 36, 720);
     const int frames = std::clamp(playback.value("frames", 48), 2, 400);
     const double periods = std::max(playback.value("periods", 3.0), 0.25);
     const double R0 = w.waterlineRadius;
-    vis::StructuredGrid grid;
-    grid.origin = Vec3(-R0, -R0, w.fillDepth);
-    grid.axisU = Vec3(2 * R0, 0.0, 0.0);
-    grid.axisV = Vec3(0.0, 2 * R0, 0.0);
-    grid.nu = grid.nv = n;
-    grid.nw = 1;
-    std::vector<std::uint8_t> inside(static_cast<size_t>(n * n));
-    std::vector<std::complex<double>> phasor(inside.size());
     const auto elevationAt = [&](double r) -> std::complex<double> {
         if (w.radius.empty())
             return 0.0;
@@ -542,17 +597,49 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
             }
         return w.elevation.back();
     };
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < n; ++i) {
-            const Vec3 x = grid.point(i, j, 0);
-            const double r = std::hypot(x.x(), x.y());
-            const size_t k = grid.index(i, j, 0);
-            inside[k] = r <= R0;
-            phasor[k] = w.waterlineAmplitude * elevationAt(std::min(r, R0)) * std::cos(w.driven.n * std::atan2(x.y(), x.x()));
+    std::vector<double> radii;
+    {
+        const double fine = w.wavelength / 6.0;
+        const double band = std::min(R0, 4.0 * w.decayLength);
+        const int inner = std::clamp(static_cast<int>(std::ceil((R0 - band) / 0.002)), 0, 200);
+        for (int i = 1; i <= inner; ++i)
+            radii.push_back((R0 - band) * i / inner);
+        const int outer = std::clamp(static_cast<int>(std::ceil(band / fine)), 4, 2000);
+        for (int i = 1; i <= outer; ++i)
+            radii.push_back(R0 - band + band * i / outer);
+    }
+    auto surfacePoints = std::make_shared<std::vector<Vec3>>();
+    std::vector<std::complex<double>> phasor;
+    surfacePoints->push_back(Vec3(0.0, 0.0, w.fillDepth));
+    phasor.push_back(w.waterlineAmplitude * elevationAt(0.0) * (w.driven.n == 0 ? 1.0 : 0.0));
+    for (double r : radii)
+        for (int a = 0; a < aroundWater; ++a) {
+            const double th = 2 * kPiValue * a / aroundWater;
+            surfacePoints->push_back(Vec3(r * std::cos(th), r * std::sin(th), w.fillDepth));
+            phasor.push_back(w.waterlineAmplitude * elevationAt(r) * std::cos(w.driven.n * th));
         }
+    vis::CellMesh disc;
+    for (int a = 0; a < aroundWater; ++a)
+        disc.addCell(vis::CellType::Triangle, {0u, static_cast<std::uint32_t>(1 + a), static_cast<std::uint32_t>(1 + (a + 1) % aroundWater)});
+    for (size_t k = 1; k < radii.size(); ++k) {
+        const auto at = [&](size_t ring, int a) { return static_cast<std::uint32_t>(1 + ring * aroundWater + static_cast<size_t>((a + aroundWater) % aroundWater)); };
+        for (int a = 0; a < aroundWater; ++a)
+            disc.addCell(vis::CellType::Quad, {at(k - 1, a), at(k - 1, a + 1), at(k, a + 1), at(k, a)});
+    }
+    disc.points = surfacePoints;
     const double f = w.frequency > 0.0 ? w.frequency : w.driven.wetFrequency;
     std::vector<double> times;
-    std::vector<std::vector<std::vector<double>>> values;
+    auto surface = std::make_shared<vis::FieldDataset>();
+    surface->id = "fabricator/bowl/surface";
+    surface->name = "water surface elevation";
+    surface->metadata = metadataFor(solver, source, {"surface_elevation", "water surface elevation", "m"},
+                                    std::to_string(radii.size()) + " rings x " + std::to_string(aroundWater) + " aroundWater; a sixth of a wavelength apart within " +
+                                        number(std::min(R0, 4.0 * w.decayLength) * 1e3, 3) + " mm of the waterline",
+                                    true, w.assumptions);
+    surface->metadata.spacing = w.wavelength / 6.0;
+    surface->geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofMesh(std::move(disc)));
+    surface->association = vis::Association::Point;
+    surface->layout = vis::ComponentLayout::scalar();
     for (int k = 0; k < frames; ++k) {
         const double t = periods / f * k / (frames - 1);
         times.push_back(t);
@@ -560,12 +647,11 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
         std::vector<double> eta(phasor.size());
         for (size_t i = 0; i < phasor.size(); ++i)
             eta[i] = (phasor[i] * rot).real();
-        values.push_back({eta});
+        vis::FieldFrame frame;
+        frame.time = t;
+        frame.components.push_back(vis::ValueView::own(std::move(eta)));
+        surface->frames.push_back(std::move(frame));
     }
-    auto surface = gridField("fabricator/bowl/surface", "water surface elevation",
-                             metadataFor(solver, source, {"surface_elevation", "water surface elevation", "m"},
-                                         std::to_string(n) + " x " + std::to_string(n) + " samples over the waterline's disc", true, w.assumptions),
-                             grid, 1, times, values, inside, "outside the water");
     out.fields.push_back({"fabricator/bowl/surface", surface});
     // The bowl's inner surface: its meridian revolved (parallels and meridians), and the waterline.
     std::vector<std::array<Vec3, 2>> wall;
@@ -583,16 +669,84 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
         }
     }
     out.fields.push_back({"fabricator/bowl/wall", linesDataset("fabricator/bowl/wall", "bowl wall", "the bowl's inner surface", wall, solver, source)});
-    vis::Layer colour = layerOf("fabricator/bowl/surface", "Water surface elevation", vis::Technique::ColorMap, "fabricator/bowl/surface", 0.95);
+    // The wall's motion (RES-VMF-056): the driven mode's radial displacement on the inner surface,
+    // Re[X_w u_r(s) / u_r(waterline) cos(n theta) e^{j omega t}], in the water's phase reference, at the water's times.
+    if (!w.wall.empty()) {
+        const int around = 72;
+        auto points = std::make_shared<std::vector<Vec3>>();
+        std::vector<double> shape;  // the amplitude at each point: X_w u_r / u_r(waterline) cos(n theta)
+        std::vector<std::vector<std::uint32_t>> ringPoints;
+        for (const BowlWallRing& ring : w.wall) {
+            std::vector<std::uint32_t> ids;
+            if (ring.r < 1e-9) {
+                ids.push_back(static_cast<std::uint32_t>(points->size()));
+                points->push_back(Vec3(0.0, 0.0, ring.z));
+                shape.push_back(0.0);  // the pole: no cos n theta motion for n >= 2
+            } else
+                for (int a = 0; a < around; ++a) {
+                    const double th = 2 * kPiValue * a / around;
+                    ids.push_back(static_cast<std::uint32_t>(points->size()));
+                    points->push_back(Vec3(ring.r * std::cos(th), ring.r * std::sin(th), ring.z));
+                    shape.push_back(w.waterlineAmplitude * ring.radial * std::cos(w.driven.n * th));
+                }
+            ringPoints.push_back(std::move(ids));
+        }
+        vis::CellMesh mesh;
+        for (size_t k = 1; k < ringPoints.size(); ++k) {
+            const auto& lo = ringPoints[k - 1];
+            const auto& hi = ringPoints[k];
+            for (int a = 0; a < around; ++a) {
+                const int b = (a + 1) % around;
+                if (lo.size() == 1)
+                    mesh.addCell(vis::CellType::Triangle, {lo[0], hi[size_t(a)], hi[size_t(b)]});
+                else if (hi.size() > 1)
+                    mesh.addCell(vis::CellType::Quad, {lo[size_t(a)], lo[size_t(b)], hi[size_t(b)], hi[size_t(a)]});
+            }
+        }
+        mesh.points = points;
+        auto d = std::make_shared<vis::FieldDataset>();
+        d->id = "fabricator/bowl/wall-motion";
+        d->name = "wall radial displacement";
+        d->metadata = metadataFor(solver, source, {"radial_displacement", "the wall's radial displacement (outward)", "m"},
+                                  std::to_string(w.wall.size()) + " rings of the mode's nodes x " + std::to_string(around) + " around", true,
+                                  w.assumptions);
+        d->metadata.spacing = 2 * kPiValue * bowl.rimRadius / around;
+        d->geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofMesh(std::move(mesh)));
+        d->association = vis::Association::Point;
+        d->layout = vis::ComponentLayout::scalar();
+        for (double t : times) {
+            const double c = std::cos(2 * kPiValue * f * t);
+            std::vector<double> u(shape.size());
+            for (size_t i = 0; i < shape.size(); ++i)
+                u[i] = shape[i] * c;
+            vis::FieldFrame frame;
+            frame.time = t;
+            frame.components.push_back(vis::ValueView::own(std::move(u)));
+            d->frames.push_back(std::move(frame));
+        }
+        out.fields.push_back({"fabricator/bowl/wall-motion", d});
+    }
+    // Opaque: a translucent layer does not hide what is behind it from the depth test, and the wall below the waterline
+    // would be drawn over the water.
+    vis::Layer colour = layerOf("fabricator/bowl/surface", "Water surface elevation", vis::Technique::ColorMap, "fabricator/bowl/surface", 1.0);
     colour.scale.colorMap = "blue-white-red";
     colour.scale.scaling = vis::Scaling::Symmetric;
     out.layers.push_back(colour);
-    out.layers.push_back(layerOf("fabricator/bowl/wall", "Bowl wall", vis::Technique::Geometry, "fabricator/bowl/wall", 0.8));
+    if (!w.wall.empty()) {
+        vis::Layer moving = layerOf("fabricator/bowl/wall-motion", "Wall's radial displacement (the singing mode)", vis::Technique::ColorMap,
+                                    "fabricator/bowl/wall-motion", 1.0);
+        moving.scale.colorMap = "blue-white-red";
+        moving.scale.scaling = vis::Scaling::Symmetric;
+        out.layers.push_back(moving);
+    }
+    if (w.wall.empty())  // the wall's lines when its motion is not drawn (they stay a dataset of the run)
+        out.layers.push_back(layerOf("fabricator/bowl/wall", "Bowl wall", vis::Technique::Geometry, "fabricator/bowl/wall", 0.8));
     out.startTime = 0.0;
     out.endTime = times.back();
     out.timeScale = "simulated time over the singing mode's periods (the steady state)";
     out.bounds.extend(Vec3(-bowl.rimRadius, -bowl.rimRadius, 0.0));
     out.bounds.extend(Vec3(bowl.rimRadius, bowl.rimRadius, bowl.height));
+    out.camera = "oblique";  // the wall and the water both in sight
     json q = json::array();
     q.push_back(quantity("singing mode", w.driven.n, "1", "(n, 0): 2n nodal meridians"));
     q.push_back(quantity("dry frequency", w.driven.dryFrequency, "Hz"));
@@ -622,7 +776,8 @@ Result<MatterRun> runBowlExperiment(const json& p, const Project* project, JobCo
                    {"withinValidity", w.steepness <= settings.steepnessLimit && w.rimAmplitude < w.faradayOnsetRim},
                    {"notCalculated",
                     json::array({"droplets, jets, wave breaking and surface fracture (Level 3: no fluid dynamics in Resonant)",
-                                 "the Faraday waves' pattern above their onset (only the threshold)", "the wall's motion (only the water surface is coloured)"})},
+                                 "the Faraday waves' pattern above their onset (only the threshold)",
+                                 "the wall's change of shape (its motion is the colour of its surface, not a deformation)"})},
                    {"assumptions", w.assumptions}};
     return out;
 }
@@ -1120,7 +1275,7 @@ json matterExperimentDefaults(MatterExperimentKind kind)
                 {"material", "bell bronze"},
                 {"water", {{"fillDepth", 0.04}, {"surface", "inextensible"}}},
                 {"drive", {{"harmonic", 2}, {"rimAmplitude", 0.0}, {"onsetFraction", 0.8}}},
-                {"playback", {{"periods", 3.0}, {"frames", 48}, {"gridPoints", 81}}}};
+                {"playback", {{"periods", 3.0}, {"frames", 48}, {"around", 180}}}};
     case MatterExperimentKind::Sculptor:
         // The reference levitator (two opposed 6 x 6 arrays at 40 kHz, 60 mm apart) at its rated 3 Pa: three
         // expanded polystyrene beads captured into a line and reconfigured into a ring.
@@ -1416,6 +1571,21 @@ Result<MatterRun> runMatterExperiment(const MatterExperiment& experiment, const 
     for (const auto& [id, d] : run.particles)
         if (Status s = d->validate(); !s)
             return Result<MatterRun>::failure(experiment.name + ": the dataset '" + id + "': " + s.message());
+    // Each colour map keeps one range over the whole run (its smallest and largest value over every frame): a colour
+    // means the same value at every time, and a colour bar of the range states what every frame shows (RES-VMF-057).
+    for (vis::Layer& layer : run.layers) {
+        if (layer.technique != vis::Technique::ColorMap || !layer.scale.automaticRange)
+            continue;
+        const auto field = std::find_if(run.fields.begin(), run.fields.end(), [&](const auto& f) { return f.first == layer.dataset; });
+        if (field == run.fields.end())
+            continue;
+        auto range = vis::resolve(layer.scale, *field->second);
+        if (!range)
+            continue;
+        layer.scale.automaticRange = false;
+        layer.scale.minimum = range.value().minimum;
+        layer.scale.maximum = range.value().maximum;
+    }
     return run;
 }
 

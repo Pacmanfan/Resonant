@@ -1,15 +1,16 @@
 # The Matter Fabricator Studio
 
-**Status:** current (REQ-CHAT-20261130-018, Prompt 40 stage 8, RES-VMF-050..055, ADR-000293; architecture:
+**Status:** current (REQ-CHAT-20261130-018, Prompt 40 stage 8, RES-VMF-050..055, ADR-000293; REQ-CHAT-20261130-019,
+stage 9, RES-VMF-056..059: the bowl's moving wall, Demo W; architecture:
 `docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md` section 7).
 
 | | |
 |---|---|
-| **Code** | `src/core/coupling/MatterFabricator.h/.cpp` (the workspace, the four experiments, their datasets and summaries); `src/core/services/MatterFabricatorServices.cpp` (`MatterFabricatorService`); `proto/resonant/v1/fabricator/matter_fabricator_service.proto` and `src/automation_api/Handlers.cpp` (the automation API); `src/app/MatterFabricatorController.*`, `MatterFabricatorPanel.*`, `forms/MatterFabricatorPanel.ui`, `TargetPreviewWidget.*` (the panel) |
+| **Code** | `src/core/coupling/MatterFabricator.h/.cpp` (the workspace, the four experiments, their datasets and summaries); `src/core/services/MatterFabricatorServices.cpp` (`MatterFabricatorService`); `proto/resonant/v1/fabricator/matter_fabricator_service.proto` and `src/automation_api/Handlers.cpp` (the automation API); `src/app/MatterFabricatorController.*`, `MatterFabricatorPanel.*`, `forms/MatterFabricatorPanel.ui`, `TargetPreviewWidget.*` (the panel); `src/app/FabricatorPresentationController.*` (Demo W's `fabricator` action) |
 | **Models** | `CHLADNI_PATTERNS.md`, `SINGING_BOWL.md`, `BOWL_WATER.md`, `PARTICLE_DYNAMICS.md`, `ACOUSTIC_ASSEMBLY.md` - the Studio adds no physics |
-| **Tests** | `tests/core/test_matter_fabricator.cpp`, `tests/app/test_matter_fabricator_panel.cpp`, `python/tests/test_matter_fabricator_api.py`; every number below is printed by them |
+| **Tests** | `tests/core/test_matter_fabricator.cpp`, `tests/app/test_matter_fabricator_panel.cpp`, `tests/app/test_matter_fabricator_demo.cpp`, `python/tests/test_matter_fabricator_api.py`; every number below is printed by them |
 | **User help** | `help/src/ui/matter-fabricator-studio.md` |
-| **Examples** | `examples/fabricator/vma-1.resonant`, `examples/fabricator/studio.resonant` |
+| **Examples** | `examples/fabricator/vma-1.resonant`, `examples/fabricator/studio.resonant`, `examples/fabricator/demo-w.resonant` (Demo W) |
 
 The Studio is a workspace over the models of stages 2-7: four experiments, each the run of one stated model
 with the settings of its form, drawn by the viewport's visualization layers and played back. It calculates
@@ -34,7 +35,7 @@ cannot be built (a ring of one, an object without positions, a zero tolerance) a
 | Kind | Model run | Datasets (`fabricator/<kind>/...`) | Layers |
 |---|---|---|---|
 | `chladni` | `runChladni`: the plate's modes (`chladniPlateModes`, the plate model's own) and harmonic response; the grains moved by the computed deflection | `acceleration` (peak acceleration / g on a grid, masked off the plate), `deflection`, `outline`, `grains` (particles, "grain") | colour map (viridis), the one-g contour (where grains stop), the outline, the grains |
-| `bowl` | `singingBowlModes` and `bowlWater`: the wet singing mode and the surface waves at a stated rim amplitude, or a fraction of the first onset (Faraday or steepness) | `surface` (the elevation over the drive's periods, masked to the water), `wall` (parallels and meridians of the inner surface) | colour map (blue-white-red, symmetric), the wall |
+| `bowl` | `singingBowlModes` and `bowlWater`: the wet singing mode and the surface waves at a stated rim amplitude, or a fraction of the first onset (Faraday or steepness) | `surface` (the elevation over the drive's periods, on rings around the axis), `wall-motion` (the wall's radial displacement on its inner surface at the same times), `wall` (parallels and meridians of the inner surface) | two colour maps (blue-white-red, symmetric): the water and the moving wall; the wall's lines when its motion is not available |
 | `sculptor` | `runAssembly`: beads captured, moved into a first pattern and reconfigured into a second | `particles` (trajectories with speed, radiation force and radius), `pressure`, `potential`, `force` (on a plane, at the field program's updates), `arrays`, `targets`, `reconfigured` | pressure colour map, force glyphs, arrays, targets, particles coloured by speed |
 | `assembly` | `runAssembly` on a target design of the workspace (or inline), optionally turned and scaled | as the sculptor | as the sculptor |
 
@@ -43,9 +44,22 @@ largest peak acceleration is the stated one (60 g by default). In the tests a 0.
 supported steel plate's fifth mode is 343.17 Hz on a coarse mesh; the grid of the colour map reproduces
 omega^2 |W| / g sample by sample, its largest sample within 3 g of the model's 60 g.
 
-The bowl's surface is X_w eta_n(r) cos(n theta) cos(omega t) of the water model (`BOWL_WATER.md`), sampled on
-a grid within the waterline; with the reference bowl (12 x 32 elements), 40 mm of water and 0.8 of the first
-onset, the wet frequency is 344.61 Hz, the rim amplitude 22.8 um and the waterline amplitude 9.08 um.
+The bowl's surface is X_w eta_n(r) cos(n theta) cos(omega t) of the water model (`BOWL_WATER.md`), sampled on rings
+around the axis (`playback.around` points on each, 180 by default): within four decay lengths of the wall, where the
+waves are, the rings are a sixth of a surface wavelength apart, inside they are 2 mm apart; every sample is the
+model's own eta_n(r) (interpolated between its sixteen samples per wavelength). With the reference bowl (12 x 32
+elements), 40 mm of water and 0.8 of the first onset, the wet frequency is 344.61 Hz, the rim amplitude 22.8 um and
+the waterline amplitude 9.08 um; the surface has 197 rings, 0.26 mm apart near the wall where its 1.57 mm waves
+are, and on the waterline ring the drawn elevation is the model's X_w eta_n(R) cos(n theta) at every angle.
+
+The wall moves with its water (RES-VMF-056): `wall-motion` is the driven singing mode's radial displacement on the
+inner surface (the water model's rings of the mode, `BowlWater::wall`), X_w u_r(s) / u_r(waterline) cos(n theta)
+cos(omega t), at the water's times - at the waterline the wall's amplitude is the water's waterline amplitude
+(0.9993 of it at the ring interpolated to the waterline in the test). Both surfaces are opaque, so that the depth
+test hides the wall below the water. A bowl's dry modes (the revolved solid's eigensolution, the run's dominant cost:
+about 45 s with 24 x 64 elements) are kept for the session, keyed by the bowl and its material, at most two
+configurations, so the bowl's second and third singing modes need one eigensolution; nothing is stored with the
+project, and a run that fails or is cancelled while another waits for the same modes is recalculated.
 
 The sculptor's and the assembly's pressure and force planes are computed from the field of the drive in
 force at each frame's time (`AssemblyRun::schedule`, the fields the particles were integrated in): the test
@@ -59,7 +73,7 @@ unknown. Every run's summary states the model and its fidelity, the labels, ever
 unit and a note, the validity checks, the assumptions and **what is not calculated**: on the plate, collisions
 between grains and the layer's thickness, rolling and sliding below one g, air drag and streaming, the grains'
 load on the plate; in the bowl, droplets, jets and wave breaking (Level 3), the Faraday pattern above its onset,
-the wall's motion in colour; in the sculptor and the assembly, acoustic streaming, transducer directivity and
+the wall's change of shape (its motion is the colour of its surface, not a deformation); in the sculptor and the assembly, acoustic streaming, transducer directivity and
 crosstalk, secondary radiation forces between particles, and any consolidation (the fabrication record of
 stage 6 is included: consolidation "none modelled").
 
@@ -86,8 +100,13 @@ and the project can change meanwhile. When the run completes, its datasets are r
 visualization workspace and its layers replace the Studio's earlier layers in the one layer stack the
 viewport draws (`render/LayerStackRenderer`: colour maps, contours, glyphs, particles, outlines) - there is
 no second renderer, and **Panels > Visualization** lists the layers to change. The view is framed on the
-run's bounds from the side it is read from: the plate from above, the field's plane face on (x-z from the
-front).
+run's bounds from the side it is read from: the plate from above, the bowl obliquely from above its rim (so that the
+water and the inside of the wall are both seen), the field's plane face on (x-z from the front).
+
+Every colour map of a run keeps one range over the whole run: its smallest and largest value over every frame
+(symmetric about zero for the bowl), fixed when the run ends. A colour therefore means the same value at every time
+- the assembly's pressure plane is dark once the field is off, not rescaled to its round-off - and a colour bar of
+that range states what every frame shows.
 
 A particle layer's `glyphScale` is the radius drawn (0 keeps the renderer's default, a hundredth of the
 population's extent). Grains 0.3 mm across on a 300 mm plate are drawn at a three-hundredth of the plate's
@@ -111,10 +130,20 @@ Viewport** draws its positions and tolerances as lines.
 
 ## 5. Limits
 
-- The Studio runs one experiment at a time; a run is not cached in the project (a project holds settings,
-  and every result is calculated when it is asked for).
+- The Studio's panel runs one experiment at a time (Demo W's action runs several side by side in one background
+  job); a run is not cached in the project (a project holds settings, and every result is calculated when it is
+  asked for); only a bowl's dry modes are kept, for the session.
 - Runs through the automation API are synchronous; the VMA-1 example takes one to two minutes.
 - The presentation styles are the layer stack's presets (shared with the Visualization panel), not the wave
-  animation's own modes, which belong to its renderer. Demo W (stage 9) presents the experiments.
-- The bowl's wall is drawn as lines of its inner surface, not as a shaded mesh; the plate is drawn flat (its
-  deflection is the colour map, not a deformed surface).
+  animation's own modes, which belong to its renderer.
+- The bowl's wall and water are drawn in their rest shape, their motion as colour (micrometres on a bowl of
+  centimetres would not be seen as a deformation); the plate is drawn flat (its deflection is the colour map, not a
+  deformed surface).
+
+## 6. Demo W (RES-VMF-057..059)
+
+Demo Studio's `fabricator` action presents the Studio's runs (`docs/demos/VIBRATIONAL_MATTER_FABRICATOR_DEMO.md`,
+`docs/demos/DEMO_SEQUENCE_FORMAT.md`): it runs the open project's experiments in one background job, side by side,
+shows a run through the Studio's controller with a panel of the run's own quantities, the time with its phase and
+what the model does not calculate, and plays a part of the run's span with a camera move. It calculates nothing of
+its own.

@@ -6,7 +6,7 @@ order: 134
 status: available
 summary: Run four experiments with vibration and sound - grains on a Chladni plate, water in a singing bowl, beads moved by an acoustic field, a target arrangement assembled in three dimensions - each calculated by a stated model, drawn in the viewport and played back, with what the model does not calculate listed.
 keywords: [matter fabricator, Chladni plate, nodal lines, singing bowl, Faraday waves, acoustic levitation, acoustic trapping, phased array, assembly, target design, VMA-1, playback]
-related: [ui.visualization-workspace, ui.visualization, opt.variables]
+related: [ui.visualization-workspace, ui.visualization, opt.variables, ui.demo-studio]
 ---
 
 **Panels > Matter Fabricator Studio** runs four experiments in which vibration
@@ -96,6 +96,13 @@ Grains a few tenths of a millimetre across would be invisible on a plate a
 thousand times larger, so they are drawn enlarged; the layer's name states by
 how much. The assembly's beads are drawn at their size.
 
+The bowl is seen from above its rim, so that the water and the inside of the
+wall are both in view: the wall's colour is its radial displacement in the
+singing mode and the water's colour its surface elevation, both moving through
+the drive's periods - at the waterline the two are the same motion. Each colour
+map keeps one range for the whole run, so a colour means the same value at
+every time.
+
 ## Examples
 
 - `examples/fabricator/vma-1.resonant`: VMA-1, the reference study of acoustic
@@ -103,6 +110,11 @@ how much. The assembly's beads are drawn at their size.
   cube of side one wavelength (8.6 mm) between two 16 x 16 arrays 60 mm apart,
   then turned an eighth of a turn about the vertical. Its settings are those of
   the reference study.
+- `examples/fabricator/demo-w.resonant`: the five experiments of
+  Demonstration W, *The Vibrational Matter Fabricator* (**Tools > Demo
+  Studio**): two plates of different outline and mode, the bowl at its second
+  and third singing modes, and the VMA-1 cube. The demonstration calculates
+  them when it runs and shows each run's own numbers.
 - `examples/fabricator/studio.resonant`: a steel plate driven at its fifth
   mode, a singing bowl holding 40 mm of water, and three beads moved from a
   line into a ring.

@@ -301,7 +301,7 @@ std::vector<std::string> visualizationTechniques(const DemoSequence& sequence)
             out.insert("wave animation");
         else if (s.action == "playback")
             out.insert("scientific animation: " + s.params.value("kind", std::string("playback")));
-        else if (s.action == "bell" || s.action == "pendulum")
+        else if (s.action == "bell" || s.action == "pendulum" || s.action == "fabricator")
             out.insert("presentation controller (" + s.action + ")");
         else if (s.action == "show" && s.params.contains("result"))
             out.insert("results shown in their panel");

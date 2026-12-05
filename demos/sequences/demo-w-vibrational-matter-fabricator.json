@@ -1,0 +1,795 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-w-vibrational-matter-fabricator",
+ "sequenceVersion": "1",
+ "name": "W. The Vibrational Matter Fabricator",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open Demo W's project",
+   "params": {
+    "path": "examples/fabricator/demo-w.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can vibration arrange matter? In three experiments, sound and vibration move sand, water and tiny beads, and every one of them is calculated now, by the models of this project.",
+   "caption": {
+    "text": "Opening the project: its five experiments are calculated in this run; no result is stored with the demonstration",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "stage",
+   "action": "workspace",
+   "description": "The viewport alone",
+   "params": {
+    "panel": "viewport",
+    "only": true,
+    "docks": []
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "prepare",
+   "action": "fabricator",
+   "description": "Start every experiment's calculation in the background",
+   "params": {
+    "op": "prepare"
+   },
+   "timeoutSeconds": 60,
+   "caption": {
+    "text": "Calculating in the background: two plates with their grains, a singing bowl with water at two of its modes, and the assembly of a cube of beads",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "plate",
+   "action": "fabricator",
+   "description": "The plate, the mode and the sand",
+   "params": {
+    "op": "show",
+    "experiment": "plate-square",
+    "time": "start",
+    "quantities": [
+     "mode",
+     "drive frequency",
+     {
+      "name": "Young's modulus",
+      "label": "Young's modulus (steel)"
+     },
+     "density",
+     "plate thickness",
+     {
+      "name": "grains in the nodal band at the end",
+      "label": "grains in the nodal band at the end",
+      "percent": true
+     },
+     {
+      "name": "plate area in the nodal band",
+      "label": "plate area in the nodal band",
+      "percent": true
+     }
+    ],
+    "title": "Act I   Geometry emerges from sound",
+    "subtitle": "a square steel plate held at its centre, its edges free, sand scattered evenly",
+    "camera": {
+     "yaw": -90,
+     "pitch": 62,
+     "zoom": 0.85,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "A thin steel plate is held at its centre, and sand is scattered evenly over it. The plate is driven at one of its own natural frequencies: the colours show how hard each point is shaken, and the dark lines are where it barely moves.",
+   "caption": {
+    "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "plate-emerges",
+   "action": "fabricator",
+   "description": "The grains gather",
+   "params": {
+    "op": "play",
+    "from": "start",
+    "to": "end",
+    "seconds": 14.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 88,
+     "zoom": 0.85,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Wherever the plate shakes a grain harder than gravity holds it, the grain is thrown and lands somewhere else. Only where the plate stays still does it come to rest. Nobody draws the pattern: it gathers, grain by grain.",
+   "caption": {
+    "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-plate-whole",
+   "action": "capture",
+   "description": "Capture the whole pattern",
+   "params": {
+    "name": "act-1-square-plate-pattern.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "plate-close",
+   "action": "fabricator",
+   "description": "A close-up of the pattern",
+   "params": {
+    "op": "show",
+    "experiment": "plate-square",
+    "time": "end",
+    "quantities": [
+     "mode",
+     "drive frequency",
+     {
+      "name": "Young's modulus",
+      "label": "Young's modulus (steel)"
+     },
+     "density",
+     "plate thickness",
+     {
+      "name": "grains in the nodal band at the end",
+      "label": "grains in the nodal band at the end",
+      "percent": true
+     },
+     {
+      "name": "plate area in the nodal band",
+      "label": "plate area in the nodal band",
+      "percent": true
+     }
+    ],
+    "title": "Act I   Geometry emerges from sound",
+    "subtitle": "the grains lie on the plate's nodal lines",
+    "camera": {
+     "yaw": -70,
+     "pitch": 55,
+     "zoom": 2.2,
+     "target": [
+      0.06,
+      0.06,
+      0.0
+     ],
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Close up, the sand lies along the lines where the plate does not move: the nodal lines of this mode, made visible.",
+   "caption": {
+    "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-plate",
+   "action": "capture",
+   "description": "Capture the close-up",
+   "params": {
+    "name": "act-1-square-plate-close-up.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "plate-2",
+   "action": "fabricator",
+   "description": "Another plate",
+   "params": {
+    "op": "show",
+    "experiment": "plate-disc",
+    "time": "start",
+    "quantities": [
+     "mode",
+     "drive frequency",
+     {
+      "name": "Young's modulus",
+      "label": "Young's modulus (steel)"
+     },
+     "density",
+     "plate thickness",
+     {
+      "name": "grains in the nodal band at the end",
+      "label": "grains in the nodal band at the end",
+      "percent": true
+     },
+     {
+      "name": "plate area in the nodal band",
+      "label": "plate area in the nodal band",
+      "percent": true
+     }
+    ],
+    "title": "Act I   Another geometry, another frequency",
+    "subtitle": "the same sand on a plate of another outline, driven at another of its modes",
+    "camera": {
+     "yaw": -90,
+     "pitch": 62,
+     "zoom": 0.85,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "Change the outline of the plate and the frequency of the drive, and the plate vibrates in another way.",
+   "caption": {
+    "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "plate-2-emerges",
+   "action": "fabricator",
+   "description": "Another pattern gathers",
+   "params": {
+    "op": "play",
+    "from": "start",
+    "to": "end",
+    "seconds": 12.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 88,
+     "zoom": 0.85,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The same sand finds a different pattern. The geometry and the frequency decide it, and the model predicts it.",
+   "caption": {
+    "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-plate-2",
+   "action": "capture",
+   "description": "Capture the second pattern",
+   "params": {
+    "name": "act-1-second-plate.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "bowl",
+   "action": "fabricator",
+   "description": "The bowl and its water",
+   "params": {
+    "op": "show",
+    "experiment": "bowl-second",
+    "time": "start",
+    "quantities": [
+     "singing mode",
+     "dry frequency",
+     "frequency with water",
+     "rim amplitude",
+     "waterline amplitude",
+     "surface wavelength",
+     "wave steepness k A",
+     {
+      "name": "Faraday onset (rim amplitude)",
+      "label": "onset of Faraday waves (rim)"
+     },
+     {
+      "name": "power into the waves",
+      "label": "power into the waves"
+     }
+    ],
+    "title": "Act II   Water responds to vibration",
+    "subtitle": "a bronze singing bowl holding water, ringing at its singing mode",
+    "camera": {
+     "zoom": 0.9,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "A bronze singing bowl, partly filled with water, is set ringing at its singing mode. The colours on its wall show the wall moving in and out; the colours on the water show its surface rising and falling.",
+   "caption": {
+    "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "bowl-rings",
+   "action": "fabricator",
+   "description": "Wall and water together",
+   "params": {
+    "op": "play",
+    "from": "start",
+    "to": "end",
+    "seconds": 10.0,
+    "camera": {
+     "yaw": -150,
+     "pitch": 40,
+     "zoom": 1.0,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Where the wall moves outward, the water's edge follows it, and waves run in towards the middle. The vibration of the bowl is passed to the water at the waterline.",
+   "caption": {
+    "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-bowl-second",
+   "action": "capture",
+   "description": "Capture the bowl at its singing mode",
+   "params": {
+    "name": "act-2-bowl-second-mode.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "bowl-third",
+   "action": "fabricator",
+   "description": "A higher mode",
+   "params": {
+    "op": "show",
+    "experiment": "bowl-third",
+    "time": "start",
+    "quantities": [
+     "singing mode",
+     "dry frequency",
+     "frequency with water",
+     "rim amplitude",
+     "waterline amplitude",
+     "surface wavelength",
+     "wave steepness k A",
+     {
+      "name": "Faraday onset (rim amplitude)",
+      "label": "onset of Faraday waves (rim)"
+     },
+     {
+      "name": "power into the waves",
+      "label": "power into the waves"
+     }
+    ],
+    "title": "Act II   A higher singing mode",
+    "subtitle": "the same bowl and water, ringing at its next singing mode",
+    "camera": {
+     "yaw": -120,
+     "pitch": 45,
+     "zoom": 1.0,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "Driven at a higher frequency, the bowl rings in its next singing mode. Its wall now bends in six lobes, and the water's surface becomes more intricate.",
+   "caption": {
+    "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "bowl-third-rings",
+   "action": "fabricator",
+   "description": "More complex waves",
+   "params": {
+    "op": "play",
+    "from": "start",
+    "to": "end",
+    "seconds": 10.0,
+    "camera": {
+     "yaw": -120,
+     "pitch": 72,
+     "zoom": 1.0,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-water",
+   "action": "capture",
+   "description": "Capture the bowl from above",
+   "params": {
+    "name": "act-2-bowl-from-above.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "bowl-limits",
+   "action": "fabricator",
+   "description": "What is not calculated",
+   "params": {
+    "op": "show",
+    "experiment": "bowl-third",
+    "time": "end",
+    "quantities": [
+     "singing mode",
+     "dry frequency",
+     "frequency with water",
+     "rim amplitude",
+     "waterline amplitude",
+     "surface wavelength",
+     "wave steepness k A",
+     {
+      "name": "Faraday onset (rim amplitude)",
+      "label": "onset of Faraday waves (rim)"
+     },
+     {
+      "name": "power into the waves",
+      "label": "power into the waves"
+     }
+    ],
+    "title": "Act II   Where the model stops",
+    "subtitle": "the onset of nonlinear waves is calculated; droplets are not"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Driven harder, these waves would steepen, break and throw droplets into the air. The model calculates the drive at which that begins, but not the droplets themselves, so none are shown.",
+   "caption": {
+    "text": "Droplets, jets and breaking waves are not calculated (no fluid dynamics in Resonant): the onset of nonlinear waves is computed, and the drive stays below it",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "capture-bowl",
+   "action": "capture",
+   "description": "Capture the bowl at its next mode",
+   "params": {
+    "name": "act-2-bowl-third-mode.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "assembly",
+   "action": "fabricator",
+   "description": "The acoustic workspace and the cloud",
+   "params": {
+    "op": "show",
+    "experiment": "vma-1",
+    "time": "start",
+    "quantities": [
+     "frequency",
+     "elements",
+     "particles",
+     "placed within the tolerance",
+     "largest position error",
+     "assembly time",
+     "placed after the reconfiguration",
+     "largest error after the reconfiguration",
+     "geometric deviation",
+     "stability after the field is off"
+    ],
+    "title": "Act III   Sound assembles matter",
+    "subtitle": "two opposed arrays of ultrasonic sources, and a disordered cloud of polystyrene beads",
+    "camera": {
+     "yaw": -125,
+     "pitch": 18,
+     "zoom": 1.4,
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 400,
+   "narration": "Between two arrays of ultrasonic loudspeakers hangs a disordered cloud of tiny polystyrene beads. Nothing holds them yet.",
+   "caption": {
+    "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-cloud",
+   "action": "capture",
+   "description": "Capture the cloud",
+   "params": {
+    "name": "act-3-cloud.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "assembly-capture",
+   "action": "fabricator",
+   "description": "The field takes hold and carries the beads",
+   "params": {
+    "op": "play",
+    "from": "capture",
+    "to": "move",
+    "seconds": 12.0,
+    "hide": [
+     "force"
+    ],
+    "camera": {
+     "yaw": -100,
+     "pitch": 20,
+     "distance": 0.075,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The field is switched on. At every instant it is designed so that each bead sits in a trap, and the traps carry the beads towards the corners of a cube.",
+   "caption": {
+    "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "assembly-hold",
+   "action": "fabricator",
+   "description": "A lattice",
+   "params": {
+    "op": "play",
+    "from": "hold",
+    "to": "hold",
+    "seconds": 4.0,
+    "hide": [
+     "force",
+     "arrays"
+    ],
+    "camera": {
+     "yaw": -45,
+     "pitch": 22,
+     "distance": 0.045,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "at": [
+      0.42,
+      0.64
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "A three-dimensional lattice has formed: eight beads at the corners of a cube, one wavelength of the sound across.",
+   "caption": {
+    "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-lattice",
+   "action": "capture",
+   "description": "Capture the lattice",
+   "params": {
+    "name": "act-3-lattice.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "assembly-turn",
+   "action": "fabricator",
+   "description": "The field changes; the cube turns",
+   "params": {
+    "op": "play",
+    "from": "reconfigure",
+    "to": "hold reconfigured",
+    "seconds": 10.0,
+    "camera": {
+     "yaw": -25,
+     "pitch": 22,
+     "distance": 0.045,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "at": [
+      0.42,
+      0.64
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now the field changes, and the beads rearrange: the whole cube turns an eighth of a turn, held by sound alone.",
+   "caption": {
+    "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "assembly-measured",
+   "action": "fabricator",
+   "description": "The final structure, measured",
+   "params": {
+    "op": "show",
+    "experiment": "vma-1",
+    "time": "ramp down",
+    "quantities": [
+     "frequency",
+     "elements",
+     "particles",
+     "placed within the tolerance",
+     "largest position error",
+     "assembly time",
+     "placed after the reconfiguration",
+     "largest error after the reconfiguration",
+     "geometric deviation",
+     "stability after the field is off"
+    ],
+    "title": "Act III   The final structure",
+    "subtitle": "measured from the calculated trajectories",
+    "hide": [
+     "force",
+     "arrays"
+    ],
+    "camera": {
+     "yaw": -25,
+     "pitch": 22,
+     "distance": 0.045,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "at": [
+      0.42,
+      0.64
+     ]
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The structure is measured from the calculated trajectories: how many beads reached their places, how far each one is from its target, and how closely the whole matches the cube.",
+   "caption": {
+    "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-assembly",
+   "action": "capture",
+   "description": "Capture the assembled cube",
+   "params": {
+    "name": "act-3-assembly.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "assembly-off",
+   "action": "fabricator",
+   "description": "The field is switched off",
+   "params": {
+    "op": "play",
+    "from": "ramp down",
+    "to": "end",
+    "seconds": 6.0,
+    "hide": [
+     "force"
+    ],
+    "title": "Act III   The field is switched off",
+    "subtitle": "the stability of the arrangement: nothing holds the beads",
+    "camera": {
+     "yaw": -30,
+     "pitch": 18,
+     "distance": 0.07,
+     "target": [
+      0.0,
+      0.0,
+      -0.005
+     ],
+     "at": [
+      0.42,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "When the field is switched off, nothing holds the beads, and they begin to fall. This arrangement is temporary: nothing has bonded it, and the model says so.",
+   "caption": {
+    "text": "Computed: the fall after the field is removed (the stability assessment); no consolidation is modelled, so the arrangement is labelled temporary",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "capture-fall",
+   "action": "capture",
+   "description": "Capture the fall",
+   "params": {
+    "name": "act-3-field-off.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "message",
+   "action": "fabricator",
+   "description": "The closing message",
+   "params": {
+    "op": "show",
+    "experiment": "vma-1",
+    "time": "hold reconfigured",
+    "panel": false,
+    "hide": [
+     "force"
+    ],
+    "title": "We have moved from using sound to reveal the hidden geometry of vibration",
+    "subtitle": "to using sound to manipulate and organize physical matter.",
+    "camera": {
+     "yaw": -35,
+     "pitch": 20,
+     "distance": 0.06,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "at": [
+      0.5,
+      0.62
+     ]
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "We have moved from using sound to reveal the hidden geometry of vibration to using sound to manipulate and organize physical matter.",
+   "caption": {
+    "text": "We have moved from using sound to reveal the hidden geometry of vibration to using sound to manipulate and organize physical matter.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "capture-message",
+   "action": "capture",
+   "description": "Capture the closing message",
+   "params": {
+    "name": "closing-message.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "close",
+   "action": "fabricator",
+   "description": "Close the presentation",
+   "params": {
+    "op": "close"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

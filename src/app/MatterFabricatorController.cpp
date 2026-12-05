@@ -4,6 +4,7 @@
 #include "ViewportWidget.h"
 #include "VisualizationWorkspace.h"
 
+#include "foundation/Units.h"
 #include "project/Project.h"
 #include "project/ProjectSerializer.h"
 #include "services/Services.h"
@@ -194,6 +195,11 @@ Status MatterFabricatorController::show(std::shared_ptr<const coupling::MatterRu
             viewport->viewFront();
         else if (run_->camera == "right")
             viewport->viewRight();
+        else if (run_->camera == "oblique") {
+            // From the front, to the left and above (35 degrees), so a bowl's wall and its water are both in sight.
+            viewport->camera().yaw = -0.5 * resonant::units::pi - 0.6;
+            viewport->camera().pitch = resonant::units::degreesToRadians(35.0);
+        }
         viewport->frameBox(run_->bounds);
     }
     seek(run_->startTime);

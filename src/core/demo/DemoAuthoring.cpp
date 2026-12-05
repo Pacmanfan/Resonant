@@ -74,7 +74,7 @@ json templateParams(const std::string& action, const DemoSequence& s, const std:
         return {{"op", "import-touchstone"}, {"experiment", "experiment-id"}, {"file", "examples/experiments/data.s2p"}};
     if (action == "export")
         return {{"method", "ResultsService/ListResults"}, {"request", json::object()}, {"file", id + ".json"}};
-    if (action == "animate" || action == "bell" || action == "pendulum")
+    if (presentationAction(action))
         return {{"op", "prepare"}};
     if (action == "layers")
         return {{"op", "clear"}};

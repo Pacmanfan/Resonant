@@ -125,6 +125,14 @@ struct WetSingingMode {
     double frenchRatio = 0.0;  // French (1983) as quoted by Terwagne and Bush: (f_dry / f_wet)^2 - 1
 };
 
+// A ring of the wall's inner surface in the driven singing mode (REQ-CHAT-20261130-019, RES-VMF-056): its place and
+// the cos n theta amplitudes of the displacement there, per metre of radial amplitude at the waterline (the water's
+// own reference, so the wall at the waterline moves as the water's edge).
+struct BowlWallRing {
+    double r = 0.0, z = 0.0;            // m, on the inner surface
+    double radial = 0.0, normal = 0.0;  // per metre at the waterline
+};
+
 struct BowlWater {
     // The water.
     double fillDepth = 0.0, waterlineRadius = 0.0, waterlineSlope = 0.0;  // m, m, degrees of the wall from vertical
@@ -132,6 +140,7 @@ struct BowlWater {
     std::vector<WetSingingMode> modes;  // n = 2, 3, 4 where found
     WetSingingMode driven;
     double waterlineRatio = 0.0;  // the wall's radial amplitude at the waterline per unit rim amplitude
+    std::vector<BowlWallRing> wall;  // the driven mode's inner surface, bottom to rim (the dry shape, as the model assumes)
     // The direct waves at the wet singing frequency, per unit waterline amplitude unless stated.
     double frequency = 0.0, wavenumber = 0.0, wavelength = 0.0, groupVelocity = 0.0, damping = 0.0, decayLength = 0.0;
     double depthNumber = 0.0;  // k h

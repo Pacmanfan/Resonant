@@ -139,7 +139,7 @@ struct MatterRun {
     std::vector<std::pair<std::string, double>> marks;  // the program's phases (name, start)
     std::string timeScale;                      // what the time stands for ("simulated time from the start of the drive")
     Aabb bounds;                                // what the view frames
-    std::string camera;                         // the view to frame from: "top", "front", "right" (empty: as it is)
+    std::string camera;                         // the view to frame from: "top", "front", "right", "oblique" (empty: as it is)
     double seconds = 0.0;                       // computing time
     // The stage 5 run (sculptor and assembly): its record and metrics.
     std::shared_ptr<const AssemblyRun> assembly;

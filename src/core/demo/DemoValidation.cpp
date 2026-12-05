@@ -47,7 +47,7 @@ const std::vector<std::string>& physicsEngines()
         for (const RunKind& k : runKinds())
             if (std::find(e.begin(), e.end(), k.engine) == e.end())
                 e.push_back(k.engine);
-        for (const char* other : {"workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"})
+        for (const char* other : {"workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum", "matter-fabricator"})
             e.push_back(other);
         return e;
     }();
@@ -74,7 +74,7 @@ std::string runEngine(const std::string& what)
 std::string capabilityEngine(const std::string& capability)
 {
     if (capability == "workflow" || capability == "python" || capability == "experiment-data" || capability == "wave-experiment" ||
-        capability == "electric-bell" || capability == "resonant-pendulum")
+        capability == "electric-bell" || capability == "resonant-pendulum" || capability == "matter-fabricator")
         return capability;
     return runEngine(capability);
 }
@@ -84,10 +84,11 @@ bool contains(const std::vector<std::string>& list, const std::string& item)
     return std::find(list.begin(), list.end(), item) != list.end();
 }
 
-// What prepares a presentation (the wave experiment, the bell, the pendulum): later operations need it.
+// What prepares a presentation (the wave experiment, the bell, the pendulum, the Matter Fabricator's runs): later
+// operations need it.
 bool needsPreparation(const DemoStep& step)
 {
-    if (step.action != "animate" && step.action != "bell" && step.action != "pendulum")
+    if (!presentationAction(step.action))
         return false;
     const std::string op = str(step.params, "op");
     return !op.empty() && op != "prepare" && op != "close";
@@ -499,7 +500,7 @@ private:
                     error("recording", s.id, "the recorded voice-over '" + s.narration.audio + "' is missing from the resources");
             }
             // What this step makes for the later ones.
-            if ((s.action == "animate" || s.action == "bell" || s.action == "pendulum") && str(p, "op") == "prepare")
+            if (presentationAction(s.action) && str(p, "op") == "prepare")
                 prepared.insert(s.action);
             if (s.action == "run" && str(p, "what") == "optimization")
                 optimized_ = true;
@@ -631,6 +632,8 @@ std::string engineOf(const DemoStep& step)
             return "electric-bell";
         if (step.action == "pendulum")
             return "resonant-pendulum";
+        if (step.action == "fabricator")
+            return "matter-fabricator";
     }
     return {};
 }

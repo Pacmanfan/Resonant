@@ -39,7 +39,7 @@ ActionTime actionTime(const DemoStep& s, const TimelineOptions& o)
     const std::string op = opOf(s);
     if (a == "camera")
         return {plannedSeconds(s.params) / std::max(o.cameraTimeScale, 1e-9), false, {}};
-    if ((a == "animate" || a == "pendulum" || a == "bell") && (op == "play" || op == "move"))
+    if (presentationAction(a) && (op == "play" || op == "move"))
         return {numberOf(s.params, "seconds") / std::max(o.playbackTimeScale, 1e-9), false, {}};
     if (a == "playback" && op != "close") {
         // Its length as planned; a transient given by its rate depends on the data's range: at least the open length.
@@ -49,7 +49,7 @@ ActionTime actionTime(const DemoStep& s, const TimelineOptions& o)
             return {seconds / std::max(o.playbackTimeScale, 1e-9), false, {}};
         return {0.0, true, "calculation"};
     }
-    if (a == "run" || a == "workflow" || a == "python" || a == "wait" || ((a == "animate" || a == "bell" || a == "pendulum") && (op == "prepare" || op == "await")))
+    if (a == "run" || a == "workflow" || a == "python" || a == "wait" || (presentationAction(a) && (op == "prepare" || op == "await")))
         return {0.0, true, "calculation"};
     if (a == "pause")
         return {0.0, true, "presenter"};
@@ -61,7 +61,7 @@ bool simulationEvent(const DemoStep& s)
     const std::string& a = s.action;
     const std::string op = opOf(s);
     return a == "run" || a == "workflow" || a == "python" || a == "wait" || a == "project-action" || a == "promote" || a == "experiment-data" ||
-           ((a == "animate" || a == "bell" || a == "pendulum") && (op == "prepare" || op == "await" || op == "play" || op == "sound")) ||
+           (presentationAction(a) && (op == "prepare" || op == "await" || op == "play" || op == "sound")) ||
            (a == "playback" && op != "close");  // simulated time (or a phase) played
 }
 
@@ -69,7 +69,7 @@ bool visualizationChange(const DemoStep& s)
 {
     const std::string& a = s.action;
     const std::string op = opOf(s);
-    return a == "visualization" || a == "layers" || a == "playback" || ((a == "animate" || a == "bell" || a == "pendulum") && (op == "present" || op == "show")) ||
+    return a == "visualization" || a == "layers" || a == "playback" || (presentationAction(a) && (op == "present" || op == "show")) ||
            (a == "show" && (s.params.contains("domain") || s.params.contains("result") || s.params.contains("pattern3d")));
 }
 
@@ -83,7 +83,7 @@ bool graphChange(const DemoStep& s)
 
 bool cameraMove(const DemoStep& s)
 {
-    return s.action == "camera" || ((s.action == "animate" || s.action == "pendulum" || s.action == "bell") && s.params.contains("camera"));
+    return s.action == "camera" || (presentationAction(s.action) && s.params.contains("camera"));
 }
 
 }  // namespace
