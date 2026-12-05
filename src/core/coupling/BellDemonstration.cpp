@@ -1,6 +1,7 @@
 #include "coupling/BellDemonstration.h"
 
 #include "coupling/ElectricBellStudies.h"
+#include "simulation/JobPart.h"
 #include "mechanics/Laminate.h"
 
 #include <algorithm>
@@ -253,10 +254,11 @@ json BellDemonstration::toJson() const
             {"provenance", "every value calculated in this run by the Electric Bell's models from the configuration above; nothing measured"}};
 }
 
-Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& system, const BellDemonstrationOptions& options)
+Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& system, const BellDemonstrationOptions& options, JobContext* context)
 {
     using R = Result<BellDemonstration>;
     const auto started = std::chrono::steady_clock::now();
+    const auto cancelled = [context] { return isCancelled(context); };
     if (Status s = system.validate(); !s)
         return R::failure(s.message());
     if (!system.circuit.linear())
@@ -284,6 +286,8 @@ Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& sys
         return R::failure(modal.message());
     d.modal = modal.take();
 
+    if (cancelled())
+        return R::failure("cancelled");
     auto drive = solveBellHarmonic(system, 0.0, options.solve);
     if (!drive.ok())
         return R::failure(drive.message());
@@ -301,6 +305,8 @@ Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& sys
     const double f0 = system.source.frequency;
     const auto sweep = [&](const ElectricBellSystem& s, std::vector<BellFrequencyPoint>& out) -> Status {
         for (int k = 0; k < options.sweepPoints; ++k) {
+            if (cancelled())
+                return Status::failure("cancelled");
             const double f = f0 * (1.0 - options.sweepSpan + 2.0 * options.sweepSpan * double(k) / double(options.sweepPoints - 1));
             auto r = solveBellHarmonic(s, f, options.solve);
             if (!r.ok())
@@ -326,6 +332,8 @@ Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& sys
 
     // The load sweep at the drive (a resistor across the terminals).
     for (int k = 0; k < options.loadPoints; ++k) {
+        if (cancelled())
+            return R::failure("cancelled");
         ElectricBellSystem s = system;
         s.circuit.kind = "resistive";
         s.circuit.resistance = options.loadFrom * std::pow(options.loadTo / options.loadFrom, double(k) / double(options.loadPoints - 1));
@@ -345,6 +353,8 @@ Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& sys
     const double periods = options.transientPeriods > 0.0 ? options.transientPeriods : std::ceil(8.0 / (2.0 * kPi * zeta));
     to.duration = periods / f0;
     to.samples = options.transientSamples;
+    if (cancelled())
+        return R::failure("cancelled");
     auto transient = solveBellTransient(system, to);
     if (!transient.ok())
         return R::failure(transient.message());
@@ -354,6 +364,8 @@ Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& sys
     // The operating conditions: the reference, then each variation of its drive or load.
     d.conditions.push_back({"reference", "the reference", f0, system.circuit.resistance, d.drive});
     for (const auto& v : options.variations) {
+        if (cancelled())
+            return R::failure("cancelled");
         ElectricBellSystem s = system;
         if (v.loadFactor != 1.0) {
             if (system.circuit.kind != "resistive" && system.circuit.kind != "resistive-capacitive")
@@ -495,22 +507,29 @@ Vec3 StruckBellPreview::clapperAt(double t, double scale) const
     return touch + scale * s.indentation[i] * strikeNormal();
 }
 
-Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options)
+Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options,
+                                                   JobContext* context)
 {
     using R = Result<StruckBellPreview>;
+    // A part that failed because the job asked to stop says only that.
+    const auto failed = [context](const std::string& message) { return R::failure(isCancelled(context) ? std::string("cancelled") : message); };
     const auto started = std::chrono::steady_clock::now();
     if (Status v = system.validate(); !v)
         return R::failure(v.message());
     StruckBellPreview p;
     p.modeCount = handBellRingingModeCount(options.ringing);  // as coupling::ringHandBell computes them
-    auto modes = handBellModes(bell, p.modeCount);
+    JobPart modesPart(context, 0.0, 0.95, "the bell's modes");
+    modesPart.reportProgress(0.0, "the eigensolve (sparse factorization, then Lanczos)");
+    auto modes = handBellModes(bell, p.modeCount, modesPart.context());
     if (!modes)
-        return R::failure("the bell's modes: " + modes.message());
+        return failed("the bell's modes: " + modes.message());
     p.motion.bell = bell;
     p.motion.modes = modes.take();
-    auto strike = strikeHandBell(bell, p.motion.modes);
+    if (context)
+        context->reportProgress(0.95, "the clapper's strike");
+    auto strike = strikeHandBell(bell, p.motion.modes, context);
     if (!strike)
-        return R::failure("the strike: " + strike.message());
+        return failed("the strike: " + strike.message());
     p.motion.strike = strike.take();
     p.surface = handBellSurface(p.motion.modes);
     if (p.surface.triangles.empty())
@@ -544,6 +563,10 @@ Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& sys
         }
     }
     p.driven = system;
+    if (isCancelled(context))
+        return R::failure("cancelled");
+    if (context)
+        context->reportProgress(0.97, "the cantilever and the resonator tuned to the prime");
     if (p.primeFrequency > 0.0 && options.ringing.chain) {
         auto tuned = tunedToPartial(system, p.primeFrequency);
         if (!tuned)
@@ -561,18 +584,26 @@ Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& sys
     return p;
 }
 
-Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options)
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options,
+                                                               JobContext* context)
 {
-    auto preview = computeStruckBellPreview(system, bell, options);
+    // The bell's modes are about a quarter of the whole on the reference mesh.
+    JobPart previewPart(context, 0.0, 0.25);
+    auto preview = computeStruckBellPreview(system, bell, options, previewPart.context());
     if (!preview)
         return Result<StruckBellDemonstration>::failure(preview.message());
-    return computeStruckBellDemonstration(system, preview.value(), options);
+    JobPart rest(context, 0.25, 1.0);
+    return computeStruckBellDemonstration(system, preview.value(), options, rest.context());
 }
 
 
-Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const StruckBellPreview& preview, const StruckBellOptions& options)
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const StruckBellPreview& preview, const StruckBellOptions& options,
+                                                               JobContext* context)
 {
     using R = Result<StruckBellDemonstration>;
+    // A part that failed because the job asked to stop says only that.
+    const auto failed = [context](const std::string& message) { return R::failure(isCancelled(context) ? std::string("cancelled") : message); };
+    const auto cancelled = [context] { return isCancelled(context); };
     const auto started = std::chrono::steady_clock::now();
     if (options.fieldU < 2 || options.fieldW < 2 || options.fieldV < 1 || options.fieldU * options.fieldV * options.fieldW > 40000 || !(options.fieldThickness > 0.0))
         return R::failure("the display grid needs at least 2 x 1 x 2 points, at most 40000, and a positive thickness");
@@ -604,9 +635,10 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
     ro.field = g;
     // The preview's modes are the ones the ringing would compute (the same bell and count): reused, not solved again.
     const bool previewModes = int(preview.motion.modes.modes.size()) == handBellRingingModeCount(ro);
-    auto ringing = previewModes ? ringHandBell(bell, preview.motion.modes, system, ro) : ringHandBell(bell, system, ro);
+    JobPart ringingPart(context, 0.0, 0.85);
+    auto ringing = previewModes ? ringHandBell(bell, preview.motion.modes, system, ro, ringingPart.context()) : ringHandBell(bell, system, ro, ringingPart.context());
     if (!ringing)
-        return R::failure("the struck bell: " + ringing.message());
+        return failed("the struck bell: " + ringing.message());
     d.ringing = ringing.take();
     if (!d.ringing.chained)
         return R::failure("the struck bell did not drive the chain (its options.chain is off)");
@@ -635,9 +667,13 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
             d.tunedPartial = int(k);
     if (d.tunedPartial < 0)
         return R::failure("the chain was not tuned to one of the bell's kept partials");
-    auto readings = computeBellDemonstration(d.driven, options.readings);
+    if (context)
+        context->reportProgress(0.85, "the chain's readings on the cantilever as driven");
+    if (cancelled())
+        return R::failure("cancelled");
+    auto readings = computeBellDemonstration(d.driven, options.readings, context);
     if (!readings)
-        return R::failure("the chain's readings on the cantilever as driven: " + readings.message());
+        return failed("the chain's readings on the cantilever as driven: " + readings.message());
     d.readings = readings.take();
     d.blockedPerSource = std::abs(d.readings.acoustic.load.blockedPressure);
     // The same sound that drove the ringing's chain, solved the same way: with the resonator the cavity and the
@@ -654,8 +690,10 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
     const int fineSamples = options.detailSamples;
     // One chain of the comparison: the given system, the ringing's resonator (when there is one), the mouth's sound.
     const auto solve = [&](const ElectricBellSystem& sys, int samples, double* workOnBeam) -> Result<BellTransientResult> {
+        if (cancelled())
+            return Result<BellTransientResult>::failure("cancelled");
         if (d.ringing.helmholtz) {
-            auto c = solveCavityChain(sys, d.ringing.helmholtz->spec, mouth, tunedTo, samples, 100.0);
+            auto c = solveCavityChain(sys, d.ringing.helmholtz->spec, mouth, tunedTo, samples, 100.0, context);
             if (!c)
                 return Result<BellTransientResult>::failure(c.message());
             if (workOnBeam)
@@ -669,25 +707,31 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
         return solveBellTransient(sys, o, mouth);
     };
     d.drivePressure = d.ringing.helmholtz ? d.ringing.helmholtz->cavityPressure : d.ringing.facePressure;
+    if (context)
+        context->reportProgress(0.88, "the chain finely sampled, the given cantilever and the heavier load fed the bell's sound");
     auto detail = solve(d.driven, fineSamples, &d.detailWorkOnBeam);
     if (!detail)
-        return R::failure("the chain, finely sampled: " + detail.message());
+        return failed("the chain, finely sampled: " + detail.message());
     d.detail = detail.take();
     ElectricBellSystem untuned = system;
     untuned.source.frequency = tunedTo;  // the face's radiation resistance at the same partial
     auto u = solve(untuned, 4000, &d.untunedWorkOnBeam);
     if (!u)
-        return R::failure("the given cantilever fed the bell's sound: " + u.message());
+        return failed("the given cantilever fed the bell's sound: " + u.message());
     d.untuned = u.take();
     ElectricBellSystem heavier = d.driven;
     heavier.circuit.resistance *= options.loadFactor;
     auto h = solve(heavier, 4000, &d.heavierWorkOnBeam);
     if (!h)
-        return R::failure("the heavier load fed the bell's sound: " + h.message());
+        return failed("the heavier load fed the bell's sound: " + h.message());
     d.heavierLoad = h.take();
+    if (context)
+        context->reportProgress(0.97, "the resonator and the cantilever across the band; the cantilever without the resonator");
     if (d.ringing.helmholtz) {
         // The coupled pair in the steady state across the readings' band.
         for (const BellFrequencyPoint& x : d.readings.response) {
+            if (cancelled())
+                return R::failure("cancelled");
             auto c = cavityChainHarmonic(d.driven, d.ringing.helmholtz->spec, x.frequency);
             if (!c)
                 return R::failure("the resonator and the cantilever at " + std::to_string(x.frequency) + " Hz: " + c.message());
@@ -697,6 +741,8 @@ Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBel
             if (d.coupledResponse[i].tipPerPascal > d.coupledResponse[i - 1].tipPerPascal && d.coupledResponse[i].tipPerPascal >= d.coupledResponse[i + 1].tipPerPascal)
                 d.coupledPeaks.push_back(d.coupledResponse[i].frequency);
         // Without the resonator: the cantilever flush in the wall at the mouth, the bell's blocked pressure on its face.
+        if (cancelled())
+            return R::failure("cancelled");
         auto w = solveBellTransient(d.driven, to, mouth);
         if (!w)
             return R::failure("the cantilever without the resonator: " + w.message());

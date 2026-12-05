@@ -447,6 +447,49 @@ class GitCommitBoundaries(Base):
         self.assertNotIn("WORK-000166 | completed", head)
         self.assertIn("WORK-000166 | completed", (r.root / "work/work.txt").read_text())  # and not lost
 
+    def test_two_requests_completing_together_each_replace_their_own_row(self):
+        # REQ-CHAT-20261202-002 (ADR-000326): two adjacent active rows, both turned into completed rows
+        # in place before either request commits. The changed block names both requests; each commit
+        # must still replace its own row, so no stale active row is left behind and no manual repair of
+        # the manifest is needed.
+        r = self.repo
+        r.run("claim.py", "--token", self.req_a, "--tokens", "WORK-000170", agent="agent-a")
+        r.run("claim.py", "--token", self.req_b, "--tokens", "WORK-000171", agent="agent-b")
+        r.write("work/work.txt", "# Work manifest\nWORK-000169 | completed | earlier | w.md\n"
+                "WORK-000170 | active | A item | a.md\nWORK-000171 | active | B item | b.md\nWORK-000172 | active | later | z.md\n")
+        r.commit_all("manifest")
+        for req, agent in ((self.req_a, "agent-a"), (self.req_b, "agent-b")):
+            cp = r.run("claim.py", "--own", req, "--paths", "work/work.txt", "--shared", agent=agent)
+            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        both = ("# Work manifest\nWORK-000169 | completed | earlier | w.md\n"
+                "WORK-000170 | completed | A item | a.md\nWORK-000171 | completed | B item | b.md\n"
+                "WORK-000172 | active | later | z.md\n")
+        r.write("work/work.txt", both)
+        cp = r.run("commit_request.py", "--request", self.req_a, "-m", "A done", "--paths", "work/work.txt", agent="agent-a")
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        head = r.git("show", "HEAD:work/work.txt")
+        self.assertIn("WORK-000170 | completed", head)
+        self.assertNotIn("WORK-000170 | active", head)     # A's old row went with A's commit
+        self.assertIn("WORK-000171 | active", head)        # B's change is still B's to commit
+        self.assertNotIn("WORK-000171 | completed", head)
+        cp = r.run("commit_request.py", "--request", self.req_b, "-m", "B done", "--paths", "work/work.txt", agent="agent-b")
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertEqual(r.git("show", "HEAD:work/work.txt"), both)
+        self.assertEqual(r.git("diff", "--", "work/work.txt"), "")  # nothing left to repair
+
+    def test_a_deleted_row_block_naming_two_requests_removes_only_the_committing_requests_row(self):
+        r = self.repo
+        r.run("claim.py", "--token", self.req_a, "--tokens", "WORK-000180", agent="agent-a")
+        r.run("claim.py", "--token", self.req_b, "--tokens", "WORK-000181", agent="agent-b")
+        r.write("work/work.txt", "# Work manifest\nWORK-000180 | active | A item | a.md\nWORK-000181 | active | B item | b.md\n")
+        r.commit_all("manifest")
+        for req, agent in ((self.req_a, "agent-a"), (self.req_b, "agent-b")):
+            self.assertEqual(r.run("claim.py", "--own", req, "--paths", "work/work.txt", "--shared", agent=agent).returncode, 0)
+        r.write("work/work.txt", "# Work manifest\n")
+        cp = r.run("commit_request.py", "--request", self.req_a, "-m", "A removes", "--paths", "work/work.txt", agent="agent-a")
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertEqual(r.git("show", "HEAD:work/work.txt"), "# Work manifest\nWORK-000181 | active | B item | b.md\n")
+
     # ---------------------------------------------------------- REQ-DEVOPS-042
     # Attribution without ids in the content (REQ-CHAT-20260920-011 sections
     # 8-13): two requests legitimately edit one user-facing prose document,

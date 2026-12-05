@@ -1,6 +1,7 @@
 #include "coupling/SurfaceRadiation.h"
 
 #include "fdtd/FdtdGrid.h"
+#include "simulation/JobPart.h"
 
 #include <algorithm>
 #include <cmath>
@@ -94,11 +95,14 @@ Status validate(const VibratingSurface& s, const SurfaceRadiationOptions& o)
 }  // namespace
 
 Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, const std::function<bool(const Vec3&)>& insideBody,
-                                              const SurfaceRadiationOptions& options)
+                                              const SurfaceRadiationOptions& options, JobContext* context)
 {
     using Fail = Result<SurfaceRadiationResult>;
+    const auto cancelled = [context] { return isCancelled(context); };
     if (const Status status = validate(surface, options); !status)
         return Fail::failure(status.message());
+    if (context)
+        context->reportProgress(0.0, "the body and its sources on the grid");
 
     const double f = options.frequencyHz, c = options.soundSpeed, rho = options.density;
     const double omega = 2.0 * kPi * f, k = omega / c, wavelength = c / f;
@@ -186,7 +190,9 @@ Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, c
     }
     spec.materials = {fdtd::CellMaterial{"air", rho, c, 0.0, false, false}, fdtd::CellMaterial{"rigid body", rho, c, 0.0, true, false}};
     spec.cellMaterial.assign(spec.interiorCells(), 0);
-    for (int kk = 0; kk < grid.n[2]; ++kk)
+    for (int kk = 0; kk < grid.n[2]; ++kk) {
+        if (cancelled())
+            return Fail::failure("cancelled");
         for (int j = 0; j < grid.n[1]; ++j)
             for (int i = 0; i < grid.n[0]; ++i) {
                 const Vec3 x = grid.centre(i, j, kk);
@@ -196,6 +202,7 @@ Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, c
                     ++out.rigidCells;
                 }
             }
+    }
     const auto fluid = [&](const std::array<int, 3>& cell) { return spec.cellMaterial[grid.index(cell)] == 0; };
 
     // A whole number of steps per period, within the stability limit.
@@ -297,6 +304,8 @@ Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, c
         return Fail::failure("no patch has an air cell next to it: the surface lies inside the body or outside the grid");
     out.sourceCells = static_cast<int>(sourceCell.size());
 
+    if (cancelled())
+        return Fail::failure("cancelled");
     auto created = fdtd::FdtdSolver::create(spec);
     if (!created)
         return Fail::failure(created.message());
@@ -486,7 +495,12 @@ Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, c
     for (int n = 0; n < perPeriod; ++n)
         kernel[static_cast<size_t>(n)] = std::polar(2.0 / static_cast<double>(windowSteps), -2.0 * kPi * n / perPeriod);
     std::vector<std::complex<double>> windowA(slotCell.size()), windowB(slotCell.size());
+    const long reportEvery = std::max<long>(1, total / 20);
     for (long n = 1; n <= total; ++n) {
+        if (cancelled())
+            return Fail::failure("cancelled");
+        if (context && n % reportEvery == 0)
+            context->reportProgress(static_cast<double>(n) / static_cast<double>(total), "time stepping");
         solver.step();  // pressure now at time n dt
         if (n <= settleSteps)
             continue;

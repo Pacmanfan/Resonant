@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261203-001",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-03T20:11:19-05:00",
+  "created_utc": "2026-12-04T01:11:19+00:00",
+  "id_date": "2026-12-03",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The layering suite's cache ignores the qmake project files: in scripts/test_manifest.json its inputs are only tools/check_layering.py and src/**, so a change to project.pro, a .pri file or a tests/**/*.pro is reported CACHED in t2 and the new build-order rule of tools/check_layering.py (added with REQ-CHAT-20261202-001, commit 9ac2a9c) does not run on it until a t3 or --no-cache run. Expected: the layering suite's inputs include project.pro, *.pri and every .pro file, so a t2 after a qmake project change reruns the check.",
+  "file": "requests/inbox/2026-12-03-the-layering-suite-s-cache-ign-req-chat-20261203-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "206ba47076f783f54ac52286d6b60f4c5bb6933c67292a8775385913478fc59e",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "BUG",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests BUG: request statement is framed as bug: does not, ignores)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "ignores",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The layering suite's cache ignores the qmake project files: in scripts/test_manifest.json its inputs are only tools/check_layering.py and src/**, so a change to project.pro, a .pri file or a tests/**/"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The layering suite's cache ignores the qmake project files: in scripts/test_manifest.json its inputs are only tools/check_layering.py and src/**, so a change to project.pro, a .pri file or a tests/**/"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000246"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:15:12.923527+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000246",
+        "at": "2026-12-05T04:15:12.531689+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "871eda216fb3b9556c349c96f3ad10a5f084cee9111e6434affacef94214766f",
+        "test_runs": [
+          "20261204T230737-646392"
+        ]
+      }
+    ]
+  }
+}

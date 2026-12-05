@@ -22,6 +22,7 @@
 #include <cstdlib>
 #include <functional>
 #include <map>
+#include <mutex>
 
 using namespace resonant;
 using namespace resonant::coupling;
@@ -162,33 +163,64 @@ public:
     StruckBellPreviewJob(ElectricBellSystem system, HandBell bell, StruckBellOptions options)
         : system_(std::move(system)), bell_(std::move(bell)), options_(std::move(options)) {}
     std::string name() const override { return "The Electric Bell: the bell's modes and the clapper's strike"; }
+    // The calculation asks the job inside its long parts (the eigensolve's factorization and Lanczos run, the
+    // strike's time stepping) whether to stop, so a cancellation ends it within a fraction of a second
+    // (REQ-CHAT-20261204-009).
     JobEnd run(JobContext& context) override
     {
-        context.reportProgress(0.05, "the bell's modes and the strike");
-        auto r = computeStruckBellPreview(system_, bell_, options_);
+        context.reportProgress(0.0, "the bell's modes and the strike");
+        auto r = computeStruckBellPreview(system_, bell_, options_, &context);
+        if (context.cancelRequested())
+            return JobEnd::cancelled();
         if (!r.ok())
             return JobEnd::failed(r.message());
         result = std::make_shared<const StruckBellPreview>(r.take());
+        {
+            std::lock_guard lock(mutex_);
+            completed_ = result;
+        }
         context.reportProgress(1.0, "done");
         return JobEnd::completed("calculated in " + std::to_string(result->seconds) + " s");
     }
     std::shared_ptr<const StruckBellPreview> result;
+    // The result once the job completed, for the ringing job (which may run on another worker thread).
+    std::shared_ptr<const StruckBellPreview> completed() const
+    {
+        std::lock_guard lock(mutex_);
+        return completed_;
+    }
 
 private:
     ElectricBellSystem system_;
     HandBell bell_;
     StruckBellOptions options_;
+    mutable std::mutex mutex_;
+    std::shared_ptr<const StruckBellPreview> completed_;
 };
 
 class StruckBellJob final : public Job {
 public:
-    StruckBellJob(ElectricBellSystem system, HandBell bell, StruckBellOptions options)
-        : system_(std::move(system)), bell_(std::move(bell)), options_(std::move(options)) {}
+    // The ringing starts from the preview when it is there by then (already adopted, or its job completed
+    // first: the document's one worker runs the jobs in order), so the bell's modes are not solved twice;
+    // otherwise it computes its own. Either way the result is the same calculation.
+    StruckBellJob(ElectricBellSystem system, HandBell bell, StruckBellOptions options, std::shared_ptr<const StruckBellPreview> preview,
+                  std::shared_ptr<const StruckBellPreviewJob> previewJob)
+        : system_(std::move(system)), bell_(std::move(bell)), options_(std::move(options)), preview_(std::move(preview)), previewJob_(std::move(previewJob))
+    {
+    }
     std::string name() const override { return "The Electric Bell: the struck bell's sound, its chain and the readings"; }
+    // As the preview's: also every full-wave run's time stepping, the sound's synthesis and the chains' time
+    // stepping ask whether to stop.
     JobEnd run(JobContext& context) override
     {
-        context.reportProgress(0.02, "the bell's partials radiated by the full-wave solver, then the chain they drive");
-        auto r = computeStruckBellDemonstration(system_, bell_, options_);
+        context.reportProgress(0.0, "the bell's partials radiated by the full-wave solver, then the chain they drive");
+        std::shared_ptr<const StruckBellPreview> preview = preview_;
+        if (!preview && previewJob_)
+            preview = previewJob_->completed();
+        auto r = preview && preview->bell().toJson() == bell_.toJson() ? computeStruckBellDemonstration(system_, *preview, options_, &context)
+                                                                         : computeStruckBellDemonstration(system_, bell_, options_, &context);
+        if (context.cancelRequested())
+            return JobEnd::cancelled();
         if (!r.ok())
             return JobEnd::failed(r.message());
         result = std::make_shared<const StruckBellDemonstration>(r.take());
@@ -201,6 +233,8 @@ private:
     ElectricBellSystem system_;
     HandBell bell_;
     StruckBellOptions options_;
+    std::shared_ptr<const StruckBellPreview> preview_;
+    std::shared_ptr<const StruckBellPreviewJob> previewJob_;
 };
 
 // --- construction ----------------------------------------------------------------------------
@@ -307,7 +341,7 @@ bool BellPresentationController::prepare()
         previewJobId_ = document_->submitJob(previewJob_);
     }
     if (!ringingJob_) {
-        ringingJob_ = std::make_shared<StruckBellJob>(*system_, bell_, options_);
+        ringingJob_ = std::make_shared<StruckBellJob>(*system_, bell_, options_, preview_, previewJob_);
         ringingJobId_ = document_->submitJob(ringingJob_);
     }
     setStatus(QStringLiteral("calculating: the bell's modes and the strike, then its partials' sound (full-wave) and the chain ..."));
