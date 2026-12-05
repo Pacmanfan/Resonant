@@ -384,15 +384,26 @@ def default_case_seconds(cases: list[str], known: dict, expected: float) -> floa
     return expected / max(1, len(cases))
 
 
-def balance(cases: list[str], known: dict, shards: int, default: float = 1.0) -> list[list[str]]:
+def balance(cases: list[str], known: dict, shards: int, default: float = 1.0,
+            together: list[list[str]] | None = None) -> list[list[str]]:
     """Longest-processing-time-first: each case (longest recorded first; an
-    unknown case counts as `default`) goes to the shard with the least work."""
-    weighted = sorted(cases, key=lambda c: -known.get(c, default))
+    unknown case counts as `default`) goes to the shard with the least work.
+
+    ``together`` lists sets of case patterns: the cases a set matches go to one
+    shard as a unit, e.g. cases that share a per-process cache, whose first
+    case computes what the others reuse (REQ-CHAT-20261204-004, ADR-000327).
+    A case belongs to the first set that matches it."""
+    units: dict[int, list[str]] = {}
+    for case in cases:
+        index = next((i for i, patterns in enumerate(together or [])
+                      if any(fnmatch.fnmatchcase(case, p) for p in patterns)), None)
+        units.setdefault(-1 - len(units) if index is None else index, []).append(case)
+    weight = lambda unit: sum(known.get(c, default) for c in unit)  # noqa: E731
     bins: list[list] = [[0.0, []] for _ in range(shards)]
-    for case in weighted:
+    for unit in sorted(units.values(), key=lambda u: -weight(u)):
         target = min(bins, key=lambda b: b[0])
-        target[0] += known.get(case, default)
-        target[1].append(case)
+        target[0] += weight(unit)
+        target[1].extend(unit)
     return [b[1] for b in bins if b[1]]
 
 
@@ -671,16 +682,20 @@ def make_jobs(suite, name, group, build_dir, graph, tracked, cache, args, reason
             # Each shard's list in registration order: the order the runner
             # executes it, so a crash is attributed to the right case.
             order = {case: index for index, case in enumerate(cases)}
-            subsets = [sorted(subset, key=order.__getitem__) for subset in balance(cases, known, shards, default)]
+            subsets = [sorted(subset, key=order.__getitem__)
+                       for subset in balance(cases, known, shards, default, group.get("together"))]
             weights = [sum(known.get(c, default) for c in subset) for subset in subsets]
         shards = len(subsets)
     timeout = float(group.get("timeout_seconds") or max(300.0, 4 * max(weights) + 120))
     jobs = []
     wrapper = group.get("wrapper") or []
+    # A group that needs a display runs under xvfb-run; each shard starts its
+    # display search in its own range so parallel shards never race. Two
+    # sharded groups of one runner run side by side: "display_base" gives
+    # each its own ranges (ADR-000327).
+    display_base = int(group.get("display_base", 300))
     for shard in range(shards):
-        # A group that needs a display runs under xvfb-run; each shard starts
-        # its display search in its own range so parallel shards never race.
-        wrapped = [w.replace("{display}", str(300 + 10 * shard)) for w in wrapper] + command
+        wrapped = [w.replace("{display}", str(display_base + 10 * shard)) for w in wrapper] + command
         jobs.append(Job(suite=suite, group_name=name, group=group, shard=shard, shards=shards,
                         command=wrapped, cwd=cwd, env=env, timeout=timeout,
                         exclusive=bool(group.get("exclusive")), watch=watch,
@@ -688,7 +703,7 @@ def make_jobs(suite, name, group, build_dir, graph, tracked, cache, args, reason
                         reasons=list(reasons), case_subset=subsets[shard]))
     if serial:
         known = durations.get(suite["id"], {})
-        wrapped = [w.replace("{display}", str(300 + 10 * shards)) for w in wrapper] + command
+        wrapped = [w.replace("{display}", str(display_base + 10 * shards)) for w in wrapper] + command
         jobs.append(Job(suite=suite, group_name=name, group=group, shard=shards, shards=shards + 1,
                         command=wrapped, cwd=cwd, env=env, timeout=timeout, exclusive=True, watch=watch,
                         expected=sum(known.get(c, 30.0) for c in serial), cache_key=cache_key,

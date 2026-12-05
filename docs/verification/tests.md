@@ -93,9 +93,11 @@ build-warning policy checks (REQ-DEVOPS-040).
 `tests/core/resonant_core_tests` and `tests/app/resonant_app_tests` (GoogleTest)
 implement the runner contract in `tests/support/test_runner_contract.h`. A case
 is named `<test suite>/<test>`. In t2 the orchestrator runs `core/unit` as
-three shards and the GUI suite as three processes (`app/gui` in two shards and
-`app/gui-demos`, the demonstration suites that share one cached calculation);
-give it `--jobs 6` or more. Then it runs, alone, the cases the registry names
+three shards and the GUI suite as five processes: `app/gui` in two shards, and
+`app/gui-demos`, the demonstration suites, in three. The cases that share the
+struck bell's cached calculation (`ElectricBellDemo/*` and Demonstration I's
+case) form one `together` set, which stays in one shard (REQ-CHAT-20261204-004,
+ADR-000327). Give it `--jobs 6` or more. Then it runs, alone, the cases the registry names
 `load_sensitive`. Direct use:
 
 ```bash
