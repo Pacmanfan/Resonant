@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261130-016",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:16-05:00",
+  "created_utc": "2026-11-30T20:32:16+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Fabrication record and stability after field removal (Prompt 40 stage 6): implement the fabrication record (feedstock, field program, consolidation, final structure) in the frame of field-programmable matter engineering (Prompt 41), label field-held arrangements temporary, calculate the arrangement's decay after the field is removed (fall in air, sedimentation in a liquid), and add no consolidation mechanism without its model.",
+  "file": "requests/inbox/2026-11-30-fabrication-record-and-stabili-req-chat-20261130-016.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 6 of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "626d538e568bcfb78dcdc217d2df53c3f3387f92fc59c4ece0b3e2be99904d81",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "REFACTOR",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests REFACTOR: request statement is framed as refactor: consolidation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Fabrication record and stability after field removal (Prompt 40 stage 6): implement the fabrication record (feedstock, field program, consolidation, final structure) in the frame of field-programmable"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Fabrication record and stability after field removal (Prompt 40 stage 6): implement the fabrication record (feedstock, field program, consolidation, final structure) in the frame of field-programmable"
+      },
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "consolidation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Fabrication record and stability after field removal (Prompt 40 stage 6): implement the fabrication record (feedstock, field program, consolidation, final structure) in the frame of field-programmable"
+      },
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "consolidation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Fabrication record and stability after field removal (Prompt 40 stage 6): implement the fabrication record (feedstock, field program, consolidation, final structure) in the frame of field-programmable"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 2,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000259"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T12:09:23.605327+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000259",
+        "at": "2026-12-05T12:09:15.441000+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e07bc70031a53548b544dd69a7290735d2acb74f98757ea25d109c3df30fd3ad",
+        "test_runs": [
+          "20261205T065936-3260320"
+        ]
+      }
+    ]
+  }
+}
