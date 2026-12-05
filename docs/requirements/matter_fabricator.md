@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..033`
+**Owner of:** `RES-VMF-001..039`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -313,3 +313,59 @@ E_ac = P0^2 / (4 rho_0 c_0^2); particles with Phi > 0 collect at the pressure no
 antinodes, where the trap stiffness is 8 pi a^3 |Phi| k^2 E_ac. Both hold for plane waves and for two
 distant opposed point sources (the free-field second derivatives); the reference is registered (RES-REL-006).
 *Verification:* `RadiationForce.TheOneDimensionalStandingWaveMatchesTheClosedForm`, `RadiationForce.TheTrapStiffnessIsEightPiACubedPhiKSquaredEac`, `RadiationForce.TwoDistantOpposedMonopolesGiveTheStandingWaveForce`.
+
+### RES-VMF-034 — Programmable trapping fields (REQ-CHAT-20261130-014)
+A trapping field is made by planar phased arrays of omnidirectional point sources at one frequency, each
+element with its own amplitude and phase, by free-field superposition; a rigid wall adds each element's
+mirror image (exact for an infinite rigid plane, a stated idealization otherwise), and an element behind
+the wall is refused. A trap is programmed by a point and a phase signature: a focus (every element arrives
+in phase there) or a node (the elements on one side of a plane through the point in antiphase); several
+traps by phase-only superposition of their drives. A program is a sequence of steps over which the traps
+move linearly and the amplitude changes; the array updates at a stated rate and the field is constant
+between updates.
+*Verification:* `TrappingField.ARigidWallsImagesGiveZeroNormalVelocityAndTwiceThePressure`, `TrappingField.AFocusArrivesInPhaseAndANodeCancelsBetweenOpposedArrays`, `ParticleDynamics.AMovingTrapCarriesBeadsAndTheLedgerCloses`.
+
+### RES-VMF-035 — Traps found from the computed potential
+Traps are the local minima of the particle's total potential (Gor'kov's U and the buoyant weight's) over a
+region of one, two or three dimensions, found on a grid and refined by Newton's method with the Hessian. Each
+trap reports its stiffness (eigenvalues and axes), natural frequencies and damping ratios, its depth (the
+lowest barrier, over a saddle inside the region or through its edge, by a watershed on the grid, to the grid's
+resolution), the largest upward radiation force with which it holds the weight and their ratio, the uniform
+carrier flow that pushes the particle out along its weakest axis, and the depth against k_B T. In the
+one-dimensional standing wave with gravity the equilibria, stiffness, holding force and barrier match the
+closed form; the reference is registered (RES-REL-006).
+*Verification:* `TrappingField.TrapsInAStandingWaveWithGravityMatchTheClosedForm`, `TrappingField.OpposedArraysHoldABeadAndTheTrapFollowsItsTarget`.
+
+### RES-VMF-036 — The force balance of a particle
+A particle moves under (m + m_a) dv/dt = F_rad + F_drag + (m - m_f) g + F_contact: the radiation force of the
+field acting at the time (RES-VMF-031), the Stokes drag with Schiller and Naumann's stated finite-Reynolds
+correction (refused above Re = 800), the buoyant weight and the added mass rho_f V / 2; the carrier is at rest
+(streaming and hydrodynamic interaction neglected, stated). A particle that leaves the region or enters a
+source's near-source limit is lost and reported. The inertial integration is adaptive (Dormand-Prince) with
+sub-intervals short against the particles' motion, the trap's period and each collision; nothing teleports.
+*Verification:* `ParticleDynamics.ATrappedBeadOscillatesAtTheTrapsFrequencyAndDecaysByItsDrag`, `ParticleDynamics.WhatCannotBeComputedIsRefused`.
+
+### RES-VMF-037 — The overdamped limit, used only where it holds
+The overdamped limit, v = F / (6 pi mu a f(Re)), is used only when the particle's response time
+(m + m_a) / (6 pi mu a) is below a stated fraction (0.05) of the time over which the force on it changes (the
+drag over the field's stiffness, and the field's update interval); the choice and its numbers are stated, and
+the overdamped limit is refused where it does not hold. It reproduces Bruus's closed-form acoustophoresis
+trajectory and agrees with the inertial integration in the liquid regime.
+*Verification:* `ParticleDynamics.TheOverdampedLimitFollowsTheAnalyticAcoustophoresis`, `ParticleDynamics.WhatCannotBeComputedIsRefused`.
+
+### RES-VMF-038 — Contact between particles and with walls
+Particles touch each other and rigid planes by Hertz's law with Tsuji's dashpot, whose coefficient is
+computed so that a collision restores the stated coefficient of restitution at every impact speed; the contact
+never pulls and has no friction; each collision is counted and its dissipation is in the ledger. An elastic
+collision lasts Hertz's time and reaches Hertz's overlap; a bead dropped on a wall rebounds to e^2 times its
+height. In the overdamped limit the contacts are elastic and resolved implicitly at short intervals.
+*Verification:* `ParticleDynamics.HertzCollisionsLastHertzsTimeAndRestoreTheirRestitution`, `ParticleDynamics.ABeadDroppedOnAWallReboundsToESquaredItsHeight`, `ParticleDynamics.OverdampedParticlesMeetAtTheNodeWithoutOverlapping`.
+
+### RES-VMF-039 — The energy ledger, the trajectories and the two regimes
+Every run closes an energy ledger: the change of the kinetic, radiation, gravitational and contact elastic
+energies equals the field's work at its updates less the drag and contact dissipation, and the residual is
+reported. The trajectories are a simulated particle dataset with persistent identity, the speed and the
+radiation force per frame. Two reference regimes are carried: air (40 kHz opposed arrays, millimetre expanded
+polystyrene beads, inertial, the weight held and reported) and liquid (water, megahertz, 10 to 100 micrometre
+polystyrene or silica, overdamped).
+*Verification:* `ParticleDynamics.AMovingTrapCarriesBeadsAndTheLedgerCloses`, `ParticleDynamics.OverdampedParticlesMeetAtTheNodeWithoutOverlapping`, `TrappingField.OpposedArraysHoldABeadAndTheTrapFollowsItsTarget`.

@@ -90,4 +90,4 @@ A solid's compressibility is 1/K = 3 (1 - 2 nu) / E.
 - secondary (Bjerknes) forces between particles;
 - the field shifted by the particles.
 
-Particle trajectories under this force are stage 4b (REQ-CHAT-20261130-014).
+Particle trajectories under this force are stage 4b (REQ-CHAT-20261130-014, `PARTICLE_DYNAMICS.md`).
