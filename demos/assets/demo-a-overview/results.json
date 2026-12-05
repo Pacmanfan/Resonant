@@ -1,0 +1,59 @@
+{
+ "datasets": [],
+ "demonstration": "demo-a-overview",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "A. Resonant overview",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:29Z",
+  "mode": "unattended",
+  "profile": "demo-a-overview",
+  "profileVersion": "2",
+  "project": "examples/acoustics/c-focused-planar-array.resonant",
+  "projectSha256": "1434bf175a92be0ece432b4bd3c77379cce49a7e2c3ecc61e8cbb04d2935d04a",
+  "sequence": "demo-a-overview",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:21Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "field",
+   "numbers": {
+    "farPeakPa": 662.18896484375,
+    "farPeakPointM": [
+     0.008499999999999994,
+     0.0,
+     0.08349999999999999
+    ],
+    "frequencyHz": 40000.0,
+    "gridSpacingM": 0.0005,
+    "maxPointM": [
+     0.008499999999999994,
+     0.0,
+     0.08349999999999999
+    ],
+    "maxPressurePa": 662.18896484375,
+    "nearFieldM": 0.008580799441922646
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the pressure at the target against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 607.2 Pa (from the array's geometry), within 1 %",
+   "id": "target-pressure",
+   "message": "607.213 Pa within [601.14, 613.29] Pa",
+   "passed": true,
+   "unit": "Pa",
+   "value": 607.2129245692311
+  }
+ ],
+ "version": 1
+}

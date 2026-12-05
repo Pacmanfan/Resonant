@@ -201,6 +201,17 @@ const InterfaceModelKind* findInterfaceModelKind(const std::string& id)
     return nullptr;
 }
 
+std::vector<std::string> missingInterfaceParameters(const Interface& in)
+{
+    std::vector<std::string> out;
+    for (const auto& m : in.models)
+        if (const InterfaceModelKind* k = findInterfaceModelKind(m.kind))
+            for (const auto& [key, unit] : k->parameters)
+                if (!m.parameter(key))
+                    out.push_back("the " + k->title + " model of '" + in.id + "' needs '" + key + "' (" + unit + ")");
+    return out;
+}
+
 const SourcedValue* InterfaceModel::parameter(const std::string& key) const
 {
     auto it = parameters.find(key);

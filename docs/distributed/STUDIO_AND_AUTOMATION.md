@@ -169,7 +169,8 @@ the ones the rows will have. The Python client and every protobuf client reach a
 
 **Evaluations** (nothing changes): `describe`, `view`, `solve`, `sweep`, `region`, `influence`,
 `inspect`, `analyze`, `resilience`, `energy`, `coordinate`, `compareStrategies`,
-`compareOptimization`, `stability`, `validation`, `scene`, `export`, `replay`. A request names
+`compareOptimization`, `stability`, `validation`, `scene`, `export`, `replay`, and (stage 8) `integrity`: the
+numerical integrity checks of a run (`NUMERICAL_INTEGRITY.md`); the catalogue holds the model cards. A request names
 its system (`"system"`, stored) or gives it (`"inline"`).
 
 **Operations:**
@@ -213,6 +214,13 @@ largest relative difference lies.
   where it applies;
 - the reduced-order statement;
 - on request, the full-wave reference (a transient FDTD run).
+
+## Stage 7: the laboratory, CAN-1 and Demo U
+
+The evaluations `can1` (`{"system", "options"}`) and `laboratory` (`{"analysis": associate | align | nodes | field |
+channels | report | synthetic, ...}`), the Analysis section's **CAN-1 study** and the Demo Studio actions (`run`
+`distributed.evaluate`; `show` `panel: distributed` with a `section`, `node` or `dataset`):
+`docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md` (RES-DPS-038..041).
 
 ## Limitations
 

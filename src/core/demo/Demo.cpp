@@ -79,7 +79,8 @@ const std::vector<std::string>& physicsCapabilities()
         // the `run` kinds
         "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
-        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "fpcm.evaluate",
+        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "metamaterial.difference",
+        "fpcm.evaluate", "distributed.evaluate",
         // the laboratory's operations (Demo L, and Demo G's calibration and validation: REQ-CHAT-20261128-047)
         "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
         "laboratory.report",
@@ -837,6 +838,22 @@ Status DemoProfile::validate() const
     return Status::success();
 }
 
+std::string stepCalculation(const DemoStep& step)
+{
+    const std::string op = step.params.value("op", std::string());
+    if (step.action == "run")
+        return step.params.value("what", std::string());
+    if (step.action == "workflow" || step.action == "python" || step.action == "experiment-data")
+        return step.action;
+    if (op == "prepare" && step.action == "animate")
+        return "wave-experiment";
+    if (op == "prepare" && step.action == "bell")
+        return "electric-bell";
+    if (op == "prepare" && step.action == "pendulum")
+        return "resonant-pendulum";
+    return std::string();
+}
+
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
 {
     const auto need = [&](const std::string& capability, const DemoStep& step) -> Status {
@@ -850,14 +867,8 @@ Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
         Status st = Status::success();
         if (step.action == "run")
             st = need(step.params.value("what", std::string()), step);
-        else if (step.action == "workflow" || step.action == "python" || step.action == "experiment-data")
-            st = need(step.action, step);
-        else if (step.action == "animate" && step.params.value("op", std::string()) == "prepare")
-            st = need("wave-experiment", step);
-        else if (step.action == "bell" && step.params.value("op", std::string()) == "prepare")
-            st = need("electric-bell", step);
-        else if (step.action == "pendulum" && step.params.value("op", std::string()) == "prepare")
-            st = need("resonant-pendulum", step);
+        else if (const std::string calculation = stepCalculation(step); !calculation.empty())
+            st = need(calculation, step);
         if (!st)
             return st;
         if (step.action == "export")

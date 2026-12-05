@@ -33,8 +33,8 @@ const std::vector<RunKind>& runKinds()
         {"laboratory.compare", "laboratory"},   {"laboratory.report", "laboratory"},  {"laboratory.preserve", "laboratory"},
         {"accounting.run", "accounting"},       {"accounting.scene", "accounting"},   {"accounting.flow", "accounting"},
         {"structure.analyze", "functional-structures"}, {"structure.sweep", "functional-structures"},
-        {"metamaterial.focus", "metamaterial"}, {"metamaterial.compare", "metamaterial"},
-        {"fpcm.evaluate", "fpcm"}};
+        {"metamaterial.focus", "metamaterial"}, {"metamaterial.compare", "metamaterial"}, {"metamaterial.difference", "metamaterial"},
+        {"fpcm.evaluate", "fpcm"},              {"distributed.evaluate", "distributed"}};
     return kinds;
 }
 

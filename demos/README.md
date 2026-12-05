@@ -14,9 +14,10 @@ demonstration shows is calculated when it runs.
 | `components/` | reusable components (`resonant.demo-component`): camera sequences, visualization presets, presentation sequences, annotation sets, recording profiles, data displays, used by name with parameters (`docs/demos/REUSABLE_COMPONENTS.md`) |
 | `audio/` | recorded voice-overs a step names (`demos/audio/<demo>/<step>.wav`); none yet |
 | `presenter_notes/` | the presenter's own notes (what the audience hears is each step's `narration`) |
-| `assets/` | data a demonstration uses (none yet beyond the example projects; see its README) |
+| `assets/` | each demonstration's kept assets in `assets/<id>/`: its preview, thumbnail and the result summary of a recorded run, with `assets.json` saying where each comes from (`docs/demos/DEMO_ASSETS.md`); data a demonstration uses stays with the example projects (see its README) |
 | `screenshots/`, `reports/` | where to keep curated captures and write-ups (runs write theirs to the user's data folder) |
 | `manifest.json` | every demonstration's project, dependencies, data and expected outputs |
+| `coverage.json` | the coverage registry: each major capability, the demonstrations that show it and the steps that count as showing it (`docs/demos/DEMO_COVERAGE_SYSTEM.md`) |
 
 Run one from **Tools > Demo Studio**, or unattended:
 
@@ -39,4 +40,11 @@ provenance and licence) and import packages others made:
 Formats: `docs/demos/DEMO_PROFILE_FORMAT.md` (profile format 2; older profiles
 are read through a migration, `docs/demos/DEMO_VERSIONING.md`),
 `docs/demos/DEMO_SEQUENCE_FORMAT.md`, `docs/demos/DEMO_PACKAGES.md`.
-Catalog: `docs/demos/DEMO_CATALOG.md`.
+Catalog: `docs/demos/DEMO_CATALOG.md`, generated with the demonstrations' assets:
+
+    resonant --run-demo <id> --demo-assets demos/assets [--demo-preview-step <step>]
+    resonant --demo-catalog docs/demos/DEMO_CATALOG.md
+
+The eight kinds of asset and their provenance: `docs/demos/DEMO_ASSETS.md`.
+How the demonstrations are tested, and their benchmarks (`tools/demo/benchmark_demonstrations.py`):
+`docs/demos/DEMO_REGRESSION_TESTING.md`.

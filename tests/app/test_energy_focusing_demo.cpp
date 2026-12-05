@@ -158,6 +158,17 @@ TEST_F(EnergyFocusingDemo, DemoJRunsFromACleanStateAndShowsEveryStepItsRequestLi
     // The parameter change: the sweep's points, the best inside the band; the higher frequency focuses more.
     EXPECT_EQ(stepResult("sweep")["points"].size(), 4u);
     EXPECT_GT(stepResult("lens-high").value("gain", 0.0), lens.value("gain", 0.0));
+    // REQ-CHAT-20261128-091: the focus in numbers (Scene 5) - the target's peak above its mean; the lens against its reference
+    // geometry cell by cell (Scene 6); a geometry parameter changed (Scene 8): thinner axis rods, a weaker gradient, less gain.
+    EXPECT_GT(lens.value("targetMeanEnergyDensity", 0.0), 0.0);
+    EXPECT_GE(lens.value("peakEnergyDensity", 0.0), lens.value("targetMeanEnergyDensity", 0.0));
+    const nlohmann::json difference = stepResult("difference");
+    EXPECT_EQ(difference.value("dataset", std::string()), "metamaterial/lens-minus-uniform/energy-difference");
+    EXPECT_GT(difference.value("targetMeanDifference", 0.0), 0.0);
+    EXPECT_GT(difference.value("targetMeanRatio", 0.0), 1.5);
+    const nlohmann::json shallow = stepResult("geometry");
+    EXPECT_DOUBLE_EQ(shallow["values"].value("rmax", 0.0), 0.0025);
+    EXPECT_LT(shallow.value("gain", 0.0), 0.8 * lens.value("gain", 0.0));
 
     // The visualization workspace holds what the scenes showed: the plane's fields, the reference's, and the
     // three-dimensional statistics of both configurations.
@@ -165,7 +176,7 @@ TEST_F(EnergyFocusingDemo, DemoJRunsFromACleanStateAndShowsEveryStepItsRequestLi
     const auto has = [&](const std::string& id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); };
     for (const char* id : {"metamaterial/lens/pressure", "metamaterial/lens/energy", "metamaterial/lens/intensity", "metamaterial/lens/flow", "metamaterial/lens/material",
                            "metamaterial/lens/propagation", "metamaterial/lens/gain", "metamaterial/lens/tracers", "metamaterial/uniform/energy",
-                           "metamaterial/lens-high/energy", "wave/engineered/exposure", "wave/engineered/peak", "wave/reference/peak",
+                           "metamaterial/lens-high/energy", "metamaterial/lens-shallow/energy", "metamaterial/lens-minus-uniform/energy-difference", "wave/engineered/exposure", "wave/engineered/peak", "wave/reference/peak",
                            "wave/engineered/snapshots"})
         EXPECT_TRUE(has(id)) << id;
 
@@ -401,6 +412,8 @@ TEST_F(EnergyFocusingDemo, DemoJThroughDemoStudioRecordsItsStepsCameraResultsCom
                                                                                         {"wavefronts", "wavefront-lines"},
                                                                                         {"flow", "tracers"},
                                                                                         {"lens-energy", "uniform-energy"},
+                                                                                        {"uniform-energy", "difference-map"},
+                                                                                        {"high-energy", "geometry-energy"},
                                                                                         {"compare-3d-hold", "exposure-3d"},
                                                                                         {"focusing", "plane"}})
         EXPECT_NE(picture(before), picture(after)) << before << " -> " << after;
@@ -414,7 +427,7 @@ TEST_F(EnergyFocusingDemo, DemoJThroughDemoStudioRecordsItsStepsCameraResultsCom
     EXPECT_EQ(stepResult("flow").value("layer", std::string()), "flow");
 
     // --- Synchronized numerical results.
-    ASSERT_EQ(run.verification.size(), 11u);  // five steps of the sequence, six criteria of the profile
+    ASSERT_EQ(run.verification.size(), 12u);  // six steps of the sequence, six criteria of the profile
     int profileCriteria = 0;
     for (const auto& v : run.verification) {
         EXPECT_TRUE(v.value("passed", false)) << v.dump();
@@ -460,7 +473,7 @@ TEST_F(EnergyFocusingDemo, DemoJThroughDemoStudioRecordsItsStepsCameraResultsCom
         captures.insert(r["file"].get<std::string>());
         pictures.insert(resonant::demo::sha256OfFile(file.toStdString()));
     }
-    EXPECT_EQ(captures.size(), 15u);
+    EXPECT_EQ(captures.size(), 17u);
     EXPECT_EQ(pictures.size(), captures.size());
     const std::set<std::string> listed(run.screenshots.begin(), run.screenshots.end());
     EXPECT_EQ(listed, captures);

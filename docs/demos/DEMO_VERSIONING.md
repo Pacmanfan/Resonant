@@ -16,7 +16,10 @@ to the one it writes, and refuses the rest with the reason
 | `resonant.camera-bookmarks` | 1 | 1 | 1 (2026-12-03) |
 | `resonant.demo-package` | 1 | 1 | 1 (2026-12-04): `DEMO_PACKAGES.md` |
 | `resonant.demo-run` | 1 | 1 | 1 (2026-11-27): written by a run, read by `--compare-demo-runs` |
-| `resonant.demo-component` | 1 | 1 | 1 (2026-12-04): a reusable component (`REUSABLE_COMPONENTS.md`) |
+| `resonant.demo-component` | 1 | 1 | 1 (2026-12-04): a reusable component (`REUSABLE_COMPONENTS.md`); every component file is read through the migrations |
+| `resonant.demo-coverage` | 1 | 1 | 1 (2026-12-04): the coverage registry (`DEMO_COVERAGE_SYSTEM.md`) |
+| `resonant.demo-assets` | 1 | 1 | 1 (2026-12-04): a demonstration's kept assets with their provenance (`DEMO_ASSETS.md`) |
+| `resonant.demo-results` | 1 | 1 | 1 (2026-12-04): the scientific result summary of a recorded run (`DEMO_ASSETS.md`) |
 
 `DemoVersioning.EveryDemonstrationFormatHasAVersionAndAHistory` checks that the
 registry has one history entry per version.

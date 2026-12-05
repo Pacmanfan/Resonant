@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-i-electric-bell --demo-assets demos/assets --demo-preview-step contact",
+ "demonstration": "demo-i-electric-bell",
+ "files": [
+  {
+   "bytes": 254964,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "61d84bbc87b083f39d1001c61cc49e01318167fc1f80fd10dca13b05e68a5dee",
+   "source": "the application's main window after step contact of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 52348,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "f58d0346fc69e6be0d66b29d34e670fa4b3768db2c329d8d5fccad7431e8c575",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 8598,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "ccf6cab5fbd6a722fdfd28a8729a2037075fe18d1286c183558e182883f51687",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "contact"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:53:46Z",
+  "mode": "unattended",
+  "profile": "demo-i-electric-bell",
+  "profileVersion": "1",
+  "project": "examples/conversion/electric-bell.resonant",
+  "projectSha256": "e1d0704b44a8a80484169e864a1545b9c3117f5e51182c89695e021116c198ca",
+  "sequence": "demo-i-electric-bell",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-04T12:47:33Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

@@ -1,6 +1,6 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..037`
+**Owner of:** `RES-DPS-001..042`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
@@ -9,10 +9,11 @@ REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination),
 REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials),
 REQ-CHAT-20261128-177 (stage 5: resilience, distributed optimization and network energy),
 REQ-CHAT-20261128-178 (stage 6: the Distributed Physical Systems Studio, visualization and
-automation). The stages REQ-CHAT-20261128-179..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289, ADR-000303. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+automation), REQ-CHAT-20261128-179 (stage 7: the laboratory, CAN-1 and Demo U). REQ-CHAT-20261128-180 extends
+this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289, ADR-000303, ADR-000319 (stage 7), ADR-000321 (stage 8: numerical integrity). **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
 **Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4), `docs/physics/DISTRIBUTED_RESILIENCE.md` (stage 5).
-**Studio and automation:** `docs/distributed/STUDIO_AND_AUTOMATION.md` (stage 6).
+**Studio and automation:** `docs/distributed/STUDIO_AND_AUTOMATION.md` (stage 6). **Numerical integrity:** `docs/distributed/NUMERICAL_INTEGRITY.md` (stage 8). **Stage 7:** `docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md`.
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -752,3 +753,120 @@ its system ends it.
 **Verification (RES-DPS-032..037):** `tests/core/test_distributed_studio.cpp`
 (`DistributedStudio`), `tests/app/test_distributed_panel.cpp` (`DistributedPanelTest`),
 `python/tests/test_distributed_api.py`.
+
+## Stage 7: the laboratory, CAN-1 and Demo U (REQ-CHAT-20261128-179, ADR-000319)
+
+Code: `src/core/coupling/DistributedLaboratory.{h,cpp}`, `src/core/coupling/DistributedCan1.{h,cpp}`, the
+laboratory's hooks (`coupling/LaboratoryModels`, `coupling/LaboratoryStudies`, `laboratory/Laboratory`,
+`services/LaboratoryServices`), the evaluations `can1` and `laboratory`, the studio's **CAN-1 study** and its
+Demo Studio actions. Documents: `docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`,
+`DEMO_U.md`.
+
+### RES-DPS-038 — Measurements of several nodes: association, alignment, records kept apart
+
+A measurement record names its node, interface and sensor, its source and label, and keeps the node's own
+clock; `associate` checks each against the system. `align` estimates each node's clock offset from a
+shared acoustic event every node recorded (a pulse from a stated position): the event's lag in the node's
+record against the reference node's (cross-correlation, refined by a parabola), less the difference of the
+propagation delays (distance / c), with its uncertainty from the sampling and the stated position
+uncertainty. The alignment records its method, reference, source position and sound speed. Records are
+never merged into a synchronized dataset: each keeps its node, source and times, and an alignment is
+applied only where an analysis is asked to use it. Files go through the laboratory's import, which keeps
+each original under its digest.
+*Verification:* `DistributedLaboratory.NodeClocksAreAlignedFromASharedEventAndTheRecordsStaySeparate`
+(every offset within three of its uncertainties of the campaign's truth).
+
+### RES-DPS-039 — Comparisons, calibration, validation and reports
+
+- `nodes`: measured phasors at the nodes' sensors against the coupled network model and the isolated one
+  (each output's direct paths alone), each node's phase corrected by its offset, E_n = |m - p| / (2u) with
+  the alignment's uncertainty as a phase uncertainty; which model explains the data.
+- `field`: measured magnitudes at field points against the network's field.
+- `channels`: a message log's latency (the senders' and receivers' offsets removed) and loss against each
+  channel's model, each judged against two of its sampling spreads.
+- The laboratory model `distributed.node-transfer` (a node's transfer from an actuator to a sensor over
+  frequency, by the network operator) has the ports' parameters, the nodes' positions and the sound speed
+  as parameters; a kept calibration applied creates a revision `<system>-cal-<id>` (revision + 1, its
+  parent the original, the fitted values in its provenance) beside the unchanged original; validation on
+  the calibration's own data is refused (the laboratory's rule). A model link of kind `distributed-system`
+  makes a study stale when the system changes.
+- `report`: sections for node behaviour, physical coupling, communication and cooperative performance, each
+  with its status, basis and data labels; synthetic data are said to verify the method only.
+- `synthetic`: a campaign from a stated built network (clock offsets, port parameters or positions, sound
+  speed, noise, seed): event records, phasors, a message log and transfer files, all labelled synthetic.
+*Verification:* `DistributedLaboratory.ChannelsFieldPointsAndTheValidationReport`,
+`-ANodeParameterIsCalibratedIntoANewSystemRevisionAndValidated` (node N2 2 cm off found within 2 mm).
+
+### RES-DPS-040 — CAN-1, the Cooperative Acoustic Network
+
+A reusable, parameterized study (`runCan1`, options for every experiment) on a stored system;
+`examples/distributed/can-1.resonant` is the reference network: four nodes, each a driver and microphone at
+its mouth, a piston on a shunted PZT-5A strip (its resonant structure and field-programmable region), a
+policy and a radio; a target microphone, a quiet-zone monitor and a coordinator. Experiments A
+(independent), B (centralized), C (decentralized, with latency and loss swept), D (material states chosen
+per node and jointly against fixed open ones, for the target and for the quiet zone, with each port's
+chain from shunt to stiffness to field), E (the most critical node shut down, then its radio lost) and F
+(clock offsets and drift, with and without synchronization) run on copies of the system with the
+architecture, policies, channels, clocks and faults the experiment sets. Each reports the target and
+quiet-zone pressures, the regions' mean squares, a map around the target with the spot's widths, its
+concentration and largest sidelobe, the energy injected, radiated and dissipated with the residual, a
+frequency sweep, and as it applies the efficiency, convergence time, messages, latency, communication and
+control energy, synchronization error, detection latency, degradation and recovery. An experiment the
+models cannot carry is marked deferred with its reason. The conclusions are sentences formed from the
+numbers; an improvement is claimed only when a run shows it.
+*Verification:* `Can1.EveryExperimentIsCalculatedFromTheDistributedModels` (every field's energy balance,
+F's efficiency against the coherence its offsets predict), `-IndependentOperationIsItsClosedFormAndOptionsChangeTheStudy`.
+
+### RES-DPS-041 — Demo U, the studio and automation; limitations
+
+- `EvaluateDistributed` offers `can1` (`{"system", "options"}`) and `laboratory` (`{"analysis", ...}`); the
+  catalog lists them and CAN-1 with its options. The studio's Analysis section runs **CAN-1 study** on the
+  selected system and shows its conclusions, table, experiments and limitations.
+- Demo U, A Cooperative Physical Network (`demos/sequences/demo-u-cooperative-physical-network.json`, 20
+  steps): the network, a node inspected, independent and coordinated fields, CAN-1's experiments, local
+  information, latency and synchronization, the membranes' material state, a failing node, the energy and
+  the analysis; Demo Studio actions `run` `distributed.evaluate` and `show` `panel: distributed` with a
+  `section`, `node` or `dataset`; the study exported beside the run manifest.
+- **Limitations:** the network operator's free field (no room or directivity), quasi-static coordination
+  epochs, point-like membranes, modelled clocks, channels and faults; CAN-1 has not been built and the
+  repository holds no measurement of a distributed system, so nothing is experimentally validated; the MCP
+  tool rows of RES-DPS-037 remain open.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults/demo_u_cooperative_physical_network`,
+`DistributedPanelTest.TheCan1StudyRunsInTheAnalysisSection`.
+
+**Verification (RES-DPS-038..041):** `tests/core/test_distributed_laboratory.cpp`, `tests/core/test_distributed_can1.cpp`,
+`tests/app/test_distributed_panel.cpp`, `tests/app/test_demo_studio.cpp` (Demo U).
+
+
+## Stage 8: numerical integrity and model fidelity (REQ-CHAT-20261128-180, ADR-000321)
+
+### RES-DPS-042 — Numerical integrity, model cards and the milestone's verification
+
+- **Model cards:** every model the framework runs - each available coupling and port model of the
+  catalogues, the network operator, the full-wave reference, the coordination run, sensing and
+  estimation, digital and wave-mediated channels, clocks, material transitions, faults, optimization,
+  the energy ledger and the laboratory's alignment - states its governing equations, assumptions,
+  boundary conditions, spatial and temporal resolution, solver, coupling method, stability constraints,
+  convergence criteria, fidelity and known limitations, with the integrity checks and tests that enforce
+  it (`coupling::distributedModelCards()`, the catalogue's `modelCards`).
+- **Integrity checks of a run** (`coupling::checkDistributedIntegrity`, the evaluation `integrity`), each
+  verified, failed, assumed, not applicable or not evaluated with its value, limit, method and statement:
+  time-step compatibility (the epoch against 5 x the longest propagation delay and 5 x the slowest decay
+  of a resonant port, the update periods on the epoch grid, a whole number of epochs), coupling stability
+  (no port delivers power; the clock-correction loop's roots), numerical energy drift (the run's books
+  epoch by epoch with the ducts' wall losses), synchronization of the subsystems (each latency as the
+  epoch grid represents it), propagation-delay accuracy (each free-field delay against the path over the
+  speed of sound), accumulated approximation error (the share of the run in which the field had not
+  settled after a change of the drive), the linear solve (relative residual, reciprocal condition), the
+  frequency-domain network's linearity, stationarity and coupling (stated), and independent checks (the
+  far field integrated over a sphere against the radiated power; the errors of independent responses and
+  single scattering).
+- **The run states what its epochs do not resolve:** an epoch short against the ports' ringing
+  (`portDecayTimes`: 2 M / R of a Helmholtz port, 2 m / c of a membrane or mechanical port), a duration
+  that is not a whole number of epochs, a policy's or a slower sensor's period off the epoch grid, and
+  every warning of the network solved in an epoch (once, with its first time) are warnings of the run;
+  the record keeps the duct loss, the worst epoch's energy residual and the solves' residual and
+  condition. The run's energy statement books the ducts' wall losses.
+- Every test item of the milestone (core, physics, integration, GUI, regression) is mapped to its test
+  and reference in `docs/distributed/NUMERICAL_INTEGRITY.md`, with the definition of done classified.
+*Verification:* `DistributedIntegrity.EachDelayIsItsPathOverTheSpeedOfSound` (r / c), `DistributedIntegrity.AResonantPortRingsForTheReciprocalOfPiTimesItsBandwidth` (2 M / R against 1 / (pi df) of the swept resonance), `DistributedIntegrity.TheNetworkSolveIsConditionedAndItsFarFieldIsItsRadiatedPower` (W1 + W2 + 2 sqrt(W1 W2) sinc(kd) cos(dphi)), `DistributedIntegrity.TheRunsBooksCloseEpochByEpochWithDucts`, `DistributedIntegrity.TheClockLoopIsCheckedWhereItsRootsSayItIsStable` (0 < g < 2 at d = 0, 0 < g < 1 at d = 1), `DistributedIntegrity.ARunStatesWhatItsEpochsDoNotResolve`, `DistributedIntegrity.EveryModelHasACardWithEveryFieldAndTheServiceRunsTheChecks`, `DistributedPanelTest.TheEditedNetworkIsKeptWithTheProjectFile`.

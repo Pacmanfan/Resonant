@@ -9,6 +9,7 @@
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
 #include "FpcmPanel.h"
+#include "DistributedPanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -57,6 +58,7 @@
 #include "demo/Recording.h"
 #include "demo/DemoValidation.h"
 #include "coupling/EngineeredStructureAnalyses.h"
+#include "coupling/EngineeredStructureVisualization.h"
 #include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
 #include "fdtd/FocusExperiment.h"
@@ -126,7 +128,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
-        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},
+        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -257,6 +259,8 @@ json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBo
                 {"gain", r.gain},
                 {"peakGain", r.peakGain},
                 {"concentrationRatio", m.concentrationRatio},
+                {"peakEnergyDensity", m.peak},          // J/m^3, the largest in the target (REQ-CHAT-20261128-091)
+                {"targetMeanEnergyDensity", m.targetMean},
                 {"withoutConcentrationRatio", r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0},
                 {"peakPositionM", {m.peakPosition.x(), m.peakPosition.y()}},
                 {"spotWidthM", {m.spotWidthX, m.spotWidthY}},
@@ -499,7 +503,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
     DemoSequence expansion;
     const bool composed = usesComponents(written);
     if (composed) {
-        auto expanded = expandComponents(written, components_, &uses);
+        auto expanded = expandComponents(written, componentsOf(profile ? profile->id : std::string()), &uses);
         if (!expanded) {
             logError("demo", expanded.message());
             validated_ = false;
@@ -1804,6 +1808,19 @@ Status DemoController::doShow(const json& p)
                 return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
         }
     }
+    // The Distributed Physical Systems Studio (REQ-CHAT-20261128-179, Demo U): a section, a node in the inspector.
+    if (panel == QLatin1String("distributed")) {
+        DistributedPanel& studio = window_.distributedPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the distributed systems studio has no section '" + str(p, "section") + "'");
+        if (p.contains("node"))
+            studio.selectNode(qs(str(p, "node")));
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
+    }
     // The Programmable Structures panel (REQ-CHAT-20261128-141): a view by name, computed when shown.
     if (panel == QLatin1String("programmable") && p.contains("view")) {
         QString why;
@@ -2635,7 +2652,12 @@ void DemoController::finishFrames()
     QFile f(index);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
+    // Every frame once, in order, at its time (REQ-CHAT-20261128-056).
+    const FrameIndexCheck frameCheck = checkFrameIndex(json{{"fps", frameRate_}, {"frames", frameIndex_}}, frameClocked());
+    for (const std::string& problem : frameCheck.problems)
+        noteRecordingError(QStringLiteral("the frames were checked and ") + qs(problem));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
+                   {"check", frameCheck.toJson()},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
                    {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
                                                                             : "workspace: the whole window"},
@@ -2926,7 +2948,7 @@ void DemoController::validateVideo(const QString& file)
     }
     QProcess p;
     p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
-                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt:format=duration"), QStringLiteral("-of"),
+                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,nb_frames,duration:format=duration"), QStringLiteral("-of"),
                     QStringLiteral("json"), file});
     if (!p.waitForFinished(30000)) {
         p.kill();
@@ -2962,6 +2984,18 @@ void DemoController::validateVideo(const QString& file)
         problems.push_back("it lasts " + std::to_string(seconds) + " s, not " + std::to_string(plannedSeconds) + " s");
     if (videoPlan_.value("audio", false) != audio.is_object())
         problems.push_back(audio.is_object() ? "it has a sound track that was not asked for" : "its sound track is missing");
+    // Every planned frame once (REQ-CHAT-20261128-056): the container's frame count against the plan's,
+    // and the sound as long as the picture, within a frame (a sound that drifts ends early or late).
+    const long long plannedFrames = videoPlan_.value("frames", 0LL);
+    const long long frameCount = video.is_object() ? std::atoll(video.value("nb_frames", std::string("0")).c_str()) : 0;
+    if (plannedFrames > 0 && frameCount > 0 && std::llabs(frameCount - plannedFrames) > 1)
+        problems.push_back("it holds " + std::to_string(frameCount) + " frames, not the " + std::to_string(plannedFrames) + " planned (frames missing or repeated)");
+    const double pictureSeconds = video.is_object() ? std::atof(video.value("duration", std::string("0")).c_str()) : 0.0;
+    const double soundSeconds = audio.is_object() ? std::atof(audio.value("duration", std::string("0")).c_str()) : 0.0;
+    if (audio.is_object() && pictureSeconds > 0.0 && soundSeconds > 0.0 && plannedFps > 0.0 &&
+        std::abs(soundSeconds - pictureSeconds) > 1.0 / plannedFps + 0.1)
+        problems.push_back("its sound lasts " + std::to_string(soundSeconds) + " s and its picture " + std::to_string(pictureSeconds) +
+                           " s: they are not synchronized");
     v = {{"ok", problems.empty()},
          {"by", "ffprobe"},
          {"codec", video.is_object() ? video.value("codec_name", std::string()) : std::string()},
@@ -2969,6 +3003,9 @@ void DemoController::validateVideo(const QString& file)
          {"fps", fps},
          {"seconds", seconds},
          {"audio", audio.is_object() ? audio.value("codec_name", std::string()) : std::string("none")},
+         {"frames", frameCount},
+         {"pictureSeconds", pictureSeconds},
+         {"soundSeconds", soundSeconds},
          {"problems", problems}};
     run_.video["validated"] = v;
     for (const json& problem : problems)
@@ -3635,6 +3672,22 @@ bool DemoController::beginRun(const json& p, QString& error)
                 views.push_back(view.toStdString());
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
+    } else if (what == "distributed.evaluate") {
+        // An evaluation of the Distributed Physical Systems Studio, run within this call (REQ-CHAT-20261128-179, Demo U).
+        DistributedPanel& studio = window_.distributedPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the distributed systems request did not run: ") + why;
+        collect = [this] {
+            const json& r = window_.distributedPanel().lastAnalysis();
+            json out = {{"status", window_.distributedPanel().statusText().toStdString()},
+                        {"provenance", "computed (a simulation of the distributed models; nothing measured)"}};
+            for (const char* k : {"conclusions", "table", "format", "sections", "statement", "offsets"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
         };
     } else if (what == "fpcm.evaluate") {
         // An evaluation or edit of the Field-Programmable Materials Studio, run within this call (REQ-CHAT-20261128-162, Demo S).
@@ -4338,6 +4391,7 @@ bool DemoController::beginStructureStep(const std::string& what, const json& p, 
                 out["datasets"] = window_.visualization().registerFocusing("metamaterial/" + name, run.result, lower.x());
                 out["provenance"] = "computed (a two-dimensional steady full-wave field of this run, with and without the structure; no measurement)";
                 focusRuns_[name] = out;
+                focusResults_[name] = run.result;
                 return out;
             },
             [job, problem] {
@@ -4345,6 +4399,38 @@ bool DemoController::beginStructureStep(const std::string& what, const json& p, 
                     return *problem;
                 return job->result ? QString() : QStringLiteral("the focusing experiment produced no result");
             });
+        return true;
+    }
+    if (what == "metamaterial.difference") {
+        // Two focusing experiments of this run on one grid: the engineered structure's energy density minus its reference
+        // geometry's, as a map in the visualization workspace, and the numbers that compare them (REQ-CHAT-20261128-091).
+        const std::string engineered = str(p, "engineered"), reference = str(p, "reference");
+        const std::string name = str(p, "as", engineered + "-minus-" + reference);
+        const auto a = focusResults_.find(engineered), b = focusResults_.find(reference);
+        if (a == focusResults_.end() || b == focusResults_.end()) {
+            error = QStringLiteral("the difference needs two focusing experiments of this run ('%1' and '%2')").arg(qs(engineered), qs(reference));
+            return false;
+        }
+        auto difference = coupling::focusEnergyDifferenceDataset(a->second, b->second);
+        if (!difference) {
+            error = qs(difference.message());
+            return false;
+        }
+        const std::string dataset = "metamaterial/" + name + "/energy-difference";
+        window_.visualization().registerField(dataset, std::make_shared<const visualization::FieldDataset>(difference.take()));
+        const json& e = focusRuns_[engineered];
+        const json& r = focusRuns_[reference];
+        const double ew = e.value("targetMeanEnergyDensity", 0.0), rw = r.value("targetMeanEnergyDensity", 0.0);
+        const json out = {{"engineered", engineered},
+                          {"reference", reference},
+                          {"dataset", dataset},
+                          {"targetMeanDifference", ew - rw},
+                          {"targetMeanRatio", rw > 0.0 ? ew / rw : 0.0},
+                          {"gainDifference", e.value("gain", 0.0) - r.value("gain", 0.0)},
+                          {"concentrationRatioDifference", e.value("concentrationRatio", 0.0) - r.value("concentrationRatio", 0.0)},
+                          {"provenance", "computed (the difference of two steady full-wave fields of this run; no measurement)"}};
+        needSignal_ = false;
+        startJobWait(before, [out] { return out; }, {});
         return true;
     }
     if (what == "metamaterial.compare") {
@@ -5548,7 +5634,10 @@ ValidationReport DemoController::validate(const DemoSequence& sequence, const De
     if (profile)
         if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
             demoRoot = QString::fromStdString(d->root.string());
-    return validateDemonstration(sequence, profile, validationEnvironment(demoRoot));
+    ValidationEnvironment env = validationEnvironment(demoRoot);
+    if (profile)
+        env.components = &componentsOf(profile->id);  // an imported demonstration's own components with the others
+    return validateDemonstration(sequence, profile, env);
 }
 
 CameraState DemoController::viewportCamera() const
@@ -5583,13 +5672,29 @@ void DemoController::loadComponentLibrary()
         loadComponents(components_, std::filesystem::path(userComponentFolder_.toStdString()), "user");
     for (const std::string& e : components_.errors)
         logWarning("demo", "component " + e);
-    // Their recording profiles are offered after the built-in ones.
+    // An imported demonstration's own components (<package>/demos/components) are loaded with it, after these,
+    // and its uses resolve to them: for that demonstration only (REQ-CHAT-20261204-005).
+    packageComponents_.clear();
+    for (const LoadedDemo& d : library_.demos)
+        if (d.origin == "imported") {
+            ComponentLibrary own = componentLibraryFor(d, components_);
+            for (size_t i = components_.errors.size(); i < own.errors.size(); ++i)
+                logWarning("demo", "component " + own.errors[i]);
+            packageComponents_.insert_or_assign(d.profile.id, std::move(own));
+        }
+    // Their recording profiles are offered after the built-in ones (a package's own are not: see REUSABLE_COMPONENTS.md).
     std::vector<RecordingProfile> profiles;
     for (const DemoComponent& c : components_.components)
         if (c.kind == "recording-profile")
             if (auto r = recordingProfileOf(c))
                 profiles.push_back(r.take());
     addRecordingProfiles(profiles);
+}
+
+const ComponentLibrary& DemoController::componentsOf(const std::string& demoId) const
+{
+    const auto it = packageComponents_.find(demoId);
+    return it == packageComponents_.end() ? components_ : it->second;
 }
 
 void DemoController::setUserComponentFolder(const QString& folder)

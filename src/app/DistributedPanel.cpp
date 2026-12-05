@@ -122,6 +122,7 @@ DistributedPanel::DistributedPanel(QWidget* parent) : QWidget(parent), ui_(std::
     connect(ui_->liveModeButton, &QPushButton::clicked, this, &DistributedPanel::reconfigure);
     connect(ui_->compareButton, &QPushButton::clicked, this, &DistributedPanel::compareStrategies);
     connect(ui_->analyzeButton, &QPushButton::clicked, this, &DistributedPanel::analyze);
+    connect(ui_->can1Button, &QPushButton::clicked, this, &DistributedPanel::can1Study);
     connect(ui_->sceneButton, &QPushButton::clicked, this, &DistributedPanel::computeScene);
     connect(ui_->viewportButton, &QPushButton::clicked, this, &DistributedPanel::showInViewport);
     connect(ui_->plotSeriesButton, &QPushButton::clicked, this, &DistributedPanel::plotSeries);
@@ -692,6 +693,78 @@ void DistributedPanel::analyze()
     status(tr("Analyzed at %1 Hz (%2)").arg(number(ui_->frequencySpin->value()), q(r.value().value("drive", std::string()))));
 }
 
+void DistributedPanel::can1Study()
+{
+    // CAN-1 on the selected system (RES-DPS-040): every experiment from the distributed models, its table and conclusions.
+    QString why;
+    if (!runRequest({{"operation", "can1"}, {"system", s(currentSystem())}}, &why))
+        return;
+    status(tr("CAN-1: %1 experiments calculated").arg(analysis_.value("experiments", json::array()).size()));
+}
+
+QStringList DistributedPanel::sectionChoices() const
+{
+    return {QStringLiteral("network"), QStringLiteral("inspector"), QStringLiteral("operation"), QStringLiteral("analysis"), QStringLiteral("visualization")};
+}
+
+bool DistributedPanel::showSection(const QString& name)
+{
+    const int i = sectionChoices().indexOf(name);
+    if (i < 0 || i >= ui_->sections->count())
+        return false;
+    ui_->sections->setCurrentIndex(i);
+    return true;
+}
+
+bool DistributedPanel::runRequest(const json& request, QString* why)
+{
+    json r = request;
+    if (!r.contains("system"))
+        r["system"] = s(currentSystem());
+    auto result = controller_->evaluate(r);
+    if (!result) {
+        status(tr("Refused: %1").arg(q(result.message())));
+        if (why)
+            *why = statusText();
+        return false;
+    }
+    if (r.value("operation", std::string()) == "scene") {
+        scene_ = result.value()["result"];
+        fillScene();
+        status(tr("%1 datasets").arg(scene_.value("items", json::array()).size()));
+        return true;
+    }
+    analysis_ = result.value()["result"];
+    if (analysis_.value("format", std::string()) == "resonant.distributed-can-1")
+        fillJsonTree(ui_->analysisTree, json{{"conclusions", analysis_.value("conclusions", json::array())},
+                                             {"table", analysis_.value("table", json::array())},
+                                             {"experiments", analysis_.value("experiments", json::array())},
+                                             {"limitations", analysis_.value("limitations", json::array())}});
+    else
+        fillJsonTree(ui_->analysisTree, analysis_);
+    status(tr("%1 evaluated").arg(q(r.value("operation", std::string()))));
+    return true;
+}
+
+bool DistributedPanel::showDataset(const QString& id, QString* why)
+{
+    selectDataset(id);
+    const auto* item = ui_->datasetsTree->currentItem();
+    if (!item || item->data(0, Qt::UserRole).toString() != id) {
+        status(tr("No dataset %1 in the computed scene").arg(id));
+        if (why)
+            *why = statusText();
+        return false;
+    }
+    showInViewport();
+    if (!statusText().contains(QStringLiteral("shown as a layer"))) {
+        if (why)
+            *why = statusText();
+        return false;
+    }
+    return true;
+}
+
 void DistributedPanel::computeScene()
 {
     const bool running = status_.value("epochs", 0L) > 0 && status_.value("system", std::string()) == s(currentSystem());
@@ -703,6 +776,13 @@ void DistributedPanel::computeScene()
         return;
     }
     scene_ = r.value()["result"];
+    fillScene();
+    status(tr("%1 datasets (%2)").arg(scene_.value("items", json::array()).size()).arg(running ? tr("the run at t = %1 s").arg(number(scene_.value("time", 0.0)))
+                                                                                             : tr("the steady state")));
+}
+
+void DistributedPanel::fillScene()
+{
     ui_->datasetsTree->clear();
     for (const auto& item : scene_.value("items", json::array())) {
         auto* row = new QTreeWidgetItem(ui_->datasetsTree, {q(item.value("domain", std::string())), q(item.value("title", std::string())),
@@ -719,8 +799,6 @@ void DistributedPanel::computeScene()
             ui_->pathwayTable->setItem(i, c, new QTableWidgetItem(cells[c]));
         ++i;
     }
-    status(tr("%1 datasets (%2)").arg(scene_.value("items", json::array()).size()).arg(running ? tr("the run at t = %1 s").arg(number(scene_.value("time", 0.0)))
-                                                                                             : tr("the steady state")));
 }
 
 void DistributedPanel::selectDataset(const QString& id)

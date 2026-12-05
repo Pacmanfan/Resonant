@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-e-rf-antennas --demo-assets demos/assets --demo-preview-step orbit-pattern",
+ "demonstration": "demo-e-rf-antennas",
+ "files": [
+  {
+   "bytes": 183705,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "5e9ef1de363f25374e3fef4c3cb7902042ae7fd0cfb97b1f9f748b9ca3e3b24c",
+   "source": "the application's main window after step orbit-pattern of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 36594,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "60cce209d946965d9310cf77fe8c3a230abe40304dfa2309b653b291577a9bd1",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 1842,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "ec57b5725c5646849c4dfc74d2ffe6f9caef9d03bf54a03f6123f7c5f530c44c",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "orbit-pattern"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:45:09Z",
+  "mode": "unattended",
+  "profile": "demo-e-rf-antennas",
+  "profileVersion": "2",
+  "project": "examples/electromagnetics/d-phased-array-steering.resonant",
+  "projectSha256": "0a5b3f9d582670bfc037cad03ca6b013dde511cc63e8277f327420981c643108",
+  "sequence": "demo-e-rf-antennas",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:59Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

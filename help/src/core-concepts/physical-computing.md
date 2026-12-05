@@ -16,6 +16,8 @@ thresholds and remembers. The **Physical Computing Studio** (**Panels > Physical
 Studio**) lets you design such a structure, run it on the application's own solvers, read it
 as a sensor would and compare the result with what a conventional computation gives.
 
+![The Physical Computing Studio with its modules and a programmable two-cavity network](../images/screenshots/physical-computing.png)
+
 Every result says what kind of computation it is: **simulated** (a full-wave solver),
 **reduced-order** (a lumped or analytical model, with the effects it leaves out), **digital**
 (the reference), **hybrid** (a physical part and a digital part), or **physical** (measured on

@@ -340,6 +340,10 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& resourceRoot);
 // action) of the sequence uses is declared when the profile declares capabilities; a criterion's
 // step exists; a criterion's file is written by an `export` step.
 Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence);
+// The calculation a step runs, as a capability: a `run` step's kind, `workflow`, `python`,
+// `experiment-data`, and `wave-experiment`, `electric-bell`, `resonant-pendulum` for the `prepare`
+// of `animate`, `bell` and `pendulum`. Empty: the step calculates nothing (REQ-CHAT-20261128-055).
+std::string stepCalculation(const DemoStep& step);
 Result<DemoSequence> loadSequence(const std::filesystem::path& file);
 
 // The manifest of one run (request section 33).

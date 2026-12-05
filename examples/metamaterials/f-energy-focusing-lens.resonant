@@ -126,7 +126,7 @@
         "columns": 8,
         "kind": "graded-index",
         "latticeConstant": 0.01,
-        "maxRadius": 0.0035,
+        "maxRadius": "rmax",
         "minRadius": 0.0015,
         "origin": [
          0.06,
@@ -200,6 +200,16 @@
        "name": "Frequency",
        "unit": "Hz",
        "value": 5000.0
+      },
+      {
+       "group": "lens",
+       "id": "rmax",
+       "kind": "free",
+       "max": 0.0045,
+       "min": 0.0016,
+       "name": "Largest rod radius (on the axis)",
+       "unit": "m",
+       "value": 0.0035
       }
      ],
      "version": 1

@@ -13,6 +13,8 @@ When energy enters a structure, where does it go? **Accounting**
 (**Panels > Accounting**) follows it through the calculation's own
 numbers. It tracks five kinds of flow:
 
+![The Accounting panel: the ledger of a food layer heated by a microwave, the energy from the source to the heat stored and the environment](../images/screenshots/energy-ledger.png)
+
 - what comes in;
 - what is stored, and in which form;
 - what moves from one part or physical domain to another;

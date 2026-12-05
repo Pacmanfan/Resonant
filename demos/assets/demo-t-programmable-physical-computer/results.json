@@ -1,0 +1,153 @@
+{
+ "datasets": [],
+ "demonstration": "demo-t-programmable-physical-computer",
+ "exports": [
+  {
+   "bytes": 28388,
+   "file": "programmable-cavities-compare.json",
+   "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
+   "sha256": "6a9172d54b7b749a13262dcdc4798cbbbcb83228168b9fa49c396ba5d566a145",
+   "step": "export-program"
+  },
+  {
+   "bytes": 91201,
+   "file": "programmable-cavities-benchmark.json",
+   "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
+   "sha256": "bcb6c1dbd7f1cd9ccb5ec576d7222c5684a31c76e40808086e371861d11432ab",
+   "step": "export-benchmark"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "T. The Programmable Physical Computer",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:54:03Z",
+  "mode": "unattended",
+  "profile": "demo-t-programmable-physical-computer",
+  "profileVersion": "1",
+  "project": "examples/computing/programmable-cavities.resonant",
+  "projectSha256": "2a005b5822c3d580f28f868a3406ad1675c9519789419886469ad7fc1305686c",
+  "sequence": "demo-t-programmable-physical-computer",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:53:51Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "topology",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran topology: 3 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "input",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran encode: 2 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "excite",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran encode: 1 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "program",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran program: 3 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "propagate",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran transfer: 5 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "compute",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 295.73736293724585
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 7 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "reprogram",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran program: 3 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "recompute",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 277.7890641910157
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 7 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "compare",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran compare: 5 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "analysis",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran benchmark: 0 view(s)",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

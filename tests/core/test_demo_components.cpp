@@ -2,13 +2,15 @@
 // its checks, parameters filled in, a sequence's `use` steps and annotation sets expanded into
 // ordinary steps (every kind: camera sequences, visualization presets, presentation sequences,
 // annotation sets, data displays), recording profiles as components, the timeline of a sequence that
-// uses components, components made from a demonstration's parts, and every bundled component valid
-// and used. No window, no clock.
+// uses components, components made from a demonstration's parts, every bundled component valid
+// and used, and a component file read through the versioning migrations (REQ-CHAT-20261204-005). No
+// window, no clock.
 #include "demo/Demo.h"
 #include "demo/DemoComponents.h"
 #include "demo/DemoValidation.h"
 #include "demo/PresentationTimeline.h"
 #include "demo/Recording.h"
+#include "demo/Versioning.h"
 
 #include <gtest/gtest.h>
 
@@ -252,6 +254,56 @@ TEST(DemoComponents, ComponentsAreMadeFromStepsAndAnnotations)
     ASSERT_TRUE(again.ok()) << again.message();
     EXPECT_EQ(again.value().steps[0].params, talk.steps[0].params);
     EXPECT_EQ(again.value().steps[1].annotations[0].text, "the tip");
+}
+
+// A component file is read through the versioning migrations (REQ-CHAT-20261204-005, RES-DEMO-030): the
+// component format's version, the oldest it reads and its history are in the registry; a file of another
+// version is refused with the registry's reasons, one written by a newer Resonant saying so.
+TEST(DemoComponents, AComponentFileIsReadThroughTheVersioningMigrations)
+{
+    const SchemaInfo* schema = findSchema(kComponentFormat);
+    ASSERT_NE(schema, nullptr);
+    EXPECT_EQ(schema->current, kComponentFormatVersion);
+    EXPECT_FALSE(schema->history.empty());
+    const json file = component("turn", "camera-sequence", {{"steps", {{{"id", "go"}, {"action", "camera"}, {"params", {{"op", "orbit"}, {"degrees", 90}, {"seconds", 2}}}}}}});
+    auto current = componentFromJson(file);
+    ASSERT_TRUE(current.ok()) << current.message();
+    EXPECT_EQ(current.value().migration.format, kComponentFormat);
+    EXPECT_EQ(current.value().migration.from, kComponentFormatVersion);
+    EXPECT_EQ(current.value().migration.to, kComponentFormatVersion);
+    EXPECT_FALSE(current.value().migration.migrated());
+    // What migrateDocument says, word for word, is what reading the component says.
+    for (const json& version : {json(kComponentFormatVersion + 1), json(kComponentFormatVersion - 1), json("1"), json()}) {
+        json other = file;
+        if (version.is_null())
+            other.erase("version");
+        else
+            other["version"] = version;
+        json copy = other;
+        const auto expected = migrateDocument(copy, kComponentFormat);
+        ASSERT_FALSE(expected.ok()) << version.dump();
+        const auto read = componentFromJson(other);
+        ASSERT_FALSE(read.ok()) << version.dump();
+        EXPECT_EQ(read.message(), expected.message()) << version.dump();
+    }
+    json newer = file;
+    newer["version"] = kComponentFormatVersion + 1;
+    EXPECT_NE(componentFromJson(newer).message().find("written by a newer Resonant"), std::string::npos) << componentFromJson(newer).message();
+    // In a folder, such a file is reported by its name with the reason, and the others load.
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "resonant-components-versions-test";
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    std::ofstream(folder / "turn.json") << file.dump();
+    newer["id"] = "later";
+    std::ofstream(folder / "later.json") << newer.dump();
+    ComponentLibrary library;
+    loadComponents(library, folder, "user");
+    EXPECT_NE(library.find("turn"), nullptr);
+    EXPECT_EQ(library.find("later"), nullptr);
+    ASSERT_EQ(library.errors.size(), 1u);
+    EXPECT_NE(library.errors.front().find("later.json"), std::string::npos);
+    EXPECT_NE(library.errors.front().find("newer Resonant"), std::string::npos);
+    std::filesystem::remove_all(folder);
 }
 
 // Every bundled component is valid, every kind has one, and the user's replace bundled ones by id.

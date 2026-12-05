@@ -210,7 +210,7 @@
     }
    },
    "timeoutSeconds": 120,
-   "narration": "This is the material map the solver computes with, cell by cell: the rods, and the air around them.",
+   "narration": "This is the material map the solver computes with, cell by cell: the rods, and the air around them. None of the rods resonates: the slab holds rods and air, and no resonant inclusion.",
    "caption": {
     "text": "The material of each cell of the two-dimensional run. Calculated in this run.",
     "provenance": "computed"
@@ -345,7 +345,7 @@
     }
    },
    "timeoutSeconds": 600,
-   "narration": "Inside the slab the wave is slowest where the rods are thickest, on the axis. The middle of each wavefront falls behind its edges, and the fronts curve.",
+   "narration": "Inside the slab the wave is slowest where the rods are thickest, on the axis. The middle of each wavefront falls behind its edges, and the fronts curve. No rod rings: no local resonance takes part, the rods are rigid.",
    "caption": {
     "text": "The volume cut open through the lens. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
     "provenance": "computed"
@@ -710,7 +710,61 @@
    "caption": {
     "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
     "provenance": "computed"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "focal position (x)",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "peak energy density",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakEnergyDensity"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "J/m^3"
+    },
+    {
+     "kind": "value",
+     "text": "mean in the target",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/targetMeanEnergyDensity"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "J/m^3"
+    },
+    {
+     "kind": "value",
+     "text": "concentration ratio",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "1"
+    }
+   ]
   },
   {
    "id": "lens-energy-shot",
@@ -746,6 +800,120 @@
    "description": "The uniform slab's energy density",
    "params": {
     "name": "demo-j-7-uniform-energy.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "difference",
+   "action": "run",
+   "description": "Scene 7 - the lens against its reference geometry, cell by cell",
+   "params": {
+    "what": "metamaterial.difference",
+    "engineered": "lens",
+    "reference": "uniform",
+    "as": "lens-minus-uniform"
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "The difference of two steady fields of this run; nothing measured.",
+    "provenance": "computed"
+   },
+   "narration": "The two steady fields in the plane, with the graded lens and with the uniform slab, are now subtracted cell by cell."
+  },
+  {
+   "id": "difference-clear",
+   "action": "layers",
+   "description": "A clean layer stack",
+   "params": {
+    "op": "clear"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "difference-map",
+   "action": "layers",
+   "description": "The energy density with the lens minus the same with the uniform slab",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "difference",
+     "name": "difference",
+     "technique": "color-map",
+     "dataset": "metamaterial/lens-minus-uniform/energy-difference",
+     "scale": {
+      "colorMap": "blue-white-red",
+      "scaling": "symmetric"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Subtract the uniform slab's energy density from the lens's, point by point, for the same wave: red is where the lens puts more, blue where it leaves less. The gradient alone moves the energy onto the axis.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "gain, graded lens",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "gain, uniform slab",
+     "value": {
+      "step": "uniform-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "concentration, graded lens",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "concentration, uniform slab",
+     "value": {
+      "step": "uniform-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "1"
+    }
+   ]
+  },
+  {
+   "id": "difference-shot",
+   "action": "capture",
+   "description": "The difference map",
+   "params": {
+    "name": "demo-j-7-difference.png",
     "target": "viewport"
    },
    "timeoutSeconds": 120
@@ -1139,6 +1307,119 @@
    "timeoutSeconds": 120
   },
   {
+   "id": "geometry",
+   "action": "run",
+   "description": "Scene 9 - a geometry parameter changed: the rods on the axis made thinner",
+   "params": {
+    "what": "metamaterial.focus",
+    "structure": "efm-lens",
+    "as": "lens-shallow",
+    "set": {
+     "rmax": 0.0025
+    }
+   },
+   "timeoutSeconds": 300,
+   "narration": "Now a geometry parameter changes. The rods on the axis are made a millimetre thinner in radius, so the index falls less from the axis to the edges, and the experiment is repeated at the operating frequency.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "geometry-energy",
+   "action": "layers",
+   "description": "The energy density with the weaker gradient",
+   "params": {
+    "op": "update",
+    "layer": "energy-high",
+    "set": {
+     "dataset": "metamaterial/lens-shallow/energy"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "With the weaker gradient the wavefronts curve less. The focus moves further away and gathers less: the gain falls to little more than half.",
+   "caption": {
+    "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "gain, axis rods 3.5 mm",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.08,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "gain, axis rods 2.5 mm",
+     "value": {
+      "step": "geometry",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.14,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "focus (x), 3.5 mm",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.2,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "focus (x), 2.5 mm",
+     "value": {
+      "step": "geometry",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.74,
+     "y": 0.26,
+     "digits": 3,
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "geometry-effect",
+   "action": "verify",
+   "description": "The weaker gradient gathers less",
+   "params": {
+    "step": "geometry",
+    "pointer": "/gain",
+    "max": 2.5,
+    "description": "with the axis rods at 2.5 mm the gain stays well below the design's (3.2 at 5 kHz)"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "geometry-shot",
+   "action": "capture",
+   "description": "The changed geometry",
+   "params": {
+    "name": "demo-j-9-geometry.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 120
+  },
+  {
    "id": "compare",
    "action": "run",
    "description": "Scene 10 - the comparison results",
@@ -1192,7 +1473,147 @@
    "caption": {
     "text": "The conclusion from this run's calculations; the lens is a non-resonant, gradient-index metamaterial in the effective-medium sense.",
     "provenance": "explanatory"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "EFM-1: a flat slab of aluminium rods in air, thickest on the axis and thinnest at the edges",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.06
+    },
+    {
+     "kind": "value",
+     "text": "rod spacing",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/latticeConstantM"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "index on the axis",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/centreIndex"
+     },
+     "anchor": "window",
+     "x": 0.38,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "index at the edges",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/design/edgeIndex"
+     },
+     "anchor": "window",
+     "x": 0.7,
+     "y": 0.09,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "operating frequency",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/frequencyHz"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.12,
+     "digits": 3,
+     "unit": "Hz"
+    },
+    {
+     "kind": "value",
+     "text": "focal position (x)",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/peakPositionM/0"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.18,
+     "digits": 3,
+     "unit": "m"
+    },
+    {
+     "kind": "value",
+     "text": "concentration ratio",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/concentrationRatio"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.24,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "energy gain over the empty run",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/gain"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.3,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "value",
+     "text": "largest gain of the sweep at",
+     "value": {
+      "step": "sweep",
+      "pointer": "/best/value"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.36,
+     "digits": 3,
+     "unit": "Hz"
+    },
+    {
+     "kind": "value",
+     "text": "power balance residual",
+     "value": {
+      "step": "lens-field",
+      "pointer": "/balanceResidual"
+     },
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.42,
+     "digits": 3,
+     "unit": "1"
+    },
+    {
+     "kind": "label",
+     "text": "Validated: the power through a box against a plane wave, the effective index against Rayleigh's form, the solvers' references",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.48
+    },
+    {
+     "kind": "label",
+     "text": "Limits: steady fields in the plane and bursts in space; rigid rods, lossless air; an illustrative design, nothing measured",
+     "anchor": "window",
+     "x": 0.03,
+     "y": 0.54
+    }
+   ]
   }
  ]
 }

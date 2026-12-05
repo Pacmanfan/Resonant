@@ -39,6 +39,8 @@
 //   compareStrategies {"options", "variants": [{"name", "edits": [...], "options": {...}}], "useful"}: the same
 //              measures for every variant (RES-DPS-034)
 //   stability  {"kind": "reference" | "consensus", "gain", "delay", "step"}
+//   integrity  {"options", "run": true}: the numerical integrity checks of a run (RES-DPS-042,
+//              coupling/DistributedIntegrity.h); the catalogue holds the model cards
 //   validation {"frequencyHz", "drive", "fullWave": false, "cellsPerWavelength"}: what is validated and how
 //   scene      {"frequencyHz", "drive", "plane", "wave", "switching", "run": options, "values"}: the datasets (RES-DPS-036)
 //   export     {"frequencyHz", "drive", "options"}: a reproducible study (format resonant.distributed-study)

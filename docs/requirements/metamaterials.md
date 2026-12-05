@@ -1,7 +1,7 @@
 # Metamaterials and Engineered Effective Properties
 
 **Owner of:** `RES-META-001..035`
-**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later); REQ-CHAT-20261128-090 (Prompt 31, 9.2: the starter-structure library, RES-META-012; defect states and guided bands as a setting of the band-structure analysis, RES-META-024, -026)
+**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later); REQ-CHAT-20261128-091 (Prompt 31, Part X: Demonstration J's nine scenes, RES-META-034); REQ-CHAT-20261128-090 (Prompt 31, 9.2: the starter-structure library, RES-META-012; defect states and guided bands as a setting of the band-structure analysis, RES-META-024, -026); REQ-CHAT-20261204-006 (the layered band search: bands that meet where a gap closes, RES-META-018, -021)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
 **Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md` (validation and acceptance of Prompt 31), `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
@@ -236,7 +236,13 @@ the medium they are applied to, not from the homogeneous wave equation:
   continuous at interfaces. Reflection, transmission and absorbed power of a
   stack between two half-spaces at normal and oblique incidence (including
   beyond the critical angle), and the Bloch wavenumber and stop bands of a
-  repeated cell.
+  repeated cell. The band search of the repeated cell finds every root of
+  `cos(q a) = rhs(f)`, including the double root where a gap closes and two
+  bands meet (rhs touches +-1 and turns back: the zone centre of an exact
+  quarter-wave stack) and a gap narrower than its frequency scan: it cuts the
+  relation at the extrema of rhs, refined to rounding, into pieces on which
+  rhs is monotone, and an extremum within the rounding of +-1 is a gap that
+  closes, not a stop band (REQ-CHAT-20261204-006).
 * **Sources and boundaries** are those of the full-wave solver: volume
   velocity sources, rigid, pressure-release, impedance and absorbing faces.
 * **Limits, stated with every result:** a structure is stepped at the cell
@@ -316,6 +322,11 @@ classification - extended, concentrated (in a region), flat band,
 antisymmetric (deaf) - that is given only where these numbers support it and
 is "unclassified" otherwise, always with its evidence. An assembly's
 gradings and defects are not part of a Bloch analysis, and the result says so.
+The layered model returns every band asked for, also where two of them meet
+because a gap closes: they share the frequency of the touching extremum, and
+the gap list leaves the closed gap out (REQ-CHAT-20261204-006; checked on an
+exact quarter-wave cell against its closed-form bands, with the plane-wave
+expansion as a second model).
 *Verification:* `PeriodicBandsAnalysis.*`, `BlochModes.*` (`tests/core/test_periodic_bands_analysis.cpp`); `ReferenceResults.*`.
 
 ### RES-META-022 — Local resonators coupled to the acoustic field
@@ -781,4 +792,19 @@ distinct; the video assembled from the frames and checked when ffmpeg is
 present; and the reproduction manifest naming the sequence, profile and
 project by their SHA-256, the clock, the camera keyframes, the visualization
 settings, the solvers, the timing and every export by its digest.
+
+Part X of Prompt 31 (REQ-CHAT-20261128-091) states the demonstration as
+nine scenes; the same sequence meets them (the mapping in
+`docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`). It adds the focal
+position, the peak and mean energy density in the target and the
+concentration ratio as values computed in the run; the lens's energy
+density minus its reference geometry's as a map
+(`coupling::focusEnergyDifferenceDataset`, the run `metamaterial.difference`)
+with both structures' gains and concentration ratios; one geometry
+parameter changed (the rod radius on the axis, a design parameter of
+`efm-lens`) with the experiment repeated and its gain and focus shown before
+and after; and a conclusion with the structure, operating frequency, focal
+position, concentration, operating range, power balance, validation and
+limits. What is not modelled is said: no rod resonates, no local
+resonance takes part. No optimization is run in the demonstration.
 *Verification:* `EnergyFocusingDemo.*` (`tests/app/test_energy_focusing_demo.cpp`, among them `EnergyFocusingDemo.DemoJThroughDemoStudioRecordsItsStepsCameraResultsComparisonScreenshotsVideoAndManifest`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`.

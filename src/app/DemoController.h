@@ -32,7 +32,12 @@
 
 #include <chrono>
 #include <map>
+#include <memory>
 #include <optional>
+
+namespace resonant::fdtd {
+struct FocusResult;
+}
 
 class AccountingPanel;
 class CameraDirector;
@@ -253,6 +258,9 @@ public:
     // profiles are offered with the built-in ones. start() runs a sequence that uses components as the steps
     // they become (and refuses one it cannot expand); the run's reproduction record lists every use.
     const resonant::demo::ComponentLibrary& components() const { return components_; }
+    // The library a demonstration's uses resolve to: for one imported as a package, its package's own
+    // components after the bundled and the user's (REQ-CHAT-20261204-005); for any other, components().
+    const resonant::demo::ComponentLibrary& componentsOf(const std::string& demoId) const;
     QString userComponentFolder() const { return userComponentFolder_; }
     void setUserComponentFolder(const QString& folder);
     // Writes a component into the user's folder (replacing one of its id) and reloads the components.
@@ -404,6 +412,7 @@ private:
     bool presenterByRun_ = false;  // presenter mode was switched on by a `presenter` step of this run
     QStringList continuedAfter_;   // steps that failed and were allowed to let the run go on
     std::map<std::string, nlohmann::json> focusRuns_;  // this run's focusing experiments by name (metamaterial.focus)
+    std::map<std::string, std::shared_ptr<const resonant::fdtd::FocusResult>> focusResults_;  // their fields (metamaterial.difference)
     void evaluateVerification(QString& status, QString& message);
     void preserveFailure(const QString& message);
     void restoreSafeState();
@@ -520,6 +529,7 @@ private:
     QProcess* tourJoin_ = nullptr;
     // The reusable components (RES-DEMO-029) and the running sequence's uses of them.
     resonant::demo::ComponentLibrary components_;
+    std::map<std::string, resonant::demo::ComponentLibrary> packageComponents_;  // by imported demonstration id
     QString userComponentFolder_;
     void loadComponentLibrary();
     nlohmann::json componentUses_ = nlohmann::json::array();

@@ -1,0 +1,90 @@
+{
+ "datasets": [],
+ "demonstration": "demo-p-adaptive-resonator",
+ "exports": [
+  {
+   "bytes": 265400,
+   "file": "ars-1-result.json",
+   "method": "/resonant.v1.AdaptiveSystemsService/RunAdaptiveStudy",
+   "sha256": "db90baf3d66ac6cdb9df48432c8a42efcffc186e0d71cdfa91141667b114cd2c",
+   "step": "export"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "P. The Adaptive Resonator",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:51:46Z",
+  "mode": "unattended",
+  "profile": "demo-p-adaptive-resonator",
+  "profileVersion": "1",
+  "project": "examples/adaptive/ars-1.resonant",
+  "projectSha256": "3e84f1660438326e82cfc3cc51dd68d34c7b7f18d07fdf8fb13da878e855aa28",
+  "sequence": "demo-p-adaptive-resonator",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:51:19Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "fixed",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "nonlinear-frequency-sweep: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "nonlinear",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "nonlinear-amplitude-sweep: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "hysteresis",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "nonlinear-frequency-sweep: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "environment",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "adaptive-harvester: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "tracking",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "resonance-tracking: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "adaptive",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "adaptive-resonator: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "ars",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "ars-1: computed (a simulation of the model; no measurement).",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

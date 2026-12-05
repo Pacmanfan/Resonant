@@ -14,6 +14,8 @@ A simulation is a prediction, and a measurement is an observation. The
 side. Open a project in `examples/laboratory` and save it first: imported data is
 kept next to the project file.
 
+![The Laboratory panel after a calibration of a heated sheet's conductivity on a synthetic heating run: the estimate, its interval and its identifiability](../images/screenshots/laboratory-calibration.png)
+
 ## A study
 
 A **study** is a short record of the experiment. It names:

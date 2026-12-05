@@ -5,12 +5,14 @@
 // and a body of its kind. A sequence names one with a `use` step (its steps take the use step's
 // place) or an annotation of kind `set` (its annotations take that one's place); expanded before a
 // demonstration is checked, laid out or run, so the engine sees ordinary steps. Recording profiles
-// are offered beside the built-in ones. Data and pure functions.
+// are offered beside the built-in ones. A component file is read through the versioning migrations, and an
+// imported package's own components resolve its uses (REQ-CHAT-20261204-005). Data and pure functions.
 #pragma once
 
 #include "demo/Demo.h"
 #include "demo/PresentationTimeline.h"
 #include "demo/Recording.h"
+#include "demo/Versioning.h"
 #include "foundation/Result.h"
 
 #include <nlohmann/json.hpp>
@@ -43,8 +45,12 @@ struct DemoComponent {
     nlohmann::json body = nlohmann::json::object();
     std::string origin;  // bundled, user, package (not stored)
     std::string sha256;  // of the file as read (not stored)
+    MigrationRecord migration;  // how the file was read through the versioning migrations (not stored)
     Status validate() const;
 };
+// Read through the versioning migrations (RES-DEMO-030, migrateDocument): an older file is read as the
+// current version, in memory; one without a version, older than the oldest supported or written by a newer
+// Resonant is refused with the reason.
 Result<DemoComponent> componentFromJson(const nlohmann::json& j);
 nlohmann::json toJson(const DemoComponent& c);
 
@@ -56,6 +62,15 @@ struct ComponentLibrary {
 };
 // The components of a folder (<folder>/*.json), with their origin; a broken file is reported, not skipped silently.
 void loadComponents(ComponentLibrary& library, const std::filesystem::path& folder, const std::string& origin);
+
+// The folder of an imported demonstration's own components: <package>/demos/components.
+std::filesystem::path packageComponentFolder(const LoadedDemo& demo);
+// The library a demonstration's uses resolve to (REQ-CHAT-20261204-005): `base` (the bundled components,
+// then the user's) and, for a demonstration imported as a package (RES-DEMO-030), the package's own
+// components (origin "package"), loaded with it after those, so they replace a bundled or user component
+// of the same id - for this demonstration only. A package component that cannot be read is reported in
+// `errors`, named with the demonstration. Any other demonstration gets `base` as it is.
+ComponentLibrary componentLibraryFor(const LoadedDemo& demo, const ComponentLibrary& base);
 
 // The body with its parameters filled in: `with` over the defaults; a string that is exactly
 // "${name}" takes the value (any JSON), "${name}" inside a longer string takes its text. A

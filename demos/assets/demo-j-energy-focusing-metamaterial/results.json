@@ -1,0 +1,493 @@
+{
+ "datasets": [],
+ "demonstration": "demo-j-energy-focusing-metamaterial",
+ "exports": [
+  {
+   "bytes": 15589,
+   "file": "efm-1-comparison.json",
+   "method": "Demo Studio metamaterial.compare (this run's focusing experiments)",
+   "sha256": "c2c23388886139b849d4f25bc2785f77ebdc592763105ccd9a84be16fbe9ec0b",
+   "step": "compare"
+  },
+  {
+   "bytes": 70029,
+   "file": "efm-1-wave-experiment.json",
+   "method": "wave-experiment.report",
+   "sha256": "10de9be95fae93d792ed6b51ea7f80da57d923beebd92b234a0dde8b9baf1d18",
+   "step": "report-3d"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "J. The Energy-Focusing Metamaterial",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T16:38:40Z",
+  "mode": "unattended",
+  "profile": "demo-j-energy-focusing-metamaterial",
+  "profileVersion": "2",
+  "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
+  "projectSha256": "ea6e6186dde3b8d41e0cb1db4309f7cff90a5763eded7223075efe130056c416",
+  "sequence": "demo-j-energy-focusing-metamaterial",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T16:31:15Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "demo-j-1-structure.png",
+  "demo-j-2-inside.png",
+  "demo-j-3-architecture.png",
+  "demo-j-3-material-map.png",
+  "demo-j-6-focusing.png",
+  "demo-j-6-wavefront-surfaces.png",
+  "demo-j-6-wavefronts.png",
+  "demo-j-6-flow.png",
+  "demo-j-7-lens-energy.png",
+  "demo-j-7-uniform-energy.png",
+  "demo-j-7-difference.png",
+  "demo-j-7-comparison-3d.png",
+  "demo-j-8-exposure-3d.png",
+  "demo-j-8-gain.png",
+  "demo-j-9-sweep.png",
+  "demo-j-9-higher-frequency.png",
+  "demo-j-9-geometry.png"
+ ],
+ "steps": [
+  {
+   "action": "animate",
+   "id": "calculate",
+   "numbers": {
+    "frequencyScale": 1.0
+   },
+   "outcome": "done",
+   "text": "calculating in the background: calculating 'Engineered: graded rod lens': 11114688 cells, 1118 time steps, on CUDA device 0, double precision"
+  },
+  {
+   "action": "verify",
+   "id": "cell-gap",
+   "numbers": {
+    "value": 11300.408744511149
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "11300.4 Hz within [5000, +inf] Hz"
+  },
+  {
+   "action": "run",
+   "id": "lens-field",
+   "numbers": {
+    "balanceResidual": 1.0892677646522118e-06,
+    "concentrationRatio": 16.392127110954906,
+    "drawnInFromTheSidesShare": 0.018970223690788445,
+    "frequencyHz": 5000.0,
+    "gain": 3.1900332839276526,
+    "peakEnergyDensity": 0.000379882322039811,
+    "peakGain": 3.066644124885275,
+    "peakPositionM": [
+     0.2679655174531051,
+     7.524363077049401e-17
+    ],
+    "rearShare": 1.0189710683202435,
+    "reflectedShare": 0.05539673382943977,
+    "spotWidthM": [
+     0.22523255365722303,
+     0.05312716325705147
+    ],
+    "steadiness": 0.0008044107112151341,
+    "targetMeanEnergyDensity": 0.000366951011625485,
+    "withoutConcentrationRatio": 2.8127133765220753
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "animate",
+   "id": "present",
+   "numbers": {
+    "simulatedTimeS": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "incoming",
+   "numbers": {
+    "playbackSeconds": 9.0,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 0.000177767535542545,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "cut",
+   "numbers": {
+    "simulatedTimeS": 0.000177767535542545
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "through",
+   "numbers": {
+    "playbackSeconds": 12.0,
+    "simulatedFromS": 0.000177767535542545,
+    "simulatedToS": 0.0007230544704090032,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "close-up",
+   "numbers": {
+    "simulatedTimeS": 0.0007230544704090032
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "focusing",
+   "numbers": {
+    "playbackSeconds": 12.0,
+    "simulatedFromS": 0.0007230544704090032,
+    "simulatedToS": 0.0014101559561015367,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "run",
+   "id": "uniform-field",
+   "numbers": {
+    "balanceResidual": 1.129169038948171e-06,
+    "concentrationRatio": 14.655511684577395,
+    "drawnInFromTheSidesShare": 0.03631930586971418,
+    "frequencyHz": 5000.0,
+    "gain": 1.3361935796632578,
+    "peakEnergyDensity": 0.0001742465162407301,
+    "peakGain": 1.4066252213109365,
+    "peakPositionM": [
+     0.27999999999999997,
+     -6.48027638494586e-16
+    ],
+    "rearShare": 1.0363204350387532,
+    "reflectedShare": 0.12164622432007322,
+    "spotWidthM": [
+     0.16975872677392803,
+     0.1697447637942146
+    ],
+    "steadiness": 0.0010262172511031585,
+    "targetMeanEnergyDensity": 0.00015370296863524217,
+    "withoutConcentrationRatio": 2.8127133765220753
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "difference",
+   "numbers": {
+    "concentrationRatioDifference": 1.7366154263775115,
+    "gainDifference": 1.8538397042643948,
+    "targetMeanDifference": 0.00021324804299024282,
+    "targetMeanRatio": 2.387403541282987
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "animate",
+   "id": "compare-3d",
+   "numbers": {
+    "simulatedTimeS": 0.0022330798285007335
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "compare-3d-hold",
+   "numbers": {
+    "playbackSeconds": 8.0,
+    "simulatedFromS": 0.0022330798285007335,
+    "simulatedToS": 0.0022330798285007335,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "exposure-3d",
+   "numbers": {
+    "simulatedTimeS": 0.0022330798285007335
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "exposure-3d-hold",
+   "numbers": {
+    "playbackSeconds": 8.0,
+    "simulatedFromS": 0.0022330798285007335,
+    "simulatedToS": 0.0022330798285007335,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "verify",
+   "id": "balance",
+   "numbers": {
+    "value": 1.0892677646522118e-06
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "1.08927e-06 within [-inf, 0.001]"
+  },
+  {
+   "action": "verify",
+   "id": "sent-back",
+   "numbers": {
+    "value": 0.05539673382943977
+   },
+   "outcome": "done",
+   "text": "0.0553967 within [0, 0.2]"
+  },
+  {
+   "action": "verify",
+   "id": "drawn-in",
+   "numbers": {
+    "value": 0.018970223690788445
+   },
+   "outcome": "done",
+   "text": "0.0189702 within [0, +inf]"
+  },
+  {
+   "action": "verify",
+   "id": "sweep-peak",
+   "numbers": {
+    "value": 6500.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "6500 Hz within [4000, 7500] Hz"
+  },
+  {
+   "action": "run",
+   "id": "lens-high",
+   "numbers": {
+    "balanceResidual": 3.834991118241772e-05,
+    "concentrationRatio": 14.874893206471985,
+    "drawnInFromTheSidesShare": 0.050833963374291226,
+    "frequencyHz": 6500.0,
+    "gain": 6.200219182851486,
+    "peakEnergyDensity": 0.00026301577743818936,
+    "peakGain": 5.990857633299963,
+    "peakPositionM": [
+     0.2733166066853577,
+     1.3335686721571705e-17
+    ],
+    "rearShare": 1.0508723132854736,
+    "reflectedShare": 0.10814583758998719,
+    "spotWidthM": [
+     0.21011703679777072,
+     0.040793823071591455
+    ],
+    "steadiness": 0.00030543853059712196,
+    "targetMeanEnergyDensity": 0.00024762104633463915,
+    "withoutConcentrationRatio": 1.157573438500093
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "geometry",
+   "numbers": {
+    "balanceResidual": 1.0892677646522118e-06,
+    "concentrationRatio": 13.52698729471385,
+    "drawnInFromTheSidesShare": 0.0233281184310271,
+    "frequencyHz": 5000.0,
+    "gain": 1.7882867374858538,
+    "peakEnergyDensity": 0.00022354811008797726,
+    "peakGain": 1.804618058427732,
+    "peakPositionM": [
+     0.27999999999999997,
+     1.0337867714649285e-15
+    ],
+    "rearShare": 1.0233291789291485,
+    "reflectedShare": 0.07223675507115923,
+    "spotWidthM": [
+     0.1880960385157162,
+     0.07131904175627987
+    ],
+    "steadiness": 0.0009021237844769219,
+    "targetMeanEnergyDensity": 0.00020570745474759585,
+    "withoutConcentrationRatio": 2.8127133765220753
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "geometry-effect",
+   "numbers": {
+    "value": 1.7882867374858538
+   },
+   "outcome": "done",
+   "text": "1.78829 within [-inf, 2.5]"
+  },
+  {
+   "action": "run",
+   "id": "compare",
+   "numbers": {
+    "balanceResidual": 1.129169038948171e-06,
+    "concentrationRatio": 1.1184957211835207,
+    "engineeredGain": 3.1900332839276526,
+    "engineeredReflectedShare": 0.05539673382943977,
+    "gainRatio": 2.387403541282987,
+    "referenceGain": 1.3361935796632578,
+    "referenceReflectedShare": 0.12164622432007322
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "animate",
+   "id": "check-3d",
+   "numbers": {
+    "energyResidual": 0.0,
+    "engineeredPeakPa": 20.08145523071289,
+    "engineeredTargetMeanPeakPa": 17.441843283417626,
+    "referencePeakPa": 15.066593170166016,
+    "referenceTargetMeanPeakPa": 13.778458109787072
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "report-3d",
+   "numbers": {
+    "bytes": 70029
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  }
+ ],
+ "verification": [
+  {
+   "description": "the first gap along the propagation direction lies above the operating frequency",
+   "id": "cell-gap",
+   "message": "11300.4 Hz within [5000, +inf] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 11300.408744511149
+  },
+  {
+   "description": "around the lens the power in equals the power out (the steady field's own steadiness)",
+   "id": "balance",
+   "message": "1.08927e-06 within [-inf, 0.001]",
+   "passed": true,
+   "unit": "",
+   "value": 1.0892677646522118e-06
+  },
+  {
+   "description": "the lens sends a small part of the incoming power back",
+   "id": "sent-back",
+   "message": "0.0553967 within [0, 0.2]",
+   "passed": true,
+   "unit": "",
+   "value": 0.05539673382943977
+  },
+  {
+   "description": "power flows into the box around the lens through its sides",
+   "id": "drawn-in",
+   "message": "0.0189702 within [0, +inf]",
+   "passed": true,
+   "unit": "",
+   "value": 0.018970223690788445
+  },
+  {
+   "description": "the gain is largest inside the swept band, not at its ends",
+   "id": "sweep-peak",
+   "message": "6500 Hz within [4000, 7500] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 6500.0
+  },
+  {
+   "description": "with the axis rods at 2.5 mm the gain stays well below the design's (3.2 at 5 kHz)",
+   "id": "geometry-effect",
+   "message": "1.78829 within [-inf, 2.5]",
+   "passed": true,
+   "unit": "",
+   "value": 1.7882867374858538
+  },
+  {
+   "description": "the operating frequency (5 kHz) lies below the axis cell's first gap along the propagation direction",
+   "id": "below-the-gap",
+   "message": "11300.4 Hz within [5000, +inf] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 11300.408744511149
+  },
+  {
+   "description": "the graded lens raises the energy density in the target region at least twofold over the run without it",
+   "id": "lens-concentrates",
+   "message": "3.19003 within [2, +inf]",
+   "passed": true,
+   "unit": "",
+   "value": 3.1900332839276526
+  },
+  {
+   "description": "the uniform slab of the same rods raises it by less than a factor of two",
+   "id": "uniform-barely",
+   "message": "1.33619 within [-inf, 2]",
+   "passed": true,
+   "unit": "",
+   "value": 1.3361935796632578
+  },
+  {
+   "description": "the graded lens concentrates at least one and a half times as much as the uniform slab",
+   "id": "graded-over-uniform",
+   "message": "2.3874 within [1.5, +inf]",
+   "passed": true,
+   "unit": "",
+   "value": 2.387403541282987
+  },
+  {
+   "description": "around both slabs the power in equals the power out within 0.1 % (lossless rods, steady field)",
+   "id": "power-balance",
+   "message": "1.12917e-06 within [-inf, 0.001]",
+   "passed": true,
+   "unit": "",
+   "value": 1.129169038948171e-06
+  },
+  {
+   "description": "the lattice constant is below a quarter of the wavelength at the operating frequency",
+   "id": "sub-wavelength",
+   "message": "0.145773 within [-inf, 0.25]",
+   "passed": true,
+   "unit": "",
+   "value": 0.1457725947521866
+  }
+ ],
+ "version": 1
+}

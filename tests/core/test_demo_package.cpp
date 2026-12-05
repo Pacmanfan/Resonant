@@ -4,8 +4,10 @@
 // and loads as the same demonstration; a tampered package, a path leaving it or a link is refused;
 // the user's own files and data that may not be passed on are left out without the explicit
 // authorization, never named by where they lie; an older demonstration is packaged in the current
-// format.
+// format; an imported package's own components load with it and its uses resolve to them, and a
+// component written by a newer Resonant refuses the import (REQ-CHAT-20261204-005).
 #include "demo/Demo.h"
+#include "demo/DemoComponents.h"
 #include "demo/Package.h"
 
 #include <gtest/gtest.h>
@@ -354,4 +356,94 @@ TEST(DemoPackage, TheReusableComponentsASequenceUsesArePackaged)
     EXPECT_EQ((*own)["origin"], "user");
     EXPECT_NE((*own).value("reason", std::string()).find("authorization"), std::string::npos);
     EXPECT_EQ(manifest["contents"]["components"].size(), 2u);
+}
+
+// REQ-CHAT-20261204-005: a demonstration that uses a component of its author's own is exported (with the
+// authorization), imported, and its use resolves to the component that came with it - for it alone.
+TEST(DemoPackage, AnImportedPackagesOwnComponentsLoadWithItAndItsUsesResolveToThem)
+{
+    const DemoLibrary library = loadDemoLibrary(kSource);
+    LoadedDemo demo = bundled(library, "demo-d-mechanical-resonance");
+    demo.profile.id = "demo-d-own-component";
+    demo.profile.name = "D. Mechanical resonance, with a turn of its own";
+    Scratch out("own-components");
+    const fs::path mine = out.path / "my-components";
+    const json turn = {{"format", "resonant.demo-component"},
+                       {"version", 1},
+                       {"id", "my-turn"},
+                       {"kind", "camera-sequence"},
+                       {"name", "My turn"},
+                       {"parameters", {{"subject", {{"description", "what to frame"}}}}},
+                       {"steps", {{{"id", "frame"}, {"action", "camera"}, {"params", {{"op", "focus"}, {"object", "${subject}"}, {"seconds", 1}}}},
+                                  {{"id", "turn"}, {"action", "camera"}, {"params", {{"op", "orbit"}, {"degrees", 45}, {"seconds", 1}}}}}}};
+    writeText(mine / "my-turn.json", turn.dump(1));
+    auto extra = sequenceFromJson({{"format", kSequenceFormat}, {"version", 1}, {"id", "x"}, {"steps", {
+        {{"id", "spin"}, {"action", "use"}, {"params", {{"component", "my-turn"}, {"with", {{"subject", "ex-me-beam"}}}}}}}}});
+    ASSERT_TRUE(extra.ok()) << extra.message();
+    demo.sequence.steps.push_back(extra.value().steps.front());
+    PackageOptions o = options();
+    o.componentFolders = {mine};
+    o.includePrivate = true;
+    o.authorization = "the component's author, to be passed on with the demonstration";
+    const fs::path folder = out.path / "package", demonstrations = out.path / "demonstrations";
+    ASSERT_TRUE(writePackage(planPackage(demo, kSource, library.bookmarks, o).take(), folder).ok());
+    ASSERT_TRUE(fs::exists(folder / "demos" / "components" / "my-turn.json"));
+    auto imported = importPackage(folder, demonstrations, {}, false);
+    ASSERT_TRUE(imported.ok()) << imported.message();
+    DemoLibrary shared;
+    addImportedDemonstrations(shared, demonstrations);
+    ASSERT_EQ(shared.demos.size(), 1u);
+    const LoadedDemo& copy = shared.demos.front();
+    EXPECT_EQ(packageComponentFolder(copy), imported.value() / "demos" / "components");
+
+    // The bundled and the user's components alone do not know it; with the package's own, the use resolves.
+    ComponentLibrary base;
+    loadComponents(base, kSource / "demos" / "components", "bundled");
+    ASSERT_TRUE(base.errors.empty()) << base.errors.front();
+    auto without = expandComponents(copy.sequence, base);
+    ASSERT_FALSE(without.ok());
+    EXPECT_NE(without.message().find("my-turn"), std::string::npos) << without.message();
+    const ComponentLibrary withOwn = componentLibraryFor(copy, base);
+    EXPECT_TRUE(withOwn.errors.empty()) << withOwn.errors.front();
+    ASSERT_NE(withOwn.find("my-turn"), nullptr);
+    EXPECT_EQ(withOwn.find("my-turn")->origin, "package");
+    EXPECT_EQ(withOwn.components.size(), base.components.size() + 1);
+    std::vector<ComponentUse> uses;
+    auto expanded = expandComponents(copy.sequence, withOwn, &uses);
+    ASSERT_TRUE(expanded.ok()) << expanded.message();
+    ASSERT_EQ(uses.size(), 1u);
+    EXPECT_EQ(uses.front().component, "my-turn");
+    EXPECT_EQ(uses.front().origin, "package");
+    EXPECT_EQ(uses.front().steps, (std::vector<std::string>{"spin.frame", "spin.turn"}));
+    EXPECT_EQ(expanded.value().steps.size(), copy.sequence.steps.size() + 1);
+    EXPECT_EQ(expanded.value().steps[expanded.value().steps.size() - 2].params["object"], "ex-me-beam");
+    // A bundled demonstration keeps the library as it is.
+    EXPECT_EQ(componentLibraryFor(bundled(library, "demo-d-mechanical-resonance"), base).components.size(), base.components.size());
+
+    // A package's own version of a bundled component replaces it for that demonstration only (loaded after the
+    // bundled and the user's); a package component that cannot be read is reported with the demonstration.
+    writeText(packageComponentFolder(copy) / "orbit-reveal.json",
+              json{{"format", "resonant.demo-component"}, {"version", 1}, {"id", "orbit-reveal"}, {"kind", "camera-sequence"}, {"name", "Their orbit"},
+                   {"steps", {{{"id", "spin"}, {"action", "camera"}, {"params", {{"op", "orbit"}, {"degrees", 360}, {"seconds", 4}}}}}}}
+                  .dump());
+    writeText(packageComponentFolder(copy) / "broken.json", "{");
+    const ComponentLibrary replaced = componentLibraryFor(copy, base);
+    EXPECT_EQ(replaced.find("orbit-reveal")->origin, "package");
+    EXPECT_EQ(replaced.find("orbit-reveal")->name, "Their orbit");
+    EXPECT_EQ(base.find("orbit-reveal")->origin, "bundled");
+    ASSERT_EQ(replaced.errors.size(), 1u);
+    EXPECT_NE(replaced.errors.front().find("demo-d-own-component"), std::string::npos) << replaced.errors.front();
+    EXPECT_NE(replaced.errors.front().find("broken.json"), std::string::npos) << replaced.errors.front();
+
+    // A package whose component was written by a newer Resonant is refused at import, with the reason.
+    json later = turn;
+    later["version"] = 2;
+    writeText(mine / "my-turn.json", later.dump(1));
+    const fs::path newer = out.path / "newer";
+    ASSERT_TRUE(writePackage(planPackage(demo, kSource, library.bookmarks, o).take(), newer).ok());
+    auto refused = checkPackage(newer);
+    ASSERT_FALSE(refused.ok());
+    EXPECT_NE(refused.message().find("demos/components/my-turn.json"), std::string::npos) << refused.message();
+    EXPECT_NE(refused.message().find("newer Resonant"), std::string::npos) << refused.message();
+    EXPECT_FALSE(importPackage(newer, out.path / "other", {}, false).ok());
 }

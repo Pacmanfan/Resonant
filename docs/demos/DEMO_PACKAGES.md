@@ -90,6 +90,8 @@ when:
   from the manifest's;
 - the demonstration does not load from it through the migrations, or the
   package holds another demonstration beside it;
+- a reusable component it carries does not read through the migrations (for
+  example, one written by a newer Resonant);
 - its id is one of the application's own demonstrations (a package never
   replaces one), or it was imported before and replacing was not asked for.
 
@@ -99,7 +101,10 @@ does not list is reported and not copied. Files the exporter left out are
 reported too: a step that needs one fails until it is supplied at its path.
 
 Demo Studio lists an imported demonstration with the application's own and says
-"imported from a demonstration package" under its version. When it runs, its
+"imported from a demonstration package" under its version. Its own reusable
+components (`demos/components/` in its folder) are loaded with it, after the
+bundled and the user's, and its uses resolve to them, for it alone
+(`REUSABLE_COMPONENTS.md`). When it runs, its
 paths resolve in its own folder first, then in Resonant's resources; the run
 manifest's `definition.origin` is `imported`. Exporting an imported
 demonstration again keeps what its package said about each file; files that were

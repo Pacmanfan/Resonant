@@ -191,6 +191,11 @@ std::string currentRevision(const Project& project, const lab::ModelLink& link)
         content = findById(ext.value("physical-computing", json::object()).value("designs", json::array()), link.id);
     else if (link.kind == "field-responsive-material")  // its definition: a calibration's copy is another material
         content = findById(ext.value("fpcm", json::object()).value("materials", json::array()), link.id);
+    else if (link.kind == "distributed-system") {  // its definition: a calibration's revision is another system
+        for (const auto& sys : ext.value("distributed", json::object()).value("systems", json::array()))
+            if (sys.value("identity", json::object()).value("id", std::string()) == link.id)
+                content = sys;
+    }
     return content.is_null() ? std::string() : lab::fingerprint(content);
 }
 

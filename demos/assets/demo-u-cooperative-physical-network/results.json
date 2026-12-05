@@ -1,0 +1,74 @@
+{
+ "datasets": [],
+ "demonstration": "demo-u-cooperative-physical-network",
+ "exports": [
+  {
+   "bytes": 69226,
+   "file": "can-1-study.json",
+   "method": "/resonant.v1.DistributedSystemService/EvaluateDistributed",
+   "sha256": "2915032d5bef361e2b4bb554d0e92f2a92cb61449a140f8b45fa08d38525b474",
+   "step": "export-study"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "U. A Cooperative Physical Network",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T14:04:28Z",
+  "mode": "unattended",
+  "profile": "demo-u-cooperative-physical-network",
+  "profileVersion": "1",
+  "project": "examples/distributed/can-1.resonant",
+  "projectSha256": "44ecacb24bb43af9bf9285a1df36fc5b2d290a789f0bfece5f093ef3e9a6858c",
+  "sequence": "demo-u-cooperative-physical-network",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T14:04:09Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "inspect",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "inspect evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "independent",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "19 datasets",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "study",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "can1 evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "coordinated",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "19 datasets",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "energy",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "energy evaluated",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

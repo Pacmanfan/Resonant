@@ -1,0 +1,65 @@
+{
+ "datasets": [],
+ "demonstration": "demo-d-mechanical-resonance",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "D. Mechanical resonance",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:58Z",
+  "mode": "unattended",
+  "profile": "demo-d-mechanical-resonance",
+  "profileVersion": "2",
+  "project": "examples/mechanics/c-forced-resonance.resonant",
+  "projectSha256": "43b456ac277e5005ca19aac0f4d41784d8a93afd8d951931c223ae9b5d271121",
+  "sequence": "demo-d-mechanical-resonance",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:48Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "modal",
+   "numbers": {
+    "frequenciesHz": [
+     16.332509544445127,
+     97.99505759778664,
+     102.3541034651262,
+     286.59471101494404,
+     482.1054533027475,
+     561.612889436597,
+     614.1246207306066,
+     928.3926816347993,
+     1386.8762338066904,
+     1447.0599220208944
+    ]
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Mechanical analysis finished: Aluminium cantilever, modal analysis",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "harmonic",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Mechanical analysis finished: Aluminium cantilever, harmonic analysis",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "first natural frequency against the Euler-Bernoulli cantilever, (1.8751^2 / 2 pi L^2) sqrt(EI / rho A) = 16.33 Hz, within 3 %",
+   "id": "first-bending-mode",
+   "message": "16.3325 Hz within [15.84, 16.82] Hz",
+   "passed": true,
+   "unit": "Hz",
+   "value": 16.332509544445127
+  }
+ ],
+ "version": 1
+}

@@ -166,6 +166,7 @@ struct CoordinationRecord {
     std::map<std::string, ChannelStatistics> channels;
     std::map<std::string, long> messageFlow; // "from -> to: kind" -> count delivered
     double controlEnergy = 0.0;              // J, acoustic power injected by the actuators (pilot included)
+    double ductLossEnergy = 0.0;             // J, lost in the ducts' walls (RES-DPS-042)
     double radiatedEnergy = 0.0;             // J, sent into the medium beyond every port (the far field)
     std::map<std::string, double> absorbedEnergy;  // J per port (node.interface), taken by its device
     double communicationEnergy = 0.0;        // J
@@ -180,6 +181,15 @@ struct CoordinationRecord {
     std::vector<Detection> detections;
     std::vector<std::string> faultLog;       // time: fault begins / ends
     std::vector<std::string> assumptions, warnings, notExecuted;
+    // The run's numerical integrity (RES-DPS-042, coupling/DistributedIntegrity.h): the time scales the
+    // epoch is checked against, and the worst of every epoch's network solve.
+    double longestDelay = 0.0;               // s, the longest propagation delay of a coupling (at the start)
+    double slowestDecay = 0.0;               // s, the longest amplitude decay time of a resonant port (at the start)
+    std::string slowestDecayPort;
+    double largestEnergyResidual = 0.0;      // max over the epochs of |injected - radiated - absorbed - duct loss| / injected
+    double largestSolveResidual = 0.0;       // max over the epochs of the linear solve's relative residual
+    double smallestReciprocalCondition = 1.0;  // min over the epochs of the LU's reciprocal condition estimate
+    long epochsSimulated = 0;
     nlohmann::json toJson() const;
 };
 

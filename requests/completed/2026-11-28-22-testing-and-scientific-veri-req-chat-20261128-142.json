@@ -1,0 +1,201 @@
+{
+  "request_id": "REQ-CHAT-20261128-142",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:36-05:00",
+  "created_utc": "2026-11-28T16:53:36+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 22. Testing and scientific verification\n\nThis milestone must have rigorous engineering verification.\n\n## 22.1 Geometry and configuration\n\nTest:\n\n- Configuration creation.\n- Configuration serialization.\n- Configuration restoration.\n- Component identity preservation.\n- Geometry validity.\n- Joint constraints.\n- Configuration comparison.\n- Invalid configuration rejection.\n\n## 22.2 Connectivity and topology\n\nTest:\n\n- Connection creation.\n- Connection removal.\n- Switchable connection states.\n- Connectivity graph correctness.\n- Connected-component analysis.\n- Topology changes.\n- Mechanical interpretation of connection states.\n\n## 22.3 Reconfiguration mechanics\n\nTest:\n\n- Joint movement.\n- Actuator travel.\n- Actuator limits.\n- Transition feasibility.\n- Collision detection.\n- Transition timing.\n- Transition energy.\n- Invalid intermediate states.\n\n## 22.4 Structural physics\n\nTest:\n\n- Static response in multiple configurations.\n- Modal response.\n- Forced response.\n- Configuration-dependent stiffness.\n- Configuration-dependent mass.\n- Stress and strain.\n- Boundary-condition changes.\n\n## 22.5 Wave physics\n\nTest:\n\n- Transmission changes.\n- Reflection changes.\n- Frequency-response changes.\n- Configuration-dependent resonance.\n- Waveguide routing where implemented.\n- Metamaterial dispersion where supported.\n- Energy conservation.\n\nUse analytical or independently established reference cases wherever feasible.\n\n## 22.6 Control and actuation\n\nTest:\n\n- Configuration selection.\n- Transition planning.\n- Actuator command generation.\n- Constraint enforcement.\n- Sensor feedback.\n- Transition completion.\n- Failed transition handling.\n- Safe fallback behavior.\n\n## 22.7 Energy accounting\n\nTest:\n\n- Actuator energy.\n- Mechanical work.\n- Dissipation.\n- Stored energy changes.\n- Recovered energy where supported.\n- Net useful energy.\n- Conservation residual.\n\n## 22.8 GUI and automation\n\nTest:\n\n- Structure creation.\n- Configuration editing.\n- Joint editing.\n- Transition execution.\n- Wave analysis.\n- Configuration comparison.\n- Project persistence.\n- Automation and MCP workflows.\n- Export.\n- Demo Q execution from a clean state.\n\nTests must verify actual physical and numerical behavior, not simply successful method execution.\n\n---\n\n# 23. Fidelity, limitations, and scientific honesty\n\nEvery capability must identify its actual physical and numerical fidelity.\n\nUse explicit classifications such as:\n\n- Geometric configuration only.\n- Kinematic transition.\n- Dynamic mechanical transition.\n- Quasi-static reconfiguration.\n- Fully simulated transition.\n- Static wave analysis.\n- Configuration-dependent wave analysis.\n- Time-dependent wave analysis.\n- Homogenized material model.\n- Explicit unit-cell model.\n- Finite-structure model.\n- Experimentally calibrated.\n- Independently validated.\n\nA kinematic model must not be presented as a dynamic mechanical simulation.\n\nA static wave solution for two configurations must not be presented as a time-dependent wave simulation during reconfiguration.\n\nA graph-level connection change must not be presented as a fully modeled physical contact transition.\n\nA visualized actuator must not be represented as physically modeled unless its forces, motion, and energy are included.\n\nIf a capability is not supported, clearly state that limitation.\n\n**A smaller physically correct programmable structure is preferable to an impressive but fictional simulation of programmable matter.**\n\n# 25. Documentation and governance\n\nCreate or update:\n\n- Programmable structure architecture.\n- Configuration data model documentation.\n- Joint and connection model documentation.\n- Reconfiguration mechanics.\n- Actuator model documentation.\n- Transition energy accounting.\n- Reconfigurable metamaterial documentation.\n- Programmable waveguide documentation.\n- Manufacturing and assembly documentation.\n- Fidelity and limitation documentation.\n- PWS-1 reference study.\n- Demo Q documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using established project conventions.\n\nUpdate the project roadmap with capabilities that are explicitly deferred.\n\nDo not mark placeholders or planned extensions as completed features.\n\n# 27. Completion criteria\n\nThis milestone is complete only when:\n\n1. A reusable programmable structure data model exists.\n2. Physical configuration states can be created and saved.\n3. Component identity survives configuration changes.\n4. Supported joints and connections are modeled.\n5. Configuration validity is checked.\n6. Switchable connectivity is operational.\n7. Supported actuators can change physical configurations.\n8. Transition feasibility is evaluated.\n9. Transition energy is calculated where modeled.\n10. Multiple configurations can be simulated independently.\n11. Configuration-dependent structural response is available.\n12. Configuration-dependent wave response is available.\n13. Reconfigurable metamaterial behavior is calculated where supported.\n14. A configuration comparison workflow exists.\n15. Reconfiguration can be controlled through the existing control architecture.\n16. Optimization can evaluate configuration choices.\n17. Energy accounting includes reconfiguration costs.\n18. Manufacturing constraints are integrated.\n19. Project persistence preserves configuration and transition history.\n20. The visualization engine displays actual configuration and simulation data.\n21. PWS-1 is reproducible.\n22. Demo Q executes from a clean state.\n23. Core, GUI, CMake build, CTest, and relevant audits pass.\n24. The formal T2 completion gate passes.\n25. ADR, WORK, VER, and documentation are complete.\n26. The work is committed and pushed according to project conventions.\n\nDo not declare completion while mandatory criteria remain unfulfilled.\n\nReport partial implementations and deferred capabilities honestly.",
+  "file": "requests/inbox/2026-11-28-22-testing-and-scientific-veri-req-chat-20261128-142.md",
+  "attachments": [],
+  "context": "Stage 10 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Verification and completion. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "48a1bff5385b484ab5df261eb6931f2e4832a9c5b2878a4018bb4f54812d31a4",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone must have rigorous engineering verification."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Every capability must identify its actual physical and numerical fidelity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a capability is not supported, clearly state that limitation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage reports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate ADR, WORK item, and VER evidence record using established project conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "roadmap",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update the project roadmap with capabilities that are explicitly deferred."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update the project roadmap with capabilities that are explicitly deferred."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not mark placeholders or planned extensions as completed features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable programmable structure data model exists."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization can evaluate configuration choices."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Report partial implementations and deferred capabilities honestly."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 4
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 9
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 8
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 37,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000237"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T16:23:56.242719+00:00",
+    "by": "agent-dev-20261204103256-eeab5e",
+    "gates": [
+      {
+        "work": "WORK-000237",
+        "at": "2026-12-04T16:23:52.221981+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e747b444cdbf92ac71074683118508d1987374eefd67c0147b58f46a4ae7b2af",
+        "test_runs": [
+          "20261204T110351-2913398"
+        ]
+      }
+    ]
+  }
+}

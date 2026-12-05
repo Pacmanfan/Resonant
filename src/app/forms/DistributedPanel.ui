@@ -227,6 +227,7 @@
           <item><widget class="QComboBox" name="driveCombo"><property name="toolTip"><string>What the actuators do in the steady state analysed: every one at its maximum in phase, phased on the target (the coherent optimum), or none.</string></property></widget></item>
           <item><widget class="QCheckBox" name="faultImpactCheck"><property name="text"><string>Fault impact</string></property><property name="checked"><bool>true</bool></property><property name="toolTip"><string>Recalculates the network without each driven node (one more solve per node).</string></property></widget></item>
           <item><widget class="QPushButton" name="analyzeButton"><property name="text"><string>Analyze</string></property></widget></item>
+          <item><widget class="QPushButton" name="can1Button"><property name="text"><string>CAN-1 study</string></property><property name="toolTip"><string>The reference study of cooperating nodes on the selected system: independent operation, centralized and decentralized coordination, material states, a fault and its recovery, synchronization - every outcome calculated.</string></property></widget></item>
          </layout>
         </item>
         <item>

@@ -1,0 +1,155 @@
+{
+ "datasets": [
+  {
+   "dataset": "examples/computing/data/rapn-1-full-wave-A.json",
+   "origin": "computed"
+  },
+  {
+   "dataset": "examples/computing/data/rapn-1-full-wave-C.json",
+   "origin": "computed"
+  }
+ ],
+ "demonstration": "demo-r-computing-with-waves",
+ "exports": [
+  {
+   "bytes": 33679,
+   "file": "rapn-1-study.json",
+   "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
+   "sha256": "583d3b92fca24afe9160b257db4b9c59c4556762f21e6238c92307d9f5c0e47c",
+   "step": "export-study"
+  },
+  {
+   "bytes": 1696501,
+   "file": "rapn-1-full-wave-A.json",
+   "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
+   "sha256": "fedb6c1777e08a92083387b97b2e5607cba54ec22aac90e2b4f11a18a9ac6d77",
+   "step": "export-field"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "R. Computing With Waves",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:52:25Z",
+  "mode": "unattended",
+  "profile": "demo-r-computing-with-waves",
+  "profileVersion": "1",
+  "project": "examples/computing/rapn-1.resonant",
+  "projectSha256": "af2a96c480826df54e943b4ecc0090bc456535eb8a2ec639b15f65863b650d54",
+  "sequence": "demo-r-computing-with-waves",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:51:51Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "topology",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran topology: 0 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "inputs",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 0.7293116686845381,
+    "suppressionDb": 3.2788631562868953
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "excite",
+   "numbers": {
+    "fieldFrames": 100
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran full-wave: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "filter",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 467.0016643511559
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "sleeve",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 440.23833945306
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "sleeve-field",
+   "numbers": {
+    "fieldFrames": 100
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran full-wave: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "measure",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran benchmark: 2 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "decode",
+   "numbers": {
+    "fieldFrames": 0,
+    "headline": 0.7293116686845381,
+    "suppressionDb": 3.2788631562868953
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran operation: 4 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "study",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran study: 0 view(s)",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

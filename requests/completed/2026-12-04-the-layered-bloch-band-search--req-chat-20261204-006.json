@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261204-006",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T05:05:55-05:00",
+  "created_utc": "2026-12-04T10:05:55+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The layered Bloch band search misses bands that touch at a closed gap: for an exact quarter-wave stack the band gap at the zone centre (Gamma) closes and two bands meet, and the search reports no band at that crossing, so the band structure of that example is incomplete. Found 2026-12-04 by track p34-adaptive while adding the starter example library (REQ-CHAT-20261128-090, commit 8fe1c93), where it is stated as a limitation in IMPLEMENTATION_STATUS and not fixed. Expected: the band search finds degenerate and touching bands (for example by bracketing on the dispersion function's extrema as well as its sign changes), with a regression test on the exact quarter-wave stack against the closed-form band edges.",
+  "file": "requests/inbox/2026-12-04-the-layered-bloch-band-search--req-chat-20261204-006.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "43b4308480020b4b9c635dd8fd6d0b48449980c475b37ed6999b3c08e0d40e4a",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: fixed",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fixed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Found 2026-12-04 by track p34-adaptive while adding the starter example library (REQ-CHAT-20261128-090, commit 8fe1c93), where it is stated as a limitation in IMPLEMENTATION_STATUS and not fixed."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000231"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T12:22:21.884775+00:00",
+    "by": "agent-dev-20261204063400-32c6a6",
+    "gates": [
+      {
+        "work": "WORK-000231",
+        "at": "2026-12-04T12:22:16.613441+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "609e11310d5ba59ff5aebf0d91ed1bb89b7bb595d3621b885f28a84a0f41ac59",
+        "test_runs": [
+          "20261204T070241-1666579"
+        ]
+      }
+    ]
+  }
+}

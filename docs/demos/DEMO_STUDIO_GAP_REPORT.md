@@ -107,7 +107,7 @@ they are now.
 | Versioned profiles with migration; demonstration package import | 14 (046): done, RES-DEMO-030, ADR-000310 (`DEMO_VERSIONING.md`, `DEMO_PACKAGES.md`) |
 | Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047): done, RES-DEMO-009 (`DEMOS_A_TO_H_UPGRADE.md`) |
 | Demonstrations J-N | 17-21 (049-053) |
-| A persistent coverage registry of capabilities against demonstrations and its report | 22 (054) |
+| A persistent coverage registry of capabilities against demonstrations and its report | 22 (054): done, RES-DEMO-031, ADR-000317 (`DEMO_COVERAGE_SYSTEM.md`, `DEMONSTRATION_COVERAGE.md`) |
 | An asset structure with provenance; a generated catalog | 23 (055) |
 | Full regression, reproducibility and performance records | 24 (056) |
 

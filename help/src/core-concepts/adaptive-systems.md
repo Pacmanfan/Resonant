@@ -15,6 +15,8 @@ a fixed resonator falls off its peak. **Adaptive Systems**
 nonlinear resonator that bends its own response, or a loop that measures the
 excitation and retunes the resonator, and what that loop costs.
 
+![The Adaptive Systems panel with the response of the adaptive resonator ARS-1 at a fixed tuning](../images/screenshots/adaptive-response.png)
+
 Everything here is a **simulation of lumped models**: masses, springs,
 dampers and transducers. No study measures anything, and no study drives a
 hardware output.

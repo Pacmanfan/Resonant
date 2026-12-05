@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000236",
+ "runs": [
+  {
+   "at": "2026-12-04T15:57:08.397139+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000236",
+   "request": "2026-12-04-reusable-demonstration-compone-req-chat-20261204-005.md",
+   "request_id": "REQ-CHAT-20261204-005",
+   "request_fingerprint": "b8821d7abd79de81832ea2c5541ae8d23506e439104b5414d8b40838ceb76dbb",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/PresentationEditor.cpp",
+    "src/core/demo/DemoComponents.cpp",
+    "src/core/demo/DemoComponents.h",
+    "src/core/demo/Package.cpp",
+    "tests/app/test_demo_packages.cpp",
+    "tests/core/test_demo_components.cpp",
+    "tests/core/test_demo_package.cpp"
+   ],
+   "test_runs": [
+    "20261204T103723-2770296"
+   ],
+   "evidence": [
+    "VER-000236"
+   ],
+   "head": "54981c93992fc985d4536039a7512f6900d4f970",
+   "agent_id": "agent-dev-20261204063400-32c6a6",
+   "fails": [],
+   "warns": [
+    "21 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

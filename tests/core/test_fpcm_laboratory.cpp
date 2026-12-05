@@ -4,6 +4,7 @@
 // the characterization of what the mechanisms do not model (a loop, cycling, temperature, switching)
 // against closed forms of the synthetic truth. No hardware and no physical measurement: every file is
 // synthetic, so nothing here is experimentally validated, and the copy's status says so.
+// REQ-CRASH-20261204-001: applying a calibration never reads a material through storage it has grown.
 #include "LaboratoryFixture.h"
 
 #include "coupling/FpcmLaboratory.h"
@@ -14,8 +15,13 @@
 
 #include <cctype>
 #include <cmath>
+#include <map>
 #include <numbers>
 #include <sstream>
+#include <string>
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 using namespace laboratory_test;
 using namespace resonant::coupling;
@@ -32,6 +38,25 @@ std::vector<double> range(double from, double to, double step)
         v.push_back(x);
     return v;
 }
+
+// While it lives, glibc fills every heap block freed outside its small per-thread cache with a pattern,
+// so a read through a pointer into freed storage sees garbage every time instead of only when the block
+// happens to have been reused. The sanitizer runtimes ignore the setting: they report such a read anyway.
+class PerturbedHeap {
+public:
+    PerturbedHeap() { set(0xa5); }
+    ~PerturbedHeap() { set(0); }
+    PerturbedHeap(const PerturbedHeap&) = delete;
+    PerturbedHeap& operator=(const PerturbedHeap&) = delete;
+
+private:
+    static void set([[maybe_unused]] int byte)
+    {
+#if defined(__GLIBC__) && defined(M_PERTURB)
+        mallopt(M_PERTURB, byte);
+#endif
+    }
+};
 
 }  // namespace
 
@@ -155,6 +180,7 @@ TEST(FpcmLaboratory, AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheti
     const json& a = applied.value().result;
     ASSERT_EQ(a["kind"], "fpcm-material-revision") << a.dump().substr(0, 600);
     const std::string copy = a["materialCopies"]["pzt5a-actuator"]["id"];
+    EXPECT_EQ(a.at("from").value("pzt5a-actuator", std::string()), revisionBefore);  // the original's revision it was made from
     auto after = fpcm::workspaceOf(f.session.project());
     ASSERT_TRUE(after);
     EXPECT_EQ(after.value().material("pzt5a-actuator")->revision(), revisionBefore);  // the original is unchanged
@@ -181,6 +207,63 @@ TEST(FpcmLaboratory, AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheti
     // Undo removes the copy; nothing changed the measured data.
     ASSERT_TRUE(f.s.project.undo(f.local()));
     EXPECT_EQ(fpcm::workspaceOf(f.session.project()).value().material(copy), nullptr);
+}
+
+// REQ-CRASH-20261204-001: applying a calibration appends each calibrated copy to the workspace's materials,
+// which reallocates them. The original's revision (the result's "from") was read through a pointer into the
+// storage that append had just freed, so the core suite crashed (signal 11) inside the case above only when
+// that block had already been reused. Here the freed block is always overwritten - more materials than the
+// per-thread cache holds, and a perturbed heap - so such a read fails every time; the sanitizer builds
+// report it as a heap use after free.
+TEST(FpcmLaboratory, ApplyingACalibrationNeverReadsAMaterialThroughStorageItGrew)
+{
+    auto loaded = loadProjectFile(fs::path(RESONANT_SOURCE_DIR) / "examples" / "fpcm" / "epewl-1.resonant");
+    ASSERT_TRUE(loaded) << loaded.message();
+    Project& p = *loaded.value().project;
+    fpcm::Workspace w = fpcm::workspaceOf(p).value();
+    ASSERT_NE(w.material("pzt5a-actuator"), nullptr);
+    ASSERT_NE(w.material("pzt5a-patch"), nullptr);
+    const fpcm::FieldResponsiveMaterial spare = *w.material("pzt5a-patch");
+    for (int k = 1; k <= 6; ++k) {
+        fpcm::FieldResponsiveMaterial extra = spare;
+        extra.id = "pzt5a-patch-spare-" + std::to_string(k);
+        w.materials.push_back(extra);
+    }
+    fpcm::storeWorkspace(p, w);
+    std::map<std::string, std::string> before;
+    const fpcm::Workspace stored = fpcm::workspaceOf(p).value();  // named: a range-for over a temporary's member dangles
+    for (const auto& m : stored.materials)
+        before[m.id] = m.revision();
+    ASSERT_EQ(before.size(), 8u);
+    // A kept calibration that estimated two materials: a copy of each is appended.
+    const json estimates = json::array({json{{"id", "material:pzt5a-actuator.d31"}, {"estimate", -1.9e-10}, {"standardError", 2e-12}},
+                                        json{{"id", "material:pzt5a-patch.d31"}, {"estimate", -1.8e-10}, {"standardError", 2e-12}}});
+    const json cal{{"id", "cal-heap"}, {"model", kFpcmStrainModel}, {"datasets", json::array({"run-1"})}, {"result", {{"parameters", estimates}}}};
+    Result<json> applied = Result<json>::failure("not run");
+    {
+        PerturbedHeap perturbed;
+        applied = calibratedFpcmRevision(p, cal, {}, [](const std::string&) { return true; }, "cal-heap", "2026-12-04");
+    }
+    ASSERT_TRUE(applied) << applied.message();
+    const json& r = applied.value();
+    // "from" is each original's revision before the copies were added; the originals are unchanged.
+    for (const std::string id : {"pzt5a-actuator", "pzt5a-patch"}) {
+        EXPECT_EQ(r.at("from").value(id, std::string()), before.at(id)) << id;
+        EXPECT_EQ(r.at("materialCopies").at(id).value("id", std::string()), id + "-cal-heap");
+    }
+    auto revised = fpcm::Workspace::fromJson(r.at("workspace"));
+    ASSERT_TRUE(revised) << revised.message();
+    EXPECT_EQ(revised.value().materials.size(), before.size() + 2);
+    for (const auto& [id, revision] : before) {
+        const fpcm::FieldResponsiveMaterial* m = revised.value().material(id);
+        ASSERT_NE(m, nullptr) << id;
+        EXPECT_EQ(m->revision(), revision) << id;
+    }
+    const fpcm::FieldResponsiveMaterial* copy = revised.value().material("pzt5a-actuator-cal-heap");
+    ASSERT_NE(copy, nullptr);
+    EXPECT_DOUBLE_EQ(copy->parameters.at("d31").value, -1.9e-10);
+    EXPECT_EQ(copy->calibration.status, "calibrated");
+    EXPECT_NE(copy->provenance.find(before.at("pzt5a-actuator")), std::string::npos) << copy->provenance;
 }
 
 TEST(FpcmLaboratory, CharacterizationReportsWhatTheMechanismsDoNotModel)

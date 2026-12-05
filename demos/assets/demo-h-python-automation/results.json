@@ -1,0 +1,59 @@
+{
+ "datasets": [],
+ "demonstration": "demo-h-python-automation",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "H. Python automation",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:45:38Z",
+  "mode": "unattended",
+  "profile": "demo-h-python-automation",
+  "profileVersion": "2",
+  "project": "examples/acoustics/b-linear-array.resonant",
+  "projectSha256": "df4f07b61397c107e3c7e5ae67b050859e000420d36d15ec37519fc887af203b",
+  "sequence": "demo-h-python-automation",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:45:34Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "field",
+   "numbers": {
+    "farPeakPa": 326.68170166015625,
+    "farPeakPointM": [
+     0.0,
+     0.0,
+     0.041
+    ],
+    "frequencyHz": 40000.0,
+    "gridSpacingM": 0.001,
+    "maxPointM": [
+     -0.021999999999999992,
+     0.0,
+     0.0050000000000000044
+    ],
+    "maxPressurePa": 412.5664367675781,
+    "nearFieldM": 0.008580799441922646
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the pressure at the target the script focused on against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 299.1 Pa (from the array's geometry), within 1 %",
+   "id": "script-focus",
+   "message": "299.114 Pa within [296.12, 302.11] Pa",
+   "passed": true,
+   "unit": "Pa",
+   "value": 299.1144328239875
+  }
+ ],
+ "version": 1
+}

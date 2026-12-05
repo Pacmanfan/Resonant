@@ -357,6 +357,23 @@
    ],
    "screenshots": [],
    "steps": 28
+  },
+  {
+   "id": "demo-u-cooperative-physical-network",
+   "name": "U. A Cooperative Physical Network",
+   "status": "available",
+   "project": "examples/distributed/can-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the four-node network on its map and one node inspected in its context",
+    "the field of independent operation and of coordinated operation",
+    "CAN-1's experiments A-F with their table, conclusions and limitations",
+    "the membranes' layer stiffness as a material state and the network's energy statement",
+    "CAN-1's study written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 20
   }
  ]
 }
