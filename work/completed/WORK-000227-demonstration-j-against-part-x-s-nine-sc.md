@@ -6,7 +6,7 @@
 **Requirements:** RES-META-034, RES-META-033
 **Evidence:** VER-000228, VER-000239
 **Test-Suites:** core, app
-**Test-Run:** 20261204T054456-1215991 20261204T063512-1495283 20261204T105659-2872961 20261204T115151-3176313
+**Test-Run:** 20261204T054456-1215991 20261204T063512-1495283 20261204T105659-2872961 20261204T115151-3176313 20261204T224039-445356
 
 ## Scope
 
@@ -36,6 +36,8 @@ Part X of Prompt 31: Demonstration J, the Energy-Focusing Metamaterial, in nine 
 - `StructureVisualization.TheDifferenceOfTwoExperimentsIsCellByCellOnOneGrid`: half the amplitude, a quarter of the energy: three quarters left, signed; other grids or frequencies refused.
 - `EnergyFocusingDemo.DemoJRunsFromACleanStateAndShowsEveryStepItsRequestLists`: the target's energy densities; the difference map registered, the lens above the uniform slab in the target; the geometry change run with rmax 2.5 mm and its gain below 0.8 of the design's (1.79 against 3.19 at 5 kHz in a scratch run of the analysis).
 - `EnergyFocusingDemo.DemoJThroughDemoStudioRecordsItsStepsCameraResultsComparisonScreenshotsVideoAndManifest`: twelve verifications, seventeen captures, the picture changes at the two new transitions.
+
+- Re-tested after the lead session stopped (2026-12-05): the branch was merged with master on 2026-12-05 (REQ-CHAT-20261128-122 and -180 had landed), and t2 20261204T224039-445356 passed on the merged tree (app/gui 294 cases, gui-demos 39; core unchanged since its last passing run).
 
 ## Regression impact and documentation
 
