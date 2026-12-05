@@ -479,6 +479,57 @@ class GateAndCommit(Base):
         cp = self.p.run("claim.py", "--complete-request", path, agent=A)
         self.assertEqual(cp.returncode, 9, cp.stdout + cp.stderr)
 
+    def test_completed_work_recovers_from_its_own_earlier_fail(self):
+        # Regression (REQ-CHAT-20261204-008, ADR-000322): drift reports a
+        # completed work item whose latest gate verdict is not PASS, and the
+        # gate fails on any drift FAIL. One FAIL verdict after completion made
+        # every later evaluation fail on its own earlier verdict, for good.
+        name = self.p.request("Add a kappa option to the demo")
+        path = self.p.claim(name, A)
+        work = self.p.work(name, A)
+        run = self.change_and_test(name, A, "hello kappa\n")
+        self.p.evidence(work, A, [run])
+        self.assertEqual(self.p.gate(work, A)[1]["verdict"], "PASS")
+        self.p.ok("work.py", "transition", work, "--to", "completed", agent=A)
+        self.p.ok("claim.py", "--complete-request", path, agent=A)
+        # A FAIL verdict after completion: the code changed after the run.
+        self.p.write("src/app.txt", "hello kappa, changed after completion\n")
+        self.assertEqual(self.p.gate(work, A)[1]["verdict"], "FAIL")
+        # The standalone drift audit still reports the FAIL verdict.
+        cp = self.p.run("drift_detect.py", "--json")
+        unverified = [f for f in json.loads(cp.stdout) if f["code"] == "UNVERIFIED_COMPLETION" and work in f["msg"]]
+        self.assertTrue(unverified, cp.stdout)
+        # The tested code is back: a fresh evaluation passes on its merits ...
+        self.p.write("src/app.txt", "hello kappa\n")
+        rc, gate = self.p.gate(work, A)
+        self.assertEqual(gate["verdict"], "PASS", gate["fails"])
+        # ... and every earlier verdict stays in the append-only record.
+        record = json.loads(self.p.read(f"evidence/gates/{work}.json"))
+        self.assertEqual([r["verdict"] for r in record["runs"]], ["PASS", "FAIL", "PASS"])
+
+    def test_the_gate_still_counts_other_work_items_verdicts(self):
+        # The exclusion covers only the evaluated item: a completed item whose
+        # latest verdict is FAIL still fails every other item's gate.
+        first = self.p.request("Add a lambda option to the demo")
+        path = self.p.claim(first, A)
+        w1 = self.p.work(first, A)
+        run = self.change_and_test(first, A, "hello lambda\n")
+        self.p.evidence(w1, A, [run])
+        self.assertEqual(self.p.gate(w1, A)[1]["verdict"], "PASS")
+        self.p.ok("work.py", "transition", w1, "--to", "completed", agent=A)
+        self.p.ok("claim.py", "--complete-request", path, agent=A)
+        self.p.write("src/app.txt", "hello lambda, changed after completion\n")
+        self.assertEqual(self.p.gate(w1, A)[1]["verdict"], "FAIL")
+        second = self.p.request("Document the lambda option")
+        path2 = self.p.claim(second, B)
+        self.p.ok("claim.py", "--own", path2, "--paths", "docs/requirements/demo.md", "--concurrent", agent=B)
+        self.p.write("docs/requirements/demo.md", self.p.read("docs/requirements/demo.md") + "\nLambda.\n")
+        w2 = self.p.work(second, B)
+        self.p.evidence(w2, B)
+        rc, gate = self.p.gate(w2, B)
+        self.assertEqual(gate["verdict"], "FAIL")
+        self.assertTrue(any("UNVERIFIED_COMPLETION" in f and w1 in f for f in gate["fails"]), gate["fails"])
+
     def test_code_change_without_a_run_fails_the_gate(self):
         name = self.p.request("Add a psi option to the demo")
         path = self.p.claim(name, A)

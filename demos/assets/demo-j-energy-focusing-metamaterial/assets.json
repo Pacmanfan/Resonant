@@ -24,11 +24,11 @@
    "width": 320
   },
   {
-   "bytes": 10954,
+   "bytes": 12886,
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "cc35bd9cc26f24203324edc2199bb8f6a0793facc63c675641a0b8f58f339a81",
+   "sha256": "bd129d32abf65b795cf6a6cd1678f1403ef347aa2ec0612fa6b1359d938423fe",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:50:25Z",
+  "finishedUtc": "2026-12-04T16:38:40Z",
   "mode": "unattended",
   "profile": "demo-j-energy-focusing-metamaterial",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
-  "projectSha256": "e63bfeaa19ce602c7f3486be6b172825b276616b70df8a45727436748489a918",
+  "projectSha256": "ea6e6186dde3b8d41e0cb1db4309f7cff90a5763eded7223075efe130056c416",
   "sequence": "demo-j-energy-focusing-metamaterial",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:44:54Z",
+  "startedUtc": "2026-12-04T16:31:15Z",
   "status": "completed",
   "window": [
    1600,

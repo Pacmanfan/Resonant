@@ -103,6 +103,32 @@ TEST(StructureVisualization, APlaneWavesDatasetsHoldItsClosedForms)
     EXPECT_EQ(materials.value().categories, std::vector<std::string>{"air"});
 }
 
+// REQ-CHAT-20261128-091 (Demonstration J, Scene 6): the energy density of a structure minus its reference geometry's,
+// cell by cell. A plane wave of half the amplitude holds a quarter of the energy density: the difference is three quarters
+// of the first's, everywhere; experiments on different grids or frequencies are not subtracted.
+TEST(StructureVisualization, TheDifferenceOfTwoExperimentsIsCellByCellOnOneGrid)
+{
+    const auto a = planeWave();
+    auto b = std::make_shared<fdtd::FocusResult>(*a);
+    for (auto& p : b->field)
+        p *= 0.5;
+    for (double& w : b->energy.values)
+        w *= 0.25;
+    const auto d = focusEnergyDifferenceDataset(a, b);
+    ASSERT_TRUE(d) << d.message();
+    for (size_t cell : {size_t(0), size_t(300), a->field.size() - 1})
+        EXPECT_NEAR(d.value().real(0, cell), 0.75 * a->energy.values[cell], 1e-12 * a->energy.values[cell]);
+    EXPECT_EQ(d.value().metadata.quantity.unit, "J/m^3");
+    // The other way round it is negative: a signed map.
+    EXPECT_LT(focusEnergyDifferenceDataset(b, a).value().real(0, 300), 0.0);
+    auto coarser = std::make_shared<fdtd::FocusResult>(*b);
+    coarser->nx = 48;
+    EXPECT_FALSE(focusEnergyDifferenceDataset(a, coarser));
+    auto higher = std::make_shared<fdtd::FocusResult>(*b);
+    higher->frequencyHz = 2.0 * kF;
+    EXPECT_FALSE(focusEnergyDifferenceDataset(a, higher));
+}
+
 TEST(StructureVisualization, TracersShowTheFluidsDisplacementAndSayTheyAreTracers)
 {
     const auto r = planeWave();

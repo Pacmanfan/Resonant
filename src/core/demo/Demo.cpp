@@ -79,7 +79,8 @@ const std::vector<std::string>& physicsCapabilities()
         // the `run` kinds
         "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
-        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "fpcm.evaluate", "distributed.evaluate",
+        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "metamaterial.difference",
+        "fpcm.evaluate", "distributed.evaluate",
         // the laboratory's operations (Demo L, and Demo G's calibration and validation: REQ-CHAT-20261128-047)
         "laboratory.import", "laboratory.compare", "laboratory.calibrate", "laboratory.validate", "laboratory.apply", "laboratory.preserve",
         "laboratory.report",
