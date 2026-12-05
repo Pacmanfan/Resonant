@@ -14,6 +14,7 @@
 #include "demo/Package.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
@@ -80,7 +81,16 @@ protected:
     }
     DemoController& demos() { return window_->demos(); }
     DemoStudioPanel& panel() { return window_->demoStudioPanel(); }
-    QTemporaryDir out_;
+    // The user's own files lie outside Resonant's resources (the source tree of a development build), or they
+    // are resources: the test runner's TMPDIR may be inside the checkout (scripts/run_tests.py scratch_root keeps
+    // socket paths short), and then the system's /tmp is used (REQ-AUTO-20261202-002).
+    static QString outsideResources()
+    {
+        const QString temp = QFileInfo(QDir::tempPath()).canonicalFilePath();
+        const QString source = QFileInfo(QStringLiteral(RESONANT_SOURCE_DIR)).canonicalFilePath();
+        return temp == source || temp.startsWith(source + QLatin1Char('/')) ? QStringLiteral("/tmp") : temp;
+    }
+    QTemporaryDir out_{outsideResources() + QStringLiteral("/resonant-demo-packages-XXXXXX")};
     std::unique_ptr<MainWindow> window_;
 };
 

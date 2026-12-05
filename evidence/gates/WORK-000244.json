@@ -1,0 +1,63 @@
+{
+ "work": "WORK-000244",
+ "runs": [
+  {
+   "at": "2026-12-05T05:56:27.930784+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000244",
+   "request": "2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+   "request_id": "REQ-AUTO-20261202-002",
+   "request_fingerprint": "e33d50cba0e2e8bc48cbcbaa281cf7874a1396569ad8afb61f64b9d3ad5b8234",
+   "request_code_paths": [
+    "python/tests/test_automation_api.py",
+    "tests/app/test_demo_packages.cpp",
+    "tests/core/test_demo_package.cpp"
+   ],
+   "test_runs": [
+    "20261205T004947-1719656"
+   ],
+   "evidence": [
+    "VER-000253"
+   ],
+   "head": "ff99a30c3cf54614eff17a02c56e316087c8b0da",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [
+    "the request's code changed after test run 20261205T004952-1722493: re-run scripts/run_tests.py --request <file> and link the new run (REQ-DEVOPS-046)"
+   ],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261205T004952-1722493: PASS (tier t1, affected scope) \u2014 does not include tier t2"
+   ],
+   "passes": 12
+  },
+  {
+   "at": "2026-12-05T06:13:17.588505+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000244",
+   "request": "2026-12-02-the-desktop-application-s-auto-req-auto-20261202-002.md",
+   "request_id": "REQ-AUTO-20261202-002",
+   "request_fingerprint": "e33d50cba0e2e8bc48cbcbaa281cf7874a1396569ad8afb61f64b9d3ad5b8234",
+   "request_code_paths": [
+    "python/tests/test_automation_api.py",
+    "tests/app/test_demo_packages.cpp",
+    "tests/core/test_demo_package.cpp"
+   ],
+   "test_runs": [
+    "20261205T004947-1719656"
+   ],
+   "evidence": [
+    "VER-000253"
+   ],
+   "head": "269391d4becac31ad5bba44ec6e798fcc49b0603",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "11 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261205T010644-1869800: PASS (tier t1, all scope) \u2014 does not include tier t2"
+   ],
+   "passes": 13
+  }
+ ]
+}
