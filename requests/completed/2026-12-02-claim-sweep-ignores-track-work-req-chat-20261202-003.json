@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261202-003",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "HIGH",
+  "created": "2026-12-02T12:24:52-05:00",
+  "created_utc": "2026-12-02T17:24:52+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Claim sweep ignores track worktrees and can orphan a dead owner's work: devsys.py status and claim.py --sweep report 'owner DEAD; nothing uncommitted: safe to requeue' for claims whose uncommitted work sits in a separate git worktree, and --sweep --apply would then requeue the request, archive the claim and free its paths. Cause (confirmed 2026-12-02 by the sweep track): scripts/agent_process.py sweep() computes pending = uncommitted_owned_paths(root, c, ...) (line ~1504), which runs git status only in the checkout the sweep is invoked from (path_is_modified -> git() with cwd=checkout_root(root)); the claim's worktree field is set only by claim.py --create-worktree and is ignored by uncommitted_owned_paths anyway. The interrupted-claim branch (lines ~1515-1524) has the same flaw, and commits on an unmerged track branch also count as nothing pending. Demonstrated on a live claim with 31 owned paths: 0 uncommitted seen from the main checkout, 26 from its worktree. On 2026-12-02 the sweep reported all 24 claims of the stopped pipeline as safe to requeue while about 5000 lines of their work were uncommitted in 12 worktrees. Expected: the sweep and status check every worktree of the repository (git worktree list, or the claim's recorded worktree) and count unmerged commits on the owner's branch before calling a claim safe to requeue or dropping it; claim.py records the worktree a claim works in; tests cover a DEAD owner whose work is only in another worktree.",
+  "file": "requests/inbox/2026-12-02-claim-sweep-ignores-track-work-req-chat-20261202-003.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "7baae691f434f85e453abe39d19b07fed4ee189ebc954c16eab28ae05f926879",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "PROCESS-CHANGE",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as process-change: claim.py, scripts/agent_process.py",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "scripts/agent_process.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Cause (confirmed 2026-12-02 by the sweep track): scripts/agent_process.py sweep() computes pending = uncommitted_owned_paths(root, c, ...) (line ~1504), which runs git status only in the checkout the "
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "claim.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Cause (confirmed 2026-12-02 by the sweep track): scripts/agent_process.py sweep() computes pending = uncommitted_owned_paths(root, c, ...) (line ~1504), which runs git status only in the checkout the "
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "claim.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: the sweep and status check every worktree of the repository (git worktree list, or the claim's recorded worktree) and count unmerged commits on the owner's branch before calling a claim safe"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 3,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000245"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:14:11.742555+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000245",
+        "at": "2026-12-05T04:14:03.695399+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9d09192a7b7ead30abc1d495c383e43517161541c236d7e84ab0f77db7ba3d1e",
+        "test_runs": [
+          "20261204T230530-614254"
+        ]
+      }
+    ]
+  }
+}
