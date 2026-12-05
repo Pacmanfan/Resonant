@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261130-017",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:16-05:00",
+  "created_utc": "2026-11-30T20:32:16+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Inverse design of trapping fields (Prompt 40 stage 7): add an optimization adapter that designs source phases and amplitudes (and the frequency where allowed) for target trap positions through the Gor'kov potential and the simulated particle assembly, with multiobjective runs (assembly time, position error, energy, stability, collisions) and infeasible targets reported with their binding limit; the optimizer never assigns particle positions.",
+  "file": "requests/inbox/2026-11-30-inverse-design-of-trapping-fie-req-chat-20261130-017.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 7 of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "ea714c2482f2211ea4fdb6b18384693dac1222f44cb3153e0067a5c651c1ae8b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inverse design of trapping fields (Prompt 40 stage 7): add an optimization adapter that designs source phases and amplitudes (and the frequency where allowed) for target trap positions through the Gor"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inverse design of trapping fields (Prompt 40 stage 7): add an optimization adapter that designs source phases and amplitudes (and the frequency where allowed) for target trap positions through the Gor"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000260"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T12:37:44.747499+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000260",
+        "at": "2026-12-05T12:37:40.942801+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6ee97888d04da9b13778bbe58e8a2fc4096d2f5d588f7006cc0311ea78b6fc96",
+        "test_runs": [
+          "20261205T073054-3384602"
+        ]
+      }
+    ]
+  }
+}
