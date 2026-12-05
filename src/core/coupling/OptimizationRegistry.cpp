@@ -9,6 +9,7 @@
 #include "coupling/HarvesterOptimization.h"
 #include "coupling/MatterAdapter.h"
 #include "coupling/ProgrammableOptimization.h"
+#include "coupling/TrappingOptimization.h"
 #include "electromagnetics/EmOptimization.h"
 #include "mechanics/MechanicalOptimization.h"
 
@@ -27,6 +28,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     registerProgrammableOptimization(registry);
     registerHarvesterOptimization(registry);
     registerInverseDesignOptimization(registry);
+    registerTrappingOptimization(registry);
 }
 
 }  // namespace resonant::coupling

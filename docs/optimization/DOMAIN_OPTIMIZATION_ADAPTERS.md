@@ -157,3 +157,39 @@ against an operation's reference.
   network for an operation);
 - the switch energy and the setting repeatability are stated figures;
 - an optimized configuration is a prediction, not a validated device.
+
+## Trapping fields (`acoustic.trapping`, `src/core/coupling/TrappingOptimization`)
+
+Requirements: RES-VMF-047..049, RES-OPT-026; ADR-000293. Details:
+`docs/physics/TRAPPING_INVERSE_DESIGN.md`.
+
+**Variables:** `array/<i>/amplitude` (Pa at 1 m, each array's elements, up to
+the rated drive) and `frequency` (Hz, only with a configured frequency
+range). The element phases are designed for the targets inside every
+evaluation. No position is a variable.
+
+**Quantities:** `targets.feasible`, `trap.held`, `trap.positionError`,
+`trap.offset`, `trap.stiffness`, `trap.holdingRatio`, `trap.depth`,
+`trap.sideTraps`, `field.peakPressure`, `power.radiated`; the assembly model
+adds `assembly.positionError`, `.meanError`, `.time`, `.placed`, `.lost`,
+`.collisions`, `.energy` and `.stiffness`.
+
+| Model | Fidelity | Notes |
+|---|---|---|
+| `trapping.gorkov` | analytical | the drive designed for the targets (Gor'kov force balance and stiffness eigenvalues), its traps found in the field |
+| `trapping.assembly` | reduced | the particles integrated through capture, move and hold, the drive designed at every update |
+
+**Required constraints:** `targets.feasible >= 1` (the targets violate no
+binding limit: resolution, region, validity, trap force) and `trap.held >= 1`.
+
+**Template:** `acoustic.trapping.amplitudes`, the radiated power against the
+weakest trap's stiffness for two traps of the reference levitator (NSGA-II),
+validated by the assembly model.
+
+**Limits:**
+- the arrays are two opposed arrays, and per-element amplitudes are not
+  variables;
+- the model is free-field point sources with Gor'kov's small-sphere force;
+- the power is the radiated acoustic power, not the electrical input;
+- a design is a prediction, not a built rig.
+

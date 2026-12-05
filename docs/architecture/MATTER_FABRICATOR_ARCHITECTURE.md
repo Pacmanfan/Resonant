@@ -319,6 +319,16 @@ field and the particle dynamics. Multiobjective runs use NSGA-II; infeasible
 targets (traps closer than the field can resolve, weight above the trap force)
 are reported as infeasible with the binding limit.
 
+**Implemented** (REQ-CHAT-20261130-017, `docs/physics/TRAPPING_INVERSE_DESIGN.md`): the adapter
+`acoustic.trapping` in `coupling/TrappingOptimization`.
+- **Variables:** each array's amplitude, and the frequency where a range is given; the phases are
+  designed inside each evaluation.
+- **Models:** `trapping.gorkov` (the designed drive's traps) and `trapping.assembly` (the particles
+  integrated).
+- **Feasibility:** `trappingFeasibility` checks the resolution, the region, the model's validity and the
+  trap force against the rated amplitude.
+- **Template:** `acoustic.trapping.amplitudes`.
+
 ## 6. Fabrication: from assembly to permanent structure (stage 6)
 
 There is **one** fabrication and consolidation architecture: the frame of
@@ -436,7 +446,7 @@ reference tests and its evidence.
 | Assembly, VMA-1 | implemented, Level 2: targets, field programs with drives designed from the radiation force at every update, metrics from the trajectories, stability after the field's removal, the VMA-1 study with its reductions (stage 5, REQ-CHAT-20261130-015, `docs/physics/ACOUSTIC_ASSEMBLY.md`) |
 | Fabrication record, stability after removal | implemented: the frame's four-part record for an assembly (feedstock, field program, consolidation none modelled, final structure) with evidence origins, its process state in `materialstate`; the decay after removal (a fall in air, sedimentation in a liquid) with the one-dimensional reference; no consolidation mechanism recorded without its model (stage 6, REQ-CHAT-20261130-016, `docs/physics/FABRICATION_RECORD.md`) |
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
-| Inverse design of trapping fields | planned (stage 7) |
+| Inverse design of trapping fields | implemented: the `acoustic.trapping` adapter (the arrays' amplitudes and, where allowed, the frequency; phases designed in each evaluation; no position a variable), the Gor'kov and assembly models, NSGA-II runs with the front checked by the assembly, infeasible targets with their binding limit (stage 7, REQ-CHAT-20261130-017, `docs/physics/TRAPPING_INVERSE_DESIGN.md`) |
 | Matter Fabricator Studio, Demo W | planned (stages 8, 9) |
 
 ## 11. Literature named by this page

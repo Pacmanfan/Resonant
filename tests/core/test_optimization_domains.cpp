@@ -432,6 +432,8 @@ TEST(OptimizationAdapters, CapabilitiesAreExplicitAndPromotionWritesOnlyTheBound
     std::set<std::string> domains;
     for (const ProblemTemplate& t : AdapterRegistry::instance().templates())
         domains.insert(t.adapterId);
-    // + the harvester's template (REQ-CHAT-20261128-118), the inverse design of physical computation's (REQ-CHAT-20261128-167)
-    EXPECT_EQ(domains, (std::set<std::string>{"acoustic", "mechanical", "electromagnetic", "conversion.energy-harvester", "computing.inverse-design"}));
+    // + the harvester's template (REQ-CHAT-20261128-118), the inverse design of physical computation's (REQ-CHAT-20261128-167),
+    // the trapping field's (REQ-CHAT-20261130-017)
+    EXPECT_EQ(domains, (std::set<std::string>{"acoustic", "mechanical", "electromagnetic", "conversion.energy-harvester", "computing.inverse-design",
+                                              "acoustic.trapping"}));
 }

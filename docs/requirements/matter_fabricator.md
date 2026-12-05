@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..046`
+**Owner of:** `RES-VMF-001..049`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -455,3 +455,39 @@ field as anything but a temporary arrangement held by the field, contains a bond
 consolidation step (O7-O10) or an operation outside the frame's, names no model for a step, or gives an
 evidence origin other than stated, simulated or measured. No process kind is added to `matter/Manufacturing`.
 *Verification:* `FabricationRecord.NoConsolidationMechanismWithoutItsModel`.
+
+### RES-VMF-047 — An optimization adapter for trapping fields (REQ-CHAT-20261130-017)
+The optimization framework has an adapter, `acoustic.trapping`, registered in `coupling/OptimizationRegistry`,
+that designs the drive of two opposed phased arrays for target trap positions. Its variables are what the rig can
+set: each array's element amplitude (up to the elements' rated drive) and, only where the configuration gives a
+frequency range, the frequency. The element phases are designed for the targets inside every evaluation (the
+phase-only design of RES-VMF-034: the Gor'kov force balance with the buoyant weight and the stiffness's
+eigenvalues), so a candidate is a drive the arrays can be programmed with. No variable is a particle or trap
+position: the traps are found in the computed field and the assembly model integrates the particles from their
+start. Two models: `trapping.gorkov` (the designed drive's traps at the targets - position error, equilibrium
+offset, weakest stiffness eigenvalue, smallest holding ratio and depth, side traps near the targets, peak pressure,
+radiated power) and `trapping.assembly` (also the particles integrated through capture, move and hold with the
+drive designed at every update - position errors, assembly time, particles placed and lost, collisions, control
+energy, holding stiffness). An unknown binding is not a design; a configuration that cannot be stated is refused.
+*Verification:* `TrappingOptimization.TheAdapterDesignsTheDriveAndNeverAssignsAPosition`.
+
+### RES-VMF-048 — Multiobjective inverse design
+Multiobjective runs use NSGA-II over the adapter's quantities: the radiated power against the weakest trap's
+stiffness, and on the assembly model the assembly time against the control energy with the position error
+constrained (position error, stability, collisions and energy are all objectives or constraints a problem can
+choose). The Pareto front is checked by the assembly model (the problem's validation model). A template
+(`acoustic.trapping.amplitudes`) states the first trade for two traps of the reference levitator.
+*Verification:* `TrappingOptimization.MultiobjectiveRunsTradeTheDriveAgainstStiffnessAndAssembly`.
+
+### RES-VMF-049 — Infeasible targets reported with their binding limit
+Before any search the targets are checked, and each violated limit is reported with the targets it concerns, its
+value, its bound and a statement:
+- resolution: two targets closer than half the shortest wavelength the frequency can take;
+- region: a target less than half a wavelength in front of an array or beside its aperture;
+- validity: the particle outside the radiation model's validity at a frequency the problem can take;
+- trap force: the buoyant weight above the largest holding force of a trap designed at the target alone at the
+  elements' rated amplitude, with the amplitude it would need (a necessary condition: several traps share the
+  drive).
+The adapter requires every problem to hold the targets feasible and every target holding its particle, so no
+candidate of infeasible targets, and no drive that does not hold every particle, is reported as feasible.
+*Verification:* `TrappingOptimization.InfeasibleTargetsAreReportedWithTheirBindingLimit`.

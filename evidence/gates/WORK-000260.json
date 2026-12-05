@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000260",
+ "runs": [
+  {
+   "at": "2026-12-05T12:37:40.942801+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000260",
+   "request": "2026-11-30-inverse-design-of-trapping-fie-req-chat-20261130-017.md",
+   "request_id": "REQ-CHAT-20261130-017",
+   "request_fingerprint": "6ee97888d04da9b13778bbe58e8a2fc4096d2f5d588f7006cc0311ea78b6fc96",
+   "request_code_paths": [
+    "src/core/coupling/OptimizationRegistry.cpp",
+    "src/core/coupling/TrappingOptimization.cpp",
+    "src/core/coupling/TrappingOptimization.h",
+    "tests/app/test_optimization_ui.cpp",
+    "tests/core/test_optimization_domains.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_trapping_optimization.cpp"
+   ],
+   "test_runs": [
+    "20261205T073054-3384602"
+   ],
+   "evidence": [
+    "VER-000265"
+   ],
+   "head": "2ae01836c8f3a9eeba1753128c30d6934222c5ac",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

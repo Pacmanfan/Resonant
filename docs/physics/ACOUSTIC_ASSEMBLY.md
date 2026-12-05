@@ -226,8 +226,8 @@ stable material structure**. It falls apart within 5 ms of the field's removal.
   rest (no acoustic streaming, no hydrodynamic interaction between particles); no secondary radiation
   forces between particles; frictionless contact.
 - **Drives.** Phase-only, at the arrays' amplitudes, designed for the traps' intended positions at each
-  update. Amplitudes, frequency and the assembly itself as an objective are stage 7
-  (REQ-CHAT-20261130-017).
+  update. The arrays' amplitudes, the frequency and the assembly itself as an objective are designed
+  by the optimization adapter of stage 7 (`TRAPPING_INVERSE_DESIGN.md`).
 - **Control energy.** The radiated acoustic power, not the electrical input.
 - **Consolidation.** None: no model of fusing, bonding or sintering beads is validated.
 - **No measurement.** No measured assembly is compared; the study is a computation.
