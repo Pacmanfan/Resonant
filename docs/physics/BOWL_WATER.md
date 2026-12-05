@@ -86,8 +86,9 @@ rigid bottom and the free surface at zero potential (a series in I_n(kappa r) co
 Each further metre of depth adds 10.05306 kg/m, against the two-dimensional interior limit
 rho pi R^2 / n = 10.05310 kg/m.
 
-**The reference bowl** (`SingingBowl::reference()` on a 12 x 32 mesh, whose frequencies are about
-1 % above the default mesh's), water as Terwagne and Bush state it:
+**The reference bowl** (`SingingBowl::reference()` on a 12 x 32 mesh, whose frequencies are 1.3 to
+2.3 % above the default mesh's: its long elements on the curved wall are too stiff, and its results
+carry the warning, an estimated 1.6 %; RES-MECH-025), water as Terwagne and Bush state it:
 
 | Fill | Water | Waterline radius | (2, 0) | mu | French | (3, 0) | (4, 0) |
 |---|---|---|---|---|---|---|---|

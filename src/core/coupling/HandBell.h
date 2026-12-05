@@ -94,6 +94,7 @@ struct HandBellModes {
     std::vector<HandBellMode> modes;
     int strikeNode = -1;     // the mesh node the clapper meets
     Vec3 strikeNormal = Vec3::Zero();  // into the bell's wall at that node (the clapper's direction)
+    mechanics::CurvedWallCheck curvedWall;  // the mesh's curved walls (RES-MECH-025), stated in the assumptions
     std::vector<std::string> assumptions;
     nlohmann::json toJson() const;  // without the shapes
 };

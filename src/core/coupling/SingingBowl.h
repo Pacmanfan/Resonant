@@ -66,9 +66,6 @@ struct SingingBowl {
     int elementsAlong = 24, elementsAround = 64, elementsThrough = 2;
 
     Status validate() const;
-    // The longest element edge along the meridian or around the axis, in local wall thicknesses (on
-    // the outer face). Above 5, the results carry a warning.
-    double elementAspect() const;
     // The meridian the mesh uses: the profile, or the one the dimensions generate (41 points evenly
     // spaced along it).
     std::vector<std::array<double, 2>> meridian() const;
@@ -111,7 +108,7 @@ struct SingingBowlModes {
     mechanics::LayeredMesh mesh;
     std::vector<RevolvedMode> modes;
     int bodyModes = 0;        // rigid, or on the cushion
-    double elementAspect = 0.0;  // SingingBowl::elementAspect()
+    mechanics::CurvedWallCheck curvedWall;  // the mesh's curved walls (RES-MECH-025), stated in the assumptions
     double mass = 0.0;        // kg
     double bounceFrequency = 0.0;  // Hz, sqrt(k / M) / (2 pi) on a cushion; 0 when free
     int springs = 0;          // the cushion's springs

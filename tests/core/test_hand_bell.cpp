@@ -11,6 +11,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+
 #include <cmath>
 #include <complex>
 #include <filesystem>
@@ -99,6 +101,27 @@ TEST(HandBell, TheReferenceBellsModesAreClassifiedAndConverge)
             break;
         }
     EXPECT_NEAR(fineFirst / first->frequency, 1.0, 0.02);
+    // The wall's curvature against its elements (RES-MECH-025). This coarse mesh (10 x 24 x 1, uniform
+    // along) is about 3.3 % too stiff by the check's estimate - the first reference mesh's prime and
+    // (3, 0) pair were 2.7 % and 3.6 % above a converged one (docs/physics/ELECTRIC_BELL.md) - and is
+    // warned, its longest bow along the meridian at the shoulder; the reference mesh (20 x 48 x 2,
+    // graded) is estimated at 0.17 % and not warned.
+    const auto& curved = modes.value().curvedWall;
+    std::printf("coarse bell: beta %.2f at most, estimated %+.2f %% (%s)\n", curved.beta, 100 * curved.stiffening, curved.direction.c_str());
+    EXPECT_NEAR(curved.stiffening, 0.033, 0.003);
+    EXPECT_EQ(curved.direction, "along the meridian");
+    ASSERT_FALSE(curved.warning.empty());
+    EXPECT_NE(std::find(modes.value().assumptions.begin(), modes.value().assumptions.end(), curved.warning), modes.value().assumptions.end());
+    {
+        const HandBell reference = HandBell::reference();
+        auto body = handBellBody(reference);
+        ASSERT_TRUE(body.ok()) << body.message();
+        auto mesh = mechanics::meshLayeredGeometry(body.value());
+        ASSERT_TRUE(mesh.ok()) << mesh.message();
+        const auto check = mechanics::checkCurvedWall(body.value(), mesh.value());
+        EXPECT_LT(check.stiffening, 0.0025);
+        EXPECT_TRUE(check.warning.empty());
+    }
     EXPECT_GE(modes.value().strikeNode, 0);
     EXPECT_NEAR(modes.value().strikeNormal.norm(), 1.0, 1e-12);
     // The ringing reuses given modes only when they are the ones it would compute: the lowest

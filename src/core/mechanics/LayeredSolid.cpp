@@ -943,6 +943,140 @@ Result<Eigen::VectorXd> layeredLoadVector(const LayeredBody& body, const Layered
     return layeredLoads(body, mesh, loads);
 }
 
+CurvedWallCheck checkCurvedWall(const LayeredBody& body, const LayeredMesh& mesh)
+{
+    CurvedWallCheck out;
+    const StructuralModel& model = mesh.structure;
+    // The twelve edges of a 20-node element: each mid-side node (one natural coordinate zero) between
+    // the two corners that differ from it in that coordinate only.
+    const auto& xi = solid20NaturalCoordinates();
+    std::vector<std::array<int, 3>> edges;
+    for (int q = 0; q < 20; ++q) {
+        const auto& c = xi[size_t(q)];
+        int zero = -1;
+        for (int d = 0; d < 3; ++d)
+            if (c[size_t(d)] == 0)
+                zero = d;
+        if (zero < 0)
+            continue;
+        std::array<int, 3> edge{-1, q, -1};
+        for (int p = 0; p < 20; ++p) {
+            const auto& e = xi[size_t(p)];
+            bool same = e[size_t(zero)] != 0;
+            for (int d = 0; d < 3; ++d)
+                same = same && (d == zero || e[size_t(d)] == c[size_t(d)]);
+            if (same)
+                edge[e[size_t(zero)] < 0 ? 0 : 2] = p;
+        }
+        if (edge[0] >= 0 && edge[2] >= 0)
+            edges.push_back(edge);
+    }
+    // The wall a layer bends with: it and the layers perfectly bonded to it (no debonded region).
+    const size_t layers = body.layers.size();
+    auto bonded = [&](size_t i) {
+        return i < body.interfaces.size() && body.interfaces[i].mechanical == InterfaceMechanics::PerfectBonding &&
+               body.interfaces[i].debonded.empty();
+    };
+    std::vector<std::pair<size_t, size_t>> wall(layers);
+    for (size_t l = 0; l < layers; ++l) {
+        size_t a = l, b = l;
+        while (a > 0 && bonded(a - 1))
+            --a;
+        while (b + 1 < layers && bonded(b))
+            ++b;
+        wall[l] = {a, b};
+    }
+    Vec3 worstAlong = Vec3::Zero();
+    double volume = 0.0, weighted = 0.0;
+    const size_t count = std::min(mesh.elementLayer.size(), model.elements.size());
+    for (size_t e = 0; e < count && model.kind == ElementKind::Solid20; ++e) {
+        const size_t layer = size_t(mesh.elementLayer[e]);
+        if (layer >= layers || e >= mesh.elementParameter.size())
+            continue;
+        const auto& p = mesh.elementParameter[e];
+        double t = 0.0;
+        for (size_t l = wall[layer].first; l <= wall[layer].second; ++l)
+            t += body.layers[l].thickness.at(p[0], p[1]);
+        if (!(t > 0.0))
+            continue;
+        const Element& element = model.elements[e];
+        auto corner = [&](int i) -> const Vec3& { return model.nodes[size_t(element.nodes[size_t(i)])]; };
+        // The element's volume from its corners, six tetrahedra about the diagonal 0-6 (a wedge's collapsed ones are empty).
+        constexpr int tetrahedra[6][4] = {{0, 1, 2, 6}, {0, 2, 3, 6}, {0, 3, 7, 6}, {0, 7, 4, 6}, {0, 4, 5, 6}, {0, 5, 1, 6}};
+        double v = 0.0;
+        for (const auto& k : tetrahedra)
+            v += std::abs((corner(k[1]) - corner(k[0])).dot((corner(k[2]) - corner(k[0])).cross(corner(k[3]) - corner(k[0])))) / 6.0;
+        double largest = 0.0;
+        for (const auto& edge : edges) {
+            const Vec3& a = model.nodes[size_t(element.nodes[size_t(edge[0])])];
+            const Vec3& m = model.nodes[size_t(element.nodes[size_t(edge[1])])];
+            const Vec3& b = model.nodes[size_t(element.nodes[size_t(edge[2])])];
+            const double length = (b - a).norm();
+            if (!(length > 0.0))
+                continue;  // collapsed (a wedge at an axis)
+            const Vec3 along = (b - a) / length;
+            Vec3 bow = m - 0.5 * (a + b);
+            bow -= bow.dot(along) * along;
+            const double sagitta = bow.norm(), beta = 8.0 * sagitta / t;
+            largest = std::max(largest, beta);
+            if (beta > out.beta) {
+                out.beta = beta;
+                out.element = int(e);
+                out.parameter = p;
+                out.edgeLength = length;
+                out.sagitta = sagitta;
+                out.thickness = t;
+                worstAlong = along;
+            }
+        }
+        volume += v;
+        weighted += v * largest * largest;
+    }
+    out.meanBetaSquared = volume > 0.0 ? weighted / volume : 0.0;
+    out.stiffening = kCurvedWallStiffening * out.meanBetaSquared;
+    // beta goes as the square of an edge's length: K times as many elements divide beta^2 by K^4.
+    const double limitSquared = kCurvedWallLimit / kCurvedWallStiffening;
+    out.refinement = out.meanBetaSquared > limitSquared ? std::pow(out.meanBetaSquared / limitSquared, 0.25) : 1.0;
+    char text[720];
+    if (out.element < 0 || out.beta < 1e-9) {
+        out.statement = "curved walls: no element edge is curved (beta 0); a flat wall of 20-node elements does not lock";
+        return out;
+    }
+    // Which way the edge runs on the reference surface, in words.
+    std::string& direction = out.direction;
+    direction = "along the surface";
+    {
+        Vec3 point, normal, tangentU;
+        body.surface.evaluate(out.parameter[0], out.parameter[1], point, normal, tangentU);
+        const bool alongU = std::abs(worstAlong.dot(tangentU)) > std::sqrt(0.5);
+        using K = ReferenceSurface::Kind;
+        switch (body.surface.kind) {
+        case K::Cylinder: direction = alongU ? "around" : "along the axis"; break;
+        case K::Sphere:
+        case K::Revolution: direction = alongU ? "along the meridian" : "around"; break;
+        case K::Plane: direction = alongU ? "along u" : "along v"; break;
+        }
+    }
+    std::snprintf(text, sizeof(text),
+                  "curved walls of 20-node elements: beta = 8 s / t is %.2f at most (an edge %.3g mm long %s bows %.3g mm out of its chord "
+                  "on a wall %.3g mm thick, at u %.2f, v %.2f) and its mean square %.3g; the bending frequencies are estimated %.2g %% high "
+                  "by membrane locking (3 %% of the mean square, measured; RES-MECH-025)",
+                  out.beta, out.edgeLength * 1e3, direction.c_str(), out.sagitta * 1e3, out.thickness * 1e3, out.parameter[0], out.parameter[1],
+                  out.meanBetaSquared, 100.0 * out.stiffening);
+    out.statement = text;
+    if (out.stiffening >= kCurvedWallLimit) {
+        std::snprintf(text, sizeof(text),
+                      "warning: the 20-node elements are long on a curved wall and too stiff in bending (membrane locking): the bending "
+                      "frequencies are about %.2g %% too high (the lowest modes rise least); beta = 8 s / t is %.2f at most (an edge %.3g mm "
+                      "long %s on a wall %.3g mm thick, at u %.2f, v %.2f). About %.1f times as many elements %s bring it below %.0f %%; "
+                      "more elements through the wall do not help (RES-MECH-025)",
+                      100.0 * out.stiffening, out.beta, out.edgeLength * 1e3, direction.c_str(), out.thickness * 1e3, out.parameter[0],
+                      out.parameter[1], out.refinement, direction.c_str(), 100.0 * kCurvedWallLimit);
+        out.warning = text;
+    }
+    return out;
+}
+
 std::optional<double> LayeredStaticResult::maxFailureIndex(int interface) const
 {
     std::optional<double> worst;
@@ -972,6 +1106,8 @@ Result<LayeredStaticResult> solveLayeredStatic(const LayeredBody& body, const La
     StructuralModel& m = out.mesh.structure;
     out.fidelity = fidelityOf(body);
     out.assumptions = out.mesh.assumptions;
+    if (const CurvedWallCheck curved = checkCurvedWall(body, out.mesh); !curved.warning.empty())
+        out.warnings.push_back(curved.warning);
     auto f = layeredLoads(body, out.mesh, loads);
     if (!f)
         return R::failure(f.message());
@@ -1304,6 +1440,9 @@ Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const Laye
     out.mesh = std::move(meshed.value());
     out.fidelity = fidelityOf(body) + "; free vibration";
     out.assumptions = out.mesh.assumptions;
+    out.curvedWall = checkCurvedWall(body, out.mesh);
+    if (!out.curvedWall.warning.empty())
+        out.warnings.push_back(out.curvedWall.warning);
     bool debonded = false;
     for (const auto& i : body.interfaces)
         debonded = debonded || !i.debonded.empty();

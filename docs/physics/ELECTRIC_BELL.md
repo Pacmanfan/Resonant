@@ -748,6 +748,19 @@ than on the first mesh (tens of seconds), so the demonstration's ringing reuses
 the modes of its first part instead of solving them again. Unit tests that quote
 no number from the mesh use the first mesh for speed (`tests/core/HandBellFixture.h`).
 
+Why the first mesh was high (REQ-CHAT-20261130-022, RES-MECH-025,
+`../mechanics/LAYERED_SOLIDS.md`): 20-node elements on a curved wall are too
+stiff in bending when an edge is long against `sqrt(R t)`, `R` its radius of
+curvature and `t` the wall. The first mesh's uniform elements bow out of their
+chords at the shoulder by up to `beta = 8 s / t = 1.85` (along the meridian);
+the volume-weighted mean of `beta^2` estimates its modes 3.3 % high, as they
+were (the prime 2.7 %, the (3, 0) pair 3.6 %). The reference mesh's graded
+elements have `beta` 0.40 at most and an estimate of 0.17 %. The bell's modes
+state the check in their assumptions and warn from an estimated 1 %: the first
+mesh, still used by the unit tests, carries that warning. One element through
+the wall or three changes nothing that matters (the table: 48 × 20 × 3 against
+× 2 is within 0.1 %).
+
 The clapper (steel, 6 mm radius, 7 g, 1 m/s) is in contact for about 45 µs;
 of its 3.5 mJ about 2.4 mJ stay in the bell, the rest is its rebound.
 

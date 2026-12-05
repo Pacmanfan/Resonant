@@ -33,7 +33,7 @@ The bowl is refused, with the reason, when:
 - the loss factor is negative or above 0.1;
 - the support is unknown;
 - the cushion has no stiffness or reaches past the rim;
-- there is one element through the wall;
+- there is no element through the wall (one is enough: see "Mesh and its uncertainty");
 - the number of elements around is not a multiple of 8 (16 or more).
 
 A bowl is written and read as `resonant.singing-bowl` version 1.
@@ -82,14 +82,27 @@ The free reference bowl, 24 modes:
 
 ## Mesh and its uncertainty
 
-20-node elements through a thin curved wall stiffen when they are much longer than the wall is
-thick (REQ-CHAT-20261130-022). The default mesh keeps every element within 2.1 wall thicknesses
-along and around. A mesh half as fine again (32 x 96, 1.4 thicknesses) lowers the singing
-frequencies by 0.095 % (2, 0), 0.132 % (3, 0) and 0.173 % (4, 0). Three elements through the wall
-change them by under 0.02 %. A mesh of 16 x 32 (4.2 thicknesses) is 1.0 %, 1.5 % and 2.1 % high.
+20-node elements on a curved wall are too stiff in bending when their edges along the curve are
+long against the wall: the stiffening is governed by `beta = L^2 / (R t)` - an edge's length
+squared over its radius of curvature and the wall's thickness - and grows as about `3 beta^2` per
+cent (REQ-CHAT-20261130-022, RES-MECH-025, `../mechanics/LAYERED_SOLIDS.md`). Around the bowl
+`beta` is largest at the rim. The default mesh (24 x 64 x 2) has `beta` 0.21 at most and an
+estimated stiffening of 0.10 %: a mesh half as fine again (32 x 96) lowers the singing frequencies
+by 0.095 % (2, 0), 0.132 % (3, 0) and 0.173 % (4, 0). Coarser meshes against the default:
 
-The longest element, in local wall thicknesses, is reported as `elementAspect`. Above 5, the
-results carry a warning that the frequencies may be several per cent high.
+| Mesh | beta at most | estimated | (2, 0) | (3, 0) | (4, 0) |
+|---|---|---|---|---|---|
+| 16 x 32 x 2 | 0.82 | +1.6 % | +1.0 % | +1.5 % | +2.1 % |
+| 12 x 32 x 2 | 0.83 | +1.6 % | +1.25 % | +1.73 % | +2.32 % |
+| 12 x 32 x 1 | 0.83 | +1.6 % | +1.33 % | +1.85 % | +2.48 % |
+| 8 x 16 x 2 | 3.30 | +26 % | +13.6 % | +19.8 % | +26.7 % |
+| 8 x 16 x 1 | 3.30 | +26 % | +13.8 % | +20.0 % | +27.2 % |
+
+Elements through the wall barely matter: three through change the default's frequencies by under
+0.02 %, and one through is within 0.6 of a point of two even on the coarsest mesh, so one is
+accepted. The modes' `curvedWall` (`beta`, its mean square, the estimate) and their assumptions
+state the check; from an estimated 1 % the assumptions carry a warning with the edge, its place
+and how many times as many elements around (or along) bring it below 1 %.
 
 Each modal solve of the default mesh takes about a minute on one core.
 

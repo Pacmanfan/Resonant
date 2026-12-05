@@ -76,31 +76,12 @@ Status SingingBowl::validate() const
         if (cushionRadius > rim)
             return Status::failure("the cushion lies under the bowl: its radius is at most the rim's");
     }
-    if (elementsAlong < 4 || elementsAround < 16 || elementsAround % 8 != 0 || elementsThrough < 2)
-        return Status::failure("the bowl's mesh needs 4 or more elements along the meridian, a multiple of 8 (16 or more) around and 2 or more "
-                               "through the wall (one element through a thin wall locks)");
+    // One element through the wall is enough: more through do not lessen the stiffening of long elements
+    // on the curved wall, and change the singing frequencies by under 0.1 % (RES-MECH-025).
+    if (elementsAlong < 4 || elementsAround < 16 || elementsAround % 8 != 0 || elementsThrough < 1)
+        return Status::failure("the bowl's mesh needs 4 or more elements along the meridian, a multiple of 8 (16 or more) around and 1 or more "
+                               "through the wall");
     return Status::success();
-}
-
-double SingingBowl::elementAspect() const
-{
-    const auto m = meridian();
-    std::vector<double> cum(m.size(), 0.0);
-    for (size_t i = 1; i < m.size(); ++i)
-        cum[i] = cum[i - 1] + std::hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
-    const double total = cum.back();
-    if (!(total > 0.0) || elementsAlong < 1 || elementsAround < 1)
-        return 0.0;
-    double worst = 0.0;
-    for (size_t i = 0; i < m.size(); ++i) {
-        const double s = cum[i] / total;
-        const double t = bottomThickness + s * (rimThickness - bottomThickness);
-        // The outer face lies a thickness out from the inner surface (at most t further from the axis).
-        const double around = 2.0 * kPi * (m[i][0] + t) / elementsAround, along = total / elementsAlong;
-        if (t > 0.0)
-            worst = std::max(worst, std::max(around, along) / t);
-    }
-    return worst;
 }
 
 std::vector<std::array<double, 2>> SingingBowl::meridian() const
@@ -404,6 +385,7 @@ struct Built {
     mechanics::SystemMatrices system;
     double mass = 0.0;
     int springs = 0;
+    mechanics::CurvedWallCheck curvedWall;  // RES-MECH-025
 };
 
 Result<Built> buildBowl(const SingingBowl& b)
@@ -429,6 +411,7 @@ Result<Built> buildBowl(const SingingBowl& b)
     if (!mesh)
         return R::failure(mesh.message());
     out.mesh = std::move(mesh.value());
+    out.curvedWall = mechanics::checkCurvedWall(out.body, out.mesh);
     auto& model = out.mesh.structure;
     if (b.support == "cushion") {
         // The bottom's outer face within the cushion's radius: the lowest outer nodes, every node of the
@@ -486,11 +469,11 @@ std::vector<std::string> bowlAssumptions(const SingingBowl& b, const Built& buil
     a.push_back("linear elasticity of the wall (fidelity Level 1); an illustrative shape and typical bell-metal constants unless stated otherwise: "
                 "the frequencies are those of this shape and material, not of a particular bowl");
     a.push_back("the bottom closed on the axis: the elements around its centre collapse into wedges and their nodes merge");
-    const double aspect = b.elementAspect();
-    if (aspect > 5.0)
-        a.push_back("warning: the longest elements are " + std::to_string(aspect) +
-                    " wall thicknesses long; 20-node elements through a thin curved wall stiffen beyond about five, so these frequencies may be "
-                    "several per cent high: refine the mesh around and along (REQ-CHAT-20261130-022)");
+    // The wall's curvature against its elements (RES-MECH-025): stated always, a warning when the
+    // estimated stiffening reaches 1 % (the reference mesh: 0.10 %; 12 x 32: 1.6 %).
+    a.push_back(built.curvedWall.statement);
+    if (!built.curvedWall.warning.empty())
+        a.push_back(built.curvedWall.warning);
     if (b.support == "cushion")
         a.push_back("resting on a cushion: " + std::to_string(built.springs) + " springs under the bottom within " +
                     std::to_string(b.cushionRadius * 1e3) + " mm of the axis, " + std::to_string(b.cushionStiffness) +
@@ -535,7 +518,7 @@ json SingingBowlModes::toJson() const
             {"modes", list},
             {"singing", sing},
             {"bodyModes", bodyModes},
-            {"elementAspect", elementAspect},
+            {"curvedWall", {{"beta", curvedWall.beta}, {"meanBetaSquared", curvedWall.meanBetaSquared}, {"stiffening", curvedWall.stiffening}}},
             {"mass", quantity(mass, "kg")},
             {"bounceFrequency", quantity(bounceFrequency, "Hz")},
             {"springs", springs},
@@ -568,7 +551,7 @@ Result<SingingBowlModes> singingBowlModes(const SingingBowl& b, int count, JobCo
     for (const auto& m : out.modes)
         out.bodyModes += m.kind == "body" ? 1 : 0;
     out.mass = built.value().mass;
-    out.elementAspect = b.elementAspect();
+    out.curvedWall = built.value().curvedWall;
     out.springs = built.value().springs;
     out.bounceFrequency = b.support == "cushion" ? std::sqrt(b.cushionStiffness / out.mass) / (2.0 * kPi) : 0.0;
     out.assumptions = bowlAssumptions(b, built.value());

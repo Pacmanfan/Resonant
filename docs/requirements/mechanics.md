@@ -249,3 +249,27 @@ its energy consistency (Hill–Mandel) are reported. Beside it:
 An empty phase needs a small stiffness, not zero, and a zero stiffness is
 refused.
 *Verification:* `ElasticHomogenization.ALaminateMatchesTheExactBackusAverage` (the exact effective stiffness of a laminate), `-AnInclusionLiesBetweenTheReussAndVoigtBoundsAndKeepsTheCellsSymmetry`, `-ACubicLatticeCarriesAlongItsStrutsAndTheCellsOfAFamilyDiffer`, `-PlaneWavesAndEngineeringConstantsInClosedForm`, `-AHomogeneousCellAndWhatIsRefused`.
+
+### RES-MECH-025 — Curved walls of 20-node elements: the stiffening stated
+
+20-node hexahedra on a curved wall are too stiff in bending when their edges
+along the curve are long against the wall (membrane locking of curved
+quadratic elements; REQ-CHAT-20261130-022). The stiffening is governed by
+`beta = L^2 / (R t) = 8 s / t` - `L` an element edge's length, `R` its radius
+of curvature, `s` its bow out of its chord and `t` the thickness of the wall
+it bends with (its layer and the layers perfectly bonded to it) - not by
+`L / t` alone: more elements through the wall do not reduce it, and a flat
+wall does not lock. The bending frequencies rise by about `3 beta^2` per cent
+(measured on a free open cylinder, n = 2 to 4); where `beta` varies, by 3 %
+of the volume-weighted mean of each element's largest `beta^2` (confirmed on
+the singing bowl, the hand bell and a hemisphere: the estimate lies between
+the rises of the lowest and the higher modes). Every static and modal
+analysis of a layered body - and through it the hand bell, the singing bowl,
+the piezoelectric solid and the project's layered-body analysis - states the
+largest `beta`, its place and the estimate; when the estimate reaches 1 % it
+warns with the edge, which way it runs, the estimate and how many times as
+many elements that way bring it below 1 %. One element through the wall is
+accepted wherever more were required only against this stiffening (the
+singing bowl). The structure study builds trilinear hexahedra only and keeps
+its own warning for them.
+*Verification:* `LayeredSolid.ACurvedWallOfLongElementsIsStatedTooStiff`, `-AFlatWallOfLongElementsDoesNotLock`, `SingingBowl.TheSingingFrequenciesChangeLittleWithTheMesh`, `-TheBowlsModesAreClassifiedAndItsSingingModesComeInPairs`, `-WhatCannotBeABowlIsRefusedAndABowlIsWrittenAndRead`, `HandBell.TheReferenceBellsModesAreClassifiedAndConverge`.

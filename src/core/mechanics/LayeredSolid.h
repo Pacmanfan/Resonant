@@ -196,6 +196,34 @@ Result<LayeredMesh> meshLayeredGeometry(const LayeredBody& body);
 // The nodal forces (full dofs) of the loads on a meshed body.
 Result<Eigen::VectorXd> layeredLoadVector(const LayeredBody& body, const LayeredMesh& mesh, const LayeredLoads& loads);
 
+// Curved walls of 20-node elements (REQ-CHAT-20261130-022, RES-MECH-025). A quadratic element on a
+// curved wall is too stiff in bending when its edges along the curve are long against the wall
+// (membrane locking): the stiffening is governed by beta = L^2 / (R t) = 8 s / t, L an edge's
+// length, R its radius of curvature, s its bow out of its chord and t the thickness of the wall it
+// bends with (its layer and the layers perfectly bonded to it), not by L / t alone. Measured on a
+// free open cylinder (n = 2 to 4, one to three elements through): the bending frequencies rise by
+// about 3 beta^2 per cent (beta 1: 2.0 to 2.6 %, 2: 12 %, 3.9: 45 %); elements through the wall
+// change nothing, and a flat wall (beta 0) does not lock. Where beta varies over a body the rise
+// follows its mean: 3 % times the volume-weighted mean of each element's largest beta^2 (the bowl at
+// 16 x 32: 1.6 % against 1.1 to 2.3 % solved; the hand bell's first mesh: 3.3 % against 2.7 and 3.6 %).
+inline constexpr double kCurvedWallStiffening = 0.03;  // the relative rise per beta^2
+inline constexpr double kCurvedWallLimit = 0.01;       // the estimated rise that is warned about
+struct CurvedWallCheck {
+    double beta = 0.0;              // the largest 8 s / t of an element edge
+    double meanBetaSquared = 0.0;   // the volume-weighted mean of each element's largest beta^2
+    double stiffening = 0.0;        // kCurvedWallStiffening meanBetaSquared: the estimated relative rise of the bending frequencies
+    int element = -1;               // the element of the largest beta (-1: no curved edge)
+    std::array<double, 3> parameter{};  // its (u, v, s)
+    double edgeLength = 0.0;        // m, that edge's chord
+    double sagitta = 0.0;           // m, its bow out of the chord
+    double thickness = 0.0;         // m, the wall it bends with
+    std::string direction;          // which way that edge runs: around, along the meridian, ...
+    double refinement = 1.0;        // how many times as many elements that way bring the estimate below the limit
+    std::string statement;          // the result, always
+    std::string warning;            // empty below the limit
+};
+CurvedWallCheck checkCurvedWall(const LayeredBody& body, const LayeredMesh& mesh);
+
 struct LayeredElementResult {
     int layer = 0;
     Vec3 centre = Vec3::Zero();
@@ -241,6 +269,7 @@ struct LayeredModalResult {
     LayeredMesh mesh;
     std::vector<double> frequencies;  // Hz
     std::vector<Eigen::VectorXd> shapes;  // full dofs
+    CurvedWallCheck curvedWall;  // the mesh's curved walls (RES-MECH-025): its warning is also in `warnings`
     std::string fidelity;
     std::vector<std::string> assumptions, warnings;
 };

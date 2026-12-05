@@ -224,7 +224,11 @@ json HandBellModes::toJson() const
                         {"nodalCircles", m.nodalCircles},
                         {"partner", m.partner},
                         {"strikeParticipation", m.lipNormal}});
-    return {{"modes", list}, {"nodes", mesh.structure.nodes.size()}, {"elements", mesh.elementLayer.size()}, {"assumptions", assumptions}};
+    return {{"modes", list},
+            {"nodes", mesh.structure.nodes.size()},
+            {"elements", mesh.elementLayer.size()},
+            {"curvedWall", {{"beta", curvedWall.beta}, {"meanBetaSquared", curvedWall.meanBetaSquared}, {"stiffening", curvedWall.stiffening}}},
+            {"assumptions", assumptions}};
 }
 
 Result<HandBellModes> handBellModes(const HandBell& b, int count, JobContext* context)
@@ -357,7 +361,12 @@ Result<HandBellModes> handBellModes(const HandBell& b, int count, JobContext* co
         }
     }
     out.assumptions = solved.value().assumptions;
-    out.assumptions.push_back("the bell held rigidly at its crown's edge by the handle (an idealization of the handle's clamp)");
+    // The wall's curvature against its elements (RES-MECH-025): stated always, a warning when the
+    // estimated stiffening reaches 1 % (the reference mesh: 0.17 %).
+    out.curvedWall = solved.value().curvedWall;
+    out.assumptions.push_back(out.curvedWall.statement);
+    if (!out.curvedWall.warning.empty())
+        out.assumptions.push_back(out.curvedWall.warning);
     out.assumptions.push_back("an illustrative profile and typical bell-metal constants: the frequencies are those of this shape, not of a particular bell");
     return out;
 }

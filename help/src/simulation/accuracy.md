@@ -87,6 +87,16 @@ and materials are validated in 2D only.
 - Solids (trilinear hexahedra): shear locking makes them far too stiff in
   bending unless several elements span the thickness (34 % of the beam
   deflection with 2 elements through it and 5 along it).
+- Layered solids (quadratic 20-node hexahedra: the hand bell, the singing
+  bowl, coated and layered bodies): on a **curved** wall they are too stiff in
+  bending when their elements are long along the curve. What decides it is
+  `beta = L^2 / (R t)`, an element's length squared over the wall's radius of
+  curvature and its thickness: the frequencies rise by about `3 beta^2` per
+  cent (2.6 % at `beta` 1, 12 % at 2, 45 % at 4, on a cylinder). More
+  elements through the wall do not help; more along the curve do. A flat wall
+  does not lock. Every result states the mesh's `beta` and its estimated
+  stiffening, and warns from 1 % with how many times as many elements bring
+  it below 1 %.
 
 ## Electromagnetics
 

@@ -1,6 +1,7 @@
 // Layered and coated three-dimensional bodies (REQ-CHAT-20261128-004, RES-MECH-019..022,
-// ADR-000232): every result is checked against an analytical reference, the
-// lower-fidelity models (beam, laminate theory) included.
+// ADR-000232; curved walls of 20-node elements: REQ-CHAT-20261130-022, RES-MECH-025): every result
+// is checked against an analytical reference, the lower-fidelity models (beam, laminate theory)
+// included.
 
 #include "mechanics/DisplayMesh.h"
 #include "mechanics/Laminate.h"
@@ -8,8 +9,11 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <functional>
+#include <utility>
 
 using namespace resonant;
 using namespace resonant::mechanics;
@@ -699,4 +703,109 @@ TEST(LayeredSolid, TheDisplayMeshDrawsTheOuterQuadraticFaces)
     // Two elements: 10 outer faces, 8 triangles each.
     EXPECT_EQ(mesh.indices.size(), 10u * 8u * 3u);
     EXPECT_FALSE(mesh.outline.empty());
+}
+
+namespace {
+
+// A free open cylinder of bronze (inner radius 0.1 m, 0.1 m long, wall 2 mm), `around` elements around,
+// 6 along, `through` through the wall: its lowest elastic modes are the n = 2 pair of Love's
+// inextensional modes, w^2 = D n^2 (n^2 - 1)^2 / (rho t R^4 (n^2 + 1)), D = E t^3 / (12 (1 - nu^2)).
+struct CylinderModes {
+    double n2 = 0.0;      // the lowest elastic frequency, Hz
+    double rise = 0.0;    // its rise above Love's frequency
+    LayeredModalResult result;
+};
+
+CylinderModes freeCylinder(int around, int through)
+{
+    const double R = 0.1, t = 0.002, length = 0.1, E = 100e9, nu = 0.34, rho = 8600.0;
+    LayeredBody body;
+    body.surface.kind = ReferenceSurface::Kind::Cylinder;
+    body.surface.radius = R;
+    body.surface.length = length;
+    body.surface.sweep = 2 * kPi;
+    body.layers = {layer("bronze", iso("bronze", E, nu, rho), t, through)};
+    body.elementsU = around;
+    body.elementsV = 6;
+    auto r = solveLayeredModal(body, LayeredSupports{}, 10);
+    EXPECT_TRUE(r.ok()) << r.message();
+    CylinderModes out;
+    if (!r.ok())
+        return out;
+    const double rm = R + 0.5 * t, D = E * t * t * t / (12 * (1 - nu * nu));
+    const double love = std::sqrt(D * 4 * 9 / (rho * t * std::pow(rm, 4) * 5)) / (2 * kPi);
+    for (double f : r.value().frequencies)
+        if (f > 0.1 * love) {  // past the six rigid motions
+            out.n2 = f;
+            break;
+        }
+    out.rise = out.n2 / love - 1.0;
+    out.result = r.take();
+    return out;
+}
+
+}  // namespace
+
+// Curved walls of 20-node elements (REQ-CHAT-20261130-022, RES-MECH-025). On the free cylinder, 32
+// elements around (each ten wall thicknesses long, beta = L^2 / (R t) = 1.97) put the n = 2 pair 11.7 %
+// above Love's frequency, and the check estimates it (3 % of beta^2) and warns, naming the direction to
+// refine; 64 around (beta 0.49) is within 1 % and not warned. Two elements through the wall change the
+// stiffening by under 0.1 of a percentage point: only shorter elements along the curve help.
+TEST(LayeredSolid, ACurvedWallOfLongElementsIsStatedTooStiff)
+{
+    const CylinderModes coarse = freeCylinder(32, 1);
+    const CurvedWallCheck& c = coarse.result.curvedWall;
+    std::printf("32 around: n = 2 at %.2f Hz, %+.2f %% (beta %.3f, estimated %+.2f %%)\n", coarse.n2, 100 * coarse.rise, c.beta, 100 * c.stiffening);
+    EXPECT_NEAR(c.beta, 1.97, 0.03);
+    EXPECT_NEAR(c.meanBetaSquared, c.beta * c.beta, 0.01 * c.beta * c.beta);  // uniformly curved
+    EXPECT_GT(coarse.rise, 0.10);
+    EXPECT_NEAR(c.stiffening, coarse.rise, 0.1 * coarse.rise);
+    EXPECT_EQ(c.direction, "around");
+    EXPECT_NEAR(c.refinement, 1.84, 0.02);  // 59 around bring beta^2 to 1/3 of a per cent's worth
+    ASSERT_FALSE(c.warning.empty());
+    EXPECT_NE(c.warning.find("around"), std::string::npos);
+    EXPECT_NE(c.warning.find("through the wall do not help"), std::string::npos);
+    EXPECT_NE(std::find(coarse.result.warnings.begin(), coarse.result.warnings.end(), c.warning), coarse.result.warnings.end());
+
+    const CylinderModes fine = freeCylinder(64, 1);
+    std::printf("64 around: n = 2 at %.2f Hz, %+.2f %% (beta %.3f, estimated %+.2f %%)\n", fine.n2, 100 * fine.rise, fine.result.curvedWall.beta,
+                100 * fine.result.curvedWall.stiffening);
+    EXPECT_NEAR(fine.result.curvedWall.beta, 0.49, 0.02);
+    EXPECT_LT(std::abs(fine.rise), 0.01);
+    EXPECT_LT(fine.result.curvedWall.stiffening, kCurvedWallLimit);
+    EXPECT_TRUE(fine.result.curvedWall.warning.empty());
+    EXPECT_TRUE(fine.result.warnings.empty());
+    EXPECT_FALSE(fine.result.curvedWall.statement.empty());
+
+    const CylinderModes twoThrough = freeCylinder(32, 2);
+    std::printf("32 around, 2 through: %+.2f %%\n", 100 * twoThrough.rise);
+    EXPECT_NEAR(twoThrough.rise, coarse.rise, 0.001);
+    EXPECT_NEAR(twoThrough.result.curvedWall.beta, c.beta, 1e-9);  // the wall bends as one: the same beta
+}
+
+// A flat wall does not lock: two clamped strips (nu = 0) of the same four elements along, 2 mm and 1 mm
+// thick (each element 12.5 and 25 thicknesses long), are the same 1.1 % above their first bending
+// frequency (Euler-Bernoulli): the discretization's error, which does not grow with the elements' length
+// against the thickness as locking would. The check finds no curved edge and says nothing.
+TEST(LayeredSolid, AFlatWallOfLongElementsDoesNotLock)
+{
+    const double L = 0.1, W = 0.01, E = 100e9, rho = 8600.0;
+    double rise[2] = {0.0, 0.0};
+    for (int k = 0; k < 2; ++k) {
+        const double h = k == 0 ? 0.002 : 0.001;
+        const double EI = E * W * h * h * h / 12, f1 = std::pow(cantileverRoot(1), 2) / (2 * kPi * L * L) * std::sqrt(EI / (rho * W * h));
+        const auto body = plate(L, W, {layer("bronze", iso("bronze", E, 0.0, rho), h, 1)}, {}, 4, 1);
+        LayeredSupports s;
+        s.clamped = {BodyEdge::U0};
+        auto r = solveLayeredModal(body, s, 2);
+        ASSERT_TRUE(r.ok()) << r.message();
+        rise[k] = r.value().frequencies.front() / f1 - 1.0;
+        std::printf("%.0f mm thick, elements %.1f thicknesses long: %+.3f %%\n", h * 1e3, L / 4 / h, 100 * rise[k]);
+        EXPECT_LT(r.value().curvedWall.beta, 1e-9);
+        EXPECT_TRUE(r.value().curvedWall.warning.empty());
+        EXPECT_TRUE(r.value().warnings.empty());
+        EXPECT_NE(r.value().curvedWall.statement.find("does not lock"), std::string::npos);
+    }
+    EXPECT_LT(rise[0], 0.02);
+    EXPECT_NEAR(rise[1], rise[0], 0.001);
 }

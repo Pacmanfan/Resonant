@@ -222,6 +222,10 @@ Result<Coupled> build(const PiezoelectricBody& pb, const LayeredSupports& suppor
     }
     c.world = std::move(world);
     c.assumptions = c.mesh.assumptions;
+    // A curved body of long 20-node elements is too stiff in bending (RES-MECH-025); a flat one (the
+    // electric bell's resonator) does not lock and says nothing.
+    if (const CurvedWallCheck curved = checkCurvedWall(body, c.mesh); !curved.warning.empty())
+        c.assumptions.push_back(curved.warning);
     c.assumptions.push_back("linear piezoelectricity (stress-charge form), constants rotated with the surface; poling along the layer normal");
     c.assumptions.push_back("electrodes are equipotential surfaces without thickness or stiffness; the outer dielectric (air) is not modelled");
     c.assumptions.push_back("no dielectric or piezoelectric loss; no depolarization or ferroelectric switching");

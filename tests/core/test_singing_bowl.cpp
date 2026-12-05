@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <utility>
 #include <vector>
 
 using namespace resonant;
@@ -299,8 +300,12 @@ TEST(SingingBowl, TheBowlsModesAreClassifiedAndItsSingingModesComeInPairs)
         std::printf("mass: %.4f kg from the mesh, %.4f kg from the meridian\n", m.mass, b.material.density * volume);
         EXPECT_NEAR(m.mass / (b.material.density * volume), 1.0, 0.01);
     }
-    EXPECT_LT(m.elementAspect, 3.0);
+    // The default mesh's curved walls (RES-MECH-025): stated, an estimated stiffening of 0.10 %, no warning.
+    EXPECT_LT(m.curvedWall.stiffening, 0.002);
+    EXPECT_TRUE(m.curvedWall.warning.empty());
+    EXPECT_NE(std::find(m.assumptions.begin(), m.assumptions.end(), m.curvedWall.statement), m.assumptions.end());
     const auto j = m.toJson();
+    EXPECT_NEAR(j["curvedWall"]["stiffening"].get<double>(), m.curvedWall.stiffening, 1e-15);
     EXPECT_EQ(j["label"], "simulated");
     EXPECT_EQ(j["singing"][0]["n"], 2);
     std::printf("bowl: %.3f kg, %zu nodes, %zu elements\n", m.mass, m.mesh.structure.nodes.size(), m.mesh.structure.elements.size());
@@ -309,7 +314,7 @@ TEST(SingingBowl, TheBowlsModesAreClassifiedAndItsSingingModesComeInPairs)
 TEST(SingingBowl, TheSingingFrequenciesChangeLittleWithTheMesh)
 {
     // The stated uncertainty: the default mesh (24 x 64 x 2) against one half as fine again along and
-    // around (32 x 96 x 2), the singing modes (2, 0) to (4, 0). A mesh of 16 x 32 would be 1 to 2 % high.
+    // around (32 x 96 x 2), the singing modes (2, 0) to (4, 0).
     const auto& reference = referenceModes();
     ASSERT_GE(reference.singing().size(), 3u);
     SingingBowl bowl = SingingBowl::reference();
@@ -324,12 +329,27 @@ TEST(SingingBowl, TheSingingFrequenciesChangeLittleWithTheMesh)
         EXPECT_LT(f, c * (1 + 1e-9)) << k;  // the finer mesh is softer
         EXPECT_NEAR(f / c, 1.0, 0.003) << k;
     }
-    // A mesh whose elements are much longer than the wall is thick says so.
-    SingingBowl coarse = SingingBowl::reference();
-    coarse.elementsAlong = 8;
-    coarse.elementsAround = 16;
-    EXPECT_GT(coarse.elementAspect(), 5.0);
-    EXPECT_LT(SingingBowl::reference().elementAspect(), 3.0);
+    // Coarser meshes are too stiff on the curved wall (RES-MECH-025) and say so: 12 x 32 (the Studio's)
+    // about 1.6 % and 8 x 16 about 26 % by the check's estimate, which lies between the rise of the
+    // (2, 0) mode and that of the (4, 0) mode (the lowest mode rises least).
+    for (const auto& [along, around] : {std::pair{12, 32}, std::pair{8, 16}}) {
+        SingingBowl coarse = SingingBowl::reference();
+        coarse.elementsAlong = along;
+        coarse.elementsAround = around;
+        auto c = singingBowlModes(coarse, 16);
+        ASSERT_TRUE(c) << c.message();
+        ASSERT_GE(c.value().singing().size(), 3u);
+        const auto& check = c.value().curvedWall;
+        double rise[3];
+        for (size_t k = 0; k < 3; ++k)
+            rise[k] = c.value().singing()[k]->frequency / reference.singing()[k]->frequency - 1.0;
+        std::printf("%d x %d: (2, 0) %+.2f %%, (3, 0) %+.2f %%, (4, 0) %+.2f %%; estimated %+.2f %% (beta %.2f at most)\n", along, around,
+                    100 * rise[0], 100 * rise[1], 100 * rise[2], 100 * check.stiffening, check.beta);
+        EXPECT_GT(check.stiffening, rise[0]) << along;
+        EXPECT_LT(check.stiffening, 1.1 * rise[2]) << along;
+        EXPECT_FALSE(check.warning.empty()) << along;
+        EXPECT_NE(std::find(c.value().assumptions.begin(), c.value().assumptions.end(), check.warning), c.value().assumptions.end());
+    }
 }
 
 TEST(SingingBowl, OnASoftCushionTheBowlBouncesSlowlyAndSingsAsWhenFree)
@@ -436,8 +456,10 @@ TEST(SingingBowl, WhatCannotBeABowlIsRefusedAndABowlIsWrittenAndRead)
     b.profile = {{0.01, 0.0}, {0.05, 0.01}, {0.09, 0.07}};  // open at the bottom
     EXPECT_TRUE(refused(b));
     b = ok;
-    b.elementsThrough = 1;  // one element through a thin wall locks
+    b.elementsThrough = 0;
     EXPECT_TRUE(refused(b));
+    b.elementsThrough = 1;  // enough: more through the wall do not lessen the curved wall's stiffening (RES-MECH-025)
+    EXPECT_FALSE(refused(b));
     b = ok;
     b.elementsAround = 36;
     EXPECT_TRUE(refused(b));
