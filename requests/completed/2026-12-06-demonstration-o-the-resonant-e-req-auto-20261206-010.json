@@ -1,0 +1,100 @@
+{
+  "request_id": "REQ-AUTO-20261206-010",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-12-06T08:25:50-05:00",
+  "created_utc": "2026-12-06T13:25:50+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration O (The Resonant Energy Harvester) narrates each scene before the camera shows it: step 6 says the incident and reflected waves form a standing wave in front of the wall while the video shows the grey cavity cylinder (0:36-0:45); the steps that hide the solids and turn the camera side-on run after that line, and the standing wave is on screen for under a second before step 14 shows the channel. Step 19 (the stiffness changes through the thickness) plays over the channel's distant view before the camera closes on the graded layers, and step 24 (the beam bends in its first mode, the picture magnifies the deflection) plays over the previous 6 mm close-up before the camera frames the beam. Each narrated view should be on screen while its line is spoken.",
+  "file": "requests/inbox/2026-12-06-demonstration-o-the-resonant-e-req-auto-20261206-010.md",
+  "attachments": [
+    "tmp/review3/o-36-43.png",
+    "tmp/review3/o-44-46.png",
+    "tmp/review3/o-scenes45.png"
+  ],
+  "context": "Found watching the re-recorded video of demonstration O (dist/demo-videos/runs/demo-o-energy-harvester-20261206T124547Z), recorded after REQ-AUTO-20261206-004's fix.",
+  "text_sha256": "4ae20c9843c63f22e4bfddefdd5fe2b3f1494a01691bdbb31adb2ff0edde8a29",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "BUG",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000279"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T13:43:07.254995+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000279",
+        "at": "2026-12-06T13:43:04.406039+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b8b12ca028e92e5f6cdabcb593d215f01f899658c52d3d2fd9c071883a3547fe",
+        "test_runs": [
+          "20261206T083054-1094971"
+        ]
+      }
+    ]
+  }
+}
