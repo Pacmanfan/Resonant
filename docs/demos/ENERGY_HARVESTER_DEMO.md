@@ -35,10 +35,10 @@ unvalidated against experiment.
 | Scene | Shown | From |
 |---|---|---|
 | 1. The energy source | the incident level, intensity and wavelength, the available power of a compact aperture | `describeHarvester` (section 2) |
-| 2. The conventional resonator | the coupled device's power peaks and natural frequencies; the pressure, particle velocity and intensity in front of the wall; the cutaway | `harvesterFrequencyResponse`, `harvesterScene` in the engineering style |
-| 3. Engineered propagation | the pressure, its concentration and the power passed on along the quarter-wave channel; the channel, the resonator and the bare face compared, each gain factored | `structureStations`, `compareHarvesterDesigns` |
-| 4. Architected matter | the graded substrate's sublayers; their moduli through the thickness, strain and stress in the material-science style; the comparison with the homogeneous substrate | `HarvesterMaterials`, the scene, the comparison |
-| 5. Mechanical resonance | the coupled natural frequencies; the beam's mode shape and its deflection in the cinematic style, magnified by a stated factor | `harvesterNaturalFrequencies`, the scene |
+| 2. The conventional resonator | the coupled device's power peaks and natural frequencies; the pressure, particle velocity and intensity in front of the wall; in the viewport, side-on, the pressure in front of the wall and the cutaway behind it (the solid wall, neck, cavity and cantilever hidden) | `harvesterFrequencyResponse`, `harvesterScene` in the engineering style |
+| 3. Engineered propagation | the pressure, its concentration and the power passed on along the quarter-wave channel, the channel's cutaway and its pressure in the viewport; the channel, the resonator and the bare face compared, each gain factored | `structureStations`, `compareHarvesterDesigns` |
+| 4. Architected matter | the graded substrate's sublayers, close on the cantilever's section in the viewport; their moduli through the thickness, strain and stress in the material-science style; the comparison with the homogeneous substrate | `HarvesterMaterials`, the scene, the comparison |
+| 5. Mechanical resonance | the coupled natural frequencies; the beam's mode shape and its deflection in the cinematic style; in the viewport its displacement as arrows, magnified by the factor the panel states, at the instant it is largest | `harvesterNaturalFrequencies`, the scene |
 | 6. Electromechanical conversion | every domain's value at a quarter period of the steady state | `harvesterInstant` |
 | 7. The electrical load | the load's power against the resistor, the refined optimum and its validity | `harvesterLoadSweep` |
 | 8. Follow the energy | the chain's stages and joins with their balances; the conservation diagnostics | the steady state's chain, `harvesterDiagnostics` |
@@ -57,14 +57,15 @@ The workspace is driven by two actions:
 - **`show`** with `panel: energy-harvester`: `device`, `section` (a title or a
   part of one), `style`, `phase` (degrees); `keepRevision` (a label) keeps the
   device as a revision, and `optimizationTemplate: true` adds the problem
-  `harvester-load-and-tuning` to the Optimization panel. These two calculate
-  nothing, so they are not `run` steps.
+  `harvester-load-and-tuning` to the Optimization panel, and `dataset` draws
+  a dataset of the computed scene in the viewport. These calculate nothing,
+  so they are not `run` steps.
 - **`run`** with `what`:
 
 | `what` | Parameters | Does |
 |---|---|---|
 | `harvester.analysis` | `device`, `analysis` (harmonic, frequency-response, band, transient, load-sweep, natural-frequencies), `frequencyHz`, `startHz`, `endHz`, `points` | runs it in section 5 and shows section 6 |
-| `harvester.scene` | `device`, `style` | computes the scene and the instant |
+| `harvester.scene` | `device`, `style`, `show` (a dataset id or a list of them) | computes the scene and the instant; draws each dataset of `show` in the viewport (Show in Viewport) |
 | `harvester.compare` | `device`, `designs` (ids of devices or revisions) | the comparison of section 9 |
 | `harvester.check` | `device` | the conservation diagnostics of section 8 |
 | `harvester.study` | `device` or `revision`, the study's options | runs the reference study and writes its files into the run folder |

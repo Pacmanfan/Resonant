@@ -6,42 +6,42 @@
    "bytes": 14672,
    "file": "reh-study-252f5d8bf58a7a30-report.md",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "4af32ed67639c42041d0bdeca0fd211d68f26a29087259de63a9708ab6c4484d",
+   "sha256": "c8bf6a7852fdeb69e232c73d64c9de50432a999641e90088114fe09173215de9",
    "step": "study"
   },
   {
    "bytes": 19868,
    "file": "reh-study-252f5d8bf58a7a30-report.html",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "b9a535d407375e534e03a3eb329e8bd24cfa0ba2f408dbed0818d61fdbc76d23",
+   "sha256": "06e9556a73546525cbca969da5fd58cf8802fe0bd6d64257187c6f66bc83f452",
    "step": "study"
   },
   {
    "bytes": 285441,
    "file": "reh-study-252f5d8bf58a7a30.json",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "a073e4d8cd7aec1c38d298192c9c17e79024dd824d44e32b6af0428874c50595",
+   "sha256": "7f6168cf4284cc473206a2aa29b6676a9abd84fef1abafa17180a8a8eb366dde",
    "step": "study"
   },
   {
    "bytes": 1393,
    "file": "reh-study-252f5d8bf58a7a30-comparisons.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "46c676ca5378afb21b6509f4a5b6eec036672e45158ec09fa55532555ac8c79b",
+   "sha256": "6cc5a40dede8a20cbb3da0f66fbd06e517b8d0a136d0b89f95acbfac980ca4a2",
    "step": "study"
   },
   {
    "bytes": 11816,
    "file": "reh-study-252f5d8bf58a7a30-frequency-response.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "4ab789d8a6485d395e5cecc42be6d43b2cfa5a6a6e63e28173081c853fa2a9bd",
+   "sha256": "fdbf9d3624dbdd6c935bc3db59da2e680cef6ea8dca0c30bd7a8b1af2d859490",
    "step": "study"
   },
   {
    "bytes": 617,
    "file": "reh-study-252f5d8bf58a7a30-ledger.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "41c8870eff2d3ad77a882472e0a5d19a345cb52b75d5c1734d6cd29548213ab5",
+   "sha256": "c1df99cdffbf80e90ae72079e9236a5c33b39c1def0bd7082b2a6fa3cdc7e151",
    "step": "study"
   }
  ],
@@ -50,7 +50,7 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:51:17Z",
+  "finishedUtc": "2026-12-06T09:02:36Z",
   "mode": "unattended",
   "profile": "demo-o-energy-harvester",
   "profileVersion": "1",
@@ -58,7 +58,7 @@
   "projectSha256": "f0ba50052a483e0566aa7abdafe022bf99670b6d200d5b7914b102771a37987e",
   "sequence": "demo-o-energy-harvester",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:50:34Z",
+  "startedUtc": "2026-12-06T09:01:49Z",
   "status": "completed"
  },
  "screenshots": [
@@ -83,7 +83,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "Scene at 212.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 212.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "text": "acoustic.pressure shown in the viewport (31 datasets registered)",
    "what": ""
   },
   {
@@ -95,7 +95,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "Scene at 206.9 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 206.9 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "text": "acoustic.pressure shown in the viewport (34 datasets registered)",
    "what": ""
   },
   {
@@ -118,7 +118,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "Scene at 215.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 215.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "text": "device.cutaway shown in the viewport (32 datasets registered)",
    "what": ""
   },
   {
@@ -141,7 +141,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "Scene at 212.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 212.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "text": "mechanical.beam_displacement (arrows magnified 53.2 times, at the instant of the largest, omega t = 287 deg) shown in the viewport (31 datasets registered)",
    "what": ""
   },
   {
@@ -166,7 +166,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "OPT-20261204T125045-7efe: 32 candidates, simplex merit values agree within the tolerance",
+   "text": "OPT-20261206T090200-b3f8: 32 candidates, simplex merit values agree within the tolerance",
    "what": ""
   },
   {

@@ -1,44 +1,44 @@
 {
- "command": "resonant --run-demo demo-o-energy-harvester --demo-assets demos/assets --demo-preview-step mode-shot",
+ "command": "resonant --run-demo demo-o-energy-harvester --demo-assets demos/assets --demo-preview-step conventional-shot",
  "demonstration": "demo-o-energy-harvester",
  "files": [
   {
-   "bytes": 282305,
+   "bytes": 197414,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "1a68fd09815d4f04627eb0d962ba01a5889bf68cd1efb823ec610d9d919e6316",
-   "source": "the application's main window after step mode-shot of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "sha256": "70f81814a4b0d6a15fa89625d2ba3ab3ef68964cd63c0ab46a5ca787b8120c4a",
+   "source": "the application's main window after step conventional-shot of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 52011,
+   "bytes": 39756,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "fec28d6588a9c4ed754235a1122ec7bb73509eb0a7acb255db16a8ea195d46ab",
+   "sha256": "a6bbea26e9ea728f024fa2ae465963dd86daf5e089a84b9d95a2be550ba05734",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
   {
-   "bytes": 6615,
+   "bytes": 6167,
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "469c5da3ffeaf78d5f10a0574d28a4300cfe3a7b9dfc871c05569fdcedd7cc5e",
+   "sha256": "6716e82f4024885bf9c6bf3c851657634e261e52b9ef47a9a126e31d05299a1e",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
  "format": "resonant.demo-assets",
  "preview": {
-  "step": "mode-shot"
+  "step": "conventional-shot"
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:51:17Z",
+  "finishedUtc": "2026-12-06T09:02:36Z",
   "mode": "unattended",
   "profile": "demo-o-energy-harvester",
   "profileVersion": "1",
@@ -46,7 +46,7 @@
   "projectSha256": "f0ba50052a483e0566aa7abdafe022bf99670b6d200d5b7914b102771a37987e",
   "sequence": "demo-o-energy-harvester",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:50:34Z",
+  "startedUtc": "2026-12-06T09:01:49Z",
   "status": "completed",
   "window": [
    1600,

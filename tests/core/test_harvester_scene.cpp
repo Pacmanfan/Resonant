@@ -151,7 +151,33 @@ TEST(HarvesterScene, TheLinkedViewsReadOneStateAcrossTheDomains)
     const BellSceneItem* cut = s.find("device.cutaway");
     ASSERT_NE(cut, nullptr);
     EXPECT_TRUE(std::find(cut->dataset.categories.begin(), cut->dataset.categories.end(), "Helmholtz cavity (air)") != cut->dataset.categories.end());
-    EXPECT_TRUE(std::find(cut->dataset.categories.begin(), cut->dataset.categories.end(), "electrode") != cut->dataset.categories.end());
+    const auto electrode = std::find(cut->dataset.categories.begin(), cut->dataset.categories.end(), "electrode");
+    ASSERT_TRUE(electrode != cut->dataset.categories.end());
+    // Every cell is a surface (a colour map draws only triangles and quadrilaterals), the electrode's too.
+    const auto& cells = cut->dataset.geometry->mesh;
+    size_t electrodeCells = 0;
+    for (size_t c = 0; c < cells.types.size(); ++c) {
+        EXPECT_EQ(cells.types[c], visualization::CellType::Quad) << "cell " << c;
+        if (at(*cut, c).real() == double(electrode - cut->dataset.categories.begin()))
+            ++electrodeCells;
+    }
+    EXPECT_EQ(electrodeCells, 1u);
+    // The wall lies beside each part at its radius, its inner edge along the normal: it does not cut into the cavity
+    // (it was one slanted cell from the neck's radius at the face to the cavity's at the bottom).
+    const auto wall = std::find(cut->dataset.categories.begin(), cut->dataset.categories.end(), "rigid wall");
+    ASSERT_TRUE(wall != cut->dataset.categories.end());
+    size_t wallCells = 0;
+    for (size_t c = 0; c < cells.types.size(); ++c) {
+        if (at(*cut, c).real() != double(wall - cut->dataset.categories.begin()))
+            continue;
+        ++wallCells;
+        std::vector<double> u;
+        for (int e = 0; e < 4; ++e)
+            u.push_back(std::abs(((*cells.points)[cells.node(c, e)] - centre).dot(axis)));
+        std::sort(u.begin(), u.end());
+        EXPECT_NEAR(u[0], u[1], 1e-12) << "wall cell " << c;
+    }
+    EXPECT_EQ(wallCells, 6u);  // beside the neck, the cavity and the beam, on either side
     const BellSceneItem* beam = s.find("mechanical.beam_displacement");
     ASSERT_NE(beam, nullptr);
     const size_t tip = beam->dataset.tupleCount() - 1;

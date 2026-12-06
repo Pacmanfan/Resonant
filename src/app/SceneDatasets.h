@@ -1,9 +1,13 @@
 // The datasets of a studio's scene in the visualization workspace (REQ-CHAT-20261128-178): a scene
 // document ({"items": [{"id", "presentation", "dataset"}]}, as the distributed and field-programmable
 // studios' "scene" evaluations write it with values) registered under "<prefix>/<dataset id>", and one
-// of them shown as a layer - a colour map for planes, points, lines and cells, glyphs for vectors,
-// tensor glyphs for tensors, the magnitude (or an instant) of complex phasors. Series are plotted by the
-// panels, not drawn in the viewport. No physics here.
+// of them shown as a layer - a colour map for planes and surface cells, glyphs for vectors, tensor glyphs
+// for tensors, the magnitude (or an instant) of complex phasors. Series ("plot") are plotted by the
+// panels and values a panel reads in a table ("table") are not drawn in the viewport. A colour
+// map hides the same studio's earlier layers it covers (both lying across the same axis, overlapping
+// with an area); a dataset shown again hides its earlier layer. An item's "magnify" (a fraction) draws
+// its arrows with the longest that fraction of the dataset's size, the factor in the layer's name (a
+// displacement far smaller than the device). No physics here.
 //
 // A studio whose datasets are built in a frame of their own (a region's, a plate's) gives where that
 // frame lies in the scene: the matrix from the item's frame to the world. Each placed dataset's points

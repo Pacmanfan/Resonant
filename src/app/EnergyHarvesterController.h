@@ -7,10 +7,12 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 #include <nlohmann/json.hpp>
 
 class DocumentController;
+class VisualizationWorkspace;
 
 class EnergyHarvesterController : public QObject {
     Q_OBJECT
@@ -31,6 +33,16 @@ public:
     nlohmann::json optimizationRuns() const;
     // The device's status against experiment from the laboratory's records (coupling/HarvesterLaboratory).
     nlohmann::json validationStatus(const std::string& deviceId) const;
+    // A scene evaluated with values (operation scene, values: true) into the visualization workspace: every dataset
+    // registered as harvester/<id>, and `show` drawn as a layer the way its style encodes it - arrows and the
+    // beam's displacement as vectors (the displacement magnified, the factor in the layer's name), the rest as
+    // colours; curves and bars are plotted in the panel and values at points read in its table, not drawn
+    // (RES-REH-038). The datasets are in the device's frame, the frame the project's scene objects of the device
+    // are built in.
+    void setVisualization(VisualizationWorkspace* visualization) { visualization_ = visualization; }
+    resonant::Result<QStringList> showInViewport(const nlohmann::json& scene, const QString& show);
+    // The name of the layer last drawn for a scene dataset (it says how its arrows are magnified), or the id.
+    QString shownLayerName(const QString& show) const;
 
 signals:
     void modelChanged();
@@ -38,4 +50,5 @@ signals:
 
 private:
     DocumentController* document_;
+    VisualizationWorkspace* visualization_ = nullptr;
 };

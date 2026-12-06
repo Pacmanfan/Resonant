@@ -8,11 +8,14 @@
 #include "EnergyHarvesterPanel.h"
 #include "MainWindow.h"
 #include "OptimizationController.h"
+#include "ViewportWidget.h"
+#include "VisualizationWorkspace.h"
 
 #include "coupling/EnergyHarvesterWorkspace.h"
 #include "optimization/Persistence.h"
 #include "project/Project.h"
 
+#include <QApplication>
 #include <QDir>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -139,6 +142,83 @@ TEST_F(EnergyHarvesterPanelTest, TheSceneAndTheInstantReadOneStateInTheChosenSty
         domains << panel().cell("instant", r, 0);
     for (const char* d : {"acoustic", "mechanical", "electrical"})
         EXPECT_TRUE(domains.contains(d)) << d;
+}
+
+// The scene in the viewport (RES-REH-038, REQ-AUTO-20261206-004): Demonstration O's narration named the standing wave,
+// the beam's deflection and the ceramic's strain, but the workspace only listed the scene's datasets - none was drawn.
+// A dataset shown is registered with the others and drawn the way its style encodes it: colours, or vectors for
+// arrows and for the beam's displacement; a curve is plotted in the panel and two values read in its table, not drawn.
+TEST_F(EnergyHarvesterPanelTest, TheScenesDatasetsAreDrawnInTheViewport)
+{
+    ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/energy-harvester.resonant"))));
+    QTest::qWait(20);
+    ASSERT_TRUE(panel().selectDevice(QStringLiteral("reh-1")));
+    QString why;
+    EXPECT_FALSE(panel().showDataset(QStringLiteral("acoustic.pressure"), &why));
+    EXPECT_TRUE(why.contains(QStringLiteral("compute the scene"))) << why.toStdString();
+    panel().setStyle("engineering");
+    panel().sceneButton()->click();
+    ASSERT_GT(panel().rows("scene"), 10) << panel().statusText().toStdString();
+
+    const auto layerOf = [&](const std::string& dataset) -> const resonant::visualization::Layer* {
+        for (const auto& layer : window_->visualization().stack().layers())
+            if (layer.dataset == dataset)
+                return &layer;
+        return nullptr;
+    };
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("acoustic.pressure"), &why)) << why.toStdString();
+    const auto pressure = window_->visualization().registry().field("harvester/acoustic.pressure");
+    ASSERT_TRUE(pressure && pressure->geometry);
+    ASSERT_NE(layerOf("harvester/acoustic.pressure"), nullptr);
+    EXPECT_EQ(layerOf("harvester/acoustic.pressure")->technique, resonant::visualization::Technique::ColorMap);
+    EXPECT_NE(window_->visualization().registry().field("harvester/mechanical.strain"), nullptr);  // every dataset registered
+
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("acoustic.velocity"), &why)) << why.toStdString();
+    ASSERT_NE(layerOf("harvester/acoustic.velocity"), nullptr);
+    EXPECT_EQ(layerOf("harvester/acoustic.velocity")->technique, resonant::visualization::Technique::Glyphs);
+
+    EXPECT_FALSE(panel().showDataset(QStringLiteral("acoustic.standing_wave"), &why));
+    EXPECT_TRUE(why.contains(QStringLiteral("plotted"))) << why.toStdString();
+    EXPECT_FALSE(panel().showDataset(QStringLiteral("mechanical.strain"), &why));  // a series along the beam
+    EXPECT_TRUE(why.contains(QStringLiteral("plotted"))) << why.toStdString();
+    EXPECT_FALSE(panel().showDataset(QStringLiteral("acoustic.collector"), &why));  // two values, in the table
+    EXPECT_TRUE(why.contains(QStringLiteral("table"))) << why.toStdString();
+    EXPECT_FALSE(panel().showDataset(QStringLiteral("no.such-dataset"), &why));
+
+    // The cutaway lies in the pressure's plane behind the wall and the beam's displacement is drawn as arrows; neither
+    // covers the field, and every layer shown is drawn (a colour map refuses line cells: the cutaway's electrode was one,
+    // and nothing of the cutaway was drawn). A layer's refusal is known only once a frame is built.
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("device.cutaway"), &why)) << why.toStdString();
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("mechanical.beam_displacement"), &why)) << why.toStdString();
+    ASSERT_NE(layerOf("harvester/mechanical.beam_displacement"), nullptr);
+    EXPECT_EQ(layerOf("harvester/mechanical.beam_displacement")->technique, resonant::visualization::Technique::Glyphs);
+    // Tens of micrometres on a 30 mm beam: the arrows are magnified (the longest a quarter of the beam) and say so.
+    const double magnified = layerOf("harvester/mechanical.beam_displacement")->glyphScale;
+    EXPECT_GT(magnified, 10.0);
+    EXPECT_NE(layerOf("harvester/mechanical.beam_displacement")->name.find("magnified"), std::string::npos);
+    EXPECT_TRUE(panel().statusText().contains(QStringLiteral("magnified"))) << panel().statusText().toStdString();  // the panel says so
+    window_->viewport().update();
+    QApplication::processEvents();
+    (void)window_->viewport().grabFramebuffer();
+    QApplication::processEvents();
+    const auto problems = window_->visualization().problems();
+    for (const auto& layer : window_->visualization().stack().layers()) {
+        EXPECT_TRUE(layer.visible) << layer.dataset;
+        EXPECT_EQ(problems.count(layer.id), 0u) << layer.dataset << ": " << (problems.count(layer.id) ? problems.at(layer.id) : std::string());
+    }
+    ASSERT_EQ(window_->visualization().stack().layers().size(), 4u);
+
+    // A later scene's plane replaces the earlier one on the same place (it would show through it in stripes).
+    ASSERT_TRUE(panel().selectDevice(QStringLiteral("reh-1-channel")));
+    panel().sceneButton()->click();
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("acoustic.pressure"), &why)) << why.toStdString();
+    int visiblePressure = 0, visibleCutaway = 0;
+    for (const auto& layer : window_->visualization().stack().layers()) {
+        visiblePressure += layer.visible && layer.dataset == "harvester/acoustic.pressure";
+        visibleCutaway += layer.visible && layer.dataset == "harvester/device.cutaway";
+    }
+    EXPECT_EQ(visiblePressure, 1);
+    EXPECT_EQ(visibleCutaway, 1);  // behind the wall, it does not lie under the field
 }
 
 TEST_F(EnergyHarvesterPanelTest, TheOptimizationProblemIsAddedInTheOptimizationPanel)

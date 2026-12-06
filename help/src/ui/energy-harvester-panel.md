@@ -75,6 +75,20 @@ at the device's power resonance. The **Style** sets how they are drawn:
 The table gives each dataset's encoding and its physical meaning. Styles
 never change what a dataset is.
 
+**Show in Viewport** draws the dataset selected in the table in the 3D view,
+in the frame of the device's scene objects:
+- the sound pressure and the device's cutaway (the plane through the
+  opening: wall, neck, cavity, the cantilever's layers) as colours;
+- the air's velocity and intensity as arrows;
+- the beam's displacement as arrows magnified to a quarter of the beam, at
+  the instant it is largest. The status line gives the factor and that
+  instant.
+
+Hide the device's solid objects in the Scene panel to see the cutaway inside
+them. Curves (along the beam, against frequency) stay in the panel's plots,
+and the two collector pressures in its table. A plane shown for another
+device replaces the one on the same place.
+
 The **Instant** slider selects a phase of the steady state. The table below
 shows every domain's value at that instant from the same solution, and the
 time averages of the powers.

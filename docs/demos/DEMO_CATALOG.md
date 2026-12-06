@@ -37,7 +37,7 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![L. From Experiment to Model](../../demos/assets/demo-l-experiment-to-model/thumbnail.png) | L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | 5 | 29 | laboratory.import, laboratory.compare, laboratory.calibrate, laboratory.validate, laboratory.apply, laboratory.preserve, laboratory.report |
 | ![M. The Energy Ledger](../../demos/assets/demo-m-energy-ledger/thumbnail.png) | M. The Energy Ledger (`demo-m-energy-ledger`) | available | cross-domain | 5 | 26 | accounting.run, accounting.scene, accounting.flow |
 | ![N. The Resonant Pendulum](../../demos/assets/demo-n-resonant-pendulum/thumbnail.png) | N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | 4 | 22 | resonant-pendulum |
-| ![O. The Resonant Energy Harvester](../../demos/assets/demo-o-energy-harvester/thumbnail.png) | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | 5 | 33 | harvester.analysis, harvester.scene, harvester.compare, harvester.check, optimization, harvester.study |
+| ![O. The Resonant Energy Harvester](../../demos/assets/demo-o-energy-harvester/thumbnail.png) | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | 5 | 42 | harvester.analysis, harvester.scene, harvester.compare, harvester.check, optimization, harvester.study |
 | ![P. The Adaptive Resonator](../../demos/assets/demo-p-adaptive-resonator/thumbnail.png) | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | 8 | 22 | adaptive.study |
 | ![Q. Matter That Reconfigures](../../demos/assets/demo-q-matter-that-reconfigures/thumbnail.png) | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | 7 | 28 | adaptive.study, programmable.study |
 | ![R. Computing With Waves](../../demos/assets/demo-r-computing-with-waves/thumbnail.png) | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | 9 | 34 | computing.request |
@@ -455,31 +455,31 @@ Two steel pendulums clamped on one thin steel rod whose twist couples them: the 
 
 ## O. The Resonant Energy Harvester
 
-[![O. The Resonant Energy Harvester: the application after step mode-shot](../../demos/assets/demo-o-energy-harvester/thumbnail.png)](../../demos/assets/demo-o-energy-harvester/preview.png)
+[![O. The Resonant Energy Harvester: the application after step conventional-shot](../../demos/assets/demo-o-energy-harvester/thumbnail.png)](../../demos/assets/demo-o-energy-harvester/preview.png)
 
 From incident sound to useful electrical power: REH-1's energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study's engineering report - every number computed in the run, nothing measured.
 
 - **Scientific objective:** Show how much of a loud sound a small resonant device can turn into electrical power, where the rest goes, and how design changes the answer. (the problem it answers; the profile states no separate objective)
-- **Duration:** about 5 minutes, 33 steps
+- **Duration:** about 5 minutes, 42 steps
 - **Required capabilities:** calculations harvester.analysis, harvester.scene, harvester.compare, harvester.check, optimization, harvester.study; the project `examples/conversion/energy-harvester.resonant`; the energy-harvester workspace
-- **Preview image:** `demos/assets/demo-o-energy-harvester/preview.png`, captured after step `mode-shot`
-- **Visualization techniques:** results shown in their panels
+- **Preview image:** `demos/assets/demo-o-energy-harvester/preview.png`, captured after step `conventional-shot`
+- **Visualization techniques:** camera: move
 - **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-o-energy-harvester`; as a narrated video: `resonant --run-demo demo-o-energy-harvester --demo-video --demo-output <folder>`; in the tour `standard-tour` (`resonant --run-tour standard-tour`)
 - **Limitations:** REH-1 is an illustrative design with handbook constants; the demonstration is simulation-based and nothing is measured; reduced-order models: the lumped Helmholtz collector, the cantilever's first bending mode, linear piezoelectricity; the incident wave is prescribed; the channel is a plane-wave two-port; the graded substrate is homogenized by sublayers
 - **Problem:** Show how much of a loud sound a small resonant device can turn into electrical power, where the rest goes, and how design changes the answer.
 - **Calculated:** The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.
 - **Assumptions:** Illustrative design, handbook constants, a prescribed incident wave, reduced-order models; simulation-based, nothing measured.
-- **Recorded run:** 2026-12-04, application 0.1.0, profile version 1: completed; 9 calculating steps recorded; exported `reh-study-252f5d8bf58a7a30-report.md`, `reh-study-252f5d8bf58a7a30-report.html`, `reh-study-252f5d8bf58a7a30.json`, `reh-study-252f5d8bf58a7a30-comparisons.csv`, `reh-study-252f5d8bf58a7a30-frequency-response.csv`, `reh-study-252f5d8bf58a7a30-ledger.csv`. Summary: `demos/assets/demo-o-energy-harvester/results.json`
+- **Recorded run:** 2026-12-06, application 0.1.0, profile version 1: completed; 9 calculating steps recorded; exported `reh-study-252f5d8bf58a7a30-report.md`, `reh-study-252f5d8bf58a7a30-report.html`, `reh-study-252f5d8bf58a7a30.json`, `reh-study-252f5d8bf58a7a30-comparisons.csv`, `reh-study-252f5d8bf58a7a30-frequency-response.csv`, `reh-study-252f5d8bf58a7a30-ledger.csv`. Summary: `demos/assets/demo-o-energy-harvester/results.json`
 - **Assets:**
   - Thumbnail: `demos/assets/demo-o-energy-harvester/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
-  - Preview image: `demos/assets/demo-o-energy-harvester/preview.png` (960 x 1019); captured from the application's window after step `mode-shot` of a run on 2026-12-04 (application 0.1.0, profile version 1)
+  - Preview image: `demos/assets/demo-o-energy-harvester/preview.png` (960 x 1019); captured from the application's window after step `conventional-shot` of a run on 2026-12-06 (application 0.1.0, profile version 1)
   - Screenshots: 10 captures written into the run folder by its `capture` steps, each with its size in the run manifest; the help's are captured again with `resonant --capture-screenshots help/screenshots/manifest.json`
-  - Camera sequences: no camera step; authored in `demos/sequences/demo-o-energy-harvester.json`; every run records the camera's poses in its reproduction record
+  - Camera sequences: 4 camera steps (move 4); authored in `demos/sequences/demo-o-energy-harvester.json`; every run records the camera's poses in its reproduction record
   - Narration: 21 narrated steps (computed 17, explanatory 4); authored in `demos/sequences/demo-o-energy-harvester.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
   - Captions: 22 captions (computed 18, explanatory 4); authored in `demos/sequences/demo-o-energy-harvester.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
   - Exported video: none kept in the repository; `--demo-video` writes `demo-o-energy-harvester.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
-  - Scientific result summary: `demos/assets/demo-o-energy-harvester/results.json` from a run on 2026-12-04 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
-- **Steps:** open → layout → source → source-shot → conventional → conventional-scene → conventional-shot → engineered → engineered-compare → engineered-shot → architected → architected-scene → architected-compare → architected-shot → mode → mode-scene → mode-shot → piezo → piezo-shot → load → load-shot → ledger → ledger-check → ledger-shot → keep-baseline → optimize-problem → optimize → promote → optimize-compare → optimize-shot → study → conclusion → conclusion-shot
+  - Scientific result summary: `demos/assets/demo-o-energy-harvester/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → source → source-shot → conventional → conventional-scene → open-wall → open-neck → open-cavity → open-piezo → open-substrate → conventional-camera → conventional-shot → engineered → engineered-camera → engineered-compare → engineered-shot → architected → architected-scene → architected-camera → architected-compare → architected-shot → mode → mode-scene → mode-camera → mode-shot → piezo → piezo-shot → load → load-shot → ledger → ledger-check → ledger-shot → keep-baseline → optimize-problem → optimize → promote → optimize-compare → optimize-shot → study → conclusion → conclusion-shot
 
 ## P. The Adaptive Resonator
 

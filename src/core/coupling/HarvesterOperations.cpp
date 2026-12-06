@@ -8,6 +8,7 @@
 #include "coupling/HarvesterStudy.h"
 #include "coupling/HarvesterVisualization.h"
 #include "project/Project.h"
+#include "visualization/DatasetJson.h"
 
 #include <algorithm>
 #include <cmath>
@@ -122,9 +123,9 @@ json harvesterCatalog()
               op("compare", "Designs under one wave: outputs, band, mass, stress, the gain's factors by stage",
                  "designs: [{id, label, category, device | inline | changes | stages}], startHz, endHz, points, bandwidthFraction, interval"),
               op("array", "Copies in one wall coupled through their sound", "rows, columns, spacing, frequencyHz"),
-              op("scene", "The visualization datasets of every domain from one steady solution (the catalogue, without the values), with the "
-                          "style's encoding of each",
-                 "frequencyHz, startHz, endHz, points, gridSamples, gridExtent, beamPoints, duration, samples, style"),
+              op("scene", "The visualization datasets of every domain from one steady solution (the catalogue; with values: true each "
+                          "dataset too), with the style's encoding of each",
+                 "frequencyHz, startHz, endHz, points, gridSamples, gridExtent, beamPoints, duration, samples, style, values"),
               op("state", "Every domain's value at one instant: a phase of the steady state, or a time of a run",
                  "frequencyHz, phaseDeg | analysis: transient, duration, samples, time"),
               op("reference-study", "The baseline and optimization study of a Helmholtz device with its engineering report and exports",
@@ -313,6 +314,10 @@ Result<json> evaluateHarvester(const json& request, const Project* project)
             }
             s["style"] = style->toJson();
             s["encodings"] = encodings;
+            // With "values": each item's dataset too (the visualization engine's JSON), for the viewport (RES-REH-038).
+            if (request.value("values", false))
+                for (size_t i = 0; i < scene.value().items.size() && i < s["items"].size(); ++i)
+                    s["items"][i]["dataset"] = visualization::toJson(scene.value().items[i].dataset);
             return finish(s, scene.value().fidelity);
         }
         if (operation == "state") {

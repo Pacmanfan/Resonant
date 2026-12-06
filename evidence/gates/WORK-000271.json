@@ -1,0 +1,47 @@
+{
+ "work": "WORK-000271",
+ "runs": [
+  {
+   "at": "2026-12-06T09:32:36.054351+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000271",
+   "request": "2026-12-06-demonstration-o-the-resonant-e-req-auto-20261206-004.md",
+   "request_id": "REQ-AUTO-20261206-004",
+   "request_fingerprint": "8d6cb406100ae59c769dbf4963215347c1a5045b0b0bdbb1e93c98646c9c234f",
+   "request_code_paths": [
+    "demos/assets/demo-o-energy-harvester/assets.json",
+    "demos/assets/demo-o-energy-harvester/preview.png",
+    "demos/assets/demo-o-energy-harvester/results.json",
+    "demos/assets/demo-o-energy-harvester/thumbnail.png",
+    "demos/sequences/demo-o-energy-harvester.json",
+    "src/app/DemoController.cpp",
+    "src/app/EnergyHarvesterController.cpp",
+    "src/app/EnergyHarvesterController.h",
+    "src/app/EnergyHarvesterPanel.cpp",
+    "src/app/EnergyHarvesterPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/SceneDatasets.cpp",
+    "src/app/SceneDatasets.h",
+    "src/app/forms/EnergyHarvesterPanel.ui",
+    "src/core/coupling/HarvesterOperations.cpp",
+    "src/core/coupling/HarvesterVisualization.cpp",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_scene.cpp"
+   ],
+   "test_runs": [
+    "20261206T041737-9539"
+   ],
+   "evidence": [
+    "VER-000276"
+   ],
+   "head": "5b8e015538336b9ffd99900dff285bbfb2de8c17",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "31 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

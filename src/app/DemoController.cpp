@@ -1891,6 +1891,12 @@ Status DemoController::doShow(const json& p)
             if (window_.optimization().workspace().problems.size() != before + 1)
                 return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
         }
+        // A dataset of the computed scene drawn in the viewport (RES-REH-038).
+        if (p.contains("dataset")) {
+            QString why;
+            if (!h.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the scene's dataset '" + str(p, "dataset") + "' is not shown: " + why.toStdString());
+        }
     }
     // The Accounting panel (REQ-CHAT-20261128-052): a study, a series by name, a family.
     if (panel == QLatin1String("accounting")) {
@@ -4150,6 +4156,13 @@ resonant::Result<json> DemoController::runHarvester(const std::string& what, con
         h.computeScene();
         if (h.rows("scene") <= 0)
             return R::failure("no scene: " + h.statusText().toStdString());
+        // "show": the dataset (or datasets) drawn in the viewport, in order.
+        const json show = p.value("show", json());
+        for (const json& id : show.is_array() ? show : show.is_string() ? json::array({show}) : json::array()) {
+            QString why;
+            if (!h.showDataset(qs(id.get<std::string>()), &why))
+                return R::failure("the scene's dataset '" + id.get<std::string>() + "' is not shown: " + why.toStdString());
+        }
         return R(json{{"datasets", h.rows("scene")}, {"instant", h.rows("instant")}, {"status", h.statusText().toStdString()}, {"provenance", provenance}});
     }
     if (what == "harvester.compare") {

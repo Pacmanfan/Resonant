@@ -214,6 +214,7 @@ MainWindow::MainWindow(QWidget* parent)
     // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
     pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
+    energyHarvester_->setVisualization(visualization_);  // the harvester's scene is drawn through it
     connectMatterFabricator();  // draws through the visualization workspace
     connectDistributed();
     connectFpcm();

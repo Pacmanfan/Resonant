@@ -1,11 +1,15 @@
 #include "EnergyHarvesterController.h"
 
 #include "DocumentController.h"
+#include "SceneDatasets.h"
+#include "VisualizationWorkspace.h"
 
 #include "coupling/HarvesterLaboratory.h"
 #include "coupling/HarvesterOptimization.h"
 #include "optimization/Persistence.h"
 #include "services/Services.h"
+
+#include <map>
 
 using nlohmann::json;
 using resonant::Result;
@@ -105,4 +109,41 @@ json EnergyHarvesterController::optimizationRuns() const
 json EnergyHarvesterController::validationStatus(const std::string& deviceId) const
 {
     return resonant::coupling::harvesterValidationStatus(document_->project(), deviceId).toJson();
+}
+
+Result<QStringList> EnergyHarvesterController::showInViewport(const json& scene, const QString& show)
+{
+    // The style's encoding says how each dataset is drawn.
+    std::map<std::string, std::string> kinds;
+    for (const json& e : scene.value("encodings", json::array()))
+        kinds[e.value("id", std::string())] = e.value("kind", std::string());
+    json drawn = scene;
+    if (drawn.contains("items"))
+        for (json& item : drawn["items"]) {
+            const std::string kind = kinds[item.value("id", std::string())];
+            const std::string where =
+                item.contains("dataset") ? item["dataset"].value("geometry", json::object()).value("kind", std::string()) : std::string();
+            // A series along an axis (a position or a frequency) is a curve, whatever its colour encoding; values at a
+            // few points are read in the table; a displacement on the device is drawn as arrows (the viewport draws no
+            // deformed geometry).
+            item["presentation"] = where == "axis" || kind == "line" || kind == "bars" || kind == "flow" ? "plot"
+                                   : where == "points"                                                   ? "table"
+                                   : kind == "arrows" || kind == "deformation"                           ? "vectors"
+                                                                                                         : "colours";
+            // The beam's displacement is tens of micrometres on a 30 mm beam: its arrows are magnified to a quarter of
+            // the beam, and the layer says by how much.
+            if (kind == "deformation" && where != "axis")
+                item["magnify"] = 0.25;
+        }
+    return showSceneInViewport(visualization_, QStringLiteral("harvester"), drawn, show);
+}
+
+QString EnergyHarvesterController::shownLayerName(const QString& show) const
+{
+    QString name = show;
+    if (visualization_)
+        for (const auto& layer : visualization_->stack().layers())
+            if (layer.dataset == "harvester/" + show.toStdString())
+                name = QString::fromStdString(layer.name);
+    return name;
 }

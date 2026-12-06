@@ -61,6 +61,8 @@ public:
     QString validationSummary() const;
     QString experimentStatus() const;
     const nlohmann::json& lastResult() const { return result_; }
+    // Draws a dataset of the computed scene in the viewport (RES-REH-038); false, with why, if it cannot.
+    bool showDataset(const QString& id, QString* why = nullptr);
 
 signals:
     void optimizationTemplateRequested(const QString& templateId);

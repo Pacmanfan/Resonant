@@ -757,7 +757,8 @@ form), guides the engineering process in nine sections:
    - the chain's stages and joins;
    - the scene by domain with each dataset's encoding and meaning in the
      chosen style;
-   - the instant at a selected phase across the domains.
+   - the instant at a selected phase across the domains;
+   - **Show in Viewport:** the selected dataset drawn in the 3D view (below).
 7. **Optimization:** adds the problem template `harvester.load-and-tuning` in
    the Optimization panel and shows each run's candidates in the order
    evaluated (the history). Runs, sensitivity and robustness stay in that
@@ -766,10 +767,40 @@ form), guides the engineering process in nine sections:
 9. **Comparison:** the device against the project's other devices and
    revisions, with the gain's factors.
 
+**In the viewport** (REQ-AUTO-20261206-004). Demo O narrated the standing
+wave, the cutaway and the beam's deflection, but the workspace only listed the
+scene's datasets: its recording showed the grey solids and nothing else. The
+scene is evaluated with its values, and every dataset is registered in the
+visualization workspace as `harvester/<id>`, in the device's frame (the frame
+of the project's scene objects of the device). The dataset shown is drawn as
+its style encodes it:
+- planes and the cutaway's cells as colours;
+- arrows as vectors;
+- the beam's displacement (tens of micrometres on a 30 mm beam) as arrows
+  magnified so that the longest is a quarter of the beam, at the instant it
+  is largest. The factor and the instant are in the layer's name and in the
+  panel's status ("arrows magnified 53.2 times, at the instant of the
+  largest, omega t = 287 deg").
+
+A series along the beam or against frequency is plotted in the panel, and
+values at a few points are read in its table: neither is drawn, and showing
+one says so. Every cell of the cutaway is a surface, which a colour map
+draws. The electrode is drawn as the top tenth of its layer, since a colour
+map refuses a line cell, and the whole cutaway was refused. The wall lies
+beside each part at its radius, not across the cavity. A colour map hides
+the workspace's earlier layers it covers: both lie across the same axis and
+overlap with an area, as a later device's plane over an earlier one does.
+The cutaway behind the wall does not cover the field in front of it. A
+dataset shown again replaces its earlier layer.
+
 The device is saved as a project artifact (the extension `energyHarvester`),
 with its complete definition, the basis of its values and its revisions.
 *Verification:* `EnergyHarvesterPanelTest.TheWorkflowRunsFromTheDeviceToItsComparison`,
 `EnergyHarvesterPanelTest.TheSceneAndTheInstantReadOneStateInTheChosenStyle`,
+`EnergyHarvesterPanelTest.TheScenesDatasetsAreDrawnInTheViewport` (every layer
+shown drawn after a frame, the magnified arrows, a later plane replacing the
+earlier), `HarvesterScene.TheLinkedViewsReadOneStateAcrossTheDomains` (the
+cutaway's cells and its wall),
 `EnergyHarvesterPanelTest.TheOptimizationProblemIsAddedInTheOptimizationPanel`.
 
 ## Experimental validation (stage 7; REQ-CHAT-20261128-120)
@@ -931,6 +962,20 @@ cavity, the cantilever and the load are: framing the whole scene put the
 incident wave's plane in the picture and the wall in front of the device,
 which no frame of its recording then showed (REQ-CHAT-20261205-002).
 
+**What it shows** (REQ-AUTO-20261206-004). Each scene step draws the datasets
+it names in the viewport (`harvester.scene` with `show`), and a camera cut
+frames them (42 steps):
+- **Scene 2:** the sound pressure in front of the wall and the device's
+  cutaway behind it, side-on to the plane through the opening. The scene's
+  solid wall, neck, cavity and cantilever are hidden first: the cutaway shows
+  them in that plane.
+- **Scene 3:** the quarter-wave channel's cutaway and its pressure, from
+  further back.
+- **Scene 4:** close on the cantilever's section, its layers through the
+  thickness with the graded substrate.
+- **Scene 5:** the beam's displacement as magnified arrows growing to the
+  tip, the factor in the panel's status.
+
 Every number is computed in the run:
 - the demonstration's steps (`run` with `what: harvester.analysis`,
   `harvester.scene`, `harvester.compare`, `harvester.check`,
@@ -945,7 +990,9 @@ The captions say "simulation-based". The study's report and exports go into
 the run folder with their SHA-256 in the run manifest, with Demo Studio's
 deterministic execution, timeline, captures and video.
 *Verification:* `EnergyHarvesterDemoTest.DemoORunsFromACleanStateAndWritesItsReport`,
-`DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.
+`DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`EnergyHarvesterPanelTest.TheScenesDatasetsAreDrawnInTheViewport`; the views
+checked on 1920 x 1080 frames of its steps.
 
 ## Verification and completion (stage 9; REQ-CHAT-20261128-122)
 

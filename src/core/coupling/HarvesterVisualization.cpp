@@ -176,12 +176,6 @@ struct Cutaway {
         mesh.addCell(vis::CellType::Quad, {a, b, c, d});
         part.push_back(double(partOf(name)));
     }
-    void line(const std::string& name, double u0, double v0, double u1, double v1)
-    {
-        const auto a = point(u0, v0), b = point(u1, v1);
-        mesh.addCell(vis::CellType::Line, {a, b});
-        part.push_back(double(partOf(name)));
-    }
 };
 
 Cutaway cutaway(const HarvesterDevice& device, const ElectricBellSystem& system, const StructureNetwork* network, const Vec3& centre, const Vec3& axis,
@@ -194,10 +188,16 @@ Cutaway cutaway(const HarvesterDevice& device, const ElectricBellSystem& system,
     const BellResonator& res = system.resonator;
     double depth = 0.0;
     double opening = apertureRadius(device, system, network);
+    // The device's outline from the face down (its depths and its radii there): the wall is drawn beside it.
+    struct Section {
+        double top, bottom, rTop, rBottom;
+    };
+    std::vector<Section> outline;
     // The channel of an acoustic structure: each element's section between its radii.
     if (network) {
         for (const auto& e : network->elements) {
             c.quad("channel (" + e.kind + ")", -e.inRadius, e.inRadius, -depth, -e.outRadius, e.outRadius, -(depth + e.length));
+            outline.push_back({-depth, -(depth + e.length), e.inRadius, e.outRadius});
             depth += e.length;
         }
     }
@@ -205,8 +205,10 @@ Cutaway cutaway(const HarvesterDevice& device, const ElectricBellSystem& system,
     if (helmholtz) {
         const auto& h = device.collector.helmholtz;
         c.quad("Helmholtz neck (air)", -h.neckRadius, h.neckRadius, -depth, -h.neckRadius, h.neckRadius, -(depth + h.neckLength));
+        outline.push_back({-depth, -(depth + h.neckLength), h.neckRadius, h.neckRadius});
         depth += h.neckLength;
         c.quad("Helmholtz cavity (air)", -h.cavityRadius, h.cavityRadius, -depth, -h.cavityRadius, h.cavityRadius, -(depth + h.cavityLength));
+        outline.push_back({-depth, -(depth + h.cavityLength), h.cavityRadius, h.cavityRadius});
         depth += h.cavityLength;
     }
     // The beam: its exposed face at the depth reached, its layers behind it, root at -L/2.
@@ -216,42 +218,49 @@ Cutaway cutaway(const HarvesterDevice& device, const ElectricBellSystem& system,
             t += l.thickness;
         return t;
     }();
+    // The electrode is drawn as the top tenth of its transducer's layer over its span (its own thickness is not
+    // modelled): every cell is then a surface, which a colour map draws (it refuses a mesh with line cells).
+    const auto* transducer = system.transducers.empty() ? nullptr : &system.transducers.front();
     const double face = -depth;
     double bottom = face - T;
     for (size_t i = 0; i < res.layers.size(); ++i) {
         const double top = bottom + res.layers[i].thickness;
-        c.quad("layer " + std::to_string(i) + ": " + res.layers[i].name + " (" + res.layers[i].material + ")", -0.5 * L, 0.5 * L, top, -0.5 * L, 0.5 * L, bottom);
+        const std::string name = "layer " + std::to_string(i) + ": " + res.layers[i].name + " (" + res.layers[i].material + ")";
+        if (transducer && size_t(transducer->layer) == i) {
+            const double h = 0.1 * res.layers[i].thickness;
+            const double a = -0.5 * L + transducer->electrodeStart * L, b = -0.5 * L + transducer->electrodeEnd * L;
+            c.quad(name, -0.5 * L, 0.5 * L, top - h, -0.5 * L, 0.5 * L, bottom);
+            if (a > -0.5 * L)
+                c.quad(name, -0.5 * L, a, top, -0.5 * L, a, top - h);
+            if (b < 0.5 * L)
+                c.quad(name, b, 0.5 * L, top, b, 0.5 * L, top - h);
+            c.quad("electrode", a, b, top, a, b, top - h);
+        } else {
+            c.quad(name, -0.5 * L, 0.5 * L, top, -0.5 * L, 0.5 * L, bottom);
+        }
         bottom = top;
     }
-    if (!system.transducers.empty()) {
-        const auto& t = system.transducers.front();
-        double top = face - T;
-        for (int i = 0; i <= t.layer && size_t(i) < res.layers.size(); ++i)
-            top += res.layers[size_t(i)].thickness;
-        c.line("electrode", -0.5 * L + t.electrodeStart * L, top, -0.5 * L + t.electrodeEnd * L, top);
-    }
     c.beamRoot = centre - 0.5 * L * axis + face * normal;
-    // The rigid wall either side of the opening, drawn to the device's depth (a large baffle).
+    // The rigid wall either side of the device, drawn to the device's depth (a large baffle): beside each part at its
+    // radius (the neck's, the cavity's, the channel's), and beside the beam below its face.
     if (device.collector.kind != "housing") {
         const double reach = std::max(wallHalfWidth, opening * 1.5);
         const double bottomOfWall = -(depth + T) - 0.1 * std::max(depth + T, 1e-3);
-        const double side = std::max(opening, [&] {
-            double r = opening;
-            if (network)
-                for (const auto& e : network->elements)
-                    r = std::max({r, e.inRadius, e.outRadius});
-            if (helmholtz)
-                r = std::max(r, device.collector.helmholtz.cavityRadius);
-            return std::max(r, 0.5 * L);
-        }());
-        c.quad("rigid wall", -reach, -opening, 0.0, -reach, -side, bottomOfWall);
-        c.quad("rigid wall", opening, reach, 0.0, side, reach, bottomOfWall);
+        outline.push_back({face, bottomOfWall, 0.5 * L, 0.5 * L});
+        for (const Section& part : outline) {
+            if (part.rTop >= reach || part.rBottom >= reach)
+                continue;
+            c.quad("rigid wall", -reach, -part.rTop, part.top, -reach, -part.rBottom, part.bottom);
+            c.quad("rigid wall", part.rTop, reach, part.top, part.rBottom, reach, part.bottom);
+        }
         c.assumptions.push_back("the wall is rigid and large (a baffle); it is drawn to the device's depth, not to a thickness");
     } else {
         c.assumptions.push_back("the face over a sealed housing small against the wavelength; the housing's body is not drawn");
     }
     c.assumptions.push_back("a cutaway through the aperture along the beam; the collector's parts are drawn with their radii and lengths, the "
                             "beam with its layers' thicknesses, the aperture at the resonator's face centre");
+    if (transducer)
+        c.assumptions.push_back("the electrode is drawn as the top tenth of its layer over its span; its thickness is not modelled");
     return c;
 }
 

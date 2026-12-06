@@ -104,6 +104,15 @@ EnergyHarvesterPanel::EnergyHarvesterPanel(QWidget* parent) : QWidget(parent), u
     connect(ui_->applyButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::apply);
     connect(ui_->runButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::run);
     connect(ui_->sceneButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::computeScene);
+    connect(ui_->sceneShowButton, &QPushButton::clicked, this, [this] {
+        const int row = ui_->sceneTable->currentRow();
+        QTableWidgetItem* item = row >= 0 ? ui_->sceneTable->item(row, 1) : nullptr;
+        QString why;
+        if (!item)
+            status(tr("Select a dataset of the scene to show it."));
+        else if (!showDataset(item->data(Qt::UserRole).toString(), &why))
+            status(tr("Not shown: %1").arg(why));
+    });
     connect(ui_->keepRevisionButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::keepRevision);
     connect(ui_->compareButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::compare);
     connect(ui_->checkButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::check);
@@ -576,6 +585,7 @@ void EnergyHarvesterPanel::computeScene()
     json r = request("scene");
     r["style"] = ui_->styleCombo->currentData().toString().toStdString();
     r["gridSamples"] = 21;
+    r["values"] = true;  // the datasets themselves, for the viewport
     QApplication::setOverrideCursor(Qt::WaitCursor);
     auto s = controller_->evaluate(r);
     QApplication::restoreOverrideCursor();
@@ -585,6 +595,7 @@ void EnergyHarvesterPanel::computeScene()
     }
     scene_ = s.value()["result"];
     sceneFrequency_ = valueOf(scene_.value("frequency", json()));
+    ui_->sceneShowButton->setEnabled(true);
     showScene();
     showInstant();
     status(tr("Scene at %1 Hz: %2").arg(number(sceneFrequency_), str(scene_, "fidelity")));
@@ -609,10 +620,29 @@ void EnergyHarvesterPanel::showScene()
         const json e = encodings[item.value("id", std::string())];
         setCell(ui_->sceneTable, row, 0, str(item, "domain"));
         setCell(ui_->sceneTable, row, 1, str(item, "title"), str(item, "id"));
+        ui_->sceneTable->item(row, 1)->setData(Qt::UserRole, str(item, "id"));
         setCell(ui_->sceneTable, row, 2, str(q, "name") + " [" + str(q, "unit") + "]");
         setCell(ui_->sceneTable, row, 3, str(e, "encoding"), str(item, "presentation"));
         setCell(ui_->sceneTable, row, 4, str(e, "meaning"), str(e, "meaning"));
     }
+}
+
+bool EnergyHarvesterPanel::showDataset(const QString& id, QString* why)
+{
+    const auto fail = [&](const QString& text) {
+        if (why)
+            *why = text;
+        return false;
+    };
+    if (!controller_ || scene_.is_null() || !scene_.contains("items"))
+        return fail(tr("compute the scene first"));
+    auto shown = controller_->showInViewport(scene_, id);
+    if (!shown)
+        return fail(QString::fromStdString(shown.message()));
+    if (!shown.value().contains(QStringLiteral("harvester/") + id))
+        return fail(tr("the scene has no dataset '%1'").arg(id));
+    status(tr("%1 shown in the viewport (%2 datasets registered)").arg(controller_->shownLayerName(id)).arg(shown.value().size()));
+    return true;
 }
 
 void EnergyHarvesterPanel::showInstant()

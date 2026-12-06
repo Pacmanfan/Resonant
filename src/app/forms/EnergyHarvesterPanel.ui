@@ -184,6 +184,12 @@
         </widget>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="sceneShowRow">
+         <item><spacer name="sceneShowSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="sceneShowButton"><property name="enabled"><bool>false</bool></property><property name="toolTip"><string>Draw the selected dataset in the 3D view (vectors or colours, as the style encodes it)</string></property><property name="text"><string>Show in Viewport</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="instantRow">
          <item><widget class="QLabel" name="phaseLabel"><property name="text"><string>Instant: phase of the steady state</string></property></widget></item>
          <item><widget class="QSlider" name="phaseSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>0</number></property><property name="maximum"><number>359</number></property><property name="singleStep"><number>5</number></property><property name="pageStep"><number>45</number></property></widget></item>
