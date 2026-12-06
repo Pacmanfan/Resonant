@@ -1,0 +1,107 @@
+{
+  "request_id": "REQ-AUTO-20261206-006",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-12-06T04:18:01-05:00",
+  "created_utc": "2026-12-06T09:18:01+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration U (A Cooperative Physical Network) does not show the field its narration describes: the panel says '19 datasets in the viewport's registry; Acoustic pressure shown as a layer', but for the whole video the 3D view shows only the four nodes as small grey boxes on the grid. 'The pressure the four nodes make together', their waves arriving out of step and the coordinated focus are never seen in the viewport. Found reviewing the demonstration videos (REQ-CHAT-20261205-002); frames at 40 and 100 s attached.",
+  "file": "requests/inbox/2026-12-06-demonstration-u-a-cooperative--req-auto-20261206-006.md",
+  "attachments": [
+    "tmp/review2/demo-u-frames.png"
+  ],
+  "context": "Found by the agent while reviewing the recorded demonstration videos for REQ-CHAT-20261205-002. Same symptom as Demonstration S (REQ-AUTO-20261206-001): a layer reported as shown but not seen. The distributed studio's node values use the presentation 'points', which the colour map does not draw.",
+  "text_sha256": "eb333b4ef8ed927214221a89d2aa204b7d49c113f614cf1ef326116d7b36da99",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration U (A Cooperative Physical Network) does not show the field its narration describes: the panel says '19 datasets in the viewport's registry;"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000274"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T11:41:13.317989+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000274",
+        "at": "2026-12-06T11:41:06.309159+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "10da959f01da8b8a824b13de28177582f58eb53ef87d7de60f6eaaa60c198e1e",
+        "test_runs": [
+          "20261206T061849-526560"
+        ]
+      }
+    ]
+  }
+}
