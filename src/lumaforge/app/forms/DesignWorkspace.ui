@@ -101,6 +101,12 @@
                  <item><layout class="QHBoxLayout" name="modeLayout"><property name="spacing"><number>4</number></property><item><widget class="QPushButton" name="asSeenButton"><property name="text"><string>As seen</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property><property name="toolTip"><string>Brightness as the surface would look, scaled to its brightest point</string></property></widget></item><item><widget class="QPushButton" name="heatmapButton"><property name="text"><string>Heatmap</string></property><property name="checkable"><bool>true</bool></property><property name="toolTip"><string>Irradiance in W/m² with its colour scale</string></property></widget></item><item><spacer name="modeSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
                 </layout>
                </widget>
+               <widget class="QWidget" name="comparisonTab"><attribute name="title"><string>Comparison</string></attribute>
+                <layout class="QVBoxLayout" name="comparisonTabLayout"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                 <item><widget class="lumaforge::ComparisonView" name="comparisonView"><property name="minimumSize"><size><width>0</width><height>300</height></size></property></widget></item>
+                 <item><widget class="QLabel" name="comparisonCaption"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                </layout>
+               </widget>
                <widget class="QWidget" name="geometryTab"><attribute name="title"><string>Geometry</string></attribute>
                 <layout class="QVBoxLayout" name="geometryTabLayout"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
                  <item><widget class="lumaforge::OpticalSceneView" name="geometryView"><property name="minimumSize"><size><width>0</width><height>260</height></size></property><property name="accessibleName"><string>The generated geometry in 3D</string></property></widget></item>
@@ -137,6 +143,7 @@
   <customwidget><class>lumaforge::TargetPreview</class><extends>QWidget</extends><header>WorkflowPreviews.h</header></customwidget>
   <customwidget><class>lumaforge::SetupSchematic</class><extends>QWidget</extends><header>WorkflowPreviews.h</header></customwidget>
   <customwidget><class>lumaforge::IrradianceView</class><extends>QWidget</extends><header>IrradianceView.h</header></customwidget>
+  <customwidget><class>lumaforge::ComparisonView</class><extends>QWidget</extends><header>ComparisonView.h</header></customwidget>
   <customwidget><class>lumaforge::OpticalSceneView</class><extends>QOpenGLWidget</extends><header>OpticalSceneView.h</header></customwidget>
  </customwidgets>
  <resources/>

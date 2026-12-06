@@ -12,6 +12,7 @@
 
 #include "ExampleCatalog.h"
 #include "LumaPreferences.h"
+#include "LumaDesign.h"
 #include "LumaFabrication.h"
 #include "SimulationRecord.h"
 #include "LumaProject.h"
@@ -57,6 +58,12 @@ public:
     // scene prepared from this project in its history (the `simulation.run` operation does both).
     Result<PreparedSimulation> prepareSimulation(const SceneOptions& options = {}) const;
     Result<nlohmann::json> recordSimulation(const PreparedSimulation& prepared, const resonant::optics::TraceResult& result);
+
+    // An inverse design in two halves, so a window can calculate it in a background job:
+    // lumaforge::calculateDesign solves, validates and analyses a copy of the project; record keeps
+    // the outcome while the project's configuration is the one it was calculated from (the
+    // `design.run` operation does both).
+    Result<nlohmann::json> recordDesign(const DesignOutcome& outcome);
 
     // Physical geometry in two halves, so a window can generate it in a background job:
     // generate derives it from the open project (a pure function of the project); record writes

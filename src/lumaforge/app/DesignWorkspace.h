@@ -50,6 +50,7 @@ private:
     void continueFromStage();
     void showGeometry();
     void refreshSimulation(const LumaProject& project);
+    void refreshComparison(const LumaProject& project);
 
     std::unique_ptr<Ui::DesignWorkspace> ui_;
     LumaProjectController* controller_;
@@ -59,6 +60,8 @@ private:
     bool refreshing_ = false;
     std::string shownRun_;
     bool shownRunCurrent_ = false;
+    std::string shownDesign_;
+    bool shownDesignCurrent_ = false;
 };
 
 }  // namespace lumaforge

@@ -1,5 +1,7 @@
 #include "DesignWorkflow.h"
 
+#include "LumaDesign.h"
+
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
 
@@ -36,12 +38,12 @@ std::string shortMaterial(const std::string& id)
     return cut == std::string::npos ? label : label.substr(0, cut);
 }
 
+// The newest design, validated by a forward simulation and calculated from the configuration
+// as it is now (LumaDesign).
 bool hasValidatedDesign(const LumaProject& p)
 {
-    for (const json& entry : p.history)
-        if (entry.is_object() && entry.value("kind", std::string()) == "design" && entry.value("validated", false))
-            return true;
-    return false;
+    const json* d = latestDesign(p);
+    return d && d->value("validated", false) && designCurrent(p, *d);
 }
 
 std::string effectiveArchitecture(const LumaProject& p)
@@ -148,11 +150,18 @@ WorkflowStatus evaluateWorkflow(const LumaProject& p)
             s.missing = s.complete ? "" : "your confirmation";
             break;
         }
-        case 5:
+        case 5: {
             s.complete = hasValidatedDesign(p);
-            s.summary = s.complete ? "A design validated by forward simulation" : "Not calculated yet";
-            s.missing = s.complete ? "" : "a calculated design";
+            const json* d = latestDesign(p);
+            if (s.complete) {
+                const std::string verdict = d->value("analysis", json::object()).value("verdict", std::string());
+                s.summary = "A design validated by forward simulation" + (verdict.empty() ? std::string() : " (" + verdict + " match)");
+            } else {
+                s.summary = d ? "The configuration changed after the design: calculate it again" : "Not calculated yet";
+            }
+            s.missing = s.complete ? "" : (d ? "a design of the current configuration" : "a calculated design");
             break;
+        }
         case 6: {
             // Complete with an export of a designed optic; an export of the unshaped blank is
             // kept (it checks the workflow, the printer and the mold) but does not complete it.

@@ -3,6 +3,7 @@
 // automation interface will call, and is announced to the windows by `changed`.
 #pragma once
 
+#include "LumaDesign.h"
 #include "LumaForgeService.h"
 #include "SimulationRecord.h"
 #include "TargetPipeline.h"
@@ -10,6 +11,7 @@
 #include "foundation/Id.h"
 #include "simulation/Job.h"
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -73,6 +75,23 @@ public:
     // returns the export entry or null (and emits `failed`).
     nlohmann::json exportGeometry(const QString& directory, const QStringList& formats, const QString& baseName = {});
 
+    // The inverse design (RES-LUMA-012) as a background job on the shared engine: solved,
+    // checked by an independent forward simulation and analysed (LumaDesign), then recorded in
+    // the project if its configuration is still the one the design was calculated from.
+    // `refine` adds two rounds of forward-validated correction. Refused while the feasibility
+    // check (DesignFeasibility) finds a blocker.
+    bool startDesign(bool refine = false);
+    void cancelDesign();
+    bool designRunning() const { return designRunning_; }
+    double designProgressValue() const { return designProgress_; }
+    QString designStage() const { return designStage_; }
+    double designElapsedSeconds() const;
+    // An estimate from the progress so far, once it is meaningful (otherwise negative).
+    double designRemainingSeconds() const;
+    bool waitForDesign(int milliseconds);
+    // The running design's latest round (its preliminary surface and traced projection), or null.
+    const DesignRoundPreview* designPreview() const { return designPreview_.get(); }
+
     // The open project's processed target (RES-LUMA-009) for the preview and the assessment,
     // computed by the model (TargetPipeline) when the target, its file or the projection's size
     // changed since the last call. Null when there is no target; `targetProblem` says why.
@@ -88,6 +107,10 @@ signals:
     void simulationFinished(bool ok, const QString& message);
     void geometryStarted();
     void geometryFinished(bool ok, const QString& message);
+    void designStarted();
+    void designProgress(double fraction, const QString& stage);
+    void designFinished(bool ok, const QString& message);
+    void designRoundReady();
 
 private:
     void onJob(const resonant::JobInfo& info);
@@ -108,6 +131,14 @@ private:
     std::string geometryProject_;
     bool geometryRunning_ = false;
     std::unique_ptr<GeneratedGeometry> geometry_;
+    std::shared_ptr<class DesignJob> designJob_;
+    resonant::Id designJobId_;
+    std::string designProject_;
+    bool designRunning_ = false;
+    double designProgress_ = 0.0;
+    QString designStage_;
+    QElapsedTimer designTimer_;
+    std::unique_ptr<DesignRoundPreview> designPreview_;
     std::string targetKey_;
     std::unique_ptr<ProcessedTarget> target_;
     QString targetProblem_;

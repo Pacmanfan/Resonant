@@ -1,0 +1,80 @@
+{
+ "work": "WORK-000290",
+ "runs": [
+  {
+   "at": "2026-12-06T23:26:25.901441+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000290",
+   "request": "2026-12-06-lumaforge-phase-4-inverse-opti-req-chat-20261206-016.md",
+   "request_id": "REQ-CHAT-20261206-016",
+   "request_fingerprint": "9e3f194d144a7d2f80d476a1f72496e95c0c420c31796f546055ee7f5ffc53cb",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "src/core/optics/IrradianceQuality.cpp",
+    "src/core/optics/IrradianceQuality.h",
+    "src/lumaforge/app/ComparisonView.cpp",
+    "src/lumaforge/app/ComparisonView.h",
+    "src/lumaforge/app/DesignWorkspace.cpp",
+    "src/lumaforge/app/DesignWorkspace.h",
+    "src/lumaforge/app/IrradianceView.cpp",
+    "src/lumaforge/app/IrradianceView.h",
+    "src/lumaforge/app/LumaMainWindow.cpp",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/StagePages.cpp",
+    "src/lumaforge/app/StagePages.h",
+    "src/lumaforge/app/WorkflowPreviews.cpp",
+    "src/lumaforge/app/forms/CalculateStagePage.ui",
+    "src/lumaforge/app/forms/DesignStagePage.ui",
+    "src/lumaforge/app/forms/DesignWorkspace.ui",
+    "src/lumaforge/model/CapabilityMatrix.cpp",
+    "src/lumaforge/model/CapabilityMatrix.h",
+    "src/lumaforge/model/ChoiceCatalog.cpp",
+    "src/lumaforge/model/DesignFeasibility.cpp",
+    "src/lumaforge/model/DesignFeasibility.h",
+    "src/lumaforge/model/DesignWorkflow.cpp",
+    "src/lumaforge/model/DesignWorkflow.h",
+    "src/lumaforge/model/LumaAnalysis.cpp",
+    "src/lumaforge/model/LumaAnalysis.h",
+    "src/lumaforge/model/LumaDesign.cpp",
+    "src/lumaforge/model/LumaDesign.h",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaForgeService.h",
+    "src/lumaforge/model/LumaProject.cpp",
+    "src/lumaforge/model/LumaProject.h",
+    "src/lumaforge/model/LumaScene.cpp",
+    "src/lumaforge/model/LumaScene.h",
+    "src/lumaforge/model/OpticsEngine.h",
+    "src/lumaforge/model/SimulationRecord.cpp",
+    "src/lumaforge/model/SimulationRecord.h",
+    "src/lumaforge/model/TargetAssessment.cpp",
+    "src/lumaforge/model/TargetAssessment.h",
+    "src/lumaforge/model/TargetPipeline.cpp",
+    "src/lumaforge/model/TargetPipeline.h",
+    "tests/core/test_irradiance_quality.cpp",
+    "tests/lumaforge/test_lumaforge_design.cpp",
+    "tests/lumaforge/test_lumaforge_design_gui.cpp",
+    "tests/lumaforge/test_lumaforge_fabrication.cpp",
+    "tests/lumaforge/test_lumaforge_fabrication_gui.cpp",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tests/lumaforge/test_lumaforge_model.cpp",
+    "tests/lumaforge/test_lumaforge_simulation_gui.cpp"
+   ],
+   "test_runs": [
+    "20261206T181056-2892248"
+   ],
+   "evidence": [
+    "VER-000297"
+   ],
+   "head": "de132903694a6e11464daf9019ea1bc79240ef3c",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "50 unowned change(s) in the tree (not this request's; never committed by it)",
+    "Work file mentions blocker \u2014 ensure resolved or moved to needs-review"
+   ],
+   "passes": 14
+  }
+ ]
+}

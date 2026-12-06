@@ -10,6 +10,7 @@ my-design.lumaforge
   notes.md                  the project's notes and observations
   target/original.<ext>     an imported target image (when there is one)
   results/<id>/...          the newest forward simulation's files
+  designs/<id>/...          the newest design's grids and the inverse solver's report
   fabrication/<id>/report.json  the fabrication report of each export of physical geometry
 ```
 
@@ -60,8 +61,11 @@ you choose; the project keeps their record and report.
   checked when the project is read.
 - `light.parameters` holds the preset parameters you changed, by id, in SI units (a custom
   source: `{"source": <the engine's source description>}`); `design.advanced` may hold
-  `opticWidth`, `opticHeight`, `thickness` (m) and `seed`; `projection.advanced` may hold a
-  curved surface's `surfaceRadius` (m).
+  `opticWidth`, `opticHeight`, `thickness` (m) and `seed`, and the design's objectives, which
+  replace the goal's: `weightNcc`, `weightSsim`, `weightRmse`, `weightEfficiency` (0 to 10),
+  `smoothing` (0 to 100), `maxSlope` (a slope, 0 to 5; 0 none), `maxSag` (m, reported against),
+  `floor` (the target's floor, 0 to 0.5 of its peak) and `corrections` (rounds after the
+  first, 0 to 10); `projection.advanced` may hold a curved surface's `surfaceRadius` (m).
 - `assembly` is empty until a design exists (the optic is then the unshaped blank), or the
   optical assembly: `{"id", "name", "components": [{"id", "name", "kind", "material",
   "position", "axis", "up", "width", "height", "thickness", "front", "back", ...}]}`, the
@@ -72,6 +76,21 @@ you choose; the project keeps their record and report.
   (fidelity, seed, rays, uncertainty, energy ledger, assumptions). The newest simulation keeps
   `results/<id>/irradiance.f64` (little-endian doubles, W/m²) and `results/<id>/paths.json`
   (recorded ray segments); older ones keep their record without the files.
+- `history` also lists the designs: `{"kind": "design", "id", "createdUtc", "method",
+  "architecture", "quality", "fidelity", "goal", "seed", "inputHash", "validated",
+  "simulation", "settings", "grid", "image", "surface", "solver", "analysis", "notes",
+  "seconds", "files"}`. `inputHash` is the SHA-256 of what determines the design (the target and
+  its file, the light, the projection and the design settings except the quality); a different
+  hash marks the design as from an earlier configuration. `simulation` is the id of the
+  independent forward simulation that validated it (recorded as a forward simulation too).
+  `surface` names the shaped face (`back` for a plate: its exit face; `front` for a mirror)
+  with its nodes, size, relief (`sag`), `maxSlope` and thicknesses; `solver` lists each round
+  (similarity, structural similarity, light in the image, score, seconds) and the chosen one;
+  `analysis` holds the verdict, every measure with its rating and meaning, the tolerance cases,
+  the suggestions and the limitations. The newest design keeps `designs/<id>/target.f64`,
+  `predicted.f64`, `validated.f64` (W/m²), `difference.f64` and `heights.f64` (m), little-endian
+  doubles, and `designs/<id>/report.json` (the inverse solver's report); older designs keep
+  their record without the files. The designed optic itself is the project's `assembly`.
 - `fabrication.workflow` is `none`, `negative-mold` or `positive-master`;
   `fabrication.advanced` holds the fabrication options you changed, by the fabrication
   subsystem's names, in SI units (`subdivisions`, `shrinkage`, `moldWall`, `moldBase`,

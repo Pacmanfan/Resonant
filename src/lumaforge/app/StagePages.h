@@ -146,6 +146,9 @@ private:
     CollapsibleSection* why_ = nullptr;
 };
 
+// Step 5 (REQ-CHAT-20261206-016): the feasibility before the calculation, the calculation with
+// its progress, stage and remaining time, the calculated optic with its quality, tolerance,
+// limitations and suggestions, the objectives in Advanced, and the forward simulation.
 class CalculateStagePage : public StagePage {
     Q_OBJECT
 public:
@@ -156,12 +159,27 @@ public:
 
 signals:
     void showSceneRequested();
+    void comparisonRequested();
+    void stageRequested(int stage);
 
 private:
     void showSimulationState();
+    void showDesignState();
+    void showFeasibility(const LumaProject& project);
+    void showDesign(const LumaProject& project);
+    void loadObjectives(const LumaProject& project);
+    // A fix or a suggestion: {"action": "refine"}, {"stage", "settings"} (applied), or {"stage"} (shown).
+    void applyChange(const nlohmann::json& change);
+    void applyObjective(const char* key, const nlohmann::json& value);
 
     std::unique_ptr<Ui::CalculateStagePage> ui_;
     QString lastMessage_;
+    QString lastDesignMessage_;
+    std::vector<nlohmann::json> fixes_, suggestions_;
+    std::string feasibilityKey_;
+    bool feasible_ = false;
+    CollapsibleSection* limitations_ = nullptr;
+    class QTimer* clock_ = nullptr;
 };
 
 class FabricateStagePage : public StagePage {

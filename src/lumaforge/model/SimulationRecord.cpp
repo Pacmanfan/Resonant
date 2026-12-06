@@ -145,6 +145,7 @@ bool simulationCurrent(const LumaProject& project, const json& run)
     SceneOptions o;
     o.quality = run.value("quality", std::string());
     o.seed = run.value("seed", std::uint64_t(0));
+    o.resolution = run.value("screen", json::object()).value("nx", 0);  // a design's validation records a finer screen
     auto built = buildScene(project, o);
     if (!built)
         return false;

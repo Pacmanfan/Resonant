@@ -34,9 +34,12 @@ struct OpticGeometry {
 };
 OpticGeometry opticGeometry(const LumaProject& project);
 
-// The advanced geometry values, checked when they are set: the optic's opticWidth and
+// The advanced design values, checked when they are set: the optic's opticWidth and
 // opticHeight (0 to 2 m), its thickness (0 to 0.2 m) and the trace seed (a whole number >= 1);
-// the curved projection surface's surfaceRadius (a number, at least 1 cm either way).
+// the design's objectives (LumaDesign): weightNcc, weightSsim, weightRmse and weightEfficiency
+// (0 to 10), smoothing (0 to 100), maxSlope (0 to 5), maxSag (0 to 0.1 m), floor (0 to 0.5) and
+// corrections (a whole number, 0 to 10); the curved projection surface's surfaceRadius (a
+// number, at least 1 cm either way).
 Status validateDesignAdvanced(const DesignSettings& design);
 Status validateProjectionAdvanced(const ProjectionSettings& projection);
 

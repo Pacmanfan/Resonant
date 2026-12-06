@@ -5,6 +5,7 @@
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
 #include "ExampleCatalog.h"
+#include "LumaDesign.h"
 #include "LumaForgeService.h"
 #include "LumaPackage.h"
 #include "LumaPreferences.h"
@@ -234,7 +235,7 @@ TEST(LumaChoices, QualityLevelsUseTheEnginesFidelityPresets)
         EXPECT_TRUE(all.contains(key) && !all[key].empty()) << key;
 }
 
-TEST(LumaWorkflow, StagesUnlockInOrderAndCalculationIsNotPretended)
+TEST(LumaWorkflow, StagesUnlockInOrderAndOnlyACurrentValidatedDesignCompletesStepFive)
 {
     LumaProject p = LumaProject::create();
     WorkflowStatus s = evaluateWorkflow(p);
@@ -256,8 +257,23 @@ TEST(LumaWorkflow, StagesUnlockInOrderAndCalculationIsNotPretended)
     s = evaluateWorkflow(p);
     EXPECT_EQ(s.current, 5);
     EXPECT_FALSE(s.stages[4].complete);
-    EXPECT_FALSE(designCalculationAvailable());
-    EXPECT_NE(s.nextStep.find("cannot calculate"), std::string::npos) << s.nextStep;
+    EXPECT_TRUE(designCalculationAvailable());  // REQ-CHAT-20261206-016
+    EXPECT_EQ(s.nextStep, "Calculate the optical design.");
+    // Step 5 is complete with a validated design of the configuration as it is (LumaDesign
+    // records the hash of what it was calculated from); a changed configuration reopens it.
+    p.history.push_back({{"kind", "design"}, {"id", "design-1"}, {"validated", true}, {"inputHash", designInputHash(p)}});
+    s = evaluateWorkflow(p);
+    EXPECT_TRUE(s.stages[4].complete);
+    EXPECT_EQ(s.current, 6);
+    p.target.text = "LUMEN";
+    s = evaluateWorkflow(p);
+    EXPECT_FALSE(s.stages[4].complete);
+    EXPECT_NE(s.stages[4].summary.find("changed"), std::string::npos) << s.stages[4].summary;
+    p.target.text = "LUMA";
+    p.design.quality = "validation";  // the quality is not part of what the design was made from
+    EXPECT_TRUE(evaluateWorkflow(p).stages[4].complete);
+    p.history.clear();
+    s = evaluateWorkflow(p);
     // Step 6 opens with the configuration: it can make the unshaped blank until a design exists
     // (REQ-CHAT-20261206-017); it is complete only with an export of a designed optic.
     EXPECT_TRUE(s.stages[5].available);
@@ -523,6 +539,7 @@ TEST(LumaCapabilities, TheMatrixStatesWhatIsNotModelled)
     EXPECT_NE(physicsStatement().find("not calculated"), std::string::npos);
     LumaForgeService service;
     const json c = ok(service.call("capabilities.get"));
-    EXPECT_FALSE(c.value("designCalculation", true));
+    EXPECT_TRUE(c.value("designCalculation", false));
+    EXPECT_TRUE(modelled.count("Inverse design"));
     EXPECT_EQ(c["physics"].size(), physicsCapabilities().size());
 }

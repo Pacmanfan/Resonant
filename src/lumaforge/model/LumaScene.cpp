@@ -70,6 +70,20 @@ Status validateDesignAdvanced(const DesignSettings& design)
         return s;
     if (const auto it = a.find("seed"); it != a.end() && (!it->is_number_integer() || it->get<std::int64_t>() < 1))
         return Status::failure("design.advanced.seed: a whole number of at least 1");
+    // The inverse design's weights and surface limits (LumaDesign, REQ-CHAT-20261206-016).
+    for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency"})
+        if (Status s = check(key, -1e-12, 10.0, "an objective weight from 0 to 10"); !s)
+            return s;
+    if (Status s = check("smoothing", -1e-12, 100.0, "the surface smoothing from 0 to 100"); !s)
+        return s;
+    if (Status s = check("maxSlope", -1e-12, 5.0, "a slope limit from 0 (none) to 5"); !s)
+        return s;
+    if (Status s = check("maxSag", -1e-12, 0.1, "a relief limit from 0 (none) to 0.1 m"); !s)
+        return s;
+    if (Status s = check("floor", -1e-12, 0.5, "the target's floor from 0 to 0.5 of its peak"); !s)
+        return s;
+    if (const auto it = a.find("corrections"); it != a.end() && (!it->is_number_integer() || it->get<std::int64_t>() < 0 || it->get<std::int64_t>() > 10))
+        return Status::failure("design.advanced.corrections: a whole number of correction rounds from 0 to 10");
     return Status::success();
 }
 

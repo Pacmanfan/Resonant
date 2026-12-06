@@ -4,8 +4,11 @@
 
 #include "CapabilityMatrix.h"
 #include "CollapsibleSection.h"
+#include "ComparisonView.h"
 #include "DesignWorkflow.h"
 #include "IrradianceView.h"
+#include "LumaDesign.h"
+#include "optics/ImageMetrics.h"
 #include "LumaProjectController.h"
 #include "LumaTheme.h"
 #include "OpticalSceneView.h"
@@ -43,6 +46,7 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     setLumaRole(ui_->continueButton, "primary");
     setLumaRole(ui_->simulationCaption, "caption");
     setLumaRole(ui_->geometryCaption, "caption");
+    setLumaRole(ui_->comparisonCaption, "caption");
     ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), false);
     auto* modes = new QButtonGroup(this);
     modes->addButton(ui_->asSeenButton);
@@ -68,6 +72,46 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
         ui_->stageStack->addWidget(page);
     connect(static_cast<CalculateStagePage*>(pages_[4]), &CalculateStagePage::showSceneRequested, this, &DesignWorkspace::showSceneRequested);
     connect(static_cast<FabricateStagePage*>(pages_[5]), &FabricateStagePage::geometryShown, this, &DesignWorkspace::showGeometry);
+    auto* calculate = static_cast<CalculateStagePage*>(pages_[4]);
+    connect(calculate, &CalculateStagePage::comparisonRequested, this, [this] { ui_->previewTabs->setCurrentWidget(ui_->comparisonTab); });
+    connect(calculate, &CalculateStagePage::stageRequested, this, [this](int stage) { showStage(stage); });
+    connect(controller_, &LumaProjectController::designFinished, this, [this](bool ok, const QString&) {
+        shownDesign_.clear();  // the preliminary rounds give way to the recorded design
+        if (controller_->hasProject())
+            refreshComparison(controller_->project());
+        if (ok)
+            ui_->previewTabs->setCurrentWidget(ui_->comparisonTab);
+    });
+    // While a design is calculated, each round's surface and its traced projection (preliminary).
+    connect(controller_, &LumaProjectController::designRoundReady, this, [this] {
+        const DesignRoundPreview* r = controller_->designPreview();
+        if (!r)
+            return;
+        DesignImages im;
+        im.nx = r->target.nx;
+        im.ny = r->target.ny;
+        im.width = r->width;
+        im.height = r->height;
+        im.target = r->target.v;
+        im.predicted = r->result.v;
+        im.validated = r->result.v;
+        im.difference = resonant::optics::differenceMap(r->result, r->target).v;
+        im.surfaceNx = r->field.nx;
+        im.surfaceNy = r->field.ny;
+        im.surfaceWidth = r->field.width;
+        im.surfaceHeight = r->field.height;
+        im.heights = r->field.z;
+        shownDesign_ = "preview";
+        ui_->comparisonView->setImages(im, true, QStringLiteral("Preliminary: round %1 of %2").arg(r->round).arg(r->rounds));
+        ui_->comparisonCaption->setText(QStringLiteral("Calculating, round %1 of %2: this round's surface and the solver's forward trace of it "
+                                                       "(similarity %3, %4 % of the light on the image). The design is then checked by an "
+                                                       "independent forward simulation.")
+                                            .arg(r->round)
+                                            .arg(r->rounds)
+                                            .arg(r->metrics.ncc, 0, 'f', 2)
+                                            .arg(100.0 * r->efficiency, 0, 'f', 0));
+        ui_->previewTabs->setCurrentWidget(ui_->comparisonTab);
+    });
     connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString&) {
         if (ok)
             ui_->previewTabs->setCurrentWidget(ui_->simulationTab);
@@ -95,6 +139,7 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
         if (!controller_->hasProject())
             return;
         shownRun_.clear();
+        shownDesign_.clear();
         ui_->geometryView->setDrawing({}, false);
         ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), false);
         ui_->previewTabs->setCurrentWidget(ui_->targetTab);
@@ -155,6 +200,44 @@ void DesignWorkspace::refreshSimulation(const LumaProject& p)
     ui_->simulationCaption->setText(QStringLiteral("Forward ray trace by the optical engine: %1 rays (%2) through %3. Dashed: where your image belongs.")
                                         .arg(QString::number(run->value("rays", 0)), QString::fromStdString(run->value("quality", std::string())),
                                              blank ? QStringLiteral("the unshaped blank") : QStringLiteral("the designed optic")));
+}
+
+void DesignWorkspace::refreshComparison(const LumaProject& p)
+{
+    if (controller_->designRunning() && shownDesign_ == "preview")
+        return;  // the running design's preliminary round stays until it finishes
+    const nlohmann::json* design = latestDesign(p);
+    if (!design) {
+        shownDesign_.clear();
+        ui_->comparisonView->clear(QStringLiteral("No design yet. Step 5 calculates the optic from your target; its forward simulation is compared with "
+                                                  "the target here."));
+        ui_->comparisonCaption->setText(QStringLiteral("The prediction is always a forward ray trace of the designed optic, never the target redrawn."));
+        return;
+    }
+    const std::string id = design->value("id", std::string());
+    const bool current = designCurrent(p, *design);
+    if (id == shownDesign_ && current == shownDesignCurrent_)
+        return;
+    shownDesign_ = id;
+    shownDesignCurrent_ = current;
+    auto images = designImages(p, *design);
+    if (!images) {
+        ui_->comparisonView->clear(QString::fromStdString(images.message()));
+        return;
+    }
+    ui_->comparisonView->setImages(images.value(), current);
+    const nlohmann::json analysis = design->value("analysis", nlohmann::json::object());
+    const nlohmann::json metrics = analysis.value("metrics", nlohmann::json::object());
+    // "design-N-xxxxxxxx": the user sees "Design N".
+    QString number = QString::fromStdString(id).section(QLatin1Char('-'), 1, 1);
+    ui_->comparisonCaption->setText(
+        QStringLiteral("Design %1 (%2 quality). The simulated image is an independent forward ray trace of the designed optic by the optical "
+                       "engine, never the target redrawn; in the difference, blue is too little light and red too much. Similarity %3, "
+                       "structural similarity %4, %5 % of the light in the image.")
+            .arg(number, QString::fromStdString(design->value("quality", std::string())))
+            .arg(metrics.value("ncc", 0.0), 0, 'f', 2)
+            .arg(metrics.value("ssim", 0.0), 0, 'f', 2)
+            .arg(100.0 * analysis.value("efficiency", 0.0), 0, 'f', 0));
 }
 
 int DesignWorkspace::shownStage() const
@@ -252,6 +335,7 @@ void DesignWorkspace::refresh()
 
     ui_->targetPreview->setProcessed(controller_->processedTarget(), controller_->targetProblem(), p.target.hasContent());
     refreshSimulation(p);
+    refreshComparison(p);
     ui_->schematic->setProject(p, units_);
     QStringList notes;
     const Recommendation r = recommendArchitecture(p);

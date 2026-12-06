@@ -3,6 +3,8 @@
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
+#include "DesignFeasibility.h"
+#include "LumaDesign.h"
 #include "LumaFabrication.h"
 #include "LumaPackage.h"
 #include "LumaScene.h"
@@ -209,6 +211,16 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"simulation.list", "the project's forward simulations", false},
         {"simulation.get", "a simulation's record, whether it is current, and a plain summary {id?}", false},
         {"simulation.irradiance", "a simulation's irradiance grid on the projection surface (W/m^2) {id?}", false},
+        {"design.feasibility", "whether the design can be calculated before the calculation: the blockers and limits with their reasons "
+                               "and the changes that help, the bends and slopes the optic needs, the target assessment", false},
+        {"design.methods", "the inverse-design methods and the goal's objective weights and surface limits", false},
+        {"design.run", "calculate the optical design: the inverse solver, an independent forward simulation of the designed optic and "
+                       "the analysis; the optic becomes the designed one {quality?, method?, corrections? (0..10), sensitivity?, refine?}", true},
+        {"design.list", "the project's designs", false},
+        {"design.get", "a design's record, whether it is current, and a plain summary {id?}", false},
+        {"design.images", "the newest design's grids: the target, the solver's prediction, the validated projection, the error map and the "
+                          "surface heights {id?, path? (writes PNGs into the directory), values? (the grids' numbers)}", false},
+        {"design.report", "the newest design's report from the inverse solver {id?, path? (writes it as JSON)}", false},
         {"fabrication.options", "the fabrication workflows, the project's options with their defaults, and the export formats", false},
         {"fabrication.generate", "derive the physical geometry from the optic, validate it and trace its optical surfaces {workflow?, options?, component?}", false},
         {"fabrication.export", "generate the geometry and write it, with its report, into a directory; recorded in the project "
@@ -217,6 +229,18 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
     };
     return list;
+}
+
+Result<json> LumaForgeService::recordDesign(const DesignOutcome& outcome)
+{
+    if (!project_)
+        return Result<json>::failure("no project is open");
+    if (outcome.validationScene.built.scene.id != project_->info.id)
+        return Result<json>::failure("the design belongs to another project");
+    auto entry = lumaforge::recordDesign(*project_, outcome);
+    if (entry)
+        touch();
+    return entry;
 }
 
 Result<GeneratedGeometry> LumaForgeService::generateGeometry(const json& overrides) const
@@ -657,6 +681,150 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         if (!entry)
             fail("failed-precondition", entry.message());
         return {{"run", entry.value()}, {"current", true}, {"description", describeSimulation(entry.value())}};
+    }
+    if (op == "design.feasibility")
+        return assessFeasibility(requireProject()).toJson();
+    if (op == "design.methods") {
+        const GoalSettings g = goalSettings(requireProject());
+        return {{"methods", designMethodsJson()},
+                {"goal", requireProject().design.goal},
+                {"objectives",
+                 {{"weightNcc", g.weightNcc},
+                  {"weightSsim", g.weightSsim},
+                  {"weightRmse", g.weightRmse},
+                  {"weightEfficiency", g.weightEfficiency},
+                  {"smoothing", g.smoothing},
+                  {"maxSlope", g.maxSlope},
+                  {"maxSag", g.maxSag}}}};
+    }
+    if (op == "design.run") {
+        DesignOptions o;
+        o.quality = stringArgument(args, "quality", false);
+        o.method = stringArgument(args, "method", false);
+        o.corrections = intArgument(args, "corrections", -1, -1, 10);
+        if (args.contains("sensitivity")) {
+            if (!args["sensitivity"].is_boolean())
+                fail("invalid-argument", "the argument 'sensitivity' must be true or false");
+            o.sensitivity = args["sensitivity"].get<bool>();
+        }
+        if (args.contains("refine")) {
+            if (!args["refine"].is_boolean())
+                fail("invalid-argument", "the argument 'refine' must be true or false");
+            o.refine = args["refine"].get<bool>();
+        }
+        const DesignFeasibility f = assessFeasibility(requireProject());
+        if (!f.canCalculate())
+            fail("failed-precondition", f.summary);
+        auto outcome = calculateDesign(requireProject(), o);
+        if (!outcome)
+            fail("failed-precondition", outcome.message());
+        auto entry = recordDesign(outcome.value());
+        if (!entry)
+            fail("failed-precondition", entry.message());
+        return {{"design", entry.value()}, {"current", true}, {"description", describeDesign(entry.value())}};
+    }
+    if (op == "design.list") {
+        const LumaProject& p = requireProject();
+        json list = json::array();
+        for (const json& h : p.history)
+            if (h.is_object() && h.value("kind", std::string()) == "design")
+                list.push_back({{"id", h.value("id", std::string())},
+                                {"createdUtc", h.value("createdUtc", std::string())},
+                                {"quality", h.value("quality", std::string())},
+                                {"method", h.value("method", std::string())},
+                                {"verdict", h.value("analysis", json::object()).value("verdict", std::string())},
+                                {"validated", h.value("validated", false)},
+                                {"hasFiles", !h.value("files", json::object()).empty()},
+                                {"current", designCurrent(p, h)}});
+        return list;
+    }
+    if (op == "design.get" || op == "design.images" || op == "design.report") {
+        const LumaProject& p = requireProject();
+        const std::string id = stringArgument(args, "id", false);
+        const json* d = id.empty() ? latestDesign(p) : findDesign(p, id);
+        if (!d)
+            fail("not-found", id.empty() ? std::string("the project has no design yet") : "there is no design '" + id + "'");
+        if (op == "design.get")
+            return {{"design", *d}, {"current", designCurrent(p, *d)}, {"description", describeDesign(*d)}};
+        const std::string path = stringArgument(args, "path", false);
+        if (op == "design.report") {
+            const std::string file = d->value("files", json::object()).value("report", std::string());
+            const auto blob = p.blobs.find(file);
+            if (file.empty() || blob == p.blobs.end())
+                fail("failed-precondition", "only the newest design keeps its report; calculate again to see this one");
+            json report = json::parse(blob->second, nullptr, false);
+            if (report.is_discarded())
+                fail("failed-precondition", "the design's report cannot be read");
+            if (!path.empty()) {
+                std::ofstream out(path);
+                if (!(out << report.dump(1) << "\n"))
+                    fail("io", "cannot write " + path);
+            }
+            return report;
+        }
+        auto images = designImages(p, *d);
+        if (!images)
+            fail("failed-precondition", images.message());
+        const DesignImages& im = images.value();
+        json out = {{"id", d->value("id", std::string())},
+                    {"nx", im.nx},
+                    {"ny", im.ny},
+                    {"width", im.width},
+                    {"height", im.height},
+                    {"surfaceNodes", {im.surfaceNx, im.surfaceNy}},
+                    {"surfaceSize", {im.surfaceWidth, im.surfaceHeight}},
+                    {"layout", "row j * nx + i; i along the image's x (the viewer's right), j up"},
+                    {"units",
+                     {{"target", "relative, peak 1"},
+                      {"predicted", "W per cell (the solver's own trace)"},
+                      {"validated", "W/m^2 (the independent forward simulation)"},
+                      {"difference", "validated scaled to the target's total, minus the target"},
+                      {"heights", "m along the face's outward normal"}}}};
+        if (args.value("values", false)) {
+            out["target"] = im.target;
+            out["predicted"] = im.predicted;
+            out["validated"] = im.validated;
+            out["difference"] = im.difference;
+            out["heights"] = im.heights;
+        }
+        if (!path.empty()) {
+            namespace optics = resonant::optics;
+            std::error_code ec;
+            std::filesystem::create_directories(path, ec);
+            auto raster = [](int nx, int ny, const std::vector<double>& v) {
+                optics::Raster r(nx, ny);
+                r.v = v;
+                return r;
+            };
+            const optics::Raster T = raster(im.nx, im.ny, im.target), V = raster(im.nx, im.ny, im.validated),
+                                 P = raster(im.nx, im.ny, im.predicted), D = raster(im.nx, im.ny, im.difference),
+                                 H = raster(im.surfaceNx, im.surfaceNy, im.heights);
+            double sumT = 0, sumV = 0, sumP = 0;
+            for (std::size_t k = 0; k < T.v.size(); ++k) {
+                sumT += T.v[k];
+                sumV += V.v[k];
+                sumP += P.v[k];
+            }
+            optics::Raster Vs = V, Ps = P;  // on the target's scale
+            for (double& v : Vs.v)
+                v *= sumV > 0 ? sumT / sumV : 0.0;
+            for (double& v : Ps.v)
+                v *= sumP > 0 ? sumT / sumP : 0.0;
+            const double white = *std::max_element(T.v.begin(), T.v.end());
+            const double hmax = H.v.empty() ? 0.0 : *std::max_element(H.v.begin(), H.v.end());
+            json written = json::array();
+            for (auto [name, status] : {std::pair<const char*, Status>{"target.png", optics::writeGrayPng((std::filesystem::path(path) / "target.png").string(), T, white)},
+                                        {"validated.png", optics::writeGrayPng((std::filesystem::path(path) / "validated.png").string(), Vs, white)},
+                                        {"predicted.png", optics::writeGrayPng((std::filesystem::path(path) / "predicted.png").string(), Ps, white)},
+                                        {"difference.png", optics::writeDivergingPng((std::filesystem::path(path) / "difference.png").string(), D, 0.5 * white)},
+                                        {"surface.png", optics::writeGrayPng((std::filesystem::path(path) / "surface.png").string(), H, hmax > 0 ? hmax : 1.0)}}) {
+                if (!status)
+                    fail("io", std::string(name) + ": " + status.message());
+                written.push_back(name);
+            }
+            out["written"] = written;
+        }
+        return out;
     }
     if (op == "simulation.list") {
         const LumaProject& p = requireProject();
