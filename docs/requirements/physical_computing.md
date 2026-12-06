@@ -488,8 +488,12 @@ started from the catalog's example, validated with each issue's place, kept in t
 found again; requests of every kind run on it; the views of the result in the operation's order;
 the computation records of the physical and the digital parts; the provenance (content keys,
 configuration, request). It is one panel of the main window, with the help page
-`concepts.physical-computing`.
-*Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`.
+`concepts.physical-computing`. The views are plotted on the Run page, which comes to the front when a
+run has views or a view is chosen, from whichever page was in front (REQ-AUTO-20261206-005). A plot
+of points widens its range by a twentieth on each side, so that points at its ends are not cut by the
+frame.
+*Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`,
+`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`.
 
 ### RES-PHC-040 — RAPN-1, the reference application
 
@@ -624,7 +628,9 @@ against the lumped network of the design and of the grid's own neck sections and
 inviscid by default, as the solver is. A run of at least 0.2 s matches the cavities' spectral
 peaks to the lumped network's undamped modes. Two runs of different cell sizes give the grid
 uncertainty. Frames of the pressure on the plane through the mouths and the plane through the
-coupling necks are kept for display. The result is labelled simulated and states what the solver
+coupling necks are kept for display, each plane drawn on one colour scale for the run whose top is
+the 99.9th percentile of |p| over its frames: the source's own cells, several times the pressure
+anywhere else, saturate instead of setting the scale (REQ-AUTO-20261206-005). The result is labelled simulated and states what the solver
 omits. It is a request kind (`full-wave`) of the service, the API and MCP. A network with pistons
 reports each piston's displacement, velocity and force over the run and its ledger (the pressure's
 work on it, its kinetic and spring energy, what its damper took), and the Studio shows each piston's
@@ -634,7 +640,8 @@ tone-burst run says that its spectrum is the driven response and matches no mode
 *Verification:* `ComputingFullWave.AShortRunAgreesWithTheLumpedNetworkAndHoldsItsFrames`,
 `ComputingFullWave.TheGridStudyAndTheFramesEncoding`,
 `ComputingFullWave.AProgrammedPistonPathRunsFullWaveInBothMaterialStates`,
-`PhysicalComputingPanelTest.PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField`; the recorded
+`PhysicalComputingPanelTest.PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField`,
+`PhysicalComputingPanelTest.TheFieldsColourScaleIsNotSetByTheSourcesCells`; the recorded
 1 mm and 1.5 mm reference runs (`docs/computing/RAPN_1_FULL_WAVE.md`) and PAPN-1's recorded runs
 (`docs/computing/PAPN_1_FULL_WAVE.md`).
 
@@ -663,9 +670,17 @@ output measurement through modelled microphones, decoding, the digital reference
 uncertainty, and the interpretation - runs unattended and writes the RAPN-1 study and a
 full-wave run beside its artifact manifest. Its captions say what is computed and that nothing is
 measured; it does not present RAPN-1 as a built computer. The action
-`computing.network-visibility` shows or hides the network's scene objects.
+`computing.network-visibility` shows or hides the network's scene objects; the two mouths, which
+stand in front of the plane through them, are hidden with it, and the plane is seen side-on
+without the grid. Every view a step names is on screen, and the narration says what the views
+show: at the design's 200 Hz configuration A's two paths add (the decoded 0.73 against the digital
+0), and the study's answer - no configuration realizes the operations within their precision; the
+cancellation is deepest at 379.5 Hz in configuration A - is said in the interpretation and the
+conclusion (REQ-AUTO-20261206-005).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
-`PhysicalComputingPanelTest.AFullWaveFieldIsShownInTheViewportInStepWithThePlot`.
+`PhysicalComputingPanelTest.AFullWaveFieldIsShownInTheViewportInStepWithThePlot`,
+`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`; the demonstration's views checked on
+1920 x 1080 frames of its own steps.
 
 ### RES-PHC-052 — Documentation and governance of physical computing
 

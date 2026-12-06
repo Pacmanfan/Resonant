@@ -72,6 +72,26 @@ TEST_F(PhysicalComputingPanelTest, TheExampleIsValidatedRunAndDrawnFromItsOwnNum
     EXPECT_TRUE(panel().viewChoices().contains("transition"));
 }
 
+// The views a run computes are on screen (REQ-AUTO-20261206-005): they are plotted on the Run page. A run started
+// while another page was in front - as a demonstration's step starts it - computed its views and showed none of them:
+// Demonstrations R and T stayed on the design's JSON while their narration described the band and the error.
+TEST_F(PhysicalComputingPanelTest, ARunsViewsAreOnScreen)
+{
+    panel().loadExample();
+    ASSERT_TRUE(panel().validateDesign()) << panel().statusText().toStdString();
+    panel().selectKind("operation");
+    ASSERT_FALSE(panel().moduleIds().isEmpty());
+    ASSERT_TRUE(panel().selectModule(panel().moduleIds().front()));  // another page in front
+    EXPECT_FALSE(panel().plot().isVisibleTo(&panel()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_TRUE(panel().plot().isVisibleTo(&panel()));
+    EXPECT_GT(panel().plot().curveCount(), 1);
+    // A view chosen (a demonstration's "show" step) is brought to the front with its page.
+    ASSERT_TRUE(panel().selectModule(panel().moduleIds().front()));
+    panel().selectView("transfer");
+    EXPECT_TRUE(panel().plot().isVisibleTo(&panel()));
+}
+
 TEST_F(PhysicalComputingPanelTest, ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing)
 {
     panel().loadExample();
@@ -162,6 +182,39 @@ TEST_F(PhysicalComputingPanelTest, PapnOnesRecordedFullWaveShowsItsPistonsInStep
     for (const json& p : run["pistons"])
         EXPECT_LT(std::abs(p["ledger"]["residual"].get<double>()), 1e-9 * std::max(1e-30, std::abs(p["ledger"]["work"].get<double>())))
             << p["coupling"];
+}
+
+// The field's colour scale is the field's, not the source's (REQ-AUTO-20261206-005). On the plane through the mouths
+// the point source's own cells reach several times the pressure anywhere else; with the largest |p| at the top of the
+// scale, Demonstration R's waves were drawn nearly white. The top is the 99.9th percentile of |p| over the frames.
+TEST_F(PhysicalComputingPanelTest, TheFieldsColourScaleIsNotSetByTheSourcesCells)
+{
+    EXPECT_DOUBLE_EQ(PhysicalComputingController::fieldScale({std::vector<float>(2000, 1.0f), {100.0f, -100.0f}}), 1.0);
+    EXPECT_DOUBLE_EQ(PhysicalComputingController::fieldScale({std::vector<float>(5000, 0.0f), {0.5f}}), 0.5);  // nearly all zero
+    EXPECT_DOUBLE_EQ(PhysicalComputingController::fieldScale({std::vector<float>(10, 0.0f)}), 1.0);
+
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/rapn-1.resonant")).ok());
+    panel().selectStored("rapn-1");
+    panel().setRequestText(QString::fromStdString(
+        json{{"kind", "full-wave"}, {"configuration", "A"}, {"recorded", "data/rapn-1-full-wave-A.json"}, {"useRecorded", true}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    ASSERT_TRUE(panel().selectFieldPlane("mouths"));
+    std::vector<float> magnitudes;
+    double scale = 0.0;
+    QObject::connect(&window_->physicalComputing(), &PhysicalComputingController::fieldChanged, window_.get(),
+                     [&](const resonant::render::ComplexFieldGrid& g, const resonant::render::FieldDisplay& d) {
+                         for (int i = 0; i < g.nu * g.nv; ++i)
+                             magnitudes.push_back(std::abs(g.samples[i].real()));
+                         scale = d.scale;
+                     });
+    for (int f = 0; f < panel().fieldFrameCount(); ++f)
+        panel().showFieldFrame(f);
+    ASSERT_FALSE(magnitudes.empty());
+    const float largest = *std::max_element(magnitudes.begin(), magnitudes.end());
+    const auto above = std::count_if(magnitudes.begin(), magnitudes.end(), [&](float m) { return m > scale; });
+    EXPECT_LT(scale, 0.5 * largest);  // the source's cells saturate
+    EXPECT_LE(above, static_cast<std::ptrdiff_t>(magnitudes.size() / 1000 + 1));
+    EXPECT_DOUBLE_EQ(window_->physicalComputing().fieldScale(), scale);
 }
 
 TEST_F(PhysicalComputingPanelTest, EveryShippedRecordedRunBelongsToItsExampleAsItIsNow)

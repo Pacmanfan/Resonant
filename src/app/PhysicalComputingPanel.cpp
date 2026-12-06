@@ -476,8 +476,12 @@ bool PhysicalComputingPanel::runRequest()
         ui_->fieldPlayButton->setChecked(false);
     }
     ui_->statusLabel->setText(tr("Ran %1: %2 view(s)").arg(QString::fromStdString(result_.value("kind", std::string()))).arg(views_.size()));
-    if (!views_.empty())
+    // The result's views are plotted on the Run page: it comes to the front (on the Design page a run showed
+    // nothing of what it computed - Demonstrations R and T, REQ-AUTO-20261206-005).
+    if (!views_.empty()) {
+        ui_->tabs->setCurrentWidget(ui_->runTab);
         showView(0);
+    }
     return true;
 }
 
@@ -494,6 +498,7 @@ void PhysicalComputingPanel::selectView(const QString& id)
     for (size_t i = 0; i < views_.size(); ++i)
         if (QString::fromStdString(views_[i].id) == id) {
             ui_->viewCombo->setCurrentIndex(static_cast<int>(i));
+            ui_->tabs->setCurrentWidget(ui_->runTab);
             showView(static_cast<int>(i));
         }
 }

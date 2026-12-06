@@ -45,6 +45,31 @@ void PhysicalComputingController::clearField()
     emit fieldChanged(resonant::render::ComplexFieldGrid{}, resonant::render::FieldDisplay{});
 }
 
+double PhysicalComputingController::fieldScale(const std::vector<std::vector<float>>& frames)
+{
+    // One colour scale for the run: the 99.9th percentile of |p| on the plane over every frame
+    // (REQ-AUTO-20261206-005). The point source's own cells reach several times the pressure anywhere else
+    // - on RAPN-1's plane through the mouths 132 Pa, against 24 Pa for the 99.9th percentile - and with the
+    // largest |p| at the top of the scale the waves it makes were drawn at a fifth of it or less, nearly
+    // white. The few cells above the percentile are drawn at the end of the scale.
+    std::vector<float> magnitudes;
+    float largest = 0.0f;
+    for (const auto& f : frames)
+        for (float v : f) {
+            magnitudes.push_back(std::abs(v));
+            largest = std::max(largest, std::abs(v));
+        }
+    double scale = 0.0;
+    if (!magnitudes.empty()) {
+        const auto at = magnitudes.begin() + static_cast<std::ptrdiff_t>(0.999 * static_cast<double>(magnitudes.size() - 1));
+        std::nth_element(magnitudes.begin(), at, magnitudes.end());
+        scale = *at;
+    }
+    if (!(scale > 0.0))
+        scale = largest;  // a field nearly everywhere zero
+    return scale > 0.0 ? scale : 1.0;
+}
+
 QStringList PhysicalComputingController::fieldPlanes() const
 {
     QStringList out;
@@ -58,13 +83,7 @@ bool PhysicalComputingController::selectPlane(const QString& id)
     for (size_t k = 0; k < planes_.size(); ++k)
         if (QString::fromStdString(planes_[k].id) == id) {
             plane_ = static_cast<int>(k);
-            // One colour scale for the run: the largest |p| on this plane over every frame.
-            scale_ = 0.0;
-            for (const auto& f : planes_[k].frames)
-                for (float v : f)
-                    scale_ = std::max(scale_, static_cast<double>(std::abs(v)));
-            if (!(scale_ > 0.0))
-                scale_ = 1.0;
+            scale_ = fieldScale(planes_[k].frames);
             showFrame(std::clamp(frame_, 0, frameCount() - 1));
             return true;
         }

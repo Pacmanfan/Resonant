@@ -1,25 +1,25 @@
 {
- "command": "resonant --run-demo demo-r-computing-with-waves --demo-assets demos/assets --demo-preview-step propagate",
+ "command": "resonant --run-demo demo-r-computing-with-waves --demo-assets demos/assets --demo-preview-step sync",
  "demonstration": "demo-r-computing-with-waves",
  "files": [
   {
-   "bytes": 134781,
+   "bytes": 166511,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "fe22e833f1e4624bc545055d034cb911a3981f1780777071fd743153ebc7b482",
-   "source": "the application's main window after step propagate of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "sha256": "4182690b0a648c67c33fd432217e89b59c005b04a305570f52cbd884a920e968",
+   "source": "the application's main window after step sync of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 26769,
+   "bytes": 29892,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "4c2c985d3530ddc9738b962947b2db3a1edb043caef69595ceb5b7e32a2a4132",
+   "sha256": "f3d27c4073b85371abe1895aa86ea355c20eabc103c738eec2df63821bb7eb82",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
@@ -28,17 +28,17 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "d25b28c2c9d4931645c8c49bcad723b1fe429f320b5e7d0fd4da134e8bc300c5",
+   "sha256": "356ecc7306b844f8b9dee029cd59bac9a552b4c5870146494358162091a5fdfa",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
  "format": "resonant.demo-assets",
  "preview": {
-  "step": "propagate"
+  "step": "sync"
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:52:25Z",
+  "finishedUtc": "2026-12-06T09:54:14Z",
   "mode": "unattended",
   "profile": "demo-r-computing-with-waves",
   "profileVersion": "1",
@@ -46,7 +46,7 @@
   "projectSha256": "af2a96c480826df54e943b4ecc0090bc456535eb8a2ec639b15f65863b650d54",
   "sequence": "demo-r-computing-with-waves",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:51:51Z",
+  "startedUtc": "2026-12-06T09:53:44Z",
   "status": "completed",
   "window": [
    1600,

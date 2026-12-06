@@ -55,6 +55,9 @@ public:
     bool selectPlane(const QString& id);
     QString plane() const;
     int frameCount() const;
+    double fieldScale() const { return scale_; }  // Pa at the top of the colour scale
+    // The top of a plane's colour scale: the 99.9th percentile of |p| over its frames (the source's cells saturate).
+    static double fieldScale(const std::vector<std::vector<float>>& frames);
     int frame() const { return frame_; }
     double frameTime() const;  // s, simulated
     void showFrame(int index);

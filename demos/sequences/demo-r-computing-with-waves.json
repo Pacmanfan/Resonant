@@ -120,7 +120,7 @@
     "view": "weights"
    },
    "timeoutSeconds": 60,
-   "narration": "The operation asks cavity two for a minus b. These are the weights it asks for, and the weights the network realizes at this frequency."
+   "narration": "The operation asks cavity two for a minus b: the weights one and minus one. At the design's frequency, two hundred hertz, the network realizes other weights: b arrives with a, not against it."
   },
   {
    "id": "hide",
@@ -130,6 +130,32 @@
     "id": "computing.network-visibility",
     "params": {
      "design": "rapn-1",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "hide-mouth-1",
+   "action": "project-action",
+   "description": "Hide mouth 1's neck: in front of the plane through the mouths it covers where the wave enters",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "rapn-mouth-1",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "hide-mouth-4",
+   "action": "project-action",
+   "description": "Hide mouth 4's neck: in front of the plane through the mouths it covers where the wave enters",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "rapn-mouth-4",
      "visible": false
     }
    },
@@ -164,6 +190,18 @@
    }
   },
   {
+   "id": "side",
+   "action": "camera",
+   "description": "Side-on to the plane through the mouths: the source, the mouths, the necks and the cavities",
+   "params": {
+    "preset": "front",
+    "grid": false,
+    "axes": false,
+    "zoom": 0.75
+   },
+   "timeoutSeconds": 30
+  },
+  {
    "id": "pulse",
    "action": "show",
    "description": "The pulse leaves the source",
@@ -174,15 +212,6 @@
    },
    "timeoutSeconds": 60,
    "narration": "Pressure above and below ambient is colour. The pulse spreads from the source and meets the face; the walls stay still."
-  },
-  {
-   "id": "side",
-   "action": "camera",
-   "description": "A section through the mouths",
-   "params": {
-    "preset": "front"
-   },
-   "timeoutSeconds": 30
   },
   {
    "id": "propagate",
@@ -224,6 +253,7 @@
    "params": {
     "panel": "computing",
     "view": "cavity-h2",
+    "frame": 40,
     "play": true
    },
    "timeoutSeconds": 60,
@@ -388,7 +418,11 @@
     "view": "repeats-cancel-A"
    },
    "timeoutSeconds": 60,
-   "narration": "Each point is one measurement, decoded. They scatter around their mean by the microphones' noise."
+   "narration": "Each point is one measurement, decoded. The microphones' noise scatters them far less than their distance from the digital answer, zero: the points lie together, near 0.7.",
+   "caption": {
+    "text": "Each repeat's decoded value, computed in this run through the modelled microphones: a simulated measurement; no microphone was used.",
+    "provenance": "computed"
+   }
   },
   {
    "id": "decode",
@@ -428,7 +462,11 @@
     "view": "decoded"
    },
    "timeoutSeconds": 60,
-   "narration": "Digital reference comparison: the same a minus b computed digitally, beside the physical result."
+   "narration": "Digital reference comparison: a minus b computed digitally is zero, the red line. The physical result decoded from cavity two is a tone of amplitude 0.73: at this frequency the two paths add, they do not cancel.",
+   "caption": {
+    "text": "The decoded physical result and the digital a - b, both computed in this run. Simulated: computed by the application's models; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
   },
   {
    "id": "error",
@@ -439,7 +477,11 @@
     "view": "error"
    },
    "timeoutSeconds": 60,
-   "narration": "The difference is the physical computation's error, with the uncertainty the readout gives it."
+   "narration": "The difference is the physical computation's error, 0.73, with the uncertainty the readout gives it.",
+   "caption": {
+    "text": "The physical result's error against the digital reference, computed in this run. Simulated; nothing measured.",
+    "provenance": "computed"
+   }
   },
   {
    "id": "study",
@@ -465,13 +507,13 @@
    "action": "pause",
    "description": "12. Physical interpretation",
    "params": {
-    "text": "RAPN-1 computes because its cavities store and exchange energy at their resonances: a filter is a resonance, a cancellation is two paths meeting in antiphase. The full-wave model of its geometry checks the lumped network, with the difference and its grid uncertainty stated in the RAPN-1 full-wave report. Everything shown was simulated: RAPN-1 is a design, not a manufactured computer, and nothing was measured."
+    "text": "RAPN-1 computes because its cavities store and exchange energy at their resonances: a filter is a resonance, a cancellation is two paths meeting in antiphase. The reference study answers how well: no configuration realizes the filter or the cancellation within the precision the operations ask, and configuration A's two paths come closest to cancelling at 380 hertz, by 14 decibels, not at the design's 200. The full-wave model of its geometry checks the lumped network, with the difference and its grid uncertainty stated in the RAPN-1 full-wave report. Everything shown was simulated: RAPN-1 is a design, not a manufactured computer, and nothing was measured."
    },
    "timeoutSeconds": 60,
-   "narration": "The interpretation: resonances store and exchange energy, and that is what computes here. And to be clear: all of this was simulated. The network is a design; nothing was built and nothing was measured.",
+   "narration": "The interpretation: resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked, and the cancellation is deepest at 380 hertz. And to be clear: all of this was simulated. The network is a design; nothing was built and nothing was measured.",
    "caption": {
-    "text": "Simulated, not measured: no RAPN-1 has been manufactured.",
-    "provenance": "explanatory"
+    "text": "The study's answers are computed in this run from its own runs. Simulated, not measured: no RAPN-1 has been manufactured.",
+    "provenance": "computed"
    }
   },
   {
@@ -488,13 +530,41 @@
    "timeoutSeconds": 30
   },
   {
+   "id": "show-mouth-1",
+   "action": "project-action",
+   "description": "Show mouth 1's neck again",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "rapn-mouth-1",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "show-mouth-4",
+   "action": "project-action",
+   "description": "Show mouth 4's neck again",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "rapn-mouth-4",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
    "id": "overview",
    "action": "camera",
    "description": "The network again",
    "params": {
     "preset": "frame-all",
     "yaw": -35,
-    "pitch": 35
+    "pitch": 35,
+    "grid": true,
+    "axes": true
    },
    "timeoutSeconds": 30
   },
@@ -545,9 +615,9 @@
   {
    "id": "conclusion",
    "action": "pause",
-   "description": "A physical network computed a band filter and a cancellation; the full-wave model checks the lumped one; every result is simulated and labelled so.",
+   "description": "A physical network filtered a band and combined two inputs, each with its error; the full-wave model checks the lumped one; every result is simulated and labelled so.",
    "params": {
-    "text": "A network of cavities computed a band filter and a cancellation, its own geometry's full-wave field checks the lumped network, and every result says how it was computed. All simulated; nothing measured."
+    "text": "A network of cavities filtered a band and combined two inputs, each with its error against the digital answer - neither within the precision asked, the cancellation deepest at 380 hertz - its own geometry's full-wave field checks the lumped network, and every result says how it was computed. All simulated; nothing measured."
    },
    "timeoutSeconds": 60
   }

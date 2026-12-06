@@ -85,6 +85,18 @@ void PlotWidget::paintEvent(QPaintEvent*)
         yMax = yMin + 1.0;
         yMin -= 1.0;
     }
+    // A few values drawn as points (under a hundred: the requested and realized weights at inputs 1 and 2, a
+    // benchmark's repeats) are drawn larger, and points at the range's ends would be cut in half by the frame: such
+    // a range is widened by a twentieth on each side. A dense series of points (a sampled signal) is a dotted line.
+    const auto few = [](const Curve& c) { return c.pointsOnly && !c.x.isEmpty() && c.x.size() < 100; };
+    if (std::any_of(curves_.begin(), curves_.end(), few)) {
+        const double dy = 0.05 * (yMax - yMin);
+        yMin -= dy, yMax += dy;
+        if (!logX_) {
+            const double dx = 0.05 * (xMax - xMin);
+            xMin -= dx, xMax += dx;
+        }
+    }
     const auto fx = [&](double x) { return logX_ ? std::log10(x) : x; };
     const double x0 = fx(xMin), x1 = fx(xMax);
     const auto px = [&](double x) { return area.left() + (fx(x) - x0) / (x1 - x0) * area.width(); };
@@ -105,9 +117,10 @@ void PlotWidget::paintEvent(QPaintEvent*)
         painter.setPen(QPen(c.color, 1.2));
         if (c.pointsOnly) {
             painter.setBrush(c.color);
+            const double radius = few(c) ? 3.5 : 2.0;
             for (qsizetype i = 0; i < std::min(c.x.size(), c.y.size()); ++i)
                 if (std::isfinite(c.y[i]) && (!logX_ || c.x[i] > 0.0))
-                    painter.drawEllipse(QPointF(px(c.x[i]), py(c.y[i])), 2.0, 2.0);
+                    painter.drawEllipse(QPointF(px(c.x[i]), py(c.y[i])), radius, radius);
             painter.setBrush(Qt::NoBrush);
             continue;
         }
