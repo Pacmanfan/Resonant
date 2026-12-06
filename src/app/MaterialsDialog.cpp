@@ -126,6 +126,7 @@ PhysicsDomain MaterialsDialog::domain() const
     case 1: return PhysicsDomain::Mechanical;
     case 2: return PhysicsDomain::Electromagnetic;
     case 3: return PhysicsDomain::Thermal;
+    case 4: return PhysicsDomain::Optical;
     default: return PhysicsDomain::Acoustic;
     }
 }
@@ -135,6 +136,7 @@ void MaterialsDialog::setCurrentDomain(PhysicsDomain newDomain)
     ui_->domainCombo->setCurrentIndex(newDomain == PhysicsDomain::Mechanical        ? 1
                                       : newDomain == PhysicsDomain::Electromagnetic ? 2
                                       : newDomain == PhysicsDomain::Thermal         ? 3
+                                      : newDomain == PhysicsDomain::Optical         ? 4
                                                                                     : 0);
 }
 

@@ -81,11 +81,19 @@ const std::vector<PropertyDef>& propertyDefinitions(PhysicsDomain domain)
         {"specificHeat", "Specific heat capacity", "J/(kg K)", 0.0, true},
         {"thermalExpansion", "Linear thermal expansion coefficient", "1/K", -1.0, false},
     };
+    // Light (REQ-CHAT-20261206-002, RES-COPT-007): the complex refractive index n + i k, each a
+    // table over frequency (f = c / lambda in vacuum) with its provenance and validity. The
+    // absorption coefficient follows as 4 pi k / lambda (optics/OpticalMedium).
+    static const std::vector<PropertyDef> optical = {
+        {"refractiveIndex", "Refractive index (real part)", "", 0.0, true},
+        {"extinctionCoefficient", "Extinction coefficient (imaginary part)", "", 0.0, false},
+    };
     switch (domain) {
     case PhysicsDomain::Acoustic: return acoustic;
     case PhysicsDomain::Mechanical: return mechanical;
     case PhysicsDomain::Electromagnetic: return electromagnetic;
     case PhysicsDomain::Thermal: return thermal;
+    case PhysicsDomain::Optical: return optical;
     }
     return acoustic;
 }

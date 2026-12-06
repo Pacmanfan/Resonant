@@ -1,0 +1,70 @@
+{
+ "work": "WORK-000281",
+ "runs": [
+  {
+   "at": "2026-12-06T18:27:22.147027+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000281",
+   "request": "2026-12-06-sculpting-light-phase-1-core-o-req-chat-20261206-002.md",
+   "request_id": "REQ-CHAT-20261206-002",
+   "request_fingerprint": "4a54a43019353bb560fff2c082948dcf9bdf8ffce2f6aa72faa8e892223c0c2e",
+   "request_code_paths": [
+    "src/app/MaterialsDialog.cpp",
+    "src/app/forms/MaterialsDialog.ui",
+    "src/core/foundation/Types.cpp",
+    "src/core/foundation/Types.h",
+    "src/core/materials/Material.cpp",
+    "src/core/optics/EnergyLedger.cpp",
+    "src/core/optics/EnergyLedger.h",
+    "src/core/optics/Fidelity.cpp",
+    "src/core/optics/Fidelity.h",
+    "src/core/optics/Interface.cpp",
+    "src/core/optics/Interface.h",
+    "src/core/optics/Irradiance.cpp",
+    "src/core/optics/Irradiance.h",
+    "src/core/optics/OpticalMaterialData.cpp",
+    "src/core/optics/OpticalMaterialData.h",
+    "src/core/optics/OpticalMedium.cpp",
+    "src/core/optics/OpticalMedium.h",
+    "src/core/optics/OpticalScene.cpp",
+    "src/core/optics/OpticalScene.h",
+    "src/core/optics/OpticalSource.cpp",
+    "src/core/optics/OpticalSource.h",
+    "src/core/optics/OpticalSpectrum.cpp",
+    "src/core/optics/OpticalSpectrum.h",
+    "src/core/optics/OpticalSurface.cpp",
+    "src/core/optics/OpticalSurface.h",
+    "src/core/optics/OpticsFidelity.cpp",
+    "src/core/optics/OpticsFidelity.h",
+    "src/core/optics/OpticsJob.cpp",
+    "src/core/optics/OpticsJob.h",
+    "src/core/optics/Sampling.cpp",
+    "src/core/optics/Sampling.h",
+    "src/core/optics/Spectrum.cpp",
+    "src/core/optics/Spectrum.h",
+    "src/core/optics/Tracer.cpp",
+    "src/core/optics/Tracer.h",
+    "src/core/services/ApplicationServices.cpp",
+    "tests/core/test_optics_physics.cpp",
+    "tests/core/test_optics_sources.cpp",
+    "tests/core/test_optics_tracer.cpp",
+    "tests/core/test_project.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261206T131035-1882364"
+   ],
+   "evidence": [
+    "VER-000287"
+   ],
+   "head": "07245cc2bddedd5455ba9ce6ed87cd8b7998f5bb",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "60 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

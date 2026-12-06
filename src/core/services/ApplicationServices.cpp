@@ -56,6 +56,9 @@ Outcome<std::vector<CapabilityView>> ApplicationService::capabilities(const Call
     for (PhysicsDomain d : {PhysicsDomain::Acoustic, PhysicsDomain::Mechanical, PhysicsDomain::Electromagnetic, PhysicsDomain::Thermal})
         add({"material-model." + std::string(toString(d)), std::string(toString(d)) + " material properties", "isotropic properties with provenance",
              "material-model", "stable", true, {}, {}, {}, std::string(toString(d))});
+    // Light (REQ-CHAT-20261206-002, RES-COPT-007): the complex refractive index as tables over frequency.
+    add({"material-model.optical", "optical material properties", "complex refractive index n + i k over wavelength, with provenance and validity",
+         "material-model", "experimental", true, {}, {}, {"geometric optics of incoherent light only"}, "optical"});
     // The Coupled Energy-Matter Engine: its participant solvers and coupling models, as implemented.
     add({"multiphysics.engine", "Coupled Energy-Matter Engine", "one-way, sequential and iterative coupling of steady solutions with an energy ledger",
          "multiphysics", "experimental", true, {}, {"1D"}, {"layered-slab systems only", "steady and quasi-static coupling; no multirate time-dependent coupling"}, ""});

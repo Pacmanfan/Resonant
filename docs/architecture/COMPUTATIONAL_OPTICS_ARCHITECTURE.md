@@ -73,17 +73,18 @@ through `OpticsService`.
 
 | Prompt's abstraction | In Resonant | Responsibility |
 |---|---|---|
-| OpticalMaterial | `optics/OpticalMaterial` | complex refractive index n(λ) + i k(λ); dispersion models (Sellmeier, Cauchy, tables) with provenance and the wavelength range they hold for; read from a library material's `Optical` property set or from the reference catalogue |
-| — | `optics/Spectrum` | a spectral power distribution (lines, tables, Gaussian bands, a blackbody, a white LED) and its sampling |
+| OpticalMaterial | `optics/OpticalMaterialData`, `optics/OpticalMedium` | complex refractive index n(λ) + i k(λ): the reference catalogue's dispersion models (two Sellmeier forms, the dispersion formula for air, n-k tables) with provenance and the wavelength range they hold for; `OpticalMedium` is what a ray sees, read from a library material's `Optical` property set, from the catalogue or from constants (Phase 1: no Cauchy model was needed) |
+| — | `optics/OpticalSpectrum` (class `Spectrum`) | a spectral power distribution (lines, tables, Gaussian bands, a blackbody, a white LED) and its sampling |
 | OpticalSource | `optics/OpticalSource` | eight kinds: directional, sun (finite angular disc), point, extended (emitting area), spotlight, LED (cos^m with a spectrum), laser (Gaussian beam with divergence), multispectral; each emits rays with power, wavelength and direction drawn from its angular and spectral distribution |
-| OpticalRay, OpticalRayBundle | `optics/Ray` | position, direction, wavelength, power, optical path length, the medium it is in, its history (depth, events) |
+| OpticalRay, OpticalRayBundle | `Ray` in `optics/OpticalSource` | position, direction, wavelength, power, optical path length, the medium it is in, its history (depth, events) |
 | OpticalSurface | `optics/OpticalSurface` | plane, sphere, height field (freeform, bicubic over a grid), triangle mesh with a bounding-volume hierarchy; intersection and normal |
-| OpticalElement | `optics/OpticalElement` | a solid between surfaces with a material (a plate with a flat face and a freeform face), or a mirror (one reflecting surface with a metal's complex index) |
-| OpticalTarget | `optics/OpticalTarget` | a receiver: plane, curved surface or a scene object's mesh, with the grid on which irradiance is accumulated |
+| OpticalElement | elements in `optics/OpticalScene` | a plate (a medium between a front and a back face, each flat or a freeform height field, and four edges), a singlet lens, a mirror (a metal's complex index), a surface between two media, an absorber; compiled into boundaries, each a surface with a medium on either side |
+| OpticalTarget | `OpticalTarget` in `optics/OpticalScene` | a receiver: plane, curved surface or a scene object's mesh, with the grid on which irradiance is accumulated |
 | OpticalScene | `optics/OpticalScene` | media, elements, sources, targets, volumes; JSON form `resonant.optical-scene` |
-| OpticalSimulation | `optics/Tracer` | the non-sequential tracer: intersection, Fresnel split or Russian-roulette choice, refraction by Snell's law in vector form, total internal reflection, absorption by Beer–Lambert, termination; deterministic in parallel |
-| OpticalDistribution, OpticalField | `optics/Irradiance`, `optics/Fluence` | irradiance on a target's grid (W/m²) with its sampling uncertainty; fluence rate and energy density in a voxel grid (W/m², J/m³) |
-| — | `optics/EnergyLedger` | incident, reflected, transmitted, absorbed, on target, off target, escaped; closes to the incident power within the stated sampling error |
+| — | `optics/Interface` | reflection, Snell's law in vector form, total internal reflection and the Fresnel coefficients (complex indices) as pure functions |
+| OpticalSimulation | `optics/Tracer`, `optics/OpticsJob` | the non-sequential tracer: intersection, a Fresnel split at every boundary, refraction by Snell's law in vector form, total internal reflection, absorption by Beer–Lambert and at metals, truncation counted in the ledger; deterministic in parallel; `OpticsTraceJob` runs it on the job manager |
+| OpticalDistribution, OpticalField | `optics/Irradiance`, `optics/Fluence` (Phase 4) | irradiance on a target's grid or a mesh target's triangles (W/m², per area on the surface) with its sampling uncertainty and optional wavelength bands; fluence rate and energy density in a voxel grid (W/m², J/m³) |
+| — | `optics/EnergyLedger` | incident; on each target; absorbed in each medium and at each surface; escaped forward and backward of the emitted direction; truncated; lost (inconsistent geometry); per boundary the incident, reflected, transmitted and absorbed flows. It closes to the incident power to rounding, because every dropped branch is counted |
 | — | `optics/TargetDistribution` | a desired distribution: text (a TrueType font), binary, grayscale and colour images, SVG shapes, geometric generators (points, rings, rectangles, lines, grids, regions), multiple planes and points in space |
 | CausticSolver, InverseOpticalDesigner | `optics/TransportMap`, `optics/SurfaceDesign`, `optics/MultiConditionDesign` | §4 |
 | OpticalOptimizationResult | `optics/DesignReport` | the target, initial and final geometry, initial and final forward results, error metrics, convergence history, ray count, resolution, energy ledger, limitations |
@@ -130,17 +131,23 @@ configurable properties and the reference data have one path.
 
 ### 3.4 Sampling, determinism and fidelity
 
-- Rays are drawn in chunks. Each chunk has its own generator, seeded from the run's
-  seed and the chunk's index, so a result is the same for any number of threads.
-- At a surface the power is split (reflected and transmitted children) up to a depth.
-  Below a power threshold, Russian roulette keeps the expectation unbiased. The choice
-  is recorded in the result.
-- Irradiance on a grid is power per cell area, with bilinear (cloud-in-cell) assignment.
-  Its relative standard error is reported per cell from the rays that reached it.
+- Each emitted ray's samples depend only on the run's seed and the ray's index (a Halton
+  sequence, rotated by the seed). The rays are traced in a fixed number of blocks (set
+  by the ray count, never by the thread count), each with its own sums, merged in block
+  order: a result is bit-identical for any number of threads. (Phase 1 correction: no
+  per-chunk generator.)
+- At a boundary the power is split into a reflected and a transmitted branch. A branch
+  below a fraction of its emitted ray's power (`minRelativePower`) or past the depth
+  limit is truncated, and its power is counted as truncated in the ledger, so the
+  ledger closes exactly. (Phase 1 correction: no Russian roulette; truncation is
+  deterministic and stated.)
+- Irradiance on a grid is power per cell area on the surface, in the cell the hit falls
+  in, or shared by the four nearest cells (cloud in cell) on request. Its relative
+  standard error is reported per cell from the rays that reached it.
 - Fidelity presets name the ray count, the grid resolutions and the design iterations:
   - **preview:** about 10⁵ rays and a 64² target;
   - **standard:** about 10⁶ rays and 128²;
-  - **high:** about 10⁷ rays and 256², with convergence checked by halving.
+  - **high:** 8 × 10⁶ rays and 256², with convergence checked by halving.
 
   No preset changes the physics. A run states its preset and its numbers.
 

@@ -119,7 +119,10 @@ accounting, without replacing them (ADR-000219,
 `src/core/multiphysics` (it includes no domain); participants and coupling
 models live in `src/core/coupling`; the thermal domain is `src/core/thermal`
 (ADR-000220, `COUPLED_ENGINE_ARCHITECTURE.md`; implemented for layered
-systems). Functional structures (`src/core/functional`, no physics; analyses
+systems). Computational optics is the domain `src/core/optics`: geometric optics of
+incoherent light traced through refracting and reflecting surfaces, with a closed
+energy ledger (ADR-000336, `COMPUTATIONAL_OPTICS_ARCHITECTURE.md`,
+`docs/optics/OPTICAL_ENGINE.md`). Functional structures (`src/core/functional`, no physics; analyses
 registered in `src/core/coupling`) name the objects, parameters and analysis
 of an engineered object and search its geometry with the optimization
 framework (ADR-000221, `FUNCTIONAL_STRUCTURE_ARCHITECTURE.md`). Resonances share one description;

@@ -8,8 +8,8 @@
 and the domain rules of ADR-000210 and later decisions:
 
     physics domains (acoustics with its manipulators and fdtd solver,
-    mechanics, electromagnetics) do not include each other; only
-    src/core/coupling may use two domains
+    mechanics, electromagnetics, and since ADR-000336 optics) do not include
+    each other; only src/core/coupling may use two domains
 
 the instrument rules of ADR-000213:
 
@@ -133,7 +133,7 @@ def violations():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "coupling"):
+                                                             "electromagnetics", "optics", "coupling"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: the experiment framework must not include <{match.group(1)}> "
                              f"(a physics domain); put the physical interpretation in the domain")
     # The optimization framework and the workflow engine are domain independent.
@@ -160,7 +160,7 @@ def violations():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "thermal", "atomistic", "coupling", "acoustic_optimization"):
+                                                             "electromagnetics", "optics", "thermal", "atomistic", "coupling", "acoustic_optimization"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: {path.parent.name} must not include <{match.group(1)}> "
                              f"(a physics domain); put the physics in the domain's adapter or action")
     # The description of engineered wave structures (ADR-000241): unit cells, lattices, assemblies,
@@ -172,7 +172,7 @@ def violations():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "electromagnetics", "optics", "thermal", "atomistic", "coupling",
                                                              "acoustic_optimization"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: metastructure must not include <{match.group(1)}> "
                              f"(a physics domain); the domain applies its equations to the description")
@@ -187,7 +187,7 @@ def violations():
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 match = INCLUDE.match(line)
                 if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                                 "electromagnetics", "thermal", "atomistic", "coupling",
+                                                                 "electromagnetics", "optics", "thermal", "atomistic", "coupling",
                                                                  "acoustic_optimization", "experiments", "laboratory"):
                     found.append(f"{path.relative_to(ROOT)}:{number}: {module} must not include <{match.group(1)}> "
                                  f"(dynamics and control act on models: no physics domain, no instrument)")
@@ -201,7 +201,7 @@ def violations():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "electromagnetics", "optics", "thermal", "atomistic", "coupling",
                                                              "acoustic_optimization", "experiments", "laboratory", "matter",
                                                              "materials", "multiphysics", "conversion"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: visualization must not include <{match.group(1)}> "
@@ -216,7 +216,7 @@ def violations():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "electromagnetics", "optics", "thermal", "atomistic", "coupling",
                                                              "acoustic_optimization", "experiments", "materials", "multiphysics",
                                                              "conversion", "oscillators"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: computing must not include <{match.group(1)}> "
@@ -224,7 +224,8 @@ def violations():
     # Domains do not include each other.
     domains = {"acoustics": "acoustic", "manipulators": "acoustic", "fdtd": "acoustic", "solvers": "acoustic",
                "acoustic_optimization": "acoustic",
-               "mechanics": "mechanical", "electromagnetics": "electromagnetic", "thermal": "thermal", "atomistic": "atomistic"}
+               "mechanics": "mechanical", "electromagnetics": "electromagnetic", "thermal": "thermal", "atomistic": "atomistic",
+               "optics": "optical"}
     for path in sorted((ROOT / "src" / "core").rglob("*")):
         if path.suffix not in (".h", ".cpp"):
             continue

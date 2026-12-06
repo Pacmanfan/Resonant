@@ -18,7 +18,9 @@ using Complex = std::complex<double>;
 
 // A physical wave domain. Each domain has its own material property set and
 // its own solvers; nothing is shared between domains except the scene.
-enum class PhysicsDomain { Acoustic, Mechanical, Electromagnetic, Thermal };
+// Optical (REQ-CHAT-20261206-002, RES-COPT-007): the complex refractive index of light, for the
+// geometric-optics tracer of src/core/optics.
+enum class PhysicsDomain { Acoustic, Mechanical, Electromagnetic, Thermal, Optical };
 
 std::string_view toString(PhysicsDomain domain);
 std::optional<PhysicsDomain> physicsDomainFromString(std::string_view text);
