@@ -105,7 +105,9 @@ views draw the full wave and the lumped network together, with a marker at the f
 plane keeps one colour scale for the whole run, topped at the pressure that only one sample in a
 thousand exceeds: the cells at the source itself, much louder than anywhere else, are drawn at the
 end of the scale rather than making every wave pale. A run's views appear on the Run page, which
-comes to the front when the run has views. A
+comes to the front when the run has views. A view's curves are drawn as its note describes them:
+lines, points, and dashed lines for a tolerance, a bound or a reference. The legend keeps clear of
+the values: it goes to a free corner, or the range is raised at the top to make room. A
 plugged neck is closed in the grid; a lengthened neck is a sleeve into the cavity.
 
 A piston between two cavities is a disk of rigid cells in a short bore, moving on its suspension

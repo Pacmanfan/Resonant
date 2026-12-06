@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-r-computing-with-waves",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "R. Computing With Waves",
  "steps": [
   {
@@ -501,6 +501,50 @@
     "text": "Calculated in this run. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
     "provenance": "computed"
    }
+  },
+  {
+   "id": "compare",
+   "action": "run",
+   "description": "The cancellation on every configuration",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "compare",
+     "operation": "cancel",
+     "configurations": [
+      "A",
+      "B",
+      "C"
+     ],
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "output": "p2"
+    }
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "Calculated in this run. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   },
+   "narration": "The same cancellation, a minus b at equal inputs, on each of the three configurations: all three cavities coupled, cavity three plugged off, and the neck between cavities one and two lengthened."
+  },
+  {
+   "id": "compare-precision",
+   "action": "show",
+   "description": "Each configuration's error against the precision asked",
+   "params": {
+    "panel": "computing",
+    "view": "precision"
+   },
+   "timeoutSeconds": 30,
+   "narration": "Each point is one configuration's error against the digital answer, zero; the dashed line is the precision the task asks for. Every configuration lies far above it."
   },
   {
    "id": "interpret",

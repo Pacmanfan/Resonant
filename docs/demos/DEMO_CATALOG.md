@@ -40,7 +40,7 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![O. The Resonant Energy Harvester](../../demos/assets/demo-o-energy-harvester/thumbnail.png) | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | 5 | 42 | harvester.analysis, harvester.scene, harvester.compare, harvester.check, optimization, harvester.study |
 | ![P. The Adaptive Resonator](../../demos/assets/demo-p-adaptive-resonator/thumbnail.png) | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | 8 | 22 | adaptive.study |
 | ![Q. Matter That Reconfigures](../../demos/assets/demo-q-matter-that-reconfigures/thumbnail.png) | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | 7 | 28 | adaptive.study, programmable.study |
-| ![R. Computing With Waves](../../demos/assets/demo-r-computing-with-waves/thumbnail.png) | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | 9 | 38 | computing.request |
+| ![R. Computing With Waves](../../demos/assets/demo-r-computing-with-waves/thumbnail.png) | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | 9 | 40 | computing.request |
 | ![S. A Material That Changes Its Mind](../../demos/assets/demo-s-material-that-changes-its-mind/thumbnail.png) | S. A Material That Changes Its Mind (`demo-s-material-that-changes-its-mind`) | available | mechanical | 7 | 33 | fpcm.evaluate |
 | ![T. The Programmable Physical Computer](../../demos/assets/demo-t-programmable-physical-computer/thumbnail.png) | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | 11 | 51 | computing.request |
 | ![U. A Cooperative Physical Network](../../demos/assets/demo-u-cooperative-physical-network/thumbnail.png) | U. A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | available | acoustic | 6 | 21 | distributed.evaluate |
@@ -544,7 +544,7 @@ From a static duct to a structure that reconfigures: a fixed structure's wave re
 Physical information processing in a network of Helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network's own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty.
 
 - **Scientific objective:** Can a resonant acoustic network perform a band filter and a cancellation that a digital computer would otherwise do? (the problem it answers; the profile states no separate objective)
-- **Duration:** about 9 minutes, 38 steps
+- **Duration:** about 9 minutes, 40 steps
 - **Required capabilities:** calculations computing.request; the project `examples/computing/rapn-1.resonant`; the computing workspace
 - **Preview image:** `demos/assets/demo-r-computing-with-waves/preview.png`, captured after step `sync`
 - **Visualization techniques:** camera: fixed view
@@ -554,17 +554,17 @@ Physical information processing in a network of Helmholtz resonators: the proble
 - **Calculated:** The encoding, the lumped network's response, the full-wave field of the network's geometry, the readout's measurement and the decoding, the digital references.
 - **Assumptions:** Lumped acoustics for the computation, linear inviscid full-wave acoustics for the field, modelled microphones; simulated, not measured.
 - **Data:** examples/computing/data/rapn-1-full-wave-A.json (computed), examples/computing/data/rapn-1-full-wave-C.json (computed)
-- **Recorded run:** 2026-12-06, application 0.1.0, profile version 1: completed; 9 calculating steps recorded; exported `rapn-1-study.json`, `rapn-1-full-wave-A.json`. Summary: `demos/assets/demo-r-computing-with-waves/results.json`
+- **Recorded run:** 2026-12-06, application 0.1.0, profile version 2: completed; 10 calculating steps recorded; exported `rapn-1-study.json`, `rapn-1-full-wave-A.json`. Summary: `demos/assets/demo-r-computing-with-waves/results.json`
 - **Assets:**
   - Thumbnail: `demos/assets/demo-r-computing-with-waves/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
-  - Preview image: `demos/assets/demo-r-computing-with-waves/preview.png` (960 x 1019); captured from the application's window after step `sync` of a run on 2026-12-06 (application 0.1.0, profile version 1)
+  - Preview image: `demos/assets/demo-r-computing-with-waves/preview.png` (960 x 1019); captured from the application's window after step `sync` of a run on 2026-12-06 (application 0.1.0, profile version 2)
   - Screenshots: none; a step's `capture` writes one into the run folder
   - Camera sequences: 5 camera steps (cut 5); authored in `demos/sequences/demo-r-computing-with-waves.json`; every run records the camera's poses in its reproduction record
-  - Narration: 24 narrated steps (computed 14, explanatory 10); authored in `demos/sequences/demo-r-computing-with-waves.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
-  - Captions: 15 captions (computed 14, explanatory 1); authored in `demos/sequences/demo-r-computing-with-waves.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Narration: 26 narrated steps (computed 15, explanatory 11); authored in `demos/sequences/demo-r-computing-with-waves.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 16 captions (computed 15, explanatory 1); authored in `demos/sequences/demo-r-computing-with-waves.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
   - Exported video: none kept in the repository; `--demo-video` writes `demo-r-computing-with-waves.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
-  - Scientific result summary: `demos/assets/demo-r-computing-with-waves/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
-- **Steps:** open → layout → problem → network → face → topology → inputs → weights → hide → hide-mouth-1 → hide-mouth-4 → excite → side → pulse → propagate → down → resonate → sync → filter → filter-view → sleeve → sleeve-view → sleeve-field → sleeve-sync → measure → repeats → decode → decoded → error → study → interpret → show-network → show-mouth-1 → show-mouth-4 → overview → export-study → export-field → conclusion
+  - Scientific result summary: `demos/assets/demo-r-computing-with-waves/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 2); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → problem → network → face → topology → inputs → weights → hide → hide-mouth-1 → hide-mouth-4 → excite → side → pulse → propagate → down → resonate → sync → filter → filter-view → sleeve → sleeve-view → sleeve-field → sleeve-sync → measure → repeats → decode → decoded → error → study → compare → compare-precision → interpret → show-network → show-mouth-1 → show-mouth-4 → overview → export-study → export-field → conclusion
 
 ## S. A Material That Changes Its Mind
 

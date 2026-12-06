@@ -13,10 +13,14 @@ class PlotWidget : public QWidget {
 public:
     explicit PlotWidget(QWidget* parent = nullptr);
 
+    // How a curve is drawn: a solid line, points, or a dashed line (a tolerance, a bound, a prediction).
+    enum class CurveStyle { Line, Points, Dashed };
+
     // Replaces everything with one curve.
     void setCurve(QVector<double> x, QVector<double> y, const QString& title, const QString& xLabel, const QString& yLabel);
     // Adds a further curve (with a legend entry).
     void addCurve(QVector<double> x, QVector<double> y, const QString& label, const QColor& color, bool pointsOnly = false);
+    void addCurve(QVector<double> x, QVector<double> y, const QString& label, const QColor& color, CurveStyle style);
     // Vertical marker lines at these x values (resonance candidates).
     void setMarkers(QVector<double> x);
     void setLogX(bool logX);
@@ -29,6 +33,11 @@ public:
     const QVector<double>& xValues() const;
     const QVector<double>& yValues() const;
     const QVector<double>& yValues(int curve) const { return curves_[curve].y; }
+    const QString& curveLabel(int curve) const { return curves_[curve].label; }
+    const QColor& curveColor(int curve) const { return curves_[curve].color; }
+    CurveStyle curveStyle(int curve) const { return curves_[curve].style; }
+    // How many samples the legend covered in the last paint (it goes to the corner that covers the fewest).
+    int legendCoveredSamples() const { return legendCovered_; }
     const QVector<double>& markers() const { return markers_; }
 
 protected:
@@ -40,10 +49,11 @@ private:
         QVector<double> x, y;
         QString label;
         QColor color;
-        bool pointsOnly = false;
+        CurveStyle style = CurveStyle::Line;
     };
     QVector<Curve> curves_;
     QVector<double> markers_;
     QString title_, xLabel_, yLabel_;
     bool logX_ = false;
+    int legendCovered_ = 0;
 };

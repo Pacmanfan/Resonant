@@ -15,14 +15,14 @@
    "bytes": 33679,
    "file": "rapn-1-study.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "78cb76cefeffaa5a7007d60a57ecd391efcaab33563ff81d8b2cd3ffa74b0fa9",
+   "sha256": "c1d96402d762821fa8e6ef541b4ad66b0a994002d5fe70278cca7b29bed50fb6",
    "step": "export-study"
   },
   {
-   "bytes": 1696753,
+   "bytes": 1696754,
    "file": "rapn-1-full-wave-A.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "4eb59eeeedde076fdb4c29983c0eb325b4034257b361fc906c4de6452aa6be0d",
+   "sha256": "526e3b0a9b8891ef4a748d0b2382c85d49f506f6a08c01c680559a17a4879229",
    "step": "export-field"
   }
  ],
@@ -31,15 +31,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T09:54:14Z",
+  "finishedUtc": "2026-12-06T12:33:31Z",
   "mode": "unattended",
   "profile": "demo-r-computing-with-waves",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/computing/rapn-1.resonant",
   "projectSha256": "af2a96c480826df54e943b4ecc0090bc456535eb8a2ec639b15f65863b650d54",
   "sequence": "demo-r-computing-with-waves",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T09:53:44Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:33:02Z",
   "status": "completed"
  },
  "screenshots": [],
@@ -147,6 +147,17 @@
    "outcome": "done",
    "provenance": "computed",
    "text": "Ran study: 0 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "compare",
+   "numbers": {
+    "fieldFrames": 0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran compare: 2 view(s)",
    "what": ""
   }
  ],

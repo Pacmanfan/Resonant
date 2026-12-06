@@ -3,32 +3,32 @@
  "demonstration": "demo-r-computing-with-waves",
  "files": [
   {
-   "bytes": 166511,
+   "bytes": 154035,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "4182690b0a648c67c33fd432217e89b59c005b04a305570f52cbd884a920e968",
+   "sha256": "d25983ff00804b87e032bc92dbced22b48d7251117588a74509ea5c373f3feec",
    "source": "the application's main window after step sync of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 29892,
+   "bytes": 29004,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "f3d27c4073b85371abe1895aa86ea355c20eabc103c738eec2df63821bb7eb82",
+   "sha256": "27f693f37af41d1c1d95434412c90669ca34a99795fa89a8111ecc4336d50085",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
   {
-   "bytes": 3483,
+   "bytes": 3677,
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "356ecc7306b844f8b9dee029cd59bac9a552b4c5870146494358162091a5fdfa",
+   "sha256": "9612e8260d188b50f2f73074550a24e3796a5729e949cf78addf9e11c0a1b377",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T09:54:14Z",
+  "finishedUtc": "2026-12-06T12:33:31Z",
   "mode": "unattended",
   "profile": "demo-r-computing-with-waves",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/computing/rapn-1.resonant",
   "projectSha256": "af2a96c480826df54e943b4ecc0090bc456535eb8a2ec639b15f65863b650d54",
   "sequence": "demo-r-computing-with-waves",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T09:53:44Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:33:02Z",
   "status": "completed",
   "window": [
    1600,

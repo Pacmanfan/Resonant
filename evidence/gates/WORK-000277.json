@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000277",
+ "runs": [
+  {
+   "at": "2026-12-06T12:42:27.470413+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000277",
+   "request": "2026-12-06-demonstration-r-computing-with-req-auto-20261206-009.md",
+   "request_id": "REQ-AUTO-20261206-009",
+   "request_fingerprint": "a536836506de6cb6cca2705de2c5131858062f76acb89cff6f692b10ae60ce7d",
+   "request_code_paths": [
+    "demos/assets/demo-r-computing-with-waves/assets.json",
+    "demos/assets/demo-r-computing-with-waves/preview.png",
+    "demos/assets/demo-r-computing-with-waves/results.json",
+    "demos/assets/demo-r-computing-with-waves/thumbnail.png",
+    "demos/profiles/demo-r-computing-with-waves.json",
+    "demos/sequences/demo-r-computing-with-waves.json",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/app/PlotWidget.cpp",
+    "src/app/PlotWidget.h",
+    "tests/app/test_physical_computing_panel.cpp"
+   ],
+   "test_runs": [
+    "20261206T073436-833102"
+   ],
+   "evidence": [
+    "VER-000282"
+   ],
+   "head": "82c4681facf389698453d4f80070d201688f85d0",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "22 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

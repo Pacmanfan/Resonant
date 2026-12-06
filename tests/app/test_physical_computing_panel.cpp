@@ -390,3 +390,78 @@ TEST_F(PhysicalComputingPanelTest, AProgrammedDesignIsFollowedFromItsControlToIt
     EXPECT_TRUE(panel().statusText().contains("nothing is measured"));
 }
 
+
+// Demonstration R narrates the reference study's answer over a comparison (REQ-AUTO-20261206-009): it was narrated over
+// an empty plot. RAPN-1's cancellation on its three configurations: each configuration's error against the operation's
+// tolerance, every one far above it, as R's narration says. The tolerance is drawn as the dashed line its view
+// describes ("against the operation's tolerance (dashed)"): the plot drew every dashed curve as points.
+TEST_F(PhysicalComputingPanelTest, AComparisonShowsEachConfigurationsErrorAgainstTheDashedTolerance)
+{
+    const QString path = QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/rapn-1.resonant");
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    panel().selectStored("rapn-1");
+    panel().setRequestText(QString::fromStdString(
+        json{{"kind", "compare"}, {"operation", "cancel"}, {"configurations", {"A", "B", "C"}}, {"inputs", {{"a", {0.5}}, {"b", {0.5}}}}, {"output", "p2"}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    ASSERT_TRUE(panel().viewChoices().contains("precision"));
+    panel().selectView("precision");
+    QCoreApplication::processEvents();
+    const PlotWidget& plot = panel().plot();
+    int metric = -1, tolerance = -1;
+    for (int i = 0; i < plot.curveCount(); ++i) {
+        if (plot.curveLabel(i) == QStringLiteral("metric"))
+            metric = i;
+        if (plot.curveLabel(i) == QStringLiteral("tolerance"))
+            tolerance = i;
+    }
+    ASSERT_GE(metric, 0);
+    ASSERT_GE(tolerance, 0);
+    EXPECT_EQ(plot.curveStyle(metric), PlotWidget::CurveStyle::Points);
+    EXPECT_EQ(plot.curveStyle(tolerance), PlotWidget::CurveStyle::Dashed);
+    ASSERT_EQ(plot.yValues(metric).size(), 3);
+    ASSERT_EQ(plot.yValues(tolerance).size(), 3);
+    for (int k = 0; k < 3; ++k) {
+        EXPECT_DOUBLE_EQ(plot.yValues(tolerance)[k], 0.05);  // the operation's absolute-error tolerance
+        EXPECT_GT(plot.yValues(metric)[k], 10.0 * 0.05) << "configuration " << k;
+    }
+    // Drawn as a line: the tolerance's three equal values fill much of one row of the picture with its colour. Drawn
+    // as points they fill a few pixels around each.
+    PlotWidget* widget = panel().findChild<PlotWidget*>(QStringLiteral("plot"));
+    ASSERT_NE(widget, nullptr);
+    ASSERT_TRUE(widget->isVisibleTo(&panel()));
+    const QImage image = widget->grab().toImage();
+    const QColor colour = plot.curveColor(tolerance);
+    int best = 0;
+    for (int y = 0; y < image.height(); ++y) {
+        int row = 0;
+        for (int x = 0; x < image.width(); ++x) {
+            const QColor p = image.pixelColor(x, y);
+            row += std::abs(p.red() - colour.red()) + std::abs(p.green() - colour.green()) + std::abs(p.blue() - colour.blue()) < 90;
+        }
+        best = std::max(best, row);
+    }
+    EXPECT_GT(best, image.width() / 4) << "the tolerance's row holds " << best << " of " << image.width() << " pixels";
+}
+
+// The legend covers no value (REQ-AUTO-20261206-009): in R's comparison, configuration B's error, at the top of the range,
+// lay under the legend in the top right corner. At the size of R's plot (about 490 x 300) the legend goes to a corner
+// that holds no value; when every corner holds one, the range is raised at the top below the legend's band. A plot too
+// short for that band keeps its range (the panel's smallest plot is 120 px high).
+TEST_F(PhysicalComputingPanelTest, ThePlotsLegendCoversNoValue)
+{
+    const auto plotted = [](int height, QVector<double> x, QVector<double> y) {
+        auto plot = std::make_unique<PlotWidget>();
+        plot->resize(490, height);
+        plot->setCurve({}, {}, QStringLiteral("The precision metric against the tolerance"), QStringLiteral("configuration (#)"), QStringLiteral("metric"));
+        plot->addCurve(std::move(x), std::move(y), QStringLiteral("metric"), QColor(31, 119, 180), PlotWidget::CurveStyle::Points);
+        plot->addCurve({1.0, 2.0, 3.0}, {0.05, 0.05, 0.05}, QStringLiteral("tolerance"), QColor(214, 39, 40), PlotWidget::CurveStyle::Dashed);
+        (void)plot->grab();  // paints it
+        return plot;
+    };
+    EXPECT_EQ(plotted(300, {1.0, 2.0, 3.0}, {0.73, 1.0, 0.73})->legendCoveredSamples(), 0);
+    // A value in every corner: the range is raised at the top.
+    const auto corners = plotted(300, {1.0, 1.0, 2.0, 3.0, 3.0}, {0.0, 1.0, 1.0, 0.0, 1.0});
+    EXPECT_EQ(corners->legendCoveredSamples(), 0);
+    // Too short for the band: the range is kept and the legend covers what it must.
+    EXPECT_GT(plotted(100, {1.0, 1.0, 2.0, 3.0, 3.0}, {0.0, 1.0, 1.0, 0.0, 1.0})->legendCoveredSamples(), 0);
+}

@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-r-computing-with-waves",
  "name": "R. Computing With Waves",
  "description": "Physical information processing in a network of Helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network's own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty.",

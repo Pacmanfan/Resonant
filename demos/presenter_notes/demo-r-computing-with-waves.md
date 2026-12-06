@@ -34,14 +34,16 @@ Every curve and every field frame is computed during the run, or read from the r
 28. **10. Digital reference comparison: decoded against the digital reference** (`show`): Digital reference comparison: a minus b computed digitally is zero, the red line. The physical result decoded from cavity two is a tone of amplitude 0.73: at this frequency the two paths add, they do not cancel.
 29. **11. Accuracy and uncertainty: the error of the physical result** (`show`): The difference is the physical computation's error, 0.73, with the uncertainty the readout gives it.
 30. **The reference study: every operation on every configuration, checked** (`run`): Across the whole task, the reference study runs every operation on every configuration, checks the lumped model against an independent model and the power balance, and answers its questions from these numbers.
-31. **12. Physical interpretation** (`pause`): Resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked; the cancellation is deepest at 380 hertz. All of it simulated; nothing was built.
-32. **Show the drawn network again** (`project-action`)
-33. **Show mouth 1's neck again** (`project-action`)
-34. **Show mouth 4's neck again** (`project-action`)
-35. **The network again** (`camera`)
-36. **Write the reference study's result into the run folder** (`export`): The complete results, with the design's content key, are written next to the run's manifest.
-37. **Write the full-wave run of configuration A into the run folder** (`export`)
-38. **A physical network filtered a band and combined two inputs, each with its error; the full-wave model checks the lumped one; every result is simulated and labelled so.** (`pause`)
+31. **The cancellation on every configuration** (`run`): The same cancellation, a minus b at equal inputs, on each of the three configurations: all three cavities coupled, cavity three plugged off, and the neck between cavities one and two lengthened.
+32. **Each configuration's error against the precision asked** (`show`): Each point is one configuration's error against the digital answer, zero; the dashed line is the precision the task asks for. Every configuration lies far above it.
+33. **12. Physical interpretation** (`pause`): Resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked; the cancellation is deepest at 380 hertz. All of it simulated; nothing was built.
+34. **Show the drawn network again** (`project-action`)
+35. **Show mouth 1's neck again** (`project-action`)
+36. **Show mouth 4's neck again** (`project-action`)
+37. **The network again** (`camera`)
+38. **Write the reference study's result into the run folder** (`export`): The complete results, with the design's content key, are written next to the run's manifest.
+39. **Write the full-wave run of configuration A into the run folder** (`export`)
+40. **A physical network filtered a band and combined two inputs, each with its error; the full-wave model checks the lumped one; every result is simulated and labelled so.** (`pause`)
 
 ## The story
 

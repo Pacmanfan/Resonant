@@ -24,8 +24,8 @@ Every number and every field frame is computed during the run; the texts carry n
 | 8. Output measurement | `measure`, `repeats` | the cancellation through the modelled microphones, every repeat decoded: they lie together near 0.7, far from the digital 0 |
 | 9. Decoding | `decode` | the measured amplitude becomes a - b |
 | 10. Digital reference comparison | `decoded` | the decoded tone (amplitude 0.73) against the digital a - b (0): at 200 Hz the two paths add |
-| 11. Accuracy and uncertainty | `error`, `study` | the error with its uncertainty; the RAPN-1 study across the task |
-| 12. Physical interpretation | `interpret` | resonances store and exchange energy; the study's answer (no configuration realizes the operations within their precision; configuration A's paths come closest to cancelling at 379.5 Hz, -14 dB); simulated, not measured |
+| 11. Accuracy and uncertainty | `error`, `study`, `compare`, `compare-precision` | the error with its uncertainty; the RAPN-1 study across the task; the cancellation on configurations A, B and C, each one's error against the tolerance (dashed): every one far above it |
+| 12. Physical interpretation | `interpret` | over that comparison: resonances store and exchange energy; the study's answer (no configuration realizes the operations within their precision; configuration A's paths come closest to cancelling at 379.5 Hz, -14 dB); simulated, not measured |
 
 The run ends by writing the RAPN-1 study and the full-wave run of configuration A into the run
 folder, next to its artifact manifest.
@@ -57,7 +57,9 @@ The narration says what the views show. The cancellation runs at the design's ca
 configuration A's two paths to cavity 2 add (+3.3 dB): the decoded result is 0.73 against the digital
 0. The reference study answers that no configuration realizes the filter or the cancellation within
 the precision the operations ask, and finds where the cancellation is deepest (379.5 Hz in
-configuration A, -14.1 dB); the interpretation and the conclusion say so.
+configuration A, -14.1 dB); the interpretation and the conclusion say so. A study run has no view of
+its own, so the interpretation is said over a comparison: the cancellation on the three
+configurations, each one's error (0.7 to 1.0) against the tolerance of 0.05 (REQ-AUTO-20261206-009).
 
 ## Simulation and measurement
 

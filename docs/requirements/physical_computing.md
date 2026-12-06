@@ -491,9 +491,15 @@ configuration, request). It is one panel of the main window, with the help page
 `concepts.physical-computing`. The views are plotted on the Run page, which comes to the front when a
 run has views or a view is chosen, from whichever page was in front (REQ-AUTO-20261206-005). A plot
 of points widens its range by a twentieth on each side, so that points at its ends are not cut by the
-frame.
+frame. Each curve is drawn as its view describes it: a line, points, or a dashed line (a tolerance, a
+bound, a reference, a part alone); dashed curves were drawn as points (REQ-AUTO-20261206-009). The
+legend goes to the corner of the plot that covers no value; when every corner holds one, the range
+is raised at the top below the legend's band, and the axis states the range drawn. A plot too short
+for that band keeps its range.
 *Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`,
-`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`.
+`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`,
+`PhysicalComputingPanelTest.AComparisonShowsEachConfigurationsErrorAgainstTheDashedTolerance`,
+`PhysicalComputingPanelTest.ThePlotsLegendCoversNoValue`.
 
 ### RES-PHC-040 — RAPN-1, the reference application
 
@@ -680,11 +686,15 @@ without the grid. Every view a step names is on screen, and the narration says w
 show: at the design's 200 Hz configuration A's two paths add (the decoded 0.73 against the digital
 0), and the study's answer - no configuration realizes the operations within their precision; the
 cancellation is deepest at 379.5 Hz in configuration A - is said in the interpretation and the
-conclusion (REQ-AUTO-20261206-005).
+conclusion (REQ-AUTO-20261206-005). The interpretation is said over a comparison, not an empty plot
+(a study run has no view): after the study, the cancellation runs on the three configurations and
+the precision view shows each one's error against the tolerance, every one far above it
+(REQ-AUTO-20261206-009).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
 `PhysicalComputingPanelTest.AFullWaveFieldIsShownInTheViewportInStepWithThePlot`,
-`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`; the demonstration's views checked on
-1920 x 1080 frames of its own steps.
+`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`,
+`PhysicalComputingPanelTest.AComparisonShowsEachConfigurationsErrorAgainstTheDashedTolerance`; the
+demonstration's views checked on 1920 x 1080 frames of its own steps.
 
 ### RES-PHC-052 — Documentation and governance of physical computing
 

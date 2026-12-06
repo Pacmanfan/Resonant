@@ -511,8 +511,13 @@ void PhysicalComputingPanel::showView(int index)
     ui_->plot->clear();
     ui_->plot->setCurve({}, {}, QString::fromStdString(v.title), axis(v.xLabel, v.xUnit), axis(v.yLabel, v.yUnit));
     int color = 0;
-    for (const auto& c : v.curves)
-        ui_->plot->addCurve(toQ(c.x), toQ(c.y), QString::fromStdString(c.label), kColors[color++ % 8], c.style != "line");
+    for (const auto& c : v.curves) {
+        // A view's styles as it describes them: a tolerance, a bound or a part alone is dashed (REQ-AUTO-20261206-009).
+        const PlotWidget::CurveStyle style = c.style == "line"     ? PlotWidget::CurveStyle::Line
+                                             : c.style == "dashed" ? PlotWidget::CurveStyle::Dashed
+                                                                   : PlotWidget::CurveStyle::Points;
+        ui_->plot->addCurve(toQ(c.x), toQ(c.y), QString::fromStdString(c.label), kColors[color++ % 8], style);
+    }
     ui_->plot->setMarkers(toQ(v.markers));
     ui_->noteLabel->setText(QString::fromStdString(v.note));
 }
