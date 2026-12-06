@@ -407,6 +407,16 @@ had 3.4, and the panel warned that the picture would look coarse).
 *Verification:* `AcousticsUiTest.ADemonstrationShowsTheFieldOnTheColourScaleOfItsFocus`;
 `DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_f_inverse_design`.
 
+*Amended 2026-12-06 (REQ-AUTO-20261206-003): E shows the whole of its dipole's pattern.*
+E's camera frames the extent of the dipole's 3D pattern (a region of
+0.24 x 0.24 x 0.12 m around the wire) before the pattern is drawn, so the
+pattern appears whole while it is narrated, and the orbit keeps it whole.
+It framed the 0.15 m wire, and the pattern, drawn larger (its radius is
+three quarters of the wire's length), filled the view as a wall, the
+doughnut's shape never seen.
+*Verification:* `DemoCameraTest.DemonstrationEShowsTheWholeOfItsDipolesPattern`;
+`DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_e_rf_antennas`.
+
 ### RES-DEMO-010 — Asset library and recording preparation
 
 `demos/` (profiles, sequences, presenter notes, assets, screenshots, reports,

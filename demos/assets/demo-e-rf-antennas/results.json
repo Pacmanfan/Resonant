@@ -7,7 +7,7 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:45:09Z",
+  "finishedUtc": "2026-12-06T12:08:08Z",
   "mode": "unattended",
   "profile": "demo-e-rf-antennas",
   "profileVersion": "2",
@@ -15,7 +15,7 @@
   "projectSha256": "0a5b3f9d582670bfc037cad03ca6b013dde511cc63e8277f327420981c643108",
   "sequence": "demo-e-rf-antennas",
   "sequenceVersion": "3",
-  "startedUtc": "2026-12-04T12:44:59Z",
+  "startedUtc": "2026-12-06T12:07:58Z",
   "status": "completed"
  },
  "screenshots": [],

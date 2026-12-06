@@ -13,6 +13,7 @@
 #include "ViewportWidget.h"
 #include "render/Camera.h"
 #include "render/CameraPath.h"
+#include "render/ScalarMeshLayer.h"
 
 #include <QElapsedTimer>
 #include <QFile>
@@ -394,4 +395,50 @@ TEST_F(DemoCameraTest, DemoStudioMovesToBookmarksAndSavesTheUsersOwnViews)
     ASSERT_TRUE(demos().goToBookmark(QStringLiteral("my-beam-view"), 0.0, &error)) << error.toStdString();
     EXPECT_NEAR(window_->viewport().camera().yaw, 0.3, 1e-12);
     EXPECT_NEAR(window_->viewport().camera().verticalFov, 0.6, 1e-12);
+}
+
+// Demonstration E frames its dipole's 3D pattern (REQ-AUTO-20261206-003): its camera framed the 0.15 m wire, and the
+// pattern, drawn larger, filled the view as a wall. While its pattern is narrated ("And its radiation pattern, in three
+// dimensions") and after the orbit ("The pattern is a doughnut") every vertex of the drawn pattern projects inside the
+// view, and the doughnut is large enough to read (more than a third of the view across). The bundled sequence itself
+// runs, up to each of those steps, in a window as wide as its video's (1920 px, the standard profile). The docked
+// Electromagnetics panel makes the window taller than the video's 1080 px and the viewport narrower than the video's
+// (about 0.54 against 0.88 wide for tall): the horizontal check is the stricter for it, and the vertical one the same.
+TEST_F(DemoCameraTest, DemonstrationEShowsTheWholeOfItsDipolesPattern)
+{
+    window_->resize(1920, 1080);
+    QTest::qWait(50);
+    const json bundled = readJson(QString::fromUtf8(RESONANT_SOURCE_DIR) + QStringLiteral("/demos/sequences/demo-e-rf-antennas.json"));
+    ASSERT_TRUE(bundled.contains("steps"));
+    for (const char* last : {"pattern", "orbit-pattern"}) {
+        json steps = json::array();
+        for (const json& step : bundled["steps"]) {
+            steps.push_back(step);
+            if (step["id"] == last)
+                break;
+        }
+        ASSERT_EQ(steps.back()["id"], last);
+        ASSERT_EQ(run(steps), QStringLiteral("completed")) << demos().lastRun().message;
+        ViewportWidget& view = window_->viewport();
+        const render::ScalarMesh* pattern = view.scalarMesh();
+        ASSERT_NE(pattern, nullptr) << last;
+        ASSERT_FALSE(pattern->positions.empty());
+        const double aspect = double(view.width()) / double(view.height());
+        SCOPED_TRACE(::testing::Message() << last << ": the viewport is " << view.width() << " x " << view.height() << " in a window of " << window_->width() << " x " << window_->height());
+        const Eigen::Matrix4d clip = view.camera().projectionMatrix(aspect) * view.camera().viewMatrix();
+        double xMin = 1e9, xMax = -1e9, yMin = 1e9, yMax = -1e9;
+        for (const Eigen::Vector3f& p : pattern->positions) {
+            const Eigen::Vector4d c = clip * Eigen::Vector4d(p.x(), p.y(), p.z(), 1.0);
+            ASSERT_GT(c.w(), 0.0) << last << ": a vertex of the pattern is behind the camera";
+            xMin = std::min(xMin, c.x() / c.w());
+            xMax = std::max(xMax, c.x() / c.w());
+            yMin = std::min(yMin, c.y() / c.w());
+            yMax = std::max(yMax, c.y() / c.w());
+        }
+        EXPECT_GE(xMin, -1.0) << last;
+        EXPECT_LE(xMax, 1.0) << last;
+        EXPECT_GE(yMin, -1.0) << last;
+        EXPECT_LE(yMax, 1.0) << last;
+        EXPECT_GT(std::max(xMax - xMin, yMax - yMin), 2.0 / 3.0) << last << ": the pattern is drawn too small to read";
+    }
 }

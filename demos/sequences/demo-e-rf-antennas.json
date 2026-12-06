@@ -48,6 +48,31 @@
    }
   },
   {
+   "id": "camera",
+   "action": "camera",
+   "description": "Frame where the pattern will be drawn",
+   "params": {
+    "op": "move",
+    "region": {
+     "min": [
+      -0.12,
+      -0.12,
+      -0.06
+     ],
+     "max": [
+      0.12,
+      0.12,
+      0.06
+     ]
+    },
+    "fill": 0.9,
+    "yaw": -60,
+    "pitch": 20,
+    "seconds": 2
+   },
+   "timeoutSeconds": 60
+  },
+  {
    "id": "pattern",
    "action": "run",
    "description": "The dipole's radiation pattern in 3D",
@@ -61,19 +86,6 @@
     "text": "Far-field pattern calculated in this run: thin-wire dipole",
     "provenance": "idealized"
    }
-  },
-  {
-   "id": "camera",
-   "action": "camera",
-   "description": "Frame the pattern",
-   "params": {
-    "op": "move",
-    "preset": "frame-all",
-    "yaw": -60,
-    "pitch": 20,
-    "seconds": 2
-   },
-   "timeoutSeconds": 60
   },
   {
    "id": "orbit-pattern",

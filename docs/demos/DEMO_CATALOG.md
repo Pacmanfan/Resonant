@@ -180,17 +180,17 @@ A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased ar
 - **Calculated:** The dipole's induced-EMF impedance and directivity and its pattern; the array factor pattern before and after steering.
 - **Assumptions:** Thin-wire sinusoidal-current dipole; array factor of identical elements without mutual coupling; far field.
 - **Checked in every run:** the dipole's directivity, integrated from its pattern, against the half-wave dipole's 1.643 (2.16 dBi, Balanis 4-91), within 1 %; the dipole's input resistance against the half-wave dipole's 73.1 ohm (Balanis 8-60a), within 2 %
-- **Recorded run:** 2026-12-04, application 0.1.0, profile version 2: completed; 2 calculating steps recorded; dipole-directivity 1.64092 1 within [1.627, 1.659] 1 (passed); dipole-resistance 73.079 ohm within [71.6, 74.6] ohm (passed). Summary: `demos/assets/demo-e-rf-antennas/results.json`
+- **Recorded run:** 2026-12-06, application 0.1.0, profile version 2: completed; 2 calculating steps recorded; dipole-directivity 1.64092 1 within [1.627, 1.659] 1 (passed); dipole-resistance 73.079 ohm within [71.6, 74.6] ohm (passed). Summary: `demos/assets/demo-e-rf-antennas/results.json`
 - **Assets:**
   - Thumbnail: `demos/assets/demo-e-rf-antennas/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
-  - Preview image: `demos/assets/demo-e-rf-antennas/preview.png` (960 x 1019); captured from the application's window after step `orbit-pattern` of a run on 2026-12-04 (application 0.1.0, profile version 2)
+  - Preview image: `demos/assets/demo-e-rf-antennas/preview.png` (960 x 1019); captured from the application's window after step `orbit-pattern` of a run on 2026-12-06 (application 0.1.0, profile version 2)
   - Screenshots: the help's `antenna-radiation-pattern.png`, `em-array-steering.png`, captured from the application by `help/screenshots/manifest.json`; the help's are captured again with `resonant --capture-screenshots help/screenshots/manifest.json`
   - Camera sequences: 3 camera steps (move 2, orbit 1); authored in `demos/sequences/demo-e-rf-antennas.json`; every run records the camera's poses in its reproduction record
   - Narration: 9 narrated steps (computed 1, explanatory 2, idealized 6); authored in `demos/sequences/demo-e-rf-antennas.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
   - Captions: 7 captions (computed 1, idealized 6); authored in `demos/sequences/demo-e-rf-antennas.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
   - Exported video: none kept in the repository; `--demo-video` writes `demo-e-rf-antennas.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
-  - Scientific result summary: `demos/assets/demo-e-rf-antennas/results.json` from a run on 2026-12-04 (application 0.1.0, profile version 2); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
-- **Steps:** open → layout → analyse → pattern → camera → orbit-pattern → explain-dipole → open-array → array-pattern → steer → broadside → camera-array → explain-steering
+  - Scientific result summary: `demos/assets/demo-e-rf-antennas/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 2); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → analyse → camera → pattern → orbit-pattern → explain-dipole → open-array → array-pattern → steer → broadside → camera-array → explain-steering
 
 ## F. Inverse design
 

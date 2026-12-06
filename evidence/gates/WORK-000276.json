@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000276",
+ "runs": [
+  {
+   "at": "2026-12-06T12:18:05.978208+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000276",
+   "request": "2026-12-06-demonstration-e-rf-antenna-eng-req-auto-20261206-003.md",
+   "request_id": "REQ-AUTO-20261206-003",
+   "request_fingerprint": "08c11ce13f3e3fc931e35a02c844ac40052a2e655cefbda714f25cc5e35ab0c8",
+   "request_code_paths": [
+    "demos/assets/demo-e-rf-antennas/assets.json",
+    "demos/assets/demo-e-rf-antennas/preview.png",
+    "demos/assets/demo-e-rf-antennas/results.json",
+    "demos/assets/demo-e-rf-antennas/thumbnail.png",
+    "demos/sequences/demo-e-rf-antennas.json",
+    "tests/app/test_demo_camera.cpp"
+   ],
+   "test_runs": [
+    "20261206T070929-742277"
+   ],
+   "evidence": [
+    "VER-000281"
+   ],
+   "head": "c0caad9ef3a465ea0bf5ed4efcbe92bac23abf02",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

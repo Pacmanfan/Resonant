@@ -3,23 +3,23 @@
  "demonstration": "demo-e-rf-antennas",
  "files": [
   {
-   "bytes": 183705,
+   "bytes": 235210,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "5e9ef1de363f25374e3fef4c3cb7902042ae7fd0cfb97b1f9f748b9ca3e3b24c",
+   "sha256": "d871d578d620b9f01971234bcb26a20c14501354e205b851ec5202be8149cb79",
    "source": "the application's main window after step orbit-pattern of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 36594,
+   "bytes": 44330,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "60cce209d946965d9310cf77fe8c3a230abe40304dfa2309b653b291577a9bd1",
+   "sha256": "403068d4b368a178243afa242312af7992e8876aacc9fb32f6a25fa6fc6672a7",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "ec57b5725c5646849c4dfc74d2ffe6f9caef9d03bf54a03f6123f7c5f530c44c",
+   "sha256": "99e08cb3c9bbeae7696c23d7c1ad482f32313de3b1d541548618c65d9f47df2f",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,7 +38,7 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:45:09Z",
+  "finishedUtc": "2026-12-06T12:08:08Z",
   "mode": "unattended",
   "profile": "demo-e-rf-antennas",
   "profileVersion": "2",
@@ -46,7 +46,7 @@
   "projectSha256": "0a5b3f9d582670bfc037cad03ca6b013dde511cc63e8277f327420981c643108",
   "sequence": "demo-e-rf-antennas",
   "sequenceVersion": "3",
-  "startedUtc": "2026-12-04T12:44:59Z",
+  "startedUtc": "2026-12-06T12:07:58Z",
   "status": "completed",
   "window": [
    1600,
