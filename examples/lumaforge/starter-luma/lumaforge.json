@@ -1,0 +1,68 @@
+{
+  "format": "lumaforge-project",
+  "schemaVersion": 1,
+  "application": {
+    "name": "LumaForge",
+    "version": "0.1.0"
+  },
+  "software": {
+    "resonantCore": "0.1.0",
+    "opticalEngine": "RESONANT src/core/optics (ADR-000336)",
+    "opticalSceneFormat": "resonant.optical-scene v1",
+    "serviceApi": 1
+  },
+  "project": {
+    "id": "starter-luma-0001",
+    "name": "Starter: LUMA in sunlight",
+    "createdUtc": "2026-12-06T00:00:00Z",
+    "modifiedUtc": "2026-12-06T00:00:00Z",
+    "origin": ""
+  },
+  "workflow": {
+    "confirmed": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "target": {
+    "kind": "text",
+    "mode": "binary",
+    "text": "LUMA",
+    "pattern": "",
+    "image": "",
+    "imageName": "",
+    "width": 0.2,
+    "height": 0.08,
+    "processing": []
+  },
+  "light": {
+    "preset": "sunlight",
+    "parameters": {},
+    "sources": []
+  },
+  "projection": {
+    "preset": "flat-screen",
+    "distance": 0.5,
+    "size": 0.2,
+    "advanced": {}
+  },
+  "design": {
+    "architecture": "recommended",
+    "material": "pmma",
+    "goal": "balanced",
+    "quality": "design",
+    "advanced": {}
+  },
+  "fabrication": {
+    "workflow": "none",
+    "advanced": {}
+  },
+  "assembly": {},
+  "history": [],
+  "exports": [],
+  "revisions": [],
+  "files": [],
+  "extensions": {}
+}

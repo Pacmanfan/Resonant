@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LumaAboutDialog</class>
+ <widget class="QDialog" name="LumaAboutDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>560</width><height>520</height></rect></property>
+  <property name="windowTitle"><string>About LumaForge</string></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>8</number></property>
+   <item>
+    <widget class="lumaforge::LumaMark" name="mark">
+     <property name="minimumSize"><size><width>180</width><height>110</height></size></property>
+     <property name="maximumSize"><size><width>16777215</width><height>110</height></size></property>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>LumaForge</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+   <item><widget class="QLabel" name="taglineLabel"><property name="text"><string>Shape Light. Create Form.</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+   <item><widget class="QLabel" name="versionLabel"><property name="text"><string notr="true"/></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+   <item>
+    <widget class="QTableWidget" name="capabilityTable">
+     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+     <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+     <property name="accessibleName"><string>What LumaForge models</string></property>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="detailsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+   <item><widget class="QDialogButtonBox" name="buttonBox"><property name="standardButtons"><set>QDialogButtonBox::Close</set></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>lumaforge::LumaMark</class><extends>QWidget</extends><header>LumaMark.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections>
+  <connection><sender>buttonBox</sender><signal>rejected()</signal><receiver>LumaAboutDialog</receiver><slot>reject()</slot></connection>
+ </connections>
+</ui>

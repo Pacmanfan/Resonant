@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DesignStagePage</class>
+ <widget class="QWidget" name="DesignStagePage">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>640</height></rect></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>10</number></property>
+   <property name="leftMargin"><number>4</number></property>
+   <property name="topMargin"><number>4</number></property>
+   <property name="rightMargin"><number>4</number></property>
+   <property name="bottomMargin"><number>4</number></property>
+   <item><widget class="QLabel" name="stepLabel"><property name="text"><string notr="true"/></property></widget></item>
+   <item><widget class="QLabel" name="questionLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="helpLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QFrame" name="recommendationFrame"><layout class="QVBoxLayout" name="recommendationLayout"><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>12</number></property><item><widget class="QLabel" name="recommendationTitle"><property name="text"><string notr="true"/></property></widget></item><item><widget class="QLabel" name="recommendationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QToolButton" name="whyToggle"><property name="text"><string>Why?</string></property></widget></item><item><widget class="QFrame" name="whyBody"><layout class="QVBoxLayout" name="whyLayout"><property name="leftMargin"><number>0</number></property><item><widget class="QLabel" name="whyLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget></item></layout></widget></item>
+   <item><layout class="QFormLayout" name="designForm">
+      <item row="0" column="0"><widget class="QLabel" name="materialLabel"><property name="text"><string>Material</string></property></widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="materialCombo"><property name="accessibleName"><string>Material</string></property></widget></item>
+      <item row="1" column="1"><widget class="QLabel" name="materialDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="goalLabel"><property name="text"><string>Design goal</string></property></widget></item>
+      <item row="2" column="1"><widget class="QComboBox" name="goalCombo"><property name="accessibleName"><string>Design goal</string></property></widget></item>
+      <item row="3" column="1"><widget class="QLabel" name="goalDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   </layout></item>
+   <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
+   <item>
+    <widget class="QFrame" name="advancedBody">
+     <layout class="QFormLayout" name="advancedLayout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="architectureLabel"><property name="text"><string>Optical object</string></property></widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="architectureCombo"><property name="accessibleName"><string>Optical object</string></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="opticWidthLabel"><property name="text"><string>Optic width</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="opticWidthSpin"><property name="accessibleName"><string>Optic width</string></property><property name="toolTip"><string>The width of the optical object. Its height follows the target's proportions.</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="thicknessLabel"><property name="text"><string>Optic thickness</string></property></widget></item>
+      <item row="3" column="1"><widget class="QDoubleSpinBox" name="thicknessSpin"><property name="accessibleName"><string>Optic thickness</string></property><property name="toolTip"><string>The thickness of the blank between its two faces before any shaping.</string></property></widget></item>
+      <item row="1" column="1"><widget class="QLabel" name="architectureDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item><spacer name="pageSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

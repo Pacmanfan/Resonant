@@ -1,0 +1,65 @@
+# The LumaForge service interface
+
+Every window of LumaForge works through one service, `LumaForgeService`
+(`src/lumaforge/model/LumaForgeService.h`). Its operations take and return JSON by name, so a
+script or an automation client can do everything the windows do. The automation transport
+(a local endpoint and a Python client) comes with a later version; the operations are the
+contract.
+
+A call returns `{"ok": true, "result": ...}` or
+`{"ok": false, "error": {"code": ..., "message": ...}}`. The codes are `invalid-argument`,
+`not-found`, `failed-precondition`, `unavailable` and `io`.
+
+| Operation | Arguments | Result |
+|---|---|---|
+| `service.describe` | | name, version, API version and the operations |
+| `choices.list` | | the workflow's choices (light, projection, architecture, goal, quality, pattern, fabrication, material, target kind) |
+| `capabilities.get` | | the physics capability matrix and what this version can calculate |
+| `project.new` | `name?` | a new design from the preferences' defaults |
+| `project.open` | `path` | open a `.lumaforge` file or a project folder (one inside the example library opens as an untitled copy) |
+| `project.save` | `path?`, `folder?` | save (without a path: where it was saved) |
+| `project.duplicate` | `name?` | an unsaved copy with a new id |
+| `project.close` | | close the project |
+| `project.get` | | the project document, notes, path and modified state |
+| `project.rename` | `name` | rename |
+| `project.setNotes` | `text` | replace the notes |
+| `target.importImage` | `path` | import a PNG, JPEG, BMP or SVG as the target |
+| `workflow.status` | | each step's state, the current step, the next step, the recommendation and the notes |
+| `workflow.update` | `stage`, `settings` | change a step's settings (`stage` is 1 to 6 or a step id) |
+| `workflow.confirm` | `stage` | confirm steps 1 to 4 |
+| `examples.list` | | the example catalogue |
+| `examples.open` | `id` | an untitled copy of an example |
+| `revisions.list` | | the revisions |
+| `revisions.create` | `summary?` | record the design as a revision |
+| `revisions.revert` | `id` | restore a revision's design |
+| `revisions.compare` | `from`, `to?` | the differences, field by field |
+| `light.presets` | | each light preset: the engine source kind it becomes, its parameters (SI units, ranges, help) and its assumptions |
+| `scene.get` | `quality?`, `rays?`, `seed?`, `resolution?` | the optical scene the engine traces (`resonant.optical-scene`), the assembly, the aperture, the projection surface, the configuration hash and notes |
+| `assembly.get` | | the optical assembly: the project's, or the unshaped blank until a design exists |
+| `assembly.set` | `assembly` | replace the project's assembly (components: plate, lens, mirror, absorber) |
+| `assembly.reset` | | return to the blank |
+| `simulation.run` | `quality?`, `rays?`, `seed?`, `resolution?` | trace the scene with the optical engine and keep the result in the project |
+| `simulation.list` | | the forward simulations, each with whether it is current |
+| `simulation.get` | `id?` | a simulation's record (the engine's summary and energy ledger), whether it is current, and a plain summary |
+| `simulation.irradiance` | `id?` | the newest simulation's irradiance grid in W/m² (row `j * nx + i`; `i` to the viewer's right, `j` up) |
+| `fabrication.options` | | the workflows, the project's effective options, the defaults (SI units) and the export formats |
+| `fabrication.generate` | `workflow?`, `options?`, `component?` | derive the physical geometry from the optic and check it: the solids (size, triangles, validity, traced optical faces), the steps, the geometric and the optical surface warnings, the intended changes and the figures (no mesh) |
+| `fabrication.export` | `directory`, `formats?`, `baseName?`, `workflow?`, `options?`, `component?` | generate, write every solid in every format (`stl-binary` by default; `stl-ascii`, `obj`, `ply`, `3mf`, `step`) with the fabrication report, read each file back, and record the export in the project |
+| `fabrication.exports` | | the project's recorded exports |
+| `fabrication.report` | `id?` | an export's fabrication report (the newest by default) |
+
+Light parameters are given in SI units by id, for example
+`{"stage": "light", "settings": {"preset": "laser", "parameters": {"wavelength": 6.5e-7}}}`;
+changing the preset without parameters starts from the new preset's defaults. A custom source
+is the engine's own description: `{"parameters": {"source": {"kind": "point", ...}}}`.
+
+`fabrication.generate` and `fabrication.export` start from the project's fabrication settings
+(`workflow.update` stage 6: `workflow`, `advanced`); `workflow` and `options` override them for
+the call. A lens or a mirror is refused with the reason; so is the direct mold for an optic
+shaped on both faces (use `positive-master`).
+
+Example:
+
+```json
+{"operation": "workflow.update", "arguments": {"stage": "target", "settings": {"kind": "text", "text": "LUMA"}}}
+```

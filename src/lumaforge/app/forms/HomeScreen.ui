@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>HomeScreen</class>
+ <widget class="QWidget" name="HomeScreen">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1180</width><height>760</height></rect></property>
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>40</number></property>
+   <property name="leftMargin"><number>56</number></property>
+   <property name="topMargin"><number>40</number></property>
+   <property name="rightMargin"><number>56</number></property>
+   <property name="bottomMargin"><number>28</number></property>
+   <item>
+    <layout class="QVBoxLayout" name="welcomeColumn" stretch="0,0,0,0,0,0,1,0">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="lumaforge::LumaMark" name="mark">
+       <property name="minimumSize"><size><width>220</width><height>140</height></size></property>
+       <property name="maximumSize"><size><width>220</width><height>140</height></size></property>
+      </widget>
+     </item>
+     <item><widget class="QLabel" name="titleLabel"><property name="text"><string>LumaForge</string></property></widget></item>
+     <item><widget class="QLabel" name="taglineLabel"><property name="text"><string>Shape Light. Create Form.</string></property></widget></item>
+     <item>
+      <widget class="QLabel" name="introLabel">
+       <property name="text"><string>Design optical objects that turn light into words, patterns and images. Tell LumaForge what the light should create; it calculates the object from the physics of light and shows you what that object will really do.</string></property>
+       <property name="wordWrap"><bool>true</bool></property>
+       <property name="maximumSize"><size><width>560</width><height>16777215</height></size></property>
+      </widget>
+     </item>
+     <item><spacer name="introSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint"><size><width>10</width><height>18</height></size></property></spacer></item>
+     <item>
+      <layout class="QGridLayout" name="actionGrid">
+       <property name="horizontalSpacing"><number>14</number></property>
+       <property name="verticalSpacing"><number>14</number></property>
+       <item row="0" column="0">
+        <widget class="QToolButton" name="newDesignButton">
+         <property name="text"><string>Start a new design
+Describe what the light should create</string></property>
+         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QToolButton" name="openExampleButton">
+         <property name="text"><string>Open an example
+Explore finished designs and learn from them</string></property>
+         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QToolButton" name="openProjectButton">
+         <property name="text"><string>Open a project
+Continue a design you saved</string></property>
+         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QToolButton" name="learnButton">
+         <property name="text"><string>Learn how it works
+The guide, the physics and what LumaForge models</string></property>
+         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item><spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QLabel" name="versionLabel"><property name="text"><string notr="true">LumaForge</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="recentPanel">
+     <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>420</width><height>16777215</height></size></property>
+     <layout class="QVBoxLayout" name="recentLayout">
+      <property name="spacing"><number>8</number></property>
+      <property name="leftMargin"><number>20</number></property>
+      <property name="topMargin"><number>20</number></property>
+      <property name="rightMargin"><number>20</number></property>
+      <property name="bottomMargin"><number>16</number></property>
+      <item><widget class="QLabel" name="recentTitle"><property name="text"><string>Recent projects</string></property></widget></item>
+      <item><widget class="QListWidget" name="recentList"><property name="accessibleName"><string>Recent projects</string></property></widget></item>
+      <item>
+       <widget class="QLabel" name="recentEmptyLabel">
+        <property name="text"><string>No recent projects yet. The designs you save appear here.</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="recentButtons">
+        <item><spacer name="recentButtonsSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+        <item><widget class="QPushButton" name="clearRecentButton"><property name="text"><string>Clear list</string></property></widget></item>
+       </layout>
+      </item>
+      <item><spacer name="recentSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint"><size><width>10</width><height>40</height></size></property></spacer></item>
+      <item><widget class="QLabel" name="physicsTitle"><property name="text"><string>The physics</string></property></widget></item>
+      <item>
+       <widget class="QLabel" name="physicsLabel">
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="text"><string notr="true"/></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>lumaforge::LumaMark</class><extends>QWidget</extends><header>LumaMark.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

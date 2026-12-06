@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261206-014",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:35-05:00",
+  "created_utc": "2026-12-06T18:29:35+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 2 - the optical data model and forward simulation: optical assemblies, components and surfaces, materials, sources, targets, projection geometry, ray tracing through the shared engine, irradiance and basic visualization.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phase 1 and on the shared engine of REQ-CHAT-20261206-002 (on master): OpticalScene, OpticalSource, OpticalSurface, the reference material catalogue, the Tracer, IrradianceMap, EnergyLedger, fidelity presets and OpticsTraceJob. The assembly model is a new shared file src/core/optics/OpticalAssembly (ADR-000337 decision 5); the source presets (sunlight, laser, flashlight, white LED, ambient, custom) are parameter sets of the engine's source kinds.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 2 \u2014 Optical data model and forward simulation\n\nImplement:\n\n- Optical assemblies.\n- Components and surfaces.\n- Materials.\n- Sources.\n- Targets.\n- Projection geometry.\n- Ray tracing.\n- Refraction.\n- Reflection.\n- Irradiance.\n- Basic visualization.\n\nEstablish independently testable physics.\n\n# 5. OPTICAL PHYSICS AND SIMULATION ENGINE\n\nThe application must use real optical calculations.\n\nA visually attractive rendering is not sufficient.\n\n## 5.1 Forward optical simulation\n\nSupport:\n\n- Ray generation.\n- Ray propagation.\n- Refraction.\n- Reflection.\n- Snell's law.\n- Fresnel reflection and transmission.\n- Total internal reflection.\n- Absorption.\n- Transmission.\n- Optical path length.\n- Irradiance accumulation.\n- Energy accounting.\n- Surface intersection.\n- Multiple optical elements.\n- Multiple surfaces.\n- Arbitrary component transforms.\n\nUse physically appropriate coordinate systems and units.\n\nMaintain a clear distinction between optical simulation data and visualization data.\n\n## 5.2 Inverse optical design\n\nThe solver must calculate geometry from a target optical result.\n\nSupport:\n\n- Target irradiance mapping.\n- Ray mapping.\n- Surface reconstruction.\n- Surface regularization.\n- Geometry constraints.\n- Optimization objectives.\n- Multiple target regions.\n- Multiple source conditions.\n- Forward validation after optimization.\n\nSeparate the inverse solver from the forward simulation engine.\n\nThe inverse solver must not simply generate a surface that visually resembles the target.\n\nIt must produce an optical geometry whose forward simulation reproduces the intended behavior.\n\n## 5.3 Physics model transparency\n\nEstablish a documented capability matrix.\n\nInitial implementation should include geometric optics.\n\nClearly distinguish the following:\n\n| Capability | Initial status |\n|---|---|\n| Geometric ray tracing | Required |\n| Refraction | Required |\n| Reflection | Required |\n| Fresnel effects | Required |\n| Total internal reflection | Required |\n| Absorption/transmission | Required |\n| Extended sources | Required |\n| Wavelength-dependent material properties | Required |\n| Polarization | Extensible, implementation as appropriate |\n| Diffraction | Future wave-optics capability |\n| Interference | Future wave-optics capability |\n| Coherence effects | Future wave-optics capability |\n| Thermal effects | Future coupled-physics capability |\n\nDo not claim diffraction, interference, or laser coherence effects are simulated when only ray optics is being used.\n\n## 5.4 Source library\n\nImplement a reusable source abstraction.\n\nA source should include:\n\n- Source type.\n- Spatial geometry.\n- Emitting area.\n- Angular distribution.\n- Spectral distribution.\n- Wavelength range.\n- Power or irradiance.\n- Orientation.\n- Position.\n- Divergence.\n- Polarization metadata.\n- Coherence metadata.\n- Optional measured source data.\n\nImplement initial source presets for sunlight, laser, flashlight/LED, and ambient illumination.\n\nSunlight must be modeled as an extended angular source for realistic validation.\n\nLasers must have configurable wavelength, beam diameter, and divergence.\n\nFlashlights and LEDs must account for finite source geometry and beam distribution.\n\nAmbient illumination must be represented as a broad angular distribution.\n\nAllow users to define custom sources and save them to a source library.\n\n## 5.5 Material library\n\nCreate an optical material database.\n\nSupport:\n\n- Refractive index.\n- Wavelength-dependent refractive index.\n- Dispersion.\n- Absorption.\n- Spectral transmission.\n- Reflectivity.\n- Density.\n- Temperature-dependent data where available.\n- Anisotropy as a future extension.\n- Coatings as a future extension.\n\nInclude appropriate predefined material examples:\n\n- Air.\n- Water.\n- Fused silica.\n- Borosilicate glass.\n- Optical glass.\n- PMMA.\n- Polycarbonate.\n- Sapphire.\n- Aluminum.\n- Stainless steel.\n- Gold.\n\nFor resin casting, distinguish generic resin from characterized optical resin.\n\nAllow custom material creation.\n\nEvery material should have data provenance and indicate whether its properties are measured, manufacturer-published, or estimated.\n\n# 6. OPTICAL ASSEMBLY AND GEOMETRY ARCHITECTURE\n\nThe central design object must be an Optical Assembly.\n\nDo not hard-code the application around one lens.\n\nAn Optical Assembly contains components.\n\nEach component can contain multiple surfaces and material definitions.\n\nDefine extensible representations for:\n\n- OpticalAssembly.\n- OpticalComponent.\n- OpticalSurface.\n- OpticalMaterial.\n- OpticalSource.\n- OpticalScene.\n- ProjectionTarget.\n- TargetDistribution.\n- RayBundle.\n- OpticalSimulation.\n- InverseDesignProblem.\n- OptimizationResult.\n- AnalysisResult.\n- GeometryExport.\n- FabricationWorkflow.\n\nUse existing RESONANT abstractions where appropriate.\n\nThe optical assembly should have a persistent identity and revision history.\n\nSupport both generated and manually edited geometry.\n\nGeometry must remain editable and inspectable.\n\nThe application should support common mesh representations and maintain numerical precision throughout transformations.\n\n# 9. SIMULATION VISUALIZATION\n\nCreate a polished, interactive optical visualization.\n\nThe user should be able to see:\n\n- The source.\n- The optical assembly.\n- Individual optical surfaces.\n- Incident rays.\n- Refracted rays.\n- Reflected rays.\n- The target surface.\n- The projected image.\n- The irradiance distribution.\n\nProvide multiple visualization modes:\n\n1. Optical assembly view.\n2. Ray-path view.\n3. Projection view.\n4. Irradiance heatmap.\n5. Surface curvature view.\n6. Error comparison view.\n7. Energy distribution view.\n\nThe projected image must come from actual forward simulation.\n\nDo not composite the original target image onto the projection surface and present it as a simulation result.\n\nProvide a comparison between:\n\n- Desired target.\n- Actual predicted result.\n- Difference/error map.\n\nSupport interactive camera control, zoom, rotation, and component selection.\n\n# 18. PERFORMANCE AND COMPUTATIONAL DESIGN\n\nSupport multiple computation quality levels.\n\n**Preview**\n\n- Lower ray count.\n- Lower target resolution.\n- Fast feedback.\n- Suitable for interactive parameter changes.\n\n**Design**\n\n- Progressive resolution.\n- Iterative optimization.\n- Improved accuracy.\n- Normal design workflow.\n\n**Validation**\n\n- High ray count.\n- Higher target resolution.\n- Extended-source sampling.\n- Spectral sampling where relevant.\n- Independent forward validation.\n- Full quantitative analysis.\n\nProvide cancellation and resumability where practical.\n\nLong-running calculations must not freeze the GUI.\n\nUse background computation and meaningful progress reporting.\n\nSupport CPU execution as a reliable baseline.\n\nProvide an extensible GPU acceleration interface.\n\nDo not introduce unnecessary hardware dependencies.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-2-the-optical--req-chat-20261206-014.md",
+  "attachments": [],
+  "context": "Phase 2 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "a9ece76511fb85d39d2eb4b233236bf11188278fce4e0f91c1670247b0cef927",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: phase 2",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 2",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 2 - the optical data model and forward simulation: optical assemblies, components and surfaces, materials, sources, targets, projection geometry, ray tracing through the shared engine,"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "phase 1",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 1 and on the shared engine of REQ-CHAT-20261206-002 (on master): OpticalScene, OpticalSource, OpticalSurface, the reference material catalogue, the Tracer, IrradianceMap, EnergyLedg"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 2",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 2"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must use real optical calculations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization objectives."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Forward validation after optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a documented capability matrix."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Initial implementation should include geometric optics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "| Capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future coupled-physics capability |"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable source abstraction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable source abstraction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A source should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement initial source presets for sunlight, laser, flashlight/LED, and ambient illumination."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Lasers must have configurable wavelength, beam diameter, and divergence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to define custom sources and save them to a source library."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optical material database."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow custom material creation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support both generated and manually edited geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application should support common mesh representations and maintain numerical precision throughout transformations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a polished, interactive optical visualization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to see:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide multiple visualization modes:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a comparison between:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support interactive camera control, zoom, rotation, and component selection."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support multiple",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiple computation quality levels."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Iterative optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide cancellation and resumability where practical."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support CPU execution as a reliable baseline."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an extensible GPU acceleration interface."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 37
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 51,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000286"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T20:19:16.521128+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000286",
+        "at": "2026-12-06T20:18:50.182267+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "154b283796ac60ca57e3289c47ba55d101475e92f9d9abf93f9fff0429a68d91",
+        "test_runs": [
+          "20261206T150206-2210263"
+        ]
+      }
+    ]
+  }
+}

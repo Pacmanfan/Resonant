@@ -159,6 +159,8 @@ if(RESONANT_BUILD_APP)
     set(CMAKE_AUTORCC ON)
     add_subdirectory(src/render)
     add_subdirectory(src/app)
+    # LumaForge, the standalone computational-optics application (ADR-000337).
+    add_subdirectory(src/lumaforge)
 endif()
 
 # What the bundler records about this build (tools/release/package.py, RES-DIST-014).
@@ -194,5 +196,6 @@ if(RESONANT_BUILD_TESTS)
     add_subdirectory(tests/core)
     if(RESONANT_BUILD_APP)
         add_subdirectory(tests/app)
+        add_subdirectory(tests/lumaforge)
     endif()
 endif()

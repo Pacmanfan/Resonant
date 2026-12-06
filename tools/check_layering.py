@@ -65,6 +65,15 @@ includes a C++ gRPC header):
                         no Qt header and nothing from src/app, src/render or
                         src/hardware
 
+the LumaForge rules of ADR-000337:
+
+    src/lumaforge     includes nothing from src/app or src/hardware; its model
+                      (src/lumaforge/model) includes no Qt, OpenGL or render header
+    src/*             nothing outside src/lumaforge includes a LumaForge header
+    src/core/archive  includes no physics domain, no coupling, no services
+    src/core/fabrication  the same (it takes plain height functions; the
+                      application maps its optics onto them), and no Qt
+
 and two build rules: no two sources of one library or test target share a
 file name (qmake writes every object of a target into one directory, so
 the second would overwrite the first); the same holds for the .proto files,
@@ -126,6 +135,52 @@ def violations():
             if re.match(r"Q[A-Z]", name) or header.startswith(("Qt", "GL/", "render/", "app/")) \
                     or name in APP_HEADERS or name in RENDER_HEADERS:
                 found.append(f"{path.relative_to(ROOT)}:{number}: the hardware library must not include <{header}>")
+    # LumaForge (ADR-000337): a standalone application on the shared libraries. Its model has no
+    # Qt and no OpenGL; none of it uses the RESONANT application (src/app) or the instrument
+    # drivers (src/hardware); and nothing outside src/lumaforge and its tests uses LumaForge.
+    lumaforge = ROOT / "src" / "lumaforge"
+    for path in sorted(lumaforge.rglob("*")):
+        if path.suffix not in (".h", ".cpp"):
+            continue
+        model = path.relative_to(lumaforge).parts[0] == "model"
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if not match:
+                continue
+            header = match.group(1)
+            name = header.rsplit("/", 1)[-1]
+            if header.startswith(("app/", "hardware/")) or name in APP_HEADERS or name in HARDWARE_HEADERS:
+                found.append(f"{path.relative_to(ROOT)}:{number}: LumaForge must not include <{header}> "
+                             f"(it uses the core and the render library, never the RESONANT application or the drivers)")
+            elif model and (re.match(r"Q[A-Z]", name) or header.startswith(("Qt", "GL/", "render/")) or name in RENDER_HEADERS):
+                found.append(f"{path.relative_to(ROOT)}:{number}: LumaForge's model must not include <{header}> (no Qt, no OpenGL)")
+    lumaforge_headers = {p.name for p in lumaforge.rglob("*.h")}
+    for top in ("core", "render", "app", "hardware", "main", "automation_api", "automation_host", "python"):
+        for path in sorted((ROOT / "src" / top).rglob("*")):
+            if path.suffix not in (".h", ".cpp"):
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                match = INCLUDE.match(line)
+                if match and (match.group(1).startswith("lumaforge/") or match.group(1).rsplit("/", 1)[-1] in lumaforge_headers):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: src/{top} must not include <{match.group(1)}> "
+                                 f"(LumaForge builds on the shared libraries; they never depend on it)")
+    # The archive (stored ZIP) is infrastructure, and fabrication derives solids from plain height
+    # functions: neither includes a physics domain, a coupling or the services (ADR-000337).
+    for subsystem in ("archive", "fabrication"):
+        for path in sorted((ROOT / "src" / "core" / subsystem).glob("*")):
+            if path.suffix not in (".h", ".cpp"):
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                match = INCLUDE.match(line)
+                if not match:
+                    continue
+                if match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                       "electromagnetics", "optics", "thermal", "atomistic", "coupling",
+                                                       "services"):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: {subsystem} must not include <{match.group(1)}> "
+                                 f"(it is shared infrastructure, independent of any physics domain)")
+                if match.group(1).startswith(("Q", "qt")):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: {subsystem} must not include the Qt header <{match.group(1)}>")
     # The experiment framework is domain independent.
     for path in sorted((ROOT / "src" / "core" / "experiments").glob("*")):
         if path.suffix not in (".h", ".cpp"):

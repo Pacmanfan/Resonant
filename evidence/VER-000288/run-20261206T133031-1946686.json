@@ -1,0 +1,256 @@
+{
+ "run_id": "20261206T133031-1946686",
+ "runner_version": 2,
+ "started_at": "2026-12-06T18:30:42.763158+00:00",
+ "wall_seconds": 10.8,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-12-06-major-project-implementation-p-req-chat-20261206-012.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/architecture/LUMAFORGE_ARCHITECTURE.md",
+  "docs/architecture/README.md",
+  "docs/decisions/ADR-000337-lumaforge-a-standalone-computational-optics-application.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/lumaforge.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-12-06-major-project-implementation-p-req-chat-20261206-012.json",
+  "requests/inbox/2026-12-06-major-project-implementation-p-req-chat-20261206-012.md",
+  "requests/processing/2026-12-06-major-project-implementation-p-req-chat-20261206-012.json",
+  "requests/processing/2026-12-06-major-project-implementation-p-req-chat-20261206-012.md",
+  "work/active/WORK-000283-lumaforge-the-audit-architecture-and-pla.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "fdb68535ecceda3bcdc25ce2cac561e76cc0b3fd",
+ "describe": "fdb68535",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 7,
+  "diff_sha256": "bc97015256814ee29b905d75d1d966a33b62f25fa52a576a5a7ccd228a309719",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "7ede34d44a18e580fd5cf8cb18a4721d4b1657aea1014140fca0711e1f55b96c",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "build/debug",
+ "jobs": 6,
+ "host": "dev",
+ "request": "2026-12-06-major-project-implementation-p-req-chat-20261206-012.md",
+ "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "request_code_paths": [],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.17554534878581762,
+   "wall": 0.17554534878581762,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 6.445401103934273,
+   "wall": 6.445401103934273,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.8265447460580617,
+   "wall": 0.8265447460580617,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.42837756290100515,
+   "wall": 0.42837756290100515,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "repository",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 10.77952945115976,
+   "wall": 10.77952945115976,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 -m unittest scripts.tests.test_workers.Identity scripts.tests.test_root_readme.RootReadme scripts.tests.test_run_tests.ManifestTest scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "evidence_paths",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 2.286716221133247,
+   "wall": 2.286716221133247,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/evidence.py check-paths",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.9292115289717913,
+   "wall": 0.9292115289717913,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.18,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 6.45,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.83,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.43,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/repository",
+   "status": "PASS",
+   "seconds": 10.78,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/evidence_paths",
+   "status": "PASS",
+   "seconds": 2.29,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.93,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-31-1946686/007/output.log",
+   "cases": []
+  }
+ ]
+}

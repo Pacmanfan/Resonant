@@ -132,7 +132,8 @@ tests (no Qt needed); `-DRESONANT_BUILD_TESTS=OFF` skips the tests;
 acceleration out; `RESONANT_CUDA_ARCHITECTURES` sets the GPU architectures
 (default `75-real;86-real;89-real;120`).
 
-The application is `build/cmake-debug/src/app/resonant`.
+The application is `build/cmake-debug/src/app/resonant`; LumaForge, the standalone
+computational-optics application (ADR-000337), is `build/cmake-debug/src/lumaforge/lumaforge`.
 
 ## qmake
 
@@ -153,7 +154,8 @@ a later plain `=` would drop those entries and let a parallel `make` link a
 test program against a library that is still being written.
 `python3 tools/check_layering.py` checks the order.
 
-The application is `build/debug/src/main/resonant`. The repository's
+The application is `build/debug/src/main/resonant`; LumaForge is
+`build/debug/src/lumaforge/main/lumaforge` (its guide: `docs/lumaforge/README.md`). The repository's
 development-control system uses this build
 (`python3 scripts/devsys.py build build`, `... build fresh`).
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TargetStagePage</class>
+ <widget class="QWidget" name="TargetStagePage">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>640</height></rect></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>10</number></property>
+   <property name="leftMargin"><number>4</number></property>
+   <property name="topMargin"><number>4</number></property>
+   <property name="rightMargin"><number>4</number></property>
+   <property name="bottomMargin"><number>4</number></property>
+   <item><widget class="QLabel" name="stepLabel"><property name="text"><string notr="true"/></property></widget></item>
+   <item><widget class="QLabel" name="questionLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="helpLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><layout class="QHBoxLayout" name="kindLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="textKindButton"><property name="text"><string>Text</string></property><property name="checkable"><bool>true</bool></property><property name="minimumSize"><size><width>110</width><height>0</height></size></property></widget></item><item><widget class="QPushButton" name="patternKindButton"><property name="text"><string>Pattern</string></property><property name="checkable"><bool>true</bool></property><property name="minimumSize"><size><width>110</width><height>0</height></size></property></widget></item><item><widget class="QPushButton" name="imageKindButton"><property name="text"><string>Image</string></property><property name="checkable"><bool>true</bool></property><property name="minimumSize"><size><width>110</width><height>0</height></size></property></widget></item><item><spacer name="kindLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item>
+    <widget class="QStackedWidget" name="kindStack">
+     <widget class="QWidget" name="nonePage"><layout class="QVBoxLayout" name="noneLayout"><item><widget class="QLabel" name="noneLabel"><property name="text"><string>Choose Text, Pattern or Image above.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+     <widget class="QWidget" name="textPage"><layout class="QVBoxLayout" name="textLayout"><property name="leftMargin"><number>0</number></property>
+      <item><widget class="QLineEdit" name="textEdit"><property name="placeholderText"><string>Type a word, for example LUMA</string></property><property name="maxLength"><number>64</number></property><property name="accessibleName"><string>Target text</string></property></widget></item>
+      <item><widget class="QLabel" name="textHint"><property name="text"><string>Short words in bold letters project most clearly.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+     <widget class="QWidget" name="patternPage"><layout class="QVBoxLayout" name="patternLayout"><property name="leftMargin"><number>0</number></property>
+      <item><widget class="QListWidget" name="patternList"><property name="accessibleName"><string>Pattern</string></property><property name="minimumSize"><size><width>0</width><height>190</height></size></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+     <widget class="QWidget" name="imagePage"><layout class="QVBoxLayout" name="imageLayout"><property name="leftMargin"><number>0</number></property>
+      <item><layout class="QHBoxLayout" name="importLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="importButton"><property name="text"><string>Import an image...</string></property></widget></item><item><widget class="QLabel" name="imageNameLabel"><property name="text"><string notr="true"/></property></widget></item><item><spacer name="importLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+      <item><widget class="QLabel" name="imageHint"><property name="text"><string>PNG, JPEG, BMP or SVG. High-contrast images with clear shapes give the best results.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="toneTitle"><property name="text"><string>Tone</string></property></widget></item>
+   <item><layout class="QHBoxLayout" name="toneLayout"><property name="spacing"><number>8</number></property><item><widget class="QRadioButton" name="binaryRadio"><property name="text"><string>Black and white (sharpest)</string></property></widget></item><item><widget class="QRadioButton" name="grayscaleRadio"><property name="text"><string>Shades of gray</string></property></widget></item><item><spacer name="toneLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
+   <item>
+    <widget class="QFrame" name="advancedBody">
+     <layout class="QFormLayout" name="advancedLayout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="widthLabel"><property name="text"><string>Target width</string></property></widget></item>
+      <item row="0" column="1"><widget class="QDoubleSpinBox" name="widthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>100000</double></property><property name="singleStep"><double>10</double></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Target width</string></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="heightLabel"><property name="text"><string>Target height</string></property></widget></item>
+      <item row="1" column="1"><widget class="QDoubleSpinBox" name="heightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>100000</double></property><property name="singleStep"><double>10</double></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Target height</string></property></widget></item>
+      <item row="2" column="0" colspan="2"><widget class="QLabel" name="advancedNote"><property name="text"><string>The size of the target on the projection surface. The projection stage sets how far away it is.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item><spacer name="pageSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

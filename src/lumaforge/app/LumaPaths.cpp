@@ -1,0 +1,56 @@
+#include "LumaPaths.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
+
+namespace lumaforge {
+
+namespace {
+
+QString firstExisting(const QStringList& candidates, const QString& marker)
+{
+    for (const QString& candidate : candidates)
+        if (!candidate.isEmpty() && QFileInfo::exists(QDir(candidate).filePath(marker)))
+            return QDir(candidate).absolutePath();
+    return {};
+}
+
+QStringList installedCandidates(const QString& relative)
+{
+    const QString app = QCoreApplication::applicationDirPath();
+    QStringList list = {QDir(app).filePath(QStringLiteral("../share/lumaforge/") + relative), QDir(app).filePath(QStringLiteral("lumaforge/") + relative),
+                        QDir(app).filePath(QStringLiteral("../lumaforge/") + relative)};
+#ifdef LUMAFORGE_SOURCE_DIR
+    list << QDir(QStringLiteral(LUMAFORGE_SOURCE_DIR)).filePath(relative == QStringLiteral("examples") ? QStringLiteral("examples/lumaforge")
+                                                                                                       : QStringLiteral("docs/lumaforge"));
+#endif
+    return list;
+}
+
+}  // namespace
+
+QString examplesDirectory(const QString& preferred)
+{
+    QStringList candidates = {qEnvironmentVariable("LUMAFORGE_EXAMPLES_DIR"), preferred};
+    candidates << installedCandidates(QStringLiteral("examples"));
+    return firstExisting(candidates, QStringLiteral("catalog.json"));
+}
+
+QString documentationDirectory()
+{
+    QStringList candidates = {qEnvironmentVariable("LUMAFORGE_DOCS_DIR")};
+    candidates << installedCandidates(QStringLiteral("docs"));
+    return firstExisting(candidates, QStringLiteral("README.md"));
+}
+
+QString defaultProjectDirectory(const QString& preferred)
+{
+    if (!preferred.isEmpty())
+        return preferred;
+    const QString documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    return QDir(documents.isEmpty() ? QDir::homePath() : documents).filePath(QStringLiteral("LumaForge"));
+}
+
+}  // namespace lumaforge

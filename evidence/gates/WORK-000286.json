@@ -1,0 +1,75 @@
+{
+ "work": "WORK-000286",
+ "runs": [
+  {
+   "at": "2026-12-06T20:18:50.182267+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000286",
+   "request": "2026-12-06-lumaforge-phase-2-the-optical--req-chat-20261206-014.md",
+   "request_id": "REQ-CHAT-20261206-014",
+   "request_fingerprint": "154b283796ac60ca57e3289c47ba55d101475e92f9d9abf93f9fff0429a68d91",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "src/core/optics/OpticalAssembly.cpp",
+    "src/core/optics/OpticalAssembly.h",
+    "src/lumaforge/app/DesignWorkspace.cpp",
+    "src/lumaforge/app/DesignWorkspace.h",
+    "src/lumaforge/app/IrradianceView.cpp",
+    "src/lumaforge/app/IrradianceView.h",
+    "src/lumaforge/app/LumaAboutDialog.cpp",
+    "src/lumaforge/app/LumaMainWindow.cpp",
+    "src/lumaforge/app/LumaMainWindow.h",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/OpticalSceneView.cpp",
+    "src/lumaforge/app/OpticalSceneView.h",
+    "src/lumaforge/app/SceneWindow.cpp",
+    "src/lumaforge/app/SceneWindow.h",
+    "src/lumaforge/app/StagePages.cpp",
+    "src/lumaforge/app/StagePages.h",
+    "src/lumaforge/app/forms/CalculateStagePage.ui",
+    "src/lumaforge/app/forms/DesignStagePage.ui",
+    "src/lumaforge/app/forms/DesignWorkspace.ui",
+    "src/lumaforge/app/forms/LightStagePage.ui",
+    "src/lumaforge/app/forms/LumaMainWindow.ui",
+    "src/lumaforge/app/forms/ProjectionStagePage.ui",
+    "src/lumaforge/app/forms/SceneWindow.ui",
+    "src/lumaforge/main/main.cpp",
+    "src/lumaforge/model/CapabilityMatrix.cpp",
+    "src/lumaforge/model/CapabilityMatrix.h",
+    "src/lumaforge/model/ChoiceCatalog.cpp",
+    "src/lumaforge/model/DesignWorkflow.cpp",
+    "src/lumaforge/model/DesignWorkflow.h",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaForgeService.h",
+    "src/lumaforge/model/LumaScene.cpp",
+    "src/lumaforge/model/LumaScene.h",
+    "src/lumaforge/model/OpticsEngine.h",
+    "src/lumaforge/model/SimulationRecord.cpp",
+    "src/lumaforge/model/SimulationRecord.h",
+    "src/lumaforge/model/SourcePresets.cpp",
+    "src/lumaforge/model/SourcePresets.h",
+    "tests/core/test_optical_assembly.cpp",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tests/lumaforge/test_lumaforge_model.cpp",
+    "tests/lumaforge/test_lumaforge_optics.cpp",
+    "tests/lumaforge/test_lumaforge_simulation_gui.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261206T150206-2210263"
+   ],
+   "evidence": [
+    "VER-000290"
+   ],
+   "head": "3b7fe5f342baee2d9b99be46cc51ab734cc6b393",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "50 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

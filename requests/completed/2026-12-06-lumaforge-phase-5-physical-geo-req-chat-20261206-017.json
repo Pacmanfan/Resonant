@@ -1,0 +1,281 @@
+{
+  "request_id": "REQ-CHAT-20261206-017",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:36-05:00",
+  "created_utc": "2026-12-06T18:29:36+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 5 - physical geometry generation: positive optical geometry, negative mold geometry, the direct negative-mold workflow, the positive-master workflow, mesh validation and export.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phase 2 (an assembly with a freeform face) and adds the shared subsystem src/core/fabrication (ADR-000337 decision 5): solids in double precision through geometry::NamedSolid, the traceability report, mesh validation including self-intersections, and STL (binary and ASCII), OBJ, PLY, 3MF (through src/core/archive) and STEP (geometry/StepWriter) export; Stage 6 of the guided workflow.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 5 \u2014 Geometry generation\n\nImplement:\n\n- Positive optical geometry.\n- Negative mold geometry.\n- Direct negative-mold workflow.\n- Positive-master workflow.\n- Mesh validation.\n- Export.\n\n### Stage 6 \u2014 Prepare your physical object\n\nThe user selects one of two fabrication workflows.\n\n**Workflow 1: Direct negative mold**\n\n1. Generate the negative mold geometry.\n2. Add necessary mold structure.\n3. Validate the mold mesh.\n4. Export the printable geometry.\n\n**Workflow 2: Positive master and secondary mold**\n\n1. Generate positive master geometry.\n2. Prepare the master for the chosen mold workflow.\n3. Generate any necessary mold geometry or reference geometry.\n4. Validate and export the geometry.\n\nThe optical design remains authoritative.\n\nManufacturing geometry must always be derived from the optical geometry.\n\nProvide an export summary and warnings about geometric and optical surface quality.\n\nPhysical manufacturing is not the primary focus of this implementation. The application should generate geometry and support the two workflows, but detailed manufacturing process engineering, procurement, and physical laboratory procedures are separate future work.\n\n# 12. PHYSICAL GEOMETRY GENERATION\n\nImplement the geometry generation system as a separate subsystem.\n\nIt consumes a validated optical assembly and generates derived physical geometry.\n\nSupport both workflows.\n\n## Workflow A \u2014 Direct negative mold\n\nGenerate a negative representation of the optical geometry.\n\nProvide:\n\n- Mold cavity geometry.\n- Mold base.\n- Optional walls.\n- Alignment features.\n- Registration geometry.\n- Pouring and venting provisions.\n- Mesh validation.\n- Export.\n\n## Workflow B \u2014 Positive master followed by mold\n\nGenerate:\n\n- Positive master geometry.\n- Optional master support geometry.\n- Reference geometry for secondary mold creation.\n- Optional registration features.\n- Mesh validation.\n- Export.\n\nKeep the physical optical surface geometrically traceable to the authoritative optical design.\n\nDo not introduce unreported changes to the optical surface during mold generation.\n\nProvide warnings for:\n\n- Open meshes.\n- Non-manifold geometry.\n- Self-intersections.\n- Excessive mesh density.\n- Insufficient geometric resolution.\n- Unsupported surface geometry.\n- Potentially problematic mold features.\n\nClearly distinguish geometric quality from expected optical surface quality.\n\nA valid STL is not necessarily an optically adequate surface.\n\nSupport export formats appropriate to the geometry backend, including STL, 3MF, OBJ, PLY, and STEP where supported.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-5-physical-geo-req-chat-20261206-017.md",
+  "attachments": [],
+  "context": "Phase 5 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "9d320ab131043e2b03ca705a50e28fed341b51eb1bf5def599032b403fe75f42",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: phase 5",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 5",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 5 - physical geometry generation: positive optical geometry, negative mold geometry, the direct negative-mold workflow, the positive-master workflow, mesh validation and export."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "phase 2",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 2 (an assembly with a freeform face) and adds the shared subsystem src/core/fabrication (ADR-000337 decision 5): solids in double precision through geometry::NamedSolid, the traceab"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "adds",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 2 (an assembly with a freeform face) and adds the shared subsystem src/core/fabrication (ADR-000337 decision 5): solids in double precision through geometry::NamedSolid, the traceab"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 5",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 5"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate the negative mold geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add necessary mold structure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate positive master geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate any necessary mold geometry or reference geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an export summary and warnings about geometric and optical surface quality."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the geometry generation system as a separate subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support both workflows."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate a negative representation of the optical geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Alignment features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optional registration features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce unreported changes to the optical surface during mold generation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide warnings for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Potentially problematic mold features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support export formats appropriate to the geometry backend, including STL, 3MF, OBJ, PLY, and STEP where supported."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 22
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 29,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000287"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T21:15:56.618299+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000287",
+        "at": "2026-12-06T21:15:48.707971+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d8532f83b1b9b063898524f789a6262846b5c70eea586fdee0e5aa93335d8a26",
+        "test_runs": [
+          "20261206T160553-2352816"
+        ]
+      }
+    ]
+  }
+}

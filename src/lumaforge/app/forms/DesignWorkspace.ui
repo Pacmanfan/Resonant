@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DesignWorkspace</class>
+ <widget class="QWidget" name="DesignWorkspace">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>800</height></rect></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>18</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>18</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="headerLayout">
+     <property name="spacing"><number>10</number></property>
+     <item><widget class="QPushButton" name="homeButton"><property name="text"><string>&#8592; Home</string></property></widget></item>
+     <item><widget class="QLabel" name="projectNameLabel"><property name="text"><string notr="true"/></property></widget></item>
+     <item><widget class="QPushButton" name="renameButton"><property name="text"><string>Rename</string></property></widget></item>
+     <item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>20</width><height>10</height></size></property></spacer></item>
+     <item><widget class="QLabel" name="stateLabel"><property name="text"><string notr="true"/></property></widget></item>
+     <item><widget class="QPushButton" name="saveButton"><property name="text"><string>Save</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="bodyLayout" stretch="0,1,0">
+     <property name="spacing"><number>14</number></property>
+     <item>
+      <widget class="QFrame" name="stagePanel">
+       <property name="minimumSize"><size><width>230</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>260</width><height>16777215</height></size></property>
+       <layout class="QVBoxLayout" name="stagePanelLayout">
+        <property name="leftMargin"><number>12</number></property>
+        <property name="topMargin"><number>14</number></property>
+        <property name="rightMargin"><number>12</number></property>
+        <property name="bottomMargin"><number>12</number></property>
+        <item><widget class="QLabel" name="stagesTitle"><property name="text"><string>Your design</string></property></widget></item>
+        <item><widget class="QListWidget" name="stageList"><property name="accessibleName"><string>Design steps</string></property></widget></item>
+        <item><widget class="QLabel" name="progressLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="stageFrame">
+       <layout class="QVBoxLayout" name="stageFrameLayout">
+        <property name="leftMargin"><number>22</number></property>
+        <property name="topMargin"><number>18</number></property>
+        <property name="rightMargin"><number>22</number></property>
+        <property name="bottomMargin"><number>14</number></property>
+        <item>
+         <widget class="QScrollArea" name="stageScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QStackedWidget" name="stageStack">
+           <property name="geometry"><rect><x>0</x><y>0</y><width>600</width><height>600</height></rect></property>
+          </widget>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="navigationLayout">
+          <property name="spacing"><number>12</number></property>
+          <item><widget class="QPushButton" name="backButton"><property name="text"><string>Back</string></property></widget></item>
+          <item><widget class="QLabel" name="nextStepLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Preferred"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
+          <item><widget class="QPushButton" name="continueButton"><property name="text"><string>Continue</string></property><property name="default"><bool>true</bool></property></widget></item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="previewPanel">
+       <property name="minimumSize"><size><width>330</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>400</width><height>16777215</height></size></property>
+       <layout class="QVBoxLayout" name="previewPanelLayout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QScrollArea" name="previewScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+          <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+          <widget class="QWidget" name="previewContents">
+           <layout class="QVBoxLayout" name="previewLayout">
+             <property name="spacing"><number>10</number></property>
+             <property name="leftMargin"><number>14</number></property>
+             <property name="topMargin"><number>14</number></property>
+             <property name="rightMargin"><number>14</number></property>
+             <property name="bottomMargin"><number>12</number></property>
+             <item><widget class="QLabel" name="previewTitle"><property name="text"><string>Preview</string></property></widget></item>
+             <item>
+              <widget class="QTabWidget" name="previewTabs">
+               <property name="currentIndex"><number>0</number></property>
+               <widget class="QWidget" name="targetTab"><attribute name="title"><string>Target</string></attribute>
+                <layout class="QVBoxLayout" name="targetTabLayout"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                 <item><widget class="lumaforge::TargetPreview" name="targetPreview"><property name="minimumSize"><size><width>0</width><height>220</height></size></property></widget></item>
+                </layout>
+               </widget>
+               <widget class="QWidget" name="simulationTab"><attribute name="title"><string>Simulation</string></attribute>
+                <layout class="QVBoxLayout" name="simulationTabLayout"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                 <item><widget class="lumaforge::IrradianceView" name="irradianceView"><property name="minimumSize"><size><width>0</width><height>230</height></size></property></widget></item>
+                 <item><widget class="QLabel" name="simulationCaption"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                 <item><layout class="QHBoxLayout" name="modeLayout"><property name="spacing"><number>4</number></property><item><widget class="QPushButton" name="asSeenButton"><property name="text"><string>As seen</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property><property name="toolTip"><string>Brightness as the surface would look, scaled to its brightest point</string></property></widget></item><item><widget class="QPushButton" name="heatmapButton"><property name="text"><string>Heatmap</string></property><property name="checkable"><bool>true</bool></property><property name="toolTip"><string>Irradiance in W/m² with its colour scale</string></property></widget></item><item><spacer name="modeSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+                </layout>
+               </widget>
+               <widget class="QWidget" name="geometryTab"><attribute name="title"><string>Geometry</string></attribute>
+                <layout class="QVBoxLayout" name="geometryTabLayout"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                 <item><widget class="lumaforge::OpticalSceneView" name="geometryView"><property name="minimumSize"><size><width>0</width><height>260</height></size></property><property name="accessibleName"><string>The generated geometry in 3D</string></property></widget></item>
+                 <item><widget class="QLabel" name="geometryCaption"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                </layout>
+               </widget>
+              </widget>
+             </item>
+             <item><widget class="lumaforge::SetupSchematic" name="schematic"><property name="minimumSize"><size><width>0</width><height>130</height></size></property></widget></item>
+             <item><widget class="QLabel" name="explainTitle"><property name="text"><string>Things to know</string></property></widget></item>
+             <item><widget class="QLabel" name="explainLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+             <item><widget class="QToolButton" name="notesToggle"><property name="text"><string>Notes and observations</string></property></widget></item>
+             <item>
+              <widget class="QPlainTextEdit" name="notesEdit">
+               <property name="placeholderText"><string>Your notes about this design: ideas, measurements, what you observed.</string></property>
+               <property name="accessibleName"><string>Project notes</string></property>
+               <property name="maximumSize"><size><width>16777215</width><height>140</height></size></property>
+              </widget>
+             </item>
+             <item><spacer name="previewSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+             <item><widget class="QLabel" name="physicsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>lumaforge::TargetPreview</class><extends>QWidget</extends><header>WorkflowPreviews.h</header></customwidget>
+  <customwidget><class>lumaforge::SetupSchematic</class><extends>QWidget</extends><header>WorkflowPreviews.h</header></customwidget>
+  <customwidget><class>lumaforge::IrradianceView</class><extends>QWidget</extends><header>IrradianceView.h</header></customwidget>
+  <customwidget><class>lumaforge::OpticalSceneView</class><extends>QOpenGLWidget</extends><header>OpticalSceneView.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

@@ -369,6 +369,73 @@
    }
   },
   {
+   "id": "lumaforge",
+   "kind": "binary",
+   "results": "json",
+   "binary": "tests/lumaforge/resonant_lumaforge_tests",
+   "project": "tests/lumaforge/lumaforge_tests.pro",
+   "uses": [
+    "src/lumaforge/main/lumaforge.pro"
+   ],
+   "env_from_build": {
+    "LUMAFORGE_EXECUTABLE": "src/lumaforge/main/lumaforge"
+   },
+   "inputs": [
+    "examples/lumaforge/**",
+    "docs/lumaforge/**"
+   ],
+   "groups": {
+    "model": {
+     "tiers": [
+      "t1"
+     ],
+     "cases": [
+      "LumaProjectPackage/*",
+      "LumaChoices/*",
+      "LumaWorkflow/*",
+      "LumaService/*",
+      "LumaExamples/*",
+      "LumaPreferencesModel/*",
+      "LumaCapabilities/*",
+      "LumaSources/*",
+      "LumaScene/*",
+      "LumaSimulation/*",
+      "LumaFabrication/*"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "offscreen"
+     },
+     "expected_seconds": 5,
+     "timeout_seconds": 300
+    },
+    "gui": {
+     "tiers": [
+      "t2"
+     ],
+     "cases": [
+      "LumaForgeGui/*",
+      "LumaForgeLaunch/*",
+      "LumaForgeSimulationGui/*",
+      "LumaForgeFabricationGui/*"
+     ],
+     "wrapper": [
+      "xvfb-run",
+      "-a",
+      "-n",
+      "{display}",
+      "-s",
+      "-screen 0 1600x1000x24"
+     ],
+     "display_base": 470,
+     "requires": [
+      "exe:xvfb-run"
+     ],
+     "expected_seconds": 30,
+     "timeout_seconds": 600
+    }
+   }
+  },
+  {
    "id": "cmake",
    "kind": "command",
    "results": "exit",

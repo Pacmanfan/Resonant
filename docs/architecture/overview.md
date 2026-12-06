@@ -19,11 +19,16 @@ src/render   OpenGL 4.5 Core rendering — shaders, meshes on the GPU, camera,
 src/automation_api  the automation API's protobuf adapter (dispatcher, local
              endpoint); the only user of generated protobuf types; no Qt
 src/automation_host the headless automation host resonant-automation
+src/lumaforge  LumaForge, a standalone application on the same libraries
+             (ADR-000337): model/ (no Qt), app/ (Qt Widgets, .ui forms),
+             main/ (the lumaforge executable); it uses src/core and
+             src/render, never src/app or src/hardware, and nothing else
+             uses it
 src/core     data model and physics — no Qt, no OpenGL; src/core/services is
              the application service layer above the domains
 third_party  vendored GoogleTest and nlohmann-json
 tests        GoogleTest suites: tests/core (no display needed),
-             tests/app (run on an offscreen platform)
+             tests/app (run on an offscreen platform), tests/lumaforge
 examples     reproducible example projects
 ```
 

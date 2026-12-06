@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261206-013",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:34-05:00",
+  "created_utc": "2026-12-06T18:29:34+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 1 - the standalone application foundation: the lumaforge executable, main window, identity, home screen, preferences, project management and the basic project package, the example gallery framework and the guided workflow framework.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phase 0 (REQ-CHAT-20261206-012: the audit, ADR-000337, RES-LUMA-001..023) and on master with the shared optical engine of REQ-CHAT-20261206-002 (commit 127b7a0f). It needs nothing of the engine's later requests. It adds src/lumaforge/{model,app,main}, src/core/archive (the stored ZIP container), the layering rules of ADR-000337, the test suite lumaforge with a launch test of the real executable, and docs/lumaforge/. At the end of this phase LumaForge must launch independently of the main RESONANT application.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 1 \u2014 Standalone application foundation\n\nImplement:\n\n- LumaForge executable.\n- Main window.\n- Application identity.\n- Home screen.\n- Project management.\n- Shared-library integration.\n- Basic project format.\n- Example gallery framework.\n- Guided workflow framework.\n\nAt the end of this phase, LumaForge must launch independently of the main RESONANT application.\n\n# 2. PRODUCT IDENTITY AND ARCHITECTURE\n\n## 2.1 Application name\n\n**LumaForge**\n\nFull identity:\n\n**LumaForge \u2014 Computational Optical Design by RESONANT**\n\nTagline:\n\n**Shape Light. Create Form.**\n\nThe application should have its own visual identity consistent with the RESONANT ecosystem.\n\nDo not make the application appear to be a generic RESONANT module or a dialog inside the existing application.\n\nIt must feel like a purpose-built product.\n\n## 2.2 Standalone application requirement\n\nLumaForge must be its own application.\n\nIt should have:\n\n- Its own executable/application entry point.\n- Its own main window.\n- Its own application lifecycle.\n- Its own user preferences.\n- Its own project management.\n- Its own guided workflow.\n- Its own example library.\n- Its own application documentation.\n- Its own application branding.\n- Its own independent launch experience.\n\nIt must be possible to launch LumaForge without opening the main RESONANT application.\n\nHowever, LumaForge is part of the RESONANT ecosystem and should reuse appropriate existing RESONANT libraries.\n\n## 2.3 Shared library architecture\n\nAudit the existing RESONANT codebase before designing the integration.\n\nIdentify reusable capabilities including:\n\n- Optical and electromagnetic simulation infrastructure.\n- Geometry and mesh representations.\n- Material definitions.\n- Field and ray visualization.\n- OpenGL rendering.\n- Numerical optimization.\n- Image processing.\n- Scientific data structures.\n- Project packaging.\n- Serialization.\n- Protobuf APIs.\n- Automation interfaces.\n- Logging and diagnostics.\n- Existing GUI components and design systems.\n- Demo Studio infrastructure where reusable.\n\nReuse existing libraries instead of creating competing implementations.\n\nDo not fork or duplicate RESONANT functionality unnecessarily.\n\nLumaForge should have a clear application layer that consumes shared scientific and engineering libraries through well-defined interfaces.\n\nIf existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components.\n\nThe architecture should support future applications in the RESONANT ecosystem.\n\n## 2.4 Independent application, shared ecosystem\n\nMaintain clear boundaries:\n\n**LumaForge owns:**\n- User workflows.\n- Optical design projects.\n- Optical assembly editing.\n- Guided design experiences.\n- Optical-specific presets and examples.\n- Application preferences.\n- Optical project management.\n- Optical geometry generation workflows.\n\n**RESONANT shared libraries own:**\n- Reusable simulation infrastructure.\n- Common geometry and material infrastructure.\n- Numerical and optimization services.\n- Shared rendering infrastructure.\n- Common serialization and messaging facilities.\n- Reusable scientific algorithms.\n\nDocument the integration boundaries.\n\nAvoid circular dependencies between LumaForge and RESONANT libraries.\n\n# 3. PRODUCT DESIGN PHILOSOPHY\n\nThis section is critical.\n\nThe application must be designed around ease of use, not around exposing every available engineering parameter.\n\nA novice should be able to create a basic optical design without understanding:\n\n- Refractive index.\n- Snell's law.\n- Fresnel equations.\n- Ray mapping.\n- Caustics.\n- Optimization algorithms.\n- Mesh topology.\n- Irradiance distributions.\n\nThe application should handle these concepts automatically where possible.\n\n## 3.1 Progressive disclosure\n\nUse progressive disclosure throughout the application.\n\nDefault experience:\n\n- Simple language.\n- Guided workflow.\n- Sensible defaults.\n- Visual previews.\n- Minimal technical controls.\n- Clear next steps.\n- Helpful explanations.\n- Automatic parameter selection where appropriate.\n\nAdvanced experience:\n\n- Detailed optical properties.\n- Custom source distributions.\n- Material dispersion.\n- Ray counts.\n- Solver selection.\n- Optimization weights.\n- Mesh resolution.\n- Surface constraints.\n- Numerical convergence.\n- Energy analysis.\n- Sensitivity analysis.\n- Advanced export settings.\n\nAdvanced controls should be hidden behind clearly labeled expandable sections, settings panels, or an Advanced Mode.\n\nDo not clutter the initial workspace with dozens of controls.\n\n## 3.2 Avoid unnecessary modes\n\nThe user should not have to choose between numerous engineering modes just to begin.\n\nThe application should present a straightforward primary workflow:\n\n1. What do you want to create?\n2. What should illuminate it?\n3. Where should the light go?\n4. Calculate the optical design.\n5. Preview and refine.\n6. Prepare the physical geometry.\n\nAdvanced functionality should be accessible within these steps.\n\n## 3.3 Explain technical decisions\n\nWhen the application makes an automatic decision, it should be possible to understand why.\n\nExamples:\n\n- \"We selected a refractive optical element because your target is a projected image.\"\n- \"Your selected flashlight has a relatively wide beam. This may reduce image contrast.\"\n- \"The current projection distance is likely to produce a slightly blurred result with sunlight.\"\n- \"This design requires a more complex surface to reproduce the grayscale target.\"\n- \"Your selected material has no measured dispersion data. Published or estimated values are being used.\"\n\nProvide short explanations, with optional expandable technical details.\n\nNever silently substitute an approximate physical model for a more accurate one without indicating the limitation.\n\n## 4.1 Home screen\n\nThe home screen should provide three primary actions:\n\n**Create a design**\n\nStart a new optical design from text, an image, a pattern, or a custom target.\n\n**Explore examples**\n\nBrowse included, fully functional optical designs that users can inspect, simulate, modify, and save as their own projects.\n\n**Open a project**\n\nContinue an existing optical design.\n\nAlso provide:\n\n- Recent projects.\n- Example gallery.\n- Short introduction.\n- Application version.\n- Access to settings.\n- Access to documentation.\n\nUse a visually attractive optical theme.\n\nThe interface should demonstrate the relationship between light, geometry, and projected patterns.\n\nAvoid making the home screen look like an engineering control panel.\n\n## 4.2 Guided workflow\n\nThe primary workflow should be organized into six stages.\n\n\n\n# 13. DESIGN HISTORY, PROJECTS, AND REPRODUCIBILITY\n\nLumaForge projects must be first-class, self-contained design artifacts.\n\nA project should preserve:\n\n- Target image.\n- Processed target.\n- Source definitions.\n- Material definitions.\n- Optical assembly.\n- Projection configuration.\n- Solver settings.\n- Optimization history.\n- Simulation results.\n- Quality metrics.\n- Geometry exports.\n- Design revisions.\n- Notes and observations.\n\nUse a versioned project schema.\n\nSupport project migration where the schema evolves.\n\nProvide:\n\n- Save.\n- Save As.\n- Duplicate.\n- Import.\n- Export.\n- Revert to prior revision.\n- Compare revisions.\n\nUse a self-contained package format consistent with RESONANT's existing ZIP packaging conventions where appropriate.\n\nA project must be reproducible.\n\nRecord relevant software, algorithm, solver, and material-data versions.\n\nAllow a user to rerun an old design and compare its new result with the stored result.\n\nDo not make the GUI session state the sole source of design information.\n\n# 19. APPLICATION SETTINGS\n\nCreate a dedicated preferences interface.\n\nInclude:\n\n- Theme.\n- Recent projects.\n- Default units.\n- Default source.\n- Default material.\n- Default projection.\n- Default simulation quality.\n- CPU/GPU preferences.\n- Advanced-mode visibility.\n- Example library management.\n- Project storage.\n- Logging and diagnostics.\n\nThe default application experience should remain simple regardless of the number of available settings.\n\nAdvanced settings must not overwhelm the normal workflow.\n\n# 22. VISUAL DESIGN AND INTERACTION QUALITY\n\nThe application should feel like a polished creative engineering tool.\n\nVisual characteristics:\n\n- Modern.\n- Clean.\n- Optical and scientific.\n- Strong visual hierarchy.\n- Generous visualization space.\n- Clear workflow progression.\n- Minimal clutter.\n- Intuitive controls.\n\nThe optical preview should be a central feature, not a tiny panel.\n\nUse accessible terminology.\n\nTechnical terminology should appear when needed, accompanied by concise explanations.\n\nMake the application usable on different desktop window sizes.\n\nUse the existing RESONANT design language where appropriate, but establish a distinct LumaForge identity.\n\nDo not compromise scientific visualization for decorative effects.\n\n## Example library requirements\n\nUsers must be able to:\n\n- Open an example.\n- Inspect its parameters.\n- Inspect the optical assembly.\n- Run its simulation.\n- Change the source.\n- Change the target.\n- Change projection distance.\n- Change material.\n- Recalculate.\n- Save a modified copy.\n\nProtect the original examples from accidental modification.\n\nExamples should also serve as automated regression tests for the optical engine.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-1-the-standalo-req-chat-20261206-013.md",
+  "attachments": [],
+  "context": "Phase 1 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "1cec71dfc749117ccf6f0c3f419068d8e79bb829222768d53dede64156ca7e99",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: framework, phase 1",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 1",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 1 - the standalone application foundation: the lumaforge executable, main window, identity, home screen, preferences, project management and the basic project package, the example gall"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 1 - the standalone application foundation: the lumaforge executable, main window, identity, home screen, preferences, project management and the basic project package, the example gall"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 1 - the standalone application foundation: the lumaforge executable, main window, identity, home screen, preferences, project management and the basic project package, the example gall"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 0 (REQ-CHAT-20261206-012: the audit, ADR-000337, RES-LUMA-001..023) and on master with the shared optical engine of REQ-CHAT-20261206-002 (commit 127b7a0f)."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "adds",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It adds src/lumaforge/{model,app,main}, src/core/archive (the stored ZIP container), the layering rules of ADR-000337, the test suite lumaforge with a launch test of the real executable, and docs/luma"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 1",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 1"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Shared-library integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Form.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, LumaForge is part of the RESONANT ecosystem and should reuse appropriate existing RESONANT libraries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Audit the existing RESONANT codebase before designing the integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable capabilities including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable capabilities including:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demo Studio infrastructure where reusable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing libraries instead of creating competing implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing libraries instead of creating competing implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introducing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture should support future applications in the RESONANT ecosystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable simulation infrastructure."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical and optimization services."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable scientific algorithms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document the integration boundaries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must be designed around ease of use, not around exposing every available engineering parameter."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A novice should be able to create a basic optical design without understanding:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A novice should be able to create a basic optical design without understanding:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization algorithms."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization weights."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "want to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What do you want to create?"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What do you want to create?"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide short explanations, with optional expandable technical details."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The home screen should provide three primary actions:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Create a design**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "users can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Browse included, fully functional optical designs that users can inspect, simulate, modify, and save as their own projects."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Also provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge projects must be first-class, self-contained design artifacts."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 41
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 5
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 6
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 7
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 68,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000284"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T19:27:53.542182+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000284",
+        "at": "2026-12-06T19:27:49.677642+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "3af349e6cee13fe934b481515968758f38c01dcafa73c78114a4c38a5abd2be2",
+        "test_runs": [
+          "20261206T140816-2048158"
+        ]
+      }
+    ]
+  }
+}

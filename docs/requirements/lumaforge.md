@@ -1,0 +1,369 @@
+# LumaForge — standalone computational optical design
+
+**Owner of:** `RES-LUMA-001..023`
+**Source:** REQ-CHAT-20261206-012 (the LumaForge prompt: "LumaForge — Computational Optical Design by RESONANT. Shape Light. Create Form."). Its phases 1–8 are REQ-CHAT-20261206-013..020; each extends this document.
+**Decisions:** ADR-000337 (builds on ADR-000336)
+**Documents:** `docs/architecture/LUMAFORGE_ARCHITECTURE.md` (audit, architecture, plan)
+**Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
+
+LumaForge is a standalone application of the RESONANT ecosystem. A user describes a desired
+optical result, chooses the light and where it should go, and LumaForge calculates,
+simulates, validates and prepares for fabrication the optical object that produces it. It
+is simple on the surface and backed by the shared computational optics engine underneath.
+
+### RES-LUMA-001 — The audit before the application
+
+Before LumaForge is implemented, a report states from the code:
+- the reusable capabilities;
+- the missing capabilities;
+- the dependency boundaries;
+- the application entry point;
+- the data model;
+- the API, GUI and testing strategies;
+- the plan by phase.
+
+A later phase that finds it wrong corrects it.
+*Verification:* review of `docs/architecture/LUMAFORGE_ARCHITECTURE.md`.
+
+### RES-LUMA-002 — A standalone application
+
+LumaForge has:
+- its own executable (`lumaforge`), main window and application lifecycle;
+- its own preferences, under its own settings identity;
+- its own project management, guided workflow, example library, documentation and
+  branding.
+
+It launches without the RESONANT application and without RESONANT's application library
+(`src/app`).
+*Verification:* a test starts the built `lumaforge` executable as its own process and sees
+it reach its main window and exit cleanly (from phase 1); `tools/check_layering.py`.
+
+### RES-LUMA-003 — Shared libraries, in one direction
+
+LumaForge uses the shared RESONANT libraries: the core (optical engine, geometry,
+materials, jobs, optimization, visualization data) and the renderer. Nothing in RESONANT
+depends on LumaForge, and LumaForge's model library has no Qt.
+
+LumaForge implements no competing tracer, material catalogue, source model, target reader
+or inverse caustic solver (ADR-000336). What it needs and the shared libraries lack is
+added to them as reusable interfaces.
+*Verification:* `tools/check_layering.py` rules (from phase 1); review.
+
+### RES-LUMA-004 — Progressive disclosure
+
+The default experience uses:
+- plain language and sensible defaults;
+- visual previews;
+- minimal controls and clear next steps.
+
+Advanced controls (source, material, solver, geometry, simulation and fabrication
+settings) are in labelled expandable sections that are closed by default. Advanced Mode is
+a preference that is off by default. An implemented advanced feature is not visible by
+default.
+*Verification:* GUI tests that the advanced sections are hidden on a new design and shown
+on request (from phase 1).
+
+### RES-LUMA-005 — The guided workflow
+
+The primary workflow has six stages:
+1. create your target;
+2. choose your light;
+3. choose the projection;
+4. choose the optical design (recommended automatically);
+5. calculate and preview;
+6. prepare your physical object.
+
+Each stage shows whether it is complete and what comes next. A stage's state is derived
+from the project, not from the GUI. A user can complete the configuration without opening
+an advanced control.
+*Verification:* model tests of the stage states; GUI tests of navigation (phase 1) and of a
+complete guided configuration (phase 3).
+
+### RES-LUMA-006 — Decisions explained, limitations stated
+
+Every automatic decision carries a short explanation, with optional technical detail and
+the data it rests on. Every result carries the statement of its physical model.
+Approximations, missing data and estimated values are stated where they are used. An
+approximate model is never substituted silently.
+*Verification:* model tests that recommendations carry explanations (phases 2–4); review.
+
+### RES-LUMA-007 — The home screen
+
+The home screen communicates what LumaForge does. It offers three primary actions: Create
+a design, Explore examples, Open a project.
+
+It also shows:
+- recent projects;
+- the example gallery;
+- a short introduction;
+- the version;
+- access to settings and documentation.
+
+It does not look like an engineering control panel.
+*Verification:* GUI tests (phase 1).
+
+### RES-LUMA-008 — Projects
+
+A project is a self-contained, versioned package (`.lumaforge`, a ZIP container; a folder of
+the same layout is accepted). It preserves:
+- the original and processed target;
+- sources, materials and the optical assembly;
+- the projection configuration and the solver settings;
+- the optimization history, simulation results and quality metrics;
+- geometry exports, design revisions and notes.
+
+It records the software, algorithm, solver and material-data versions. Older schemas are
+migrated; a newer schema than the program reads is refused with the reason. Every file the
+document lists carries its size and SHA-256, and a project whose listed file is missing or
+changed is refused, never read half or silently different. Save, Save As, Duplicate, Import,
+Export, Revert to a revision and Compare revisions are provided. A stored design can be rerun
+and its new result compared with the stored one. The GUI session is never the only place a
+design exists. Closing or replacing a project with unsaved changes asks first.
+*Verification:* round-trip and migration tests (phase 1, extended by each phase that adds
+content).
+
+### RES-LUMA-009 — Targets as desired distributions
+
+A target is a desired optical distribution, binary or grayscale, from:
+- an image (PNG, JPEG, SVG);
+- text;
+- a predefined pattern;
+- a geometric target;
+- multiple regions and masks.
+
+Files are read by the engine's readers. Processing is a recorded, non-destructive
+pipeline, applied by Qt-free code: crop, resize, rotate, invert, brightness, contrast,
+gamma, threshold, grayscale conversion, aspect ratio and dimensions. An achievable-target
+assessment states what a passive optic cannot reproduce, and offers adjustments.
+*Verification:* target-processing unit tests and a guided target import (phase 3).
+
+### RES-LUMA-010 — Sources and materials
+
+Source presets are engine sources with stated parameters:
+- sunlight: the extended solar disc;
+- laser: wavelength, beam diameter, divergence;
+- flashlight and white LED: a finite emitter and beam distribution;
+- ambient light: a broad angular distribution;
+- custom sources, saved to a source library.
+
+Multiple sources exist in the data model.
+
+Materials come from the engine's catalogue with their provenance (measured,
+manufacturer-published or estimated). Generic resin and characterized optical resin are
+distinguished. Custom materials can be created.
+*Verification:* tests that each preset produces the engine source its documentation states
+(phase 2); material provenance shown (phase 3).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `lumaforge/model/SourcePresets` turns each preset
+into one engine `OpticalSource` with documented parameters (SI units, ranges, help) and stated
+assumptions: sunlight the engine's sun over the optic's aperture (E·A·cos θ, 5778 K
+blackbody, 400–700 nm); laser a Gaussian beam (waist = beam diameter / 2, M²); flashlight a
+cos^m emitting disc (m from the beam half-angle) with the white-LED spectrum; white LED a
+Lambertian disc; ambient light a Lambertian emitter over the aperture (equivalent, on the
+optic, to a uniform sky of the stated irradiance); custom any engine source in the engine's
+own JSON. The source library and several sources per project are phase 7.
+
+### RES-LUMA-011 — The optical assembly
+
+The central design object is an optical assembly of components. Each component has:
+- surfaces;
+- a material;
+- a relative pose;
+- an aperture.
+
+Reflective and refractive surfaces and stops are allowed. The assembly has a persistent
+identity and a revision history, is independent of the GUI, can be edited and inspected,
+and compiles into the engine's optical scene. Generated and manually edited geometry are
+both supported.
+*Verification:* assembly unit tests and a compile-and-trace test (phase 2).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `src/core/optics/OpticalAssembly` (new, shared
+with the RESONANT application): components (plate, lens, mirror, absorber) with a material
+from the catalogue, a pose (position, front-face normal, up), an outline and faces that are
+flat or height fields; validation with reasons, JSON, and compilation into the engine's scene
+elements. The project's `assembly` holds it; until a design exists LumaForge uses an unshaped
+blank (a flat plate, or a flat mirror at 45° for a reflective projection). Revision history is
+the project's (RES-LUMA-008).
+
+### RES-LUMA-012 — Calculated, never drawn
+
+Every displayed projection, irradiance map and metric comes from the engine's forward
+simulation of the assembly. An inverse design ends with an independent forward validation.
+The target is never composited onto the projection surface as a result. Progress shows the
+calculation's real stages, and a decorative animation never claims a completed calculation.
+*Verification:* tests that the projection view's data are the trace's irradiance (phase 2)
+and that designs are validated by a separate trace (phase 4).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* the workspace's Simulation tab and
+`simulation.irradiance` show the engine's irradiance grid, saved with the run in the project
+(`results/<id>/irradiance.f64`); a run whose configuration hash differs from the current
+setup is marked as from an earlier setup; the 3D view draws the rays the trace recorded.
+
+### RES-LUMA-013 — Quantitative analysis
+
+LumaForge reports, with a plain-language explanation of each:
+- image similarity, PSNR and SSIM;
+- contrast and edge sharpness;
+- target coverage and irradiance error;
+- energy efficiency, energy conservation and uniformity;
+- projection distortion and geometric displacement;
+- sensitivity to source position and projection distance.
+
+No single metric is the only indicator of quality.
+- Grayscale targets get global and regional errors.
+- Binary targets get contrast separation and edge transition quality.
+
+*Verification:* metric unit tests against closed forms (phase 4; sensitivities phase 7).
+
+### RES-LUMA-014 — Feasibility before optimization
+
+Before an expensive design, LumaForge assesses whether the target is plausible given:
+- the source's power and angular extent;
+- the aperture;
+- the projection distance and target size;
+- the material and configuration.
+
+It identifies impossible or poorly conditioned designs and recommends changes.
+*Verification:* tests of the assessment on plausible and implausible configurations
+(phase 4).
+
+### RES-LUMA-015 — Physical geometry, derived and traceable
+
+A separate subsystem derives physical geometry from a validated optical design:
+- the positive optic;
+- a direct negative mold: cavity, base, optional walls, alignment and registration
+  features, pouring and venting;
+- a positive master, with optional support and reference geometry for a secondary mold.
+
+It reports the deviation of each derived optical surface from the design: nothing changes
+it unreported.
+
+It warns of:
+- open, non-manifold or self-intersecting meshes;
+- excessive density and insufficient resolution;
+- unsupported surfaces and problematic mold features.
+
+Geometric validity is reported apart from expected optical surface quality.
+
+It exports STL, OBJ, PLY, 3MF and STEP.
+*Verification:* tests of closed solids, zero optical-surface deviation, validation findings
+on faulty meshes, writers read back, both workflows from the GUI (phase 5).
+
+*Delivered (phase 5, REQ-CHAT-20261206-017):* the subsystem is `src/core/fabrication`
+(no Qt, no physics domains): `ReliefSolid` (closed reliefs and slabs from height functions),
+`MeshValidation` (closed, manifold, oriented, degenerate, self-intersection, volume),
+`MeshExport` (binary and ASCII STL, OBJ, ASCII PLY, 3MF in mm, faceted STEP in m; every format
+read back) and `FabricationGeometry` (the reference optic, the direct negative mold with floor,
+rim, pouring and venting channels and cover alignment posts; the positive master on a support
+base with optional registration keys, the mold box, and a parting plate for an optic shaped on
+both faces; the shrinkage allowance as a listed change; each optical face traced against the
+design at its samples and between them; geometric warnings kept apart from optical surface
+warnings; the fabrication report). LumaForge maps the project's plate onto it through the
+engine's height fields (`lumaforge/model/LumaFabrication`), exports and records each export
+with its report in the project, offers `fabrication.*` operations, and step 6 generates in a
+background job, previews the solids in 3D and exports. Step 6 opens with steps 1 to 4; before a
+design exists it makes the unshaped blank, labelled as such everywhere, and only an export of a
+designed optic completes it. Lenses and mirrors are refused with the reason. Verified by
+`tests/core/test_fabrication.cpp`, `tests/lumaforge/test_lumaforge_fabrication.cpp` (the
+geometry's faces against the engine's surfaces) and
+`tests/lumaforge/test_lumaforge_fabrication_gui.cpp`.
+
+### RES-LUMA-016 — The example library
+
+LumaForge ships at least five complete examples (the prompt's eight where feasible). Each
+example holds:
+- a saved project, the target, source and materials;
+- the assembly and projection;
+- simulation results and quality metrics;
+- an explanation and instructions.
+
+The gallery shows each example's thumbnail, name, description, difficulty, light source,
+optical type and what it teaches. An example opens as a protected copy, can be inspected,
+simulated, modified and saved as a new project; a project opened by its path from inside the
+example library is such a copy too. An example that cannot yet be made complete is listed as
+in preparation and cannot be opened. Every example is a regression test with versioned
+expected metrics and tolerances.
+*Verification:* the gallery and copy tests (phase 1); example regression tests (phase 6).
+
+### RES-LUMA-017 — Quality levels and responsiveness
+
+Preview, Design and Validation correspond to the engine's fidelity presets and state their
+numbers. Calculations run in the background, with progress and cancellation, so the GUI
+never freezes. The CPU is the baseline; a GPU backend is an extension point.
+*Verification:* tests of the mapping and of cancellation (phases 2, 4).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* the forward simulation runs as the engine's
+`OpticsTraceJob` on a `JobManager` thread with progress and Cancel; a cancelled run is not
+recorded.
+
+### RES-LUMA-018 — Automation
+
+Every meaningful operation is an operation of one service, `LumaForgeService`, which the
+GUI uses as well:
+- create and load a project;
+- import and process a target;
+- configure the source, material and projection;
+- create the assembly;
+- run the forward simulation and the inverse optimization;
+- retrieve and analyse results;
+- export geometry;
+- save;
+- compare revisions;
+- run examples.
+
+The service is versioned, documented and exposed through the RESONANT automation
+conventions.
+*Verification:* service tests (from phase 1); the automation transport's tests (phase 8).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `light.presets`, `scene.get`, `assembly.get`,
+`assembly.set`, `assembly.reset`, `simulation.run`, `simulation.list`, `simulation.get` and
+`simulation.irradiance` (`docs/lumaforge/API.md`).
+
+### RES-LUMA-019 — Preferences
+
+A preferences interface holds:
+- theme and recent projects;
+- default units, source, material, projection and simulation quality;
+- CPU/GPU preference and advanced-mode visibility;
+- example library management, project storage, logging and diagnostics.
+
+The default experience stays simple regardless of the number of settings.
+*Verification:* GUI tests (phase 1).
+
+### RES-LUMA-020 — The experiment workspace
+
+An optional, initially hidden workspace offers:
+- design variants and branches, preserving the original;
+- parameter sweeps, source, material and projection-distance studies;
+- side-by-side comparison and optimization history;
+- sensitivity analysis;
+- notes and observations.
+
+*Verification:* tests (phase 7).
+
+### RES-LUMA-021 — Documentation
+
+`docs/lumaforge/` covers:
+- getting started and the guided workflow;
+- the source, projection and material guides;
+- optical design concepts and simulation limitations;
+- the inverse-design methodology and physical geometry export;
+- the project format, the API and the examples.
+
+It cites the scientific references of the implemented methods. It distinguishes
+established physics, numerical approximations, engineering assumptions and unimplemented
+capabilities. The application shows it.
+*Verification:* `scripts/doc_integrity.py`; review (phases 1 and 8).
+
+### RES-LUMA-022 — The physics capability matrix
+
+The application and its documentation state:
+- what is modelled: geometric ray tracing, refraction, reflection, Fresnel effects, total
+  internal reflection, absorption and transmission, extended sources, wavelength-dependent
+  materials;
+- what is metadata only: polarization;
+- what is not modelled: diffraction, interference, coherence and thermal effects.
+
+Nothing claims diffraction, interference or laser coherence when only ray optics is used.
+*Verification:* a GUI test that the matrix is shown (phase 1); review.
+
+### RES-LUMA-023 — Release and independent launch
+
+The Linux bundle carries `lumaforge` with its own launcher, documentation and examples.
+Its package validation starts LumaForge on its own.
+*Verification:* the `package` lane (phase 8).

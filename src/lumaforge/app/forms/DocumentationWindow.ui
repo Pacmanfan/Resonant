@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DocumentationWindow</class>
+ <widget class="QWidget" name="DocumentationWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1000</width><height>720</height></rect></property>
+  <property name="windowTitle"><string>LumaForge Guide</string></property>
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <item>
+    <layout class="QVBoxLayout" name="navigationLayout">
+     <item><widget class="QLabel" name="contentsTitle"><property name="text"><string>Contents</string></property></widget></item>
+     <item>
+      <widget class="QListWidget" name="documentList">
+       <property name="minimumSize"><size><width>220</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>260</width><height>16777215</height></size></property>
+       <property name="accessibleName"><string>Guide contents</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTextBrowser" name="browser">
+     <property name="openExternalLinks"><bool>false</bool></property>
+     <property name="openLinks"><bool>false</bool></property>
+     <property name="accessibleName"><string>Guide page</string></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

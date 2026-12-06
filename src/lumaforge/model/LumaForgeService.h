@@ -1,0 +1,82 @@
+// LumaForge's one implementation of every operation (REQ-CHAT-20261206-013, RES-LUMA-018,
+// ADR-000337 decision 4).
+//
+// Operations take and return JSON by name, the convention of RESONANT's application services
+// (ADR-000216). The GUI's controllers call them, and the automation transport (phase 8) will
+// hand them the same JSON, so there is no GUI-only path. A call returns
+//   {"ok": true, "result": ...}  or  {"ok": false, "error": {"code": ..., "message": ...}}
+// with the codes invalid-argument, not-found, failed-precondition, unavailable and io.
+//
+// The service holds one open project (a session). It has no Qt and no window.
+#pragma once
+
+#include "ExampleCatalog.h"
+#include "LumaPreferences.h"
+#include "LumaFabrication.h"
+#include "SimulationRecord.h"
+#include "LumaProject.h"
+
+#include <nlohmann/json.hpp>
+
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace lumaforge {
+
+struct OperationInfo {
+    std::string name;
+    std::string summary;
+    bool mutating = false;
+};
+
+class LumaForgeService {
+public:
+    explicit LumaForgeService(std::filesystem::path examplesRoot = {});
+
+    nlohmann::json call(const std::string& operation, const nlohmann::json& arguments = nlohmann::json::object());
+    static const std::vector<OperationInfo>& operations();
+
+    bool hasProject() const { return project_.has_value(); }
+    const LumaProject& project() const { return *project_; }
+    const std::filesystem::path& path() const { return path_; }  // empty: not saved yet (untitled)
+    bool modified() const { return modified_; }
+    std::uint64_t changeCount() const { return changes_; }       // increases with every change of the session
+
+    const LumaPreferences& preferences() const { return preferences_; }
+    void setPreferences(const LumaPreferences& preferences) { preferences_ = preferences; }
+    void setExamplesRoot(std::filesystem::path root);
+    const std::filesystem::path& examplesRoot() const { return examplesRoot_; }
+    // What the last open or example open noted (migrations applied, files ignored).
+    const std::vector<std::string>& loadNotes() const { return loadNotes_; }
+
+    // A forward simulation in two halves, so a window can trace in a background job:
+    // prepare builds and compiles the open project's scene; record keeps a finished trace of a
+    // scene prepared from this project in its history (the `simulation.run` operation does both).
+    Result<PreparedSimulation> prepareSimulation(const SceneOptions& options = {}) const;
+    Result<nlohmann::json> recordSimulation(const PreparedSimulation& prepared, const resonant::optics::TraceResult& result);
+
+    // Physical geometry in two halves, so a window can generate it in a background job:
+    // generate derives it from the open project (a pure function of the project); record writes
+    // a generation of the project as it is now and records the export (`fabrication.export` does
+    // both).
+    Result<GeneratedGeometry> generateGeometry(const nlohmann::json& overrides = nlohmann::json::object()) const;
+    Result<nlohmann::json> recordExport(const GeneratedGeometry& geometry, const ExportRequest& request);
+
+private:
+    nlohmann::json dispatch(const std::string& operation, const nlohmann::json& arguments);
+    LumaProject& requireProject();
+    void touch();
+
+    std::optional<LumaProject> project_;
+    std::filesystem::path path_;
+    bool modified_ = false;
+    std::uint64_t changes_ = 0;
+    LumaPreferences preferences_;
+    std::filesystem::path examplesRoot_;
+    std::vector<std::string> loadNotes_;
+};
+
+}  // namespace lumaforge

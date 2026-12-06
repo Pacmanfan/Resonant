@@ -1,0 +1,51 @@
+#include "CapabilityMatrix.h"
+
+namespace lumaforge {
+
+const std::vector<PhysicsCapability>& physicsCapabilities()
+{
+    static const std::vector<PhysicsCapability> list = {
+        {"Geometric ray tracing", "modelled", "Light is traced as rays by RESONANT's shared optical engine."},
+        {"Refraction", "modelled", "Snell's law at every surface, with the material's refractive index at each ray's wavelength."},
+        {"Reflection", "modelled", "The law of reflection; metals by their complex refractive index."},
+        {"Fresnel effects", "modelled", "Reflected and transmitted fractions from the Fresnel equations, averaged over polarization."},
+        {"Total internal reflection", "modelled", "Light that cannot leave a material is reflected back into it."},
+        {"Absorption and transmission", "modelled", "Absorption inside materials by the Beer-Lambert law."},
+        {"Extended sources", "modelled", "Sources with a size and an angular spread (the sun's disc, an LED's emitter)."},
+        {"Wavelength-dependent materials", "modelled", "Dispersion from published data, sampled at each ray's wavelength."},
+        {"Polarization", "metadata", "Recorded with a source; Fresnel coefficients are averaged over polarization, not transported."},
+        {"Diffraction", "future", "Not calculated. A future wave-optics capability."},
+        {"Interference", "future", "Not calculated. A future wave-optics capability."},
+        {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
+        {"Thermal effects", "future", "Not calculated. A future coupled-physics capability."},
+    };
+    return list;
+}
+
+std::string physicsStatement()
+{
+    return "Geometric optics: rays with refraction, reflection, Fresnel losses and absorption. Diffraction and interference are not calculated.";
+}
+
+bool designCalculationAvailable()
+{
+    return false;
+}
+
+bool geometryGenerationAvailable()
+{
+    return true;  // REQ-CHAT-20261206-017: src/core/fabrication
+}
+
+nlohmann::json capabilitiesJson()
+{
+    nlohmann::json physics = nlohmann::json::array();
+    for (const PhysicsCapability& c : physicsCapabilities())
+        physics.push_back({{"capability", c.capability}, {"status", c.status}, {"note", c.note}});
+    return {{"physics", physics},
+            {"statement", physicsStatement()},
+            {"designCalculation", designCalculationAvailable()},
+            {"geometryGeneration", geometryGenerationAvailable()}};
+}
+
+}  // namespace lumaforge
