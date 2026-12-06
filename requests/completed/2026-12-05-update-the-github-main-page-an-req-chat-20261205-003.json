@@ -1,0 +1,103 @@
+{
+  "request_id": "REQ-CHAT-20261205-003",
+  "source": "chat",
+  "type": "DOCUMENTATION",
+  "priority": "HIGH",
+  "created": "2026-12-05T22:08:57-05:00",
+  "created_utc": "2026-12-06T03:08:57+00:00",
+  "id_date": "2026-12-05",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Update the github main page and text for Resonant to include new features",
+  "file": "requests/inbox/2026-12-05-update-the-github-main-page-an-req-chat-20261205-003.md",
+  "attachments": [],
+  "context": "Owner (chat, 2026-12-06 UTC): \"rebuild and update all documentation to cover all new features and demonstrations. Create demo videos for all demos. Update the github main page and text for Resonant to include new features.\" The GitHub main page is the root README.md (80-line limit and required topics, scripts/tests/test_root_readme.py); the repository's About description and topics are empty.",
+  "text_sha256": "5578833fff46915ff6a7bc5f2fbe452d64827bef075dfb97a947dbaf8b8fd856",
+  "classification": {
+    "proposed_type": "DOCUMENTATION",
+    "proposed_source": "override",
+    "normalized_type": "DOCUMENTATION",
+    "heuristic_type": "FEATURE",
+    "final_type": "DOCUMENTATION",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override DOCUMENTATION accepted (text alone suggests FEATURE: request statement is framed as feature: new features)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "new features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update the github main page and text for Resonant to include new features"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000269"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T06:50:11.211149+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000269",
+        "at": "2026-12-06T06:50:02.979399+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": []
+      }
+    ]
+  }
+}
