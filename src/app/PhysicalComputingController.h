@@ -63,6 +63,12 @@ public:
     void showFrame(int index);
     void setPlaying(bool playing, double framesPerSecond = 15.0);
     bool playing() const { return timer_.isActive(); }
+    // While frame-locked (a recording on the frame clock, RES-DEMO-019) the playback does not follow its timer:
+    // advancePlayback() moves it by exactly the playback time given, framesPerSecond field frames a second, one
+    // recorded frame at a time (REQ-AUTO-20261206-007).
+    void setFrameLocked(bool locked);
+    bool frameLocked() const { return frameLocked_; }
+    void advancePlayback(double playbackSeconds);
 
 signals:
     void modelChanged();
@@ -76,4 +82,7 @@ private:
     int plane_ = 0, frame_ = 0;
     double scale_ = 1.0;
     QTimer timer_;
+    bool frameLocked_ = false;
+    double framesPerSecond_ = 15.0;
+    double owedFrames_ = 0.0;  // field frames owed by the playback time given while frame-locked
 };

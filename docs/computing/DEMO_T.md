@@ -1,6 +1,6 @@
 # Demo T: The Programmable Physical Computer
 
-**Status:** current (REQ-CHAT-20261128-172, RES-PHC-080, ADR-000307; PAPN-1's full-wave scenes:
+**Status:** current (REQ-CHAT-20261128-172, REQ-AUTO-20261206-007, RES-PHC-080, ADR-000307; PAPN-1's full-wave scenes:
 REQ-CHAT-20261130-008, ADR-000332). Sequence
 `demos/sequences/demo-t-programmable-physical-computer.json`, profile
 `demos/profiles/demo-t-programmable-physical-computer.json`, presenter notes
@@ -38,7 +38,7 @@ states (stage 14). Its operations, configurations and tolerances belong to the s
 | 11. A change in physical configuration | `reprogram`, `reprogram-state` | both strips short-circuited: their modulus falls |
 | 12. A different resulting operation | `recompute`, `recompute-view`, `recompute-error`, `compare`, `compare-view`, `compare-precision` | the band moves down: the network now selects another band; three material states compared, and which realizes the requested filter |
 | 13. Accuracy, uncertainty and energy | `analysis` | the benchmark of the three states: accuracy against the reference, Monte Carlo over the piston's tolerances, energy inside a stated boundary, each model's numerical integrity |
-| 14. PAPN-1 in the full-wave solver | `papn`, `papn-network`, `papn-open-field`, `papn-open-play`, `papn-open-piston`, `papn-open-cavity`, `papn-short-field`, `papn-short-play`, `papn-short-piston`, `papn-short-cavity` | PAPN-1's cavities, necks and pistons where the full-wave model lays them out. A 296 Hz tone at mouth 1, every strip open, then every strip shorted. The field played through the necks and pistons, piston 1's displacement, and the combining cavity c2 from the full wave and the lumped network. Open, c2 reaches 3.6 times the shorted pressure (`PAPN_1_FULL_WAVE.md`) |
+| 14. PAPN-1 in the full-wave solver | `papn`, `papn-network`, `papn-hide`, `papn-hide-mouth-1`, `papn-hide-mouth-2`, `papn-open-field`, `papn-open-play`, `papn-open-piston`, `papn-open-cavity`, `papn-short-field`, `papn-short-play`, `papn-short-piston`, `papn-short-cavity`, `papn-show`, `papn-show-mouth-1`, `papn-show-mouth-2`, `papn-overview` | PAPN-1's cavities, necks and pistons where the full-wave model lays them out, then hidden (with the two mouths above the plane, and the grid) so that the field through the necks is seen. A 296 Hz tone at mouth 1, every strip open, then every strip shorted, each run played from its first frame. The field shows the tone in resonator 1 and the cavity its neck feeds; piston 1's displacement and the combining cavity c2 from the full wave and the lumped network show the difference: open, c2 reaches 3.6 times the shorted pressure (`PAPN_1_FULL_WAVE.md`), too quiet for the field's colour scale in either state. The device is shown again for the conclusion |
 
 The run writes the comparison of the three states and the benchmark into the run folder, next to its
 artifact manifest, before PAPN-1's scenes. PAPN-1's two full-wave runs take about 25 s each on a CUDA

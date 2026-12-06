@@ -273,3 +273,4 @@ WORK-000269 | completed | The GitHub front page covers every feature and demonst
 WORK-000270 | completed | Demonstration S's datasets lie on their region in the scene and are seen | completed/WORK-000270-demonstration-s-s-datasets-lie-on-their.md | RES-FPCM-031, RES-FPCM-040 | VER-000275
 WORK-000271 | completed | Demonstration O: the harvester's scene drawn in the viewport | completed/WORK-000271-demonstration-o-the-harvester-s-scene-dr.md | RES-REH-038, RES-REH-045 | VER-000276
 WORK-000272 | completed | Demonstration R shows the views and the field its narration describes | completed/WORK-000272-demonstration-r-shows-the-views-and-the.md | RES-PHC-039, RES-PHC-049, RES-PHC-051 | VER-000277
+WORK-000273 | completed | Demonstration T shows its views and PAPN-1's field, played with the recorded frames | completed/WORK-000273-demonstration-t-shows-its-views-and-papn.md | RES-PHC-049, RES-PHC-080 | VER-000278

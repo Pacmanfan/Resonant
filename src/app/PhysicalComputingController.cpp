@@ -17,7 +17,10 @@ PhysicalComputingController::PhysicalComputingController(DocumentController* doc
 {
     connect(document_, &DocumentController::projectReplaced, this, &PhysicalComputingController::modelChanged);
     connect(document_, &DocumentController::documentStateChanged, this, &PhysicalComputingController::modelChanged);
-    connect(&timer_, &QTimer::timeout, this, [this] { showFrame(frameCount() > 0 ? (frame_ + 1) % frameCount() : 0); });
+    connect(&timer_, &QTimer::timeout, this, [this] {
+        if (!frameLocked_)  // else the recording's frames move it
+            showFrame(frameCount() > 0 ? (frame_ + 1) % frameCount() : 0);
+    });
 }
 
 bool PhysicalComputingController::setFullWave(const json& run)
@@ -139,7 +142,27 @@ void PhysicalComputingController::setPlaying(bool playing, double framesPerSecon
         timer_.stop();
         return;
     }
-    timer_.start(static_cast<int>(std::lround(1000.0 / std::max(1.0, framesPerSecond))));
+    framesPerSecond_ = std::max(1.0, framesPerSecond);
+    owedFrames_ = 0.0;
+    timer_.start(static_cast<int>(std::lround(1000.0 / framesPerSecond_)));
+}
+
+void PhysicalComputingController::setFrameLocked(bool locked)
+{
+    frameLocked_ = locked;
+    owedFrames_ = 0.0;
+}
+
+void PhysicalComputingController::advancePlayback(double playbackSeconds)
+{
+    if (!frameLocked_ || !timer_.isActive() || frameCount() == 0)
+        return;
+    owedFrames_ += playbackSeconds * framesPerSecond_;
+    const int steps = static_cast<int>(std::floor(owedFrames_ + 1e-9));
+    if (steps <= 0)
+        return;
+    owedFrames_ -= steps;
+    showFrame((frame_ + steps) % frameCount());
 }
 
 json PhysicalComputingController::catalog() const

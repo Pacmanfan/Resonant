@@ -217,6 +217,40 @@ TEST_F(PhysicalComputingPanelTest, TheFieldsColourScaleIsNotSetByTheSourcesCells
     EXPECT_DOUBLE_EQ(window_->physicalComputing().fieldScale(), scale);
 }
 
+// In a recording on the frame clock the field plays with the recorded frames, not with the wall clock
+// (REQ-AUTO-20261206-007, RES-DEMO-019): a frame takes 70-230 ms to draw and save, and the field's real-time timer
+// ran it two to seven times too fast and unevenly in Demonstrations R and T's videos.
+TEST_F(PhysicalComputingPanelTest, InARecordingTheFieldPlaysWithTheFrames)
+{
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/rapn-1.resonant")).ok());
+    panel().selectStored("rapn-1");
+    panel().setRequestText(QString::fromStdString(
+        json{{"kind", "full-wave"}, {"configuration", "A"}, {"recorded", "data/rapn-1-full-wave-A.json"}, {"useRecorded", true}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    PhysicalComputingController& field = window_->physicalComputing();
+    ASSERT_GT(field.frameCount(), 40);
+    field.setFrameLocked(true);
+    panel().showFieldFrame(0);
+    panel().playField(true);
+    QTest::qWait(300);  // the wall clock does not move it
+    EXPECT_EQ(field.frame(), 0);
+    field.advancePlayback(1.0);  // one second of video: 15 field frames
+    EXPECT_EQ(field.frame(), 15);
+    field.advancePlayback(1.0 / 30.0);  // half a field frame, owed
+    EXPECT_EQ(field.frame(), 15);
+    field.advancePlayback(1.0 / 30.0);
+    EXPECT_EQ(field.frame(), 16);
+    panel().playField(false);
+    field.advancePlayback(1.0);  // stopped: nothing to advance
+    EXPECT_EQ(field.frame(), 16);
+    // Unlocked, the timer plays it again.
+    field.setFrameLocked(false);
+    panel().playField(true);
+    QTest::qWait(400);
+    panel().playField(false);
+    EXPECT_GT(field.frame(), 16);
+}
+
 TEST_F(PhysicalComputingPanelTest, EveryShippedRecordedRunBelongsToItsExampleAsItIsNow)
 {
     // The recorded full-wave runs the demonstrations fall back on without a CUDA device (RES-PHC-050):

@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000273",
+ "runs": [
+  {
+   "at": "2026-12-06T10:36:40.139277+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000273",
+   "request": "2026-12-06-demonstration-t-the-programmab-req-auto-20261206-007.md",
+   "request_id": "REQ-AUTO-20261206-007",
+   "request_fingerprint": "9138ba1c567b72c09cf223d17f34c24684abc87af9452aea4ea5369080ecf90c",
+   "request_code_paths": [
+    "demos/assets/demo-t-programmable-physical-computer/assets.json",
+    "demos/assets/demo-t-programmable-physical-computer/preview.png",
+    "demos/assets/demo-t-programmable-physical-computer/results.json",
+    "demos/assets/demo-t-programmable-physical-computer/thumbnail.png",
+    "demos/sequences/demo-t-programmable-physical-computer.json",
+    "src/app/DemoController.cpp",
+    "src/app/PhysicalComputingController.cpp",
+    "src/app/PhysicalComputingController.h",
+    "tests/app/test_physical_computing_panel.cpp"
+   ],
+   "test_runs": [
+    "20261206T051926-283013"
+   ],
+   "evidence": [
+    "VER-000278"
+   ],
+   "head": "f03f67d638e37f1a483f7a88e42b55dc79b58f43",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "27 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

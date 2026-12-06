@@ -10,6 +10,7 @@
 #include "ProgrammablePanel.h"
 #include "FpcmPanel.h"
 #include "DistributedPanel.h"
+#include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -667,6 +668,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
             window_.bellPresentation().setFrameLocked(true);
             window_.pendulumPresentation().setFrameLocked(true);
             window_.fabricatorPresentation().setFrameLocked(true);
+            window_.physicalComputing().setFrameLocked(true);
             camera_->setFrameLocked(true);
             transition_->setFrameLocked(true);
             layerAnimator().setFrameLocked(true);
@@ -1466,6 +1468,7 @@ void DemoController::concludeRun()
     window_.bellPresentation().setFrameLocked(false);
     window_.pendulumPresentation().setFrameLocked(false);
     window_.fabricatorPresentation().setFrameLocked(false);
+    window_.physicalComputing().setFrameLocked(false);
     camera_->setFrameLocked(false);
     transition_->setFrameLocked(false);
     if (layers_)
@@ -2833,6 +2836,7 @@ void DemoController::frameTick()
         playback_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
+    window_.physicalComputing().advancePlayback(frame);  // the Studio's full-wave field (REQ-AUTO-20261206-007)
     // Laid out as it is now (a step may just have shown or hidden a panel).
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
     if (index_ >= 0 && window_.annotationOverlay().timed())

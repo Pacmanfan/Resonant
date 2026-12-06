@@ -518,7 +518,48 @@
    "action": "camera",
    "description": "PAPN-1 from above",
    "params": {
-    "preset": "top"
+    "preset": "top",
+    "grid": false,
+    "axes": false
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-hide",
+   "action": "project-action",
+   "description": "Hide the drawn network so that the field plane through the necks can be seen",
+   "params": {
+    "id": "computing.network-visibility",
+    "params": {
+     "design": "papn-1",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-hide-mouth-1",
+   "action": "project-action",
+   "description": "Hide r1's mouth: it stands above the plane through the necks",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "papn-r1-mouth",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-hide-mouth-2",
+   "action": "project-action",
+   "description": "Hide r2's mouth: it stands above the plane through the necks",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "papn-r2-mouth",
+     "visible": false
+    }
    },
    "timeoutSeconds": 30
   },
@@ -558,10 +599,11 @@
    "params": {
     "panel": "computing",
     "plane": "necks",
+    "frame": 0,
     "play": true
    },
    "timeoutSeconds": 120,
-   "narration": "With the strips open, piston one's band holds the tone: the piston rings with it and the combining cavity fills."
+   "narration": "With the strips open, piston one's band holds the tone: the piston rings with it. The field shows the tone filling resonator one and the cavity its neck feeds; the combining cavity is too quiet for this colour scale, and its pressure follows in its own view."
   },
   {
    "id": "papn-open-piston",
@@ -622,10 +664,11 @@
    "params": {
     "panel": "computing",
     "plane": "necks",
+    "frame": 0,
     "play": true
    },
    "timeoutSeconds": 120,
-   "narration": "Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less, and the combining cavity stays far quieter."
+   "narration": "Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less. Near the source the field looks the same; the difference is in the piston and the combining cavity, shown next."
   },
   {
    "id": "papn-short-piston",
@@ -649,6 +692,58 @@
    },
    "timeoutSeconds": 60,
    "narration": "And the combining cavity, full wave against the lumped network: the material state selected the band in the network's own geometry too."
+  },
+  {
+   "id": "papn-show",
+   "action": "project-action",
+   "description": "Show the drawn network again",
+   "params": {
+    "id": "computing.network-visibility",
+    "params": {
+     "design": "papn-1",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-show-mouth-1",
+   "action": "project-action",
+   "description": "Show r1's mouth again",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "papn-r1-mouth",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-show-mouth-2",
+   "action": "project-action",
+   "description": "Show r2's mouth again",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "papn-r2-mouth",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "papn-overview",
+   "action": "camera",
+   "description": "PAPN-1 again",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -35,
+    "pitch": 30,
+    "grid": true,
+    "axes": true
+   },
+   "timeoutSeconds": 30
   },
   {
    "id": "conclusion",

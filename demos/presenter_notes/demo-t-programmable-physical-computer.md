@@ -39,12 +39,19 @@ Every curve is computed during the run by the application's models of a design: 
 33. **Write the benchmark into the run folder** (`export`)
 34. **14. PAPN-1, the reference application: two programmed pistons in a network of five cavities** (`open-project`): Now PAPN-1, the reference network of this programme: two open resonators driven by loudspeakers, three closed cavities, two necks, and two pistons whose suspensions are strips of the same shunted material.
 35. **PAPN-1 from above** (`camera`)
-36. **PAPN-1's own geometry in the full-wave solver, every strip open** (`run`): Its own geometry in the full-wave solver: every cell of air, every wall, and each piston a disk of cells on its suspension. A tone at the open state's band plays at mouth one.
-37. **The field through the cavities and pistons, strips open** (`show`): With the strips open, piston one's band holds the tone: the piston rings with it and the combining cavity fills.
-38. **Piston one's motion, strips open** (`show`): Piston one's displacement in the full wave: it builds up through the tone and rings on after it.
-39. **The combining cavity: full wave and lumped network, strips open** (`show`): The combining cavity's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed.
-40. **The same geometry with every strip short-circuited** (`run`): Now every strip short-circuited, and the same tone again. Only the electrical connection of the strips has changed.
-41. **The field through the cavities and pistons, strips shorted** (`show`): Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less, and the combining cavity stays far quieter.
-42. **Piston one's motion, strips shorted** (`show`): Piston one's displacement, on the same scale of time: driven off its band, it moves far less.
-43. **The combining cavity: full wave and lumped network, strips shorted** (`show`): And the combining cavity, full wave against the lumped network: the material state selected the band in the network's own geometry too.
-44. **A material state chose the band an acoustic network computes, in the lumped network and in PAPN-1's own full-wave geometry; every result is simulated and labelled so.** (`pause`)
+36. **Hide the drawn network so that the field plane through the necks can be seen** (`project-action`)
+37. **Hide r1's mouth: it stands above the plane through the necks** (`project-action`)
+38. **Hide r2's mouth: it stands above the plane through the necks** (`project-action`)
+39. **PAPN-1's own geometry in the full-wave solver, every strip open** (`run`): Its own geometry in the full-wave solver: every cell of air, every wall, and each piston a disk of cells on its suspension. A tone at the open state's band plays at mouth one.
+40. **The field through the cavities and pistons, strips open** (`show`): With the strips open, piston one's band holds the tone: the piston rings with it. The field shows the tone filling resonator one and the cavity its neck feeds; the combining cavity is too quiet for this colour scale, and its pressure follows in its own view.
+41. **Piston one's motion, strips open** (`show`): Piston one's displacement in the full wave: it builds up through the tone and rings on after it.
+42. **The combining cavity: full wave and lumped network, strips open** (`show`): The combining cavity's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed.
+43. **The same geometry with every strip short-circuited** (`run`): Now every strip short-circuited, and the same tone again. Only the electrical connection of the strips has changed.
+44. **The field through the cavities and pistons, strips shorted** (`show`): Shorted, the strips are softer and the piston's band lies below the tone: the piston follows it far less. Near the source the field looks the same; the difference is in the piston and the combining cavity, shown next.
+45. **Piston one's motion, strips shorted** (`show`): Piston one's displacement, on the same scale of time: driven off its band, it moves far less.
+46. **The combining cavity: full wave and lumped network, strips shorted** (`show`): And the combining cavity, full wave against the lumped network: the material state selected the band in the network's own geometry too.
+47. **Show the drawn network again** (`project-action`)
+48. **Show r1's mouth again** (`project-action`)
+49. **Show r2's mouth again** (`project-action`)
+50. **PAPN-1 again** (`camera`)
+51. **A material state chose the band an acoustic network computes, in the lumped network and in PAPN-1's own full-wave geometry; every result is simulated and labelled so.** (`pause`)

@@ -630,7 +630,10 @@ peaks to the lumped network's undamped modes. Two runs of different cell sizes g
 uncertainty. Frames of the pressure on the plane through the mouths and the plane through the
 coupling necks are kept for display, each plane drawn on one colour scale for the run whose top is
 the 99.9th percentile of |p| over its frames: the source's own cells, several times the pressure
-anywhere else, saturate instead of setting the scale (REQ-AUTO-20261206-005). The result is labelled simulated and states what the solver
+anywhere else, saturate instead of setting the scale (REQ-AUTO-20261206-005). Played, the field
+advances 15 frames a second; in a recording on the frame clock it advances with the recorded frames,
+by exactly one frame's playback time each, not with the wall clock (RES-DEMO-019,
+REQ-AUTO-20261206-007). The result is labelled simulated and states what the solver
 omits. It is a request kind (`full-wave`) of the service, the API and MCP. A network with pistons
 reports each piston's displacement, velocity and force over the run and its ledger (the pressure's
 work on it, its kinetic and spring energy, what its damper took), and the Studio shows each piston's
@@ -641,7 +644,8 @@ tone-burst run says that its spectrum is the driven response and matches no mode
 `ComputingFullWave.TheGridStudyAndTheFramesEncoding`,
 `ComputingFullWave.AProgrammedPistonPathRunsFullWaveInBothMaterialStates`,
 `PhysicalComputingPanelTest.PapnOnesRecordedFullWaveShowsItsPistonsInStepWithTheField`,
-`PhysicalComputingPanelTest.TheFieldsColourScaleIsNotSetByTheSourcesCells`; the recorded
+`PhysicalComputingPanelTest.TheFieldsColourScaleIsNotSetByTheSourcesCells`,
+`PhysicalComputingPanelTest.InARecordingTheFieldPlaysWithTheFrames`; the recorded
 1 mm and 1.5 mm reference runs (`docs/computing/RAPN_1_FULL_WAVE.md`) and PAPN-1's recorded runs
 (`docs/computing/PAPN_1_FULL_WAVE.md`).
 
@@ -1205,10 +1209,17 @@ full-wave solver in both material states (REQ-CHAT-20261130-008, RES-PHC-048..05
 state's band, the field played on the plane through the necks and pistons, piston 1's displacement and
 the combining cavity's pressure from the full wave and the lumped network, computed on a CUDA device or
 read from the recorded runs, which the Studio says. PAPN-1's operations, configurations and tolerances
-are its study's, not the demonstration's. Not shown: a wave field of the two-cavity network (its
-propagation is the lumped network's transfer) and a control field (the strips are shunt-controlled).
+are its study's, not the demonstration's. Each view a step names is on screen (the Studio's Run page,
+RES-PHC-039). For PAPN-1's field the drawn network and its two mouths are hidden, the grid is off, each
+run plays from its first frame, and the device is shown again for the conclusion; the narration says
+that the field shows the tone in the driven resonator and the cavity its neck feeds, and that the
+combining cavity's difference is read in its view (REQ-AUTO-20261206-007). Not shown: a wave field of
+the two-cavity network (its propagation is the lumped network's transfer) and a control field (the
+strips are shunt-controlled).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
-`ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
+`ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`,
+`PhysicalComputingPanelTest.ARunsViewsAreOnScreen`; the demonstration's views checked on 1920 x 1080
+frames of its own steps.
 
 ### RES-PHC-081 — The milestone's status, stated
 

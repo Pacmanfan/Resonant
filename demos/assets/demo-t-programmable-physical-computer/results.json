@@ -1,19 +1,28 @@
 {
- "datasets": [],
+ "datasets": [
+  {
+   "dataset": "examples/computing/data/papn-1-full-wave-open.json",
+   "origin": "computed"
+  },
+  {
+   "dataset": "examples/computing/data/papn-1-full-wave-short.json",
+   "origin": "computed"
+  }
+ ],
  "demonstration": "demo-t-programmable-physical-computer",
  "exports": [
   {
    "bytes": 28388,
    "file": "programmable-cavities-compare.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "6a9172d54b7b749a13262dcdc4798cbbbcb83228168b9fa49c396ba5d566a145",
+   "sha256": "a4232551d8b7dcb5bda73fbe6e8f383403b324416326a20307c2087af8d78fd2",
    "step": "export-program"
   },
   {
    "bytes": 91201,
    "file": "programmable-cavities-benchmark.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "bcb6c1dbd7f1cd9ccb5ec576d7222c5684a31c76e40808086e371861d11432ab",
+   "sha256": "a7f3cbd8d3bd22f8ffa2cc515c2e4f963488c2275e2d418d6841ce74a73d061c",
    "step": "export-benchmark"
   }
  ],
@@ -22,15 +31,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:54:03Z",
+  "finishedUtc": "2026-12-06T10:18:46Z",
   "mode": "unattended",
   "profile": "demo-t-programmable-physical-computer",
   "profileVersion": "1",
-  "project": "examples/computing/programmable-cavities.resonant",
-  "projectSha256": "2a005b5822c3d580f28f868a3406ad1675c9519789419886469ad7fc1305686c",
+  "project": "examples/computing/papn-1.resonant",
+  "projectSha256": "d6ad3e4bf0014161544fc72c7e68c3f639a5c3aecfd489ecff6aae596874fc41",
   "sequence": "demo-t-programmable-physical-computer",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:53:51Z",
+  "startedUtc": "2026-12-06T10:17:44Z",
   "status": "completed"
  },
  "screenshots": [],
@@ -145,6 +154,28 @@
    "outcome": "done",
    "provenance": "computed",
    "text": "Ran benchmark: 0 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "papn-open-field",
+   "numbers": {
+    "fieldFrames": 300
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran full-wave: 7 view(s)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "papn-short-field",
+   "numbers": {
+    "fieldFrames": 300
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ran full-wave: 7 view(s)",
    "what": ""
   }
  ],
