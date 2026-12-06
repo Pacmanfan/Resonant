@@ -7,7 +7,11 @@ the files. Writes docs/help/DOCUMENTATION_COVERAGE.md.
     python3 tools/help/coverage.py [--help-dir build/debug/help] [--check]
 
 --check fails when the report is out of date or a referenced topic, example,
-demonstration or Python module does not exist.
+demonstration or Python module does not exist, when a bundled demonstration is
+missing from the Demo Studio topic's list of demonstrations (or its row links
+to a page that does not exist, or hides that it is partial), and when a
+capability of the demonstration coverage registry (demos/coverage.json) names
+no help topic or one the help does not have (RES-HELP-012).
 """
 import argparse
 import json
@@ -17,6 +21,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "help", "DOCUMENTATION_COVERAGE.md")
+DEMO_STUDIO_PAGE = os.path.join(ROOT, "help", "src", "ui", "demo-studio.md")
 
 # feature, help topic, example projects (relative to examples/), demonstrations, Python API
 FEATURES = [
@@ -27,12 +32,12 @@ FEATURES = [
     ("Acoustic focusing", "acoustics.focusing", ["acoustics/c-focused-planar-array.resonant"], ["demo-b-acoustic-focusing", "demo-h-python-automation"], "resonant.acoustics.focus"),
     ("Acoustic field simulation and analysis", "acoustics.field-analysis", ["acoustics/a-two-source-interference.resonant"], ["demo-a-overview", "demo-b-acoustic-focusing"], "resonant.acoustics.field, resonant.analysis"),
     ("Reflectors", "acoustics.reflectors", ["manipulators/a-parabolic-reflector.resonant", "manipulators/b-elliptical-reflector.resonant"], ["demo-c-passive-focusing"], "resonant.scene.add_reflector"),
-    ("Acoustic lenses", "acoustics.lenses", ["manipulators/c-acoustic-lens.resonant"], [], "-"),
-    ("Acoustic waveguides and cavities", "acoustics.waveguides", ["advanced_acoustics/e-resonant-cavity.resonant"], [], "-"),
+    ("Acoustic lenses", "acoustics.lenses", ["manipulators/c-acoustic-lens.resonant"], ["demo-j-energy-focusing-metamaterial"], "-"),
+    ("Acoustic waveguides and cavities", "acoustics.waveguides", ["advanced_acoustics/e-resonant-cavity.resonant"], ["demo-r-computing-with-waves"], "-"),
     ("Acoustic full-wave (FDTD)", "acoustics.fdtd", ["advanced_acoustics/b-reflection.resonant", "advanced_acoustics/f-passive-focusing.resonant"], [], "resonant.simulation.fdtd"),
     ("Mechanical modal analysis", "mechanics.modal", ["mechanics/a-vibrating-beam.resonant", "mechanics/b-vibrating-plate.resonant"], ["demo-d-mechanical-resonance"], "resonant.mechanics.modal"),
     ("Mechanical forced response", "mechanics.forced-response", ["mechanics/c-forced-resonance.resonant"], ["demo-d-mechanical-resonance"], "resonant.mechanics.harmonic"),
-    ("Mechanical waves and transients", "mechanics.waves", ["mechanics/d-transient-vibration.resonant", "mechanics/e-wave-propagation.resonant"], [], "-"),
+    ("Mechanical waves and transients", "mechanics.waves", ["mechanics/d-transient-vibration.resonant", "mechanics/e-wave-propagation.resonant"], ["demo-n-resonant-pendulum"], "-"),
     ("Antennas", "em.antennas", ["electromagnetics/a-half-wave-dipole.resonant", "electromagnetics/b-quarter-wave-monopole.resonant"], ["demo-e-rf-antennas"], "resonant.electromagnetics.antenna"),
     ("Radiation patterns", "em.patterns", ["electromagnetics/a-half-wave-dipole.resonant"], ["demo-e-rf-antennas"], "resonant.electromagnetics.pattern"),
     ("Antenna arrays and beamforming", "em.beamforming", ["electromagnetics/c-linear-array.resonant", "electromagnetics/d-phased-array-steering.resonant"], ["demo-e-rf-antennas"], "resonant.electromagnetics.steer, taper"),
@@ -41,7 +46,8 @@ FEATURES = [
     ("Optimization Studio", "opt.studio", ["optimization/a-acoustic-focal-array.resonant", "optimization/f-sidelobe-reduction.resonant"], ["demo-f-inverse-design"], "resonant.optimization"),
     ("Functional structures", "opt.functional-structures", ["functional/a-microwave-cavity.resonant", "functional/c-acoustic-horn.resonant"], [],
      "resonant_api (FunctionalStructureService)"),
-    ("Resonance engineering", "opt.functional-structures", ["resonance/a-helmholtz-resonator.resonant", "resonance/b-coupled-cantilevers.resonant"], [],
+    ("Resonance engineering", "opt.functional-structures", ["resonance/a-helmholtz-resonator.resonant", "resonance/b-coupled-cantilevers.resonant"],
+     ["demo-i-electric-bell", "demo-p-adaptive-resonator"],
      "resonant_api (FunctionalStructureService, ResonanceService)"),
     ("Metamaterials and effective properties", "opt.metamaterials", ["metamaterials/a-mass-in-mass-lattice.resonant", "metamaterials/e-layered-thermal.resonant",
                                                                      "metamaterials/f-energy-focusing-lens.resonant"], ["demo-j-energy-focusing-metamaterial"],
@@ -53,10 +59,10 @@ FEATURES = [
     ("Functionally architected matter", "concepts.architected-matter", ["matter/b-energy-converter.resonant", "matter/c-thermal-barrier.resonant",
                                                                      "matter/k-architected-panel.resonant"], ["demo-k-architected-matter"],
      "resonant_api (MatterService)"),
-    ("The Matter Fabricator Studio", "ui.matter-fabricator-studio", ["fabricator/vma-1.resonant", "fabricator/studio.resonant"], [],
-     "resonant_api (MatterFabricatorService)"),
-    ("Experimental laboratory", "exp.laboratory", ["laboratory/a-resonator-frf.resonant", "laboratory/c-thermal-slab.resonant"], ["demo-l-experiment-to-model"],
-     "resonant_api (LaboratoryService)"),
+    ("The Matter Fabricator Studio", "ui.matter-fabricator-studio", ["fabricator/vma-1.resonant", "fabricator/studio.resonant"],
+     ["demo-w-vibrational-matter-fabricator"], "resonant_api (MatterFabricatorService)"),
+    ("Experimental laboratory", "exp.laboratory", ["laboratory/a-resonator-frf.resonant", "laboratory/c-thermal-slab.resonant"],
+     ["demo-l-experiment-to-model", "demo-g-experimental-correlation", "demo-k-architected-matter"], "resonant_api (LaboratoryService)"),
     ("Dynamic material state", "concepts.material-state", ["materialstate/c-plastic-bar.resonant", "materialstate/d-damage-resonance.resonant"], [],
      "resonant_api (MaterialStateService)"),
     ("Topology optimization", "opt.topology", [], [], "-"),
@@ -80,7 +86,62 @@ FEATURES = [
      "resonant_api (DistributedSystemService)"),
     ("Field-programmable materials", "concepts.field-programmable-materials", ["fpcm/programmable-plate.resonant", "fpcm/epewl-1.resonant"], ["demo-s-material-that-changes-its-mind"],
      "resonant_api (FieldProgrammableMaterialService)"),
+    ("Coupled physics (the coupled energy-matter engine)", "concepts.coupled-physics", ["multiphysics/a-microwave-heated-slab.resonant"],
+     ["demo-l-experiment-to-model"], "resonant_api (MultiphysicsService)"),
+    ("The Living Wave Engine", "acoustics.living-wave-engine", ["living_wave_engine/lwe-1.resonant"], ["demo-v-living-wave-engine"], "-"),
+    ("The Electric Bell and energy conversion chains", "ui.electric-bell-panel", ["conversion/electric-bell.resonant"], ["demo-i-electric-bell"],
+     "resonant_api (ElectricBellService)"),
+    ("The resonant energy harvester", "ui.energy-harvester-panel", ["conversion/energy-harvester.resonant"], ["demo-o-energy-harvester"],
+     "resonant_api (EnergyHarvesterService)"),
+    ("The visualization workspace and layers", "ui.visualization-workspace", ["visualization/linear-array-layers.vis.json"],
+     ["demo-b-acoustic-focusing", "demo-j-energy-focusing-metamaterial"], "-"),
 ]
+
+
+def demo_studio_problems(demos, text=None):
+    """Every bundled demonstration is a row of the Demo Studio topic's list:
+    its full name first (with "(partial)" when it is partial) and a link to an
+    existing page last. ``text`` stands in for the page's text (links are
+    still resolved next to the page)."""
+    problems = []
+    if text is None:
+        try:
+            with open(DEMO_STUDIO_PAGE, encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            return ["the Demo Studio topic (help/src/ui/demo-studio.md) is missing"]
+    rows = {}
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| ") else []
+        if len(cells) >= 3 and re.match(r"^[A-Z]\. ", cells[0]):
+            rows[cells[0].replace(" (partial)", "")] = (cells[0], cells[-1])
+    for d in sorted(demos.values(), key=lambda p: p["id"]):
+        row = rows.get(d["name"])
+        if not row:
+            problems.append(f"{d['id']}: not listed in the Demo Studio topic's list of demonstrations")
+            continue
+        if (d.get("status") == "partial") != row[0].endswith("(partial)"):
+            problems.append(f"{d['id']}: the Demo Studio topic's list does not say whether it is partial as its profile does")
+        link = re.search(r"\]\(([^)#]+)", row[1])
+        if not link or not os.path.isfile(os.path.normpath(os.path.join(os.path.dirname(DEMO_STUDIO_PAGE), link.group(1)))):
+            problems.append(f"{d['id']}: its row in the Demo Studio topic links to no existing page")
+    return problems
+
+
+def registry_problems(topic_ids, capabilities=None):
+    """Every capability of the demonstration coverage registry names a help
+    topic the help has. ``capabilities`` stands in for the registry's."""
+    if capabilities is None:
+        with open(os.path.join(ROOT, "demos", "coverage.json"), encoding="utf-8") as f:
+            capabilities = json.load(f).get("capabilities", [])
+    problems = []
+    for c in capabilities:
+        topic = c.get("helpTopic") or ""
+        if not topic:
+            problems.append(f"coverage registry: {c.get('id')} names no help topic")
+        elif topic not in topic_ids:
+            problems.append(f"coverage registry: {c.get('id')} names the help topic '{topic}', which does not exist")
+    return problems
 
 
 def generate(help_dir):
@@ -117,8 +178,12 @@ def generate(help_dir):
         covered["example"] += bool(examples)
         covered["demo"] += bool(demo_ids)
         covered["python"] += python != "-"
+    problems += demo_studio_problems(demos)
+    problems += registry_problems(set(topics))
     n = len(FEATURES)
     limitations = [t for t in index["topics"] if t["status"] != "available"]
+    no_shot = [f for f, t, _e, _d, _p in FEATURES if not (topics.get(t) or {}).get("screenshots")]
+    no_demo = [f for f, _t, _e, d, _p in FEATURES if not d]
     lines = [
         "# Documentation coverage",
         "",
@@ -145,10 +210,12 @@ def generate(help_dir):
         "",
         "## Gaps",
         "",
-        "Features without a screenshot are documented in text (and, where a demonstration",
-        "exists, shown by it). Features without a demonstration: lenses, waveguides, full-wave",
-        "solvers, transients, transmission lines, topology optimization, live acquisition",
-        "(every bundled experiment drives outputs, which a demonstration never authorizes).",
+        f"Without a screenshot ({len(no_shot)}), documented in text and, where a demonstration exists,",
+        "shown by it: " + (", ".join(no_shot) or "none") + ".",
+        "",
+        f"Without a demonstration ({len(no_demo)}): " + (", ".join(no_demo) or "none") + ". Live acquisition",
+        "is never demonstrated: every bundled experiment drives outputs, which a demonstration never",
+        "authorizes.",
         "",
     ]
     return "\n".join(lines), problems

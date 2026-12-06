@@ -1782,6 +1782,2465 @@
    "capture": {
     "target": "window"
    }
+  },
+  {
+   "name": "electric-bell-strike.png",
+   "page": "ui.electric-bell",
+   "title": "The Electric Bell: the strike",
+   "description": "Demonstration I at the clapper's strike: the struck bell's wall displacement and the calculated contact force between the clapper and the lip",
+   "caption": "Demonstration I at the clapper's strike: the struck bell's wall displacement and the calculated contact force between the clapper and the lip",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open the Electric Bell's reference configuration",
+     "params": {
+      "path": "examples/conversion/electric-bell.resonant"
+     },
+     "timeoutSeconds": 60,
+     "narration": "This is the Electric Bell. A hand bell is struck, and we follow its sound into an electrical circuit.",
+     "caption": {
+      "text": "Opening the project starts the calculation in the background: the bell's modes and the strike, then its sound and the chain it drives",
+      "provenance": "computed"
+     },
+     "notes": "The bell's modes and the strike take about a second; its sound (a full-wave run per partial) about forty seconds on six threads. Both start when the project opens, so the system and the strike are narrated while the sound is calculated.",
+     "expect": {
+      "object": "ex-bell-piezo"
+     }
+    },
+    {
+     "id": "stage",
+     "action": "workspace",
+     "description": "The viewport alone",
+     "params": {
+      "panel": "viewport",
+      "only": true,
+      "docks": [],
+      "windowSize": [
+       1920,
+       1080
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "prepare",
+     "action": "bell",
+     "description": "The calculation (already running since the project opened)",
+     "params": {
+      "op": "prepare"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "await-bell",
+     "action": "bell",
+     "description": "The bell's modes and the strike are in",
+     "params": {
+      "op": "await",
+      "part": "preview"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "overview",
+     "action": "bell",
+     "description": "The whole system",
+     "params": {
+      "op": "show",
+      "scene": "overview",
+      "field": 0.0,
+      "clock": "strike",
+      "time": -0.006,
+      "camera": {
+       "yaw": -80,
+       "pitch": 10,
+       "distance": 0.52,
+       "target": [
+        -0.04,
+        0.0,
+        0.085
+       ]
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "establish",
+     "action": "bell",
+     "description": "Establishing shot",
+     "params": {
+      "op": "play",
+      "clock": "strike",
+      "seconds": 12.8,
+      "from": -0.006,
+      "to": -0.006,
+      "camera": {
+       "yaw": -92,
+       "pitch": 8,
+       "distance": 0.46,
+       "target": [
+        -0.04,
+        0.0,
+        0.085
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "A small bronze hand bell hangs above a wall, its steel clapper inside. In the wall is a Helmholtz resonator, and in its cavity a piezoelectric cantilever, wired to a resistor.",
+     "caption": {
+      "text": "An illustrative bronze hand bell, 100 mm across the lip, with a 7.1 g steel clapper; a Helmholtz resonator in the wall; a brass and PZT-5A cantilever; a 36 kΩ load",
+      "provenance": "idealized"
+     }
+    },
+    {
+     "id": "fidelity",
+     "action": "bell",
+     "description": "The model and its fidelity",
+     "params": {
+      "op": "play",
+      "clock": "strike",
+      "seconds": 9.3,
+      "from": -0.006,
+      "to": -0.006,
+      "camera": {
+       "yaw": -88,
+       "pitch": 16,
+       "distance": 0.17,
+       "target": [
+        0.015,
+        0.0,
+        -0.018
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Everything you will see and hear is calculated now: the bell's vibration from its finite-element modes, and its sound from a full-wave solution of the air.",
+     "caption": {
+      "text": "Fidelity: the bell's shell modes (20-node elements), a Hertz strike; its sound full-wave per partial, with its grid uncertainty; a lumped resonator; a reduced-order cantilever",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "strike-show",
+     "action": "bell",
+     "description": "The strike",
+     "params": {
+      "op": "show",
+      "scene": "strike",
+      "clock": "strike",
+      "time": -0.006,
+      "camera": {
+       "yaw": -96,
+       "pitch": 8,
+       "distance": 0.34,
+       "target": [
+        -0.085,
+        0.0,
+        0.15
+       ]
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "approach",
+     "action": "bell",
+     "description": "The clapper swings in",
+     "params": {
+      "op": "play",
+      "clock": "strike",
+      "seconds": 5.0,
+      "from": -0.006,
+      "to": 0.0,
+      "camera": {
+       "yaw": -92,
+       "pitch": 5,
+       "distance": 0.31,
+       "target": [
+        -0.085,
+        0.0,
+        0.15
+       ]
+      },
+      "says": [
+       {
+        "key": "clapper.speed",
+        "value": 1.0,
+        "unit": "m/s",
+        "digits": 2
+       }
+      ]
+     },
+     "timeoutSeconds": 120,
+     "narration": "The clapper swings in at 1 metre per second and meets the inside of the lip.",
+     "caption": {
+      "text": "The strike's record: the clapper's stated speed at contact; slow motion",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "contact",
+     "action": "bell",
+     "description": "The contact",
+     "params": {
+      "op": "play",
+      "clock": "strike",
+      "seconds": 13.6,
+      "from": 0.0,
+      "to": 6e-05,
+      "camera": {
+       "yaw": -90,
+       "pitch": 4,
+       "distance": 0.29,
+       "target": [
+        -0.085,
+        0.0,
+        0.15
+       ]
+      },
+      "says": [
+       {
+        "key": "strike.contact",
+        "value": 45.1,
+        "unit": "us",
+        "digits": 3
+       },
+       {
+        "key": "strike.force.peak",
+        "value": 454,
+        "unit": "N",
+        "digits": 3
+       },
+       {
+        "key": "strike.share.bell",
+        "value": 68,
+        "unit": "%",
+        "digits": 2
+       }
+      ]
+     },
+     "timeoutSeconds": 120,
+     "narration": "The contact lasts 45.1 microseconds. The force peaks at 454 newtons, and 68 percent of the clapper's energy passes into the bell.",
+     "caption": {
+      "text": "Hertz contact of the ball on the lip, integrated with the bell's 24 lowest modes; elastic, its energy balance closed",
+      "provenance": "computed"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "metamaterial-graded-lens.png",
+   "page": "opt.metamaterials",
+   "title": "A graded rod lens focusing sound",
+   "description": "EFM-1, a slab of aluminium rods whose radius is graded from the axis, focusing a 5 kHz wave: the instantaneous pressure, calculated when the demonstration runs",
+   "caption": "EFM-1, a slab of aluminium rods whose radius is graded from the axis, focusing a 5 kHz wave: the instantaneous pressure, calculated when the demonstration runs",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open EFM-1, the energy-focusing metamaterial",
+     "params": {
+      "path": "examples/metamaterials/f-energy-focusing-lens.resonant",
+      "copyToRunDirectory": true
+     },
+     "timeoutSeconds": 120,
+     "narration": "This is an energy-focusing metamaterial: a flat slab of aluminium rods standing in air, built to gather a sound wave into a focus. Everything shown is calculated while the demonstration runs.",
+     "caption": {
+      "text": "The example project: a slab of rigid rods in air, with a uniform slab of the same rods as its reference geometry. Simulation-based; nothing measured.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "calculate",
+     "action": "animate",
+     "description": "Start both three-dimensional runs in the background, the engineered configuration first",
+     "params": {
+      "op": "prepare",
+      "backend": "fastest",
+      "wait": false
+     },
+     "timeoutSeconds": 120,
+     "notes": "The three-dimensional runs of the graded lens and of the uniform slab start here and run in the background while the structure and the plane calculations are shown; the incoming-wave scene awaits the first of them only if it is not ready."
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "The viewport and the scene",
+     "params": {
+      "panel": "viewport",
+      "docks": [
+       "scene"
+      ]
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "structure",
+     "action": "camera",
+     "description": "Scene 1 - the structure",
+     "params": {
+      "yaw": -62,
+      "pitch": 24,
+      "distance": 0.62,
+      "target": [
+       0.1,
+       0.0,
+       0.0
+      ],
+      "grid": false
+     },
+     "timeoutSeconds": 120,
+     "narration": "The slab stands between a plane of small sound sources on the left and the space where the energy is to be gathered on the right. Its faces are flat: nothing about its outline would focus a wave.",
+     "caption": {
+      "text": "The structure as it is in the project: rods, sources, the target marker and the simulated volume.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "inside",
+     "action": "camera",
+     "description": "Scene 2 - the internal geometry, from above",
+     "params": {
+      "yaw": -90,
+      "pitch": 89,
+      "distance": 0.36,
+      "target": [
+       0.1,
+       0.0,
+       0.0
+      ]
+     },
+     "timeoutSeconds": 120,
+     "narration": "Seen from above, the slab is a lattice of rods. They are thickest on the axis and become thinner towards both edges, row by row.",
+     "caption": {
+      "text": "The rods of the graded lens seen along their length; the radius falls from the axis to the edges.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "cell",
+     "action": "run",
+     "description": "Scene 3 - the material architecture: the band structure of the cell on the axis",
+     "params": {
+      "what": "structure.analyze",
+      "structure": "efm-cell",
+      "curve": "band1"
+     },
+     "timeoutSeconds": 300,
+     "narration": "Each cell is much smaller than the wavelength. At the operating frequency the cell's first band is still straight: the wave crosses the rods as one smooth, slower medium.",
+     "caption": {
+      "text": "The band structure of the axis cell by the plane-wave Bloch analysis in this run (the rod as a dense fluid). Simulation-based; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "cell-gap",
+     "action": "verify",
+     "description": "The operating frequency lies below the cell's first gap",
+     "params": {
+      "step": "cell",
+      "pointer": "/metrics/gap.directional.lower",
+      "unit": "Hz",
+      "min": 5000.0,
+      "description": "the first gap along the propagation direction lies above the operating frequency"
+     },
+     "timeoutSeconds": 120,
+     "narration": "The first gap, where the lattice starts to reflect, lies well above the operating frequency.",
+     "caption": {
+      "text": "The first gap along the propagation direction from the band structure of this run. Simulation-based; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "architecture",
+     "action": "run",
+     "description": "The lens's design index row by row, and its steady field in the plane",
+     "params": {
+      "what": "structure.analyze",
+      "structure": "efm-lens",
+      "curve": "designIndex"
+     },
+     "timeoutSeconds": 300,
+     "narration": "From how much of each cell is rod, the design gives every row an index: highest on the axis and falling towards the edges. That graded index, not the outline, is what is meant to focus the wave.",
+     "caption": {
+      "text": "The design index across the lens from the rods' filling (long-wave relation), and the lens's steady field from the full-wave solver in this run. Simulation-based; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "lens-field",
+     "action": "run",
+     "description": "The lens's steady field in the plane, with every dataset for the visualization",
+     "params": {
+      "what": "metamaterial.focus",
+      "structure": "efm-lens",
+      "as": "lens"
+     },
+     "timeoutSeconds": 300,
+     "narration": "The full-wave solver resolves every rod on its grid. In the plane through the middle of the rods it calculates the steady field with the lens and without it.",
+     "caption": {
+      "text": "Calculated in this run: the two-dimensional steady field of the full-wave solver, the rods resolved; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "material-map",
+     "action": "layers",
+     "description": "A clean layer stack",
+     "params": {
+      "op": "clear"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "material-layer",
+     "action": "layers",
+     "description": "The solver's material map",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "material",
+       "name": "material",
+       "technique": "color-map",
+       "dataset": "metamaterial/lens/material",
+       "scale": {
+        "colorMap": "categories",
+        "opacity": 1.0
+       }
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "This is the material map the solver computes with, cell by cell: the rods, and the air around them. None of the rods resonates: the slab holds rods and air, and no resonant inclusion.",
+     "caption": {
+      "text": "The material of each cell of the two-dimensional run. Calculated in this run.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "clear-plane",
+     "action": "layers",
+     "description": "The plane layers put away for the three-dimensional run",
+     "params": {
+      "op": "clear"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "stage",
+     "action": "workspace",
+     "description": "The viewport alone",
+     "params": {
+      "panel": "viewport",
+      "only": true,
+      "docks": [],
+      "windowSize": [
+       1920,
+       1080
+      ]
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "ready",
+     "action": "animate",
+     "description": "The engineered configuration's three-dimensional run",
+     "params": {
+      "op": "await",
+      "configurations": [
+       "engineered"
+      ]
+     },
+     "timeoutSeconds": 3600,
+     "notes": "Waits only if the run started at the beginning is not finished yet."
+    },
+    {
+     "id": "present",
+     "action": "animate",
+     "description": "The three-dimensional run of the graded lens",
+     "params": {
+      "op": "present",
+      "mode": "cinematic",
+      "configuration": "engineered",
+      "layout": "single",
+      "quantity": "pressure",
+      "field": true,
+      "materialOpacity": 0.85,
+      "cutAway": false,
+      "crossSection": false,
+      "timeMs": 0.0,
+      "camera": {
+       "yaw": -70,
+       "pitch": 22,
+       "distance": 0.62,
+       "target": [
+        0.16,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "incoming",
+     "action": "animate",
+     "description": "Scene 4 - the incoming wave",
+     "params": {
+      "op": "play",
+      "seconds": 9.0,
+      "fromFraction": 0.0,
+      "toEvent": "arrival:efm-probe-front",
+      "camera": {
+       "yaw": -78,
+       "pitch": 20,
+       "distance": 0.55,
+       "target": [
+        0.1,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "narration": "A burst of sound leaves the plane of sources. Its wavefronts are flat as it travels towards the slab.",
+     "caption": {
+      "text": "Instantaneous pressure of the three-dimensional run; warm is positive, cool is negative. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "cut",
+     "action": "animate",
+     "description": "Cut the volume open",
+     "params": {
+      "op": "present",
+      "cutAway": true
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "through",
+     "action": "animate",
+     "description": "Scene 5 - propagation through the structure",
+     "params": {
+      "op": "play",
+      "seconds": 12.0,
+      "fromEvent": "arrival:efm-probe-front",
+      "toEvent": "arrival:efm-probe-behind",
+      "camera": {
+       "yaw": -90,
+       "pitch": 35,
+       "distance": 0.4,
+       "target": [
+        0.1,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "narration": "Inside the slab the wave is slowest where the rods are thickest, on the axis. The middle of each wavefront falls behind its edges, and the fronts curve. No rod rings: no local resonance takes part, the rods are rigid.",
+     "caption": {
+      "text": "The volume cut open through the lens. Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "close-up",
+     "action": "animate",
+     "description": "Close the volume again",
+     "params": {
+      "op": "present",
+      "cutAway": false
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "focusing",
+     "action": "animate",
+     "description": "Scene 6 - focusing",
+     "params": {
+      "op": "play",
+      "seconds": 12.0,
+      "fromEvent": "arrival:efm-probe-behind",
+      "toEvent": "target-peak",
+      "camera": {
+       "yaw": -108,
+       "pitch": 24,
+       "distance": 0.42,
+       "target": [
+        0.2,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "narration": "Behind the slab the curved wavefronts converge. Because the rods are graded across the rows only, the energy gathers along a line parallel to the rods rather than at a point.",
+     "caption": {
+      "text": "Calculated in this run: the three-dimensional full-wave run, the rods resolved; nothing measured.",
+      "provenance": "computed"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "resonant-pendulum-motion.png",
+   "page": "ui.resonant-pendulum-demo",
+   "title": "The resonant pendulum in motion",
+   "description": "Two pendulums on one torsion rod, swinging as calculated, with their angles over time",
+   "caption": "Two pendulums on one torsion rod, swinging as calculated, with their angles over time",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open the resonant pendulum",
+     "params": {
+      "path": "examples/mechanics/i-resonant-pendulum.resonant"
+     },
+     "timeoutSeconds": 60,
+     "narration": "This is the resonant pendulum: two pendulums joined by a twisting steel rod. We follow how they move, how energy passes between them, how they resonate and how damping ends the motion.",
+     "caption": {
+      "text": "Opening the project starts the calculation in the background: the modes, the free, damped and driven motions and a resonance sweep",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "stage",
+     "action": "workspace",
+     "description": "The viewport alone",
+     "params": {
+      "panel": "viewport",
+      "only": true,
+      "docks": [],
+      "windowSize": [
+       1920,
+       1080
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "prepare",
+     "action": "pendulum",
+     "description": "The calculation (started when the project opened)",
+     "params": {
+      "op": "prepare"
+     },
+     "timeoutSeconds": 120,
+     "caption": {
+      "text": "Calculated in this run from the apparatus and the project's materials: the modes, six motions and the resonance sweep; nothing measured",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "geometry",
+     "action": "pendulum",
+     "description": "The apparatus",
+     "params": {
+      "op": "show",
+      "scene": "geometry",
+      "run": "free",
+      "time": 0.0,
+      "camera": {
+       "yaw": -55,
+       "pitch": 18,
+       "distance": 1.8,
+       "target": [
+        0.24,
+        0.17,
+        0.42
+       ]
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "geometry-orbit",
+     "action": "pendulum",
+     "description": "Around the apparatus",
+     "params": {
+      "op": "play",
+      "scene": "geometry",
+      "run": "free",
+      "from": 0.0,
+      "to": 0.0,
+      "seconds": 7.0,
+      "camera": {
+       "yaw": -68,
+       "pitch": 30,
+       "distance": 1.9,
+       "target": [
+        0.28,
+        0.11,
+        0.4
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Two identical steel spheres hang on light arms, clamped side by side on one thin steel rod. The rod can twist between the clamps, and that twist is the only thing joining the two pendulums.",
+     "caption": {
+      "text": "Steel spheres on light arms, clamped on a thin steel rod; the rod's twist couples them. Masses, coupling and drag follow from the geometry and the project's materials",
+      "provenance": "idealized"
+     }
+    },
+    {
+     "id": "initial",
+     "action": "pendulum",
+     "description": "The initial state",
+     "params": {
+      "op": "show",
+      "scene": "initial",
+      "run": "free",
+      "time": 0.0,
+      "camera": {
+       "yaw": -48,
+       "pitch": 14,
+       "distance": 1.35,
+       "target": [
+        0.16,
+        0.15,
+        0.36
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "At the start, the first pendulum is held out to one side and the second is held hanging straight down. The energy is stored in the raised sphere, and a little in the twisted rod.",
+     "caption": {
+      "text": "The initial state of the calculated release: its energy from the model, both pendulums at rest",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "excitation",
+     "action": "pendulum",
+     "description": "The release",
+     "params": {
+      "op": "play",
+      "scene": "excitation",
+      "run": "free",
+      "from": 0.0,
+      "to": 1.2,
+      "seconds": 4.0,
+      "trail": 2.5
+     },
+     "timeoutSeconds": 120,
+     "narration": "Both are let go together. That release is the whole excitation: no force acts on them afterwards.",
+     "caption": {
+      "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "motion",
+     "action": "pendulum",
+     "description": "The motion",
+     "params": {
+      "op": "play",
+      "scene": "motion",
+      "run": "free",
+      "from": 1.2,
+      "to": 11.0,
+      "seconds": 9.8,
+      "trail": 2.5,
+      "camera": {
+       "yaw": -55,
+       "pitch": 18,
+       "distance": 1.8,
+       "target": [
+        0.24,
+        0.17,
+        0.42
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "The first pendulum swings. Its traced path shows each arc; slowly, the second one begins to swing as well.",
+     "caption": {
+      "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+      "provenance": "computed"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "living-wave-engine-focus.png",
+   "page": "acoustics.living-wave-engine",
+   "title": "The Living Wave Engine at the focus",
+   "description": "LWE-1: an ultrasonic burst after crossing the graded sphere, gathered at the target, with the uniform sphere beside it",
+   "caption": "LWE-1: an ultrasonic burst after crossing the graded sphere, gathered at the target, with the uniform sphere beside it",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open the LWE-1 reference study",
+     "params": {
+      "path": "examples/living_wave_engine/lwe-1.resonant"
+     },
+     "timeoutSeconds": 60,
+     "narration": "This is the Living Wave Engine: one wave, one sphere, and two ways of building that sphere.",
+     "expect": {
+      "object": "lwe-graded"
+     }
+    },
+    {
+     "id": "calculate",
+     "action": "animate",
+     "description": "Start both calculations in the background, the engineered configuration first",
+     "params": {
+      "op": "prepare",
+      "backend": "fastest",
+      "wait": false
+     },
+     "timeoutSeconds": 60,
+     "notes": "Both configurations are calculated in the background from here on, the engineered one first; nobody waits for a progress bar. A repeated run in the same session takes them from the session's cache, and the overlay says so."
+    },
+    {
+     "id": "stage",
+     "action": "workspace",
+     "description": "The viewport alone",
+     "params": {
+      "panel": "viewport",
+      "only": true,
+      "docks": [],
+      "windowSize": [
+       1920,
+       1080
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "set-up",
+     "action": "animate",
+     "description": "The set-up, while the solver works",
+     "params": {
+      "op": "move",
+      "seconds": 16.5,
+      "camera": {
+       "yaw": -95,
+       "pitch": 14,
+       "distance": 0.21,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "Two full-wave simulations on one grid: the graded lens and a uniform sphere of the same mass",
+      "provenance": "computed"
+     },
+     "narration": "The full-wave solver calculates this experiment twice, on one grid: once for the graded lens and once for a uniform sphere of the same mass. It runs in the background while we look at the set-up."
+    },
+    {
+     "id": "ready",
+     "action": "animate",
+     "description": "The engineered configuration's result",
+     "params": {
+      "op": "await",
+      "configurations": [
+       "engineered"
+      ]
+     },
+     "timeoutSeconds": 3600,
+     "notes": "Waits only if the engineered calculation is not finished yet (a machine without CUDA); the overlay then says what it waits for."
+    },
+    {
+     "id": "material",
+     "action": "animate",
+     "description": "The engineered material on its own",
+     "params": {
+      "mode": "cinematic",
+      "configuration": "engineered",
+      "layout": "single",
+      "quantity": "pressure",
+      "field": false,
+      "materialOpacity": 0.85,
+      "cutAway": false,
+      "crossSection": false,
+      "timeMs": 0.0,
+      "camera": {
+       "yaw": -55,
+       "pitch": 24,
+       "distance": 0.33,
+       "target": [
+        0,
+        0,
+        0
+       ]
+      },
+      "op": "present"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "establish",
+     "action": "animate",
+     "description": "Establishing shot: the whole experiment",
+     "params": {
+      "op": "play",
+      "seconds": 14.5,
+      "camera": {
+       "yaw": -105,
+       "pitch": 16,
+       "distance": 0.25,
+       "target": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "A 50 mm sphere of ten concentric layers in air; a point source on the left, the target region on the right",
+      "provenance": "idealized"
+     },
+     "narration": "The engineered object is a sphere built from concentric layers. Each layer is an idealized material in which sound travels at its own speed: slowest at the centre, almost like air at the surface."
+    },
+    {
+     "id": "open-up",
+     "action": "animate",
+     "description": "Cut the sphere open",
+     "params": {
+      "cutAway": true,
+      "op": "present"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "inside",
+     "action": "animate",
+     "description": "Look inside: the graded layers",
+     "params": {
+      "op": "play",
+      "seconds": 8.5,
+      "camera": {
+       "yaw": -90,
+       "pitch": 8,
+       "distance": 0.11,
+       "target": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "Refractive index from 1.41 at the centre to 1.05 at the surface (a Luneburg profile in ten layers)",
+      "provenance": "idealized"
+     },
+     "narration": "Cut open, the grading is visible. This is the solver's own material map, cell by cell, not a drawing."
+    },
+    {
+     "id": "all-ready",
+     "action": "animate",
+     "description": "Both results, before the field is shown on one colour scale",
+     "params": {
+      "op": "await"
+     },
+     "timeoutSeconds": 3600
+    },
+    {
+     "id": "close-up",
+     "action": "animate",
+     "description": "Close the sphere and show the field",
+     "params": {
+      "cutAway": false,
+      "field": true,
+      "materialOpacity": 0.4,
+      "op": "present"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "source",
+     "action": "animate",
+     "description": "Move to the source",
+     "params": {
+      "op": "play",
+      "seconds": 4.0,
+      "camera": {
+       "yaw": -70,
+       "pitch": 14,
+       "distance": 0.11,
+       "target": [
+        -0.045,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "narration": "On the left sits a small source."
+    },
+    {
+     "id": "generation",
+     "action": "animate",
+     "description": "Wave generation",
+     "params": {
+      "op": "play",
+      "seconds": 9.0,
+      "fromFraction": 0.0,
+      "toFraction": 0.1
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "The source emits six cycles at 40 kHz; warm is positive pressure, cool is negative",
+      "provenance": "computed"
+     },
+     "narration": "It emits a short burst of ultrasound. Every wavefront you see is a time step the solver recorded."
+    },
+    {
+     "id": "approach",
+     "action": "animate",
+     "description": "Follow the wave to the sphere",
+     "params": {
+      "op": "play",
+      "seconds": 5.0,
+      "fromFraction": 0.1,
+      "toEvent": "arrival:lwe-probe-entry",
+      "camera": {
+       "yaw": -98,
+       "pitch": 18,
+       "distance": 0.17,
+       "target": [
+        -0.012,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "The spherical wavefronts reach the surface of the lens",
+      "provenance": "computed"
+     },
+     "narration": "The wavefronts spread as spheres and reach the lens."
+    },
+    {
+     "id": "cut-for-entry",
+     "action": "animate",
+     "description": "Cut away the near half",
+     "params": {
+      "cutAway": true,
+      "op": "present"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "penetration",
+     "action": "animate",
+     "description": "Inside the material",
+     "params": {
+      "op": "play",
+      "seconds": 17.0,
+      "fromEvent": "arrival:lwe-probe-entry",
+      "toEvent": "arrival:lwe-probe-exit",
+      "camera": {
+       "yaw": -90,
+       "pitch": 10,
+       "distance": 0.105,
+       "target": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "Inside, the wavefronts slow down most near the centre and flatten",
+      "provenance": "computed"
+     },
+     "narration": "Inside the material the wave slows down, most of all near the centre. The fronts that arrived bulging outward are bent flat, then inward."
+    },
+    {
+     "id": "close-again",
+     "action": "animate",
+     "description": "The whole sphere again",
+     "params": {
+      "cutAway": false,
+      "op": "present"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "focusing",
+     "action": "animate",
+     "description": "The transformed wave converges",
+     "params": {
+      "op": "play",
+      "seconds": 16.0,
+      "fromEvent": "arrival:lwe-probe-exit",
+      "toEvent": "target-peak",
+      "camera": {
+       "yaw": -112,
+       "pitch": 16,
+       "distance": 0.13,
+       "target": [
+        0.034,
+        0,
+        0
+       ]
+      }
+     },
+     "timeoutSeconds": 600,
+     "caption": {
+      "text": "Behind the lens the wave converges; the solver finds where",
+      "provenance": "computed"
+     },
+     "narration": "Behind the lens the wave no longer spreads. It converges, and the pressure climbs to a maximum that nobody placed there: the solver found it."
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "matter-fabricator-assembly.png",
+   "page": "ui.matter-fabricator-studio",
+   "title": "Particles arranged by sound",
+   "description": "Demonstration W's third act: particles held in the nodes of a calculated acoustic field above the source array",
+   "caption": "Demonstration W's third act: particles held in the nodes of a calculated acoustic field above the source array",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open Demo W's project",
+     "params": {
+      "path": "examples/fabricator/demo-w.resonant"
+     },
+     "timeoutSeconds": 60,
+     "narration": "Can vibration arrange matter? In three experiments, sound and vibration move sand, water and tiny beads, and every one of them is calculated now, by the models of this project.",
+     "caption": {
+      "text": "Opening the project: its five experiments are calculated in this run; no result is stored with the demonstration",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "stage",
+     "action": "workspace",
+     "description": "The viewport alone",
+     "params": {
+      "panel": "viewport",
+      "only": true,
+      "docks": [],
+      "windowSize": [
+       1920,
+       1080
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "prepare",
+     "action": "fabricator",
+     "description": "Start every experiment's calculation in the background",
+     "params": {
+      "op": "prepare"
+     },
+     "timeoutSeconds": 60,
+     "caption": {
+      "text": "Calculating in the background: two plates with their grains, a singing bowl with water at two of its modes, and the assembly of a cube of beads",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "plate",
+     "action": "fabricator",
+     "description": "The plate, the mode and the sand",
+     "params": {
+      "op": "show",
+      "experiment": "plate-square",
+      "time": "start",
+      "quantities": [
+       "mode",
+       "drive frequency",
+       {
+        "name": "Young's modulus",
+        "label": "Young's modulus (steel)"
+       },
+       "density",
+       "plate thickness",
+       {
+        "name": "grains in the nodal band at the end",
+        "label": "grains in the nodal band at the end",
+        "percent": true
+       },
+       {
+        "name": "plate area in the nodal band",
+        "label": "plate area in the nodal band",
+        "percent": true
+       }
+      ],
+      "title": "Act I   Geometry emerges from sound",
+      "subtitle": "a square steel plate held at its centre, its edges free, sand scattered evenly",
+      "camera": {
+       "yaw": -90,
+       "pitch": 62,
+       "zoom": 0.85,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 300,
+     "narration": "A thin steel plate is held at its centre, and sand is scattered evenly over it. The plate is driven at one of its own natural frequencies: the colours show how hard each point is shaken, and the dark lines are where it barely moves.",
+     "caption": {
+      "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "plate-emerges",
+     "action": "fabricator",
+     "description": "The grains gather",
+     "params": {
+      "op": "play",
+      "from": "start",
+      "to": "end",
+      "seconds": 14.0,
+      "camera": {
+       "yaw": -90,
+       "pitch": 88,
+       "zoom": 0.85,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Wherever the plate shakes a grain harder than gravity holds it, the grain is thrown and lands somewhere else. Only where the plate stays still does it come to rest. Nobody draws the pattern: it gathers, grain by grain.",
+     "caption": {
+      "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "plate-close",
+     "action": "fabricator",
+     "description": "A close-up of the pattern",
+     "params": {
+      "op": "show",
+      "experiment": "plate-square",
+      "time": "end",
+      "quantities": [
+       "mode",
+       "drive frequency",
+       {
+        "name": "Young's modulus",
+        "label": "Young's modulus (steel)"
+       },
+       "density",
+       "plate thickness",
+       {
+        "name": "grains in the nodal band at the end",
+        "label": "grains in the nodal band at the end",
+        "percent": true
+       },
+       {
+        "name": "plate area in the nodal band",
+        "label": "plate area in the nodal band",
+        "percent": true
+       }
+      ],
+      "title": "Act I   Geometry emerges from sound",
+      "subtitle": "the grains lie on the plate's nodal lines",
+      "camera": {
+       "yaw": -70,
+       "pitch": 55,
+       "zoom": 2.2,
+       "target": [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 60,
+     "narration": "Close up, the sand lies along the lines where the plate does not move: the nodal lines of this mode, made visible.",
+     "caption": {
+      "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "plate-2",
+     "action": "fabricator",
+     "description": "Another plate",
+     "params": {
+      "op": "show",
+      "experiment": "plate-disc",
+      "time": "start",
+      "quantities": [
+       "mode",
+       "drive frequency",
+       {
+        "name": "Young's modulus",
+        "label": "Young's modulus (steel)"
+       },
+       "density",
+       "plate thickness",
+       {
+        "name": "grains in the nodal band at the end",
+        "label": "grains in the nodal band at the end",
+        "percent": true
+       },
+       {
+        "name": "plate area in the nodal band",
+        "label": "plate area in the nodal band",
+        "percent": true
+       }
+      ],
+      "title": "Act I   Another geometry, another frequency",
+      "subtitle": "the same sand on a plate of another outline, driven at another of its modes",
+      "camera": {
+       "yaw": -90,
+       "pitch": 62,
+       "zoom": 0.85,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 300,
+     "narration": "Change the outline of the plate and the frequency of the drive, and the plate vibrates in another way.",
+     "caption": {
+      "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "plate-2-emerges",
+     "action": "fabricator",
+     "description": "Another pattern gathers",
+     "params": {
+      "op": "play",
+      "from": "start",
+      "to": "end",
+      "seconds": 12.0,
+      "camera": {
+       "yaw": -90,
+       "pitch": 88,
+       "zoom": 0.85,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "The same sand finds a different pattern. The geometry and the frequency decide it, and the model predicts it.",
+     "caption": {
+      "text": "Computed in this run: the plate's mode and response (Kirchhoff plate model); the grains moved by the calculated deflection (reduced hop-diffusion model); collisions between grains are not calculated",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "bowl",
+     "action": "fabricator",
+     "description": "The bowl and its water",
+     "params": {
+      "op": "show",
+      "experiment": "bowl-second",
+      "time": "start",
+      "quantities": [
+       "singing mode",
+       "dry frequency",
+       "frequency with water",
+       "rim amplitude",
+       "waterline amplitude",
+       "surface wavelength",
+       "wave steepness k A",
+       {
+        "name": "Faraday onset (rim amplitude)",
+        "label": "onset of Faraday waves (rim)"
+       },
+       {
+        "name": "power into the waves",
+        "label": "power into the waves"
+       }
+      ],
+      "title": "Act II   Water responds to vibration",
+      "subtitle": "a bronze singing bowl holding water, ringing at its singing mode",
+      "camera": {
+       "zoom": 0.9,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 300,
+     "narration": "A bronze singing bowl, partly filled with water, is set ringing at its singing mode. The colours on its wall show the wall moving in and out; the colours on the water show its surface rising and falling.",
+     "caption": {
+      "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "bowl-rings",
+     "action": "fabricator",
+     "description": "Wall and water together",
+     "params": {
+      "op": "play",
+      "from": "start",
+      "to": "end",
+      "seconds": 10.0,
+      "camera": {
+       "yaw": -150,
+       "pitch": 40,
+       "zoom": 1.0,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Where the wall moves outward, the water's edge follows it, and waves run in towards the middle. The vibration of the bowl is passed to the water at the waterline.",
+     "caption": {
+      "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "bowl-third",
+     "action": "fabricator",
+     "description": "A higher mode",
+     "params": {
+      "op": "show",
+      "experiment": "bowl-third",
+      "time": "start",
+      "quantities": [
+       "singing mode",
+       "dry frequency",
+       "frequency with water",
+       "rim amplitude",
+       "waterline amplitude",
+       "surface wavelength",
+       "wave steepness k A",
+       {
+        "name": "Faraday onset (rim amplitude)",
+        "label": "onset of Faraday waves (rim)"
+       },
+       {
+        "name": "power into the waves",
+        "label": "power into the waves"
+       }
+      ],
+      "title": "Act II   A higher singing mode",
+      "subtitle": "the same bowl and water, ringing at its next singing mode",
+      "camera": {
+       "yaw": -120,
+       "pitch": 45,
+       "zoom": 1.0,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 300,
+     "narration": "Driven at a higher frequency, the bowl rings in its next singing mode. Its wall now bends in six lobes, and the water's surface becomes more intricate.",
+     "caption": {
+      "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "bowl-third-rings",
+     "action": "fabricator",
+     "description": "More complex waves",
+     "params": {
+      "op": "play",
+      "from": "start",
+      "to": "end",
+      "seconds": 10.0,
+      "camera": {
+       "yaw": -120,
+       "pitch": 72,
+       "zoom": 1.0,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "caption": {
+      "text": "Computed in this run: the bowl's singing mode (revolved shell model) and the water's surface waves driven by the calculated wall (reduced capillary-gravity model)",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "bowl-limits",
+     "action": "fabricator",
+     "description": "What is not calculated",
+     "params": {
+      "op": "show",
+      "experiment": "bowl-third",
+      "time": "end",
+      "quantities": [
+       "singing mode",
+       "dry frequency",
+       "frequency with water",
+       "rim amplitude",
+       "waterline amplitude",
+       "surface wavelength",
+       "wave steepness k A",
+       {
+        "name": "Faraday onset (rim amplitude)",
+        "label": "onset of Faraday waves (rim)"
+       },
+       {
+        "name": "power into the waves",
+        "label": "power into the waves"
+       }
+      ],
+      "title": "Act II   Where the model stops",
+      "subtitle": "the onset of nonlinear waves is calculated; droplets are not"
+     },
+     "timeoutSeconds": 60,
+     "narration": "Driven harder, these waves would steepen, break and throw droplets into the air. The model calculates the drive at which that begins, but not the droplets themselves, so none are shown.",
+     "caption": {
+      "text": "Droplets, jets and breaking waves are not calculated (no fluid dynamics in Resonant): the onset of nonlinear waves is computed, and the drive stays below it",
+      "provenance": "idealized"
+     }
+    },
+    {
+     "id": "assembly",
+     "action": "fabricator",
+     "description": "The acoustic workspace and the cloud",
+     "params": {
+      "op": "show",
+      "experiment": "vma-1",
+      "time": "start",
+      "quantities": [
+       "frequency",
+       "elements",
+       "particles",
+       "placed within the tolerance",
+       "largest position error",
+       "assembly time",
+       "placed after the reconfiguration",
+       "largest error after the reconfiguration",
+       "geometric deviation",
+       "stability after the field is off"
+      ],
+      "title": "Act III   Sound assembles matter",
+      "subtitle": "two opposed arrays of ultrasonic sources, and a disordered cloud of polystyrene beads",
+      "camera": {
+       "yaw": -125,
+       "pitch": 18,
+       "zoom": 1.4,
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 400,
+     "narration": "Between two arrays of ultrasonic loudspeakers hangs a disordered cloud of tiny polystyrene beads. Nothing holds them yet.",
+     "caption": {
+      "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "assembly-capture",
+     "action": "fabricator",
+     "description": "The field takes hold and carries the beads",
+     "params": {
+      "op": "play",
+      "from": "capture",
+      "to": "move",
+      "seconds": 12.0,
+      "hide": [
+       "force"
+      ],
+      "camera": {
+       "yaw": -100,
+       "pitch": 20,
+       "distance": 0.075,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "The field is switched on. At every instant it is designed so that each bead sits in a trap, and the traps carry the beads towards the corners of a cube.",
+     "caption": {
+      "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "assembly-hold",
+     "action": "fabricator",
+     "description": "A lattice",
+     "params": {
+      "op": "play",
+      "from": "hold",
+      "to": "hold",
+      "seconds": 4.0,
+      "hide": [
+       "force",
+       "arrays"
+      ],
+      "camera": {
+       "yaw": -45,
+       "pitch": 22,
+       "distance": 0.045,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "at": [
+        0.42,
+        0.64
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "A three-dimensional lattice has formed: eight beads at the corners of a cube, one wavelength of the sound across.",
+     "caption": {
+      "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "assembly-turn",
+     "action": "fabricator",
+     "description": "The field changes; the cube turns",
+     "params": {
+      "op": "play",
+      "from": "reconfigure",
+      "to": "hold reconfigured",
+      "seconds": 10.0,
+      "camera": {
+       "yaw": -25,
+       "pitch": 22,
+       "distance": 0.045,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "at": [
+        0.42,
+        0.64
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Now the field changes, and the beads rearrange: the whole cube turns an eighth of a turn, held by sound alone.",
+     "caption": {
+      "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "assembly-measured",
+     "action": "fabricator",
+     "description": "The final structure, measured",
+     "params": {
+      "op": "show",
+      "experiment": "vma-1",
+      "time": "ramp down",
+      "quantities": [
+       "frequency",
+       "elements",
+       "particles",
+       "placed within the tolerance",
+       "largest position error",
+       "assembly time",
+       "placed after the reconfiguration",
+       "largest error after the reconfiguration",
+       "geometric deviation",
+       "stability after the field is off"
+      ],
+      "title": "Act III   The final structure",
+      "subtitle": "measured from the calculated trajectories",
+      "hide": [
+       "force",
+       "arrays"
+      ],
+      "camera": {
+       "yaw": -25,
+       "pitch": 22,
+       "distance": 0.045,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "at": [
+        0.42,
+        0.64
+       ]
+      }
+     },
+     "timeoutSeconds": 60,
+     "narration": "The structure is measured from the calculated trajectories: how many beads reached their places, how far each one is from its target, and how closely the whole matches the cube.",
+     "caption": {
+      "text": "Computed in this run: the field of the two arrays designed at every update, the radiation force on each bead (Gor'kov) and the beads' trajectories with drag, gravity and contact; nothing placed",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "assembly-off",
+     "action": "fabricator",
+     "description": "The field is switched off",
+     "params": {
+      "op": "play",
+      "from": "ramp down",
+      "to": "end",
+      "seconds": 6.0,
+      "hide": [
+       "force"
+      ],
+      "title": "Act III   The field is switched off",
+      "subtitle": "the stability of the arrangement: nothing holds the beads",
+      "camera": {
+       "yaw": -30,
+       "pitch": 18,
+       "distance": 0.07,
+       "target": [
+        0.0,
+        0.0,
+        -0.005
+       ],
+       "at": [
+        0.42,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "When the field is switched off, nothing holds the beads, and they begin to fall. This arrangement is temporary: nothing has bonded it, and the model says so.",
+     "caption": {
+      "text": "Computed: the fall after the field is removed (the stability assessment); no consolidation is modelled, so the arrangement is labelled temporary",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "message",
+     "action": "fabricator",
+     "description": "The closing message",
+     "params": {
+      "op": "show",
+      "experiment": "vma-1",
+      "time": "hold reconfigured",
+      "panel": false,
+      "hide": [
+       "force"
+      ],
+      "title": "We have moved from using sound to reveal the hidden geometry of vibration",
+      "subtitle": "to using sound to manipulate and organize physical matter.",
+      "camera": {
+       "yaw": -35,
+       "pitch": 20,
+       "distance": 0.06,
+       "target": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "at": [
+        0.5,
+        0.62
+       ]
+      }
+     },
+     "timeoutSeconds": 60,
+     "narration": "We have moved from using sound to reveal the hidden geometry of vibration to using sound to manipulate and organize physical matter.",
+     "caption": {
+      "text": "We have moved from using sound to reveal the hidden geometry of vibration to using sound to manipulate and organize physical matter.",
+      "provenance": "explanatory"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "architected-matter-panel.png",
+   "page": "concepts.architected-matter",
+   "title": "An architected panel's graded layers",
+   "description": "AP-1 in the Matter panel: the sandwich panel's layers and its graded lattice core, coloured by the property that varies through it",
+   "caption": "AP-1 in the Matter panel: the sandwich panel's layers and its graded lattice core, coloured by the property that varies through it",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open AP-1, the architected sandwich panel",
+     "params": {
+      "path": "examples/matter/k-architected-panel.resonant",
+      "copyToRunDirectory": true
+     },
+     "timeoutSeconds": 120,
+     "narration": "This is an aluminium sandwich panel twenty centimetres long and twelve millimetres thick. Its behaviour does not come from aluminium alone: it comes from how the material is organized inside it.",
+     "caption": {
+      "text": "The example project: one panel, its architecture and two alternatives of it. A design studied by calculation, not a built part.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "The Matter panel beside the viewport",
+     "params": {
+      "panel": "matter",
+      "docks": [
+       "matter"
+      ],
+      "dockWidths": {
+       "matter": 620
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "material",
+     "action": "show",
+     "description": "Scene 1 - the material and its architecture",
+     "params": {
+      "panel": "matter",
+      "tab": "Regions",
+      "architecture": "ap-graded"
+     },
+     "timeoutSeconds": 120,
+     "narration": "The panel is described as an architecture: regions of material, each with its constituents, its process and its role. Two skins carry the bending, a lattice core keeps them apart, and a piezoelectric skin senses strain.",
+     "caption": {
+      "text": "The architecture AP-1 as the project states it: four regions, their materials and processes.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "material-view",
+     "action": "run",
+     "description": "Its three-dimensional body",
+     "params": {
+      "what": "matter.view",
+      "architecture": "ap-graded",
+      "stack": "st-panel",
+      "field": "",
+      "layers": {
+       "regions": true,
+       "layerBoundaries": false,
+       "interfaces": false,
+       "directions": false,
+       "field": false
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "This is the panel as the solver builds it: one body, meshed in quadratic elements, the same body every analysis of this demonstration solves.",
+     "caption": {
+      "text": "The region surfaces of the three-dimensional body of the stack. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "material-camera",
+     "action": "camera",
+     "description": "The whole panel",
+     "params": {
+      "yaw": -20,
+      "pitch": 30,
+      "distance": 0.4,
+      "target": [
+       0.1,
+       0.05,
+       0.0
+      ],
+      "grid": false
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "layers-tab",
+     "action": "show",
+     "description": "Scene 2 - inside the material: layers, lattice and grading",
+     "params": {
+      "panel": "matter",
+      "tab": "Stack",
+      "architecture": "ap-graded",
+      "stack": "st-panel"
+     },
+     "timeoutSeconds": 120,
+     "narration": "Through its thickness the panel is four layers: a one-millimetre lower skin, a ten-millimetre lattice core, a one-millimetre upper skin and a fifth of a millimetre of PZT on top.",
+     "caption": {
+      "text": "The stack: layer, region, thickness. As stated in the project.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "layers-view",
+     "action": "run",
+     "description": "The layer boundaries on the body",
+     "params": {
+      "what": "matter.view",
+      "architecture": "ap-graded",
+      "stack": "st-panel",
+      "field": "",
+      "layers": {
+       "regions": true,
+       "layerBoundaries": true,
+       "interfaces": false,
+       "directions": false,
+       "field": false
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "The lines where one layer meets the next run around the body. The core is not solid aluminium: inside it is a lattice.",
+     "caption": {
+      "text": "Layer boundaries where two layers meet on the outer surface. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "layers-camera",
+     "action": "camera",
+     "description": "Close to its edge",
+     "params": {
+      "yaw": -75,
+      "pitch": 12,
+      "distance": 0.05,
+      "target": [
+       0.03,
+       0.0,
+       0.006
+      ],
+      "grid": false
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "lattice",
+     "action": "run",
+     "description": "The lattice inside the core",
+     "params": {
+      "what": "matter.visualize",
+      "architecture": "ap-graded",
+      "options": {
+       "feature": "core-lattice",
+       "voxels": 24,
+       "repeat": 2,
+       "solve": "thermal",
+       "voidConductivity": 0.026,
+       "directional": true
+      },
+      "clearView": true
+     },
+     "timeoutSeconds": 120,
+     "narration": "The core is a cubic lattice of aluminium struts in two-and-a-half-millimetre cells, printed by powder-bed fusion. Here is one cell and a block of them, voxel by voxel: strut or void.",
+     "caption": {
+      "text": "The voxel model of the lattice cell, resolved, and the cell repeated twice along each axis (a representative block). Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "lattice-clear",
+     "action": "layers",
+     "description": "A clean layer stack",
+     "params": {
+      "op": "clear"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "lattice-layer",
+     "action": "layers",
+     "description": "The phases of the representative block",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "phase",
+       "name": "phase",
+       "technique": "volume",
+       "dataset": "matter/ap-graded/core-lattice/representative/phase"
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Struts and void. The struts shown are the thinnest of the core, those at its mid-plane.",
+     "caption": {
+      "text": "Each voxel's phase in the cell repeated two by two by two; the nominal strut, not the grading through the core. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "lattice-workspace",
+     "action": "workspace",
+     "description": "The visualization workspace",
+     "params": {
+      "panel": "visualization",
+      "docks": [
+       "matter",
+       "visualization"
+      ]
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "lattice-camera",
+     "action": "camera",
+     "description": "The block of cells",
+     "params": {
+      "yaw": -40,
+      "pitch": 28,
+      "distance": 0.016,
+      "target": [
+       0.0025,
+       0.0025,
+       0.0025
+      ],
+      "grid": false
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-layout",
+     "action": "workspace",
+     "description": "The Matter panel beside the viewport",
+     "params": {
+      "panel": "matter",
+      "docks": [
+       "matter"
+      ],
+      "dockWidths": {
+       "matter": 620
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-clear0",
+     "action": "layers",
+     "description": "A clean layer stack",
+     "params": {
+      "op": "clear"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded",
+     "action": "run",
+     "description": "The graded core",
+     "params": {
+      "what": "matter.view",
+      "architecture": "ap-graded",
+      "stack": "st-panel",
+      "field": "property.density",
+      "options": {
+       "sublayers": 12
+      },
+      "layers": {
+       "regions": true,
+       "layerBoundaries": true,
+       "interfaces": false,
+       "directions": false,
+       "field": true
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "The lattice is graded. Its struts thicken towards the skins: the solid fraction falls from twelve per cent at each skin to six per cent at the mid-plane, so the density changes through the core.",
+     "caption": {
+      "text": "Density of every element, from the field fld-core-solid through the core's sublayers. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "graded-data",
+     "action": "run",
+     "description": "The core's density on its own colour range",
+     "params": {
+      "what": "matter.visualize",
+      "architecture": "ap-graded",
+      "options": {
+       "stack": "st-panel",
+       "field": "property.density",
+       "viewOptions": {
+        "sublayers": 12
+       }
+      },
+      "clearView": true
+     },
+     "timeoutSeconds": 120,
+     "narration": "On a colour range that spans the core alone, the grading shows: densest next to each skin, lightest at the mid-plane.",
+     "caption": {
+      "text": "Density of every element of the body as a dataset; colours from 200 to 330 kg/m^3, denser elements drawn at the top colour. Calculated in this run from handbook values and stated, illustrative limits; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "graded-clear",
+     "action": "layers",
+     "description": "A clean layer stack",
+     "params": {
+      "op": "clear"
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-layer",
+     "action": "layers",
+     "description": "The core's density",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "density",
+       "name": "density",
+       "technique": "color-map",
+       "dataset": "matter/ap-graded/st-panel/view",
+       "scale": {
+        "colorMap": "viridis",
+        "automaticRange": false,
+        "minimum": 200,
+        "maximum": 330
+       }
+      }
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-workspace",
+     "action": "workspace",
+     "description": "The visualization workspace",
+     "params": {
+      "panel": "visualization",
+      "docks": [
+       "matter",
+       "visualization"
+      ]
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-camera",
+     "action": "camera",
+     "description": "Close to its edge",
+     "params": {
+      "yaw": -75,
+      "pitch": 12,
+      "distance": 0.05,
+      "target": [
+       0.03,
+       0.0,
+       0.006
+      ],
+      "grid": false
+     },
+     "timeoutSeconds": 120
+    },
+    {
+     "id": "graded-check",
+     "action": "verify",
+     "description": "The lightest elements, at the mid-plane of the core, are below its mean density",
+     "params": {
+      "step": "graded",
+      "pointer": "/field/minimum",
+      "description": "the lightest elements, at the mid-plane of the core, are below its mean density",
+      "unit": "kg/m^3",
+      "min": 150,
+      "max": 230
+     },
+     "timeoutSeconds": 120
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "distributed-network.png",
+   "page": "concepts.distributed-systems",
+   "title": "A cooperative acoustic network",
+   "description": "CAN-1 in the Distributed Systems panel: the network's nodes with their physical couplings and information channels, and the datasets of the coordinated run",
+   "caption": "CAN-1 in the Distributed Systems panel: the network's nodes with their physical couplings and information channels, and the datasets of the coordinated run",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open CAN-1, the Cooperative Acoustic Network",
+     "params": {
+      "path": "examples/distributed/can-1.resonant"
+     },
+     "timeoutSeconds": 60,
+     "narration": "Can a network of separate acoustic nodes do together what none of them can do alone? This demonstration runs CAN-1 and shows only what its runs calculate.",
+     "caption": {
+      "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "The Distributed Physical Systems Studio",
+     "params": {
+      "panel": "distributed",
+      "docks": [
+       "distributed"
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "network",
+     "action": "show",
+     "description": "1. The four-node network: couplings through the air and radio channels",
+     "params": {
+      "panel": "distributed",
+      "section": "network"
+     },
+     "timeoutSeconds": 60,
+     "narration": "Four nodes stand in the air, each with a loudspeaker and a microphone, a programmable membrane and a radio; a target microphone, a quiet-zone monitor and a coordinator complete the network."
+    },
+    {
+     "id": "inspect",
+     "action": "run",
+     "description": "2. One node in the context of the network",
+     "params": {
+      "what": "distributed.evaluate",
+      "request": {
+       "operation": "inspect",
+       "node": "N1",
+       "frequencyHz": 1000.0
+      }
+     },
+     "timeoutSeconds": 120,
+     "narration": "Each node is inspected in the network's context: its interfaces, its membrane on a shunted piezoelectric strip, its sensor, actuator, policy and radio.",
+     "caption": {
+      "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "inspect-view",
+     "action": "show",
+     "description": "Node N1's construction and capabilities",
+     "params": {
+      "panel": "distributed",
+      "section": "inspector",
+      "node": "N1"
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "independent",
+     "action": "run",
+     "description": "3. Independent operation: every node at full strength, without information",
+     "params": {
+      "what": "distributed.evaluate",
+      "request": {
+       "operation": "scene",
+       "frequencyHz": 1000.0,
+       "drive": "maximum",
+       "values": true
+      }
+     },
+     "timeoutSeconds": 240,
+     "narration": "First the nodes work alone: every loudspeaker at full strength with its own phase, nobody told anything.",
+     "caption": {
+      "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "independent-field",
+     "action": "show",
+     "description": "4. The field of independent operation",
+     "params": {
+      "panel": "distributed",
+      "section": "visualization",
+      "dataset": "wave/pressure"
+     },
+     "timeoutSeconds": 60,
+     "narration": "The pressure the four nodes make together when nobody coordinates them: their waves arrive at the target out of step."
+    },
+    {
+     "id": "study",
+     "action": "run",
+     "description": "5. The coordinated network: CAN-1's experiments",
+     "params": {
+      "what": "distributed.evaluate",
+      "request": {
+       "operation": "can1"
+      }
+     },
+     "timeoutSeconds": 600,
+     "narration": "CAN-1 now runs every experiment: centralized and decentralized coordination, material states, a node failing and synchronization errors.",
+     "caption": {
+      "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "study-view",
+     "action": "show",
+     "description": "6. What coordination changed at the target",
+     "params": {
+      "panel": "distributed",
+      "section": "analysis"
+     },
+     "timeoutSeconds": 60,
+     "narration": "The table puts the experiments side by side: the coordinated network delivers several times the target power of the same nodes operating independently."
+    },
+    {
+     "id": "coordinated",
+     "action": "run",
+     "description": "7. Coordinated operation: every node phased on the target",
+     "params": {
+      "what": "distributed.evaluate",
+      "request": {
+       "operation": "scene",
+       "frequencyHz": 1000.0,
+       "drive": "focused",
+       "values": true
+      }
+     },
+     "timeoutSeconds": 240,
+     "narration": "With the nodes phased on the target, by a coordinator or by each node conjugating the target's pilot, the waves arrive in step.",
+     "caption": {
+      "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "coordinated-field",
+     "action": "show",
+     "description": "The coordinated field",
+     "params": {
+      "panel": "distributed",
+      "section": "visualization",
+      "dataset": "wave/pressure"
+     },
+     "timeoutSeconds": 60
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "energy-harvester-scene.png",
+   "page": "ui.energy-harvester-panel",
+   "title": "The energy harvester workspace",
+   "description": "REH-1's conventional design in the Energy Harvester panel: the device in the scene, its results and the values of every stage at one instant of the steady state",
+   "caption": "REH-1's conventional design in the Energy Harvester panel: the device in the scene, its results and the values of every stage at one instant of the steady state",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open the energy harvester example",
+     "params": {
+      "path": "examples/conversion/energy-harvester.resonant",
+      "copyToRunDirectory": true
+     },
+     "timeoutSeconds": 60,
+     "narration": "Sound carries energy. This demonstration follows a little of it from the air into a resistor, and accounts for every part.",
+     "caption": {
+      "text": "The reference harvester defined in the project: a resonant acoustic energy harvester with the basis of every value.",
+      "provenance": "explanatory"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "The Energy Harvester workspace",
+     "params": {
+      "panel": "energy-harvester",
+      "docks": [
+       "energy-harvester",
+       "scene"
+      ]
+     },
+     "timeoutSeconds": 60
+    },
+    {
+     "id": "source",
+     "action": "show",
+     "description": "Scene 1 - the energy source: the incident wave and the power it makes available",
+     "params": {
+      "panel": "energy-harvester",
+      "section": "Acoustic Environment",
+      "device": "reh-1"
+     },
+     "timeoutSeconds": 120,
+     "narration": "A plane wave of loud sound arrives at a rigid wall. Its level, its intensity and its wavelength follow from the definition, and so does the most power a small opening in the wall can draw from it.",
+     "caption": {
+      "text": "The incident wave's level and intensity, and the available power of a compact aperture, calculated from the definition. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "conventional",
+     "action": "run",
+     "description": "Scene 2 - the conventional resonator: a Helmholtz resonator with a cantilever in its cavity",
+     "params": {
+      "what": "harvester.analysis",
+      "device": "reh-1",
+      "analysis": "frequency-response",
+      "startHz": 150.0,
+      "endHz": 320.0,
+      "points": 171
+     },
+     "timeoutSeconds": 120,
+     "narration": "Behind the opening sits a Helmholtz resonator. A brass and ceramic cantilever closes its cavity. The air in the neck and the cantilever are coupled: they ring together, not at their own frequencies.",
+     "caption": {
+      "text": "The coupled device's frequency response: its power peaks and its coupled natural frequencies. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+      "provenance": "computed"
+     }
+    },
+    {
+     "id": "conventional-scene",
+     "action": "run",
+     "description": "The sound in front of the wall and the device in a cutaway",
+     "params": {
+      "what": "harvester.scene",
+      "style": "engineering"
+     },
+     "timeoutSeconds": 120,
+     "narration": "The incident and reflected waves form a standing wave in front of the wall; the opening draws sound in and re-radiates some of it.",
+     "caption": {
+      "text": "Every dataset of the scene from one steady solution at the device's power resonance. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+      "provenance": "computed"
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
   }
  ],
  "outputDirectory": "help/src/images/screenshots",

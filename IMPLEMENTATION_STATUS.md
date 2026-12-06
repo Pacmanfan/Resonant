@@ -350,11 +350,11 @@ milestones below.)
 | Workflow actions for every domain; five templates; Workflows dialog; `--run-workflow` | Tested | |
 | Plugins: manifests, discovery, validation, dependencies, explicit enabling, states and reasons; workflow-pack, Python and native kinds; Plugins dialog; Tools > Extensions | Tested | not sandboxed (stated); native plugins can crash the application |
 | Example plugins (geometry generator, analysis, importer, workflow pack) and deliberately failing test plugins | Tested | the importer's bundled data is synthetic |
-| Offline in-app help: 120 topics in 12 categories with statuses, navigation, ranked search with highlighting, images and readable equations, missing-topic handling | Tested | QTextBrowser (no web engine): simple styling |
+| Offline in-app help: 148 topics in 12 categories (the start page and the introduction lead to every area, the Demo Studio topic lists all 23 demonstrations; REQ-CHAT-20261205-001) with statuses, navigation, ranked search with highlighting, images and readable equations, missing-topic handling | Tested | QTextBrowser (no web engine): simple styling |
 | Help build (both build systems): validation of links, anchors, related topics, images, screenshot manifest, statuses; navigation and search index; installed with the application; `--check-help` | Tested | the development build uses `--draft` for not-yet-captured screenshots |
 | Context help (F1) from a central topic registry; Help menu; help buttons; failure messages mapped to troubleshooting | Tested | |
-| 22 screenshots captured from the running application by Demo Studio sequences, with annotated copies | Tested | `--capture-screenshots help/screenshots/manifest.json` |
-| Generated Python API reference; documentation coverage report | Tested | `tools/help/generate_api_reference.py`, `tools/help/coverage.py` |
+| 40 screenshots captured from the running application by Demo Studio sequences, with annotated copies (nine of the newer features' pages made from their demonstrations' own steps; REQ-CHAT-20261205-001) | Tested | `--capture-screenshots help/screenshots/manifest.json` |
+| Generated Python API reference; documentation coverage report of 49 features with its gaps computed, which also checks that every demonstration is listed in the help and every coverage-registry capability names a help topic | Tested | `tools/help/generate_api_reference.py`, `tools/help/coverage.py` |
 | Demo Studio: profiles, application-level step sequences, event-based waiting, time limits, failure handling, stop, restart, run manifests; `--run-demo` | Tested | |
 | Presenter mode: clean layout, presenter bar with instructions, notes, progress, pause / resume / next / restart / exit | Tested | |
 | Demonstrations A-F and H run by the tests from a clean state | Tested | |

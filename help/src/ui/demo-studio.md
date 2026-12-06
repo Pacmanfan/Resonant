@@ -19,21 +19,39 @@ pre-recorded: every number is calculated when it runs.
 
 ## The demonstrations
 
-| Demonstration | Shows |
-|---|---|
-| A. Resonant overview | a project, the scene, the 3D viewport, the three physics domains |
-| B. Acoustic focusing | an array focused by phase; the focal field compared with uniform excitation |
-| C. Passive acoustic focusing | a parabolic reflector concentrating a source's sound (Kirchhoff reflector model) |
-| D. Mechanical resonance | a beam's natural frequencies and mode shapes |
-| E. RF antenna engineering | a dipole's impedance and pattern; an array steered and tapered |
-| F. Inverse design | an optimization run, its candidates, the best one promoted |
-| G. Experimental correlation | a simulated acquisition compared with the model (simulated devices) |
-| H. Python automation | the console builds a design, runs a simulation and exports results |
+Twenty-three demonstrations come with Resonant. The last column names the page
+that explains what each one shows.
+
+| Demonstration | Shows | Read more |
+|---|---|---|
+| A. Resonant overview | one real project: the scene, the 3D viewport, a calculated field, and where mechanics and electromagnetics live | [Introduction](../getting-started/introduction.md) |
+| B. Acoustic focusing | a 16-element array in phase, then focused by phase on a target: the same hardware, a different field | [Focusing](../acoustics/focusing.md) |
+| C. Passive acoustic focusing | a parabolic reflector gathering a distant source's sound into its focus (Kirchhoff reflector model) | [Reflectors](../acoustics/reflectors.md) |
+| D. Mechanical resonance | a cantilever's natural frequencies and mode shapes, then its forced response near the first resonance | [Modal analysis](../mechanics/modal.md) |
+| E. RF antenna engineering | a dipole's impedance and 3D pattern, then an 8 x 8 phased array steered to another direction | [Antennas](../electromagnetics/antennas.md) |
+| F. Inverse design | the Optimization Studio searching an array's phases for the strongest focus and promoting the best candidate | [The Optimization Studio](../optimization/studio.md) |
+| G. Experimental correlation (partial) | a synthetic reflection measurement imported from a Touchstone file, compared with the model at its data sheet's values and at the values it was made with, calibrated and validated | [The Laboratory](../experiments/laboratory.md) |
+| H. Python automation | the console changing the project, running a simulation, exporting the result, all as one undoable step | [The Python console](../python/console.md) |
+| I. The Electric Bell | a struck hand bell: its modes, the strike, its sound, a Helmholtz resonator, a piezoelectric cantilever and the energy in a load | [The Electric Bell](electric-bell.md) |
+| J. The Energy-Focusing Metamaterial | a slab of graded aluminium rods focusing a sound wave by its inner structure, against a uniform slab | [Demonstration J](energy-focusing-demo.md) |
+| K. Architected Matter | a sandwich panel with a graded lattice core, from its geometry into its layers and cells, analysed, made and calibrated | [Demonstration K](architected-matter-demo.md) |
+| L. From Experiment to Model | the laboratory's workflow on a heated sheet: import, compare, calibrate, validate, apply, report | [Demonstration L](experiment-to-model-demo.md) |
+| M. The Energy Ledger | where every joule goes in a microwave-heated layer: input, storage, flow, conversion, dissipation | [Demonstration M](energy-ledger-demo.md) |
+| N. The Resonant Pendulum | two pendulums coupled through a twisting rod: the modes, the beat, the energy passing between them | [Demonstration N](resonant-pendulum-demo.md) |
+| O. The Resonant Energy Harvester | incident sound turned into electrical power: resonators, an engineered channel and substrate, piezoelectric conversion | [Demonstration O](energy-harvester-demo.md) |
+| P. The Adaptive Resonator | a resonator that follows its environment: nonlinearity, tracking, retuning and its energy cost | [Adaptive resonant systems](../core-concepts/adaptive-systems.md) |
+| Q. Matter That Reconfigures | PWS-1 moved between transmitting, attenuating and redirecting a wave, with its transitions' time and energy | [Programmable structures](../core-concepts/programmable-structures.md) |
+| R. Computing With Waves | a network of Helmholtz resonators processing encoded inputs, in step with its full-wave field | [Physical computing](../core-concepts/physical-computing.md) |
+| S. A Material That Changes Its Mind | a plate whose piezoelectric patches change how it guides a wave when their circuits change | [Field-programmable materials](../core-concepts/field-programmable-materials.md) |
+| T. The Programmable Physical Computer | a material state programming what an acoustic network computes: a band-pass filter set cell by cell | [Physical computing](../core-concepts/physical-computing.md) |
+| U. A Cooperative Physical Network | CAN-1: acoustic nodes from independent operation to centralized and decentralized cooperation | [Distributed physical systems](../core-concepts/distributed-systems.md) |
+| V. The Living Wave Engine | a computed ultrasonic burst crossing a graded sphere and a uniform one, animated in 3D and measured | [The Living Wave Engine](../acoustics/living-wave-engine.md) |
+| W. The Vibrational Matter Fabricator | sand on vibrating plates, water in a singing bowl, and particles assembled by sound | [The Matter Fabricator Studio](matter-fabricator-studio.md) |
 
 The panel shows each one's story (the problem, what you configure, what Resonant
 calculates, what the result means, how to inspect it, why it matters, the
 assumptions), its status, duration and steps. Where a demonstration gives its
-full definition (D does), the panel also shows its scientific objective, what
+full definition (A to H, J, L, M, N and W do), the panel also shows its scientific objective, what
 you will learn, the physics it needs, its geometry and materials, the numbers
 it checks with their ranges, and its time limit when it runs unattended.
 

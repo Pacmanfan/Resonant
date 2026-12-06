@@ -17,6 +17,8 @@ link, or a signal sent through the wave field itself). The **Distributed
 Systems** panel (**Panels > Distributed Systems**) builds such networks,
 inspects them, runs them and shows what they do.
 
+![CAN-1's nodes, physical couplings and information channels in the Distributed Systems panel](../images/screenshots/distributed-network.png)
+
 Everything here is a **simulation** on stated models: the sound between the
 nodes is computed from point sources in a free medium, nothing reflects from
 walls, and every control epoch is a steady state. Nothing is measured.

@@ -14,6 +14,8 @@ example `examples/mechanics/i-resonant-pendulum.resonant`. From the command
 line, run `resonant --run-demo demo-n-resonant-pendulum`; add `--demo-video` to
 record it.
 
+![The two pendulums swinging as calculated, with their angles over time](../images/screenshots/resonant-pendulum-motion.png)
+
 The demonstration is **simulation-based**. Opening the project starts the
 calculation in the background (about five seconds): the two modes, six
 motions of the pair and a resonance sweep, each with its energy ledger. Every

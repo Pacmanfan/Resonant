@@ -17,6 +17,8 @@ engineering process in nine sections. Start with **Add Reference Device**
 (REH-1: a Helmholtz resonator in a rigid wall with the cantilever in its
 cavity's back wall), or pick a device the project keeps.
 
+![REH-1 in the Energy Harvester workspace: the device, its results and one instant's values](../images/screenshots/energy-harvester-scene.png)
+
 Every result names the device, its revision, the model fidelity and the
 settings that computed it. The device and its revisions are saved with the
 project, with the basis of every value (assumed, literature, measured,

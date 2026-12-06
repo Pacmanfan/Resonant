@@ -893,7 +893,7 @@
    "name": "The coupled physical-systems engine",
    "domain": "cross-domain",
    "introduced": "new",
-   "helpTopic": "",
+   "helpTopic": "concepts.coupled-physics",
    "documentation": "docs/requirements/coupled_engine.md",
    "evidence": {
     "runs": [
@@ -913,7 +913,7 @@
    "name": "Field-programmable constitutive materials",
    "domain": "materials",
    "introduced": "new",
-   "helpTopic": "",
+   "helpTopic": "concepts.field-programmable-materials",
    "documentation": "docs/requirements/fpcm.md",
    "evidence": {
     "runs": [
@@ -929,7 +929,7 @@
    "name": "Distributed physical systems",
    "domain": "cross-domain",
    "introduced": "new",
-   "helpTopic": "",
+   "helpTopic": "concepts.distributed-systems",
    "documentation": "docs/requirements/distributed_physical_systems.md",
    "evidence": {
     "runs": [
@@ -963,11 +963,11 @@
    "name": "Scientific animation on one simulation clock",
    "domain": "presentation",
    "introduced": "new",
-   "supported": false,
-   "unsupported": "playing transient, harmonic and modal data on one clock (REQ-CHAT-20261128-039) is being built and is not part of the application yet",
-   "helpTopic": "",
-   "documentation": "",
-   "demonstrations": []
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/SCIENTIFIC_ANIMATION.md",
+   "demonstrations": [],
+   "topicScreenshots": false,
+   "notes": "the playback step (RES-DEMO-027: transient, harmonic and modal data on one clock) is implemented and tested; no bundled demonstration uses it yet"
   },
   {
    "id": "authoring",

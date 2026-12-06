@@ -4,7 +4,7 @@ title: Introduction to Resonant
 category: Getting Started
 order: 10
 status: available
-summary: What Resonant is for, which wave domains it covers today, and how a typical study goes from a scene to a result you can trust.
+summary: What Resonant is for, which wave domains and which studies of matter, energy and adaptive systems it covers today, and how a typical study goes from a scene to a result you can trust.
 keywords: [overview, introduction, wave field, domains, workflow, examples]
 related: [gs.installation, gs.new-project, gs.interface, concepts.scene, concepts.solvers]
 ---
@@ -29,10 +29,23 @@ silently, so what you see is always the answer of a model you chose.
 | Electromagnetics | dipoles, monopoles, loops, ideal sources, RF arrays, waveguides, lines | impedance, gain, patterns, near fields, steering and tapers, Yee FDTD | [Antennas](../electromagnetics/antennas.md) |
 | Optimization | design variables, objectives, constraints | searches over candidate designs with the physics above | [The Optimization Studio](../optimization/studio.md) |
 | Experiments | experiments with real or simulated instruments | acquisition, calibration, measurements set beside the simulation | [Acquisition](../experiments/acquisition.md) |
+| Laboratory | measurement files (CSV, Touchstone `.sNp`) with their uncertainty | comparisons with a model, calibration of its parameters, validation on a run it has not seen | [The Laboratory](../experiments/laboratory.md) |
 
-Python scripting and guided demonstrations are described in
-[The Python console](../python/console.md) and
-[Demo Studio and presenter mode](../ui/demo-studio.md).
+Beyond the single domains, Resonant studies the matter a system is made of and
+the energy it carries:
+
+| Area | You build or open | You calculate | Start with |
+|---|---|---|---|
+| Architected matter | layered, graded and lattice materials, metamaterial cells, materials described from the atom up | effective properties, band structures, how organization decides behaviour | [Architected matter](../core-concepts/architected-matter.md) |
+| Energy | any calculated system; coupled systems of waves, heat and structures | a ledger of where every joule goes; heating, expansion and their feedback | [Energy accounting](../core-concepts/energy-accounting.md), [Coupled physics](../core-concepts/coupled-physics.md) |
+| Energy conversion | the Electric Bell, the resonant energy harvester | sound to vibration to voltage to power in a load | [The Electric Bell panel](../ui/electric-bell-panel.md) |
+| Adaptive and programmable systems | resonators that retune, structures that reconfigure, materials whose properties follow their circuits, networks of nodes | tracking and control, configurations and their transitions, computation done by waves | [Adaptive resonant systems](../core-concepts/adaptive-systems.md), [Physical computing](../core-concepts/physical-computing.md) |
+| Waves made visible | the Living Wave Engine, the Matter Fabricator Studio | animated wave experiments in 3D, sand on plates, particles arranged by sound | [The Living Wave Engine](../acoustics/living-wave-engine.md) |
+
+Python scripting, automation and guided demonstrations are described in
+[The Python console](../python/console.md), [The automation server](../python/automation-server.md) and
+[Demo Studio and presenter mode](../ui/demo-studio.md), which lists all 23
+demonstrations.
 
 ## How a study goes
 
@@ -60,13 +73,16 @@ always match the current version. Good first projects:
 | `examples/manipulators/a-parabolic-reflector.resonant` | a rigid parabolic reflector concentrating an emitter's sound |
 | `examples/mechanics/b-vibrating-plate.resonant` | a simply supported aluminium plate and its modes |
 | `examples/electromagnetics/a-half-wave-dipole.resonant` | a 1 GHz dipole: 73.08 + j42.51 ohm, directivity 1.64 |
+| `examples/living_wave_engine/lwe-1.resonant` | the Living Wave Engine's graded sphere and a uniform one in an ultrasonic burst |
+| `examples/laboratory/a-resonator-frf.resonant` | a measured frequency response compared with a model and calibrated |
+| `examples/fabricator/studio.resonant` | the Matter Fabricator Studio's Chladni plates, singing bowl and acoustic assembly |
 
 ## What Resonant is not
 
 - It is not a CAD package: geometry is built from parametric shapes, and importing CAD or mesh files is not implemented yet ([Geometry](../core-concepts/geometry.md)).
 - It does not choose a solver or hide what a model ignores. The analytical acoustic solver, for example, ignores every object that is not a reflector, and each result says so.
 - Example material values are illustrative, not authoritative ([Materials](../core-concepts/materials.md)).
-- Only Linux builds have been built and run; Windows and macOS are untested, and there is no binary installer yet ([Installation and first launch](installation.md)).
+- Only Linux builds have been built and run; Windows and macOS are untested. On Linux the self-contained ZIP needs no installation ([Installing the Linux ZIP](linux-zip.md)); there is no other installer or package ([Installation and first launch](installation.md)).
 
 > **Note** Every page of this help carries a status badge. *Available* means implemented and tested; *experimental* means it works with stated gaps; *planned* and *not implemented* pages describe what is missing and the nearest alternative.
 

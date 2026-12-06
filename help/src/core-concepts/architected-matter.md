@@ -15,6 +15,8 @@ ceramic each works because of how its matter is **organized**. The **Matter**
 panel (**Panels > Matter**) holds that organization as an *architecture*. Open a
 project in `examples/matter` to see one.
 
+![AP-1's layers and graded lattice core in the Matter panel](../images/screenshots/architected-matter-panel.png)
+
 ## What an architecture holds
 
 - **Regions:** each region is part of a scene object and has a role (substrate,

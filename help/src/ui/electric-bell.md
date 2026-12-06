@@ -15,6 +15,8 @@ resonator tuned to the bell's prime; in its cavity, a piezoelectric cantilever
 wired to a resistor. The demonstration follows the energy from the clapper's
 blow to the resistor and accounts for all of it.
 
+![The clapper's strike: the bell's wall displacement and the calculated contact force](../images/screenshots/electric-bell-strike.png)
+
 Everything you see and hear is calculated by the application in the run, from
 the Electric Bell system stored in the project
 (`examples/conversion/electric-bell.resonant`) and an illustrative hand bell.

@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**44 features.** Help topic: 44/44. Illustrated with a screenshot: 25/44. Example project: 36/44. Demonstration: 26/44. Python API: 35/44.
-Help: 147 topics in 12 categories.
+**49 features.** Help topic: 49/49. Illustrated with a screenshot: 32/49. Example project: 41/49. Demonstration: 36/49. Python API: 38/49.
+Help: 148 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -17,12 +17,12 @@ Help: 147 topics in 12 categories.
 | Acoustic focusing | `acoustics.focusing` | available | acoustic-focal-field.png | acoustics/c-focused-planar-array.resonant | B, H | resonant.acoustics.focus |
 | Acoustic field simulation and analysis | `acoustics.field-analysis` | available | viewport-3d.png | acoustics/a-two-source-interference.resonant | A, B | resonant.acoustics.field, resonant.analysis |
 | Reflectors | `acoustics.reflectors` | available | acoustic-reflector-field.png | manipulators/a-parabolic-reflector.resonant, manipulators/b-elliptical-reflector.resonant | C | resonant.scene.add_reflector |
-| Acoustic lenses | `acoustics.lenses` | experimental | - | manipulators/c-acoustic-lens.resonant | - | - |
-| Acoustic waveguides and cavities | `acoustics.waveguides` | experimental | - | advanced_acoustics/e-resonant-cavity.resonant | - | - |
+| Acoustic lenses | `acoustics.lenses` | experimental | - | manipulators/c-acoustic-lens.resonant | J | - |
+| Acoustic waveguides and cavities | `acoustics.waveguides` | experimental | - | advanced_acoustics/e-resonant-cavity.resonant | R | - |
 | Acoustic full-wave (FDTD) | `acoustics.fdtd` | available | - | advanced_acoustics/b-reflection.resonant, advanced_acoustics/f-passive-focusing.resonant | - | resonant.simulation.fdtd |
 | Mechanical modal analysis | `mechanics.modal` | available | mechanical-modal-analysis.png | mechanics/a-vibrating-beam.resonant, mechanics/b-vibrating-plate.resonant | D | resonant.mechanics.modal |
 | Mechanical forced response | `mechanics.forced-response` | available | mechanical-forced-response.png | mechanics/c-forced-resonance.resonant | D | resonant.mechanics.harmonic |
-| Mechanical waves and transients | `mechanics.waves` | available | - | mechanics/d-transient-vibration.resonant, mechanics/e-wave-propagation.resonant | - | - |
+| Mechanical waves and transients | `mechanics.waves` | available | - | mechanics/d-transient-vibration.resonant, mechanics/e-wave-propagation.resonant | N | - |
 | Antennas | `em.antennas` | available | antenna-radiation-pattern.png | electromagnetics/a-half-wave-dipole.resonant, electromagnetics/b-quarter-wave-monopole.resonant | E | resonant.electromagnetics.antenna |
 | Radiation patterns | `em.patterns` | available | antenna-radiation-pattern.png | electromagnetics/a-half-wave-dipole.resonant | E | resonant.electromagnetics.pattern |
 | Antenna arrays and beamforming | `em.beamforming` | available | em-array-steering.png | electromagnetics/c-linear-array.resonant, electromagnetics/d-phased-array-steering.resonant | E | resonant.electromagnetics.steer, taper |
@@ -30,13 +30,13 @@ Help: 147 topics in 12 categories.
 | Electromagnetic full-wave (Yee) | `em.solvers` | available | - | electromagnetics/g-full-wave-scattering.resonant | - | - |
 | Optimization Studio | `opt.studio` | available | optimization-studio.png | optimization/a-acoustic-focal-array.resonant, optimization/f-sidelobe-reduction.resonant | F | resonant.optimization |
 | Functional structures | `opt.functional-structures` | available | - | functional/a-microwave-cavity.resonant, functional/c-acoustic-horn.resonant | - | resonant_api (FunctionalStructureService) |
-| Resonance engineering | `opt.functional-structures` | available | - | resonance/a-helmholtz-resonator.resonant, resonance/b-coupled-cantilevers.resonant | - | resonant_api (FunctionalStructureService, ResonanceService) |
-| Metamaterials and effective properties | `opt.metamaterials` | available | - | metamaterials/a-mass-in-mass-lattice.resonant, metamaterials/e-layered-thermal.resonant, metamaterials/f-energy-focusing-lens.resonant | J | resonant_api (FunctionalStructureService.CreateEffectiveMaterial) |
+| Resonance engineering | `opt.functional-structures` | available | - | resonance/a-helmholtz-resonator.resonant, resonance/b-coupled-cantilevers.resonant | I, P | resonant_api (FunctionalStructureService, ResonanceService) |
+| Metamaterials and effective properties | `opt.metamaterials` | available | metamaterial-graded-lens.png | metamaterials/a-mass-in-mass-lattice.resonant, metamaterials/e-layered-thermal.resonant, metamaterials/f-energy-focusing-lens.resonant | J | resonant_api (FunctionalStructureService.CreateEffectiveMaterial) |
 | Multiscale materials and lineage | `concepts.multiscale` | available | - | multiscale/a-crystalline-argon.resonant, multiscale/c-porous-composite.resonant | - | resonant_api (MultiscaleService) |
 | Energy, momentum and force accounting | `concepts.accounting` | available | energy-ledger.png | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | M | resonant_api (AccountingService) |
-| Functionally architected matter | `concepts.architected-matter` | available | - | matter/b-energy-converter.resonant, matter/c-thermal-barrier.resonant, matter/k-architected-panel.resonant | K | resonant_api (MatterService) |
-| The Matter Fabricator Studio | `ui.matter-fabricator-studio` | available | - | fabricator/vma-1.resonant, fabricator/studio.resonant | - | resonant_api (MatterFabricatorService) |
-| Experimental laboratory | `exp.laboratory` | available | laboratory-calibration.png | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L | resonant_api (LaboratoryService) |
+| Functionally architected matter | `concepts.architected-matter` | available | architected-matter-panel.png | matter/b-energy-converter.resonant, matter/c-thermal-barrier.resonant, matter/k-architected-panel.resonant | K | resonant_api (MatterService) |
+| The Matter Fabricator Studio | `ui.matter-fabricator-studio` | available | matter-fabricator-assembly.png | fabricator/vma-1.resonant, fabricator/studio.resonant | W | resonant_api (MatterFabricatorService) |
+| Experimental laboratory | `exp.laboratory` | available | laboratory-calibration.png | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L, G (partial), K | resonant_api (LaboratoryService) |
 | Dynamic material state | `concepts.material-state` | available | - | materialstate/c-plastic-bar.resonant, materialstate/d-damage-resonance.resonant | - | resonant_api (MaterialStateService) |
 | Topology optimization | `opt.topology` | experimental | - | - | - | - |
 | Experiments and acquisition | `exp.acquisition` | available | experiment-workspace.png | experiments/acoustic_experiments.resonant, experiments/mechanical_experiments.resonant | - | resonant.experiments |
@@ -52,8 +52,13 @@ Help: 147 topics in 12 categories.
 | Adaptive resonant systems | `concepts.adaptive-systems` | available | adaptive-response.png | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
 | Physical computing | `concepts.physical-computing` | available | physical-computing.png | computing/rapn-1.resonant, computing/papn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | programmable-structure.png | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
-| Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant, distributed/can-1.resonant | U | resonant_api (DistributedSystemService) |
+| Distributed physical systems | `concepts.distributed-systems` | available | distributed-network.png | distributed/cooperative-focusing.resonant, distributed/can-1.resonant | U | resonant_api (DistributedSystemService) |
 | Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant, fpcm/epewl-1.resonant | S | resonant_api (FieldProgrammableMaterialService) |
+| Coupled physics (the coupled energy-matter engine) | `concepts.coupled-physics` | experimental | - | multiphysics/a-microwave-heated-slab.resonant | L | resonant_api (MultiphysicsService) |
+| The Living Wave Engine | `acoustics.living-wave-engine` | available | living-wave-engine-focus.png | living_wave_engine/lwe-1.resonant | V | - |
+| The Electric Bell and energy conversion chains | `ui.electric-bell-panel` | available | - | conversion/electric-bell.resonant | I | resonant_api (ElectricBellService) |
+| The resonant energy harvester | `ui.energy-harvester-panel` | available | energy-harvester-scene.png | conversion/energy-harvester.resonant | O | resonant_api (EnergyHarvesterService) |
+| The visualization workspace and layers | `ui.visualization-workspace` | available | visualization-phase.png, visualization-volume.png, visualization-workspace.png | visualization/linear-array-layers.vis.json | B, J | - |
 
 ## Topics that are not fully available
 
@@ -61,13 +66,16 @@ Their pages say what exists and what does not.
 
 | Topic | Status |
 |---|---|
+| `concepts.coupled-physics` (Coupled Physics: Waves, Heat and Structures Together) | experimental |
 | `acoustics.lenses` (Acoustic lenses) | experimental |
 | `acoustics.waveguides` (Acoustic waveguides) | experimental |
 | `opt.topology` (Topology optimization) | experimental |
 
 ## Gaps
 
-Features without a screenshot are documented in text (and, where a demonstration
-exists, shown by it). Features without a demonstration: lenses, waveguides, full-wave
-solvers, transients, transmission lines, topology optimization, live acquisition
-(every bundled experiment drives outputs, which a demonstration never authorizes).
+Without a screenshot (17), documented in text and, where a demonstration exists,
+shown by it: Acoustic lenses, Acoustic waveguides and cavities, Acoustic full-wave (FDTD), Mechanical waves and transients, Transmission lines and waveguides, Electromagnetic full-wave (Yee), Functional structures, Resonance engineering, Multiscale materials and lineage, Dynamic material state, Topology optimization, Measurement correlation, Output safety, Python API, Field-programmable materials, Coupled physics (the coupled energy-matter engine), The Electric Bell and energy conversion chains.
+
+Without a demonstration (13): Geometry, Acoustic full-wave (FDTD), Transmission lines and waveguides, Electromagnetic full-wave (Yee), Functional structures, Multiscale materials and lineage, Dynamic material state, Topology optimization, Experiments and acquisition, Output safety, Script editor, Workflow automation, Plugins. Live acquisition
+is never demonstrated: every bundled experiment drives outputs, which a demonstration never
+authorizes.

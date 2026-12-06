@@ -19,6 +19,33 @@ demonstration shows is calculated when it runs.
 | `manifest.json` | every demonstration's project, dependencies, data and expected outputs |
 | `coverage.json` | the coverage registry: each major capability, the demonstrations that show it and the steps that count as showing it (`docs/demos/DEMO_COVERAGE_SYSTEM.md`) |
 
+## The demonstrations
+
+Each one's objective, duration, steps, preview and limitations are in the
+catalog, `docs/demos/DEMO_CATALOG.md`; its in-app help page is listed in the
+Demo Studio help topic (`help/src/ui/demo-studio.md`).
+
+| | Demonstration (`profiles/<id>.json`) | Document |
+|---|---|---|
+| A-H | the overview, acoustic focusing, passive focusing, mechanical resonance, RF antennas, inverse design, experimental correlation (partial: no antenna model to calibrate), Python automation | `docs/demos/DEMOS_A_TO_H_UPGRADE.md` |
+| I | The Electric Bell (`demo-i-electric-bell`) | `docs/demos/ELECTRIC_BELL_DEMO.md` |
+| J | The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md` |
+| K | Architected Matter (`demo-k-architected-matter`) | `docs/demos/ARCHITECTED_MATTER_DEMO.md` |
+| L | From Experiment to Model (`demo-l-experiment-to-model`) | `docs/demos/EXPERIMENT_TO_MODEL_DEMO.md` |
+| M | The Energy Ledger (`demo-m-energy-ledger`) | `docs/demos/ENERGY_LEDGER_DEMO.md` |
+| N | The Resonant Pendulum (`demo-n-resonant-pendulum`) | `docs/demos/RESONANT_PENDULUM_DEMO.md` |
+| O | The Resonant Energy Harvester (`demo-o-energy-harvester`) | `docs/demos/ENERGY_HARVESTER_DEMO.md` |
+| P | The Adaptive Resonator (`demo-p-adaptive-resonator`) | `docs/physics/ARS_1_REFERENCE_STUDY.md` (the study it shows) |
+| Q | Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | `docs/programmable/PWS_1_REFERENCE_STUDY.md` |
+| R | Computing With Waves (`demo-r-computing-with-waves`) | `docs/computing/DEMO_R.md` |
+| S | A Material That Changes Its Mind (`demo-s-material-that-changes-its-mind`) | `docs/fpcm/DEMO_S.md` |
+| T | The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | `docs/computing/DEMO_T.md` |
+| U | A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | `docs/distributed/DEMO_U.md` |
+| V | The Living Wave Engine (`demo-v-living-wave-engine`) | `docs/demos/LIVING_WAVE_ENGINE.md` |
+| W | The Vibrational Matter Fabricator (`demo-w-vibrational-matter-fabricator`) | `docs/demos/VIBRATIONAL_MATTER_FABRICATOR_DEMO.md` |
+
+## Running them
+
 Run one from **Tools > Demo Studio**, or unattended:
 
     resonant --run-demo demo-b-acoustic-focusing [--presenter] [--window-size 1920x1080] [--demo-output <folder>]

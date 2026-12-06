@@ -15,6 +15,8 @@ repeated, behaves as a medium. No exotic value is typed in; every effective
 property is a model result with its method, the frequencies where it holds
 and the structure it came from.
 
+![EFM-1, a graded rod lens, focusing a 5 kHz wave (Demonstration J)](../images/screenshots/metamaterial-graded-lens.png)
+
 Open one of the projects in `examples/metamaterials` and choose
 **Panels > Functional Structures**:
 

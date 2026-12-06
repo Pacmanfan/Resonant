@@ -252,6 +252,17 @@ demonstrations, Python API), kept current; the help is installed with the
 application and works from the installation.
 *Verification:* `ApiReference.test_the_documentation_coverage_report_is_current`; `HelpUiTest.TheHelpWorksFromAnInstalledLayout`; `resonant --check-help` from an installation (evidence).
 
+*Amended 2026-12-06 (REQ-CHAT-20261205-001):* the report covers the features
+added since the first release too, and states its gaps from the data (features
+without a screenshot or a demonstration) instead of a fixed list. The help's
+start page and its introduction lead to every area the help documents, and the
+Demo Studio topic lists every bundled demonstration with the topic that explains
+what it shows. `tools/help/coverage.py --check` fails when a demonstration is
+missing from that list or its topic does not exist, and when a capability of the
+demonstration coverage registry names no help topic although one documents it.
+*Verification:* `ApiReference.test_the_documentation_coverage_report_is_current`
+(it runs the check); `DemoCoverage.TheBundledCoverageHasNoProblemAndItsReportIsCurrent`.
+
 ## Demonstrations
 
 ### RES-DEMO-001 — Demo Studio

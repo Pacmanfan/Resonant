@@ -13,6 +13,8 @@ related: [ui.visualization-workspace, ui.visualization, opt.variables, ui.demo-s
 or sound arranges matter. Each is the run of a model Resonant already has, with
 the settings of the form; nothing is drawn that the model did not calculate.
 
+![Particles held in the nodes of a calculated acoustic field (Demonstration W's third act)](../images/screenshots/matter-fabricator-assembly.png)
+
 | Experiment | What is calculated | Model |
 |---|---|---|
 | **Chladni plate** | the plate's modes and its response at the drive; sand grains moved by the computed deflection until they gather where the plate stays below one g | triangular Kirchhoff plate, direct harmonic analysis; reduced hop-diffusion grain transport |

@@ -242,7 +242,16 @@ class HelpBrowserIndex(unittest.TestCase):
             self.skipTest("Node.js is not installed")
         self.assertIn("acoustics.arrays", hits[:5])
         both = validate_help.browser_search(self.help, "phased array")
-        self.assertTrue(both and set(both) <= set(hits), both)  # every word must match
+        # Every word must match: "phased" as a word, "array" as the start of one (the
+        # last word is a prefix). Checked against the index, not against the hits for
+        # "array": the page lists only the 30 best, and more than 30 topics say "array".
+        with open(os.path.join(self.help, "search.json"), encoding="utf-8") as f:
+            terms = json.load(f)["terms"]
+        phased = set(terms.get("phased", {}))
+        array = set().union(*(set(postings) for term, postings in terms.items() if term.startswith("array")))
+        self.assertTrue(both, "no topic for 'phased array'")
+        self.assertLessEqual(set(both), phased & array, both)
+        self.assertEqual(len(both), min(30, len(phased & array)))
         self.assertEqual(validate_help.browser_search(self.help, "zzzznotaword"), [])
 
     def test_remote_resources_and_broken_links_are_found(self):

@@ -14,6 +14,8 @@ ultrasonic burst leaves a small source, crosses a sphere built from ten graded
 layers, and converges behind it. The same burst then crosses a uniform sphere
 of the same mass, and the two are shown side by side and measured.
 
+![The burst gathered at the target after crossing the graded sphere](../images/screenshots/living-wave-engine-focus.png)
+
 Everything that moves is a time step the
 [full-wave solver](fdtd.md) recorded. The sphere you see is the solver's own
 material map. No wavefront is drawn and no focus is placed.
