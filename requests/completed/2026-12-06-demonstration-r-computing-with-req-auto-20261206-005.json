@@ -1,0 +1,115 @@
+{
+  "request_id": "REQ-AUTO-20261206-005",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-12-06T03:19:28-05:00",
+  "created_utc": "2026-12-06T08:19:28+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration R (Computing With Waves) does not show the results its narration describes: from step 10 on, the 3D view looks edge-on at the full-wave field plane or shows only two small spheres, and the Physical Computing Studio stays on 'A Computational Task Designer' with the design's JSON and an empty box below it, although its status says 'Ran operation: 4 view(s)'. 'The band moves down', 'a minus b computed digitally, beside the physical result' and 'Each point is one measurement, decoded. They scatter around their mean' are never seen: the views the run computes are not displayed. Found reviewing the demonstration videos (REQ-CHAT-20261205-002); frames at 80, 140 and 180 s attached.",
+  "file": "requests/inbox/2026-12-06-demonstration-r-computing-with-req-auto-20261206-005.md",
+  "attachments": [
+    "tmp/review2/demo-r-frames.png"
+  ],
+  "context": "Found by the agent while reviewing the recorded demonstration videos for REQ-CHAT-20261205-002. The top view of the full-wave field (step 11) is seen; the other views are not.",
+  "text_sha256": "c22dd2d54582b428654bc8ef26df413969b749af28252ae94e2f316b3d48ee3d",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: are not, does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration R (Computing With Waves) does not show the results its narration describes: from step 10 on, the 3D view looks edge-on at the full-wave field plane or shows only two small spheres, and t"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "are not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "They scatter around their mean' are never seen: the views the run computes are not displayed."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000272"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T10:06:32.763510+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000272",
+        "at": "2026-12-06T10:06:26.683413+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "16b4207808df777ef29e362d91443189330b988c06de71e1b9d250d3886fce01",
+        "test_runs": [
+          "20261206T050552-234493"
+        ]
+      }
+    ]
+  }
+}
