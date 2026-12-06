@@ -1,0 +1,147 @@
+{
+  "request_id": "REQ-AUTO-20261206-009",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-06T06:19:31-05:00",
+  "created_utc": "2026-12-06T11:19:31+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration R (Computing With Waves) narrates the reference study's answer over an empty plot: step 31 'interpret' says 'How well, the study says: no configuration reaches the precision asked; the cancellation is deepest at 380 hertz', but the study run before it ('Ran study: 0 view(s)') leaves the Physical Computing Studio's plot showing 'No data' for the whole step. Found reviewing R's re-recorded video (run demo-r-computing-with-waves-20261206T103742Z, frame at 230 s). Demonstration T shows each configuration's precision metric against the tolerance (a 'compare' request); R could show the same for its operations, which is what its narration states.",
+  "file": "requests/inbox/2026-12-06-demonstration-r-computing-with-req-auto-20261206-009.md",
+  "attachments": [
+    "tmp/review3/r-sheet.png"
+  ],
+  "context": "Found by the agent while reviewing the re-recorded demonstration videos for REQ-CHAT-20261205-002, after REQ-AUTO-20261206-005 and -007 landed.",
+  "text_sha256": "4e93df67c0940809f9e97679ffada914c46a73b7832005e8859705a536e24ae3",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: compare, reviewing, study, which is)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration R (Computing With Waves) narrates the reference study's answer over an empty plot: step 31 'interpret' says 'How well, the study says: no configuration reaches the precision asked; the c"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration R (Computing With Waves) narrates the reference study's answer over an empty plot: step 31 'interpret' says 'How well, the study says: no configuration reaches the precision asked; the c"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration R (Computing With Waves) narrates the reference study's answer over an empty plot: step 31 'interpret' says 'How well, the study says: no configuration reaches the precision asked; the c"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "reviewing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Found reviewing R's re-recorded video (run demo-r-computing-with-waves-20261206T103742Z, frame at 230 s)."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration T shows each configuration's precision metric against the tolerance (a 'compare' request);"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "which is",
+        "strength": "strong",
+        "note": "",
+        "sentence": "R could show the same for its operations, which is what its narration states."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 6,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000277"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T12:42:30.940046+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000277",
+        "at": "2026-12-06T12:42:27.470413+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a536836506de6cb6cca2705de2c5131858062f76acb89cff6f692b10ae60ce7d",
+        "test_runs": [
+          "20261206T073436-833102"
+        ]
+      }
+    ]
+  }
+}
