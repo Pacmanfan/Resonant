@@ -1,0 +1,107 @@
+{
+  "request_id": "REQ-AUTO-20261206-003",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-06T01:39:38-05:00",
+  "created_utc": "2026-12-06T06:39:38+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration E (RF antenna engineering) does not show the dipole's 3D radiation pattern as a doughnut: at 'And its radiation pattern, in three dimensions' and 'The pattern is a doughnut' the camera stays where it framed the 0.15 m dipole, and the pattern, drawn much larger, fills the view as a yellow wall with the dark dip around the wire at the top; the doughnut's shape is never seen. The phased-array part frames its patterns well. Found reviewing the demonstration videos (REQ-CHAT-20261205-002); frame at 20 s attached.",
+  "file": "requests/inbox/2026-12-06-demonstration-e-rf-antenna-eng-req-auto-20261206-003.md",
+  "attachments": [
+    "tmp/review2/demo-e-dipole-pattern.png"
+  ],
+  "context": "Found by the agent while reviewing the recorded demonstration videos for REQ-CHAT-20261205-002.",
+  "text_sha256": "2b105d79613b5e54ca796f282ff2fa017f500929edcffc94751943cb5fa61287",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration E (RF antenna engineering) does not show the dipole's 3D radiation pattern as a doughnut: at 'And its radiation pattern, in three dimensions' and 'The pattern is a doughnut' the camera s"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000276"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T12:18:09.550490+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000276",
+        "at": "2026-12-06T12:18:05.978208+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "08c11ce13f3e3fc931e35a02c844ac40052a2e655cefbda714f25cc5e35ab0c8",
+        "test_runs": [
+          "20261206T070929-742277"
+        ]
+      }
+    ]
+  }
+}
