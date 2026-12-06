@@ -1,0 +1,107 @@
+{
+  "request_id": "REQ-AUTO-20261206-002",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-06T01:36:36-05:00",
+  "created_utc": "2026-12-06T06:36:36+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration F (Inverse design) does not show the focus its search found: the last step says 'the field of the promoted design is calculated ... to look at what the search found', but the field plane's colours are normalized to the field's maximum, 1027 Pa next to the elements (0.014, 0, 0 m), so the 96.45 Pa at the focus target (0.02, 0, 0.08 m) - the optimizer's best objective, reproduced by the field - is dark and no focus is visible. The panel also warns of 3.4 samples per wavelength (the picture looks coarse). Found reviewing the demonstration videos (REQ-CHAT-20261205-002); last frame of the recording attached.",
+  "file": "requests/inbox/2026-12-06-demonstration-f-inverse-design-req-auto-20261206-002.md",
+  "attachments": [
+    "tmp/review2/demo-f-final-field.png"
+  ],
+  "context": "Found by the agent while reviewing the recorded demonstration videos for REQ-CHAT-20261205-002. The numbers are right (pointsPa at the focus = bestObjective); the presentation hides them.",
+  "text_sha256": "beb726d4714a73b71f0b9ec1f3b165e188b15dd643d2ba9e0a41256ccac60791",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration F (Inverse design) does not show the focus its search found: the last step says 'the field of the promoted design is calculated ... to look at what the search found', but the field plane"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000275"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T12:03:08.605386+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000275",
+        "at": "2026-12-06T12:03:04.633228+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4ea6ed73a90db8f1e1ea7b4e0aee55a76eb1d38968e55dd66dca809987223901",
+        "test_runs": [
+          "20261206T064929-656916"
+        ]
+      }
+    ]
+  }
+}
