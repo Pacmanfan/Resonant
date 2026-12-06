@@ -156,6 +156,18 @@ double HeightField::maxZ() const
     return z.empty() ? 0.0 : *std::max_element(z.begin(), z.end());
 }
 
+double HeightField::lowerBound() const
+{
+    const double lo = minZ();
+    return lo - 0.28125 * (maxZ() - lo);
+}
+
+double HeightField::upperBound() const
+{
+    const double hi = maxZ();
+    return hi + 0.28125 * (hi - minZ());
+}
+
 // --- construction -----------------------------------------------------------------------------
 
 OpticalSurface OpticalSurface::plane(const Vec3& center, const Vec3& normal, const Vec3& up, double width, double height,
@@ -184,8 +196,15 @@ OpticalSurface OpticalSurface::heightField(const Vec3& center, const Vec3& norma
 {
     OpticalSurface s = plane(center, normal, up, field.width, field.height, "rectangle");
     s.shape_ = SurfaceShape::HeightField;
-    s.field_ = std::move(field);
+    s.setField(std::move(field));
     return s;
+}
+
+void OpticalSurface::setField(HeightField field)
+{
+    field_ = std::move(field);
+    fieldLo_ = field_.lowerBound();
+    fieldHi_ = field_.upperBound();
 }
 
 OpticalSurface OpticalSurface::mesh(const TriangleMesh& triangles, const Mat4& model)
@@ -264,7 +283,37 @@ bool OpticalSurface::inside(double x, double y) const
 {
     if (aperture_ == "disc")
         return x * x + y * y <= 0.25 * width_ * width_ * (1 + 1e-12);
-    return std::abs(x) <= 0.5 * width_ * (1 + 1e-12) && std::abs(y) <= 0.5 * height_ * (1 + 1e-12);
+    if (!(std::abs(x) <= 0.5 * width_ * (1 + 1e-12) && std::abs(y) <= 0.5 * height_ * (1 + 1e-12)))
+        return false;
+    if (!profiled_)
+        return true;
+    const double tol = 1e-12 * height_;
+    return y >= profileLow(x) - tol && y <= profileHigh(x) + tol;
+}
+
+void OpticalSurface::setProfile(const std::vector<double>& first, const std::vector<double>& second)
+{
+    auto curve = [&](const std::vector<double>& h) {
+        HeightField f = HeightField::flat(int(h.size()), 2, width_, 1.0);
+        for (std::size_t i = 0; i < h.size(); ++i)
+            f.z[i] = f.z[h.size() + i] = h[i];
+        return f;
+    };
+    profiled_ = first.size() >= 2 && second.size() >= 2;
+    if (profiled_) {
+        profileFirst_ = curve(first);
+        profileSecond_ = curve(second);
+    }
+}
+
+double OpticalSurface::profileLow(double x) const
+{
+    return profiled_ ? std::min(profileFirst_.at(x, 0.0), profileSecond_.at(x, 0.0)) : -0.5 * height_;
+}
+
+double OpticalSurface::profileHigh(double x) const
+{
+    return profiled_ ? std::max(profileFirst_.at(x, 0.0), profileSecond_.at(x, 0.0)) : 0.5 * height_;
 }
 
 Vec3 OpticalSurface::normalAt(double x, double y) const
@@ -342,7 +391,7 @@ std::optional<SurfaceHit> OpticalSurface::intersect(const Vec3& origin, const Ve
 std::optional<SurfaceHit> OpticalSurface::intersectField(const Vec3& o, const Vec3& d, double tMin, double tMax) const
 {
     const double pad = 1e-9 + 1e-9 * std::max(width_, height_);
-    const Vec3 lo(-0.5 * width_, -0.5 * height_, field_.minZ() - pad), hi(0.5 * width_, 0.5 * height_, field_.maxZ() + pad);
+    const Vec3 lo(-0.5 * width_, -0.5 * height_, fieldLo_ - pad), hi(0.5 * width_, 0.5 * height_, fieldHi_ + pad);
     double t0 = tMin, t1 = tMax;
     if (!clipBox(o, d, lo, hi, t0, t1))
         return std::nullopt;
@@ -454,6 +503,15 @@ std::vector<double> OpticalSurface::triangleAreas() const
 
 double OpticalSurface::area() const
 {
+    if (shape_ == SurfaceShape::Plane && profiled_) {
+        constexpr int n = 4096;  // midpoint rule across x
+        double a = 0;
+        for (int i = 0; i < n; ++i) {
+            const double x = -0.5 * width_ + width_ * (i + 0.5) / n;
+            a += std::clamp(profileHigh(x), -0.5 * height_, 0.5 * height_) - std::clamp(profileLow(x), -0.5 * height_, 0.5 * height_);
+        }
+        return a * width_ / n;
+    }
     if (shape_ == SurfaceShape::Plane)
         return aperture_ == "disc" ? kPi * 0.25 * width_ * width_ : width_ * height_;
     if (shape_ == SurfaceShape::Mesh) {
@@ -505,6 +563,10 @@ TriangleMesh OpticalSurface::tessellate(int resolution) const
             } else {
                 x = -0.5 * width_ + width_ * i / (n - 1);
                 y = -0.5 * height_ + height_ * j / (n - 1);
+                if (profiled_) {
+                    const double lo = profileLow(x), hi = profileHigh(x);
+                    y = lo + (hi - lo) * j / (n - 1);
+                }
             }
             idx[std::size_t(j) * n + i] = m.addVertex(toWorld(point(x, y)), normalAt(x, y));
         }
@@ -542,6 +604,10 @@ json OpticalSurface::toJson() const
     j["height"] = height_;
     if (shape_ == SurfaceShape::Sphere)
         j["radius"] = radius_;
+    if (profiled_) {
+        auto row = [](const HeightField& f) { return std::vector<double>(f.z.begin(), f.z.begin() + f.nx); };
+        j["profile"] = {row(profileFirst_), row(profileSecond_)};
+    }
     if (shape_ == SurfaceShape::HeightField) {
         j["nx"] = field_.nx;
         j["ny"] = field_.ny;
@@ -593,8 +659,24 @@ Result<OpticalSurface> OpticalSurface::fromJson(const json& j)
     const double width = j.value("width", 0.1), height = j.value("height", width);
     if (!(width > 0) || !(height > 0))
         return R::failure("a surface needs a positive width and height");
-    if (shape == "plane")
-        return plane(center, normal, up, width, height, aperture);
+    if (shape == "plane") {
+        OpticalSurface s = plane(center, normal, up, width, height, aperture);
+        if (j.contains("profile")) {
+            const json& pr = j["profile"];
+            if (aperture != "rectangle" || !pr.is_array() || pr.size() != 2 || !pr[0].is_array() || !pr[1].is_array() ||
+                pr[0].size() < 2 || pr[1].size() < 2)
+                return R::failure("a plane's profile is two arrays of at least two heights, on a rectangle");
+            std::vector<double> curves[2];
+            for (int c = 0; c < 2; ++c)
+                for (const json& e : pr[c]) {
+                    if (!e.is_number() || !std::isfinite(e.get<double>()))
+                        return R::failure("a plane's profile heights must be finite numbers");
+                    curves[c].push_back(e.get<double>());
+                }
+            s.setProfile(curves[0], curves[1]);
+        }
+        return s;
+    }
     if (shape == "sphere") {
         const double r = j.value("radius", 0.0);
         if (r == 0.0 || !std::isfinite(r))

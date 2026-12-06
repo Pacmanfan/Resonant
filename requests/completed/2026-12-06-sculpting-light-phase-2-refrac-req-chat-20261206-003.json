@@ -1,0 +1,345 @@
+{
+  "request_id": "REQ-CHAT-20261206-003",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:15-05:00",
+  "created_utc": "2026-12-06T16:52:15+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 2 \u2014 REFRACTIVE AND REFLECTIVE INVERSE DESIGN, DEMONSTRATIONS A, B AND C\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 2 \u2014 Refractive and reflective inverse design\n\nImplement:\n- General target representation.\n- Refractive caustic solver.\n- Reflective caustic solver.\n- Forward validation.\n- Optimization reporting.\n\nComplete demonstrations A, B, and C.\n\n---\n\n# PART II \u2014 INVERSE OPTICAL DESIGN\n\n## 4. General-purpose inverse-design solver\n\nImplement an inverse optical design capability.\n\nThe user should be able to define a desired optical outcome and ask RESONANT to calculate an optical surface that produces it.\n\nSupport targets represented as:\n\n- Text.\n- Binary images.\n- Grayscale images.\n- Color images.\n- Vector geometry.\n- Geometric distributions.\n- Multiple focal points.\n- Spatial intensity maps.\n- Three-dimensional target distributions where supported.\n\nThe solver should support both refractive and reflective designs.\n\n### General optimization workflow\n\n1. Define the target optical distribution.\n2. Define the source.\n3. Define the optical material.\n4. Define the initial optical geometry.\n5. Generate an initial ray distribution.\n6. Establish the mapping between optical surface and target.\n7. Calculate the forward optical result.\n8. Measure the difference from the desired result.\n9. Update the optical geometry.\n10. Repeat until convergence or a stopping condition.\n11. Run a final forward simulation.\n12. Produce a quantitative optimization report.\n\nInvestigate established computational methods including:\n- Optimal transport.\n- Mass transport.\n- Gradient-based optimization.\n- Surface reconstruction.\n- Numerical ray mapping.\n- Regularized inverse problems.\n\nUse conservation of optical energy as a fundamental constraint.\n\nThe optimizer must not generate arbitrary geometry merely because it produces a visually attractive result.\n\n### Optimization objectives\n\nSupport configurable weighting of:\n\n- Image similarity.\n- Intensity distribution.\n- Contrast.\n- Optical efficiency.\n- Surface smoothness.\n- Maximum surface slope.\n- Maximum deformation.\n- Numerical stability.\n\nFor this initiative, establish the software interfaces for manufacturing constraints but do not implement a full fabrication-planning system.\n\n### Optimization reporting\n\nEvery inverse-design operation should provide:\n\n- Target image or distribution.\n- Initial optical geometry.\n- Final optical geometry.\n- Initial forward-simulation result.\n- Final forward-simulation result.\n- Error metrics.\n- Convergence history.\n- Ray count.\n- Sampling resolution.\n- Energy accounting.\n- Known limitations.\n\n---\n\n# DEMONSTRATION A \u2014 REFRACTIVE TYPOGRAPHY\n\n## 5. Sculpting words with transparent optical surfaces\n\n### Objective\n\nDemonstrate that RESONANT can calculate a transparent optical surface that redirects light into readable text on a projection surface.\n\nThis is the foundational Rayform-inspired demonstration.\n\n### Scene configuration\n\nOptical element:\n- Material: PMMA.\n- Rectangular transparent plate.\n- Approximately 100 \u00d7 100 mm.\n- Approximately 5 mm base thickness.\n- One freeform refractive surface.\n\nLight source:\n- Directional sunlight approximation.\n- Representative wavelength: 550 nm.\n- Finite angular extent.\n- Configurable direction.\n\nProjection:\n- Matte white planar screen.\n- Approximately 300 \u00d7 300 mm.\n- Approximately 500 mm from the optical element.\n\nTarget:\n- Text: RESONANT.\n- Bold sans-serif font.\n- High-contrast target mask.\n\n### Required implementation\n\n1. Convert target text into an intensity map.\n2. Initialize a transparent optical plate.\n3. Generate incoming ray bundles.\n4. Simulate refraction through the plate.\n5. Calculate the resulting irradiance distribution.\n6. Run inverse optimization.\n7. Generate a freeform surface.\n8. Run forward validation.\n9. Compare the calculated image with the intended text.\n\n### Visualization\n\nShow:\n- The transparent plate.\n- Incoming sunlight.\n- Optical surface mesh.\n- Refracted ray paths.\n- Projection screen.\n- Emerging text.\n- Irradiance heatmap.\n- Target-versus-result comparison.\n\n### Interactive experiments\n\nAllow the user to:\n- Change the projected word.\n- Change font and size.\n- Change plate dimensions.\n- Change source direction.\n- Change projection distance.\n- Change source angular extent.\n- Recalculate the optical surface.\n\n### Acceptance criteria\n\nThe calculated surface must produce a recognizable projection of RESONANT through actual simulated refraction.\n\nMoving the light source must change the projection in a physically consistent way.\n\n---\n\n# DEMONSTRATION B \u2014 FULL GRAYSCALE IMAGE CAUSTICS\n\n## 6. Sculpting photographs and images with light\n\n### Objective\n\nDemonstrate that an optical surface can reproduce more complex intensity distributions than simple text.\n\n### Target images\n\nProvide three selectable example targets:\n\n1. A human portrait.\n2. A RESONANT logo.\n3. An abstract geometric image.\n\nUse appropriately licensed or generated demonstration assets.\n\n### Required physics\n\nImplement intensity-aware inverse design.\n\nA grayscale target must be represented as a desired spatial irradiance distribution.\n\nThe solver must redistribute incoming optical energy to reproduce the target brightness levels.\n\nAddress the physical distinction between:\n\n- Bright target regions requiring concentrated optical power.\n- Dark target regions requiring reduced optical power.\n- Optical power that is diverted outside the target.\n\nDo not assume that every target pixel can receive arbitrary independent brightness.\n\nRespect conservation of energy and the available incoming optical power.\n\n### Optimization\n\nCompare:\n- Binary target representation.\n- Grayscale target representation.\n- Different target resolutions.\n- Different ray sampling densities.\n\nReport image reconstruction accuracy.\n\n### Visualization\n\nShow the target image transforming into a calculated optical surface.\n\nThen show the resulting image forming through actual simulated light redistribution.\n\nDisplay:\n- Target.\n- Calculated irradiance.\n- Difference map.\n- Surface geometry.\n- Ray density.\n- Optimization convergence.\n\n### Acceptance criteria\n\nAt least one complex grayscale target must be optimized and reproduced with measurable improvement over the initial geometry.\n\n---\n\n# DEMONSTRATION C \u2014 REFLECTIVE CAUSTIC SCULPTURE\n\n## 7. Engineering images with reflected light\n\n### Objective\n\nImplement the reflective counterpart to refractive caustic design.\n\nUse a freeform reflective surface to redistribute incoming light onto a target surface.\n\n### Scene configuration\n\nCreate a polished metallic optical surface.\n\nSupport:\n- Aluminum.\n- Stainless steel.\n- Gold.\n\nStart with monochromatic illumination and then demonstrate broadband or colored illumination where the model supports it.\n\n### Required physics\n\nImplement:\n- Surface intersection.\n- Specular reflection.\n- Reflection direction.\n- Reflective ray redistribution.\n- Reflectivity losses.\n- Irradiance reconstruction.\n\nUse the same general inverse-design architecture where applicable, but implement the appropriate reflective surface reconstruction and boundary conditions.\n\n### Target patterns\n\nProvide:\n- A simple word.\n- A geometric symbol.\n- A grayscale pattern.\n\n### Visualization\n\nShow:\n- Reflective surface geometry.\n- Incoming rays.\n- Reflected ray paths.\n- Projection surface.\n- Calculated caustic.\n- Irradiance distribution.\n\nInclude a comparison between reflective and refractive approaches to the same target where practical.\n\n### Acceptance criteria\n\nAt least one reflective geometry must produce a recognizable target pattern through forward optical simulation.\n\n---\n\n## 20. Demonstration-specific tests\n\nA:\n- Recognizable text target.\n- Successful inverse optimization.\n- Forward validation.\n- Illumination-angle sensitivity.\n\nB:\n- Grayscale target.\n- Multiple intensity levels.\n- Image reconstruction improvement.\n- Energy conservation.\n\nC:\n- Reflective geometry.\n- Specular reflection.\n- Recognizable projected pattern.\n- Energy accounting.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-2-refrac-req-chat-20261206-003.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "5c913060021192d1999c0d3c165578747df62a78c66bbfac1405521a7ad81e21",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 2",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 2",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 2"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization reporting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an inverse optical design capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an inverse optical design capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to define a desired optical outcome and ask RESONANT to calculate an optical surface that produces it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support targets represented as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The solver should support both refractive and reflective designs."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate an initial ray distribution."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a quantitative optimization report."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a quantitative optimization report."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Gradient-based optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable weighting of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable weighting of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For this initiative, establish the software interfaces for manufacturing constraints but do not implement a full fabrication-planning system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Every inverse-design operation should provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable direction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate incoming ray bundles."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Run inverse optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate a freeform surface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide three selectable example targets:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement intensity-aware inverse design."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization convergence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the reflective counterpart to refractive caustic design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a polished metallic optical surface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the same general inverse-design architecture where applicable, but implement the appropriate reflective surface reconstruction and boundary conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Successful inverse optimization."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 24
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 6
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 39,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000285"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T21:29:15.007584+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000285",
+        "at": "2026-12-06T21:29:10.570673+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b0d3aa03190eaedbf13b3b34bd05aae7fefa5c2773519dfbc437f16224ddff1e",
+        "test_runs": [
+          "20261206T161642-2422266"
+        ]
+      }
+    ]
+  }
+}

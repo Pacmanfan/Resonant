@@ -163,11 +163,16 @@ tested units:
    cannot ask for more than arrives.
 2. **The transport map.** Each part of the aperture is assigned to the part of the
    target that receives its power.
-   - **Continuous targets** (text, images, rings, rectangles): the aperture's grid is
-     deformed by successive Poisson solves until every cell's share of the source power
-     equals its target cell's share. This is the Poisson-based construction of
-     Yue et al. (2014), related to the optimal-transport formulation of Schwartzburg et
-     al. (2014). The map is curl-free, but it is not certified as the L²-optimal map.
+   - **Continuous targets** (text, images, rings, rectangles): the L²-optimal transport
+     map from the source's irradiance to the target, T(x) = x − ∇ψ(x). It is computed by
+     the back-and-forth method of Jacobs and Léger (2020): gradient ascent on the dual
+     Kantorovich functional in the H¹ metric, alternating between the two potentials
+     linked by the c-transform. *Corrected in phase 2 (REQ-CHAT-20261206-003):* the plan
+     named the Poisson grid deformation of Yue et al. (2014). It was implemented and
+     rejected. On high-contrast targets (a bright square, text), the cells next to a
+     corner shear to zero area while still short of power, and the iteration stalls.
+     The optimal map has no mesh to fold, and as the gradient of a convex function it is
+     what a smooth surface can produce. See `docs/optics/INVERSE_DESIGN.md`.
    - **Point targets** (focal points, grids, points at several depths): a semi-discrete
      assignment of aperture cells to points, with weights iterated until each point
      receives its power. These are Laguerre cells on the grid (Aurenhammer et al. 1998;
@@ -178,9 +183,15 @@ tested units:
 4. **The surface.** The height field whose normals best match them is found by a
    least-squares (Poisson) integration. The ray exit points move with the heights, so
    steps 3 and 4 alternate until the heights change less than a tolerance.
+   Fresnel losses and the source's extent are not in this model. Phase 2 therefore adds
+   forward-validated correction rounds: the distribution given to the transport is
+   multiplied by a damped ratio of target to traced result, and the design is rebuilt.
+   The best round by a stated score is kept.
 5. **Regularization and constraints.** Smoothness, maximum slope, maximum sag and
    deformation enter as weighted terms and bounds. These are the manufacturing
-   interface of §1.
+   interface of §1. In phase 2, smoothing weights the integration, a maximum slope
+   limits the wanted normals, and the maximum sag is checked. Each is reported as met
+   or not.
 6. **Forward validation.** The `Tracer` runs on the final surface at the requested
    fidelity, with Fresnel losses, TIR and the source's angular extent. Error metrics,
    the ledger and the convergence history go into the `DesignReport`.
@@ -227,7 +238,7 @@ concentration is not presented as a three-dimensional image (RES-COPT-003).
 |---|---|---|---|
 | REQ-CHAT-20261206-001 | PART I | this audit and architecture, ADR-000336, RES-COPT-001..010 | review |
 | REQ-CHAT-20261206-002 | 1 core engine | materials (`Optical` domain and catalogue), spectra, sources, surfaces, elements, targets, tracer, irradiance, energy ledger, fidelity, jobs | Snell, reflection, TIR, Fresnel, flat-plate transmission, dispersion, intersection, irradiance and ledger tests against closed forms |
-| REQ-CHAT-20261206-003 | 2 inverse design; A, B, C | target distributions (text, images, SVG), transport maps, surface construction, refractive and reflective designs, design reports | a readable RESONANT, a grayscale target with measured improvement, a reflective pattern, all by forward validation |
+| REQ-CHAT-20261206-003 | 2 inverse design; A, B, C | target distributions (text, images, SVG), transport maps, surface construction, refractive and reflective designs, design reports | a readable RESONANT, a grayscale target with measured improvement, a reflective pattern, all by forward validation (done: RES-COPT-016..020, `docs/optics/INVERSE_DESIGN.md`) |
 | REQ-CHAT-20261206-004 | 3; D, E | multi-condition design, spectral tracing and weighting | one surface, several directions, distinguishable outputs with their separation measured; chromatic displacement consistent with the dispersion model |
 | REQ-CHAT-20261206-005 | 4; F, G, H | point and region targets, volumetric fluence, beam shaping and uniformity metrics, sensitivity and comparison | three distributions each for F and H; a non-planar target evaluated in 3D |
 | REQ-CHAT-20261206-006 | PART VIII | the protobuf service, Python client, MCP tools | every operation through the automation interface |

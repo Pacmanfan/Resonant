@@ -270,6 +270,81 @@ TEST(OpticsSurfaces, AHeightFieldsSlopeIsItsDerivative)
     EXPECT_NEAR(f.at(-0.04 + 5 * 0.005, -0.02 + 3 * 0.005), f.node(5, 3), 1e-15);
 }
 
+TEST(OpticsSurfaces, ARayFindsAHeightFieldWhereItRisesAboveItsHighestNode)
+{
+    // Catmull-Rom overshoots its nodes: beside a step the surface rises above the highest node
+    // and dips below the lowest. Intersection must not clip those parts away; inverse-designed
+    // fields peak between nodes (REQ-CHAT-20261206-003).
+    HeightField f = HeightField::flat(6, 5, 0.1, 0.08);
+    for (int j = 0; j < f.ny; ++j)
+        for (int i = 0; i < f.nx; ++i)
+            f.z[std::size_t(j) * f.nx + i] = i <= 2 ? 4e-4 : 0.0;
+    const double dx = 0.1 / 5, xHigh = -0.05 + 1.5 * dx, xLow = -0.05 + 3.5 * dx;  // mid-cell beside the step
+    ASSERT_GT(f.at(xHigh, 0.0), f.maxZ() + 2e-5);
+    ASSERT_LT(f.at(xLow, 0.0), f.minZ() - 2e-5);
+    const OpticalSurface s = OpticalSurface::heightField(Vec3(0, 0, 0), Vec3(0, 0, 1), Vec3(0, 1, 0), f);
+    for (double x : {xHigh, xLow}) {
+        const auto down = s.intersect(Vec3(x, 0.0, 0.01), Vec3(0, 0, -1), 0, 1);
+        ASSERT_TRUE(down.has_value()) << x;
+        EXPECT_NEAR(down->point.z(), f.at(x, 0.0), 1e-12);
+        const auto up = s.intersect(Vec3(x, 0.0, -0.01), Vec3(0, 0, 1), 0, 1);
+        ASSERT_TRUE(up.has_value()) << x;
+        EXPECT_NEAR(up->t, 0.01 + f.at(x, 0.0), 1e-12);
+    }
+    // The bounds hold the interpolated surface of arbitrary fields...
+    for (std::uint64_t k = 0; k < 40; ++k) {
+        HeightField g = HeightField::flat(5, 4, 0.04, 0.03);
+        for (std::size_t n = 0; n < g.z.size(); ++n)
+            g.z[n] = 1e-3 * (haltonUniform(11, 40 * n + k, 0) - 0.5);
+        for (std::uint64_t q = 0; q < 300; ++q) {
+            const double h = g.at((haltonUniform(13, q, 0) - 0.5) * 0.04, (haltonUniform(13, q, 1) - 0.5) * 0.03);
+            EXPECT_GE(h, g.lowerBound() - 1e-18);
+            EXPECT_LE(h, g.upperBound() + 1e-18);
+        }
+    }
+    // ...and are reached: ones where the weights at a cell's centre are positive, zeros where
+    // they are negative.
+    HeightField g = HeightField::flat(6, 6, 0.05, 0.05);
+    for (int b = 0; b < 4; ++b)
+        for (int a = 0; a < 4; ++a)
+            g.z[std::size_t(1 + b) * 6 + 1 + a] = ((a == 1 || a == 2) == (b == 1 || b == 2)) ? 1e-3 : 0.0;
+    EXPECT_NEAR(g.at(0.0, 0.0), g.upperBound(), 1e-15);
+    EXPECT_NEAR(g.upperBound(), 1e-3 * (1 + 9.0 / 32), 1e-15);
+}
+
+TEST(OpticsSurfaces, APlanesProfileBoundsItsApertureLikeAPlatesWallMeetsItsFaces)
+{
+    // A wall 0.1 m long and 0.02 m tall whose glass ends at two curves: a straight one below
+    // and a raised one above (Catmull-Rom through 0.002, 0.008, 0.004).
+    OpticalSurface wall = OpticalSurface::plane(Vec3(0, 0, 0), Vec3(1, 0, 0), Vec3(0, 0, 1), 0.1, 0.02);
+    wall.setProfile({-0.006, -0.006}, {0.002, 0.008, 0.004});
+    ASSERT_TRUE(wall.profiled());
+    EXPECT_NEAR(wall.profileHigh(0.0), 0.008, 1e-15);  // through its nodes
+    EXPECT_NEAR(wall.profileLow(0.03), -0.006, 1e-15);
+    EXPECT_TRUE(wall.inside(0.0, 0.0079));
+    EXPECT_FALSE(wall.inside(0.0, 0.0081));  // above the face: no wall there
+    EXPECT_FALSE(wall.inside(0.049, 0.0045));
+    EXPECT_FALSE(wall.inside(0.0, -0.0061));
+    EXPECT_FALSE(wall.intersect(Vec3(-1, 0, 0.009), Vec3(1, 0, 0), 0, 10).has_value());  // local (0, 0.009)
+    EXPECT_TRUE(wall.intersect(Vec3(-1, 0, 0.007), Vec3(1, 0, 0), 0, 10).has_value());
+    // Its area is the integral between the curves (Simpson's rule on the cubic pieces is exact).
+    double a = 0;
+    const int n = 2000;
+    for (int i = 0; i <= n; ++i) {
+        const double x = -0.05 + 0.1 * i / n, w = (i == 0 || i == n) ? 1 : (i % 2 ? 4 : 2);
+        a += w * (wall.profileHigh(x) - wall.profileLow(x));
+    }
+    EXPECT_NEAR(wall.area(), a * 0.1 / (3 * n), 1e-9);
+    // It is part of the surface's JSON.
+    auto back = OpticalSurface::fromJson(wall.toJson());
+    ASSERT_TRUE(back) << back.message();
+    EXPECT_EQ(back.value().toJson(), wall.toJson());
+    EXPECT_FALSE(back.value().inside(0.0, 0.0081));
+    nlohmann::json bad = wall.toJson();
+    bad["profile"][1] = {0.001};
+    EXPECT_FALSE(OpticalSurface::fromJson(bad));
+}
+
 TEST(OpticsSurfaces, AMeshsHierarchyFindsTheSameNearestHitAsEveryTriangle)
 {
     const OpticalSurface cap = OpticalSurface::sphere(Vec3(0, 0, 0), Vec3(0, 0, 1), Vec3(0, 1, 0), -0.05, 0.08, 0.08);

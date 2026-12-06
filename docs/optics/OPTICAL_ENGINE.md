@@ -3,7 +3,9 @@
 **Status:** current (REQ-CHAT-20261206-002, Sculpting Light phase 1). Requirements
 `RES-COPT-003`, `RES-COPT-006`, `RES-COPT-007`, `RES-COPT-011..015`
 (`docs/requirements/computational_optics.md`); decision ADR-000336; the architecture
-and plan in `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md`.
+and plan in `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md`. Inverse design,
+which validates every design with this tracer, is in `docs/optics/INVERSE_DESIGN.md`
+(phase 2).
 
 The engine traces light from stated sources through refracting and reflecting
 surfaces onto targets, and accounts for every watt. It is the domain `src/core/optics`:
@@ -80,9 +82,9 @@ table, a black body or a phosphor-white LED.
 
 | Surface | Intersection |
 |---|---|
-| `plane` (rectangle or disc) | exact |
+| `plane` (rectangle or disc; a rectangle can be bounded across by two Catmull-Rom profiles) | exact |
 | `sphere` (a cap of signed radius) | exact, the near hemisphere |
-| `height-field` | a march through its height range, then bisection; Catmull-Rom bicubic (continuous slopes) |
+| `height-field` | a march through the bounds of the interpolated surface, then bisection; Catmull-Rom bicubic (continuous slopes). Catmull-Rom overshoots: between nodes the surface can rise above the highest node by up to 9/32 of the node range (the negative weights, 1/8 per axis), so the march spans the node range widened by that much (kept with the field when it is set) |
 | `mesh` | Möller–Trumbore under a bounding-volume hierarchy |
 
 Elements are compiled into boundaries. A boundary is a surface with a medium on its
@@ -90,7 +92,7 @@ front (+normal) side and one on its back side.
 
 | Element | Boundaries |
 |---|---|
-| `plate` | a front and a back face, each flat or a freeform height field along its own outward normal, and four flat edges |
+| `plate` | a front and a back face, each flat or a freeform height field along its own outward normal, and four flat edges, each clipped to the curves where the faces meet it (the faces' own edge nodes, Catmull-Rom between them), so the plate is closed |
 | `lens` | two spherical faces, radius > 0 convex; no edge surface, so keep the light inside the aperture |
 | `mirror` | a surface with a metal coating (aluminium by default); its back absorbs unless it is two-sided |
 | `surface` | any surface between two named media |
@@ -190,8 +192,8 @@ No preset changes the physics. A scene may set its own ray count and grid instea
 
 - Geometric optics only (above). An irradiance map is a concentration of rays, not an
   image.
-- A lens has no edge surface, and a plate's edges are rectangles spanning the face
-  heights. Light leaving through an open side is counted as lost.
+- A lens has no edge surface. Light leaving it through the open side is counted as
+  lost. A plate is closed; its edges are flat.
 - Sources emit into the ambient medium.
 - The sun has no limb darkening.
 - The engine is not yet reachable from the application or the automation interface

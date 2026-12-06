@@ -4,6 +4,8 @@ file(GLOB_RECURSE RESONANT_CORE_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE
 
 add_library(resonant_core STATIC ${RESONANT_CORE_SOURCES} ${RESONANT_CORE_HEADERS})
 target_include_directories(resonant_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# stb (MIT; image and font files of optics/ImageFile.cpp only): third-party, a system directory.
+target_include_directories(resonant_core SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/stb)
 target_link_libraries(resonant_core PUBLIC Eigen3::Eigen resonant_json Threads::Threads ${CMAKE_DL_LIBS} PRIVATE resonant_warnings)  # dl: native plugins
 
 if(RESONANT_HAVE_HDF5)

@@ -52,6 +52,36 @@ Result<HeightField> faceField(const json& face, double width, double height)
     return f;
 }
 
+// Where a face meets an edge wall, in the wall's local (x, y): the face's nodes along that edge,
+// so that Catmull-Rom between them is the face's own edge curve (Catmull-Rom reads the same
+// either way along a row of nodes).
+std::vector<double> edgeProfile(const HeightField& f, const OpticalSurface& face, const OpticalSurface& wall)
+{
+    const Mat3& a = face.axes();
+    const Vec3 n = wall.normal();
+    const bool alongY = std::abs(a.col(0).dot(n)) > std::abs(a.col(1).dot(n));  // the edge is at x = +-width/2
+    const int count = alongY ? f.ny : f.nx;
+    std::vector<std::pair<double, double>> s;
+    for (int m = 0; m < count; ++m) {
+        double x, y;
+        if (alongY) {
+            x = (a.col(0).dot(n) > 0 ? 0.5 : -0.5) * f.width;
+            y = -0.5 * f.height + f.height * m / (count - 1);
+        } else {
+            x = -0.5 * f.width + f.width * m / (count - 1);
+            y = (a.col(1).dot(n) > 0 ? 0.5 : -0.5) * f.height;
+        }
+        const Vec3 p = wall.toLocal(face.toWorld(Vec3(x, y, f.at(x, y))));
+        s.push_back({p.x(), p.y()});
+    }
+    if (s.front().first > s.back().first)
+        std::reverse(s.begin(), s.end());
+    std::vector<double> h;
+    for (const auto& q : s)
+        h.push_back(q.second);
+    return h;
+}
+
 bool isFlat(const HeightField& f)
 {
     return std::all_of(f.z.begin(), f.z.end(), [](double z) { return z == 0.0; });
@@ -370,13 +400,17 @@ Result<CompiledScene> compile(const OpticalScene& scene, const MaterialLibrary* 
             b.surface = isFlat(front) ? OpticalSurface::plane(center + 0.5 * t * w, w, up, width, height)
                                       : OpticalSurface::heightField(center + 0.5 * t * w, w, up, front);
             const Mat3 frontAxes = b.surface.axes();
+            const OpticalSurface frontFace = b.surface;
             addBoundary(b);
             b.id = id + ".back";
             b.surface = isFlat(back) ? OpticalSurface::plane(center - 0.5 * t * w, -w, up, width, height)
                                      : OpticalSurface::heightField(center - 0.5 * t * w, -w, up, back);
+            const OpticalSurface backFace = b.surface;
             addBoundary(b);
-            // Four flat edges spanning both faces' height ranges.
-            const double top = 0.5 * t + std::max(0.0, front.maxZ()), bottom = -0.5 * t - std::max(0.0, back.maxZ());
+            // Four flat edges, each a rectangle spanning both faces' bounds (no crack where a face
+            // rises between its nodes above its highest node), clipped to the curves where the
+            // faces meet it (no wall standing above a face that is lower at the edge).
+            const double top = 0.5 * t + std::max(0.0, front.upperBound()), bottom = -0.5 * t - std::max(0.0, back.upperBound());
             const Vec3 u = frontAxes.col(0), v = frontAxes.col(1);
             const Vec3 mid = center + 0.5 * (top + bottom) * w;
             const double span = top - bottom;
@@ -389,6 +423,8 @@ Result<CompiledScene> compile(const OpticalScene& scene, const MaterialLibrary* 
             for (const auto& edge : edges) {
                 b.id = id + edge.name;
                 b.surface = OpticalSurface::plane(mid + edge.offset * edge.n, edge.n, w, edge.length, span);
+                if (!isFlat(front) || !isFlat(back))
+                    b.surface.setProfile(edgeProfile(front, frontFace, b.surface), edgeProfile(back, backFace, b.surface));
                 addBoundary(b);
             }
         } else if (type == "lens") {

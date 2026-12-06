@@ -38,8 +38,15 @@ struct HeightField {
     // Height and its gradient at (x, y) (clamped to the rectangle).
     double at(double x, double y) const;
     void gradient(double x, double y, double& dzdx, double& dzdy) const;
+    // The lowest and highest node.
     double minZ() const;
     double maxZ() const;
+    // Bounds on the interpolated surface. Catmull-Rom weights can be negative, so between
+    // nodes the surface can rise above the highest node or dip below the lowest. The negative
+    // weight is at most 1/8 per axis (t(1-t)/2), 9/32 for the tensor product, so the surface
+    // stays within 9/32 of the node range outside [minZ, maxZ].
+    double lowerBound() const;
+    double upperBound() const;
 };
 
 struct SurfaceHit {
@@ -70,7 +77,16 @@ public:
     double radius() const { return radius_; }
     const std::string& aperture() const { return aperture_; }
     const HeightField& field() const { return field_; }
-    HeightField& field() { return field_; }  // a designer changes the heights in place
+    void setField(HeightField field);  // new heights (same frame); a height field's bounds are kept current
+    // A plane's rectangle bounded across its local x by two profiles: the heights (local y) of
+    // two curves at equally spaced points from x = -width/2 to +width/2, Catmull-Rom between
+    // them. A point counts only between the curves. The plate's edge walls use it so that each
+    // wall ends where the faces meet it instead of standing above a face that is lower there.
+    void setProfile(const std::vector<double>& first, const std::vector<double>& second);
+    bool profiled() const { return profiled_; }
+    // The two profiles' heights at local x (equal to -height/2 and +height/2 without a profile).
+    double profileLow(double x) const;
+    double profileHigh(double x) const;
     std::size_t triangleCount() const { return tri_.size(); }
     std::vector<double> triangleAreas() const;  // mesh: m^2 per triangle
 
@@ -106,6 +122,9 @@ private:
     std::string aperture_ = "rectangle";
     double width_ = 0.1, height_ = 0.1, radius_ = 0.0;
     HeightField field_;
+    HeightField profileFirst_, profileSecond_;  // 1-D (two equal rows) along local x
+    bool profiled_ = false;
+    double fieldLo_ = 0, fieldHi_ = 0;  // bounds on the interpolated field, for intersection (scanning every node per ray is slow)
     std::vector<std::array<Vec3, 3>> tri_;  // world coordinates (mesh)
     std::vector<int> order_;                // triangle order of the hierarchy's leaves
     std::vector<Node> nodes_;
