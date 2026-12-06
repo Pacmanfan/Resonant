@@ -45,6 +45,13 @@
     <addaction name="separator"/>
     <addaction name="actionAdvancedMode"/>
    </widget>
+   <widget class="QMenu" name="designMenu">
+    <property name="title"><string>&amp;Design</string></property>
+    <addaction name="actionSimulate"/>
+    <addaction name="actionCancelSimulation"/>
+    <addaction name="separator"/>
+    <addaction name="actionScene"/>
+   </widget>
    <widget class="QMenu" name="helpMenu">
     <property name="title"><string>&amp;Help</string></property>
     <addaction name="actionGuide"/>
@@ -55,9 +62,13 @@
    <addaction name="fileMenu"/>
    <addaction name="editMenu"/>
    <addaction name="viewMenu"/>
+   <addaction name="designMenu"/>
    <addaction name="helpMenu"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
+  <action name="actionSimulate"><property name="text"><string>&amp;Simulate the Light</string></property><property name="shortcut"><string>Ctrl+R</string></property><property name="toolTip"><string>Trace the light through the optic with the optical engine</string></property></action>
+  <action name="actionCancelSimulation"><property name="text"><string>&amp;Cancel Simulation</string></property></action>
+  <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+3</string></property></action>
   <action name="actionNew"><property name="text"><string>&amp;New Design</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>&amp;Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>
   <action name="actionOpenExample"><property name="text"><string>Open &amp;Example...</string></property><property name="shortcut"><string>Ctrl+E</string></property></action>

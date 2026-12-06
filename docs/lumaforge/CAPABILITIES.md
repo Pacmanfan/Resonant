@@ -28,5 +28,6 @@ table is in **Help > About LumaForge**.
 
 ## This version
 
-LumaForge 0.1.0 configures designs and keeps them in projects. It does not yet calculate a
+LumaForge 0.1.0 configures designs, keeps them in projects and simulates the light through the
+optic with the optical engine (forward ray tracing, as above). It does not yet calculate a
 design or generate geometry: the workspace says so at steps 5 and 6.

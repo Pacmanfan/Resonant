@@ -5,10 +5,13 @@
 #include "CapabilityMatrix.h"
 #include "CollapsibleSection.h"
 #include "DesignWorkflow.h"
+#include "IrradianceView.h"
 #include "LumaProjectController.h"
 #include "LumaTheme.h"
+#include "SimulationRecord.h"
 #include "StagePages.h"
 
+#include <QButtonGroup>
 #include <QDir>
 #include <QFileInfo>
 #include <QListWidgetItem>
@@ -36,6 +39,19 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     setLumaRole(ui_->physicsLabel, "caption");
     setLumaRole(ui_->nextStepLabel, "explain");
     setLumaRole(ui_->continueButton, "primary");
+    setLumaRole(ui_->simulationCaption, "caption");
+    auto* modes = new QButtonGroup(this);
+    modes->addButton(ui_->asSeenButton);
+    modes->addButton(ui_->heatmapButton);
+    modes->setExclusive(true);
+    connect(ui_->asSeenButton, &QPushButton::toggled, this, [this](bool on) {
+        if (on)
+            ui_->irradianceView->setMode(IrradianceView::Mode::AsSeen);
+    });
+    connect(ui_->heatmapButton, &QPushButton::toggled, this, [this](bool on) {
+        if (on)
+            ui_->irradianceView->setMode(IrradianceView::Mode::Heatmap);
+    });
     ui_->physicsLabel->setText(QString::fromStdString(physicsStatement()));
     ui_->stageList->setWordWrap(true);
     ui_->stageList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -46,6 +62,11 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
               new DesignStagePage(controller_), new CalculateStagePage(controller_), new FabricateStagePage(controller_)};
     for (StagePage* page : pages_)
         ui_->stageStack->addWidget(page);
+    connect(static_cast<CalculateStagePage*>(pages_[4]), &CalculateStagePage::showSceneRequested, this, &DesignWorkspace::showSceneRequested);
+    connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString&) {
+        if (ok)
+            ui_->previewTabs->setCurrentWidget(ui_->simulationTab);
+    });
     for (const StageInfo& s : workflowStages()) {
         auto* item = new QListWidgetItem(ui_->stageList);
         item->setData(Qt::UserRole, s.number);
@@ -68,12 +89,46 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     connect(controller_, &LumaProjectController::projectReplaced, this, [this] {
         if (!controller_->hasProject())
             return;
+        shownRun_.clear();
+        ui_->previewTabs->setCurrentWidget(ui_->targetTab);
         refresh();
         showStage(std::min(evaluateWorkflow(controller_->project()).current, 6));
     });
 }
 
 DesignWorkspace::~DesignWorkspace() = default;
+
+IrradianceView* DesignWorkspace::irradianceView() const
+{
+    return ui_->irradianceView;
+}
+
+void DesignWorkspace::refreshSimulation(const LumaProject& p)
+{
+    const nlohmann::json* run = latestSimulation(p);
+    if (!run) {
+        shownRun_.clear();
+        ui_->irradianceView->clear(QStringLiteral("Not simulated yet. Step 5 traces your light through the optic and shows here where it lands."));
+        ui_->simulationCaption->setText(QStringLiteral("Only forward ray traces by the optical engine appear here; the target is never drawn in."));
+        return;
+    }
+    const std::string id = run->value("id", std::string());
+    const bool current = simulationCurrent(p, *run);
+    if (id == shownRun_ && current == shownRunCurrent_)
+        return;
+    shownRun_ = id;
+    shownRunCurrent_ = current;
+    auto image = simulationImage(p, *run);
+    if (!image) {
+        ui_->irradianceView->clear(QString::fromStdString(image.message()));
+        return;
+    }
+    ui_->irradianceView->setImage(image.value(), current);
+    const bool blank = run->value("blank", true);
+    ui_->simulationCaption->setText(QStringLiteral("Forward ray trace by the optical engine: %1 rays (%2) through %3. Dashed: where your image belongs.")
+                                        .arg(QString::number(run->value("rays", 0)), QString::fromStdString(run->value("quality", std::string())),
+                                             blank ? QStringLiteral("the unshaped blank") : QStringLiteral("the designed optic")));
+}
 
 int DesignWorkspace::shownStage() const
 {
@@ -169,6 +224,7 @@ void DesignWorkspace::refresh()
     ui_->nextStepLabel->setText(QString::fromStdString(status.nextStep));
 
     ui_->targetPreview->setTarget(p.target, p.blobs);
+    refreshSimulation(p);
     ui_->schematic->setProject(p, units_);
     QStringList notes;
     const Recommendation r = recommendArchitecture(p);

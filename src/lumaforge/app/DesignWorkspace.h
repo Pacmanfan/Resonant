@@ -1,12 +1,14 @@
 // The guided design workspace (REQ-CHAT-20261206-013, RES-LUMA-005, RES-LUMA-006, RES-LUMA-012):
 // the six steps on the left with their state, the current step's page in the centre with Back and
-// Continue, and on the right the target, the setup schematic, the explanations and the notes.
+// Continue, and on the right the target and its simulated projection (REQ-CHAT-20261206-014),
+// the setup schematic, the explanations and the notes.
 #pragma once
 
 #include <QWidget>
 
 #include <array>
 #include <memory>
+#include <string>
 
 namespace Ui {
 class DesignWorkspace;
@@ -15,8 +17,11 @@ class DesignWorkspace;
 namespace lumaforge {
 
 class CollapsibleSection;
+struct LumaProject;
 class LumaProjectController;
 class StagePage;
+
+class IrradianceView;
 
 class DesignWorkspace : public QWidget {
     Q_OBJECT
@@ -33,14 +38,17 @@ public:
     void setUnits(const QString& units);
     void setAdvancedMode(bool on);
     Ui::DesignWorkspace& ui() { return *ui_; }
+    IrradianceView* irradianceView() const;
 
 signals:
     void homeRequested();
     void saveRequested();
     void renameRequested();
+    void showSceneRequested();
 
 private:
     void continueFromStage();
+    void refreshSimulation(const LumaProject& project);
 
     std::unique_ptr<Ui::DesignWorkspace> ui_;
     LumaProjectController* controller_;
@@ -48,6 +56,8 @@ private:
     CollapsibleSection* notes_ = nullptr;
     QString units_ = QStringLiteral("mm");
     bool refreshing_ = false;
+    std::string shownRun_;
+    bool shownRunCurrent_ = false;
 };
 
 }  // namespace lumaforge

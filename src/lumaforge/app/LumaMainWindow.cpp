@@ -13,6 +13,7 @@
 #include "LumaPreferencesDialog.h"
 #include "LumaPreferencesStore.h"
 #include "LumaProjectController.h"
+#include "SceneWindow.h"
 #include "LumaTheme.h"
 #include "LumaVersion.h"
 
@@ -129,6 +130,18 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionGuide, &QAction::triggered, this, [this] { showGuide(); });
     connect(ui_->actionCapabilities, &QAction::triggered, this, [this] { showGuide(QStringLiteral("CAPABILITIES.md")); });
     connect(ui_->actionAbout, &QAction::triggered, this, &LumaMainWindow::showAbout);
+    connect(ui_->actionSimulate, &QAction::triggered, this, [this] {
+        if (controller_->startSimulation())
+            statusBar()->showMessage(QStringLiteral("Simulating the light…"));
+    });
+    connect(ui_->actionCancelSimulation, &QAction::triggered, controller_, &LumaProjectController::cancelSimulation);
+    connect(ui_->actionScene, &QAction::triggered, this, &LumaMainWindow::showScene);
+    connect(workspace_, &DesignWorkspace::showSceneRequested, this, &LumaMainWindow::showScene);
+    connect(controller_, &LumaProjectController::simulationStarted, this, &LumaMainWindow::refreshActions);
+    connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString& message) {
+        refreshActions();
+        statusBar()->showMessage(ok ? QStringLiteral("Simulation finished.") : message, 6000);
+    });
 
     connect(home_, &HomeScreen::newDesignRequested, this, [this] { newDesign(); });
     connect(home_, &HomeScreen::examplesRequested, this, [this] { showPage(Page::Examples); });
@@ -376,8 +389,29 @@ void LumaMainWindow::refreshActions()
 {
     const bool open = controller_->hasProject();
     for (QAction* a : {ui_->actionSave, ui_->actionSaveAs, ui_->actionSaveFolder, ui_->actionDuplicate, ui_->actionRecordRevision, ui_->actionClose,
-                       ui_->actionRename, ui_->actionWorkspace})
+                       ui_->actionRename, ui_->actionWorkspace, ui_->actionScene})
         a->setEnabled(open);
+    ui_->actionSimulate->setEnabled(open && !controller_->simulationRunning());
+    ui_->actionCancelSimulation->setEnabled(controller_->simulationRunning());
+}
+
+void LumaMainWindow::showScene()
+{
+    if (!controller_->hasProject())
+        return;
+    if (!scene_) {
+        scene_ = new SceneWindow(controller_, this);
+        scene_->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    scene_->refresh(true);
+    scene_->show();
+    scene_->raise();
+    scene_->activateWindow();
+}
+
+SceneWindow* LumaMainWindow::sceneWindow() const
+{
+    return scene_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

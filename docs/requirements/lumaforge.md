@@ -153,6 +153,14 @@ manufacturer-published or estimated). Generic resin and characterized optical re
 distinguished. Custom materials can be created.
 *Verification:* tests that each preset produces the engine source its documentation states
 (phase 2); material provenance shown (phase 3).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `lumaforge/model/SourcePresets` turns each preset
+into one engine `OpticalSource` with documented parameters (SI units, ranges, help) and stated
+assumptions: sunlight the engine's sun over the optic's aperture (E·A·cos θ, 5778 K
+blackbody, 400–700 nm); laser a Gaussian beam (waist = beam diameter / 2, M²); flashlight a
+cos^m emitting disc (m from the beam half-angle) with the white-LED spectrum; white LED a
+Lambertian disc; ambient light a Lambertian emitter over the aperture (equivalent, on the
+optic, to a uniform sky of the stated irradiance); custom any engine source in the engine's
+own JSON. The source library and several sources per project are phase 7.
 
 ### RES-LUMA-011 — The optical assembly
 
@@ -167,6 +175,13 @@ identity and a revision history, is independent of the GUI, can be edited and in
 and compiles into the engine's optical scene. Generated and manually edited geometry are
 both supported.
 *Verification:* assembly unit tests and a compile-and-trace test (phase 2).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `src/core/optics/OpticalAssembly` (new, shared
+with the RESONANT application): components (plate, lens, mirror, absorber) with a material
+from the catalogue, a pose (position, front-face normal, up), an outline and faces that are
+flat or height fields; validation with reasons, JSON, and compilation into the engine's scene
+elements. The project's `assembly` holds it; until a design exists LumaForge uses an unshaped
+blank (a flat plate, or a flat mirror at 45° for a reflective projection). Revision history is
+the project's (RES-LUMA-008).
 
 ### RES-LUMA-012 — Calculated, never drawn
 
@@ -176,6 +191,10 @@ The target is never composited onto the projection surface as a result. Progress
 calculation's real stages, and a decorative animation never claims a completed calculation.
 *Verification:* tests that the projection view's data are the trace's irradiance (phase 2)
 and that designs are validated by a separate trace (phase 4).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* the workspace's Simulation tab and
+`simulation.irradiance` show the engine's irradiance grid, saved with the run in the project
+(`results/<id>/irradiance.f64`); a run whose configuration hash differs from the current
+setup is marked as from an earlier setup; the 3D view draws the rays the trace recorded.
 
 ### RES-LUMA-013 — Quantitative analysis
 
@@ -250,6 +269,9 @@ Preview, Design and Validation correspond to the engine's fidelity presets and s
 numbers. Calculations run in the background, with progress and cancellation, so the GUI
 never freezes. The CPU is the baseline; a GPU backend is an extension point.
 *Verification:* tests of the mapping and of cancellation (phases 2, 4).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* the forward simulation runs as the engine's
+`OpticsTraceJob` on a `JobManager` thread with progress and Cancel; a cancelled run is not
+recorded.
 
 ### RES-LUMA-018 — Automation
 
@@ -269,6 +291,9 @@ GUI uses as well:
 The service is versioned, documented and exposed through the RESONANT automation
 conventions.
 *Verification:* service tests (from phase 1); the automation transport's tests (phase 8).
+*Delivered (phase 2, REQ-CHAT-20261206-014):* `light.presets`, `scene.get`, `assembly.get`,
+`assembly.set`, `assembly.reset`, `simulation.run`, `simulation.list`, `simulation.get` and
+`simulation.irradiance` (`docs/lumaforge/API.md`).
 
 ### RES-LUMA-019 — Preferences
 

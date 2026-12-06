@@ -4,9 +4,19 @@
 #pragma once
 
 #include "LumaForgeService.h"
+#include "SimulationRecord.h"
+
+#include "foundation/Id.h"
+#include "simulation/Job.h"
 
 #include <QObject>
 #include <QString>
+
+#include <memory>
+
+namespace resonant::optics {
+class OpticsTraceJob;
+}
 
 namespace lumaforge {
 
@@ -14,6 +24,7 @@ class LumaProjectController : public QObject {
     Q_OBJECT
 public:
     explicit LumaProjectController(QObject* parent = nullptr);
+    ~LumaProjectController() override;
 
     LumaForgeService& service() { return service_; }
     const LumaForgeService& service() const { return service_; }
@@ -36,14 +47,37 @@ public:
     bool duplicate();
     void close();
 
+    // A forward simulation of the open project as a background job on the shared engine; its
+    // result is recorded in the project when it completes (RES-LUMA-011). `quality` "" uses the
+    // project's.
+    bool startSimulation(const QString& quality = {});
+    void cancelSimulation();
+    bool simulationRunning() const { return running_; }
+    double simulationProgressValue() const { return progress_; }
+    // Processes events until the running simulation has finished (tests, automation).
+    bool waitForSimulation(int milliseconds);
+
 signals:
     void changed();                 // any change of the open project or its state
     void projectReplaced();         // a different project was opened, created or closed
     void failed(const QString& message);
+    void simulationStarted();
+    void simulationProgress(double fraction);
+    void simulationFinished(bool ok, const QString& message);
 
 private:
+    void onJob(const resonant::JobInfo& info);
+
     LumaForgeService service_;
     QString lastError_;
+    std::unique_ptr<resonant::JobManager> jobs_;
+    int listener_ = 0;
+    std::shared_ptr<resonant::optics::OpticsTraceJob> job_;
+    std::unique_ptr<PreparedSimulation> prepared_;
+    resonant::Id jobId_;
+    std::string simulationProject_;
+    bool running_ = false;
+    double progress_ = 0.0;
 };
 
 }  // namespace lumaforge

@@ -45,6 +45,20 @@ Later versions add `target/processed.f64`, `results/`, `geometry/` and `exports/
   makes the project unreadable rather than silently different. Files the document does not
   list are ignored and reported.
 - `extensions` keeps data a later version or a plug-in adds.
+- `light.parameters` holds the preset parameters you changed, by id, in SI units (a custom
+  source: `{"source": <the engine's source description>}`); `design.advanced` may hold
+  `opticWidth`, `opticHeight`, `thickness` (m) and `seed`; `projection.advanced` may hold a
+  curved surface's `surfaceRadius` (m).
+- `assembly` is empty until a design exists (the optic is then the unshaped blank), or the
+  optical assembly: `{"id", "name", "components": [{"id", "name", "kind", "material",
+  "position", "axis", "up", "width", "height", "thickness", "front", "back", ...}]}`, the
+  shared engine's `OpticalAssembly`, each face flat or a height field.
+- `history` lists the forward simulations: `{"kind": "forward-simulation", "id",
+  "createdUtc", "quality", "fidelity", "seed", "rays", "configurationHash", "blank",
+  "assembly", "screen", "summary", "notes", "files"}`. `summary` is the optical engine's own
+  (fidelity, seed, rays, uncertainty, energy ledger, assumptions). The newest simulation keeps
+  `results/<id>/irradiance.f64` (little-endian doubles, W/m²) and `results/<id>/paths.json`
+  (recorded ray segments); older ones keep their record without the files.
 
 ## Versions
 

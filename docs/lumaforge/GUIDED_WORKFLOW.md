@@ -32,13 +32,34 @@ explains them and keeps the details in a closed **Advanced** section.
 | Ambient light | Light from many directions at once |
 | Custom | A source you define |
 
-The Advanced section names the optical engine's source model behind each preset.
+Each preset is one of the optical engine's sources with stated parameters. The Advanced
+section names the model and lets you change them:
+
+| Light | Engine source | Parameters (defaults) |
+|---|---|---|
+| Sunlight | the sun: directions over the solar disc, 5778 K blackbody spectrum (400 to 700 nm) | strength 1000 W/m², angle from straight on 0°, the disc's angular radius 4.65 mrad |
+| Laser | a Gaussian beam at one wavelength | power 5 mW, wavelength 532 nm, beam diameter after the beam expander 60 mm, M² 1.2 |
+| Flashlight | an emitting disc with a narrow cos^m beam, white-LED spectrum | output 0.5 W, distance 300 mm, head 25 mm, beam half-angle 10° |
+| White LED | a small Lambertian disc, white-LED spectrum | output 0.3 W, distance 100 mm, emitter 3 mm |
+| Ambient light | diffuse light from every direction in front of the optic | strength 100 W/m², directionality 1 |
+| Custom | any engine source, written in the engine's own terms | — |
+
+Sunlight, the laser and ambient light are limited to the optic's aperture, as if the optic
+sat in an opaque holder. The flashlight's and the LED's light that passes beside the optic is
+traced as well, as it would light the wall.
 
 ## 3. Projection
 
 Flat screen, curved surface, custom surface, beam shaping, ring or line, several regions,
-custom pattern, or a reflective projection. Set the distance from the optic to the surface and
-the width of the image. Units follow Preferences (millimetres by default).
+custom pattern, or a reflective projection. Set the distance from the optic's centre to the
+surface and the width of the image; its height follows the target's proportions. Units follow
+Preferences (millimetres by default).
+
+- A curved surface is a spherical cap; its radius is in the Advanced section (positive: a bowl
+  curving towards the optic; negative: a dome or column).
+- A reflective projection turns the light by 90°: the mirror faces the light and the surface
+  beside it.
+- A custom 3D surface needs an imported mesh, which this version cannot import yet.
 
 ## 4. Optical design
 
@@ -52,7 +73,8 @@ surface.
   fused silica, borosilicate glass, sapphire, water) and metals for mirrors (aluminium,
   stainless steel, gold), each from the optical engine's catalogue with its source.
 - **Design goal**: balanced, best image, best brightness or simplest object.
-- Advanced: choose the optical object yourself.
+- Advanced: choose the optical object yourself, and set the optic's width (its height follows
+  the target's proportions) and the thickness of the blank.
 
 ## 5. Calculate and preview
 
@@ -65,8 +87,25 @@ The quality level sets how much the calculation does:
 | Validation | the most rays and the finest grid |
 
 This version of LumaForge does not calculate designs yet; the step says so and keeps your
-configuration. When it can, every projection it shows comes from the forward simulation of
-the calculated object.
+configuration.
+
+**Check the light.** *Simulate the light* (also Design > Simulate the Light, Ctrl+R) traces
+your light through the optic with the optical engine, in the background, with progress and
+Cancel. Until a design exists the optic is an unshaped blank, so the result shows where the
+light goes before a design: the starting point a design improves on. The result is kept in the
+project:
+
+- the **Simulation** tab beside your target shows the irradiance on the projection surface,
+  *As seen* (brightness scaled to the brightest point) or as a *Heatmap* in W/m² with its
+  scale; the dashed outline is where your image should appear;
+- the step lists how much of the light reaches the surface, where the rest goes (reflected,
+  absorbed, beside the surface) and how uncertain the brightest parts are;
+- when you change the setup, the projection says it is from an earlier setup until you
+  simulate again;
+- *Show the optical setup in 3D* (Design > Optical Setup in 3D, Ctrl+3) draws the light, the
+  optic, the projection surface and the simulated ray paths, coloured by wavelength.
+
+Every picture comes from the forward simulation; the target is never drawn onto the surface.
 
 ## 6. Physical object
 

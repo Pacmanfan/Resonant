@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SceneWindow</class>
+ <widget class="QWidget" name="SceneWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1100</width><height>680</height></rect></property>
+  <property name="windowTitle"><string>Optical setup — LumaForge</string></property>
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>12</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>12</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <item>
+    <layout class="QVBoxLayout" name="viewLayout">
+     <property name="spacing"><number>6</number></property>
+     <item><widget class="lumaforge::OpticalSceneView" name="sceneView"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>3</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
+     <item><widget class="QLabel" name="errorLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     <item><widget class="QLabel" name="hintLabel"><property name="text"><string>Drag to turn the view, drag with the right button to move it, scroll to zoom.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="sidePanel">
+     <property name="minimumSize"><size><width>380</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>460</width><height>16777215</height></size></property>
+     <layout class="QVBoxLayout" name="sideLayout">
+      <property name="spacing"><number>8</number></property>
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>12</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Optical setup</string></property></widget></item>
+      <item><widget class="QLabel" name="statusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QTreeWidget" name="detailsTree"><property name="accessibleName"><string>Components of the optical setup</string></property><property name="rootIsDecorated"><bool>true</bool></property><property name="alternatingRowColors"><bool>false</bool></property><property name="wordWrap"><bool>true</bool></property><column><property name="text"><string>Item</string></property></column><column><property name="text"><string>Value</string></property></column></widget></item>
+      <item><widget class="QCheckBox" name="showRaysCheck"><property name="text"><string>Show the simulated ray paths</string></property><property name="checked"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="raysLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QHBoxLayout" name="buttonLayout"><item><widget class="QPushButton" name="resetViewButton"><property name="text"><string>Reset view</string></property></widget></item><item><spacer name="buttonSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item><item><widget class="QPushButton" name="closeButton"><property name="text"><string>Close</string></property></widget></item></layout></item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>lumaforge::OpticalSceneView</class><extends>QOpenGLWidget</extends><header>OpticalSceneView.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

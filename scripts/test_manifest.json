@@ -396,7 +396,10 @@
       "LumaService/*",
       "LumaExamples/*",
       "LumaPreferencesModel/*",
-      "LumaCapabilities/*"
+      "LumaCapabilities/*",
+      "LumaSources/*",
+      "LumaScene/*",
+      "LumaSimulation/*"
      ],
      "env": {
       "QT_QPA_PLATFORM": "offscreen"
@@ -410,7 +413,8 @@
      ],
      "cases": [
       "LumaForgeGui/*",
-      "LumaForgeLaunch/*"
+      "LumaForgeLaunch/*",
+      "LumaForgeSimulationGui/*"
      ],
      "wrapper": [
       "xvfb-run",

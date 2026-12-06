@@ -14,9 +14,13 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
+#include <string>
 #include <vector>
 
 class QButtonGroup;
+class QDoubleSpinBox;
 class QListWidget;
 class QToolButton;
 
@@ -84,9 +88,17 @@ public:
     ~LightStagePage() override;
     void load(const LumaProject& project, const QString& units) override;
     Ui::LightStagePage& ui() { return *ui_; }
+    // The spin box of a preset parameter (null when the shown preset has none of that id).
+    QDoubleSpinBox* parameterSpin(const QString& id) const;
 
 private:
+    void buildParameters(const std::string& preset);
+    void applyCustomSource();
+
     std::unique_ptr<Ui::LightStagePage> ui_;
+    std::string shownPreset_;
+    std::vector<std::pair<std::string, QDoubleSpinBox*>> parameters_;
+    std::vector<QWidget*> parameterRows_;
 };
 
 class ProjectionStagePage : public StagePage {
@@ -111,6 +123,8 @@ public:
     Ui::DesignStagePage& ui() { return *ui_; }
 
 private:
+    void applyGeometry(const char* key, double metres);
+
     std::unique_ptr<Ui::DesignStagePage> ui_;
     CollapsibleSection* why_ = nullptr;
 };
@@ -123,8 +137,14 @@ public:
     void load(const LumaProject& project, const QString& units) override;
     Ui::CalculateStagePage& ui() { return *ui_; }
 
+signals:
+    void showSceneRequested();
+
 private:
+    void showSimulationState();
+
     std::unique_ptr<Ui::CalculateStagePage> ui_;
+    QString lastMessage_;
 };
 
 class FabricateStagePage : public StagePage {

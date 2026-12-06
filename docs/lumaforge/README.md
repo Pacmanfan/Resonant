@@ -13,17 +13,21 @@ own window, projects, examples and settings, and it starts without the RESONANT 
 
 ## This version
 
-LumaForge 0.1.0 is the foundation:
+LumaForge 0.1.0 is the foundation and the forward simulation:
 
 - the home screen, the example library and the guided design workspace;
 - the six design steps with their presets, explanations and Advanced sections;
+- the lights as the optical engine's sources, with their parameters in the Advanced section;
+- the forward simulation: your light traced through the optic to the projection surface by the
+  optical engine, in the background, shown as seen or as an irradiance heatmap, with where the
+  light goes and a 3D view of the setup and the simulated rays;
 - projects: new, open, save, save as a folder, duplicate, rename, notes, revisions and recent
-  projects;
+  projects; each simulation is kept in the project;
 - preferences and this guide.
 
 It does **not yet calculate** an optical design or generate physical geometry: steps 5 and 6
-say so. The design calculation, the forward simulation, the analysis and the export come in the
-next versions (the plan is in
+say so, and until a design exists the optic is an unshaped blank. The design calculation, the
+analysis and the export come in the next versions (the plan is in
 [docs/architecture/LUMAFORGE_ARCHITECTURE.md](../architecture/LUMAFORGE_ARCHITECTURE.md)).
 LumaForge never shows a picture in place of a calculation.
 

@@ -12,6 +12,7 @@
 
 #include "ExampleCatalog.h"
 #include "LumaPreferences.h"
+#include "SimulationRecord.h"
 #include "LumaProject.h"
 
 #include <nlohmann/json.hpp>
@@ -49,6 +50,12 @@ public:
     const std::filesystem::path& examplesRoot() const { return examplesRoot_; }
     // What the last open or example open noted (migrations applied, files ignored).
     const std::vector<std::string>& loadNotes() const { return loadNotes_; }
+
+    // A forward simulation in two halves, so a window can trace in a background job:
+    // prepare builds and compiles the open project's scene; record keeps a finished trace of a
+    // scene prepared from this project in its history (the `simulation.run` operation does both).
+    Result<PreparedSimulation> prepareSimulation(const SceneOptions& options = {}) const;
+    Result<nlohmann::json> recordSimulation(const PreparedSimulation& prepared, const resonant::optics::TraceResult& result);
 
 private:
     nlohmann::json dispatch(const std::string& operation, const nlohmann::json& arguments);

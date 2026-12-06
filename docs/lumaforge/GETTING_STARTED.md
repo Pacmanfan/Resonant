@@ -25,7 +25,10 @@ Your recent projects are listed on the right.
    (choose **Why?**). Pick a material; every material comes from the optical engine's
    catalogue with its published refractive index.
 7. **Calculate and preview.** This version cannot calculate the design yet, and says so. Your
-   configuration is complete and saved with the project.
+   configuration is complete and saved with the project. Choose **Simulate the light**
+   (Ctrl+R) to trace your light through the unshaped optic: the **Simulation** tab on the right
+   shows where it lands, the step says how much of it reaches the surface, and **Show the
+   optical setup in 3D** (Ctrl+3) draws the light, the optic, the surface and the rays.
 8. Save with **File > Save** (Ctrl+S). LumaForge saves a single `.lumaforge` file.
 
 "Things to know" on the right explains what your choices mean: for example, that sunlight

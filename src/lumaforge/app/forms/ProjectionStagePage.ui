@@ -28,6 +28,8 @@
       <property name="topMargin"><number>8</number></property>
       <property name="rightMargin"><number>12</number></property>
       <property name="bottomMargin"><number>10</number></property>
+      <item row="1" column="0"><widget class="QLabel" name="surfaceRadiusLabel"><property name="text"><string>Curved surface radius</string></property></widget></item>
+      <item row="1" column="1"><widget class="QDoubleSpinBox" name="surfaceRadiusSpin"><property name="accessibleName"><string>Curved surface radius</string></property><property name="toolTip"><string>Positive: a bowl, curving towards the optic. Negative: a dome or column, curving away.</string></property></widget></item>
       <item row="0" column="0" colspan="2"><widget class="QLabel" name="projectionDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
      </layout>
     </widget>

@@ -33,6 +33,20 @@ A call returns `{"ok": true, "result": ...}` or
 | `revisions.create` | `summary?` | record the design as a revision |
 | `revisions.revert` | `id` | restore a revision's design |
 | `revisions.compare` | `from`, `to?` | the differences, field by field |
+| `light.presets` | | each light preset: the engine source kind it becomes, its parameters (SI units, ranges, help) and its assumptions |
+| `scene.get` | `quality?`, `rays?`, `seed?`, `resolution?` | the optical scene the engine traces (`resonant.optical-scene`), the assembly, the aperture, the projection surface, the configuration hash and notes |
+| `assembly.get` | | the optical assembly: the project's, or the unshaped blank until a design exists |
+| `assembly.set` | `assembly` | replace the project's assembly (components: plate, lens, mirror, absorber) |
+| `assembly.reset` | | return to the blank |
+| `simulation.run` | `quality?`, `rays?`, `seed?`, `resolution?` | trace the scene with the optical engine and keep the result in the project |
+| `simulation.list` | | the forward simulations, each with whether it is current |
+| `simulation.get` | `id?` | a simulation's record (the engine's summary and energy ledger), whether it is current, and a plain summary |
+| `simulation.irradiance` | `id?` | the newest simulation's irradiance grid in W/m² (row `j * nx + i`; `i` to the viewer's right, `j` up) |
+
+Light parameters are given in SI units by id, for example
+`{"stage": "light", "settings": {"preset": "laser", "parameters": {"wavelength": 6.5e-7}}}`;
+changing the preset without parameters starts from the new preset's defaults. A custom source
+is the engine's own description: `{"parameters": {"source": {"kind": "point", ...}}}`.
 
 Example:
 

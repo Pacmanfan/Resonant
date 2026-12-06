@@ -4,10 +4,13 @@
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
 #include "LumaPackage.h"
+#include "LumaScene.h"
+#include "SourcePresets.h"
 #include "LumaVersion.h"
 
 #include "foundation/Id.h"
 #include "foundation/Time.h"
+#include "optics/Tracer.h"
 
 #include <cctype>
 #include <fstream>
@@ -82,6 +85,27 @@ bool insideFolder(const fs::path& path, const fs::path& folder)
     return !relative.empty() && *relative.begin() != ".." && relative != ".";
 }
 
+SceneOptions sceneOptions(const json& args)
+{
+    SceneOptions o;
+    if (args.contains("quality")) {
+        o.quality = stringArgument(args, "quality");
+        if (o.quality != "preview" && o.quality != "design" && o.quality != "validation")
+            fail("invalid-argument", "'quality' is preview, design or validation");
+    }
+    auto count = [&](const char* key, std::uint64_t maximum) -> std::uint64_t {
+        if (!args.contains(key))
+            return 0;
+        if (!args[key].is_number_integer() || args[key].get<std::int64_t>() < 1 || args[key].get<std::uint64_t>() > maximum)
+            fail("invalid-argument", std::string("'") + key + "' must be a whole number from 1 to " + std::to_string(maximum));
+        return args[key].get<std::uint64_t>();
+    };
+    o.rays = count("rays", 100000000);
+    o.seed = count("seed", std::uint64_t(1) << 53);
+    o.resolution = int(count("resolution", 1024));
+    return o;
+}
+
 json compareSnapshots(const json& from, const json& to)
 {
     std::map<std::string, json> a, b;
@@ -134,8 +158,36 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"revisions.create", "record the current design as a revision {summary}", true},
         {"revisions.revert", "restore the design of a revision {id}", true},
         {"revisions.compare", "the differences between two revisions, or a revision and the current design {from, to?}", false},
+        {"light.presets", "the light presets: the engine source kind each becomes, its parameters (SI units, ranges) and its assumptions", false},
+        {"scene.get", "the optical scene built from the project for the engine {quality?, rays?, seed?, resolution?}", false},
+        {"assembly.get", "the optical assembly: the project's, or the unshaped blank until a design exists", false},
+        {"assembly.set", "replace the project's optical assembly {assembly}", true},
+        {"assembly.reset", "return to the unshaped blank", true},
+        {"simulation.run", "trace the project's scene with the optical engine and keep the result {quality?, rays?, seed?, resolution?}", true},
+        {"simulation.list", "the project's forward simulations", false},
+        {"simulation.get", "a simulation's record, whether it is current, and a plain summary {id?}", false},
+        {"simulation.irradiance", "a simulation's irradiance grid on the projection surface (W/m^2) {id?}", false},
     };
     return list;
+}
+
+Result<PreparedSimulation> LumaForgeService::prepareSimulation(const SceneOptions& options) const
+{
+    if (!project_)
+        return Result<PreparedSimulation>::failure("no project is open");
+    return lumaforge::prepareSimulation(*project_, options);
+}
+
+Result<json> LumaForgeService::recordSimulation(const PreparedSimulation& prepared, const resonant::optics::TraceResult& result)
+{
+    if (!project_)
+        return Result<json>::failure("no project is open");
+    if (prepared.built.scene.id != project_->info.id)
+        return Result<json>::failure("the simulation belongs to another project");
+    auto entry = lumaforge::recordSimulation(*project_, prepared, result);
+    if (entry)
+        touch();
+    return entry;
 }
 
 LumaProject& LumaForgeService::requireProject()
@@ -322,6 +374,11 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             auto v = lightFromJson(settings, p.light);
             if (!v)
                 fail("invalid-argument", v.message());
+            // Another preset starts from its own defaults unless parameters are given with it.
+            if (v.value().preset != p.light.preset && !settings.contains("parameters"))
+                v.value().parameters = json::object();
+            if (Status s = validateLightParameters(v.value()); !s)
+                fail("invalid-argument", s.message());
             p.light = v.take();
             break;
         }
@@ -329,6 +386,8 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             auto v = projectionFromJson(settings, p.projection);
             if (!v)
                 fail("invalid-argument", v.message());
+            if (Status s = validateProjectionAdvanced(v.value()); !s)
+                fail("invalid-argument", s.message());
             p.projection = v.take();
             break;
         }
@@ -337,6 +396,8 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             auto v = designFromJson(settings, p.design);
             if (!v)
                 fail("invalid-argument", v.message());
+            if (Status s = validateDesignAdvanced(v.value()); !s)
+                fail("invalid-argument", s.message());
             p.design = v.take();
             break;
         }
@@ -392,6 +453,105 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         modified_ = false;
         ++changes_;
         return {{"id", project_->info.id}, {"name", project_->info.name}, {"origin", project_->info.origin}};
+    }
+
+    if (op == "light.presets")
+        return lightPresetsJson();
+    if (op == "scene.get") {
+        const LumaProject& p = requireProject();
+        auto built = buildScene(p, sceneOptions(args));
+        if (!built)
+            fail("failed-precondition", built.message());
+        const BuiltScene& b = built.value();
+        return {{"scene", b.scene.toJson()},
+                {"assembly", b.assembly.toJson()},
+                {"blank", isBlank(b.assembly)},
+                {"aperture", {{"width", b.aperture.width}, {"height", b.aperture.height}, {"front", b.aperture.front}}},
+                {"screen",
+                 {{"shape", b.screen.shape},
+                  {"imageWidth", b.screen.imageWidth},
+                  {"imageHeight", b.screen.imageHeight},
+                  {"width", b.screen.width},
+                  {"height", b.screen.height},
+                  {"radius", b.screen.radius}}},
+                {"quality", b.quality},
+                {"configurationHash", b.configurationHash},
+                {"notes", b.notes}};
+    }
+    if (op == "assembly.get") {
+        const LumaProject& p = requireProject();
+        auto a = projectAssembly(p);
+        if (!a)
+            fail("failed-precondition", a.message());
+        const bool own = p.assembly.is_object() && p.assembly.contains("components") && !p.assembly["components"].empty();
+        return {{"assembly", a.value().toJson()}, {"blank", isBlank(a.value())}, {"origin", own ? "project" : "blank"}};
+    }
+    if (op == "assembly.set") {
+        LumaProject& p = requireProject();
+        if (!args.contains("assembly"))
+            fail("invalid-argument", "the argument 'assembly' is required");
+        auto a = resonant::optics::OpticalAssembly::fromJson(args["assembly"]);
+        if (!a)
+            fail("invalid-argument", a.message());
+        if (a.value().components.empty())
+            fail("invalid-argument", "an assembly needs at least one component (assembly.reset returns to the blank)");
+        p.assembly = a.value().toJson();
+        touch();
+        return {{"components", a.value().components.size()}, {"blank", isBlank(a.value())}};
+    }
+    if (op == "assembly.reset") {
+        requireProject().assembly = json::object();
+        touch();
+        return json::object();
+    }
+    if (op == "simulation.run") {
+        auto prepared = prepareSimulation(sceneOptions(args));
+        if (!prepared)
+            fail("failed-precondition", prepared.message());
+        const resonant::optics::TraceResult r = resonant::optics::trace(prepared.value().compiled);
+        auto entry = recordSimulation(prepared.value(), r);
+        if (!entry)
+            fail("failed-precondition", entry.message());
+        return {{"run", entry.value()}, {"current", true}, {"description", describeSimulation(entry.value())}};
+    }
+    if (op == "simulation.list") {
+        const LumaProject& p = requireProject();
+        json list = json::array();
+        for (const json& h : p.history)
+            if (h.is_object() && h.value("kind", std::string()) == "forward-simulation")
+                list.push_back({{"id", h.value("id", std::string())},
+                                {"createdUtc", h.value("createdUtc", std::string())},
+                                {"quality", h.value("quality", std::string())},
+                                {"rays", h.value("rays", 0)},
+                                {"blank", h.value("blank", true)},
+                                {"hasFiles", !h.value("files", json::object()).empty()},
+                                {"current", simulationCurrent(p, h)}});
+        return list;
+    }
+    if (op == "simulation.get" || op == "simulation.irradiance") {
+        const LumaProject& p = requireProject();
+        const std::string id = stringArgument(args, "id", false);
+        const json* run = id.empty() ? latestSimulation(p) : findSimulation(p, id);
+        if (!run)
+            fail("not-found", id.empty() ? std::string("the project has no simulation yet") : "there is no simulation '" + id + "'");
+        if (op == "simulation.get")
+            return {{"run", *run}, {"current", simulationCurrent(p, *run)}, {"description", describeSimulation(*run)}};
+        auto image = simulationImage(p, *run);
+        if (!image)
+            fail("failed-precondition", image.message());
+        const ScreenImage& s = image.value();
+        return {{"id", run->value("id", std::string())},
+                {"nx", s.nx},
+                {"ny", s.ny},
+                {"width", s.width},
+                {"height", s.height},
+                {"imageWidth", s.imageWidth},
+                {"imageHeight", s.imageHeight},
+                {"unit", "W/m^2"},
+                {"layout", "row j * nx + i; i along the surface's local x (the viewer's right), j along its local y (up)"},
+                {"peak", s.peak()},
+                {"mean", s.mean()},
+                {"irradiance", s.irradiance}};
     }
 
     if (op == "revisions.list") {

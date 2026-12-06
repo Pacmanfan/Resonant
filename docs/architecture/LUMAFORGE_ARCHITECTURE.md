@@ -435,6 +435,30 @@ building it:
 - A project opened by its path from inside the example library opens as an untitled copy, so
   no route writes into the library.
 
+**Phase 2 as delivered (REQ-CHAT-20261206-014).** `optics/OpticalAssembly` (new in the shared
+engine's directory; the engine's existing files are unchanged), `lumaforge/model/SourcePresets`,
+`LumaScene` (the project's scene) and `SimulationRecord` (runs in the project), the
+controller's simulation job, the Simulation tab (`IrradianceView`) and the 3D setup window
+(`SceneWindow`, `OpticalSceneView` on `src/render`). Decisions taken while building it:
+- Each light preset is one engine source; LumaForge traces nothing itself. Sunlight, the laser
+  and ambient light are limited to the optic's aperture, as if the optic sat in an opaque
+  holder; the flashlight's and the LED's light that misses the optic is traced too.
+- Ambient light is a Lambertian emitter over the aperture: on the optic this is the same light
+  as a uniform sky of the stated irradiance, without tracing rays that never reach it.
+- Distances are measured from the optic's centre; the image's height and the optic's follow
+  the target's proportions. The screen records 1.5 times the intended image in each direction,
+  so light that misses the image is seen.
+- Until a design exists the optic is a blank (flat faces), so a forward simulation shows the
+  starting point a design improves on, and says so.
+- A reflective projection needs a metal and a refractive one a transparent material; a custom
+  3D projection surface is refused with its reason until mesh import (phase 7).
+- A run records the engine's summary and ledger and a SHA-256 of the scene (without the thread
+  count); a different hash marks the run as from an earlier setup. Only the newest run keeps
+  its irradiance and ray files, so projects stay small; older runs keep their records.
+- The engine's `OpticalSource::emit` collides with Qt's `emit` macro; LumaForge includes the
+  engine through `lumaforge/model/OpticsEngine.h`, which sets the macro aside.
+- The 3D view uses `src/render` and shows its reason instead when OpenGL is unavailable.
+
 ## 10. Risks stated in advance
 
 - **The shared engine's schedule.** Phases 2–4 and 6–7 need the lead's requests 002–005.
