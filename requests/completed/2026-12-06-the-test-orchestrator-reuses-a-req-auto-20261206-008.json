@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-AUTO-20261206-008",
+  "source": "automation",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-06T06:18:30-05:00",
+  "created_utc": "2026-12-06T11:18:30+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The test orchestrator reuses a cached core/unit run after a demonstration's sequence changed: scripts/test_manifest.json lists the core suite's inputs as examples/** and the .pri files, but the core tests also load demos/** at run time (DemoNarration, the demo library). In the t2 runs of REQ-AUTO-20261206-005 and REQ-AUTO-20261206-007 core/unit was CACHED, so DemoNarration.EveryBundledDemonstrationIsNarratedHonestly never ran against their new narration, and both were committed with narration over 240 characters and a number in an uncaptioned pause text; REQ-AUTO-20261206-006's t2 found it. The core suite's inputs should include demos/** (and any other directory its tests read).",
+  "file": "requests/inbox/2026-12-06-the-test-orchestrator-reuses-a-req-auto-20261206-008.md",
+  "attachments": [],
+  "context": "Found by the agent in t2 run 20261206T055450-428107 of REQ-AUTO-20261206-006; the narration itself is corrected in that request. test_manifest.json is a protected artifact: a PROCESS-CHANGE request.",
+  "text_sha256": "5d16ffcefc2808f3868794f9e4ca5296cb78a305bf0cf29560cbf682fca8cc29",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "FEATURE",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests FEATURE: request statement is framed as feature: should include)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The core suite's inputs should include demos/** (and any other directory its tests read)."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000278"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T13:23:49.500337+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000278",
+        "at": "2026-12-06T13:23:40.224653+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6bedc091baefa33241647087e02f158b842fbfd015581c0c502bea71fc23b7d2",
+        "test_runs": [
+          "20261206T081902-1022935"
+        ]
+      }
+    ]
+  }
+}
