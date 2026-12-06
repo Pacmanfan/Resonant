@@ -1,0 +1,336 @@
+{
+  "request_id": "REQ-CHAT-20261206-015",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:35-05:00",
+  "created_utc": "2026-12-06T18:29:35+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 3 - the target and the guided design workflow: image import, text targets, binary and grayscale targets, source selection, projection configuration and material selection in the guided workflow.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phase 2. Text, SVG, PNG and JPEG are read by the shared engine's target distributions of REQ-CHAT-20261206-003 (vendored stb_truetype, stb_image, nanosvg; ADR-000336 decision 6); LumaForge's processing pipeline (crop, resize, rotate, invert, brightness, contrast, gamma, threshold, grayscale, aspect ratio, dimensions) is its own Qt-free code. The user must be able to complete the configuration without accessing advanced controls.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 3 \u2014 Target and guided design workflow\n\nImplement:\n\n- Image import.\n- Text targets.\n- Binary targets.\n- Grayscale targets.\n- Source selection.\n- Projection configuration.\n- Material selection.\n- Guided user workflow.\n\nThe user must be able to complete the configuration without accessing advanced controls.\n\n### Stage 1 \u2014 Create your target\n\nThe user can:\n\n- Upload PNG.\n- Upload JPEG.\n- Upload SVG.\n- Enter text.\n- Choose a predefined pattern.\n- Create a simple geometric target.\n- Import an existing grayscale image.\n\nImage processing controls:\n\n- Crop.\n- Resize.\n- Rotate.\n- Invert.\n- Brightness.\n- Contrast.\n- Gamma.\n- Threshold.\n- Grayscale conversion.\n- Aspect ratio.\n- Target dimensions.\n\nSupport two principal target types:\n\n**Black-and-white**\n\nBinary target with dark and bright regions.\n\n**Grayscale**\n\nContinuous intensity target representing desired relative irradiance.\n\nDo not limit targets to photographs.\n\nSupport logos, symbols, typography, geometric patterns, gradients, and custom target definitions.\n\nProvide a clear preview of the processed target.\n\n### Stage 2 \u2014 Choose your light source\n\nProvide simple source presets:\n\n- Sunlight.\n- Laser.\n- Flashlight.\n- White LED.\n- Ambient light.\n- Custom source.\n\nEach preset should provide reasonable defaults.\n\nThe user should be able to change simple properties such as:\n\n- Light color.\n- Brightness or power.\n- Direction.\n- Distance.\n- Beam size or spread.\n\nAdvanced controls should expose:\n\n- Source emitting area.\n- Angular distribution.\n- Spectral distribution.\n- Wavelength.\n- Bandwidth.\n- Divergence.\n- Coherence metadata.\n- Polarization metadata.\n- Source geometry.\n- Spatial and angular intensity distribution.\n\nThe application must model the physical distinctions between sources.\n\nDo not assume that all light sources can produce equivalent optical results.\n\nSupport multiple sources in the underlying data model, even if the initial guided workflow defaults to one source.\n\n### Stage 3 \u2014 Choose the projection\n\nProvide intuitive projection presets:\n\n- Image onto a flat screen.\n- Image onto a curved surface.\n- Image onto a custom 3D surface.\n- Circular or rectangular beam.\n- Ring or line.\n- Multiple focal regions.\n- Custom illumination pattern.\n- Reflective projection.\n\nThe user should define:\n\n- Projection distance.\n- Desired image size.\n- Projection surface.\n- Target orientation.\n- Target position.\n\nFor a simple first-time workflow, offer a distance and projected-size control with sensible defaults.\n\nAdvanced mode should allow full projection-plane geometry, surface meshes, orientation, and spatial positioning.\n\nThe same target should be reusable with different projection configurations.\n\n### Stage 4 \u2014 Choose the optical design\n\nDefault users should not have to select an optical architecture manually.\n\nLumaForge should recommend an appropriate configuration.\n\nInitial supported designs:\n\n- Single-surface freeform refractive optic.\n- Two-sided freeform refractive optic.\n- Compound optical assembly.\n- Reflective optic.\n- Multi-component optical assembly.\n\nStart with a single optical element as the default, but make the design data model capable of representing complete optical assemblies.\n\nAn assembly can contain:\n\n- Multiple components.\n- Multiple surfaces per component.\n- Different materials.\n- Relative positioning.\n- Reflective surfaces.\n- Refractive surfaces.\n- Apertures and stops.\n- Future coatings and optical structures.\n\nAdvanced users should be able to expand the assembly and inspect individual components.\n\n# 7. TARGET PROCESSING AND IMAGE QUALITY\n\nImplement a dedicated target-processing subsystem.\n\nA target should be represented as a desired optical distribution, not simply a bitmap.\n\nSupport:\n\n- Binary target.\n- Grayscale target.\n- Multiple target regions.\n- Image masks.\n- Geometric patterns.\n- Text outlines.\n- Custom mathematical distributions.\n- Spatial targets.\n\nSupport image normalization and configurable intensity mapping.\n\nFor grayscale targets, account for energy conservation and physically achievable irradiance distributions.\n\nDo not assume arbitrary grayscale values can be reproduced perfectly by a passive optic.\n\nProvide an achievable-target assessment.\n\nWhen a target is physically unrealistic, explain why and offer reasonable adjustments.\n\nPossible adjustments include:\n\n- Increasing optical aperture.\n- Changing projection distance.\n- Changing source.\n- Changing material.\n- Simplifying the target.\n- Reducing target resolution.\n- Changing contrast.\n\n## 3.3 Explain technical decisions\n\nWhen the application makes an automatic decision, it should be possible to understand why.\n\nExamples:\n\n- \"We selected a refractive optical element because your target is a projected image.\"\n- \"Your selected flashlight has a relatively wide beam. This may reduce image contrast.\"\n- \"The current projection distance is likely to produce a slightly blurred result with sunlight.\"\n- \"This design requires a more complex surface to reproduce the grayscale target.\"\n- \"Your selected material has no measured dispersion data. Published or estimated values are being used.\"\n\nProvide short explanations, with optional expandable technical details.\n\nNever silently substitute an approximate physical model for a more accurate one without indicating the limitation.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-3-the-target-a-req-chat-20261206-015.md",
+  "attachments": [],
+  "context": "Phase 3 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "5f8b2cbbd2db4814aeadd94403920d8bb7fe154ac196c483cc706a9963d76e20",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: phase 3",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 3",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 3 - the target and the guided design workflow: image import, text targets, binary and grayscale targets, source selection, projection configuration and material selection in the guided"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "phase 2",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 2."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to complete the configuration without accessing advanced controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 3",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 3"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to complete the configuration without accessing advanced controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a simple geometric target."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support two principal target types:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support logos, symbols, typography, geometric patterns, gradients, and custom target definitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a clear preview of the processed target."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide simple source presets:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each preset should provide reasonable defaults."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to change simple properties such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advanced controls should expose:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support multiple",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiple sources in the underlying data model, even if the initial guided workflow defaults to one source."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide intuitive projection presets:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advanced mode should allow full projection-plane geometry, surface meshes, orientation, and spatial positioning."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The same target should be reusable with different projection configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advanced users should be able to expand the assembly and inspect individual components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a dedicated target-processing subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support image normalization and configurable intensity mapping."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support image normalization and configurable intensity mapping."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an achievable-target assessment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide short explanations, with optional expandable technical details."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 27
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 36,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000288"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "80c666787e96860070d7a6d891856379cc8773df",
+      "at": "2026-12-06T21:34:11.202454+00:00",
+      "paths": [
+        "scripts/test_manifest.json",
+        "src/lumaforge/model/TargetAssessment.cpp",
+        "src/lumaforge/model/TargetAssessment.h",
+        "src/lumaforge/model/TargetProcessing.cpp",
+        "src/lumaforge/model/TargetProcessing.h",
+        "tests/lumaforge/test_lumaforge_target.cpp",
+        "work/active/WORK-000288-lumaforge-phase-3-the-target-and-the-gui.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T22:19:44.663200+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000288",
+        "at": "2026-12-06T22:19:37.589954+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b6e936d4a9072dd7eb4fda1993f637f62c6a1c6175c1230932c0f7b2a0d1f84e",
+        "test_runs": [
+          "20261206T165707-2554868"
+        ]
+      }
+    ]
+  }
+}
