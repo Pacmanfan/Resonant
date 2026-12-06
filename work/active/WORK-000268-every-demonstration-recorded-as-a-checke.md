@@ -20,6 +20,12 @@ Found while recording and reviewing the first takes:
 - I: at 1920 x 1080 the model's fidelity line ran under the instruments' table, the chain's last stage
   ("load") was hidden behind it, and the strike's label was cut off at the left edge (its box measured
   with the screen's font metrics was also narrower than its text).
+- Every demonstration showing a panel (P, Q, S, U, K, ...): the narration was laid out over 80 % of the
+  window and the panel beside the 3D view covered the end of every line; in a narrower box its head row
+  ran together. The first recordings were stopped at 05:43 UTC and every demonstration is recorded again.
+- S: its show steps report a layer, but the viewport shows only the grey plate (no wave, no cells) -
+  recorded as REQ-AUTO-20261206-001 (BUG), outside this request: the plane datasets lie at z = 0 under
+  the plate's top face and the cell grids in it.
 - O: its view framed the whole scene from above - the incident wave's plane widened it and the wall hid
   the device below it - so no frame of the 3 min 19 s video showed the resonator or the cantilever.
 
@@ -32,6 +38,10 @@ Found while recording and reviewing the first takes:
   status) ends left of the table, the chain going on in a second row and the lines wrapping; in a view too
   narrow for both the table goes under the header; label boxes measured with the painter's metrics and
   moved inside the view with their leader; `drawnLayout()` records where the last paint put the text.
+- `src/app/NarrationOverlay.*`, `forms/NarrationOverlay.ui`: the overlay lies along the bottom of the
+  central view (four fifths of a wide one, nearly all of a narrow one), follows it and stays on top; its
+  height is that of its wrapped lines; the demonstration, step and voice on their own row, the provenance
+  and a wrapping caption on the next (RES-DEMO-013 "Placement").
 - `demos/profiles/demo-o-energy-harvester.json`: an initial view of the device from below the wall
   (yaw -60, pitch -25, 0.3 m, chosen from three captured candidates).
 - `tools/demo/record_videos.py` (new): records the catalog or named demonstrations with a profile and the
@@ -57,6 +67,10 @@ Found while recording and reviewing the first takes:
 - `ElectricBellDemo.EachSceneShowsItsKeyNumberLargeEnoughToRead`: now in a 1920 x 1080 window. The
   fixture's view between the docks was 320 px wide, narrower than the 432 px place it reads (it read out
   of the image), and a label kept inside the view landed in that place.
+- `DemoWalkthroughTest.NoPanelCoversTheNarrationNorDoesTheNarrationCoverAPanel` (new): at 1920 x 1080 with
+  the FPCM panel, with panels on both sides and with a panel shown during the narration, the box lies in
+  the central view, meets no dock, is the widget at its ends and its lines do not meet. With the former
+  placement it fails in all three cases.
 - `python/tests/test_record_videos.py` (new, 7 cases): the catalog, free displays, the command, only the
   application's check counts, a recorded and a failed run with a stand-in application (frames removed,
   index, earlier rows kept), `--reindex`, refusals.

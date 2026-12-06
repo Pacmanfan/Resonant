@@ -2,10 +2,13 @@
 // over the main window where an audience reads it - the demonstration and step, the provenance
 // of the statement (computed, idealized, synthetic, measured, explanatory), the text, which
 // voice speaks it, and Back / Pause / Next for a live walk-through. It is part of the window,
-// so screenshots, frames and videos show it as it was seen. Interface: forms/NarrationOverlay.ui.
+// so screenshots, frames and videos show it as it was seen. It lies along the bottom of the
+// central view, between the panels, and on top of the window's other children: a panel a step
+// shows never covers it, nor does it cover the panel. Interface: forms/NarrationOverlay.ui.
 #pragma once
 
 #include <QFrame>
+#include <QPointer>
 
 #include <memory>
 
@@ -17,7 +20,7 @@ class NarrationOverlay;
 class NarrationOverlay : public QFrame {
     Q_OBJECT
 public:
-    // `host` is the window it lies over; it follows the host's size.
+    // `host` is the window it lies over; it follows the host's size and, in a main window, its central view's.
     explicit NarrationOverlay(QWidget* host);
     ~NarrationOverlay() override;
 
@@ -52,6 +55,7 @@ private:
 
     std::unique_ptr<Ui::NarrationOverlay> ui_;
     QWidget* host_;
+    QPointer<QWidget> watchedCentral_;  // the main window's central view, followed when panels change its size
     QShortcut* nextKey_ = nullptr;
     bool paused_ = false;
     bool waiting_ = false;

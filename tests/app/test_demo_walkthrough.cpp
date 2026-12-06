@@ -20,11 +20,13 @@
 #include "foundation/Version.h"
 #include "simulation/Job.h"
 
+#include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QLabel>
 #include <QDockWidget>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -177,6 +179,73 @@ const char* kArray = "examples/acoustics/c-focused-planar-array.resonant";
 
 }  // namespace
 
+// The narration lies over the central view, and no panel a step shows covers it or is covered by it.
+// Laid out over the whole window, the end of every line was under the panel in each recorded
+// demonstration that showed one (REQ-CHAT-20261205-002).
+TEST_F(DemoWalkthroughTest, NoPanelCoversTheNarrationNorDoesTheNarrationCoverAPanel)
+{
+    window_->resize(1920, 1080);
+    const std::string longText = "The flexural wave through the programmed plate: the wavefronts bend towards the stiffer edge cells and "
+                                 "gather on the axis, where the plate focuses the wave it was given a moment ago without changing a constant.";
+    const DemoSequence s = sequenceOf(
+        {{{"id", "wide"}, {"action", "workspace"}, {"params", {{"panel", "fpcm"}, {"docks", {"fpcm"}}}}, {"narration", longText},
+          {"caption", {{"text", "Simulated: computed by the application's models in this run from illustrative values; nothing is measured."}, {"provenance", "computed"}}}},
+         {{"id", "both"}, {"action", "workspace"}, {"params", {{"panel", "scene"}, {"docks", {"scene", "fpcm"}}}}, {"narration", longText}}});
+    demos().setPacing(DemoController::Pacing::WaitForNext);
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s, nullptr, true));
+    const auto check = [&](const char* when) {
+        QApplication::processEvents();
+        ASSERT_TRUE(overlay().isVisible()) << when;
+        const QRect box = overlay().geometry();
+        const QRect view = window_->centralWidget()->geometry();
+        EXPECT_TRUE(view.contains(box)) << when << ": the narration runs out of the view";
+        int docks = 0;
+        for (const QDockWidget* dock : window_->findChildren<QDockWidget*>()) {
+            if (!dock->isVisible() || dock->isFloating() || dock->visibleRegion().isEmpty())
+                continue;
+            ++docks;
+            EXPECT_FALSE(dock->geometry().intersects(box)) << when << ": " << dock->objectName().toStdString() << " and the narration overlap";
+        }
+        EXPECT_GE(docks, 1) << when;
+        // Nothing lies over it: the widget at each end of the box is the overlay or one of its own.
+        for (const QPoint at : {QPoint(box.left() + 4, box.center().y()), QPoint(box.right() - 4, box.center().y()), box.center()}) {
+            const QWidget* w = window_->childAt(at);
+            EXPECT_TRUE(w == &overlay() || overlay().isAncestorOf(w)) << when << ": covered at " << at.x() << "," << at.y();
+        }
+        // Its own lines do not run into one another: the source, the caption and the text each have their place.
+        std::vector<QRect> parts;
+        for (const char* name : {"titleLabel", "voiceLabel", "provenanceLabel", "captionLabel", "textLabel"})
+            if (const auto* label = overlay().findChild<QLabel*>(QString::fromLatin1(name)); label && label->isVisible() && !label->text().isEmpty()) {
+                const QRect r(label->mapTo(&overlay(), QPoint(0, 0)), label->size());
+                EXPECT_TRUE(overlay().rect().contains(r)) << when << ": " << name << " runs out of the narration";
+                EXPECT_GE(r.width(), std::min(label->sizeHint().width(), label->wordWrap() ? 0 : label->sizeHint().width())) << when << ": " << name << " is cut";
+                for (const QRect& other : parts)
+                    EXPECT_FALSE(r.intersects(other)) << when << ": " << name << " runs into another line of the narration";
+                parts.push_back(r);
+            }
+        EXPECT_GE(parts.size(), 4u) << when;
+        // Long text still reads: the box is wide and holds all of its lines.
+        EXPECT_GE(box.width(), view.width() * 3 / 4) << when;
+        EXPECT_GE(box.height(), overlay().heightForWidth(box.width())) << when;
+    };
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 1; }));
+    check("a wide panel beside the view");
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 2; }));
+    check("panels on both sides");
+    // A panel shown and raised while the narration is on screen moves the narration with the view.
+    if (auto* dock = window_->findChild<QDockWidget*>(QStringLiteral("propertiesDock"))) {
+        dock->show();
+        dock->raise();
+        check("a panel shown during the narration");
+    }
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+}
+
 // A live walk-through: each narrated step shows its narration over the window and waits for Next.
 TEST_F(DemoWalkthroughTest, TheNarrationIsShownOnScreenAndEveryNarratedStepWaitsForNext)
 {
@@ -211,7 +280,18 @@ TEST_F(DemoWalkthroughTest, TheNarrationIsShownOnScreenAndEveryNarratedStepWaits
     EXPECT_EQ(overlay().parentWidget(), window_.get());
     EXPECT_TRUE(window_->rect().contains(overlay().geometry()));
     EXPECT_LE(overlay().geometry().bottom(), window_->statusBar()->geometry().top());
-    EXPECT_GE(overlay().width(), window_->width() / 2);
+    // Over the view, between the panels; a view too narrow to read it in (this fixture's is about 320 px
+    // wide) leaves it over the whole window, on top of the panels.
+    const QRect view = window_->centralWidget()->geometry(), box = overlay().geometry();
+    if (view.width() >= 360) {
+        EXPECT_TRUE(view.contains(box)) << "view " << view.x() << "," << view.y() << " " << view.width() << "x" << view.height() << "; narration "
+                                        << box.x() << "," << box.y() << " " << box.width() << "x" << box.height();
+        EXPECT_GE(box.width(), view.width() * 3 / 4);
+    } else {
+        EXPECT_GE(box.width(), window_->width() / 2);
+        const QWidget* top = window_->childAt(box.center());
+        EXPECT_TRUE(top == &overlay() || overlay().isAncestorOf(top));
+    }
     QTest::qWait(150);
     EXPECT_TRUE(demos().isWaitingForPresenter());  // it keeps waiting: the presenter sets the pace
     EXPECT_EQ(finished.count(), 0);

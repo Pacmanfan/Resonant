@@ -466,6 +466,13 @@ Every demonstration can be walked step by step in the running application:
 - **On screen.** The narration is shown in an overlay over the main window
   (not only in the status bar), with the demonstration, the step, the
   provenance of the statement and which voice is in use.
+- **Placement.** The overlay lies along the bottom of the central view, between
+  the panels, on top of the window's other parts: no panel covers it, and it
+  covers no panel a step shows. Only a central view too narrow to read it in
+  leaves it over the whole window. Its lines (the demonstration, step and
+  voice; the provenance and caption; the text) wrap and never run into one
+  another. In recordings laid out over the whole window, a panel beside the
+  view covered the end of every line (REQ-CHAT-20261205-002).
 - **Control.** Next, Back and Pause. Step by step, every narrated step waits
   for Next; following the narration, every narrated step holds for the
   narration's duration. Back shows an earlier step again: its view actions
@@ -475,7 +482,7 @@ Every demonstration can be walked step by step in the running application:
   a caption is explanatory, and explanatory narration holds no number.
 - **Not required.** A demonstration without narration, or run without
   pacing, behaves as before. (REQ-CHAT-20261128-183, ADR-000246)
-*Verification:* `DemoNarration.*`; `DemoWalkthroughTest.TheNarrationIsShownOnScreenAndEveryNarratedStepWaitsForNext`, `BackShowsAnEarlierStepAgainWithoutRepeatingACalculation`, `FollowingTheNarrationHoldsEachStepForItsDuration`, `ABundledDemonstrationIsWalkedStepByStepFromDemoStudio`; `docs/demos/DEMO_STANDARD.md`.
+*Verification:* `DemoNarration.*`; `DemoWalkthroughTest.TheNarrationIsShownOnScreenAndEveryNarratedStepWaitsForNext`, `NoPanelCoversTheNarrationNorDoesTheNarrationCoverAPanel`, `BackShowsAnEarlierStepAgainWithoutRepeatingACalculation`, `FollowingTheNarrationHoldsEachStepForItsDuration`, `ABundledDemonstrationIsWalkedStepByStepFromDemoStudio`; `docs/demos/DEMO_STANDARD.md`.
 
 ### RES-DEMO-014 — Voice: a pluggable narration source, stated plainly
 

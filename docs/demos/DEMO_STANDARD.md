@@ -44,7 +44,8 @@ for every demonstration in `demos/`.
 ## Live walk-through
 
 Demo Studio (Tools > Demo Studio) runs a demonstration with the narration in an
-overlay along the bottom of the window:
+overlay along the bottom of the central view (the 3D view between the panels;
+no panel covers it and it covers none, RES-DEMO-013):
 
 - the provenance tag and the step's caption;
 - the demonstration and the step ("step 4 of 11");

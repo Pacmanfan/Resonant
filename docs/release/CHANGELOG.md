@@ -16,7 +16,8 @@ on `master`; it is in the next ZIP.
   recordings that are the same on every run, and a coverage registry. Every
   demonstration is recorded as a narrated video by `tools/demo/record_videos.py`
   (`docs/demos/DEMO_VIDEOS.md`); recording no longer counts against a
-  demonstration's time budget.
+  demonstration's time budget, and the narration lies over the 3D view, never
+  under a panel.
 - **Scientific visualization:** the visualization workspace and dock with a layer
   stack: scalar fields, vectors, volumes, particles, flow lines and LIC,
   isosurfaces and cross-sections, tensors, waves and phase, structures and

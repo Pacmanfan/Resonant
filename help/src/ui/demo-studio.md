@@ -104,7 +104,8 @@ as they are. **Restart** runs the demonstration again from the start.
 ## Narrated walk-through
 
 Each step of a demonstration can say something. Its narration is shown in an
-overlay along the bottom of the window, where an audience reads it:
+overlay along the bottom of the 3D view, between the panels, where an audience
+reads it; a panel a step shows beside the view is never covered by it:
 
 - a tag for where the statement comes from (computed by this run, an idealized
   model, synthetic data, a measurement, or an explanation in words) and the

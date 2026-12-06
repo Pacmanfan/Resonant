@@ -11,12 +11,16 @@
    <property name="bottomMargin"><number>10</number></property>
    <property name="spacing"><number>6</number></property>
    <item>
-    <layout class="QHBoxLayout" name="headLayout">
-     <item><widget class="QLabel" name="provenanceLabel"><property name="text"><string/></property><property name="toolTip"><string>Where this statement comes from: computed by this run, an idealized model, synthetic data, a measurement, or an explanation in words</string></property></widget></item>
-     <item><widget class="QLabel" name="captionLabel"><property name="text"><string/></property><property name="toolTip"><string>The step's caption: what is shown and where it comes from</string></property></widget></item>
-     <item><spacer name="headSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+    <layout class="QHBoxLayout" name="sourceLayout">
      <item><widget class="QLabel" name="titleLabel"><property name="text"><string/></property></widget></item>
+     <item><spacer name="sourceSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
      <item><widget class="QLabel" name="voiceLabel"><property name="text"><string/></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="headLayout">
+     <item alignment="Qt::AlignLeft|Qt::AlignTop"><widget class="QLabel" name="provenanceLabel"><property name="text"><string/></property><property name="toolTip"><string>Where this statement comes from: computed by this run, an idealized model, synthetic data, a measurement, or an explanation in words</string></property></widget></item>
+     <item><widget class="QLabel" name="captionLabel"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Preferred"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="wordWrap"><bool>true</bool></property><property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property><property name="text"><string/></property><property name="toolTip"><string>The step's caption: what is shown and where it comes from</string></property></widget></item>
     </layout>
    </item>
    <item><widget class="QLabel" name="textLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set></property></widget></item>
