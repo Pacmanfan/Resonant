@@ -599,7 +599,8 @@ frame.
   - every step is in at least one frame;
   - the narration is not played aloud: it is in the video's sound track, at
     its time on that clock;
-  - rendering a frame takes no time from a step's limit.
+  - rendering a frame takes no time from a step's limit, nor from the run's
+    time budget (RES-DEMO-022; REQ-CHAT-20261205-002).
   A machine slower than real time renders the same frames later (offline);
   no frame and no simulated state is dropped.
 - **Deterministic playback.** The Living Wave Engine's playback, the Electric
@@ -699,6 +700,19 @@ missing or repeated) and the sound track's length with the picture's (within a
 frame and 0.1 s). No frame of a recording is of one colour.
 *Verification:* `DemoRecordingChecks.*`, `DemoWalkthroughTest.OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`, `DemoRegressionTest.ABundledDemonstrationRecordedTwiceIsReproducedFrameByFrame`.
 
+*Amended 2026-12-06 (REQ-CHAT-20261205-002): every demonstration recorded.*
+`tools/demo/record_videos.py` records the catalog (or the demonstrations
+named) with a recording profile and the presentation package, several at a
+time, each under its own virtual display on a display number no X server
+holds. A demonstration counts as recorded only when its log has the
+application's own check of the video; the frames are then removed (the video,
+the package and the run manifest are kept). It writes `index.json` and
+`INDEX.md` into the output folder: every demonstration of the catalog with its
+status (recorded, failed with the log's reason, not recorded), length, size,
+SHA-256 and folder; a demonstration not named keeps its earlier row. The
+recorded set is listed in `docs/demos/DEMO_VIDEOS.md`.
+*Verification:* `python/tests/test_record_videos.py`; `docs/demos/DEMO_VIDEOS.md`.
+
 ### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
 
 Before Demo Studio is extended into a presentation and video-production system
@@ -738,7 +752,13 @@ fields are added to version 1 of the format:
   and `visualization` steps. They are applied after the first `open-project`
   step, or before the first step of a sequence that opens no project.
 - **Timing.** `timing.budgetSeconds` is the time limit of an unattended run.
-  A run that exceeds it is stopped and recorded as failed.
+  A run that exceeds it is stopped and recorded as failed. On the frame clock
+  (RES-DEMO-019) drawing and saving a frame takes no time from it, as from a
+  step's limit: the budget bounds the run's calculations and waits, not the
+  cost of recording them, so a recording slower than real time is not failed
+  for being recorded (REQ-CHAT-20261205-002: demonstrations L and W, 600 s and
+  900 s, failed in their standard-profile recordings after 600 s and 900 s of
+  drawing frames).
 - **Numerical verification.** `verification` holds criteria. Each one reads a
   number at a JSON pointer from the result an earlier step recorded (`step`)
   or from a JSON file an `export` step wrote into the run folder (`file`), and

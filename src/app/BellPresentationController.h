@@ -27,6 +27,7 @@
 
 #include <QElapsedTimer>
 #include <QObject>
+#include <QRectF>
 #include <QSize>
 #include <QString>
 #include <QTimer>
@@ -148,6 +149,15 @@ public:
     // The record exported by the demonstration: the calculation, the display and its scales.
     nlohmann::json report() const;
     void paintOverlay(QPainter& painter, const QSize& size) const;
+    // Where the last paint put the overlay's text, in the view's pixels: the header (title, chain, the
+    // model's fidelity and the status), the instruments' table and the scene's labels. For tests: the
+    // header never runs under the table and no label is cut off at the view's edge.
+    struct DrawnLayout {
+        QSize size;
+        QRectF header, instruments;
+        std::vector<QRectF> labels;
+    };
+    const DrawnLayout& drawnLayout() const { return drawn_; }
 
     // A Demo Studio `bell` step. `waits` is set when the step ends later (segmentFinished or preparationFinished).
     resonant::Status demoStep(const nlohmann::json& params, const QString& runDirectory, nlohmann::json& result, bool& waits);
@@ -178,8 +188,11 @@ private:
     resonant::Vec3 resistorPosition() const;
 
     // Overlay pieces.
-    void paintHeader(QPainter& p, const QSize& size) const;
-    void paintInstruments(QPainter& p, const QSize& size) const;
+    double paintHeader(QPainter& p, const QSize& size) const;  // returns the header's bottom
+    void paintInstruments(QPainter& p, const QSize& size, double top) const;
+    QStringList instrumentRows() const;
+    bool instrumentsBeside(QPainter& p, const QSize& size) const;  // the table at the top right, else under the header
+    double headerRight(QPainter& p, const QSize& size) const;  // where the header text must end
     void paintLabels(QPainter& p) const;
     void paintColourBar(QPainter& p, const QSize& size) const;
     void paintBellBody(QPainter& p, const QSize& size) const;
@@ -226,5 +239,6 @@ private:
     QTimer timer_;
     bool frameLocked_ = false;
     QElapsedTimer clockTimer_;
+    mutable DrawnLayout drawn_;
     QElapsedTimer sceneShown_;  // since the scene or its focus last changed: the overlay fades in
 };

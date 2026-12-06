@@ -224,18 +224,26 @@ void plot(QPainter& p, const Look& l, const QRectF& outer, const QString& title,
     }
 }
 
-// Rows of "label   value" in a panel.
-QRectF table(QPainter& p, const Look& l, const QPointF& topLeft, const QStringList& rows, const QString& heading, bool alignRight,
-             double right)
+// The size table() gives these rows (the painter's font is kept).
+QSizeF tableSize(QPainter& p, const Look& l, const QStringList& rows, const QString& heading)
 {
+    const QFont font = p.font();
     p.setFont(l.mono);
     int width = heading.isEmpty() ? 0 : QFontMetrics(l.normal).horizontalAdvance(heading);
     for (const QString& row : rows)
         width = std::max(width, p.fontMetrics().horizontalAdvance(row));
+    p.setFont(font);
+    return {double(width + l.px(28)), double(l.px(21) * rows.size() + l.px(18) + (heading.isEmpty() ? 0 : l.px(26)))};
+}
+
+// Rows of "label   value" in a panel.
+QRectF table(QPainter& p, const Look& l, const QPointF& topLeft, const QStringList& rows, const QString& heading, bool alignRight,
+             double right)
+{
+    const QSizeF size = tableSize(p, l, rows, heading);
+    p.setFont(l.mono);
     const int rowHeight = l.px(21);
-    const double h = rowHeight * rows.size() + l.px(18) + (heading.isEmpty() ? 0 : l.px(26));
-    const double w = width + l.px(28);
-    const QRectF box(alignRight ? right - w : topLeft.x(), topLeft.y(), w, h);
+    const QRectF box(alignRight ? right - size.width() : topLeft.x(), topLeft.y(), size.width(), size.height());
     panelBox(p, l, box);
     double y = box.top() + l.px(24);
     if (!heading.isEmpty()) {

@@ -926,6 +926,10 @@ scenes on the Energy Harvester workspace:
 
 It runs on the example `examples/conversion/energy-harvester.resonant`, which
 holds REH-1, its bare face, the quarter-wave channel and the graded substrate.
+Its initial view frames the device from below the wall, where the neck, the
+cavity, the cantilever and the load are: framing the whole scene put the
+incident wave's plane in the picture and the wall in front of the device,
+which no frame of its recording then showed (REQ-CHAT-20261205-002).
 
 Every number is computed in the run:
 - the demonstration's steps (`run` with `what: harvester.analysis`,

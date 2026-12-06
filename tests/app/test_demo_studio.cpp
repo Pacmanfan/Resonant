@@ -28,6 +28,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <gtest/gtest.h>
 
@@ -551,6 +552,42 @@ TEST_F(DemoStudioTest, AProfilesInitialViewNumericalChecksAndTimeBudgetApplyToIt
     profile.budgetSeconds = 0.3;
     ASSERT_TRUE(demos().start(slow, &profile, false));
     ASSERT_TRUE(waitUntil([&] { return finished.count() == 3; }));
+    EXPECT_EQ(finished.back().at(0).toString(), QStringLiteral("failed"));
+    EXPECT_NE(demos().lastRun().message.find("time budget"), std::string::npos) << demos().lastRun().message;
+    EXPECT_TRUE(waitUntil([&] { return !window_->controller().jobs().hasUnfinishedJobs(); }, 30000));
+}
+
+// On the frame clock drawing and saving a frame takes no time from the run's time budget, as from a
+// step's limit (RES-DEMO-019, RES-DEMO-022): a recording that draws its frames more slowly than real
+// time completes within a budget shorter than its drawing (demonstrations L and W failed in their
+// recordings for it, REQ-CHAT-20261205-002). A calculation is no frame: it still counts.
+TEST_F(DemoStudioTest, OnTheFrameClockDrawingFramesTakesNoTimeFromTheBudget)
+{
+    DemoProfile profile;
+    profile.id = "test-budget";
+    profile.name = "Test";
+    profile.budgetSeconds = 1.5;
+    demos().setFrameRate(10.0);
+    demos().setClock(RecordingClock::Frames);
+    // Each frame takes 150 ms longer to draw: the step's 20 frames take over 3 s, twice the budget.
+    const QMetaObject::Connection slow =
+        QObject::connect(&demos(), &DemoController::frameCaptured, window_.get(), [](int, double) { QThread::msleep(150); });
+    const DemoSequence held = sequenceOf({{{"id", "hold"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"pace", {{"mode", "fixed"}, {"seconds", 2.0}}}}});
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    QElapsedTimer wall;
+    wall.start();
+    ASSERT_TRUE(demos().start(held, &profile, false));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 120000));
+    QObject::disconnect(slow);
+    EXPECT_EQ(finished.back().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_GT(wall.elapsed(), 3000) << "the frames were drawn in less time than the budget, which tests nothing";
+    // A calculation on the frame clock still counts against the budget.
+    const DemoSequence slowRun = sequenceOf({{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", "examples/optimization/a-acoustic-focal-array.resonant"}, {"copyToRunDirectory", true}}}},
+                                             {{"id", "run"}, {"action", "run"}, {"params", {{"what", "optimization"}}}, {"timeoutSeconds", 600}}});
+    profile.budgetSeconds = 0.3;
+    ASSERT_TRUE(demos().start(slowRun, &profile, false));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 2; }, 120000));
+    demos().setFrameRate(0.0);
     EXPECT_EQ(finished.back().at(0).toString(), QStringLiteral("failed"));
     EXPECT_NE(demos().lastRun().message.find("time budget"), std::string::npos) << demos().lastRun().message;
     EXPECT_TRUE(waitUntil([&] { return !window_->controller().jobs().hasUnfinishedJobs(); }, 30000));

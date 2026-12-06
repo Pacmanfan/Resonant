@@ -24,7 +24,7 @@
     "the reference study's report, its CSV exports and its JSON in the run folder, each naming the device revision and the study run",
     "the device reported as unvalidated against experiment"
   ],
-  "camera": {},
+  "camera": {"yaw": -60, "pitch": -25, "distance": 0.3, "target": [0.005, 0.0, -0.055]},
   "visualization": {},
   "screenshots": [],
   "notes": "demos/presenter_notes/demo-o-energy-harvester.md",

@@ -20,7 +20,9 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QImage>
 #include <QMessageBox>
+#include <QPainter>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -228,6 +230,12 @@ TEST_F(ElectricBellDemo, EachSceneShowsItsKeyNumberLargeEnoughToRead)
     ASSERT_TRUE(bell().prepare());
     ASSERT_TRUE(waitUntil([&] { return bell().hasResult(); })) << bell().statusText().toStdString();
     bell().setActive(true);
+    // The place read below is 26k + 300k wide: the view must be at least that. Between the fixture's
+    // docks it was 320 px, so the reading ran out of the image, and labels (since REQ-CHAT-20261205-002
+    // kept inside the view) were moved into it. A recording's window is 1920 x 1080.
+    window_->resize(1920, 1080);
+    QTest::qWait(100);
+    ASSERT_GE(window_->viewport().width(), 600) << "the view between the docks is too narrow for the reading";
     const auto accentInCallout = [&]() {
         QTest::qWait(50);
         const QImage image = window_->viewport().grabFramebuffer();
@@ -249,6 +257,65 @@ TEST_F(ElectricBellDemo, EachSceneShowsItsKeyNumberLargeEnoughToRead)
         bell().setScene(scene);
         EXPECT_GT(accentInCallout(), 50) << BellPresentationController::sceneName(scene);
     }
+    bell().setActive(false);
+}
+
+TEST_F(ElectricBellDemo, NoTextRunsUnderTheInstrumentsOrOffTheView)
+{
+    // RES-BELLDEMO-007 (REQ-CHAT-20261205-002): in every scene the header (title, chain, the model's
+    // fidelity, the status) keeps left of the instruments' table at the top right, wrapping in that
+    // width, and stays in the picture; every label lies inside the view. At 1920 x 1080 the model's
+    // line ran under the table, the chain's last stage behind it, and the strike's label off the left.
+    ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant"))));
+    ASSERT_TRUE(bell().prepare());
+    ASSERT_TRUE(waitUntil([&] { return bell().hasResult(); })) << bell().statusText().toStdString();
+    bell().setActive(true);
+    using S = BellPresentationController::Scene;
+    const std::vector<S> scenes = {S::Overview, S::Strike, S::Ringing, S::Radiation, S::Resonator, S::Mechanics,
+                                   S::Transducer, S::Electrical, S::Energy, S::Exploration, S::Conclusion};
+    int tables = 0;
+    // The view of a 1080p recording, a taller one (the help's screenshot, where the model's line ran
+    // under the table) and the narrow view between the docks of a workspace recording.
+    for (const QSize size : {QSize(1920, 1000), QSize(1920, 1560), QSize(847, 1281)}) {
+        for (const S scene : scenes) {
+            bell().setScene(scene);
+            QImage image(size, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::black);
+            QPainter painter(&image);
+            bell().paintOverlay(painter, size);
+            painter.end();
+            const auto& drawn = bell().drawnLayout();
+            const std::string where = std::string(BellPresentationController::sceneName(scene)) + " at " + std::to_string(size.width()) + " x " +
+                                      std::to_string(size.height());
+            ASSERT_EQ(drawn.size, size) << where;
+            ASSERT_FALSE(drawn.header.isEmpty()) << where;
+            EXPECT_TRUE(QRectF(QPointF(0, 0), QSizeF(size)).contains(drawn.header)) << where;
+            if (drawn.instruments.isEmpty())
+                continue;
+            ++tables;
+            EXPECT_FALSE(drawn.header.intersects(drawn.instruments))
+                << where << ": the header reaches x = " << drawn.header.right() << ", the table starts at x = " << drawn.instruments.left();
+        }
+    }
+    EXPECT_GE(tables, 3 * 7) << "most scenes show the instruments";
+    // The labels, drawn in the view itself (they are placed at what they point to).
+    window_->resize(1920, 1080);
+    QTest::qWait(100);
+    int labels = 0;
+    for (const S scene : scenes) {
+        bell().setScene(scene);
+        QTest::qWait(50);
+        const QImage image = window_->viewport().grabFramebuffer();
+        const auto& drawn = bell().drawnLayout();
+        const QRectF view(QPointF(0, 0), QSizeF(window_->viewport().width(), window_->viewport().height()));
+        for (const QRectF& label : drawn.labels) {
+            ++labels;
+            EXPECT_TRUE(view.contains(label)) << BellPresentationController::sceneName(scene) << ": a label at x = " << label.left()
+                                              << ", y = " << label.top() << " in a view " << view.width() << " x " << view.height();
+        }
+        EXPECT_FALSE(image.isNull());
+    }
+    EXPECT_GT(labels, 0);
     bell().setActive(false);
 }
 

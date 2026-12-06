@@ -2803,9 +2803,11 @@ void DemoController::frameTick()
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
     }
-    // Rendering a frame takes no time from the step's limit: the limit bounds the action, and on this
-    // clock the action moves only frame by frame.
+    // Rendering a frame takes no time from the step's limit nor from the run's time budget: the limit
+    // bounds the action and the budget the run's calculations and waits, and on this clock both move
+    // only frame by frame (RES-DEMO-022: a recording slower than real time is not failed for that).
     const int limitLeft = timeout_.isActive() ? timeout_.remainingTime() : -1;
+    const int budgetLeft = budget_.isActive() ? budget_.remainingTime() : -1;
     const double frame = 1.0 / frameRate_;
     if (playing && animation.segmentActive())
         animation.advance(frame);
@@ -2832,6 +2834,8 @@ void DemoController::frameTick()
     captureFrame();
     if (limitLeft >= 0 && timeout_.isActive())
         timeout_.start(limitLeft);
+    if (budgetLeft >= 0 && budget_.isActive())
+        budget_.start(budgetLeft);
     if (owesFrame_) {
         owesFrame_ = false;
         scheduleStep();

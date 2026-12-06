@@ -1341,42 +1341,87 @@ void BellPresentationController::paintOverlay(QPainter& painter, const QSize& si
     if (!active_)
         return;
     const Look l = lookFor(painter.font(), size);
-    paintHeader(painter, size);
+    drawn_ = DrawnLayout{};
+    drawn_.size = size;
+    const double headerBottom = paintHeader(painter, size);
+    // The status under the header, in the header's width (it wraps rather than run under the table).
+    const auto status = [&](double baseline, const QString& text) {
+        const QRectF area(l.margin, baseline - painter.fontMetrics().ascent(), headerRight(painter, size) - l.margin, size.height());
+        const QRectF r = painter.boundingRect(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, text);
+        painter.drawText(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, text);
+        drawn_.header |= r;
+    };
     if (!preview()) {
         painter.setFont(l.normal);
         painter.setPen(isPreparing() ? l.accent : l.warn);
-        painter.drawText(l.margin, l.margin + l.px(130), isPreparing() ? status_ : QStringLiteral("Not calculated yet: nothing is shown. ") + status_);
+        status(std::max<double>(l.margin + l.px(130), headerBottom + l.px(30)), isPreparing() ? status_ : QStringLiteral("Not calculated yet: nothing is shown. ") + status_);
         return;
     }
     // A changed scene's panels fade in over half a second (a display transition; nothing else changes).
     const double fade = sceneShown_.isValid() ? std::clamp(static_cast<double>(sceneShown_.elapsed()) / 500.0, 0.0, 1.0) : 1.0;
+    // The status first: a table under the header goes under the status too.
+    if (!struck_ && scene_ != Scene::Overview) {
+        painter.setFont(l.small);
+        painter.setPen(l.accent);
+        status(std::max<double>(l.margin + l.px(178), headerBottom + l.px(30)), status_);
+    }
     painter.setOpacity(fade);
     paintLabels(painter);
-    paintInstruments(painter, size);
+    paintInstruments(painter, size, instrumentsBeside(painter, size) ? double(l.margin) : drawn_.header.bottom() + l.px(16));
     paintBellBody(painter, size);
     if (struck_)
         paintChainBody(painter, size);
     paintColourBar(painter, size);
     paintHeadline(painter, size);
     painter.setOpacity(1.0);
-    if (!struck_ && scene_ != Scene::Overview) {
-        painter.setFont(l.small);
-        painter.setPen(l.accent);
-        painter.drawText(QPointF(l.margin, l.margin + l.px(178)), status_);
-    }
     if (fade < 1.0)
         QTimer::singleShot(30, viewport_, [v = viewport_] { v->update(); });
 }
 
-void BellPresentationController::paintHeader(QPainter& p, const QSize& size) const
+bool BellPresentationController::instrumentsBeside(QPainter& p, const QSize& size) const
+{
+    // The instruments' table sits at the top right while the header's title, subtitle and widest stage
+    // of the chain fit left of it; in a narrower view it goes under the header instead.
+    const QStringList rows = preview() ? instrumentRows() : QStringList();
+    if (rows.isEmpty())
+        return false;
+    const Look l = lookFor(p.font(), size);
+    const QFont font = p.font();
+    p.setFont(l.large);
+    double needed = p.fontMetrics().horizontalAdvance(QStringLiteral("THE ELECTRIC BELL"));
+    p.setFont(l.normal);
+    needed = std::max<double>(needed, p.fontMetrics().horizontalAdvance(QStringLiteral("A struck hand bell: its sound → a resonator → electricity")));
+    p.setFont(l.small);
+    needed = std::max<double>(needed, p.fontMetrics().horizontalAdvance(QStringLiteral("piezoelectric layer")) + l.px(18 + 22));
+    p.setFont(font);
+    return size.width() - 2.0 * l.margin - tableSize(p, l, rows).width() - l.px(18) >= needed;
+}
+
+double BellPresentationController::headerRight(QPainter& p, const QSize& size) const
+{
+    // The header's text ends left of the instruments' table when the table is beside it, with a gap; it
+    // would otherwise run under it (seen in the recordings). Otherwise it has the width.
+    const Look l = lookFor(p.font(), size);
+    if (!instrumentsBeside(p, size))
+        return size.width() - l.margin;
+    return size.width() - l.margin - tableSize(p, l, instrumentRows()).width() - l.px(18);
+}
+
+double BellPresentationController::paintHeader(QPainter& p, const QSize& size) const
 {
     const Look l = lookFor(p.font(), size);
+    const double right = headerRight(p, size);
+    QRectF used;  // everything the header draws
+    const auto text = [&](double baseline, const QString& s) {
+        p.drawText(QPointF(l.margin, baseline), s);
+        used |= QRectF(l.margin, baseline - p.fontMetrics().ascent(), p.fontMetrics().horizontalAdvance(s), p.fontMetrics().height());
+    };
     p.setPen(l.ink);
     p.setFont(l.large);
-    p.drawText(l.margin, l.margin + l.px(28), QStringLiteral("THE ELECTRIC BELL"));
+    text(l.margin + l.px(28), QStringLiteral("THE ELECTRIC BELL"));
     p.setFont(l.normal);
     p.setPen(l.dim);
-    p.drawText(l.margin, l.margin + l.px(52), QStringLiteral("A struck hand bell: its sound → a resonator → electricity"));
+    text(l.margin + l.px(52), QStringLiteral("A struck hand bell: its sound → a resonator → electricity"));
     // The chain, with this scene's stages lit.
     static const char* stages[] = {"hand bell", "air", "Helmholtz resonator", "cantilever", "piezoelectric layer", "load"};
     std::array<bool, 6> lit{};
@@ -1393,13 +1438,18 @@ void BellPresentationController::paintHeader(QPainter& p, const QSize& size) con
     const bool resonator = struck_ && struck_->ringing.helmholtz.has_value();
     p.setFont(l.small);
     double x = l.margin;
-    const double y = l.margin + l.px(70);
+    double y = l.margin + l.px(70);
     for (int i = 0; i < 6; ++i) {
         if (i == 2 && struck_ && !resonator)
             continue;  // the chain as calculated: without a resonator when it has none
         const QString name = QString::fromUtf8(stages[i]);
         const double w = p.fontMetrics().horizontalAdvance(name) + l.px(18);
+        if (x + w + (i < 5 ? l.px(22) : 0) > right && x > l.margin) {  // a second row rather than under the table
+            x = l.margin;
+            y += l.px(30);
+        }
         const QRectF box(x, y, w, l.px(24));
+        used |= box;
         p.setPen(Qt::NoPen);
         p.setBrush(lit[size_t(i)] ? QColor(255, 209, 64, 60) : QColor(8, 12, 20, 150));
         p.drawRoundedRect(box, l.px(12), l.px(12));
@@ -1412,7 +1462,8 @@ void BellPresentationController::paintHeader(QPainter& p, const QSize& size) con
             x += l.px(22);
         }
     }
-    // The model's fidelity and limits, always on screen.
+    double bottom = y + l.px(24);
+    // The model's fidelity and limits, always on screen, wrapped in the width left of the table.
     p.setFont(l.small);
     p.setPen(l.dim);
     if (const StruckBellPreview* pv = preview()) {
@@ -1428,11 +1479,21 @@ void BellPresentationController::paintHeader(QPainter& p, const QSize& size) con
                         .arg(resonator ? QStringLiteral("resonator: lumped Helmholtz") : QStringLiteral("no Helmholtz resonator in this chain"),
                              qs(std::string(toString(r.chain.fidelity))), origin_);
         }
-        p.drawText(QPointF(l.margin, y + l.px(44)), line1);
-        p.drawText(QPointF(l.margin, y + l.px(62)), line2);
-        if (!line3.isEmpty())
-            p.drawText(QPointF(l.margin, y + l.px(80)), line3);
+        double top = y + l.px(44) - p.fontMetrics().ascent();
+        const double gap = std::max(0.0, double(l.px(18) - p.fontMetrics().lineSpacing()));
+        for (const QString& line : {line1, line2, line3}) {
+            if (line.isEmpty())
+                continue;
+            const QRectF area(l.margin, top, right - l.margin, size.height());
+            const QRectF r = p.boundingRect(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, line);
+            p.drawText(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, line);
+            used |= r;
+            top = r.bottom() + gap;
+        }
+        bottom = std::max(bottom, top);
     }
+    drawn_.header = used;
+    return bottom;
 }
 
 void BellPresentationController::paintLabels(QPainter& p) const
@@ -1445,12 +1506,23 @@ void BellPresentationController::paintLabels(QPainter& p) const
             return;
         if (at.x() < 0 || at.y() < 0 || at.x() > viewport_->width() || at.y() > viewport_->height())
             return;
-        const QPointF to = at + offset;
+        QPointF to = at + offset;
+        // Measured as the painter draws them (the screen's metrics made the box narrower than the text).
+        p.setFont(l.normal);
+        const double titleWidth = p.fontMetrics().horizontalAdvance(title);
+        p.setFont(l.small);
+        const double w = std::max(titleWidth, double(p.fontMetrics().horizontalAdvance(detail))) + l.px(16);
+        QRectF box(offset.x() >= 0 ? to.x() : to.x() - w, to.y() - l.px(20), w, detail.isEmpty() ? l.px(26) : l.px(44));
+        // The box stays inside the view (a label near an edge was cut off); the leader follows it.
+        const double width = viewport_->width(), height = viewport_->height();
+        const QPointF shift(std::clamp(box.left(), double(l.margin), std::max(double(l.margin), width - l.margin - box.width())) - box.left(),
+                            std::clamp(box.top(), double(l.margin), std::max(double(l.margin), height - l.margin - box.height())) - box.top());
+        box.translate(shift);
+        to += shift;
+        drawn_.labels.push_back(box);
         p.setPen(QPen(QColor(color.red(), color.green(), color.blue(), 150), 1));
         p.drawLine(at, to);
         p.setFont(l.normal);
-        const double w = std::max(QFontMetrics(l.normal).horizontalAdvance(title), QFontMetrics(l.small).horizontalAdvance(detail)) + l.px(16);
-        const QRectF box(offset.x() >= 0 ? to.x() : to.x() - w, to.y() - l.px(20), w, detail.isEmpty() ? l.px(26) : l.px(44));
         panelBox(p, l, box);
         p.setPen(color);
         p.drawText(QPointF(box.left() + l.px(8), box.top() + l.px(19)), title);
@@ -1512,9 +1584,8 @@ void BellPresentationController::paintLabels(QPainter& p) const
               QPointF(-l.px(90), l.px(110)));
 }
 
-void BellPresentationController::paintInstruments(QPainter& p, const QSize& size) const
+QStringList BellPresentationController::instrumentRows() const
 {
-    const Look l = lookFor(p.font(), size);
     const StruckBellPreview& pv = *preview();
     const HandBell& b = pv.bell();
     const HandBellStrike& st = pv.strike();
@@ -1645,9 +1716,16 @@ void BellPresentationController::paintInstruments(QPainter& p, const QSize& size
     case Scene::Conclusion:
         break;
     }
+    return rows;
+}
+
+void BellPresentationController::paintInstruments(QPainter& p, const QSize& size, double top) const
+{
+    const QStringList rows = instrumentRows();
     if (rows.isEmpty())
         return;
-    table(p, l, QPointF(0, l.margin), rows, QString(), true, size.width() - l.margin);
+    const Look l = lookFor(p.font(), size);
+    drawn_.instruments = table(p, l, QPointF(0, top), rows, QString(), true, size.width() - l.margin);
 }
 
 void BellPresentationController::paintHeadline(QPainter& p, const QSize& size) const

@@ -13,7 +13,10 @@ on `master`; it is in the next ZIP.
   modal results on one clock, an authoring workspace that checks a demonstration
   before it runs, reusable components, versioned formats and shareable packages,
   recording profiles with checked videos, presentation packages, frame-clock
-  recordings that are the same on every run, and a coverage registry.
+  recordings that are the same on every run, and a coverage registry. Every
+  demonstration is recorded as a narrated video by `tools/demo/record_videos.py`
+  (`docs/demos/DEMO_VIDEOS.md`); recording no longer counts against a
+  demonstration's time budget.
 - **Scientific visualization:** the visualization workspace and dock with a layer
   stack: scalar fields, vectors, volumes, particles, flow lines and LIC,
   isosurfaces and cross-sections, tensors, waves and phase, structures and

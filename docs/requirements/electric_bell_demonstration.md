@@ -127,14 +127,22 @@ The demonstration is fit to be shown as a recording in a technical presentation:
 - every plot's cursor follows the clock of the picture;
 - each scene carries one large, readable key number with what it is, and every
   number on screen has its unit;
+- no text runs under other text or off the view: the header (title, chain,
+  the model's fidelity and the status) keeps left of the instruments' table,
+  the chain going on in a second row and the lines wrapping in that width,
+  and a label near an edge is moved inside the view with its leader
+  (REQ-CHAT-20261205-002: at 1920 x 1080 the model's line ran under the
+  table, the chain's last stage was hidden behind it and the strike's label
+  was cut off at the left edge);
 - signed quantities (pressure, deflection, strain, potential) use diverging colour
   scales centred on zero, with their range and unit beside them;
 - each narrated step lasts as long as its narration (the segment lengths follow the
   synthesized voice), at about three minutes for the whole;
 - it is recorded with one command into a narrated video (RES-DEMO-014), and the
   kept recording's run manifest states its build, steps, voice and numbers.
-*Verification:* `ElectricBellDemo.*`; the recording's run manifest (step times,
-narration durations, video length).
+*Verification:* `ElectricBellDemo.*` (the layout:
+`ElectricBellDemo.NoTextRunsUnderTheInstrumentsOrOffTheView`); the recording's
+run manifest (step times, narration durations, video length).
 
 ### RES-BELLDEMO-008 — A bell that is struck
 

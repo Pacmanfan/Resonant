@@ -67,6 +67,40 @@ a capture. On the wall clock, check a recording on the machine that made it: a
 loaded machine captures fewer distinct frames. On the frame clock every frame
 is rendered, however long it takes.
 
+## Every demonstration
+
+```bash
+python3 tools/demo/record_videos.py --resonant build/debug/src/main/resonant \
+        --output dist/demo-videos --jobs 3 [--only demo-a-overview,demo-i-electric-bell]
+python3 tools/demo/record_videos.py --output dist/demo-videos --reindex
+```
+
+`tools/demo/record_videos.py` records the whole catalog (or the demonstrations
+named) with a recording profile (`--profile`, `standard` by default) and the
+presentation package, several at a time (`--jobs`), each under its own virtual
+display on a display number no X server holds, at a lower priority (`--nice`).
+
+- A demonstration counts as recorded only when its log has the application's
+  own check of the video (`video checked: h264 1920 x 1080, 30 fps, ...`).
+- The frames are then removed, about 9 MB a second of picture (`--keep-frames`
+  keeps them). A failed run keeps its frames and clips.
+- `index.json` and `INDEX.md` in the output folder list every demonstration of
+  the catalog: recorded, failed (with the log's reason) or not recorded, with
+  the length, size, SHA-256 and folder. Naming some with `--only` keeps the
+  others' rows.
+- `--reindex` writes the index from the run folders already there, from each
+  run manifest's check.
+- `--plan` prints the commands and records nothing.
+
+On the frame clock (the `standard` profile's) a recording runs slower than real
+time: drawing and saving 1920 x 1080 frames took 70 to 230 ms each on the
+development machine, three recordings at a time, so a recording took about six
+times its length (demonstration O, 3 min 19 s of video, 19 minutes; K, 8 min
+49 s, 50 minutes). That time is not taken from a demonstration's time budget
+(RES-DEMO-022).
+
+The recorded set and how it was checked: `docs/demos/DEMO_VIDEOS.md`.
+
 ## Set up
 
 ```bash

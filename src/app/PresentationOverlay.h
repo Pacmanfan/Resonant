@@ -73,6 +73,8 @@ struct Marker {
 void plot(QPainter& p, const Look& l, const QRectF& outer, const QString& title, const QString& xUnit, const QString& yUnit, double x0, double x1,
           double y0, double y1, const std::vector<Series>& series, const std::vector<Marker>& markers = {}, std::optional<double> cursor = {},
           bool logX = false, const std::function<QString(double)>& xText = {}, const std::function<QString(double)>& yText = {});
+// The size table() gives these rows (to keep other text clear of it).
+QSizeF tableSize(QPainter& p, const Look& l, const QStringList& rows, const QString& heading = {});
 // Rows of "label   value" in a panel.
 QRectF table(QPainter& p, const Look& l, const QPointF& topLeft, const QStringList& rows, const QString& heading = {}, bool alignRight = false,
              double right = 0.0);
