@@ -664,6 +664,44 @@ class ManifestTest(unittest.TestCase):
                      "tools/check_layering.py", "src/app/MainWindow.cpp"):
             self.assertTrue(selection.matches(path, layering["inputs"]), path)
 
+    def test_the_test_programs_rerun_on_the_repository_content_they_read(self):
+        # The core and GUI test programs read the repository's own content at run time, not only what is
+        # compiled into them: the demonstrations (DemoNarration, the demo library, every demonstration's run),
+        # the examples, the help sources, the Python package and the plugins, test data, the help, release,
+        # demo and automation tools, and generated documents they compare. A change to any of them must not be
+        # reported CACHED (REQ-AUTO-20261206-008, ADR-000335). The paths below are files each program opened
+        # in a full run (traced with strace); the core suite's inputs were the examples and three .pri files
+        # and the GUI suite had none, so a cached core run hid narration that DemoNarration refuses.
+        suites = {s["id"]: s for s in run_tests.load_manifest()["suites"]}
+        reads = {
+            "core": ("demos/sequences/demo-a-overview.json", "demos/profiles/demo-a-overview.json",
+                     "demos/assets/demo-d-mechanical-resonance/assets.json", "demos/components/acoustic-pressure.json",
+                     "demos/cameras/bookmarks.json", "demos/tours/standard-tour.json", "demos/coverage.json",
+                     "demos/presenter_notes/demo-l-experiment-to-model.md", "demos/scenarios/electric-bell.json",
+                     "examples/computing/rapn-1.resonant", "help/src/index.md", "help/screenshots/manifest.json",
+                     "python/resonant/worker.py", "python/tests/test_protobuf_compatibility.py",
+                     "python/templates/blank.py", "plugins/examples/array-report/plugin.json",
+                     "proto/resonant/v1/application/diagnostics.proto",
+                     "tests/data/demos/profile-v1-demo-g-experimental-correlation.json",
+                     "tests/data/plugins/bad-manifest/plugin.json", "tools/demo/record_videos.py",
+                     "tools/help/build_help.py", "tools/release/bundle_policy.json",
+                     "tools/automation/generate_protobuf_docs.py", "docs/demos/DEMO_CATALOG.md",
+                     "docs/demos/DEMONSTRATION_COVERAGE.md", "docs/help/DOCUMENTATION_COVERAGE.md",
+                     "docs/reference/PROTOBUF_API.md"),
+            "app": ("demos/sequences/demo-a-overview.json", "demos/profiles/demo-a-overview.json",
+                    "demos/assets/demo-a-overview/assets.json", "demos/components/acoustic-pressure.json",
+                    "demos/tours/standard-tour.json", "demos/presenter_notes/demo-d-mechanical-resonance.md",
+                    "examples/acoustics/a-two-source-interference.resonant", "plugins/examples/array-report/plugin.json",
+                    "python/resonant/worker.py", "python/examples/03_beam_modes.py",
+                    "tests/data/plugins/bad-manifest/plugin.json",
+                    "help/src/images/screenshots/mechanical-modal-analysis.png"),
+        }
+        for suite, paths in reads.items():
+            if suite not in suites:
+                self.skipTest(f"this project has no {suite} suite")
+            for path in paths:
+                self.assertTrue(selection.matches(path, suites[suite].get("inputs") or []), f"{suite}: {path}")
+
     def test_sharded_display_groups_of_one_runner_search_separate_display_ranges(self):
         # Every shard of a group that needs a display starts its search at display_base + 10 * shard (and the
         # load-sensitive job one range further): two groups of one runner must not share a range, or their

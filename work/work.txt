@@ -278,3 +278,4 @@ WORK-000274 | completed | Demonstration U shows its field, the target and the me
 WORK-000275 | completed | Demonstration F shows the focus its search found | completed/WORK-000275-demonstration-f-shows-the-focus-its-sear.md | RES-DEMO-009 | VER-000280
 WORK-000276 | completed | Demonstration E shows the whole of its dipole's pattern | completed/WORK-000276-demonstration-e-shows-the-whole-of-its-d.md | RES-DEMO-009 | VER-000281
 WORK-000277 | completed | Demonstration R narrates the study's answer over the configurations' comparison | completed/WORK-000277-demonstration-r-narrates-the-study-s-ans.md | RES-PHC-051, RES-PHC-039 | VER-000282
+WORK-000278 | completed | The core and GUI test programs rerun on the repository content they read | completed/WORK-000278-the-core-and-gui-test-programs-rerun-on.md | REQ-DEVOPS-046 | VER-000283

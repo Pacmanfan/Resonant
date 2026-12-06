@@ -81,7 +81,11 @@ executed is **EMPTY** (exit 4) and a run stopped by a signal
 **INTERRUPTED** (exit 130) — neither is ever PASS or satisfies the gate
 (REQ-DEVOPS-050). The log of every job that did not pass is kept beside the
 run record (`<build>/test-results/runs/<run id>/`). A group whose binary (GNU build id)
-and inputs are unchanged since it last passed is CACHED. A crash or hang is
+and inputs are unchanged since it last passed is CACHED. A binary suite's
+inputs are the repository content its program reads at run time, not only
+what is compiled into it: the core and GUI programs' inputs include the
+demonstrations, examples, help, Python package, plugins and test data
+(ADR-000335). A crash or hang is
 attributed to the case it happened in (CRASH / TIMEOUT) and the rest of that
 shard still runs; cases that need real hardware run in the live lane only
 (`PROJECT_LIVE_HW_ARGS`). Every run writes

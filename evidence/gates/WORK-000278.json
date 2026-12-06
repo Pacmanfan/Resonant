@@ -1,0 +1,31 @@
+{
+ "work": "WORK-000278",
+ "runs": [
+  {
+   "at": "2026-12-06T13:23:40.224653+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000278",
+   "request": "2026-12-06-the-test-orchestrator-reuses-a-req-auto-20261206-008.md",
+   "request_id": "REQ-AUTO-20261206-008",
+   "request_fingerprint": "6bedc091baefa33241647087e02f158b842fbfd015581c0c502bea71fc23b7d2",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "scripts/tests/test_run_tests.py"
+   ],
+   "test_runs": [
+    "20261206T081902-1022935"
+   ],
+   "evidence": [
+    "VER-000283"
+   ],
+   "head": "1042751a3904f57312b588e19fb8a4a55f67ee20",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "12 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

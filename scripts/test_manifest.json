@@ -276,6 +276,20 @@
    },
    "inputs": [
     "examples/**",
+    "demos/**",
+    "help/**",
+    "python/**",
+    "plugins/**",
+    "proto/**",
+    "tests/data/**",
+    "tools/demo/**",
+    "tools/help/**",
+    "tools/release/**",
+    "tools/automation/**",
+    "docs/demos/DEMO_CATALOG.md",
+    "docs/demos/DEMONSTRATION_COVERAGE.md",
+    "docs/help/DOCUMENTATION_COVERAGE.md",
+    "docs/reference/PROTOBUF_API.md",
     "acceleration.pri",
     "hdf5.pri",
     "hardware.pri"
@@ -289,6 +303,14 @@
    "project": "tests/app/app_tests.pro",
    "load_sensitive": [
     "PythonUiTest/ALongScriptIsInterruptedAndNeverBlocksTheInterface"
+   ],
+   "inputs": [
+    "examples/**",
+    "demos/**",
+    "help/**",
+    "python/**",
+    "plugins/**",
+    "tests/data/**"
    ],
    "groups": {
     "gui": {
