@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261206-001",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:51:56-05:00",
+  "created_utc": "2026-12-06T16:51:56+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# MAJOR IMPLEMENTATION PROMPT \u2014 EIGHT COMPUTATIONAL OPTICS DEMONSTRATIONS\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n## Mission\n\nImplement eight comprehensive, scientifically grounded optical demonstrations within RESONANT.\n\nThese demonstrations will establish and showcase RESONANT's ability to simulate, calculate, and visualize how engineered optical structures manipulate light.\n\nThe inspiration is the computational caustics technology demonstrated by Rayform:\n\nhttps://rayform.ch/\n\nThe objective is to move beyond conventional optical visualization and establish a general-purpose computational optics platform capable of simulating:\n\n- Refractive caustics.\n- Reflective caustics.\n- Image-forming optical structures.\n- Multi-condition optical designs.\n- Chromatic optical behavior.\n- Multiple focal distributions.\n- Three-dimensional optical energy distributions.\n- Precision beam shaping.\n\nEach demonstration must use the actual underlying physics engine. The projected patterns, images, focal points, and intensity distributions must originate from calculated optical behavior.\n\nThis initiative is focused on software, physics, inverse design, visualization, interactive experimentation, and demonstration video production.\n\n**Physical manufacturing, fabrication planning, supplier research, procurement, and construction of physical devices are explicitly outside the scope of this initiative.** Preserve the ability to export optical geometry and integrate physical validation in future development work, but do not divert implementation resources into manufacturing infrastructure.\n\n---\n\n# PART I \u2014 AUDIT AND ARCHITECTURAL FOUNDATION\n\n## 1. Audit RESONANT before implementation\n\nBefore writing code:\n\n1. Read AGENTS.md and relevant architecture documentation.\n2. Inspect the existing Shape\u2013Function\u2013Energy architecture.\n3. Inspect geometry and material systems.\n4. Inspect the existing field simulation infrastructure.\n5. Inspect ray tracing and particle propagation capabilities.\n6. Inspect the numerical optimization framework.\n7. Inspect the visualization and OpenGL rendering architecture.\n8. Inspect existing simulation data structures.\n9. Inspect protobuf services and GUI automation.\n10. Inspect Demo Studio and existing A\u2013H demonstrations.\n11. Inspect existing build, test, audit, and completion-gate procedures.\n\nIdentify opportunities to reuse existing infrastructure.\n\nDo not create duplicate physics or geometry systems unnecessarily.\n\nProduce a short architecture and implementation plan before modifying the project.\n\nPreserve existing functionality and application compatibility.\n\n## 2. Establish a unified computational optics architecture\n\nCreate a reusable computational optics subsystem integrated into the existing RESONANT architecture.\n\nAdapt names and interfaces to existing project conventions.\n\nPotential abstractions include:\n\n- OpticalMaterial\n- OpticalSource\n- OpticalRay\n- OpticalRayBundle\n- OpticalSurface\n- OpticalElement\n- OpticalScene\n- OpticalTarget\n- OpticalSimulation\n- OpticalDistribution\n- OpticalField\n- CausticSolver\n- InverseOpticalDesigner\n- OpticalOptimizationResult\n- OpticalAnalysisResult\n\nThe architecture must distinguish between:\n\n**Forward simulation:** Given a source, optical geometry, material properties, and target, calculate the resulting optical behavior.\n\n**Inverse design:** Given a desired optical outcome, calculate geometry that produces that outcome.\n\n**Analysis:** Quantify the physical and numerical properties of the result.\n\n**Visualization:** Display the calculated physics without substituting visual approximations for actual simulation results.\n\nThese must be reusable capabilities rather than demonstration-specific implementations.\n\n## 3. Core physics engine\n\nImplement the geometric-optics foundation required by all eight demonstrations.\n\nSupport:\n\n- Ray position and direction.\n- Wavelength.\n- Optical power and intensity.\n- Ray bundles.\n- Ray-surface intersection.\n- Reflection.\n- Refraction.\n- Snell's law.\n- Fresnel reflection and transmission.\n- Total internal reflection.\n- Absorption.\n- Optical path length.\n- Material interfaces.\n- Target-surface intersection.\n- Irradiance accumulation.\n- Energy accounting.\n- Spatial intensity distributions.\n\nSupport transparent, reflective, and mixed optical scenes.\n\n### Material system\n\nProvide scientifically grounded optical properties for:\n\n- Air.\n- Water.\n- Fused silica.\n- Borosilicate glass.\n- Optical glass.\n- PMMA.\n- Polycarbonate.\n- Sapphire.\n- Aluminum.\n- Polished stainless steel.\n- Gold.\n\nSupport wavelength-dependent refractive indices where relevant.\n\nDocument the provenance and applicable wavelength conditions of material data.\n\nAllow configurable material properties.\n\n### Light sources\n\nImplement:\n\n1. Directional illumination.\n2. Sunlight with finite angular extent.\n3. Point sources.\n4. Extended sources.\n5. Spotlights.\n6. LEDs.\n7. Monochromatic laser sources.\n8. Configurable multispectral sources.\n\nRepresent source angular extent and spectral characteristics.\n\nDo not assume that all sources are monochromatic, perfectly coherent, or infinitely small.\n\n### Target surfaces\n\nSupport:\n\n- Planar targets.\n- Curved targets.\n- Arbitrarily oriented surfaces.\n- Existing RESONANT geometry as projection targets.\n\nCalculate irradiance on the actual target geometry.\n\n### Numerical methods\n\nUse physically appropriate ray sampling and energy accumulation.\n\nInvestigate suitable approaches for:\n- Ray-density estimation.\n- Irradiance reconstruction.\n- Adaptive sampling.\n- Mesh-based surface mapping.\n- Numerical optimization.\n- GPU acceleration where beneficial.\n\nDocument numerical limitations and convergence behavior.\n\nDo not represent ray tracing as a complete substitute for wave optics.\n\n---\n\n# PART II \u2014 INVERSE OPTICAL DESIGN\n\n## 4. General-purpose inverse-design solver\n\nImplement an inverse optical design capability.\n\nThe user should be able to define a desired optical outcome and ask RESONANT to calculate an optical surface that produces it.\n\nSupport targets represented as:\n\n- Text.\n- Binary images.\n- Grayscale images.\n- Color images.\n- Vector geometry.\n- Geometric distributions.\n- Multiple focal points.\n- Spatial intensity maps.\n- Three-dimensional target distributions where supported.\n\nThe solver should support both refractive and reflective designs.\n\n### General optimization workflow\n\n1. Define the target optical distribution.\n2. Define the source.\n3. Define the optical material.\n4. Define the initial optical geometry.\n5. Generate an initial ray distribution.\n6. Establish the mapping between optical surface and target.\n7. Calculate the forward optical result.\n8. Measure the difference from the desired result.\n9. Update the optical geometry.\n10. Repeat until convergence or a stopping condition.\n11. Run a final forward simulation.\n12. Produce a quantitative optimization report.\n\nInvestigate established computational methods including:\n- Optimal transport.\n- Mass transport.\n- Gradient-based optimization.\n- Surface reconstruction.\n- Numerical ray mapping.\n- Regularized inverse problems.\n\nUse conservation of optical energy as a fundamental constraint.\n\nThe optimizer must not generate arbitrary geometry merely because it produces a visually attractive result.\n\n### Optimization objectives\n\nSupport configurable weighting of:\n\n- Image similarity.\n- Intensity distribution.\n- Contrast.\n- Optical efficiency.\n- Surface smoothness.\n- Maximum surface slope.\n- Maximum deformation.\n- Numerical stability.\n\nFor this initiative, establish the software interfaces for manufacturing constraints but do not implement a full fabrication-planning system.\n\n### Optimization reporting\n\nEvery inverse-design operation should provide:\n\n- Target image or distribution.\n- Initial optical geometry.\n- Final optical geometry.\n- Initial forward-simulation result.\n- Final forward-simulation result.\n- Error metrics.\n- Convergence history.\n- Ray count.\n- Sampling resolution.\n- Energy accounting.\n- Known limitations.\n\n---\n\n# PART III \u2014 THE EIGHT DEMONSTRATIONS\n\n# DEMONSTRATION A \u2014 REFRACTIVE TYPOGRAPHY\n\n## 5. Sculpting words with transparent optical surfaces\n\n### Objective\n\nDemonstrate that RESONANT can calculate a transparent optical surface that redirects light into readable text on a projection surface.\n\nThis is the foundational Rayform-inspired demonstration.\n\n### Scene configuration\n\nOptical element:\n- Material: PMMA.\n- Rectangular transparent plate.\n- Approximately 100 \u00d7 100 mm.\n- Approximately 5 mm base thickness.\n- One freeform refractive surface.\n\nLight source:\n- Directional sunlight approximation.\n- Representative wavelength: 550 nm.\n- Finite angular extent.\n- Configurable direction.\n\nProjection:\n- Matte white planar screen.\n- Approximately 300 \u00d7 300 mm.\n- Approximately 500 mm from the optical element.\n\nTarget:\n- Text: RESONANT.\n- Bold sans-serif font.\n- High-contrast target mask.\n\n### Required implementation\n\n1. Convert target text into an intensity map.\n2. Initialize a transparent optical plate.\n3. Generate incoming ray bundles.\n4. Simulate refraction through the plate.\n5. Calculate the resulting irradiance distribution.\n6. Run inverse optimization.\n7. Generate a freeform surface.\n8. Run forward validation.\n9. Compare the calculated image with the intended text.\n\n### Visualization\n\nShow:\n- The transparent plate.\n- Incoming sunlight.\n- Optical surface mesh.\n- Refracted ray paths.\n- Projection screen.\n- Emerging text.\n- Irradiance heatmap.\n- Target-versus-result comparison.\n\n### Interactive experiments\n\nAllow the user to:\n- Change the projected word.\n- Change font and size.\n- Change plate dimensions.\n- Change source direction.\n- Change projection distance.\n- Change source angular extent.\n- Recalculate the optical surface.\n\n### Acceptance criteria\n\nThe calculated surface must produce a recognizable projection of RESONANT through actual simulated refraction.\n\nMoving the light source must change the projection in a physically consistent way.\n\n---\n\n# DEMONSTRATION B \u2014 FULL GRAYSCALE IMAGE CAUSTICS\n\n## 6. Sculpting photographs and images with light\n\n### Objective\n\nDemonstrate that an optical surface can reproduce more complex intensity distributions than simple text.\n\n### Target images\n\nProvide three selectable example targets:\n\n1. A human portrait.\n2. A RESONANT logo.\n3. An abstract geometric image.\n\nUse appropriately licensed or generated demonstration assets.\n\n### Required physics\n\nImplement intensity-aware inverse design.\n\nA grayscale target must be represented as a desired spatial irradiance distribution.\n\nThe solver must redistribute incoming optical energy to reproduce the target brightness levels.\n\nAddress the physical distinction between:\n\n- Bright target regions requiring concentrated optical power.\n- Dark target regions requiring reduced optical power.\n- Optical power that is diverted outside the target.\n\nDo not assume that every target pixel can receive arbitrary independent brightness.\n\nRespect conservation of energy and the available incoming optical power.\n\n### Optimization\n\nCompare:\n- Binary target representation.\n- Grayscale target representation.\n- Different target resolutions.\n- Different ray sampling densities.\n\nReport image reconstruction accuracy.\n\n### Visualization\n\nShow the target image transforming into a calculated optical surface.\n\nThen show the resulting image forming through actual simulated light redistribution.\n\nDisplay:\n- Target.\n- Calculated irradiance.\n- Difference map.\n- Surface geometry.\n- Ray density.\n- Optimization convergence.\n\n### Acceptance criteria\n\nAt least one complex grayscale target must be optimized and reproduced with measurable improvement over the initial geometry.\n\n---\n\n# DEMONSTRATION C \u2014 REFLECTIVE CAUSTIC SCULPTURE\n\n## 7. Engineering images with reflected light\n\n### Objective\n\nImplement the reflective counterpart to refractive caustic design.\n\nUse a freeform reflective surface to redistribute incoming light onto a target surface.\n\n### Scene configuration\n\nCreate a polished metallic optical surface.\n\nSupport:\n- Aluminum.\n- Stainless steel.\n- Gold.\n\nStart with monochromatic illumination and then demonstrate broadband or colored illumination where the model supports it.\n\n### Required physics\n\nImplement:\n- Surface intersection.\n- Specular reflection.\n- Reflection direction.\n- Reflective ray redistribution.\n- Reflectivity losses.\n- Irradiance reconstruction.\n\nUse the same general inverse-design architecture where applicable, but implement the appropriate reflective surface reconstruction and boundary conditions.\n\n### Target patterns\n\nProvide:\n- A simple word.\n- A geometric symbol.\n- A grayscale pattern.\n\n### Visualization\n\nShow:\n- Reflective surface geometry.\n- Incoming rays.\n- Reflected ray paths.\n- Projection surface.\n- Calculated caustic.\n- Irradiance distribution.\n\nInclude a comparison between reflective and refractive approaches to the same target where practical.\n\n### Acceptance criteria\n\nAt least one reflective geometry must produce a recognizable target pattern through forward optical simulation.\n\n---\n\n# DEMONSTRATION D \u2014 ANGULARLY MULTIPLEXED OPTICAL IMAGES\n\n## 8. Different images from different illumination directions\n\n### Objective\n\nDemonstrate an optical structure whose output changes depending on incoming light direction.\n\nThis is a more advanced inverse-design problem.\n\n### Example\n\nOne optical structure produces:\n\n- RESONANT at illumination angle A.\n- A geometric symbol at illumination angle B.\n- A different word or pattern at illumination angle C.\n\n### Required implementation\n\nCreate a multi-condition inverse-design solver.\n\nThe optimization must evaluate the same optical geometry under several illumination configurations.\n\nEach illumination condition has its own target distribution.\n\nThe optimization objective should combine errors across all configured conditions.\n\nSupport:\n- Multiple source directions.\n- Different source positions.\n- Different target images.\n- Weighted optimization.\n- Angular transitions.\n\n### Visualization\n\nShow a single optical object while the incoming light direction changes.\n\nThe projection should transition between the independently optimized target conditions.\n\nShow the source angle and current target condition.\n\n### Acceptance criteria\n\nThe same calculated optical geometry must be evaluated under multiple incoming light directions and demonstrate distinguishable, physically calculated outputs.\n\nDo not fake angle-dependent behavior by swapping target textures.\n\nDocument the degree of achievable separation between output images.\n\n---\n\n# DEMONSTRATION E \u2014 CHROMATIC AND MULTISPECTRAL CAUSTICS\n\n## 9. Wavelength-dependent optical behavior\n\n### Objective\n\nDemonstrate how different wavelengths interact with optical materials and affect projected images.\n\n### Required physics\n\nImplement wavelength-dependent refractive indices.\n\nSupport:\n- Monochromatic illumination.\n- Red, green, and blue source components.\n- Configurable spectral distributions.\n- Wavelength-dependent ray tracing.\n- Chromatic dispersion.\n\nUse physically grounded spectral data.\n\n### Experiments\n\n1. Project the same target using red, green, and blue illumination.\n2. Compare image positions and sharpness.\n3. Demonstrate chromatic aberration.\n4. Investigate surface geometries that reduce chromatic image separation.\n5. Explore wavelength-selective target distributions.\n\n### Visualization\n\nUse distinguishable wavelength visualization.\n\nShow:\n- Individual wavelength ray paths.\n- Combined spectral result.\n- Separate irradiance maps.\n- Chromatic displacement.\n- Spectral comparison.\n\n### Important distinction\n\nThe initial implementation may use geometric optics with wavelength-dependent refractive properties.\n\nDo not claim that this models diffraction, interference, or coherent color mixing.\n\nThose require separate wave-optics models.\n\n### Acceptance criteria\n\nThe same optical geometry must produce wavelength-dependent forward simulation results consistent with its material dispersion model.\n\n---\n\n# DEMONSTRATION F \u2014 MULTIPLE FOCAL POINTS AND ILLUMINATION PATTERNS\n\n## 10. Engineering spatial light distributions\n\n### Objective\n\nDemonstrate that RESONANT can calculate optical structures for arbitrary illumination distributions rather than only recognizable images.\n\n### Required targets\n\nProvide selectable targets:\n\n- Single focal point.\n- Multiple focal points.\n- Circular ring.\n- Rectangular illumination.\n- Linear illumination.\n- Grid of illuminated points.\n- Multiple separated illumination regions.\n\n### Required implementation\n\nExtend the inverse-design solver to support target intensity maps without requiring image or text preprocessing.\n\nSupport:\n- Multiple target regions.\n- Configurable target intensities.\n- Independent focal locations.\n- Weighted intensity distributions.\n- Spatial target masks.\n\n### Visualization\n\nShow:\n- Incoming light.\n- Optical element.\n- Calculated focal distribution.\n- Ray paths.\n- Target irradiance heatmap.\n- Three-dimensional spatial representation.\n\n### Acceptance criteria\n\nAt least three distinct target distributions must be generated through inverse design and validated through forward simulation.\n\n---\n\n# DEMONSTRATION G \u2014 THREE-DIMENSIONAL CAUSTIC FORMATION\n\n## 11. Optical energy distributions in three-dimensional space\n\n### Objective\n\nExtend the optical simulation beyond a single projection plane.\n\nInvestigate how optical surfaces can produce controlled light concentrations at different positions in space.\n\n### Required implementation\n\nRepresent target distributions in three dimensions.\n\nSupport:\n- Multiple spatial target regions.\n- Volumetric sampling.\n- Three-dimensional ray density.\n- Spatial irradiance estimation.\n- Configurable target volumes.\n\nImplement a suitable volumetric representation.\n\nInvestigate voxel grids, spatial density fields, and adaptive sampling.\n\nDistinguish optical energy density from irradiance at a surface. Use physically appropriate quantities for each visualization.\n\n### Example targets\n\n1. Multiple spatially separated focal regions.\n2. A line of concentrated illumination.\n3. A curved spatial arrangement of focal points.\n4. Multiple depth planes with separate target distributions.\n\n### Visualization\n\nProvide:\n- Three-dimensional ray paths.\n- Spatial energy distribution.\n- Volumetric density rendering.\n- Slices through the calculated distribution.\n- Target-versus-result comparison.\n\n### Scientific limitations\n\nA ray-density concentration in a volume is not automatically a stable three-dimensional image.\n\nClearly document the physical meaning of the modeled distribution.\n\nDo not claim volumetric image formation where the model only demonstrates ray concentration.\n\n### Acceptance criteria\n\nAt least one non-planar spatial target must be represented and evaluated using the three-dimensional optical simulation.\n\n---\n\n# DEMONSTRATION H \u2014 PRECISION BEAM SHAPING\n\n## 12. Transforming light into engineered illumination fields\n\n### Objective\n\nDemonstrate that RESONANT can calculate optical elements that transform an incoming beam into prescribed illumination distributions.\n\nThis demonstration should emphasize practical engineering applications.\n\n### Target configurations\n\nProvide:\n- Uniform rectangular illumination.\n- Uniform circular illumination.\n- Ring-shaped illumination.\n- Line illumination.\n- Multiple uniform illumination regions.\n- Custom intensity distributions.\n\n### Required implementation\n\nSupport:\n- Beam geometry.\n- Beam divergence.\n- Source intensity distribution.\n- Optical surface optimization.\n- Target uniformity analysis.\n- Energy efficiency analysis.\n\nAllow the user to compare an unmodified beam against the optimized output.\n\n### Quantitative metrics\n\nCalculate:\n- Mean target irradiance.\n- Irradiance uniformity.\n- RMS deviation.\n- Maximum deviation.\n- Optical efficiency.\n- Power outside the target region.\n\n### Visualization\n\nShow:\n- Incoming beam.\n- Optical element.\n- Output beam.\n- Target illumination.\n- Two-dimensional intensity map.\n- Three-dimensional ray visualization.\n\n### Acceptance criteria\n\nAt least three different illumination distributions must be generated and evaluated using actual forward simulation.\n\n---\n\n# PART IV \u2014 CROSS-DEMONSTRATION PHYSICS AND ANALYSIS\n\n## 13. Shared quantitative analysis\n\nAll eight demonstrations must share common analysis capabilities.\n\nImplement:\n\n### Energy analysis\n\nTrack:\n- Incident optical power.\n- Reflected power.\n- Transmitted power.\n- Absorbed power.\n- Power reaching the target.\n- Power outside the target.\n\nAccount for numerical sampling and modeled losses.\n\n### Image analysis\n\nWhere appropriate, calculate:\n- Normalized image similarity.\n- RMS error.\n- Contrast ratio.\n- Spatial resolution.\n- Target uniformity.\n- Peak intensity.\n- Mean intensity.\n\nUse metrics appropriate to the particular demonstration rather than forcing every phenomenon into an image-comparison metric.\n\n### Sensitivity analysis\n\nAllow users to investigate the effects of:\n\n- Source direction.\n- Source angular extent.\n- Source position.\n- Projection distance.\n- Optical geometry.\n- Refractive index.\n- Wavelength.\n- Ray sampling density.\n\n### Comparative analysis\n\nWhere applicable, compare:\n- Refractive versus reflective.\n- Binary versus grayscale.\n- Single-condition versus multi-condition.\n- Monochromatic versus multispectral.\n- Initial versus optimized geometry.\n\nUse consistent visual scales when comparing intensity maps.\n\n---\n\n# PART V \u2014 VISUALIZATION AND GUI\n\n## 14. Optical Engineering workspace\n\nIntegrate an Optical Engineering workspace into the existing RESONANT GUI.\n\nIt must provide:\n\n### Scene editor\n\n- Optical objects.\n- Light sources.\n- Target surfaces.\n- Ray bundles.\n- Materials.\n- Scene configuration.\n\n### Target editor\n\n- Text entry.\n- Image import.\n- SVG import.\n- Geometric target generation.\n- Intensity editing.\n- Multiple target conditions.\n- Spatial target definitions.\n\n### Optical design editor\n\n- Surface geometry.\n- Optical material.\n- Source configuration.\n- Target distance.\n- Target orientation.\n- Sampling resolution.\n\n### Solver controls\n\n- Start optimization.\n- Cancel optimization.\n- Configure iterations.\n- Configure resolution.\n- Display progress.\n- Show convergence.\n- Run forward validation.\n\n### Visualization modes\n\nProvide:\n1. Engineering view.\n2. Ray-path view.\n3. Surface geometry view.\n4. Irradiance heatmap.\n5. Volumetric view.\n6. Cinematic presentation view.\n\nThe GUI must operate through the existing application service architecture.\n\nDo not put optical physics calculations directly into GUI classes.\n\n---\n\n# PART VI \u2014 DEMO STUDIO INTEGRATION\n\n## 15. Create eight independent, reproducible demonstrations\n\nEach demonstration must be available as a separate Demo Studio entry.\n\nEach entry must contain:\n\n- Demo description.\n- Scientific objective.\n- Scene configuration.\n- Initial geometry.\n- Light-source configuration.\n- Target configuration.\n- Material configuration.\n- Simulation settings.\n- Expected outputs.\n- Analysis metrics.\n- Interactive controls.\n\nEach demonstration must be independently executable.\n\nUse reproducible configurations rather than hidden state or hardcoded results.\n\nAllow the user to restore the original demonstration configuration.\n\nWhere inverse optimization is required, preserve the ability to rerun it.\n\nCache results only when the cache can be reliably invalidated by configuration changes.\n\nThe same demonstration should be runnable through the GUI and supported automation/API pathways.\n\n---\n\n# PART VII \u2014 MULTI-DEMONSTRATION VIDEO\n\n## 16. Produce the flagship video\n\nCreate one cohesive presentation:\n\n**SCULPTING LIGHT \u2014 Eight Optical Experiments in RESONANT**\n\nTarget specifications:\n- 1920 \u00d7 1080.\n- 16:9.\n- 30 FPS.\n- Approximately 3\u20134 minutes.\n- MP4/H.264.\n\nUse the actual RESONANT simulation output.\n\nDo not create fake optical effects by compositing words or images onto screens.\n\n### Storyboard\n\n**Opening \u2014 0:00\u20130:15**\n\nShow a transparent plate illuminated by light.\n\nThe word RESONANT forms on a projection surface.\n\nTitle:\n\nSCULPTING LIGHT\n\nSubtitle:\n\nEight Computational Optics Experiments\n\n**Experiment 1 \u2014 0:15\u20130:40**\n\nRefractive typography.\n\nShow inverse optimization, surface deformation, ray paths, and projected text.\n\n**Experiment 2 \u2014 0:40\u20131:05**\n\nGrayscale image projection.\n\nShow a portrait or logo forming through redistributed light.\n\n**Experiment 3 \u2014 1:05\u20131:30**\n\nReflective caustics.\n\nShow the reflective surface and projected pattern.\n\n**Experiment 4 \u2014 1:30\u20131:55**\n\nAngularly multiplexed optical images.\n\nMove the light source and show the same optical geometry producing different results.\n\n**Experiment 5 \u2014 1:55\u20132:20**\n\nChromatic caustics.\n\nShow different wavelengths and their resulting optical distributions.\n\n**Experiment 6 \u2014 2:20\u20132:45**\n\nMultiple focal points and illumination patterns.\n\nShow the optical element creating several distinct light distributions.\n\n**Experiment 7 \u2014 2:45\u20133:10**\n\nThree-dimensional caustics.\n\nShow spatial ray concentration and volumetric visualization.\n\n**Experiment 8 \u2014 3:10\u20133:35**\n\nPrecision beam shaping.\n\nShow a beam transformed into a uniform or custom illumination distribution.\n\n**Closing \u2014 3:35\u20133:50**\n\nShow all eight phenomena in a short montage.\n\nConclude:\n\nRESONANT\n\nEngineering the Geometry of Light.\n\n### Video requirements\n\nThe video must:\n- Use actual simulation data.\n- Use actual calculated optical geometry.\n- Include camera animations.\n- Include meaningful transitions.\n- Include concise engineering labels.\n- Display the intended target alongside calculated results where useful.\n- Distinguish forward simulation from inverse design.\n- Avoid unsupported claims about physical manufacturing.\n\nFor demonstrations that are not yet fully implemented, do not substitute a conceptual animation and present it as a completed simulation.\n\nA partially implemented demonstration must be clearly identified as such.\n\nThe video-generation process must be reproducible.\n\n---\n\n# PART VIII \u2014 API AND AUTOMATION\n\n## 17. Protobuf integration\n\nExpose the optical engine through the existing protobuf service architecture.\n\nSupport appropriate operations for:\n\n- Creating optical scenes.\n- Configuring sources.\n- Configuring materials.\n- Creating optical surfaces.\n- Defining target distributions.\n- Running forward simulations.\n- Running inverse optimization.\n- Retrieving solver progress.\n- Retrieving optical results.\n- Retrieving irradiance maps.\n- Retrieving calculated geometry.\n- Running sensitivity analysis.\n- Running comparative analysis.\n- Exporting simulation data.\n\nAll eight demonstration configurations should be accessible through the same application-level service architecture.\n\nGUI operations should use the same underlying services.\n\nEnsure all major operations can be automated through the existing RESONANT automation architecture.\n\nDo not create separate demonstration-only computation pathways.\n\n---\n\n# PART IX \u2014 SCIENTIFIC DOCUMENTATION\n\n## 18. Permanent computational optics documentation\n\nCreate a dedicated documentation section.\n\nInclude:\n\n1. Geometric optics.\n2. Ray tracing.\n3. Reflection.\n4. Refraction.\n5. Fresnel equations.\n6. Caustic formation.\n7. Computational caustics.\n8. Inverse optical design.\n9. Optimal transport.\n10. Irradiance reconstruction.\n11. Chromatic dispersion.\n12. Multi-condition optimization.\n13. Three-dimensional ray distributions.\n14. Beam shaping.\n15. Numerical accuracy.\n16. Simulation limitations.\n\nInclude relevant scientific literature.\n\nInvestigate the following starting references:\n\n- High-contrast Computational Caustic Design, SIGGRAPH 2014.\n- Controlling Caustics.\n- Computational caustics research from EPFL's Computer Graphics and Geometry Laboratory.\n- Established optical ray-tracing and non-imaging optics literature.\n- Classical beam-shaping and optical design research.\n\nUse actual scientific publications and reliable references.\n\nClearly distinguish:\n- Established physics.\n- Published numerical methods.\n- RESONANT-specific algorithms.\n- Experimental or exploratory functionality.\n\nDocument assumptions and equations.\n\n---\n\n# PART X \u2014 TESTING AND VALIDATION\n\n## 19. Fundamental optical physics tests\n\nTest:\n- Snell's law.\n- Reflection angles.\n- Total internal reflection.\n- Fresnel coefficients.\n- Energy accounting.\n- Flat-plate transmission.\n- Material dispersion.\n- Ray-surface intersection.\n- Target irradiance accumulation.\n\n## 20. Demonstration-specific tests\n\nA:\n- Recognizable text target.\n- Successful inverse optimization.\n- Forward validation.\n- Illumination-angle sensitivity.\n\nB:\n- Grayscale target.\n- Multiple intensity levels.\n- Image reconstruction improvement.\n- Energy conservation.\n\nC:\n- Reflective geometry.\n- Specular reflection.\n- Recognizable projected pattern.\n- Energy accounting.\n\nD:\n- Multiple illumination conditions.\n- One shared geometry.\n- Distinguishable output patterns.\n- Multi-condition optimization.\n\nE:\n- Wavelength-dependent refractive behavior.\n- Chromatic displacement.\n- Spectral irradiance outputs.\n\nF:\n- Multiple focal locations.\n- Ring distribution.\n- Rectangular or linear distribution.\n\nG:\n- Three-dimensional ray distribution.\n- Volumetric sampling.\n- Spatial target evaluation.\n\nH:\n- Uniform rectangular beam.\n- Circular or ring beam.\n- Multiple illumination patterns.\n- Uniformity analysis.\n\nTest performance and numerical convergence.\n\nInclude regression tests for existing RESONANT capabilities.\n\n---\n\n# PART XI \u2014 PERFORMANCE\n\n## 21. Progressive simulation fidelity\n\nImplement configurable simulation fidelity.\n\nProvide:\n\n**Preview**\n- Low ray count.\n- Fast feedback.\n- Reduced target resolution.\n\n**Standard**\n- Moderate ray count.\n- Interactive experimentation.\n- Normal optimization.\n\n**High fidelity**\n- Higher ray count.\n- Improved irradiance reconstruction.\n- Final optimization and validation.\n\nSupport:\n- Cancellation.\n- Progress reporting.\n- Background execution.\n- Parallel processing where practical.\n- GPU acceleration where justified.\n\nDo not silently compromise physics to obtain a faster result.\n\n---\n\n# PART XII \u2014 IMPLEMENTATION STRATEGY\n\n## 22. Implement in coherent phases\n\nDo not attempt to implement all eight demonstrations independently.\n\n### Phase 1 \u2014 Core optical engine\n\nImplement:\n- Materials.\n- Sources.\n- Rays.\n- Reflection.\n- Refraction.\n- Target surfaces.\n- Irradiance.\n- Energy accounting.\n\nValidate fundamental physics.\n\n### Phase 2 \u2014 Refractive and reflective inverse design\n\nImplement:\n- General target representation.\n- Refractive caustic solver.\n- Reflective caustic solver.\n- Forward validation.\n- Optimization reporting.\n\nComplete demonstrations A, B, and C.\n\n### Phase 3 \u2014 Multi-condition and spectral optics\n\nImplement:\n- Multiple source configurations.\n- Multi-condition inverse optimization.\n- Wavelength-dependent materials.\n- Multispectral simulation.\n\nComplete demonstrations D and E.\n\n### Phase 4 \u2014 Spatial distributions and beam shaping\n\nImplement:\n- Multiple focal targets.\n- Arbitrary intensity distributions.\n- Three-dimensional spatial representation.\n- Beam uniformity analysis.\n\nComplete demonstrations F, G, and H.\n\n### Phase 5 \u2014 GUI and Demo Studio\n\nIntegrate all eight demonstrations.\n\nImplement interactive scene editing and reproducible configurations.\n\n### Phase 6 \u2014 Flagship video\n\nProduce the complete eight-demonstration presentation using actual simulation outputs.\n\n### Phase 7 \u2014 Verification and completion\n\nComplete:\n- Regression tests.\n- Numerical validation.\n- Performance testing.\n- Documentation.\n- API verification.\n- Demo verification.\n- Video verification.\n\nMaintain working functionality throughout implementation.\n\nDo not leave the project in a state where a later phase invalidates earlier demonstrations.\n\n---\n\n# PART XIII \u2014 COMPLETION CRITERIA\n\n## 23. Definition of done\n\nThe initiative is complete when:\n\n1. A reusable computational optics engine is integrated into RESONANT.\n2. Refractive ray tracing works.\n3. Reflective ray tracing works.\n4. Optical materials are implemented.\n5. Source models are implemented.\n6. Target irradiance calculation works.\n7. Inverse optical design works for supported target types.\n8. All eight demonstration configurations exist.\n9. All eight demonstrations are independently executable.\n10. Demonstrations A, B, and C have validated inverse-design workflows.\n11. Demonstration D evaluates one shared geometry under multiple illumination conditions.\n12. Demonstration E models wavelength-dependent optical behavior.\n13. Demonstration F calculates multiple focal and illumination distributions.\n14. Demonstration G evaluates three-dimensional spatial optical distributions.\n15. Demonstration H calculates and evaluates beam-shaping distributions.\n16. The Optical Engineering workspace is operational.\n17. Protobuf operations support the implemented capabilities.\n18. GUI and automation use the same underlying services.\n19. Quantitative analysis is available.\n20. The flagship video is generated from real simulation output.\n21. Scientific documentation is complete.\n22. Automated tests pass.\n23. Existing functionality remains intact.\n24. All applicable project audit and completion gates pass.\n\nFor any capability that cannot be implemented to the required physical standard, document the limitation explicitly. Do not substitute a fake simulation merely to satisfy a demonstration checklist.\n\nRecord architectural decisions in appropriate ADRs.\n\nCreate the appropriate work items and verification evidence.\n\nFollow existing repository conventions for commits, pushes, and completion records.\n\n---\n\n# FINAL DESIGN PRINCIPLE\n\nThe eight demonstrations are not eight unrelated graphics experiments.\n\nThey are eight different tests of one underlying engineering philosophy:\n\n**Geometry can be deliberately engineered to control the behavior and spatial distribution of energy.**\n\nRESONANT should allow us to specify what light should do, calculate the geometry that makes it happen, simulate the result, and understand the physical limitations of the design.\n\nThe result should be a reusable computational optics capability, not a collection of impressive visual effects.\n\n**RESONANT \u2014 Engineering the Geometry of Light.**",
+  "file": "requests/inbox/2026-12-06-major-implementation-prompt-ei-req-chat-20261206-001.md",
+  "attachments": [],
+  "context": "The owner pasted this prompt on 2026-12-06 at about 16:49 UTC with \"add this prompt and execute\". This umbrella request holds the whole prompt; its own scope is PART I (the audit, the architecture and implementation plan, the ADR and the requirements) and PART XIII (the definition of done is checked by the last phase). The prompt's PART XII phases are recorded as their own requests, in its order: Phase 1 core optical engine; Phase 2 inverse design and demonstrations A-C; Phase 3 D-E; Phase 4 F-H; PART VIII the automation API; Phase 5 the Optical Engineering workspace and Demo Studio; PART IX the scientific documentation; Phase 6 the flagship video; Phase 7 verification. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "8ee0291496a788665ca9e61f94e79ff8f7faa9443a9aebcbfa6ac2dc1db63490",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, ability to, must use, objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement eight comprehensive, scientifically grounded optical demonstrations within RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These demonstrations will establish and showcase RESONANT's ability to simulate, calculate, and visualize how engineered optical structures manipulate light."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to move beyond conventional optical visualization and establish a general-purpose computational optics platform capable of simulating:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each demonstration must use the actual underlying physics engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Physical manufacturing, fabrication planning, supplier research, procurement, and construction of physical devices are explicitly outside the scope of this initiative.** Preserve the ability to expo"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Physical manufacturing, fabrication planning, supplier research, procurement, and construction of physical devices are explicitly outside the scope of this initiative.** Preserve the ability to expo"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect ray tracing and particle propagation capabilities."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the numerical optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the numerical optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify opportunities to reuse existing infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create duplicate physics or geometry systems unnecessarily."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a short architecture and implementation plan before modifying the project."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable computational optics subsystem integrated into the existing RESONANT architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable computational optics subsystem integrated into the existing RESONANT architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These must be reusable capabilities rather than demonstration-specific implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These must be reusable capabilities rather than demonstration-specific implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the geometric-optics foundation required by all eight demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support transparent, reflective, and mixed optical scenes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide scientifically grounded optical properties for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support wavelength-dependent refractive indices where relevant."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow configurable material properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow configurable material properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable multispectral sources."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an inverse optical design capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an inverse optical design capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to define a desired optical outcome and ask RESONANT to calculate an optical surface that produces it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support targets represented as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The solver should support both refractive and reflective designs."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate an initial ray distribution."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a quantitative optimization report."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a quantitative optimization report."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Gradient-based optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable weighting of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable weighting of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For this initiative, establish the software interfaces for manufacturing constraints but do not implement a full fabrication-planning system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Every inverse-design operation should provide:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 101
+      },
+      "BUG": {
+        "head": 0,
+        "body": 10
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 26
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 13
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 28
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 185,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000280"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T16:59:14.215028+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000280",
+        "at": "2026-12-06T16:59:06.034160+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261206T115848-1627748"
+        ]
+      }
+    ]
+  }
+}
