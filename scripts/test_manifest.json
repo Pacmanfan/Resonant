@@ -400,7 +400,8 @@
       "LumaSources/*",
       "LumaScene/*",
       "LumaSimulation/*",
-      "LumaFabrication/*"
+      "LumaFabrication/*",
+      "LumaTarget/*"
      ],
      "env": {
       "QT_QPA_PLATFORM": "offscreen"
