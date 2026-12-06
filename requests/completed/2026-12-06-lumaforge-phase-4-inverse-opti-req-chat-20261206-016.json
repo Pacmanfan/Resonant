@@ -1,0 +1,377 @@
+{
+  "request_id": "REQ-CHAT-20261206-016",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:35-05:00",
+  "created_utc": "2026-12-06T18:29:35+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 4 - inverse optical design: target mapping, surface generation, optimization, forward validation, quality analysis and design refinement, starting with the single-element refractive design.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phase 3 and consumes the shared engine's inverse design of REQ-CHAT-20261206-003 (TransportMap, SurfaceDesign, forward validation, DesignReport) and later its multi-condition and analysis work (REQ-CHAT-20261206-004, -005); LumaForge adds no caustic solver. Metrics the engine lacks (PSNR, SSIM, edge sharpness) are added as a shared file in src/core/optics if needed.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 4 \u2014 Inverse optical design\n\nImplement:\n\n- Target mapping.\n- Surface generation.\n- Optimization.\n- Forward validation.\n- Quality analysis.\n- Design refinement.\n\nStart with the most tractable single-element refractive design.\n\nKeep the architecture extensible for compound assemblies and additional optimization methods.\n\n### Stage 5 \u2014 Calculate and preview\n\nThe application should guide the user through the calculation.\n\nShow:\n\n- Design progress.\n- Current optimization stage.\n- Estimated remaining work where meaningful.\n- Preliminary geometry.\n- Actual simulated projection.\n- Target-versus-result comparison.\n\nDo not display a decorative animation and claim that an optical calculation has completed.\n\nThe calculation must use the actual optical simulation and inverse-design infrastructure.\n\nWhen optimization completes, display:\n\n- The calculated optical object.\n- The predicted projection.\n- A quality summary.\n- Any limitations.\n- Suggested improvements.\n\n## 5.2 Inverse optical design\n\nThe solver must calculate geometry from a target optical result.\n\nSupport:\n\n- Target irradiance mapping.\n- Ray mapping.\n- Surface reconstruction.\n- Surface regularization.\n- Geometry constraints.\n- Optimization objectives.\n- Multiple target regions.\n- Multiple source conditions.\n- Forward validation after optimization.\n\nSeparate the inverse solver from the forward simulation engine.\n\nThe inverse solver must not simply generate a surface that visually resembles the target.\n\nIt must produce an optical geometry whose forward simulation reproduces the intended behavior.\n\n# 8. DESIGN OPTIMIZATION\n\nThe inverse-design system must support multiple objectives.\n\nInitial optimization objectives:\n\n- Image similarity.\n- Contrast.\n- Edge sharpness.\n- Irradiance accuracy.\n- Energy efficiency.\n- Target coverage.\n- Surface smoothness.\n- Geometric complexity.\n\nFuture objectives:\n\n- Minimum thickness.\n- Minimum number of components.\n- Robustness to alignment.\n- Robustness to source variation.\n- Manufacturing tolerance.\n- Multi-wavelength performance.\n- Multi-source performance.\n\nAllow optimization weights to be adjusted in advanced settings.\n\nThe normal user should see a few understandable choices:\n\n- Best image quality.\n- Best brightness.\n- Simplest optical object.\n- Balanced design.\n\nAdvanced users can control individual objective weights.\n\nDo not force every design to use the same optimization algorithm.\n\nCreate an extensible optimizer interface supporting future gradient-based, evolutionary, stochastic, adjoint, and hybrid methods as appropriate.\n\nThe physics engine and optimization algorithms must remain separate.\n\n# 15. QUANTITATIVE ANALYSIS\n\nImplement an optical analysis subsystem.\n\nReport:\n\n- Image similarity.\n- PSNR.\n- SSIM.\n- Contrast.\n- Edge sharpness.\n- Target coverage.\n- Irradiance error.\n- Energy efficiency.\n- Energy conservation.\n- Uniformity.\n- Projection distortion.\n- Geometric displacement.\n- Sensitivity to source position.\n- Sensitivity to projection distance.\n\nDo not use any single metric as the sole indicator of optical quality.\n\nProvide visual error maps and quantitative summaries.\n\nFor grayscale targets, report both global and regional intensity errors.\n\nFor binary targets, report contrast separation and edge transition quality.\n\nClearly explain metrics in plain language.\n\n# 16. ROBUSTNESS AND FEASIBILITY\n\nInclude a basic feasibility assessment before expensive optimization.\n\nEvaluate whether the requested target is plausible given:\n\n- Source characteristics.\n- Source power.\n- Source angular extent.\n- Optical aperture.\n- Projection distance.\n- Target size.\n- Material properties.\n- Optical configuration.\n\nIdentify impossible or poorly conditioned designs.\n\nProvide helpful recommendations.\n\nExamples:\n\n- Increase the optical aperture.\n- Reduce the projection distance.\n- Simplify the image.\n- Change the source.\n- Change the material.\n- Reduce target resolution.\n- Accept lower contrast.\n\nBuild the architecture for uncertainty and tolerance analysis.\n\nFuture robustness variables should include:\n\n- Alignment errors.\n- Source-angle variation.\n- Material variation.\n- Geometry errors.\n- Projection-surface position.\n- Surface quality.\n\nDo not silently present an ideal result as a robust physical prediction.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-4-inverse-opti-req-chat-20261206-016.md",
+  "attachments": [],
+  "context": "Phase 4 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "f6b1adeeb68e95e970dd6034c79ee34cff76b2305a737a28a5191fd7edb1b0f9",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 4 - inverse optical design: target mapping, surface generation, optimization, forward validation, quality analysis and design refinement, starting with the single-element refractive de"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 4",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 4 - inverse optical design: target mapping, surface generation, optimization, forward validation, quality analysis and design refinement, starting with the single-element refractive de"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "phase 3",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It builds on phase 3 and consumes the shared engine's inverse design of REQ-CHAT-20261206-003 (TransportMap, SurfaceDesign, forward validation, DesignReport) and later its multi-condition and analysis"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "adds",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge adds no caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Metrics the engine lacks (PSNR, SSIM, edge sharpness) are added as a shared file in src/core/optics if needed."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 4",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 4"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design refinement."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design progress."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Current optimization stage."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The calculation must use the actual optical simulation and inverse-design infrastructure."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "When optimization completes, display:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization objectives."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Forward validation after optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The inverse-design system must support multiple objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The inverse-design system must support multiple objectives."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Initial optimization objectives:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Initial optimization objectives:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future objectives:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow optimization weights to be adjusted in advanced settings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow optimization weights to be adjusted in advanced settings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "users can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advanced users can control individual objective weights."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advanced users can control individual objective weights."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an extensible optimizer interface supporting future gradient-based, evolutionary, stochastic, adjoint, and hybrid methods as appropriate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The physics engine and optimization algorithms must remain separate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an optical analysis subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide visual error maps and quantitative summaries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide helpful recommendations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build the ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build the architecture for uncertainty and tolerance analysis."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future robustness variables should include:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 25
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 8
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 46,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000290"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T23:26:30.277568+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000290",
+        "at": "2026-12-06T23:26:25.901441+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9e3f194d144a7d2f80d476a1f72496e95c0c420c31796f546055ee7f5ffc53cb",
+        "test_runs": [
+          "20261206T181056-2892248"
+        ]
+      }
+    ]
+  }
+}
