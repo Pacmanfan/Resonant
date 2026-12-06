@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "99e08cb3c9bbeae7696c23d7c1ad482f32313de3b1d541548618c65d9f47df2f",
+   "sha256": "db990bda72b0bbd9690ef8d34e7e2a300ab45f62be0f9a48ec0bf41613ee2920",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T12:08:08Z",
+  "finishedUtc": "2026-12-06T12:43:13Z",
   "mode": "unattended",
   "profile": "demo-e-rf-antennas",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/electromagnetics/d-phased-array-steering.resonant",
   "projectSha256": "0a5b3f9d582670bfc037cad03ca6b013dde511cc63e8277f327420981c643108",
   "sequence": "demo-e-rf-antennas",
-  "sequenceVersion": "3",
-  "startedUtc": "2026-12-06T12:07:58Z",
+  "sequenceVersion": "4",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed",
   "window": [
    1600,

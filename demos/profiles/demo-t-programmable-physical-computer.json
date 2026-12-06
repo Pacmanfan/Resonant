@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-t-programmable-physical-computer",
  "name": "T. The Programmable Physical Computer",
  "description": "A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips' shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state - and then PAPN-1, the reference network of programmable computing, in its own geometry in the full-wave solver: the field through its cavities and pistons, each piston's motion, and the combining cavity against the lumped network, with every strip open and every strip shorted.",

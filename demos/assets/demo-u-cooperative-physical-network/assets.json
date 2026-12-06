@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "1f52e65102a38571eb386ad574efb78d8c493584278c750cf049f87bc14af726",
+   "sha256": "ada644efae471785c9b10e1189368f26b1a54eb234f333ad181737bc3b9bb380",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T10:52:34Z",
+  "finishedUtc": "2026-12-06T12:43:17Z",
   "mode": "unattended",
   "profile": "demo-u-cooperative-physical-network",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/distributed/can-1.resonant",
   "projectSha256": "44ecacb24bb43af9bf9285a1df36fc5b2d290a789f0bfece5f093ef3e9a6858c",
   "sequence": "demo-u-cooperative-physical-network",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T10:52:16Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed",
   "window": [
    1600,

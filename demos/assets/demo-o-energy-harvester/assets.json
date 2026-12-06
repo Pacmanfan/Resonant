@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "6716e82f4024885bf9c6bf3c851657634e261e52b9ef47a9a126e31d05299a1e",
+   "sha256": "37a6ad1c1cc048eba26584a6684b802f51d83afd7dd2fbe55788c43f1fd5ee30",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T09:02:36Z",
+  "finishedUtc": "2026-12-06T12:43:46Z",
   "mode": "unattended",
   "profile": "demo-o-energy-harvester",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/conversion/energy-harvester.resonant",
   "projectSha256": "f0ba50052a483e0566aa7abdafe022bf99670b6d200d5b7914b102771a37987e",
   "sequence": "demo-o-energy-harvester",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T09:01:49Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed",
   "window": [
    1600,

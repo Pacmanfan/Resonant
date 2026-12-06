@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-t-programmable-physical-computer",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "T. The Programmable Physical Computer",
  "steps": [
   {

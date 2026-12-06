@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "fb633721047fcf99217db832e966907a9165f5e34af61d34d090271d7b6ba5a7",
+   "sha256": "c78fc340198e04960ed7f0ea58960a66dc4173a12e5838a9ab826c8f115aed95",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T10:18:46Z",
+  "finishedUtc": "2026-12-06T12:44:10Z",
   "mode": "unattended",
   "profile": "demo-t-programmable-physical-computer",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/computing/papn-1.resonant",
   "projectSha256": "d6ad3e4bf0014161544fc72c7e68c3f639a5c3aecfd489ecff6aae596874fc41",
   "sequence": "demo-t-programmable-physical-computer",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T10:17:44Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed",
   "window": [
    1600,

@@ -15,14 +15,14 @@
    "bytes": 28388,
    "file": "programmable-cavities-compare.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "a4232551d8b7dcb5bda73fbe6e8f383403b324416326a20307c2087af8d78fd2",
+   "sha256": "7fa15abd2761de73d10c0882db99b498568000b1010b6425bf09390bab0e1418",
    "step": "export-program"
   },
   {
    "bytes": 91201,
    "file": "programmable-cavities-benchmark.json",
    "method": "/resonant.v1.PhysicalComputingService/RunPhysicalComputing",
-   "sha256": "a7f3cbd8d3bd22f8ffa2cc515c2e4f963488c2275e2d418d6841ce74a73d061c",
+   "sha256": "84f16ee07c1091255dbf38693951d7cf60492d27c2782cb2b5bd42ddb76b7447",
    "step": "export-benchmark"
   }
  ],
@@ -31,15 +31,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T10:18:46Z",
+  "finishedUtc": "2026-12-06T12:44:10Z",
   "mode": "unattended",
   "profile": "demo-t-programmable-physical-computer",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/computing/papn-1.resonant",
   "projectSha256": "d6ad3e4bf0014161544fc72c7e68c3f639a5c3aecfd489ecff6aae596874fc41",
   "sequence": "demo-t-programmable-physical-computer",
-  "sequenceVersion": "1",
-  "startedUtc": "2026-12-06T10:17:44Z",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed"
  },
  "screenshots": [],

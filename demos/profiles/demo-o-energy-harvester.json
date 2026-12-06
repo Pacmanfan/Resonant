@@ -1,7 +1,7 @@
 {
   "format": "resonant.demo-profile",
   "version": 2,
-  "profileVersion": "1",
+  "profileVersion": "2",
   "id": "demo-o-energy-harvester",
   "name": "O. The Resonant Energy Harvester",
   "description": "From incident sound to useful electrical power: REH-1's energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study's engineering report - every number computed in the run, nothing measured.",

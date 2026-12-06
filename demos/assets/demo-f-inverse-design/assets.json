@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "c022c5fb060a1f729b2616e0c604f05504f2174f32dd4a10ccc788d17a85fc1b",
+   "sha256": "e359cb47956c30ce0ec682afbd8ec83133e37e8bb3cd79c9ea8c8ec3f2d4ddec",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T11:46:30Z",
+  "finishedUtc": "2026-12-06T12:43:21Z",
   "mode": "unattended",
   "profile": "demo-f-inverse-design",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/optimization/a-acoustic-focal-array.resonant",
   "projectSha256": "5ea144b337f66099fb882b6aacea88996cf234e1993732f6fe4bd074ca1bdb21",
   "sequence": "demo-f-inverse-design",
-  "sequenceVersion": "3",
-  "startedUtc": "2026-12-06T11:46:13Z",
+  "sequenceVersion": "4",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed",
   "window": [
    1600,

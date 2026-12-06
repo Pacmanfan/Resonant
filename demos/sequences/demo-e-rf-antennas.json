@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-e-rf-antennas",
- "sequenceVersion": "3",
+ "sequenceVersion": "4",
  "name": "E. RF antenna engineering",
  "steps": [
   {

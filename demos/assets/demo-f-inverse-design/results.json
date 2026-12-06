@@ -7,15 +7,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T11:46:30Z",
+  "finishedUtc": "2026-12-06T12:43:21Z",
   "mode": "unattended",
   "profile": "demo-f-inverse-design",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/optimization/a-acoustic-focal-array.resonant",
   "projectSha256": "5ea144b337f66099fb882b6aacea88996cf234e1993732f6fe4bd074ca1bdb21",
   "sequence": "demo-f-inverse-design",
-  "sequenceVersion": "3",
-  "startedUtc": "2026-12-06T11:46:13Z",
+  "sequenceVersion": "4",
+  "startedUtc": "2026-12-06T12:43:03Z",
   "status": "completed"
  },
  "screenshots": [],
@@ -31,7 +31,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "OPT-20261206T114613-8b0d: 433 candidates, projected gradient below the tolerance",
+   "text": "OPT-20261206T124303-8e7a: 433 candidates, projected gradient below the tolerance",
    "what": ""
   },
   {

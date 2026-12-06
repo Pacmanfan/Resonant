@@ -2,7 +2,7 @@
   "format": "resonant.demo-sequence",
   "version": 1,
   "id": "demo-o-energy-harvester",
-  "sequenceVersion": "1",
+  "sequenceVersion": "2",
   "name": "O. The Resonant Energy Harvester",
   "steps": [
     {

@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "2",
+ "profileVersion": "3",
  "id": "demo-e-rf-antennas",
  "name": "E. RF antenna engineering",
  "description": "A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased array steered to another direction.",

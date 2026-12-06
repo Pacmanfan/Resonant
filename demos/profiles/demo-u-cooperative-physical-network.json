@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-u-cooperative-physical-network",
  "name": "U. A Cooperative Physical Network",
  "description": "From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes' material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1's runs.",

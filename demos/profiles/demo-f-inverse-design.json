@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "2",
+ "profileVersion": "3",
  "id": "demo-f-inverse-design",
  "name": "F. Inverse design",
  "description": "The Optimization Studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design.",

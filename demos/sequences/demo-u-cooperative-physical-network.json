@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-u-cooperative-physical-network",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "U. A Cooperative Physical Network",
  "steps": [
   {
