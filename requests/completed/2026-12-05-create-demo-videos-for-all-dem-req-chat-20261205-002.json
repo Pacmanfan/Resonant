@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261205-002",
+  "source": "chat",
+  "type": "DOCUMENTATION",
+  "priority": "HIGH",
+  "created": "2026-12-05T22:08:56-05:00",
+  "created_utc": "2026-12-06T03:08:56+00:00",
+  "id_date": "2026-12-05",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Create demo videos for all demos",
+  "file": "requests/inbox/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+  "attachments": [],
+  "context": "Owner (chat, 2026-12-06 UTC): \"rebuild and update all documentation to cover all new features and demonstrations. Create demo videos for all demos. Update the github main page and text for Resonant to include new features.\" Every demonstration (23, A-W) recorded with the application's own recorder (resonant --run-demo <id> --demo-video, VIDEO_PRODUCTION_GUIDE.md): narrated, checked by ffprobe, with its presentation package. The videos are too large to commit (about 1.5 h of 1080p video); they are written outside the repository.",
+  "text_sha256": "73956ee98dbd5cec359a4cb513ca832f6f182cae998b55f5ba258ecb377ca77e",
+  "classification": {
+    "proposed_type": "DOCUMENTATION",
+    "proposed_source": "override",
+    "normalized_type": "DOCUMENTATION",
+    "heuristic_type": "FEATURE",
+    "final_type": "DOCUMENTATION",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override DOCUMENTATION accepted (text alone suggests FEATURE: request statement is framed as feature: Create)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create demo videos for all demos"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000268"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "c238b458fe2715637f72ee33a87acc448123a4cc",
+      "at": "2026-12-06T05:39:34.588620+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "demos/profiles/demo-o-energy-harvester.json",
+        "docs/demos/DEMO_VIDEOS.md",
+        "docs/demos/VIDEO_PRODUCTION_GUIDE.md",
+        "docs/release/CHANGELOG.md",
+        "docs/requirements/automation.md",
+        "docs/requirements/electric_bell_demonstration.md",
+        "docs/requirements/energy_harvester.md",
+        "docs/requirements/requirements.txt",
+        "help/src/images/screenshots/electric-bell-strike.png",
+        "python/tests/test_record_videos.py",
+        "src/app/BellPresentationController.cpp",
+        "src/app/BellPresentationController.h",
+        "src/app/DemoController.cpp",
+        "src/app/PresentationOverlay.cpp",
+        "src/app/PresentationOverlay.h",
+        "tests/app/test_demo_studio.cpp",
+        "tests/app/test_electric_bell_demo.cpp",
+        "tools/demo/record_videos.py",
+        "work/active/WORK-000268-every-demonstration-recorded-as-a-checke.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "a5c18d953499e5186c9d7d85eba29cd1682f9f17",
+      "at": "2026-12-06T06:21:43.674863+00:00",
+      "paths": [
+        "docs/demos/DEMO_STANDARD.md",
+        "docs/release/CHANGELOG.md",
+        "docs/requirements/automation.md",
+        "docs/requirements/requirements.txt",
+        "help/src/ui/demo-studio.md",
+        "src/app/NarrationOverlay.cpp",
+        "src/app/NarrationOverlay.h",
+        "src/app/forms/NarrationOverlay.ui",
+        "tests/app/test_demo_walkthrough.cpp",
+        "work/active/WORK-000268-every-demonstration-recorded-as-a-checke.md"
+      ]
+    },
+    {
+      "sha": "be288bf392984d611bd475855dd10e7f3d131f1a",
+      "at": "2026-12-06T12:44:39.842924+00:00",
+      "paths": [
+        "demos/assets/demo-e-rf-antennas/assets.json",
+        "demos/assets/demo-e-rf-antennas/results.json",
+        "demos/assets/demo-f-inverse-design/assets.json",
+        "demos/assets/demo-f-inverse-design/results.json",
+        "demos/assets/demo-o-energy-harvester/assets.json",
+        "demos/assets/demo-o-energy-harvester/results.json",
+        "demos/assets/demo-t-programmable-physical-computer/assets.json",
+        "demos/assets/demo-t-programmable-physical-computer/results.json",
+        "demos/assets/demo-u-cooperative-physical-network/assets.json",
+        "demos/assets/demo-u-cooperative-physical-network/results.json",
+        "demos/profiles/demo-e-rf-antennas.json",
+        "demos/profiles/demo-f-inverse-design.json",
+        "demos/profiles/demo-o-energy-harvester.json",
+        "demos/profiles/demo-t-programmable-physical-computer.json",
+        "demos/profiles/demo-u-cooperative-physical-network.json",
+        "demos/sequences/demo-e-rf-antennas.json",
+        "demos/sequences/demo-f-inverse-design.json",
+        "demos/sequences/demo-o-energy-harvester.json",
+        "demos/sequences/demo-t-programmable-physical-computer.json",
+        "demos/sequences/demo-u-cooperative-physical-network.json",
+        "docs/README.md",
+        "docs/demos/DEMO_CATALOG.md"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T13:58:07.611652+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000268",
+        "at": "2026-12-06T13:57:55.463356+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "958896b66bbe76b1aa7c809d048c41f9a53a056542793c92a264f57982b9b383",
+        "test_runs": [
+          "20261206T085736-1195482"
+        ]
+      }
+    ]
+  }
+}
