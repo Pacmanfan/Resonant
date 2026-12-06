@@ -116,6 +116,19 @@ Status writeGrayPng(const std::string& path, const Raster& values, double white)
     return writeRgbPng(path, values.nx, values.ny, rgb);
 }
 
+Status writeColorPng(const std::string& path, const ColorImage& image, double white)
+{
+    if (image.width <= 0 || image.height <= 0 || image.rgb.size() != std::size_t(image.width) * image.height * 3)
+        return Status::failure("an empty or inconsistent colour picture");
+    std::vector<std::uint8_t> rgb(image.rgb.size());
+    const double s = white > 0 ? 1.0 / white : 0.0;
+    for (int j = 0; j < image.height; ++j)
+        for (int i = 0; i < image.width; ++i)
+            for (int c = 0; c < 3; ++c)
+                rgb[(std::size_t(image.height - 1 - j) * image.width + i) * 3 + c] = linearToSrgb8(image.channel(i, j, c) * s);
+    return writeRgbPng(path, image.width, image.height, rgb);
+}
+
 Status writeDivergingPng(const std::string& path, const Raster& values, double range)
 {
     std::vector<std::uint8_t> rgb(std::size_t(values.nx) * values.ny * 3);

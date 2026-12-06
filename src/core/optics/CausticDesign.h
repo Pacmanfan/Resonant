@@ -26,6 +26,8 @@
 #include "optics/TransportMap.h"
 
 #include <nlohmann/json.hpp>
+
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -53,8 +55,9 @@ struct DesignSettings {
 
 // A design problem (JSON form "resonant.caustic-design", version 1):
 //   {"id", "name", "kind": "refractive" | "reflective", "ambient": "air", "media": [...],
-//    "source": an optical source (a directional or sun source is given the element's aperture,
-//              unless "fillElement": false),
+//    "source": an optical source (a directional or sun source is given the element's aperture, and
+//              a point source is aimed at the element with a cone just covering it, unless
+//              "fillElement": false),
 //    "element": refractive {"type": "plate", "medium", "center", "normal", "up", "width",
 //                           "height", "thickness"} (the light enters the back face; the front
 //                           face is designed),
@@ -102,6 +105,41 @@ struct DesignResult {
     Raster initialRaster() const;  // power per target cell (W)
     Raster finalRaster() const;
 };
+
+// The parts of a design that stay the same from round to round (steps 1-4): the target on its
+// grid, the source fitted to the element, the light's geometry at the surface, the axis alignment,
+// the source's density on the transport grid and the surface's node grid. A multi-condition design
+// (MultiConditionDesign) prepares one per condition.
+struct DesignProblem {
+    DesignSpec spec;              // the source fitted to the element
+    TargetDistribution target;
+    OpticalSurface base = OpticalSurface::plane(Vec3::Zero(), Vec3::UnitZ(), Vec3::UnitY(), 0.1, 0.1);  // the designed face's base plane
+    SurfaceGeometry geometry;
+    AxisAlignment alignment;
+    SurfaceSettings surface;
+    std::vector<double> source;   // the source's relative density on the transport grid
+    int transportCells = 64;
+    double wavelength = 550e-9;   // the design wavelength: the source's mean
+    TraceSettings trace;          // the forward traces'
+};
+Result<DesignProblem> prepareDesign(const DesignSpec& spec);
+
+// One round: the transport map from the source to `distribution` (on the target's grid) and the
+// surface that realises it, starting from `previous` (the same node grid) when given.
+struct DesignRound {
+    TransportMap map;
+    SurfaceResult surface;
+};
+Result<DesignRound> designRound(const DesignProblem& problem, const Raster& distribution, const HeightField* previous = nullptr,
+                                const std::function<bool()>& cancelled = {});
+
+// The correction between rounds: `effective` multiplied by ((T + e) / (R' + e))^gamma, R' the result
+// scaled to the target's total, e 2% of the mean target cell, the ratio limited to [0.25, 4] and
+// blurred 0.7 cells. False (nothing changed) when the result is dark.
+bool correctDistribution(Raster& effective, const Raster& target, const Raster& result, double gamma);
+
+// The weighted score that chooses the best round (DesignSettings' weights).
+double designScore(const DesignSettings& settings, const ImageComparison& metrics, double efficiency);
 
 // Runs the design. `control.progress` receives the fraction of the whole design (each forward trace
 // its share; 1 at the end); `control.cancelled` is polled during every trace and transport, and a

@@ -4,7 +4,9 @@
 `RES-COPT-016..020`, with `RES-COPT-004`, `RES-COPT-005` and `RES-COPT-009`
 (`docs/requirements/computational_optics.md`); decision ADR-000336; the architecture in
 `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` §4; the engine it validates with
-in `docs/optics/OPTICAL_ENGINE.md`.
+in `docs/optics/OPTICAL_ENGINE.md`. Phase 3 (REQ-CHAT-20261206-004) runs this loop for
+several illuminations at once and traces its designs at several wavelengths:
+`docs/optics/MULTI_CONDITION_AND_SPECTRAL.md`.
 
 A design takes:
 - a scene: a collimated source, one plate or mirror, and a target screen;
@@ -25,7 +27,7 @@ The code is in `src/core/optics`:
 | `StrokeFont`, `SvgShapes`, `ImageFile`, `VectorRaster` | the built-in font, the SVG reader, picture and font files (stb), filling and stroking |
 | `TransportMap`, `NeumannPoisson` | the L²-optimal transport map from the source's irradiance on the aperture to the target |
 | `SurfaceDesign` | normals from the map, the height field integrated from them |
-| `CausticDesign` | the design specification, the design loop, the report, the pictures |
+| `CausticDesign` | the design specification, the design loop, the report, the pictures; the loop's parts (`prepareDesign`, `designRound`, `correctDistribution`, `designScore`) for multi-condition design |
 | `ImageMetrics` | the comparison of a result with its target |
 
 ## The design loop
@@ -36,9 +38,11 @@ The code is in `src/core/optics`:
 2. **The source.** A plate needs a collimated source: directional, sun or laser. Other
    sources are refused in this version. A mirror also accepts a point-like source, with
    the rays taken from the source's position and its emission pattern weighting the
-   aperture. That case is not yet demonstrated or tested; phase 4 (REQ-CHAT-20261206-005)
-   takes it up. Unless `fillElement` is false, a collimated beam is fitted to the
-   element's aperture, so all its power reaches the element. Its irradiance across the
+   aperture. Unless `fillElement` is false, such a source is aimed at the element's centre
+   and its cone opened just enough to cover the element (phase 3; demonstration D's lamp
+   variant, `OpticsMultiConditionDesign.ThreeLampPositionsAreMultiplexedToo`). Likewise
+   a collimated beam is fitted to the element's aperture, so all its power reaches the
+   element. Its irradiance across the
    aperture is uniform, or Gaussian for a Gaussian profile or a laser.
 3. **The flat element** is traced first. This is the baseline every improvement is
    measured against.
@@ -264,7 +268,8 @@ The report states these:
   slightly, and the report says whether it is met. The sag limit is checked, not
   enforced.
 - Refractive designs need a collimated source. The light enters the plate's flat back
-  face. Point and extended sources are for later phases.
+  face. A mirror also takes a point source (phase 3). Extended sources other than the sun
+  are for later phases.
 - Fresnel losses and the coating's angle dependence are not in the design model. The
   forward trace includes them, and the correction rounds compensate part of them.
 - Manufacturing is out of scope (RES-COPT-009).

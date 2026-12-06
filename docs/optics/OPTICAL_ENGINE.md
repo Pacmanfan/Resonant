@@ -5,7 +5,8 @@
 (`docs/requirements/computational_optics.md`); decision ADR-000336; the architecture
 and plan in `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md`. Inverse design,
 which validates every design with this tracer, is in `docs/optics/INVERSE_DESIGN.md`
-(phase 2).
+(phase 2). Several illuminations, wavelength-dependent analysis and colour are in
+`docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (phase 3).
 
 The engine traces light from stated sources through refracting and reflecting
 surfaces onto targets, and accounts for every watt. It is the domain `src/core/optics`:

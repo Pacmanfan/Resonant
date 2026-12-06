@@ -1,0 +1,197 @@
+{
+ "format": "resonant.multi-condition-design",
+ "version": 1,
+ "id": "d-angular-multiplexing",
+ "name": "Sculpting Light D: one mirror, three pictures an hour apart",
+ "kind": "reflective",
+ "ambient": "air",
+ "element": {
+  "type": "mirror",
+  "id": "mirror",
+  "name": "Polished aluminium mirror, 100 x 100 mm",
+  "coating": "aluminium",
+  "center": [
+   0,
+   0,
+   0
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.1,
+  "height": 0.1
+ },
+ "target": {
+  "id": "screen",
+  "name": "Matte white screen, 160 x 160 mm, 700 mm along the middle position's specular direction",
+  "surface": {
+   "shape": "plane",
+   "center": [
+    0.0,
+    -0.2394141003,
+    0.6577848346
+   ],
+   "normal": [
+    0,
+    0.3420201433,
+    -0.9396926208
+   ],
+   "up": [
+    0,
+    0.9396926208,
+    0.3420201433
+   ],
+   "width": 0.16,
+   "height": 0.16
+  },
+  "absorbs": true
+ },
+ "conditions": [
+  {
+   "id": "earlier",
+   "name": "The sun 15 degrees (one hour) before the middle position",
+   "source": {
+    "id": "sun",
+    "name": "Sunlight, 550 nm, turned 15 degrees one way",
+    "kind": "sun",
+    "power": 1.0,
+    "spectrum": {
+     "kind": "monochromatic",
+     "wavelength": 5.5e-07
+    },
+    "direction": [
+     0.2432103468,
+     -0.3420201433,
+     -0.9076733712
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ]
+   },
+   "target": "word"
+  },
+  {
+   "id": "middle",
+   "name": "The sun 20 degrees from the mirror's normal",
+   "source": {
+    "id": "sun",
+    "name": "Sunlight, 550 nm, 20 degrees from the mirror's normal",
+    "kind": "sun",
+    "power": 1.0,
+    "spectrum": {
+     "kind": "monochromatic",
+     "wavelength": 5.5e-07
+    },
+    "direction": [
+     0.0,
+     -0.3420201433,
+     -0.9396926208
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ]
+   },
+   "target": "symbol"
+  },
+  {
+   "id": "later",
+   "name": "The sun 15 degrees (one hour) after the middle position",
+   "source": {
+    "id": "sun",
+    "name": "Sunlight, 550 nm, turned 15 degrees the other way",
+    "kind": "sun",
+    "power": 1.0,
+    "spectrum": {
+     "kind": "monochromatic",
+     "wavelength": 5.5e-07
+    },
+    "direction": [
+     -0.2432103468,
+     -0.3420201433,
+     -0.9076733712
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ]
+   },
+   "target": "light"
+  }
+ ],
+ "targets": {
+  "word": {
+   "kind": "text",
+   "text": "RESONANT",
+   "weight": "bold",
+   "processing": {
+    "floor": 0.02
+   }
+  },
+  "symbol": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "ring",
+     "center": [
+      0,
+      0
+     ],
+     "radius": 0.056,
+     "width": 0.01
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       0,
+       0.044
+      ],
+      [
+       0.038,
+       -0.022
+      ],
+      [
+       -0.038,
+       -0.022
+      ]
+     ]
+    }
+   ],
+   "processing": {
+    "floor": 0.02
+   }
+  },
+  "light": {
+   "kind": "text",
+   "text": "LIGHT",
+   "weight": "bold",
+   "processing": {
+    "floor": 0.02
+   }
+  }
+ },
+ "partition": {
+  "axis": "auto"
+ },
+ "joint": true,
+ "sweep": {
+  "steps": 13,
+  "wide": 3
+ },
+ "settings": {
+  "fidelity": "standard",
+  "corrections": 2
+ }
+}

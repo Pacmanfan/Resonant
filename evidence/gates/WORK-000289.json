@@ -1,0 +1,43 @@
+{
+ "work": "WORK-000289",
+ "runs": [
+  {
+   "at": "2026-12-06T22:49:36.879936+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000289",
+   "request": "2026-12-06-sculpting-light-phase-3-multi--req-chat-20261206-004.md",
+   "request_id": "REQ-CHAT-20261206-004",
+   "request_fingerprint": "c1a48acfc2ee3ed18e9741cc4606d9e59aeba42b1ea9f9eba26f55ad9ccee707",
+   "request_code_paths": [
+    "examples/optics/d-angular-multiplexing.json",
+    "examples/optics/e-chromatic-caustics.json",
+    "src/core/optics/CausticDesign.cpp",
+    "src/core/optics/CausticDesign.h",
+    "src/core/optics/ChromaticAnalysis.cpp",
+    "src/core/optics/ChromaticAnalysis.h",
+    "src/core/optics/ImageFile.cpp",
+    "src/core/optics/ImageFile.h",
+    "src/core/optics/MultiConditionDesign.cpp",
+    "src/core/optics/MultiConditionDesign.h",
+    "src/core/optics/SpectralColour.cpp",
+    "src/core/optics/SpectralColour.h",
+    "tests/core/test_optics_multicondition.cpp",
+    "tests/core/test_optics_spectral.cpp"
+   ],
+   "test_runs": [
+    "20261206T172434-2694731"
+   ],
+   "evidence": [
+    "VER-000294"
+   ],
+   "head": "fd4456deca192d00569e8bfaf31768f437be6883",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "136 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

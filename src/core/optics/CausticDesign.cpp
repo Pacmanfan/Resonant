@@ -52,11 +52,6 @@ OpticalSurface designedBase(const DesignSpec& s)
     return OpticalSurface::plane(c, f.w, f.up, f.width, f.height);
 }
 
-double score(const DesignSettings& s, const ImageComparison& m, double efficiency)
-{
-    return s.weightNcc * m.ncc + s.weightSsim * m.ssim - s.weightRmse * m.rmse + s.weightEfficiency * efficiency;
-}
-
 // The source's irradiance on the aperture's cells (n x n over the designed face), relative.
 std::vector<double> sourceDensity(const OpticalSource& src, const OpticalSurface& base, int n)
 {
@@ -305,13 +300,17 @@ Raster DesignResult::finalRaster() const
     return irradianceRaster(finalTrace, spec.target.id);
 }
 
-Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& control)
+double designScore(const DesignSettings& s, const ImageComparison& m, double efficiency)
 {
-    using R = Result<DesignResult>;
-    const auto start = std::chrono::steady_clock::now();
-    DesignResult out;
-    out.spec = specIn;
-    DesignSpec& spec = out.spec;
+    return s.weightNcc * m.ncc + s.weightSsim * m.ssim - s.weightRmse * m.rmse + s.weightEfficiency * efficiency;
+}
+
+Result<DesignProblem> prepareDesign(const DesignSpec& specIn)
+{
+    using R = Result<DesignProblem>;
+    DesignProblem p;
+    p.spec = specIn;
+    DesignSpec& spec = p.spec;
     const DesignSettings& st = spec.settings;
     const FidelityPreset& preset = fidelityPreset(st.fidelity);
 
@@ -323,61 +322,51 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
     auto td = makeTargetDistribution(spec.distribution, spec.target.nx, spec.target.ny, tw, th, spec.baseDirectory);
     if (!td)
         return R::failure("the target distribution: " + td.message());
-    out.target = td.take();
-    const OpticalSurface base = designedBase(spec);
+    p.target = td.take();
+    p.base = designedBase(spec);
+    const OpticalSurface& base = p.base;
     const ElementFrame frame = frameOf(spec.element);
-    const Vec3 d = spec.source.direction.normalized();
+    const Vec3 d0 = spec.source.direction.normalized();
     const bool collimated = spec.source.kind == SourceKind::Directional || spec.source.kind == SourceKind::Sun || spec.source.kind == SourceKind::Laser;
     if (collimated && spec.fillElement && spec.source.kind != SourceKind::Laser) {
         // The light fills the element's aperture: a rectangle across the beam whose footprint is the element.
-        const Vec3 vs = (frame.up - frame.up.dot(d) * d).normalized(), us = vs.cross(d);
+        const Vec3 vs = (frame.up - frame.up.dot(d0) * d0).normalized(), us = vs.cross(d0);
         const Mat3 ax = base.axes();
-        spec.source.position = base.center() - 0.05 * d;
+        spec.source.position = base.center() - 0.05 * d0;
         spec.source.up = frame.up;
         spec.source.apertureShape = "rectangle";
         spec.source.apertureWidth = frame.width * std::abs(us.dot(ax.col(0)));
         spec.source.apertureHeight = frame.height * std::abs(vs.dot(ax.col(1)));
+    } else if (spec.fillElement && spec.source.kind == SourceKind::Point) {
+        // A point source is aimed at the element, its cone just covering the element's corners.
+        const Vec3 axis = (base.center() - spec.source.position).normalized();
+        double half = 0;
+        for (double sx : {-0.5, 0.5})
+            for (double sy : {-0.5, 0.5}) {
+                const Vec3 corner = base.toWorld(Vec3(sx * base.width(), sy * base.height(), 0));
+                half = std::max(half, std::acos(std::clamp((corner - spec.source.position).normalized().dot(axis), -1.0, 1.0)));
+            }
+        spec.source.direction = axis;
+        spec.source.halfAngle = std::min(1.02 * half, 3.14159265358979323846);
     }
+    const Vec3 d = spec.source.direction.normalized();
     if (spec.reflective ? d.dot(frame.w) >= 0 : d.dot(frame.w) <= 0)
         return R::failure(spec.reflective ? "the light must reach the mirror's front (its direction against the mirror's normal)"
                                           : "the light must enter the plate's back face (its direction along the plate's normal)");
-    TraceSettings ts;
-    ts.fidelity = st.fidelity;
-    ts.rays = st.rays;
-    ts.seed = st.seed;
-    ts.targetResolution = 0;
-
-    // Progress over the whole design: the flat element's trace and one per round, each its share.
-    const double traces = double(st.corrections + 2);
-    int traced = 0;
-    auto traceScene = [&](const OpticalScene& sc) -> Result<TraceResult> {
-        OpticalScene s = sc;
-        s.settings = ts;
-        auto c = compile(s);
-        if (!c)
-            return Result<TraceResult>::failure(c.message());
-        TraceControl tc;
-        tc.cancelled = control.cancelled;
-        if (control.progress)
-            tc.progress = [&, done = traced](double f) { control.progress((done + std::clamp(f, 0.0, 1.0)) / traces); };
-        ++traced;
-        TraceResult t = trace(c.value(), tc);
-        if (t.cancelled)
-            return Result<TraceResult>::failure("cancelled");
-        return t;
-    };
-    auto efficiencyOf = [&](const TraceResult& t) {
-        return t.ledger.incident > 0 ? (t.ledger.onTarget.count(spec.target.id) ? t.ledger.onTarget.at(spec.target.id) : 0.0) / t.ledger.incident : 0.0;
-    };
+    p.trace.fidelity = st.fidelity;
+    p.trace.rays = st.rays;
+    p.trace.seed = st.seed;
+    p.trace.targetResolution = 0;
 
     // The media's indices at the design wavelength.
-    out.initialScene = spec.scene(nullptr);
-    out.initialScene.settings = ts;
-    auto compiled = compile(out.initialScene);
+    OpticalScene initial = spec.scene(nullptr);
+    initial.settings = p.trace;
+    auto compiled = compile(initial);
     if (!compiled)
         return R::failure("the design's scene: " + compiled.message());
-    const double lambda = spec.source.spectrum.meanWavelength();
-    SurfaceGeometry g;
+    p.wavelength = spec.source.spectrum.meanWavelength();
+    const double lambda = p.wavelength;
+    SurfaceGeometry& g = p.geometry;
     g.reflective = spec.reflective;
     g.base = base;
     g.target = spec.target.surface;
@@ -406,7 +395,107 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
         g.point = spec.source.position;
     }
     g.collimated = collimated;
-    out.alignment = alignAxes(g);
+    p.alignment = alignAxes(g);
+
+    p.transportCells = st.transportCells > 0 ? st.transportCells : preset.targetResolution;
+    const int nodesLong = st.nodes > 0 ? st.nodes : preset.designResolution;
+    SurfaceSettings& ss = p.surface;
+    ss.nodesX = frame.width >= frame.height ? nodesLong : std::max(3, int(std::lround(nodesLong * frame.width / frame.height)));
+    ss.nodesY = frame.height >= frame.width ? nodesLong : std::max(3, int(std::lround(nodesLong * frame.height / frame.width)));
+    ss.iterations = st.surfaceIterations;
+    ss.smoothing = st.smoothing;
+    ss.maxSlope = st.maxSlope;
+    p.source = sourceDensity(spec.source, base, p.transportCells);
+    return p;
+}
+
+Result<DesignRound> designRound(const DesignProblem& p, const Raster& distribution, const HeightField* previous,
+                                const std::function<bool()>& cancelled)
+{
+    using R = Result<DesignRound>;
+    const int n = p.transportCells;
+    const Raster aligned = resampled(p.alignment.alignTarget(distribution), n, n);
+    auto map = computeTransportMap(aligned.v, n, n, p.source, p.spec.settings.transport, cancelled);
+    if (!map)
+        return R::failure("the transport map: " + map.message());
+    auto surface = constructSurface(map.value(), p.alignment, p.geometry, p.surface, previous);
+    if (!surface)
+        return R::failure("the surface: " + surface.message());
+    DesignRound r;
+    r.map = map.take();
+    r.surface = surface.take();
+    return r;
+}
+
+bool correctDistribution(Raster& effective, const Raster& T, const Raster& result, double gamma)
+{
+    double sumT = 0, sumR = 0;
+    for (std::size_t c = 0; c < T.v.size(); ++c) {
+        sumT += T.v[c];
+        sumR += result.v[c];
+    }
+    if (!(sumR > 0))
+        return false;
+    const double eps = 0.02 * sumT / double(T.v.size());
+    Raster ratio(T.nx, T.ny);
+    for (std::size_t c = 0; c < T.v.size(); ++c)
+        ratio.v[c] = (T.v[c] + eps) / (result.v[c] * sumT / sumR + eps);
+    ratio = blurred(ratio, 0.7);
+    for (std::size_t c = 0; c < T.v.size(); ++c)
+        effective.v[c] *= std::pow(std::clamp(ratio.v[c], 0.25, 4.0), gamma);
+    return true;
+}
+
+Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& control)
+{
+    using R = Result<DesignResult>;
+    const auto start = std::chrono::steady_clock::now();
+    auto prepared = prepareDesign(specIn);
+    if (!prepared)
+        return R::failure(prepared.message());
+    const DesignProblem& problem = prepared.value();
+    DesignResult out;
+    out.spec = problem.spec;
+    out.target = problem.target;
+    out.alignment = problem.alignment;
+    const DesignSpec& spec = out.spec;
+    const DesignSettings& st = spec.settings;
+    const double tw = spec.target.surface.width(), th = spec.target.surface.height();
+    const ElementFrame frame = frameOf(spec.element);
+    const SurfaceGeometry& g = problem.geometry;
+    const SurfaceSettings& ss = problem.surface;
+    const int n = problem.transportCells;
+    const double lambda = problem.wavelength;
+    const TraceSettings& ts = problem.trace;
+
+    // Progress over the whole design: the flat element's trace and one per round, each its share.
+    const double traces = double(st.corrections + 2);
+    int traced = 0;
+    auto traceScene = [&](const OpticalScene& sc) -> Result<TraceResult> {
+        OpticalScene s = sc;
+        s.settings = ts;
+        auto c = compile(s);
+        if (!c)
+            return Result<TraceResult>::failure(c.message());
+        TraceControl tc;
+        tc.cancelled = control.cancelled;
+        if (control.progress)
+            tc.progress = [&, done = traced](double f) { control.progress((done + std::clamp(f, 0.0, 1.0)) / traces); };
+        ++traced;
+        TraceResult t = trace(c.value(), tc);
+        if (t.cancelled)
+            return Result<TraceResult>::failure("cancelled");
+        return t;
+    };
+    auto efficiencyOf = [&](const TraceResult& t) {
+        return t.ledger.incident > 0 ? (t.ledger.onTarget.count(spec.target.id) ? t.ledger.onTarget.at(spec.target.id) : 0.0) / t.ledger.incident : 0.0;
+    };
+
+    out.initialScene = spec.scene(nullptr);
+    out.initialScene.settings = ts;
+    auto compiled = compile(out.initialScene);
+    if (!compiled)
+        return R::failure("the design's scene: " + compiled.message());
 
     // 5-7: the flat element's forward trace.
     auto t0 = traceScene(out.initialScene);
@@ -418,15 +507,6 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
     out.initialEfficiency = efficiencyOf(out.initialTrace);
 
     // 8-11: transport, surface, forward validation, correction.
-    const int n = st.transportCells > 0 ? st.transportCells : preset.targetResolution;
-    const int nodesLong = st.nodes > 0 ? st.nodes : preset.designResolution;
-    SurfaceSettings ss;
-    ss.nodesX = frame.width >= frame.height ? nodesLong : std::max(3, int(std::lround(nodesLong * frame.width / frame.height)));
-    ss.nodesY = frame.height >= frame.width ? nodesLong : std::max(3, int(std::lround(nodesLong * frame.height / frame.width)));
-    ss.iterations = st.surfaceIterations;
-    ss.smoothing = st.smoothing;
-    ss.maxSlope = st.maxSlope;
-    const std::vector<double> source = sourceDensity(spec.source, base, n);
     Raster effective = T;  // the distribution handed to the transport, corrected each round
     double bestScore = -1e300;
     HeightField previous;
@@ -434,25 +514,21 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
         if (control.cancelled && control.cancelled())
             return R::failure("cancelled");
         const auto t1 = std::chrono::steady_clock::now();
-        const Raster aligned = resampled(out.alignment.alignTarget(effective), n, n);
-        auto map = computeTransportMap(aligned.v, n, n, source, st.transport, control.cancelled);
-        if (!map)
-            return R::failure("the transport map: " + map.message());
-        auto surface = constructSurface(map.value(), out.alignment, g, ss, k > 0 ? &previous : nullptr);
-        if (!surface)
-            return R::failure("the surface: " + surface.message());
-        previous = surface.value().field;
-        OpticalScene sc = spec.scene(&surface.value().field);
+        auto round = designRound(problem, effective, k > 0 ? &previous : nullptr, control.cancelled);
+        if (!round)
+            return R::failure(round.message());
+        previous = round.value().surface.field;
+        OpticalScene sc = spec.scene(&round.value().surface.field);
         auto tr = traceScene(sc);
         if (!tr)
             return R::failure(tr.message());
         const Raster result = irradianceRaster(tr.value(), spec.target.id);
         const ImageComparison m = compareImages(result, T, out.target.mask);
         const double eff = efficiencyOf(tr.value());
-        const double sc0 = score(st, m, eff);
+        const double sc0 = designScore(st, m, eff);
         out.iterations.push_back({{"iteration", k},
-                                  {"transport", map.value().summary()},
-                                  {"surface", surface.value().summary()},
+                                  {"transport", round.value().map.summary()},
+                                  {"surface", round.value().surface.summary()},
                                   {"metrics", m.toJson()},
                                   {"efficiency", eff},
                                   {"score", sc0},
@@ -460,8 +536,8 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
         if (sc0 > bestScore) {
             bestScore = sc0;
             out.best = k;
-            out.transport = map.take();
-            out.surface = surface.take();
+            out.transport = std::move(round.value().map);
+            out.surface = std::move(round.value().surface);
             out.finalScene = sc;
             out.finalScene.settings = ts;
             out.finalTrace = tr.take();
@@ -471,20 +547,8 @@ Result<DesignResult> runDesign(const DesignSpec& specIn, const TraceControl& con
         if (k == st.corrections)
             break;
         // Correct the distribution handed to the transport: more where the result fell short.
-        double sumT = 0, sumR = 0;
-        for (std::size_t c = 0; c < T.v.size(); ++c) {
-            sumT += T.v[c];
-            sumR += result.v[c];
-        }
-        if (!(sumR > 0))
+        if (!correctDistribution(effective, T, result, st.correctionGamma))
             break;
-        const double eps = 0.02 * sumT / double(T.v.size());
-        Raster ratio(T.nx, T.ny);
-        for (std::size_t c = 0; c < T.v.size(); ++c)
-            ratio.v[c] = (T.v[c] + eps) / (result.v[c] * sumT / sumR + eps);
-        ratio = blurred(ratio, 0.7);
-        for (std::size_t c = 0; c < T.v.size(); ++c)
-            effective.v[c] *= std::pow(std::clamp(ratio.v[c], 0.25, 4.0), st.correctionGamma);
     }
 
     // 12: the report.

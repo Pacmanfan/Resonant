@@ -1,0 +1,171 @@
+{
+ "format": "resonant.caustic-design",
+ "version": 1,
+ "id": "e-chromatic-caustics",
+ "name": "Sculpting Light E: chromatic and multispectral caustics",
+ "kind": "refractive",
+ "ambient": "air",
+ "source": {
+  "id": "sun",
+  "name": "Sunlight, designed at 550 nm",
+  "kind": "sun",
+  "power": 1.0,
+  "spectrum": {
+   "kind": "monochromatic",
+   "wavelength": 5.5e-07
+  },
+  "direction": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ]
+ },
+ "element": {
+  "type": "plate",
+  "id": "lens",
+  "name": "PMMA plate, 100 x 100 x 5 mm",
+  "medium": "pmma",
+  "center": [
+   0,
+   0,
+   0
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.1,
+  "height": 0.1,
+  "thickness": 0.005
+ },
+ "target": {
+  "id": "screen",
+  "name": "Matte white screen, 300 x 300 mm, 0.5 m behind the plate",
+  "surface": {
+   "shape": "plane",
+   "center": [
+    0,
+    0,
+    0.5
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "width": 0.3,
+   "height": 0.3
+  },
+  "absorbs": true
+ },
+ "distribution": {
+  "kind": "svg",
+  "path": "assets/resonant-logo.svg",
+  "margin": 0.04,
+  "processing": {
+   "blur": 0.5,
+   "floor": 0.03
+  }
+ },
+ "settings": {
+  "fidelity": "standard",
+  "corrections": 2
+ },
+ "chromatic": {
+  "wavelengths": [
+   6.3e-07,
+   5.32e-07,
+   4.5e-07
+  ],
+  "whiteSpectrum": {
+   "kind": "blackbody",
+   "temperature": 5778.0,
+   "minWavelength": 3.8e-07,
+   "maxWavelength": 7.8e-07
+  },
+  "bands": 16,
+  "variants": [
+   {
+    "id": "fused-silica",
+    "name": "Fused silica: weak dispersion",
+    "patch": {
+     "element": {
+      "medium": "fused-silica",
+      "name": "Fused silica plate, 100 x 100 x 5 mm"
+     }
+    }
+   },
+   {
+    "id": "n-bk7",
+    "name": "N-BK7 crown glass: weak dispersion",
+    "patch": {
+     "element": {
+      "medium": "n-bk7",
+      "name": "N-BK7 plate, 100 x 100 x 5 mm"
+     }
+    }
+   },
+   {
+    "id": "polycarbonate",
+    "name": "Polycarbonate: strong dispersion",
+    "patch": {
+     "element": {
+      "medium": "polycarbonate",
+      "name": "Polycarbonate plate, 100 x 100 x 5 mm"
+     }
+    }
+   },
+   {
+    "id": "unit-magnification",
+    "name": "PMMA, a 100 mm screen: the picture the plate's own size",
+    "patch": {
+     "target": {
+      "name": "Matte white screen, 100 x 100 mm, 0.5 m behind the plate",
+      "surface": {
+       "width": 0.1,
+       "height": 0.1
+      }
+     }
+    }
+   },
+   {
+    "id": "deflected-polycarbonate",
+    "name": "Polycarbonate, the picture moved 150 mm sideways: dispersion spreads the colours apart",
+    "patch": {
+     "element": {
+      "medium": "polycarbonate",
+      "name": "Polycarbonate plate, 100 x 100 x 5 mm"
+     },
+     "target": {
+      "name": "Matte white screen, 100 x 100 mm, 0.5 m behind and 150 mm beside the plate",
+      "surface": {
+       "center": [
+        0.15,
+        0,
+        0.5
+       ],
+       "width": 0.1,
+       "height": 0.1
+      }
+     }
+    }
+   }
+  ]
+ }
+}

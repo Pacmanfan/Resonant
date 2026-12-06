@@ -1,9 +1,9 @@
 # Computational optics — Sculpting Light
 
-**Owner of:** `RES-COPT-001..020`
+**Owner of:** `RES-COPT-001..024`
 **Source:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt: eight computational optics demonstrations). Its phases, REQ-CHAT-20261206-002..010, extend this document.
 **Decisions:** ADR-000336
-**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2)
+**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2); `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (several illuminations, wavelength-dependent optics and demonstrations D–E, phase 3)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 Resonant traces light from stated sources through refracting and reflecting surfaces
@@ -297,3 +297,78 @@ The computations of Sculpting Light A–C are example specifications in
 Their Demo Studio demonstrations, views and interaction are phase 5
 (REQ-CHAT-20261206-007).
 *Verification:* `OpticsDemonstrations.*` (REQ-CHAT-20261206-003).
+
+### RES-COPT-021 — One element, several illuminations
+
+A multi-condition design (`resonant.multi-condition-design` version 1) names one element,
+one screen and several illumination conditions. Each condition has its own source and
+target picture, and a weight. The element's aperture is divided into bands, one per
+condition, with widths in proportion to the weights. Each band is designed for its
+condition. Under condition k, band k draws picture k on the screen. The other bands,
+designed for other light, throw their pictures aside.
+
+The optimization is joint. Every round traces the one assembled element under every
+condition. Each condition's error against its target, cross-talk included, corrects its
+band. The round with the best weighted score is kept. The design reports, for every
+condition:
+- its picture;
+- the normalized cross-correlation of that picture with every target (the separation
+  matrix), beside the targets' own similarity;
+- its efficiency;
+- for a collimated or sun source, the share of its light on the screen that comes from
+  its own band.
+
+The transition between consecutive conditions is traced at intermediate illuminations,
+on the screen and on a wider view. The bound on resolvable cells, Δtan θ / (2α) for a
+source of angular radius α, is reported for every pair of neighbouring conditions.
+Nothing is swapped: every picture is the one element traced under that light. With
+`joint: false` each band is corrected alone, for comparison.
+*Verification:* `OpticsMultiCondition.*` (REQ-CHAT-20261206-004).
+
+### RES-COPT-022 — Chromatic analysis
+
+A designed element is traced at each of several wavelengths. Its medium's dispersion
+n(λ) refracts each wavelength by its own Snell's law. For each wavelength the analysis
+gives:
+- the picture under the design's source and its comparison with the target;
+- the efficiency;
+- the centroid and rms size of the image of a collimated beam, on a detector large
+  enough that nothing is clipped.
+
+The sizes against the reference wavelength's are the chromatic scale. Their spread is
+the lateral colour, and the largest distance between centroids is the centroid spread.
+Both are checked against a prediction by Snell's law alone, which does not use the
+tracer. The medium's Abbe number is reported. A mirror has no chromatic scale. A study
+(`chromatic` block of a caustic design) repeats the design and the analysis for
+variants of the design, each a JSON merge patch (medium, screen size, position).
+*Verification:* `OpticsSpectral.APrismDispersesAsSellmeierPredicts`, `OpticsSpectral.LateralColourFollowsTheAbbeNumberAndItsPrediction`, `OpticsSpectral.AMirrorHasNoLateralColour`, `OpticsSpectral.TheScreensSizeAndPositionChangeTheColourSeparation` (REQ-CHAT-20261206-004).
+
+### RES-COPT-023 — Multispectral simulation and colour
+
+A source with a broad spectrum traces each ray at its own wavelength. A target records
+the power in stated wavelength bands beside the total, and the bands sum to it.
+Colour is calculated from the spectrum:
+- CIE 1931 colour matching (a published analytic fit);
+- XYZ to linear sRGB (D65);
+- colours outside the gamut desaturated, never clipped;
+- white balanced to the source.
+
+A picture under white light is the bands' colours summed per cell. A picture from
+monochromatic channels uses each channel's wavelength.
+*Verification:* `OpticsSpectral.ColourMatchingGivesTheHuesOfSpectralLines`, `OpticsSpectral.BandPowersSumToTheTotalAndSpreadAsAPrismSpectrum`, `OpticsSpectral.WhiteLightKeepsTheDesignAndShowsItsColourFringes` (REQ-CHAT-20261206-004).
+
+### RES-COPT-024 — Demonstrations D and E: the designs
+
+The computations of Sculpting Light D and E are example specifications in
+`examples/optics`, designed and validated by the tests:
+- **D, angular multiplexing.** One aluminium mirror shows RESONANT, a symbol and LIGHT
+  for the sun at three positions 15° (one hour) apart. Each picture matches its own
+  target best. The transition is traced, and the achievable separation is documented.
+- **E, chromatic and multispectral caustics.** A PMMA plate's logo is traced in red,
+  green and blue and in sunlight. The lateral colour is measured against Snell's law
+  for four media, against the screen's size, and with the picture deflected sideways.
+  The geometries that reduce the separation are named. Wavelength-selective targets
+  are explored, and the result is stated with its limit. No diffraction is claimed.
+
+Their Demo Studio demonstrations are phase 5 (REQ-CHAT-20261206-007).
+*Verification:* `OpticsMultiCondition.TheMirrorShowsEachConditionsOwnPicture`, `OpticsSpectral.*` (REQ-CHAT-20261206-004).

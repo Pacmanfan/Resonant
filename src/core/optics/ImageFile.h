@@ -1,8 +1,9 @@
 // Images and font files for targets and reports (REQ-CHAT-20261206-003, RES-COPT-016, RES-COPT-019).
 //
 // Reading: PNG, JPEG, BMP, TGA, GIF (first frame), PSD (composite), HDR and PNM through stb_image
-// (MIT; third_party/stb). Writing: PNG through stb_image_write. Text in a TrueType font through
-// stb_truetype. Rasters here have y up: row 0 is the bottom of the picture.
+// (MIT; third_party/stb). Writing: PNG through stb_image_write: grey, colour (REQ-CHAT-20261206-004)
+// and diverging pictures. Text in a TrueType font through stb_truetype. Rasters here have y up:
+// row 0 is the bottom of the picture.
 #pragma once
 #include "foundation/Result.h"
 #include "optics/VectorRaster.h"
@@ -26,6 +27,8 @@ Result<ColorImage> decodeImage(const std::vector<std::uint8_t>& bytes, bool line
 
 // A grey picture of `values` (y up) scaled so that `white` is 1, sRGB encoded.
 Status writeGrayPng(const std::string& path, const Raster& values, double white);
+// A colour picture (linear light, y up) scaled so that `white` is 1 in each channel, sRGB encoded.
+Status writeColorPng(const std::string& path, const ColorImage& image, double white = 1.0);
 // A diverging picture (blue negative, white zero, red positive) of values in [-range, range].
 Status writeDivergingPng(const std::string& path, const Raster& values, double range);
 
