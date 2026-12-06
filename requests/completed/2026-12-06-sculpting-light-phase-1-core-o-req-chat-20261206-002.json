@@ -1,0 +1,354 @@
+{
+  "request_id": "REQ-CHAT-20261206-002",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:15-05:00",
+  "created_utc": "2026-12-06T16:52:15+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 1 \u2014 CORE OPTICAL ENGINE\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 1 \u2014 Core optical engine\n\nImplement:\n- Materials.\n- Sources.\n- Rays.\n- Reflection.\n- Refraction.\n- Target surfaces.\n- Irradiance.\n- Energy accounting.\n\nValidate fundamental physics.\n\n---\n\n## 2. Establish a unified computational optics architecture\n\nCreate a reusable computational optics subsystem integrated into the existing RESONANT architecture.\n\nAdapt names and interfaces to existing project conventions.\n\nPotential abstractions include:\n\n- OpticalMaterial\n- OpticalSource\n- OpticalRay\n- OpticalRayBundle\n- OpticalSurface\n- OpticalElement\n- OpticalScene\n- OpticalTarget\n- OpticalSimulation\n- OpticalDistribution\n- OpticalField\n- CausticSolver\n- InverseOpticalDesigner\n- OpticalOptimizationResult\n- OpticalAnalysisResult\n\nThe architecture must distinguish between:\n\n**Forward simulation:** Given a source, optical geometry, material properties, and target, calculate the resulting optical behavior.\n\n**Inverse design:** Given a desired optical outcome, calculate geometry that produces that outcome.\n\n**Analysis:** Quantify the physical and numerical properties of the result.\n\n**Visualization:** Display the calculated physics without substituting visual approximations for actual simulation results.\n\nThese must be reusable capabilities rather than demonstration-specific implementations.\n\n## 3. Core physics engine\n\nImplement the geometric-optics foundation required by all eight demonstrations.\n\nSupport:\n\n- Ray position and direction.\n- Wavelength.\n- Optical power and intensity.\n- Ray bundles.\n- Ray-surface intersection.\n- Reflection.\n- Refraction.\n- Snell's law.\n- Fresnel reflection and transmission.\n- Total internal reflection.\n- Absorption.\n- Optical path length.\n- Material interfaces.\n- Target-surface intersection.\n- Irradiance accumulation.\n- Energy accounting.\n- Spatial intensity distributions.\n\nSupport transparent, reflective, and mixed optical scenes.\n\n### Material system\n\nProvide scientifically grounded optical properties for:\n\n- Air.\n- Water.\n- Fused silica.\n- Borosilicate glass.\n- Optical glass.\n- PMMA.\n- Polycarbonate.\n- Sapphire.\n- Aluminum.\n- Polished stainless steel.\n- Gold.\n\nSupport wavelength-dependent refractive indices where relevant.\n\nDocument the provenance and applicable wavelength conditions of material data.\n\nAllow configurable material properties.\n\n### Light sources\n\nImplement:\n\n1. Directional illumination.\n2. Sunlight with finite angular extent.\n3. Point sources.\n4. Extended sources.\n5. Spotlights.\n6. LEDs.\n7. Monochromatic laser sources.\n8. Configurable multispectral sources.\n\nRepresent source angular extent and spectral characteristics.\n\nDo not assume that all sources are monochromatic, perfectly coherent, or infinitely small.\n\n### Target surfaces\n\nSupport:\n\n- Planar targets.\n- Curved targets.\n- Arbitrarily oriented surfaces.\n- Existing RESONANT geometry as projection targets.\n\nCalculate irradiance on the actual target geometry.\n\n### Numerical methods\n\nUse physically appropriate ray sampling and energy accumulation.\n\nInvestigate suitable approaches for:\n- Ray-density estimation.\n- Irradiance reconstruction.\n- Adaptive sampling.\n- Mesh-based surface mapping.\n- Numerical optimization.\n- GPU acceleration where beneficial.\n\nDocument numerical limitations and convergence behavior.\n\nDo not represent ray tracing as a complete substitute for wave optics.\n\n---\n\n# PART IV \u2014 CROSS-DEMONSTRATION PHYSICS AND ANALYSIS\n\n## 13. Shared quantitative analysis\n\nAll eight demonstrations must share common analysis capabilities.\n\nImplement:\n\n### Energy analysis\n\nTrack:\n- Incident optical power.\n- Reflected power.\n- Transmitted power.\n- Absorbed power.\n- Power reaching the target.\n- Power outside the target.\n\nAccount for numerical sampling and modeled losses.\n\n---\n\n## 19. Fundamental optical physics tests\n\nTest:\n- Snell's law.\n- Reflection angles.\n- Total internal reflection.\n- Fresnel coefficients.\n- Energy accounting.\n- Flat-plate transmission.\n- Material dispersion.\n- Ray-surface intersection.\n- Target irradiance accumulation.\n\n---\n\n# PART XI \u2014 PERFORMANCE\n\n## 21. Progressive simulation fidelity\n\nImplement configurable simulation fidelity.\n\nProvide:\n\n**Preview**\n- Low ray count.\n- Fast feedback.\n- Reduced target resolution.\n\n**Standard**\n- Moderate ray count.\n- Interactive experimentation.\n- Normal optimization.\n\n**High fidelity**\n- Higher ray count.\n- Improved irradiance reconstruction.\n- Final optimization and validation.\n\nSupport:\n- Cancellation.\n- Progress reporting.\n- Background execution.\n- Parallel processing where practical.\n- GPU acceleration where justified.\n\nDo not silently compromise physics to obtain a faster result.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-1-core-o-req-chat-20261206-002.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "b6be535855fbfbe851708910468e91be91feb9a4e6e60ce778882754e8f75437",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 1",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 1",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 1"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable computational optics subsystem integrated into the existing RESONANT architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable computational optics subsystem integrated into the existing RESONANT architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These must be reusable capabilities rather than demonstration-specific implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These must be reusable capabilities rather than demonstration-specific implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the geometric-optics foundation required by all eight demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support transparent, reflective, and mixed optical scenes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide scientifically grounded optical properties for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support wavelength-dependent refractive indices where relevant."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow configurable material properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow configurable material properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable multispectral sources."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "All eight demonstrations must share common analysis capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement configurable simulation fidelity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement configurable simulation fidelity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Normal optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Final optimization and validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 21
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 28,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000281"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "127b7a0fb645e77e33df9170e7f04002d2575ef5",
+      "at": "2026-12-06T18:27:32.660636+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md",
+        "docs/architecture/overview.md",
+        "docs/optics/OPTICAL_ENGINE.md",
+        "docs/requirements/computational_optics.md",
+        "docs/requirements/requirements.txt",
+        "evidence/VER-000287-work-000281-pass.md",
+        "evidence/VER-000287/run-20261206T131035-1882364.json",
+        "evidence/evidence.txt",
+        "evidence/gates/WORK-000281.json",
+        "src/app/MaterialsDialog.cpp",
+        "src/app/forms/MaterialsDialog.ui",
+        "src/core/foundation/Types.cpp",
+        "src/core/foundation/Types.h",
+        "src/core/materials/Material.cpp",
+        "src/core/optics/EnergyLedger.cpp",
+        "src/core/optics/EnergyLedger.h",
+        "src/core/optics/Interface.cpp",
+        "src/core/optics/Interface.h",
+        "src/core/optics/Irradiance.cpp",
+        "src/core/optics/Irradiance.h",
+        "src/core/optics/OpticalMaterialData.cpp",
+        "src/core/optics/OpticalMaterialData.h",
+        "src/core/optics/OpticalMedium.cpp",
+        "src/core/optics/OpticalMedium.h",
+        "src/core/optics/OpticalScene.cpp",
+        "src/core/optics/OpticalScene.h",
+        "src/core/optics/OpticalSource.cpp",
+        "src/core/optics/OpticalSource.h",
+        "src/core/optics/OpticalSpectrum.cpp",
+        "src/core/optics/OpticalSpectrum.h",
+        "src/core/optics/OpticalSurface.cpp",
+        "src/core/optics/OpticalSurface.h",
+        "src/core/optics/OpticsFidelity.cpp",
+        "src/core/optics/OpticsFidelity.h",
+        "src/core/optics/OpticsJob.cpp",
+        "src/core/optics/OpticsJob.h",
+        "src/core/optics/Sampling.cpp",
+        "src/core/optics/Sampling.h",
+        "src/core/optics/Tracer.cpp",
+        "src/core/optics/Tracer.h",
+        "src/core/services/ApplicationServices.cpp",
+        "tests/core/test_optics_physics.cpp",
+        "tests/core/test_optics_sources.cpp",
+        "tests/core/test_optics_tracer.cpp",
+        "tests/core/test_project.cpp",
+        "tools/check_layering.py",
+        "work/completed/WORK-000281-sculpting-light-phase-1-the-optical-engi.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T18:27:38.189973+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000281",
+        "at": "2026-12-06T18:27:22.147027+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4a54a43019353bb560fff2c082948dcf9bdf8ffce2f6aa72faa8e892223c0c2e",
+        "test_runs": [
+          "20261206T131035-1882364"
+        ]
+      }
+    ]
+  }
+}
