@@ -30,6 +30,19 @@ main.depends = core hardware render app
 core_tests.depends = core hardware gtest help
 app_tests.depends = core hardware render app gtest help
 
+# LumaForge, the standalone computational-optics application (ADR-000337): its model library,
+# its windows, its executable and its tests. It uses the core and the rendering library, never
+# the RESONANT application.
+SUBDIRS += lumaforge_model lumaforge_app lumaforge lumaforge_tests
+lumaforge_model.file = src/lumaforge/model/lumaforge_model.pro
+lumaforge_app.file = src/lumaforge/app/lumaforge_app.pro
+lumaforge.file = src/lumaforge/main/lumaforge.pro
+lumaforge_tests.file = tests/lumaforge/lumaforge_tests.pro
+lumaforge_model.depends = core
+lumaforge_app.depends = core render lumaforge_model
+lumaforge.depends = core render lumaforge_model lumaforge_app
+lumaforge_tests.depends = core render lumaforge_model lumaforge_app lumaforge gtest
+
 # The automation API (Protocol Buffers adapter, local endpoint, headless host),
 # when protoc and libprotobuf are found (protobuf.pri). The application, its
 # executable and both test programs link the adapter.

@@ -1,0 +1,147 @@
+// The guided workflow's six stage pages (REQ-CHAT-20261206-013, RES-LUMA-005, RES-LUMA-006):
+// each asks one plain question, offers presets, explains its choices and keeps the details in a
+// closed Advanced section. A page changes the project only through the controller
+// (workflow.update), and shows the project again when it changes.
+#pragma once
+
+#include "ChoiceCatalog.h"
+
+#include <QString>
+#include <QWidget>
+
+#include <nlohmann/json.hpp>
+
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+class QButtonGroup;
+class QListWidget;
+class QToolButton;
+
+namespace Ui {
+class TargetStagePage;
+class LightStagePage;
+class ProjectionStagePage;
+class DesignStagePage;
+class CalculateStagePage;
+class FabricateStagePage;
+}  // namespace Ui
+
+namespace lumaforge {
+
+class CollapsibleSection;
+class LumaProjectController;
+struct LumaProject;
+
+class StagePage : public QWidget {
+    Q_OBJECT
+public:
+    StagePage(int stage, LumaProjectController* controller, QWidget* parent = nullptr);
+    int stage() const { return stage_; }
+    // Shows the project's settings; `units` is the preferred length unit (mm, cm or m).
+    virtual void load(const LumaProject& project, const QString& units) = 0;
+    // Opens or closes the Advanced section (Advanced Mode); a page without one ignores it.
+    virtual void setAdvancedOpen(bool open);
+    CollapsibleSection* advancedSection() const { return advanced_; }
+
+protected:
+    // Frames the page: the step line, the question and the help, from the workflow's stage table.
+    void initFrame(QWidget* stepLabel, QWidget* questionLabel, QWidget* helpLabel);
+    void initAdvanced(QToolButton* toggle, QWidget* body, const QString& title);
+    // Applies settings to this page's stage (workflow.update).
+    void applySettings(const nlohmann::json& settings);
+    LumaProjectController* controller() const { return controller_; }
+    bool loading_ = false;
+
+private:
+    int stage_;
+    LumaProjectController* controller_;
+    CollapsibleSection* advanced_ = nullptr;
+};
+
+class TargetStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit TargetStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~TargetStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::TargetStagePage& ui() { return *ui_; }
+    // The import dialog's choice, replaced by the tests.
+    std::function<QString()> chooseImage;
+
+private:
+    std::unique_ptr<Ui::TargetStagePage> ui_;
+    QButtonGroup* kinds_ = nullptr;
+    double unitScale_ = 1000.0;
+};
+
+class LightStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit LightStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~LightStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::LightStagePage& ui() { return *ui_; }
+
+private:
+    std::unique_ptr<Ui::LightStagePage> ui_;
+};
+
+class ProjectionStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit ProjectionStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~ProjectionStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::ProjectionStagePage& ui() { return *ui_; }
+
+private:
+    std::unique_ptr<Ui::ProjectionStagePage> ui_;
+    double unitScale_ = 1000.0;
+};
+
+class DesignStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit DesignStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~DesignStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::DesignStagePage& ui() { return *ui_; }
+
+private:
+    std::unique_ptr<Ui::DesignStagePage> ui_;
+    CollapsibleSection* why_ = nullptr;
+};
+
+class CalculateStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit CalculateStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~CalculateStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::CalculateStagePage& ui() { return *ui_; }
+
+private:
+    std::unique_ptr<Ui::CalculateStagePage> ui_;
+};
+
+class FabricateStagePage : public StagePage {
+    Q_OBJECT
+public:
+    explicit FabricateStagePage(LumaProjectController* controller, QWidget* parent = nullptr);
+    ~FabricateStagePage() override;
+    void load(const LumaProject& project, const QString& units) override;
+    Ui::FabricateStagePage& ui() { return *ui_; }
+
+private:
+    std::unique_ptr<Ui::FabricateStagePage> ui_;
+};
+
+// Fills a list with choices (label, description below it; the id in Qt::UserRole).
+void fillChoiceList(QListWidget* list, const std::vector<Choice>& choices);
+// Selects the list's row of `id` without emitting signals.
+void selectChoice(QListWidget* list, const std::string& id);
+
+}  // namespace lumaforge

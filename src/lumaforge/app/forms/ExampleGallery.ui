@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ExampleGallery</class>
+ <widget class="QWidget" name="ExampleGallery">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1180</width><height>760</height></rect></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>40</number></property>
+   <property name="topMargin"><number>24</number></property>
+   <property name="rightMargin"><number>40</number></property>
+   <property name="bottomMargin"><number>20</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="headerLayout">
+     <item><widget class="QPushButton" name="homeButton"><property name="text"><string>&#8592; Home</string></property></widget></item>
+     <item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>20</width><height>10</height></size></property></spacer></item>
+     <item><widget class="QLabel" name="categoryLabel"><property name="text"><string>Show</string></property></widget></item>
+     <item><widget class="QComboBox" name="categoryCombo"><property name="minimumSize"><size><width>200</width><height>0</height></size></property><property name="accessibleName"><string>Category</string></property></widget></item>
+    </layout>
+   </item>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Example library</string></property></widget></item>
+   <item>
+    <widget class="QLabel" name="subtitleLabel">
+     <property name="text"><string>Each example is a complete design you can open, study and change. Opening one gives you your own copy; the original stays as it is.</string></property>
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QScrollArea" name="cardsArea">
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="cardsContainer">
+      <property name="geometry"><rect><x>0</x><y>0</y><width>1100</width><height>600</height></rect></property>
+      <layout class="QGridLayout" name="cardsLayout">
+       <property name="horizontalSpacing"><number>16</number></property>
+       <property name="verticalSpacing"><number>16</number></property>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="messageLabel">
+     <property name="wordWrap"><bool>true</bool></property>
+     <property name="text"><string notr="true"/></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

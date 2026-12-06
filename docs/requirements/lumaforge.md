@@ -113,9 +113,12 @@ the same layout is accepted). It preserves:
 - geometry exports, design revisions and notes.
 
 It records the software, algorithm, solver and material-data versions. Older schemas are
-migrated. Save, Save As, Duplicate, Import, Export, Revert to a revision and Compare
-revisions are provided. A stored design can be rerun and its new result compared with the
-stored one. The GUI session is never the only place a design exists.
+migrated; a newer schema than the program reads is refused with the reason. Every file the
+document lists carries its size and SHA-256, and a project whose listed file is missing or
+changed is refused, never read half or silently different. Save, Save As, Duplicate, Import,
+Export, Revert to a revision and Compare revisions are provided. A stored design can be rerun
+and its new result compared with the stored one. The GUI session is never the only place a
+design exists. Closing or replacing a project with unsaved changes asks first.
 *Verification:* round-trip and migration tests (phase 1, extended by each phase that adds
 content).
 
@@ -235,9 +238,11 @@ example holds:
 
 The gallery shows each example's thumbnail, name, description, difficulty, light source,
 optical type and what it teaches. An example opens as a protected copy, can be inspected,
-simulated, modified and saved as a new project. Every example is a regression test with
-versioned expected metrics and tolerances.
-*Verification:* example regression tests (phase 6).
+simulated, modified and saved as a new project; a project opened by its path from inside the
+example library is such a copy too. An example that cannot yet be made complete is listed as
+in preparation and cannot be opened. Every example is a regression test with versioned
+expected metrics and tolerances.
+*Verification:* the gallery and copy tests (phase 1); example regression tests (phase 6).
 
 ### RES-LUMA-017 — Quality levels and responsiveness
 

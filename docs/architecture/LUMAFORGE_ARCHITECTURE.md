@@ -419,6 +419,22 @@ in metres, a thickness, an aperture), so any application can use it.
 
 Each phase keeps the earlier ones working; its tests stay in the suite.
 
+**Phase 1 as delivered (REQ-CHAT-20261206-013).** The executable, the three pages (home,
+gallery, workspace), the six stage pages, preferences, the guide window and About, the package
+and its folder form, revisions and `LumaForgeService` exist as planned. Decisions taken while
+building it:
+- An imported target image is kept in the project unchanged (`target.importImage`,
+  `target/original.<ext>`); its processing is phase 3.
+- The workspace's target preview draws the user's input (text, pattern or image) with Qt and is
+  labelled as the input, never as a result. Phase 3 replaces it with the engine's target
+  distribution (REQ-003), so the preview and the design use one rasterization.
+- Steps 5 and 6 are present and say that this version cannot calculate or fabricate; nothing
+  stands in for a result.
+- The catalogue lists the prompt's eight examples as in preparation, plus `starter-luma`, a
+  starting configuration (steps 1–4 set) that is labelled as such.
+- A project opened by its path from inside the example library opens as an untitled copy, so
+  no route writes into the library.
+
 ## 10. Risks stated in advance
 
 - **The shared engine's schedule.** Phases 2–4 and 6–7 need the lead's requests 002–005.

@@ -1,0 +1,166 @@
+{
+  "format": "lumaforge-example-catalog",
+  "version": 1,
+  "examples": [
+    {
+      "id": "starter-luma",
+      "name": "Starter: LUMA in sunlight",
+      "category": "Starters",
+      "description": "A ready configuration to try the guided workflow: the word LUMA, sunlight, a flat screen 50 cm away and a clear PMMA plate. It holds no calculated design: it is a starting point, not a finished example.",
+      "difficulty": "Beginner",
+      "light": "Sunlight",
+      "opticalType": "Refractive (planned)",
+      "learn": [
+        "how the six steps fit together",
+        "what each choice means",
+        "why sunlight blurs with distance"
+      ],
+      "thumbnail": "",
+      "folder": "starter-luma",
+      "status": "available",
+      "statusNote": ""
+    },
+    {
+      "id": "light-writes-a-word",
+      "name": "Light Writes a Word",
+      "category": "Refractive image projection",
+      "description": "A clear freeform optic that projects a bold word onto a flat screen. The flagship introduction: change the text and recalculate.",
+      "difficulty": "Beginner",
+      "light": "Sunlight",
+      "opticalType": "Refractive freeform",
+      "learn": [
+        "text to target",
+        "inverse design",
+        "forward simulation",
+        "projection distance and image quality"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+    },
+    {
+      "id": "a-picture-made-of-light",
+      "name": "A Picture Made of Light",
+      "category": "Grayscale projection",
+      "description": "An optic that reproduces a grayscale image by redistributing light, and shows the limits of passive optics.",
+      "difficulty": "Intermediate",
+      "light": "White LED",
+      "opticalType": "Refractive freeform",
+      "learn": [
+        "grayscale targets",
+        "energy constraints",
+        "image similarity",
+        "contrast and sharpness"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+    },
+    {
+      "id": "the-solar-signature",
+      "name": "The Solar Signature",
+      "category": "Sunlight caustics",
+      "description": "A symbol formed by sunlight, with the sun's disc modelled as an extended source.",
+      "difficulty": "Intermediate",
+      "light": "Sunlight",
+      "opticalType": "Refractive freeform",
+      "learn": [
+        "extended sources",
+        "sun position",
+        "blur and contrast"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+    },
+    {
+      "id": "laser-light-sculptor",
+      "name": "Laser Light Sculptor",
+      "category": "Laser beam shaping",
+      "description": "A laser beam shaped into a ring or a rectangle. Geometric optics: diffraction and interference are not calculated.",
+      "difficulty": "Intermediate",
+      "light": "Laser",
+      "opticalType": "Beam shaper",
+      "learn": [
+        "wavelength and beam size",
+        "divergence",
+        "irradiance distribution"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+    },
+    {
+      "id": "the-reflective-signature",
+      "name": "The Reflective Signature",
+      "category": "Reflective design",
+      "description": "A shaped mirror that redistributes light into a recognizable pattern.",
+      "difficulty": "Intermediate",
+      "light": "Sunlight",
+      "opticalType": "Reflective freeform",
+      "learn": [
+        "reflective surfaces",
+        "incident direction",
+        "inverse design"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+    },
+    {
+      "id": "one-object-two-images",
+      "name": "One Object, Two Images",
+      "category": "Angle-dependent projection",
+      "description": "One optic, two patterns: the same geometry under two illumination directions.",
+      "difficulty": "Advanced",
+      "light": "Directional",
+      "opticalType": "Refractive freeform",
+      "learn": [
+        "multi-condition optimization"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it needs multi-condition design, so it arrives with the advanced functions (phase 7)."
+    },
+    {
+      "id": "chromatic-light",
+      "name": "Chromatic Light",
+      "category": "Spectral behaviour",
+      "description": "Different wavelengths refracted to different places: dispersion with spectral sampling, not diffraction.",
+      "difficulty": "Advanced",
+      "light": "White light",
+      "opticalType": "Refractive",
+      "learn": [
+        "dispersion",
+        "spectral sampling"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it arrives with the advanced functions (phase 7)."
+    },
+    {
+      "id": "many-places-at-once",
+      "name": "Many Places at Once",
+      "category": "Multiple focal regions",
+      "description": "Several separate lit regions from one optic, with the energy shared between them.",
+      "difficulty": "Advanced",
+      "light": "Laser",
+      "opticalType": "Refractive freeform",
+      "learn": [
+        "multi-target design",
+        "energy distribution"
+      ],
+      "thumbnail": "",
+      "folder": "",
+      "status": "in-preparation",
+      "statusNote": "In preparation: it arrives with the advanced functions (phase 7)."
+    }
+  ]
+}

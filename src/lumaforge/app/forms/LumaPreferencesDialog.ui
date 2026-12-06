@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LumaPreferencesDialog</class>
+ <widget class="QDialog" name="LumaPreferencesDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>480</height></rect></property>
+  <property name="windowTitle"><string>LumaForge Preferences</string></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="generalTab">
+      <attribute name="title"><string>General</string></attribute>
+      <layout class="QFormLayout" name="generalLayout">
+       <item row="0" column="0"><widget class="QLabel" name="themeLabel"><property name="text"><string>Theme</string></property></widget></item>
+       <item row="0" column="1"><widget class="QComboBox" name="themeCombo"><property name="accessibleName"><string>Theme</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="unitsLabel"><property name="text"><string>Length units</string></property></widget></item>
+       <item row="1" column="1"><widget class="QComboBox" name="unitsCombo"><property name="accessibleName"><string>Length units</string></property></widget></item>
+       <item row="2" column="1"><widget class="QCheckBox" name="advancedCheck"><property name="text"><string>Advanced Mode: open the Advanced sections of every step</string></property></widget></item>
+       <item row="3" column="0"><widget class="QLabel" name="recentLabel"><property name="text"><string>Recent projects kept</string></property></widget></item>
+       <item row="3" column="1"><widget class="QSpinBox" name="recentSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>50</number></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="defaultsTab">
+      <attribute name="title"><string>New designs</string></attribute>
+      <layout class="QFormLayout" name="defaultsLayout">
+       <item row="0" column="0"><widget class="QLabel" name="defaultLightLabel"><property name="text"><string>Light</string></property></widget></item>
+       <item row="0" column="1"><widget class="QComboBox" name="defaultLightCombo"><property name="accessibleName"><string>Default light</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="defaultMaterialLabel"><property name="text"><string>Material</string></property></widget></item>
+       <item row="1" column="1"><widget class="QComboBox" name="defaultMaterialCombo"><property name="accessibleName"><string>Default material</string></property></widget></item>
+       <item row="2" column="0"><widget class="QLabel" name="defaultProjectionLabel"><property name="text"><string>Projection</string></property></widget></item>
+       <item row="2" column="1"><widget class="QComboBox" name="defaultProjectionCombo"><property name="accessibleName"><string>Default projection</string></property></widget></item>
+       <item row="3" column="0"><widget class="QLabel" name="defaultDistanceLabel"><property name="text"><string>Distance (m)</string></property></widget></item>
+       <item row="3" column="1"><widget class="QDoubleSpinBox" name="defaultDistanceSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>1000</double></property><property name="singleStep"><double>0.1</double></property></widget></item>
+       <item row="4" column="0"><widget class="QLabel" name="defaultSizeLabel"><property name="text"><string>Image width (m)</string></property></widget></item>
+       <item row="4" column="1"><widget class="QDoubleSpinBox" name="defaultSizeSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>1000</double></property><property name="singleStep"><double>0.05</double></property></widget></item>
+       <item row="5" column="0"><widget class="QLabel" name="defaultQualityLabel"><property name="text"><string>Quality</string></property></widget></item>
+       <item row="5" column="1"><widget class="QComboBox" name="defaultQualityCombo"><property name="accessibleName"><string>Default quality</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="foldersTab">
+      <attribute name="title"><string>Folders</string></attribute>
+      <layout class="QFormLayout" name="foldersLayout">
+       <item row="0" column="0"><widget class="QLabel" name="projectFolderLabel"><property name="text"><string>Projects</string></property></widget></item>
+       <item row="0" column="1">
+        <layout class="QHBoxLayout" name="projectFolderRow">
+         <item><widget class="QLineEdit" name="projectFolderEdit"><property name="accessibleName"><string>Project folder</string></property></widget></item>
+         <item><widget class="QPushButton" name="projectFolderButton"><property name="text"><string>Choose...</string></property></widget></item>
+        </layout>
+       </item>
+       <item row="1" column="0"><widget class="QLabel" name="examplesFolderLabel"><property name="text"><string>Example library</string></property></widget></item>
+       <item row="1" column="1">
+        <layout class="QHBoxLayout" name="examplesFolderRow">
+         <item><widget class="QLineEdit" name="examplesFolderEdit"><property name="accessibleName"><string>Example library folder</string></property></widget></item>
+         <item><widget class="QPushButton" name="examplesFolderButton"><property name="text"><string>Choose...</string></property></widget></item>
+        </layout>
+       </item>
+       <item row="2" column="1"><widget class="QLabel" name="foldersNote"><property name="text"><string>Leave a folder empty to use the standard one.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="computeTab">
+      <attribute name="title"><string>Computation</string></attribute>
+      <layout class="QFormLayout" name="computeLayout">
+       <item row="0" column="0"><widget class="QLabel" name="computeLabel"><property name="text"><string>Compute on</string></property></widget></item>
+       <item row="0" column="1"><widget class="QComboBox" name="computeCombo"><property name="accessibleName"><string>Compute device</string></property></widget></item>
+       <item row="1" column="1"><widget class="QLabel" name="computeNote"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="loggingTab">
+      <attribute name="title"><string>Logging</string></attribute>
+      <layout class="QFormLayout" name="loggingLayout">
+       <item row="0" column="0"><widget class="QLabel" name="logLevelLabel"><property name="text"><string>Detail</string></property></widget></item>
+       <item row="0" column="1"><widget class="QComboBox" name="logLevelCombo"><property name="accessibleName"><string>Log detail</string></property></widget></item>
+       <item row="1" column="1"><widget class="QCheckBox" name="logToFileCheck"><property name="text"><string>Write a log file</string></property></widget></item>
+       <item row="2" column="1"><widget class="QLabel" name="logFileLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="buttonsLayout">
+     <item><widget class="QPushButton" name="resetButton"><property name="text"><string>Restore defaults</string></property></widget></item>
+     <item><widget class="QDialogButtonBox" name="buttonBox"><property name="standardButtons"><set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection><sender>buttonBox</sender><signal>accepted()</signal><receiver>LumaPreferencesDialog</receiver><slot>accept()</slot></connection>
+  <connection><sender>buttonBox</sender><signal>rejected()</signal><receiver>LumaPreferencesDialog</receiver><slot>reject()</slot></connection>
+ </connections>
+</ui>
