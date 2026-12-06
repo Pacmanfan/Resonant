@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261206-012",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:17:02-05:00",
+  "created_utc": "2026-12-06T18:17:02+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# MAJOR PROJECT IMPLEMENTATION PROMPT\n# LUMAFORGE \u2014 STANDALONE COMPUTATIONAL OPTICS APPLICATION\n## A RESONANT Ecosystem Application\n### Shape Light. Create Form.\n\n---\n\n# 1. MISSION\n\nCreate **LumaForge**, a standalone application within the RESONANT ecosystem dedicated to computational optical design, image and pattern projection, inverse optical engineering, simulation, and physical geometry generation.\n\nLumaForge allows a user to describe a desired optical result and calculate the physical optical assembly that can produce it.\n\nThe user should be able to:\n\n1. Upload an image, enter text, or create a pattern.\n2. Choose the desired projection behavior.\n3. Select a light source, such as sunlight, laser, flashlight, LED, or ambient illumination.\n4. Define where the light should be projected and at what distance.\n5. Select an optical material or use a predefined material.\n6. Have LumaForge calculate an optical geometry.\n7. Simulate the resulting optical behavior.\n8. Compare the actual predicted projection against the intended target.\n9. Refine and optimize the design.\n10. Generate physical geometry suitable for either direct negative-mold printing or positive-master-then-mold fabrication.\n\nThe application must be approachable to someone without an optics background while providing a serious scientific and engineering environment underneath.\n\n**This is not a conventional lens-design application with a complicated professional interface. It is a guided optical creation tool backed by a sophisticated computational optics engine.**\n\nThe initial user experience should be simple, visually engaging, and guided. Advanced optical parameters, optimization controls, scientific diagnostics, and engineering settings should exist but remain hidden or minimized until requested.\n\n---\n\n# 2. PRODUCT IDENTITY AND ARCHITECTURE\n\n## 2.1 Application name\n\n**LumaForge**\n\nFull identity:\n\n**LumaForge \u2014 Computational Optical Design by RESONANT**\n\nTagline:\n\n**Shape Light. Create Form.**\n\nThe application should have its own visual identity consistent with the RESONANT ecosystem.\n\nDo not make the application appear to be a generic RESONANT module or a dialog inside the existing application.\n\nIt must feel like a purpose-built product.\n\n## 2.2 Standalone application requirement\n\nLumaForge must be its own application.\n\nIt should have:\n\n- Its own executable/application entry point.\n- Its own main window.\n- Its own application lifecycle.\n- Its own user preferences.\n- Its own project management.\n- Its own guided workflow.\n- Its own example library.\n- Its own application documentation.\n- Its own application branding.\n- Its own independent launch experience.\n\nIt must be possible to launch LumaForge without opening the main RESONANT application.\n\nHowever, LumaForge is part of the RESONANT ecosystem and should reuse appropriate existing RESONANT libraries.\n\n## 2.3 Shared library architecture\n\nAudit the existing RESONANT codebase before designing the integration.\n\nIdentify reusable capabilities including:\n\n- Optical and electromagnetic simulation infrastructure.\n- Geometry and mesh representations.\n- Material definitions.\n- Field and ray visualization.\n- OpenGL rendering.\n- Numerical optimization.\n- Image processing.\n- Scientific data structures.\n- Project packaging.\n- Serialization.\n- Protobuf APIs.\n- Automation interfaces.\n- Logging and diagnostics.\n- Existing GUI components and design systems.\n- Demo Studio infrastructure where reusable.\n\nReuse existing libraries instead of creating competing implementations.\n\nDo not fork or duplicate RESONANT functionality unnecessarily.\n\nLumaForge should have a clear application layer that consumes shared scientific and engineering libraries through well-defined interfaces.\n\nIf existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components.\n\nThe architecture should support future applications in the RESONANT ecosystem.\n\n## 2.4 Independent application, shared ecosystem\n\nMaintain clear boundaries:\n\n**LumaForge owns:**\n- User workflows.\n- Optical design projects.\n- Optical assembly editing.\n- Guided design experiences.\n- Optical-specific presets and examples.\n- Application preferences.\n- Optical project management.\n- Optical geometry generation workflows.\n\n**RESONANT shared libraries own:**\n- Reusable simulation infrastructure.\n- Common geometry and material infrastructure.\n- Numerical and optimization services.\n- Shared rendering infrastructure.\n- Common serialization and messaging facilities.\n- Reusable scientific algorithms.\n\nDocument the integration boundaries.\n\nAvoid circular dependencies between LumaForge and RESONANT libraries.\n\n---\n\n# 3. PRODUCT DESIGN PHILOSOPHY\n\nThis section is critical.\n\nThe application must be designed around ease of use, not around exposing every available engineering parameter.\n\nA novice should be able to create a basic optical design without understanding:\n\n- Refractive index.\n- Snell's law.\n- Fresnel equations.\n- Ray mapping.\n- Caustics.\n- Optimization algorithms.\n- Mesh topology.\n- Irradiance distributions.\n\nThe application should handle these concepts automatically where possible.\n\n## 3.1 Progressive disclosure\n\nUse progressive disclosure throughout the application.\n\nDefault experience:\n\n- Simple language.\n- Guided workflow.\n- Sensible defaults.\n- Visual previews.\n- Minimal technical controls.\n- Clear next steps.\n- Helpful explanations.\n- Automatic parameter selection where appropriate.\n\nAdvanced experience:\n\n- Detailed optical properties.\n- Custom source distributions.\n- Material dispersion.\n- Ray counts.\n- Solver selection.\n- Optimization weights.\n- Mesh resolution.\n- Surface constraints.\n- Numerical convergence.\n- Energy analysis.\n- Sensitivity analysis.\n- Advanced export settings.\n\nAdvanced controls should be hidden behind clearly labeled expandable sections, settings panels, or an Advanced Mode.\n\nDo not clutter the initial workspace with dozens of controls.\n\n## 3.2 Avoid unnecessary modes\n\nThe user should not have to choose between numerous engineering modes just to begin.\n\nThe application should present a straightforward primary workflow:\n\n1. What do you want to create?\n2. What should illuminate it?\n3. Where should the light go?\n4. Calculate the optical design.\n5. Preview and refine.\n6. Prepare the physical geometry.\n\nAdvanced functionality should be accessible within these steps.\n\n## 3.3 Explain technical decisions\n\nWhen the application makes an automatic decision, it should be possible to understand why.\n\nExamples:\n\n- \"We selected a refractive optical element because your target is a projected image.\"\n- \"Your selected flashlight has a relatively wide beam. This may reduce image contrast.\"\n- \"The current projection distance is likely to produce a slightly blurred result with sunlight.\"\n- \"This design requires a more complex surface to reproduce the grayscale target.\"\n- \"Your selected material has no measured dispersion data. Published or estimated values are being used.\"\n\nProvide short explanations, with optional expandable technical details.\n\nNever silently substitute an approximate physical model for a more accurate one without indicating the limitation.\n\n---\n\n# 4. MAIN APPLICATION EXPERIENCE\n\nCreate a dedicated, polished main window.\n\nThe home screen should immediately communicate what LumaForge does.\n\n## 4.1 Home screen\n\nThe home screen should provide three primary actions:\n\n**Create a design**\n\nStart a new optical design from text, an image, a pattern, or a custom target.\n\n**Explore examples**\n\nBrowse included, fully functional optical designs that users can inspect, simulate, modify, and save as their own projects.\n\n**Open a project**\n\nContinue an existing optical design.\n\nAlso provide:\n\n- Recent projects.\n- Example gallery.\n- Short introduction.\n- Application version.\n- Access to settings.\n- Access to documentation.\n\nUse a visually attractive optical theme.\n\nThe interface should demonstrate the relationship between light, geometry, and projected patterns.\n\nAvoid making the home screen look like an engineering control panel.\n\n## 4.2 Guided workflow\n\nThe primary workflow should be organized into six stages.\n\n### Stage 1 \u2014 Create your target\n\nThe user can:\n\n- Upload PNG.\n- Upload JPEG.\n- Upload SVG.\n- Enter text.\n- Choose a predefined pattern.\n- Create a simple geometric target.\n- Import an existing grayscale image.\n\nImage processing controls:\n\n- Crop.\n- Resize.\n- Rotate.\n- Invert.\n- Brightness.\n- Contrast.\n- Gamma.\n- Threshold.\n- Grayscale conversion.\n- Aspect ratio.\n- Target dimensions.\n\nSupport two principal target types:\n\n**Black-and-white**\n\nBinary target with dark and bright regions.\n\n**Grayscale**\n\nContinuous intensity target representing desired relative irradiance.\n\nDo not limit targets to photographs.\n\nSupport logos, symbols, typography, geometric patterns, gradients, and custom target definitions.\n\nProvide a clear preview of the processed target.\n\n### Stage 2 \u2014 Choose your light source\n\nProvide simple source presets:\n\n- Sunlight.\n- Laser.\n- Flashlight.\n- White LED.\n- Ambient light.\n- Custom source.\n\nEach preset should provide reasonable defaults.\n\nThe user should be able to change simple properties such as:\n\n- Light color.\n- Brightness or power.\n- Direction.\n- Distance.\n- Beam size or spread.\n\nAdvanced controls should expose:\n\n- Source emitting area.\n- Angular distribution.\n- Spectral distribution.\n- Wavelength.\n- Bandwidth.\n- Divergence.\n- Coherence metadata.\n- Polarization metadata.\n- Source geometry.\n- Spatial and angular intensity distribution.\n\nThe application must model the physical distinctions between sources.\n\nDo not assume that all light sources can produce equivalent optical results.\n\nSupport multiple sources in the underlying data model, even if the initial guided workflow defaults to one source.\n\n### Stage 3 \u2014 Choose the projection\n\nProvide intuitive projection presets:\n\n- Image onto a flat screen.\n- Image onto a curved surface.\n- Image onto a custom 3D surface.\n- Circular or rectangular beam.\n- Ring or line.\n- Multiple focal regions.\n- Custom illumination pattern.\n- Reflective projection.\n\nThe user should define:\n\n- Projection distance.\n- Desired image size.\n- Projection surface.\n- Target orientation.\n- Target position.\n\nFor a simple first-time workflow, offer a distance and projected-size control with sensible defaults.\n\nAdvanced mode should allow full projection-plane geometry, surface meshes, orientation, and spatial positioning.\n\nThe same target should be reusable with different projection configurations.\n\n### Stage 4 \u2014 Choose the optical design\n\nDefault users should not have to select an optical architecture manually.\n\nLumaForge should recommend an appropriate configuration.\n\nInitial supported designs:\n\n- Single-surface freeform refractive optic.\n- Two-sided freeform refractive optic.\n- Compound optical assembly.\n- Reflective optic.\n- Multi-component optical assembly.\n\nStart with a single optical element as the default, but make the design data model capable of representing complete optical assemblies.\n\nAn assembly can contain:\n\n- Multiple components.\n- Multiple surfaces per component.\n- Different materials.\n- Relative positioning.\n- Reflective surfaces.\n- Refractive surfaces.\n- Apertures and stops.\n- Future coatings and optical structures.\n\nAdvanced users should be able to expand the assembly and inspect individual components.\n\n### Stage 5 \u2014 Calculate and preview\n\nThe application should guide the user through the calculation.\n\nShow:\n\n- Design progress.\n- Current optimization stage.\n- Estimated remaining work where meaningful.\n- Preliminary geometry.\n- Actual simulated projection.\n- Target-versus-result comparison.\n\nDo not display a decorative animation and claim that an optical calculation has completed.\n\nThe calculation must use the actual optical simulation and inverse-design infrastructure.\n\nWhen optimization completes, display:\n\n- The calculated optical object.\n- The predicted projection.\n- A quality summary.\n- Any limitations.\n- Suggested improvements.\n\n### Stage 6 \u2014 Prepare your physical object\n\nThe user selects one of two fabrication workflows.\n\n**Workflow 1: Direct negative mold**\n\n1. Generate the negative mold geometry.\n2. Add necessary mold structure.\n3. Validate the mold mesh.\n4. Export the printable geometry.\n\n**Workflow 2: Positive master and secondary mold**\n\n1. Generate positive master geometry.\n2. Prepare the master for the chosen mold workflow.\n3. Generate any necessary mold geometry or reference geometry.\n4. Validate and export the geometry.\n\nThe optical design remains authoritative.\n\nManufacturing geometry must always be derived from the optical geometry.\n\nProvide an export summary and warnings about geometric and optical surface quality.\n\nPhysical manufacturing is not the primary focus of this implementation. The application should generate geometry and support the two workflows, but detailed manufacturing process engineering, procurement, and physical laboratory procedures are separate future work.\n\n---\n\n# 5. OPTICAL PHYSICS AND SIMULATION ENGINE\n\nThe application must use real optical calculations.\n\nA visually attractive rendering is not sufficient.\n\n## 5.1 Forward optical simulation\n\nSupport:\n\n- Ray generation.\n- Ray propagation.\n- Refraction.\n- Reflection.\n- Snell's law.\n- Fresnel reflection and transmission.\n- Total internal reflection.\n- Absorption.\n- Transmission.\n- Optical path length.\n- Irradiance accumulation.\n- Energy accounting.\n- Surface intersection.\n- Multiple optical elements.\n- Multiple surfaces.\n- Arbitrary component transforms.\n\nUse physically appropriate coordinate systems and units.\n\nMaintain a clear distinction between optical simulation data and visualization data.\n\n## 5.2 Inverse optical design\n\nThe solver must calculate geometry from a target optical result.\n\nSupport:\n\n- Target irradiance mapping.\n- Ray mapping.\n- Surface reconstruction.\n- Surface regularization.\n- Geometry constraints.\n- Optimization objectives.\n- Multiple target regions.\n- Multiple source conditions.\n- Forward validation after optimization.\n\nSeparate the inverse solver from the forward simulation engine.\n\nThe inverse solver must not simply generate a surface that visually resembles the target.\n\nIt must produce an optical geometry whose forward simulation reproduces the intended behavior.\n\n## 5.3 Physics model transparency\n\nEstablish a documented capability matrix.\n\nInitial implementation should include geometric optics.\n\nClearly distinguish the following:\n\n| Capability | Initial status |\n|---|---|\n| Geometric ray tracing | Required |\n| Refraction | Required |\n| Reflection | Required |\n| Fresnel effects | Required |\n| Total internal reflection | Required |\n| Absorption/transmission | Required |\n| Extended sources | Required |\n| Wavelength-dependent material properties | Required |\n| Polarization | Extensible, implementation as appropriate |\n| Diffraction | Future wave-optics capability |\n| Interference | Future wave-optics capability |\n| Coherence effects | Future wave-optics capability |\n| Thermal effects | Future coupled-physics capability |\n\nDo not claim diffraction, interference, or laser coherence effects are simulated when only ray optics is being used.\n\n## 5.4 Source library\n\nImplement a reusable source abstraction.\n\nA source should include:\n\n- Source type.\n- Spatial geometry.\n- Emitting area.\n- Angular distribution.\n- Spectral distribution.\n- Wavelength range.\n- Power or irradiance.\n- Orientation.\n- Position.\n- Divergence.\n- Polarization metadata.\n- Coherence metadata.\n- Optional measured source data.\n\nImplement initial source presets for sunlight, laser, flashlight/LED, and ambient illumination.\n\nSunlight must be modeled as an extended angular source for realistic validation.\n\nLasers must have configurable wavelength, beam diameter, and divergence.\n\nFlashlights and LEDs must account for finite source geometry and beam distribution.\n\nAmbient illumination must be represented as a broad angular distribution.\n\nAllow users to define custom sources and save them to a source library.\n\n## 5.5 Material library\n\nCreate an optical material database.\n\nSupport:\n\n- Refractive index.\n- Wavelength-dependent refractive index.\n- Dispersion.\n- Absorption.\n- Spectral transmission.\n- Reflectivity.\n- Density.\n- Temperature-dependent data where available.\n- Anisotropy as a future extension.\n- Coatings as a future extension.\n\nInclude appropriate predefined material examples:\n\n- Air.\n- Water.\n- Fused silica.\n- Borosilicate glass.\n- Optical glass.\n- PMMA.\n- Polycarbonate.\n- Sapphire.\n- Aluminum.\n- Stainless steel.\n- Gold.\n\nFor resin casting, distinguish generic resin from characterized optical resin.\n\nAllow custom material creation.\n\nEvery material should have data provenance and indicate whether its properties are measured, manufacturer-published, or estimated.\n\n---\n\n# 6. OPTICAL ASSEMBLY AND GEOMETRY ARCHITECTURE\n\nThe central design object must be an Optical Assembly.\n\nDo not hard-code the application around one lens.\n\nAn Optical Assembly contains components.\n\nEach component can contain multiple surfaces and material definitions.\n\nDefine extensible representations for:\n\n- OpticalAssembly.\n- OpticalComponent.\n- OpticalSurface.\n- OpticalMaterial.\n- OpticalSource.\n- OpticalScene.\n- ProjectionTarget.\n- TargetDistribution.\n- RayBundle.\n- OpticalSimulation.\n- InverseDesignProblem.\n- OptimizationResult.\n- AnalysisResult.\n- GeometryExport.\n- FabricationWorkflow.\n\nUse existing RESONANT abstractions where appropriate.\n\nThe optical assembly should have a persistent identity and revision history.\n\nSupport both generated and manually edited geometry.\n\nGeometry must remain editable and inspectable.\n\nThe application should support common mesh representations and maintain numerical precision throughout transformations.\n\n---\n\n# 7. TARGET PROCESSING AND IMAGE QUALITY\n\nImplement a dedicated target-processing subsystem.\n\nA target should be represented as a desired optical distribution, not simply a bitmap.\n\nSupport:\n\n- Binary target.\n- Grayscale target.\n- Multiple target regions.\n- Image masks.\n- Geometric patterns.\n- Text outlines.\n- Custom mathematical distributions.\n- Spatial targets.\n\nSupport image normalization and configurable intensity mapping.\n\nFor grayscale targets, account for energy conservation and physically achievable irradiance distributions.\n\nDo not assume arbitrary grayscale values can be reproduced perfectly by a passive optic.\n\nProvide an achievable-target assessment.\n\nWhen a target is physically unrealistic, explain why and offer reasonable adjustments.\n\nPossible adjustments include:\n\n- Increasing optical aperture.\n- Changing projection distance.\n- Changing source.\n- Changing material.\n- Simplifying the target.\n- Reducing target resolution.\n- Changing contrast.\n\n---\n\n# 8. DESIGN OPTIMIZATION\n\nThe inverse-design system must support multiple objectives.\n\nInitial optimization objectives:\n\n- Image similarity.\n- Contrast.\n- Edge sharpness.\n- Irradiance accuracy.\n- Energy efficiency.\n- Target coverage.\n- Surface smoothness.\n- Geometric complexity.\n\nFuture objectives:\n\n- Minimum thickness.\n- Minimum number of components.\n- Robustness to alignment.\n- Robustness to source variation.\n- Manufacturing tolerance.\n- Multi-wavelength performance.\n- Multi-source performance.\n\nAllow optimization weights to be adjusted in advanced settings.\n\nThe normal user should see a few understandable choices:\n\n- Best image quality.\n- Best brightness.\n- Simplest optical object.\n- Balanced design.\n\nAdvanced users can control individual objective weights.\n\nDo not force every design to use the same optimization algorithm.\n\nCreate an extensible optimizer interface supporting future gradient-based, evolutionary, stochastic, adjoint, and hybrid methods as appropriate.\n\nThe physics engine and optimization algorithms must remain separate.\n\n---\n\n# 9. SIMULATION VISUALIZATION\n\nCreate a polished, interactive optical visualization.\n\nThe user should be able to see:\n\n- The source.\n- The optical assembly.\n- Individual optical surfaces.\n- Incident rays.\n- Refracted rays.\n- Reflected rays.\n- The target surface.\n- The projected image.\n- The irradiance distribution.\n\nProvide multiple visualization modes:\n\n1. Optical assembly view.\n2. Ray-path view.\n3. Projection view.\n4. Irradiance heatmap.\n5. Surface curvature view.\n6. Error comparison view.\n7. Energy distribution view.\n\nThe projected image must come from actual forward simulation.\n\nDo not composite the original target image onto the projection surface and present it as a simulation result.\n\nProvide a comparison between:\n\n- Desired target.\n- Actual predicted result.\n- Difference/error map.\n\nSupport interactive camera control, zoom, rotation, and component selection.\n\n---\n\n# 10. ADVANCED SETTINGS AND EXPERT CONTROLS\n\nAll advanced controls should be accessible without cluttering the default workflow.\n\nCreate dedicated expandable sections.\n\nPotential sections:\n\n**Source Settings**\n- Detailed source geometry.\n- Angular distribution.\n- Spectral distribution.\n- Divergence.\n- Polarization.\n- Coherence metadata.\n\n**Material Settings**\n- Refractive index.\n- Dispersion model.\n- Absorption.\n- Transmission.\n- Custom material data.\n\n**Solver Settings**\n- Algorithm.\n- Iteration limits.\n- Convergence tolerance.\n- Optimization weights.\n- Regularization.\n- Ray count.\n- Sampling strategy.\n\n**Geometry Settings**\n- Surface representation.\n- Mesh density.\n- Boundary constraints.\n- Thickness.\n- Curvature constraints.\n- Component count.\n\n**Simulation Settings**\n- Resolution.\n- Ray count.\n- Spectral sampling.\n- Source sampling.\n- Accuracy level.\n- CPU/GPU selection.\n\n**Fabrication Geometry**\n- Mold workflow.\n- Geometry resolution.\n- Offsets.\n- Registration features.\n- Export formats.\n\nProvide sensible defaults for every section.\n\nRemember that an advanced feature being implemented does not mean it should be visible by default.\n\n---\n\n# 11. INCLUDED EXAMPLE LIBRARY\n\nThe application must ship with at least FIVE complete, pre-generated optical design examples.\n\nThese are not screenshots or static illustrations.\n\nEach example must contain:\n\n- A saved optical project.\n- A target definition.\n- A source definition.\n- Material definitions.\n- Optical assembly geometry.\n- Projection configuration.\n- Simulation results.\n- Quality metrics.\n- A descriptive explanation.\n- Instructions for exploring and modifying it.\n\nExamples should be immediately openable and reproducible.\n\nProvide an Explore Examples gallery on the home screen.\n\nEach example should have:\n\n- Thumbnail.\n- Name.\n- Description.\n- Difficulty.\n- Light source.\n- Optical type.\n- What the user can learn.\n\nInclude the following eight examples if feasible. At minimum, complete the first five.\n\n## Example 1 \u2014 Light Writes a Word\n\n**Category:** Refractive image projection.\n\nCreate a transparent freeform optical object that projects a bold word onto a flat screen.\n\nUse a simple, high-contrast text target.\n\nDemonstrate:\n\n- Text-to-target conversion.\n- Inverse optical design.\n- Forward simulation.\n- Projection distance.\n- Image quality.\n- Geometry inspection.\n\nAllow users to change the text and recalculate the design.\n\nThis is the flagship introductory example.\n\n## Example 2 \u2014 A Picture Made of Light\n\n**Category:** Grayscale projection.\n\nCreate an optical assembly designed to reproduce a grayscale image.\n\nDemonstrate:\n\n- Grayscale target processing.\n- Irradiance redistribution.\n- Energy constraints.\n- Image similarity.\n- Contrast and sharpness.\n- Limitations of passive optics.\n\nAllow the user to replace the image and explore how target complexity affects the solution.\n\n## Example 3 \u2014 The Solar Signature\n\n**Category:** Sunlight and refractive caustics.\n\nCreate an optic that produces a recognizable image or symbol when illuminated by sunlight.\n\nDemonstrate:\n\n- Extended solar source modeling.\n- Source direction.\n- Projection distance.\n- Angular source effects.\n- Image blur and contrast.\n- Sensitivity to sun position.\n\nAllow the user to change solar incidence and observe the projection.\n\n## Example 4 \u2014 Laser Light Sculptor\n\n**Category:** Laser beam shaping.\n\nCreate an optical assembly that shapes a laser beam into a ring, rectangle, or other geometric distribution.\n\nDemonstrate:\n\n- Wavelength selection.\n- Beam diameter.\n- Divergence.\n- Optical surfaces.\n- Irradiance distribution.\n- Beam-shaping objectives.\n\nClearly indicate that the initial geometric-optics simulation does not calculate diffraction or interference patterns.\n\n## Example 5 \u2014 The Reflective Signature\n\n**Category:** Reflective optical design.\n\nCreate a reflective surface that redistributes incident light into a recognizable pattern on a target surface.\n\nDemonstrate:\n\n- Reflective surface modeling.\n- Surface geometry.\n- Incident direction.\n- Ray reflection.\n- Target irradiance.\n- Inverse design.\n\nAllow users to change the target and source direction.\n\n## Example 6 \u2014 One Object, Two Images\n\n**Category:** Angle-dependent projection.\n\nCreate one optical assembly that produces different patterns under different illumination directions.\n\nThe same geometry must be used for every illumination condition.\n\nDemonstrate multi-condition optimization.\n\nDo not substitute separate geometry or textures for the different projections.\n\n## Example 7 \u2014 Chromatic Light\n\n**Category:** Spectral behavior.\n\nCreate an optic demonstrating wavelength-dependent refraction.\n\nShow how different wavelengths produce different spatial distributions.\n\nDemonstrate dispersion and spectral sampling.\n\nClearly distinguish geometric spectral dispersion from diffraction and interference.\n\n## Example 8 \u2014 Many Places at Once\n\n**Category:** Multiple focal regions.\n\nCreate an optical assembly that produces several separate illuminated regions or focal patterns.\n\nDemonstrate multi-target optimization and energy distribution.\n\nInclude a visualization of the spatial optical distribution.\n\nDo not claim a stable volumetric image where the simulation only establishes ray density or focal concentration.\n\n## Example library requirements\n\nUsers must be able to:\n\n- Open an example.\n- Inspect its parameters.\n- Inspect the optical assembly.\n- Run its simulation.\n- Change the source.\n- Change the target.\n- Change projection distance.\n- Change material.\n- Recalculate.\n- Save a modified copy.\n\nProtect the original examples from accidental modification.\n\nExamples should also serve as automated regression tests for the optical engine.\n\n---\n\n# 12. PHYSICAL GEOMETRY GENERATION\n\nImplement the geometry generation system as a separate subsystem.\n\nIt consumes a validated optical assembly and generates derived physical geometry.\n\nSupport both workflows.\n\n## Workflow A \u2014 Direct negative mold\n\nGenerate a negative representation of the optical geometry.\n\nProvide:\n\n- Mold cavity geometry.\n- Mold base.\n- Optional walls.\n- Alignment features.\n- Registration geometry.\n- Pouring and venting provisions.\n- Mesh validation.\n- Export.\n\n## Workflow B \u2014 Positive master followed by mold\n\nGenerate:\n\n- Positive master geometry.\n- Optional master support geometry.\n- Reference geometry for secondary mold creation.\n- Optional registration features.\n- Mesh validation.\n- Export.\n\nKeep the physical optical surface geometrically traceable to the authoritative optical design.\n\nDo not introduce unreported changes to the optical surface during mold generation.\n\nProvide warnings for:\n\n- Open meshes.\n- Non-manifold geometry.\n- Self-intersections.\n- Excessive mesh density.\n- Insufficient geometric resolution.\n- Unsupported surface geometry.\n- Potentially problematic mold features.\n\nClearly distinguish geometric quality from expected optical surface quality.\n\nA valid STL is not necessarily an optically adequate surface.\n\nSupport export formats appropriate to the geometry backend, including STL, 3MF, OBJ, PLY, and STEP where supported.\n\n---\n\n# 13. DESIGN HISTORY, PROJECTS, AND REPRODUCIBILITY\n\nLumaForge projects must be first-class, self-contained design artifacts.\n\nA project should preserve:\n\n- Target image.\n- Processed target.\n- Source definitions.\n- Material definitions.\n- Optical assembly.\n- Projection configuration.\n- Solver settings.\n- Optimization history.\n- Simulation results.\n- Quality metrics.\n- Geometry exports.\n- Design revisions.\n- Notes and observations.\n\nUse a versioned project schema.\n\nSupport project migration where the schema evolves.\n\nProvide:\n\n- Save.\n- Save As.\n- Duplicate.\n- Import.\n- Export.\n- Revert to prior revision.\n- Compare revisions.\n\nUse a self-contained package format consistent with RESONANT's existing ZIP packaging conventions where appropriate.\n\nA project must be reproducible.\n\nRecord relevant software, algorithm, solver, and material-data versions.\n\nAllow a user to rerun an old design and compare its new result with the stored result.\n\nDo not make the GUI session state the sole source of design information.\n\n---\n\n# 14. EXPERIMENTAL WORKSPACE\n\nAlthough LumaForge is primarily a guided design tool, it should support serious experimentation.\n\nProvide an optional Experiment workspace.\n\nFeatures:\n\n- Design variants.\n- Parameter sweeps.\n- Side-by-side comparisons.\n- Optimization history.\n- Source variation studies.\n- Material variation studies.\n- Projection-distance sweeps.\n- Sensitivity analysis.\n- User notes.\n- Experimental observations.\n\nAllow a design to be duplicated into a new experimental branch.\n\nPreserve the original design.\n\nThe experimental workspace should remain hidden or secondary for new users.\n\n---\n\n# 15. QUANTITATIVE ANALYSIS\n\nImplement an optical analysis subsystem.\n\nReport:\n\n- Image similarity.\n- PSNR.\n- SSIM.\n- Contrast.\n- Edge sharpness.\n- Target coverage.\n- Irradiance error.\n- Energy efficiency.\n- Energy conservation.\n- Uniformity.\n- Projection distortion.\n- Geometric displacement.\n- Sensitivity to source position.\n- Sensitivity to projection distance.\n\nDo not use any single metric as the sole indicator of optical quality.\n\nProvide visual error maps and quantitative summaries.\n\nFor grayscale targets, report both global and regional intensity errors.\n\nFor binary targets, report contrast separation and edge transition quality.\n\nClearly explain metrics in plain language.\n\n---\n\n# 16. ROBUSTNESS AND FEASIBILITY\n\nInclude a basic feasibility assessment before expensive optimization.\n\nEvaluate whether the requested target is plausible given:\n\n- Source characteristics.\n- Source power.\n- Source angular extent.\n- Optical aperture.\n- Projection distance.\n- Target size.\n- Material properties.\n- Optical configuration.\n\nIdentify impossible or poorly conditioned designs.\n\nProvide helpful recommendations.\n\nExamples:\n\n- Increase the optical aperture.\n- Reduce the projection distance.\n- Simplify the image.\n- Change the source.\n- Change the material.\n- Reduce target resolution.\n- Accept lower contrast.\n\nBuild the architecture for uncertainty and tolerance analysis.\n\nFuture robustness variables should include:\n\n- Alignment errors.\n- Source-angle variation.\n- Material variation.\n- Geometry errors.\n- Projection-surface position.\n- Surface quality.\n\nDo not silently present an ideal result as a robust physical prediction.\n\n---\n\n# 17. AUTOMATION AND PROTOBUF API\n\nLumaForge must integrate with the RESONANT automation architecture.\n\nEvery meaningful application operation should be accessible through a well-defined API.\n\nThis includes:\n\n- Create project.\n- Load project.\n- Import target.\n- Process target.\n- Configure source.\n- Configure material.\n- Configure projection.\n- Create optical assembly.\n- Run forward simulation.\n- Run inverse optimization.\n- Retrieve results.\n- Analyze results.\n- Export geometry.\n- Save project.\n- Compare revisions.\n- Run examples.\n\nGUI operations should invoke the same underlying services used by automation.\n\nDo not implement a separate GUI-only optical engine.\n\nSupport programmatic creation and modification of designs.\n\nMaintain API versioning and document the available operations.\n\nThe application should eventually be usable by other RESONANT tools and autonomous engineering agents.\n\n---\n\n# 18. PERFORMANCE AND COMPUTATIONAL DESIGN\n\nSupport multiple computation quality levels.\n\n**Preview**\n\n- Lower ray count.\n- Lower target resolution.\n- Fast feedback.\n- Suitable for interactive parameter changes.\n\n**Design**\n\n- Progressive resolution.\n- Iterative optimization.\n- Improved accuracy.\n- Normal design workflow.\n\n**Validation**\n\n- High ray count.\n- Higher target resolution.\n- Extended-source sampling.\n- Spectral sampling where relevant.\n- Independent forward validation.\n- Full quantitative analysis.\n\nProvide cancellation and resumability where practical.\n\nLong-running calculations must not freeze the GUI.\n\nUse background computation and meaningful progress reporting.\n\nSupport CPU execution as a reliable baseline.\n\nProvide an extensible GPU acceleration interface.\n\nDo not introduce unnecessary hardware dependencies.\n\n---\n\n# 19. APPLICATION SETTINGS\n\nCreate a dedicated preferences interface.\n\nInclude:\n\n- Theme.\n- Recent projects.\n- Default units.\n- Default source.\n- Default material.\n- Default projection.\n- Default simulation quality.\n- CPU/GPU preferences.\n- Advanced-mode visibility.\n- Example library management.\n- Project storage.\n- Logging and diagnostics.\n\nThe default application experience should remain simple regardless of the number of available settings.\n\nAdvanced settings must not overwhelm the normal workflow.\n\n---\n\n# 20. DOCUMENTATION AND SCIENTIFIC REFERENCES\n\nCreate application-specific documentation.\n\nInclude:\n\n- Getting started.\n- Guided workflow.\n- Source guide.\n- Projection guide.\n- Material guide.\n- Optical design concepts.\n- Simulation limitations.\n- Inverse-design methodology.\n- Physical geometry export.\n- Project format.\n- API documentation.\n- Example documentation.\n\nInclude scientific references for implemented optical methods.\n\nDistinguish:\n\n- Established physics.\n- Numerical approximations.\n- Engineering assumptions.\n- Unimplemented future capabilities.\n\nDocument how the software calculates its results.\n\nDo not make unsupported claims about the physical accuracy of an optical design.\n\n---\n\n# 21. TESTING AND VALIDATION\n\nTesting is mandatory.\n\n## Unit tests\n\nTest:\n\n- Refraction.\n- Reflection.\n- Fresnel behavior.\n- Total internal reflection.\n- Absorption.\n- Material dispersion.\n- Source distributions.\n- Ray intersections.\n- Coordinate transforms.\n- Target processing.\n- Irradiance accumulation.\n- Geometry generation.\n- Project serialization.\n\n## Optical regression tests\n\nUse analytical or independently established expected results wherever possible.\n\nTest:\n\n- Flat-interface refraction.\n- Reflection from known surfaces.\n- Simple focusing geometries.\n- Energy accounting.\n- Known material behavior.\n- Source angular distributions.\n\n## Inverse-design tests\n\nFor each supported problem class:\n\n1. Define a target.\n2. Calculate an optical geometry.\n3. Run independent forward simulation.\n4. Calculate quality metrics.\n5. Verify that the design improves over its initial state.\n\nDo not accept a solver simply because it returns a geometry.\n\n## Application tests\n\nVerify:\n\n- Standalone launch.\n- Project creation.\n- Project loading.\n- Target import.\n- Source selection.\n- Guided workflow.\n- Optical optimization.\n- Simulation visualization.\n- Example exploration.\n- Example modification.\n- Geometry export.\n- Both mold workflows.\n- Save and reload.\n- Automation operations.\n\n## Example regression tests\n\nAll included examples must be reproducible.\n\nTheir expected outputs and tolerances should be versioned.\n\nAvoid relying exclusively on exact floating-point image equality. Use physically meaningful numerical tolerances.\n\n---\n\n# 22. VISUAL DESIGN AND INTERACTION QUALITY\n\nThe application should feel like a polished creative engineering tool.\n\nVisual characteristics:\n\n- Modern.\n- Clean.\n- Optical and scientific.\n- Strong visual hierarchy.\n- Generous visualization space.\n- Clear workflow progression.\n- Minimal clutter.\n- Intuitive controls.\n\nThe optical preview should be a central feature, not a tiny panel.\n\nUse accessible terminology.\n\nTechnical terminology should appear when needed, accompanied by concise explanations.\n\nMake the application usable on different desktop window sizes.\n\nUse the existing RESONANT design language where appropriate, but establish a distinct LumaForge identity.\n\nDo not compromise scientific visualization for decorative effects.\n\n---\n\n# 23. IMPLEMENTATION STRATEGY\n\nDo not attempt to implement every capability in one unstructured coding pass.\n\nUse phased implementation.\n\n## Phase 0 \u2014 Audit and architecture\n\nInspect the existing RESONANT codebase.\n\nRead all relevant architecture documentation, project instructions, build instructions, and existing subsystem implementations.\n\nIdentify reusable libraries.\n\nDocument:\n\n- Existing reusable capabilities.\n- Missing capabilities.\n- Dependency boundaries.\n- Application entry-point strategy.\n- Data model.\n- API strategy.\n- GUI strategy.\n- Testing strategy.\n\nProduce an architecture proposal and implementation plan.\n\nDo not duplicate existing functionality without justification.\n\n## Phase 1 \u2014 Standalone application foundation\n\nImplement:\n\n- LumaForge executable.\n- Main window.\n- Application identity.\n- Home screen.\n- Project management.\n- Shared-library integration.\n- Basic project format.\n- Example gallery framework.\n- Guided workflow framework.\n\nAt the end of this phase, LumaForge must launch independently of the main RESONANT application.\n\n## Phase 2 \u2014 Optical data model and forward simulation\n\nImplement:\n\n- Optical assemblies.\n- Components and surfaces.\n- Materials.\n- Sources.\n- Targets.\n- Projection geometry.\n- Ray tracing.\n- Refraction.\n- Reflection.\n- Irradiance.\n- Basic visualization.\n\nEstablish independently testable physics.\n\n## Phase 3 \u2014 Target and guided design workflow\n\nImplement:\n\n- Image import.\n- Text targets.\n- Binary targets.\n- Grayscale targets.\n- Source selection.\n- Projection configuration.\n- Material selection.\n- Guided user workflow.\n\nThe user must be able to complete the configuration without accessing advanced controls.\n\n## Phase 4 \u2014 Inverse optical design\n\nImplement:\n\n- Target mapping.\n- Surface generation.\n- Optimization.\n- Forward validation.\n- Quality analysis.\n- Design refinement.\n\nStart with the most tractable single-element refractive design.\n\nKeep the architecture extensible for compound assemblies and additional optimization methods.\n\n## Phase 5 \u2014 Geometry generation\n\nImplement:\n\n- Positive optical geometry.\n- Negative mold geometry.\n- Direct negative-mold workflow.\n- Positive-master workflow.\n- Mesh validation.\n- Export.\n\n## Phase 6 \u2014 Example library\n\nComplete at least five functional examples.\n\nPreferably deliver all eight specified examples.\n\nEnsure each is editable and reproducible.\n\n## Phase 7 \u2014 Advanced functionality\n\nImplement the highest-value advanced capabilities that fit the project scope:\n\n- Custom sources.\n- Reflective designs.\n- Curved projection surfaces.\n- Multi-condition optimization.\n- Advanced material definitions.\n- Experimental workspace.\n- Robustness analysis.\n\nProvide extension points for future wave optics.\n\n## Phase 8 \u2014 Integration and release readiness\n\nComplete:\n\n- API integration.\n- Documentation.\n- Full regression suite.\n- Application usability audit.\n- Performance audit.\n- Architecture audit.\n- Example verification.\n- Packaging and installation.\n- Independent launch verification.\n\n---\n\n# 24. ENGINEERING PROCESS REQUIREMENTS\n\nFollow the project's established engineering workflow.\n\nBefore modifying code:\n\n1. Read AGENTS.md and applicable project instructions.\n2. Audit the existing architecture.\n3. Inspect related RESONANT libraries.\n4. Identify existing implementations and reusable interfaces.\n5. Establish the intended dependency boundaries.\n6. Produce an implementation plan.\n7. Identify risks and testing requirements.\n\nDo not begin with broad speculative refactoring.\n\nPrefer small, coherent, verifiable changes.\n\nDo not replace existing infrastructure without demonstrating why it is inadequate.\n\nMaintain compatibility with existing RESONANT functionality.\n\nUse the established work-item, ADR, verification, and evidence conventions.\n\nCreate or update:\n\n- Architecture decision records.\n- Work items.\n- Verification records.\n- Test evidence.\n- Scientific documentation.\n\nEvery completed phase must have an explicit completion gate.\n\nBuild and run tests after each meaningful implementation milestone.\n\nPerform a final architecture and integration audit.\n\nCommit changes using the project's established conventions.\n\nPush only after all applicable completion gates pass.\n\nDo not claim functionality is complete unless it is implemented and verified.\n\nClearly distinguish implemented functionality from placeholders and future extensions.\n\n---\n\n# 25. ACCEPTANCE CRITERIA\n\nThe project is not complete merely because the application window opens.\n\nThe following criteria must be satisfied.\n\n## Application\n\n- LumaForge is a standalone application.\n- It launches without the main RESONANT application.\n- It uses shared RESONANT libraries appropriately.\n- It has its own identity and project management.\n- It has a polished home screen and guided workflow.\n\n## Ease of use\n\n- A new user can create a basic design without understanding optical engineering.\n- Advanced settings are hidden or minimized by default.\n- The guided workflow provides understandable feedback.\n- The application explains important physical limitations.\n\n## Optical functionality\n\n- Image and text targets work.\n- Binary and grayscale targets work.\n- Sunlight, laser, flashlight/LED, and ambient source models are available.\n- Projection configuration is independent of the target.\n- The optical engine performs actual forward simulation.\n- Inverse design generates actual optical geometry.\n- Forward simulation independently validates inverse-design results.\n\n## Geometry\n\n- Optical assemblies are represented independently of the GUI.\n- Positive geometry can be generated.\n- Negative mold geometry can be generated.\n- Both fabrication workflows are available.\n- Exported geometry passes applicable mesh validation.\n\n## Examples\n\n- At least five complete, reproducible examples ship with the application.\n- Examples can be opened, inspected, simulated, modified, and saved as new projects.\n- Examples use the actual optical engine.\n\n## Engineering\n\n- Core physics has unit tests.\n- Inverse-design behavior has regression tests.\n- Project serialization is tested.\n- Automation interfaces are documented and tested.\n- Documentation distinguishes modeled physics from future capabilities.\n- Build, test, audit, and verification evidence is available.\n\n---\n\n# 26. FINAL PRODUCT PRINCIPLE\n\nLumaForge should make a sophisticated scientific process feel approachable.\n\nA user should be able to say:\n\n\"I want this image projected onto a wall, from this distance, using sunlight.\"\n\nAnd LumaForge should help them turn that intention into:\n\n- A defined optical target.\n- A configured illumination system.\n- A calculated optical assembly.\n- A validated projection.\n- A physical geometry.\n- A reproducible engineering project.\n\nThe application should be simple on the surface and sophisticated underneath.\n\nDo not build a simplified toy that sacrifices scientific correctness.\n\nDo not build an intimidating professional optics application that requires the user to understand everything before they can create something.\n\nBuild a guided creative engineering application backed by a serious computational optics platform.\n\n**LumaForge \u2014 Shape Light. Create Form.**",
+  "file": "requests/inbox/2026-12-06-major-project-implementation-p-req-chat-20261206-012.md",
+  "attachments": [],
+  "context": "Owner message received mid-turn on 2026-12-06 while Sculpting Light Phase 1 (REQ-CHAT-20261206-002) and the demo-video voice re-render (REQ-CHAT-20261206-011) were in progress. The owner asked to add this ticket, spawn a subagent and start working on it immediately: a dedicated agent processes it in its own worktree, beginning with Phase 0 (audit and architecture). It builds on the shared optical engine src/core/optics (Sculpting Light, ADR-000336); the inverse caustic solver is Sculpting Light phase 2 (REQ-CHAT-20261206-003), owned by the lead agent, and LumaForge consumes it rather than implementing its own. The full statement is also kept in tmp/lumaforge-prompt/full.md.",
+  "text_sha256": "01b50e7e72d70f9e01b978a0553651ad2a4a1b00b47daef64ed88e878be66d9e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Generate, allows, create, providing",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create **LumaForge**, a standalone application within the RESONANT ecosystem dedicated to computational optical design, image and pattern projection, inverse optical engineering, simulation, and physi"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "allows",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge allows a user to describe a desired optical result and calculate the physical optical assembly that can produce it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Upload an image, enter text, or create a pattern."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Refine and optimize the design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate physical geometry suitable for either direct negative-mold printing or positive-master-then-mold fabrication."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "providing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must be approachable to someone without an optics background while providing a serious scientific and engineering environment underneath."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Advanced optical parameters, optimization controls, scientific diagnostics, and engineering settings should exist but remain hidden or minimized until requested."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Form.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, LumaForge is part of the RESONANT ecosystem and should reuse appropriate existing RESONANT libraries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Audit the existing RESONANT codebase before designing the integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable capabilities including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable capabilities including:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demo Studio infrastructure where reusable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing libraries instead of creating competing implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing libraries instead of creating competing implementations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introducing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If existing RESONANT functionality is insufficient, extend it through reusable interfaces rather than introducing LumaForge-specific hacks into unrelated components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture should support future applications in the RESONANT ecosystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable simulation infrastructure."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Numerical and optimization services."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable scientific algorithms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document the integration boundaries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must be designed around ease of use, not around exposing every available engineering parameter."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A novice should be able to create a basic optical design without understanding:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A novice should be able to create a basic optical design without understanding:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization algorithms."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization weights."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "want to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What do you want to create?"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What do you want to create?"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide short explanations, with optional expandable technical details."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated, polished main window."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The home screen should provide three primary actions:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Create a design**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "users can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Browse included, fully functional optical designs that users can inspect, simulate, modify, and save as their own projects."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Also provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a simple geometric target."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 5,
+        "body": 186
+      },
+      "BUG": {
+        "head": 0,
+        "body": 18
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 22
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 6
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 2
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 18
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 27
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 289,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000283"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T18:31:04.567389+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000283",
+        "at": "2026-12-06T18:30:57.542359+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261206T133031-1946686"
+        ]
+      }
+    ]
+  }
+}
