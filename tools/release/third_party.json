@@ -732,6 +732,21 @@
    ],
    "compiledInto": "bin/resonant, bin/resonant-automation, python/resonant/_resonant*.so"
   },
+  "stb": {
+   "name": "stb (stb_image, stb_image_write, stb_truetype)",
+   "license": "MIT",
+   "source": "https://github.com/nothings/stb",
+   "version": "stb_image 2.34, stb_image_write 1.19, stb_truetype 1.28 (commit 6b5799bae8a1fe3792691ef4b72ae26434c3e799)",
+   "linking": "header-only, compiled in",
+   "match": {
+    "compiledIn": true
+   },
+   "licenseFiles": [
+    "third_party/stb/LICENSE"
+   ],
+   "notes": "Unmodified; each file offers MIT or public domain (Unlicense), and Resonant uses it under the MIT License. Reads the pictures and TrueType fonts of optical target distributions and writes design pictures (REQ-CHAT-20261206-003).",
+   "compiledInto": "bin/resonant, bin/resonant-automation, python/resonant/_resonant*.so"
+  },
   "pybind11": {
    "name": "pybind11",
    "license": "BSD-3-Clause",

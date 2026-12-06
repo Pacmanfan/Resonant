@@ -1,0 +1,44 @@
+{
+  "format": "resonant.caustic-design",
+  "version": 1,
+  "id": "sculpting-light-a-refractive-typography",
+  "name": "Sculpting Light A: refractive typography",
+  "kind": "refractive",
+  "ambient": "air",
+  "source": {
+    "id": "sun",
+    "name": "Sunlight, 550 nm",
+    "kind": "sun",
+    "power": 1.0,
+    "spectrum": {"kind": "monochromatic", "wavelength": 550e-9},
+    "direction": [0, 0, 1],
+    "up": [0, 1, 0]
+  },
+  "element": {
+    "type": "plate",
+    "id": "lens",
+    "name": "PMMA plate, 100 x 100 x 5 mm",
+    "medium": "pmma",
+    "center": [0, 0, 0],
+    "normal": [0, 0, 1],
+    "up": [0, 1, 0],
+    "width": 0.1,
+    "height": 0.1,
+    "thickness": 0.005
+  },
+  "target": {
+    "id": "screen",
+    "name": "Matte white screen, 300 x 300 mm at 500 mm",
+    "surface": {"shape": "plane", "center": [0, 0, 0.5], "normal": [0, 0, -1], "up": [0, 1, 0], "width": 0.3, "height": 0.3},
+    "absorbs": true
+  },
+  "distribution": {
+    "kind": "text",
+    "text": "RESONANT",
+    "font": "builtin",
+    "weight": "bold",
+    "margin": 0.08,
+    "processing": {"floor": 0.02}
+  },
+  "settings": {"fidelity": "standard", "corrections": 2}
+}

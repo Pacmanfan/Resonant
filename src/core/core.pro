@@ -7,6 +7,8 @@ CONFIG += staticlib
 CONFIG -= qt
 
 INCLUDEPATH += $$PWD
+# stb (MIT; image and font files of optics/ImageFile.cpp only): third-party, a system directory.
+QMAKE_CXXFLAGS += -isystem $$PWD/../../third_party/stb
 SOURCES += $$files($$PWD/*.cpp, true)
 HEADERS += $$files($$PWD/*.h, true)
 

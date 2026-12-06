@@ -1,0 +1,60 @@
+{
+  "format": "resonant.caustic-design",
+  "version": 1,
+  "id": "sculpting-light-c-reflective-caustics",
+  "name": "Sculpting Light C: reflective caustic sculpture",
+  "kind": "reflective",
+  "ambient": "air",
+  "source": {
+    "id": "sun",
+    "name": "Sunlight, 550 nm, 20 degrees from the mirror's normal",
+    "kind": "sun",
+    "power": 1.0,
+    "spectrum": {"kind": "monochromatic", "wavelength": 550e-9},
+    "direction": [0, -0.3420201433, -0.9396926208],
+    "up": [0, 1, 0]
+  },
+  "element": {
+    "type": "mirror",
+    "id": "mirror",
+    "name": "Polished aluminium mirror, 100 x 100 mm",
+    "coating": "aluminium",
+    "center": [0, 0, 0],
+    "normal": [0, 0, 1],
+    "up": [0, 1, 0],
+    "width": 0.1,
+    "height": 0.1
+  },
+  "target": {
+    "id": "screen",
+    "name": "Matte white screen, 300 x 300 mm, 500 mm along the specular direction",
+    "surface": {"shape": "plane", "center": [0, -0.1710100717, 0.4698463104], "normal": [0, 0.3420201433, -0.9396926208],
+                "up": [0, 0.9396926208, 0.3420201433], "width": 0.3, "height": 0.3},
+    "absorbs": true,
+    "bands": [[400e-9, 500e-9], [500e-9, 600e-9], [600e-9, 700e-9]]
+  },
+  "selected": "word",
+  "targets": {
+    "word": {"kind": "text", "text": "LIGHT", "weight": "bold", "margin": 0.1, "processing": {"floor": 0.02}},
+    "symbol": {
+      "kind": "shapes",
+      "shapes": [
+        {"type": "ring", "center": [0, 0], "radius": 0.11, "width": 0.014},
+        {"type": "polygon", "points": [[0, 0.085], [0.0736, -0.0425], [-0.0736, -0.0425]]},
+        {"type": "polygon", "points": [[0, 0.05], [0.0433, -0.025], [-0.0433, -0.025]], "value": 0.0}
+      ],
+      "processing": {"floor": 0.02}
+    },
+    "pattern": {
+      "kind": "shapes",
+      "shapes": [
+        {"type": "radial-gradient", "center": [0, 0], "radius": 0.14, "fromValue": 1.0, "toValue": 0.15},
+        {"type": "ring", "center": [0, 0], "radius": 0.1, "width": 0.012, "value": 0.35},
+        {"type": "ring", "center": [0, 0], "radius": 0.06, "width": 0.012, "value": 0.35},
+        {"type": "disc", "center": [0, 0], "radius": 0.02, "value": 0.6}
+      ],
+      "processing": {"blur": 0.5, "floor": 0.03}
+    }
+  },
+  "settings": {"fidelity": "standard", "corrections": 2}
+}

@@ -1,9 +1,9 @@
 # Computational optics — Sculpting Light
 
-**Owner of:** `RES-COPT-001..015`
+**Owner of:** `RES-COPT-001..020`
 **Source:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt: eight computational optics demonstrations). Its phases, REQ-CHAT-20261206-002..010, extend this document.
 **Decisions:** ADR-000336
-**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1)
+**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 Resonant traces light from stated sources through refracting and reflecting surfaces
@@ -27,8 +27,9 @@ wrong corrects it.
 
 Computational optics is the domain `src/core/optics`. It has no Qt, no OpenGL and no
 other physics domain. Its mappings onto visualization, optimization and accounting
-are in `src/core/coupling`. The application, Demo Studio and the automation interface
-reach it only through `OpticsService`. There is no demonstration-only computation path.
+are in `src/core/coupling`. The RESONANT application, its Demo Studio and its
+automation interface reach it only through `OpticsService`. There is no
+demonstration-only computation path.
 *Verification:* review; `tools/check_layering.py` (the optical domain includes no other domain and none includes it; REQ-CHAT-20261206-002).
 
 ### RES-COPT-003 — Geometric optics, stated
@@ -57,7 +58,7 @@ These are four separate capabilities, each reusable outside the demonstrations:
 - **Analysis** computes metrics from forward results.
 - **Visualization** draws only what a result holds.
 
-*Verification:* review; tests from REQ-CHAT-20261206-003.
+*Verification:* review; `OpticsDemonstrations.ARefractiveTypographyProjectsAReadableResonant` (the design ends with the forward trace and compares the two; REQ-CHAT-20261206-003).
 
 ### RES-COPT-005 — Calculated, never drawn
 
@@ -120,7 +121,7 @@ Fabrication planning, suppliers, procurement and the construction of devices are
 part of this capability. Designed geometry exports through the existing STL, OBJ and
 STEP writers. A design's objective may bound slope, sag, curvature and deformation:
 this is the interface for manufacturing constraints, and it is all there is.
-*Verification:* review; tests from REQ-CHAT-20261206-003.
+*Verification:* review; `OpticsDemonstrations.SlopeAndSagLimitsAreAppliedAndReportedAndADesignCanBeCancelled` (REQ-CHAT-20261206-003).
 
 ### RES-COPT-010 — Phases as requests, earlier results kept
 
@@ -154,16 +155,19 @@ states its model with every result. The samples of ray i depend only on the seed
 
 The surfaces are:
 - planes and sphere caps (exact intersections);
-- freeform height fields (C¹ bicubic interpolation; a march and bisection);
+- freeform height fields (C¹ bicubic interpolation; a march and bisection through the
+  bounds of the interpolated surface, which rises between its nodes above the highest
+  one);
 - triangle meshes under a bounding-volume hierarchy.
 
 A plate, lens, mirror, surface or absorber is a set of boundaries, each a surface with
-a medium on either side. A medium is a catalogue entry, a library material or a
+a medium on either side. A plate's edges end where its faces meet them, so the plate is
+closed: no light is lost through it, at any shape of its faces. A medium is a catalogue entry, a library material or a
 constant. Targets record irradiance on a grid or per triangle. A scene is saved as
 `resonant.optical-scene` version 1. A scene that cannot be traced is refused with the
 reason: an unknown medium, faces that cross, a lens face smaller than its aperture, no
 source.
-*Verification:* `OpticsSurfaces.*`, `OpticsTracer.ScenesRoundTripThroughJsonAndBadOnesAreRefused` (REQ-CHAT-20261206-002).
+*Verification:* `OpticsSurfaces.*`, `OpticsTracer.ScenesRoundTripThroughJsonAndBadOnesAreRefused` (REQ-CHAT-20261206-002); `OpticsSurfaces.ARayFindsAHeightFieldWhereItRisesAboveItsHighestNode`, `OpticsSurfaces.APlanesProfileBoundsItsApertureLikeAPlatesWallMeetsItsFaces`, and no lost power in every design of `OpticsInverse.*` and `OpticsDemonstrations.*` (REQ-CHAT-20261206-003).
 
 ### RES-COPT-013 — One forward tracer
 
@@ -204,3 +208,92 @@ iterations:
 A scene may give its own numbers. No preset changes the physics, and a result states
 its preset and its numbers.
 *Verification:* `OpticsTracer.ScenesRoundTripThroughJsonAndBadOnesAreRefused`, `OpticsTracer.EveryResultStatesItsModelFidelitySeedAndUncertainty` (REQ-CHAT-20261206-002).
+
+### RES-COPT-016 — Target distributions
+
+A design aims at a target distribution: a relative irradiance on the target's grid,
+peak 1, with a mask of its bright cells (at least half the peak). It is made from:
+- text, in the built-in stroke font (light, regular, bold, black; lines centred) or a
+  named TrueType font;
+- a picture (PNG, JPEG and the other formats stb_image reads), as linear luminance or
+  one channel;
+- an SVG drawing: paths with every command, rectangles, circles, ellipses, polygons,
+  polylines, lines, groups and transforms, filled (non-zero or even-odd) or stroked.
+  What it does not read (text, gradients, clipping) is counted and reported;
+- shapes painted in order: rectangles, discs, rings, polygons, lines, Gaussian spots,
+  linear and radial gradients, checkers;
+- Gaussian points of given power, or a grid of values.
+
+The content is placed in a region of the target with a margin, contained or stretched.
+It is then processed in a stated order: invert, gamma, threshold, blur, floor,
+background. A specification that names an unknown kind, an unreadable file or font,
+or gives a dark target is refused with the reason.
+*Verification:* `OpticsTargets.*` (REQ-CHAT-20261206-003).
+
+### RES-COPT-017 — The transport map
+
+Which part of the element's aperture lights which part of the target is the L2-optimal
+transport map from the source's irradiance on the aperture to the target distribution.
+It is computed by the back-and-forth method (gradient ascent on the dual Kantorovich
+functional in the H¹ metric, one Neumann Poisson solve a step). Being the gradient of
+a convex function, it is what a smooth surface can produce. The map states its L1
+error, its iterations and whether it converged.
+*Verification:* `OpticsInverse.ThePoissonSolverInvertsTheGridLaplacianWithZeroFluxEdges`, `OpticsInverse.TheTransportMapPutsTheSourcesPowerWhereTheTargetWantsIt` (REQ-CHAT-20261206-003).
+
+### RES-COPT-018 — Refractive and reflective surfaces
+
+From the map, each node of a freeform height field gets the normal that sends its ray
+to its target point:
+- by the vector form of Snell's law (a refracting face of a plate, the light entering
+  the flat back face);
+- or by the law of reflection (a mirror).
+
+The heights are integrated from the normals in the least-squares sense, alternating
+with the rays' exit points until they agree. A slope limit is applied to the wanted
+normals, and the integrated surface's slope is measured against it. A sag limit is
+checked. Both are reported as met or not. Nodes that no refraction can serve are
+counted and reported.
+*Verification:* `OpticsInverse.SnellsLawInVectorFormRefractsAndReflectsTotally`, `OpticsInverse.AUniformTargetGivesAUniformlyLitScreenByRefractionAndByReflection`, `OpticsDemonstrations.SlopeAndSagLimitsAreAppliedAndReportedAndADesignCanBeCancelled` (REQ-CHAT-20261206-003).
+
+### RES-COPT-019 — Forward validation and the design report
+
+A design traces the flat element and the designed element with the forward tracer
+(RES-COPT-013). Up to a stated number of correction rounds then multiply the
+distribution given to the transport by the ratio of target to result. Each round is
+traced, and the best by a stated weighted score is kept. The report
+(`resonant.design-report` version 1) gives:
+- the method, the target, the source and its model;
+- the element before and after (sag, slope, thickness);
+- each forward trace with its energy ledger;
+- the comparison with the target: normalized cross-correlation, RMSE, PSNR, SSIM, the
+  share of power in the target's bright cells, and contrast;
+- the efficiency and the improvement over the flat element;
+- the convergence of every round;
+- the sampling, the constraints, the settings and the time;
+- its limitations.
+
+The comparison scales the result to the target's total, so it measures the
+distribution and not the power. A design runs with progress and can be cancelled. Its
+pictures (target, flat, designed, difference, surface) and its report can be written
+to a folder.
+*Verification:* `OpticsDemonstrations.ARefractiveTypographyProjectsAReadableResonant`, `OpticsTargets.ComparisonMetricsMeasureTheDistributionNotItsScale`, `OpticsDemonstrations.SlopeAndSagLimitsAreAppliedAndReportedAndADesignCanBeCancelled` (REQ-CHAT-20261206-003).
+
+### RES-COPT-020 — Demonstrations A, B and C: the designs
+
+The computations of Sculpting Light A–C are example specifications in
+`examples/optics`, designed and validated by the tests:
+- **A, refractive typography.** Sunlight through a PMMA plate writes RESONANT readably
+  on a screen 0.5 m away. A sun tilted by 2° moves the word by L·tan(2°) and keeps it
+  readable.
+- **B, grayscale caustics.** A public-domain portrait, a logo drawn in SVG and an
+  abstract image of several grey levels are reproduced. The result follows the levels.
+  Its power stays within the ledger. Grayscale is compared with a binary target, a
+  coarse grid with a fine one, and few rays with many.
+- **C, reflective caustics.** A metal mirror lit at 20° writes a word, a symbol and a
+  pattern. The coating's absorption is in the ledger. Aluminium, stainless steel and
+  gold are compared in power and colour. The same word made by a lens and by a mirror
+  is compared in slope.
+
+Their Demo Studio demonstrations, views and interaction are phase 5
+(REQ-CHAT-20261206-007).
+*Verification:* `OpticsDemonstrations.*` (REQ-CHAT-20261206-003).
