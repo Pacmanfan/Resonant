@@ -1183,6 +1183,14 @@ Prompt 41 (REQ-CHAT-20261129-005) is architecture and knowledge: it adds no capa
 | Demo O, the Resonant Energy Harvester: ten scenes on the workspace in Demo Studio, every number computed in the run and none in the captions, the study's report in the run folder (RES-REH-045) | 2 | simulation-based: nothing is measured |
 | REH-1 verified as an engineering system (RES-REH-046..047, REQ-CHAT-20261128-122): every item of the verification plan mapped to a test that compares with an independent value (`docs/physics/REH_1_VERIFICATION.md`); new: the transducer at open and short circuit against V = theta x / C and I = omega theta x, the coupling energy against the open and shorted resonances, the 1/L^2 and 1/sqrt(V) scaling laws, reversed poling, the damper's work, the transient independent of its step, a duct's reflection and power, a voltage limit enforced by an optimization run, an edited device surviving save and reopen, and Demo O's incident wave, ledger and optimum checked in its test | Tested | the laboratory has synthetic data only (unvalidated against experiment); no report export in the workspace itself (the reference study writes it); the harvester's laboratory files are SI only; sensitivities are not checked against a finite difference; Demo O's profile has no numerical criteria of its own (its test checks the numbers); the study's optimum is 6 % below the direct sweep's after 40 evaluations, reported, not bounded |
 
+## LumaForge — `docs/requirements/lumaforge.md`, `docs/architecture/LUMAFORGE_ARCHITECTURE.md`
+
+LumaForge, the standalone computational optical design application (ADR-000337). Each row is added by the request that delivers it (REQ-CHAT-20261206-012 and its phase requests), with its category (1 to 5).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit before the application, the architecture (its own executable and model and application libraries; one-way dependencies on the core and the renderer; the shared optical engine consumed, never duplicated; `LumaForgeService`; the `.lumaforge` package; shared `archive` and `fabrication` subsystems; the guided workflow with progressive disclosure) and the plan by phase (RES-LUMA-001..023, ADR-000337) | 3 | architecture only: no LumaForge code exists yet; its phase requests REQ-CHAT-20261206-013..020 implement it |
+
 ## Computational optics, Sculpting Light — `docs/requirements/computational_optics.md`, `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md`
 
 Each row is added by the request that delivers it (REQ-CHAT-20261206-001..010), with its category (1 to 5).

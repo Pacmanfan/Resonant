@@ -1,0 +1,437 @@
+# LumaForge — audit, architecture and plan
+
+**Status:** current (the plan before the application; each phase corrects this document when it finds it wrong)
+**Request:** REQ-CHAT-20261206-012 (the LumaForge prompt, section 23 Phase 0); its phases 1–8 are REQ-CHAT-20261206-013..020 (§9)
+**Decision:** ADR-000337
+**Requirements:** `docs/requirements/lumaforge.md` (RES-LUMA-001..023)
+**Builds on:** ADR-000336 and `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (the shared optical engine)
+
+LumaForge — *Computational Optical Design by RESONANT* — is a standalone application of the
+RESONANT ecosystem. A user describes a desired optical result (an image, a word, a pattern),
+chooses the light and where it should go, and LumaForge calculates the optical object that
+produces it, simulates it, compares the predicted projection with the intent and generates
+the geometry to make it. Its tagline is *Shape Light. Create Form.*
+
+It is simple on the surface and sophisticated underneath. The surface is LumaForge's own
+application layer. Underneath is the shared computational optics engine of RESONANT
+(`src/core/optics`, ADR-000336), which LumaForge consumes and never duplicates.
+
+## 1. Scope
+
+In scope (the prompt's sections 1–22, delivered by phases 1–8):
+- its own executable, main window, identity, preferences, projects, guided workflow, example
+  library and documentation;
+- targets as desired optical distributions (binary and grayscale images, text, patterns,
+  geometric targets) with a non-destructive processing pipeline;
+- sources, materials and projections chosen through presets, with every engine parameter
+  reachable in advanced sections;
+- the optical assembly as the central design object, compiled into the engine's scene;
+- forward simulation, inverse design, forward validation and quantitative analysis by the
+  shared engine;
+- physical geometry derived from the optical design: the positive optic, a direct negative
+  mold, a positive master with its secondary-mold references, mesh validation and export;
+- at least five complete example projects that are also regression tests;
+- an experiment workspace, automation, documentation and the release bundle.
+
+Out of scope, stated as in ADR-000336:
+- **Wave optics.** Diffraction, interference, coherence and polarization transport are not
+  modelled. LumaForge shows the physics capability matrix (§5.4) and never presents a
+  geometric result as a wave-optics one.
+- **Manufacturing process engineering.** Procurement, process parameters, laboratory
+  procedures and tooling design are excluded. LumaForge generates geometry and reports its
+  geometric and optical-surface caveats; it does not plan production.
+
+## 2. The audit
+
+Read from the code and its tests on 2026-12-06: master at 07245cc2, and the shared optical
+engine of REQ-CHAT-20261206-002 as it reached master in 127b7a0f ("Sculpting Light phase 1:
+the optical engine", documented in `docs/optics/OPTICAL_ENGINE.md`).
+
+### 2.1 Reusable capabilities
+
+| Need (prompt §2.3) | What exists | Category | LumaForge's use |
+|---|---|---|---|
+| Optical simulation | `src/core/optics` (REQ-CHAT-20261206-002): `OpticalScene` (media, elements: plate, mirror, lens, surface, absorber; sources; targets; `TraceSettings`), `compile`, the non-sequential `Tracer` (Fresnel split averaged over polarization, total internal reflection, metals by complex index, Beer–Lambert absorption, deterministic for any thread count), `IrradianceMap` with per-cell sampling error, `EnergyLedger`, recorded `PathSegment`s, `OpticsTraceJob` | existing, reusable | the only tracer LumaForge uses: every displayed projection and every validation |
+| Surfaces | `optics/OpticalSurface`: plane, spherical cap, `HeightField` (bicubic freeform), triangle mesh under a bounding-volume hierarchy; `tessellate` | existing, reusable | the assembly's surfaces; the freeform face of a designed optic |
+| Sources | `optics/OpticalSource`: directional, sun (angular disc 4.65 mrad), point, extended (Lambertian area), spotlight (cos^m), LED (emitting disc, cos^m, phosphor-white spectrum), laser (Gaussian waist, M², divergence); `optics/OpticalSpectrum` | existing, reusable | the five presets of Stage 2 are parameter sets of these kinds (§5.2) |
+| Materials | `optics/OpticalMaterialData`: a cited catalogue (air, water, fused silica, BOROFLOAT 33, N-BK7, PMMA, polycarbonate, sapphire, aluminium, stainless steel, gold) with source, dataset, conditions and wavelength range; `PhysicsDomain::Optical` property sets in `materials` with provenance | existing, reusable | the material picker and its provenance labels; custom materials are library materials |
+| Fidelity | `optics/OpticsFidelity`: Preview, Standard, High (rays, target and design resolution, iterations) | existing, reusable | LumaForge's Preview, Design and Validation quality levels |
+| Inverse design | planned in `src/core/optics` by REQ-CHAT-20261206-003: target distributions (text through a vendored TrueType reader, PNG/JPEG, SVG, geometric generators), the transport map, refractive and reflective surface construction, forward validation, the design report; multi-condition and spectral design (REQ-004); point and region targets, beam-shaping and uniformity metrics, sensitivity (REQ-005) | planned (the lead's requests) | consumed by Stages 4–5; LumaForge adds no caustic solver |
+| Geometry and mesh | `geometry/TriangleMesh` (float, display), `geometry/MeshChecks` (`checkMesh`: welding, boundary and non-manifold edges, degenerate triangles, volume; printability; ASCII STL and OBJ of a display mesh), `geometry/StepWriter` (`NamedSolid` in double precision, `isClosedSurface`, `enclosedVolume`, faceted STEP AP214, ASCII STL) | existing, needs extension | the solids of §6 are `NamedSolid`s; their STEP and ASCII STL come from `StepWriter` |
+| Physical geometry | nothing derives a solid or a mold from an optical surface; no self-intersection test, no binary STL, PLY or 3MF | missing, required | a new shared subsystem `src/core/fabrication` (§6) |
+| Rendering | `src/render`: `Renderer` (OpenGL 4.5 Core), `Camera`, `MeshLayer`, `LineLayer`, `ScalarMeshLayer`, `GridLayer`, `requiredSurfaceFormat` | existing, reusable | LumaForge's 3D views host a `render::Renderer` in their own `QOpenGLWidget` |
+| Colour maps | `visualization/ColorMap` | existing, reusable | irradiance heatmaps, error maps, curvature views |
+| Background work | `simulation/Job`, `JobManager` (Qt-free, progress, cancellation, ordered notifications); `compute/ThreadPool` | existing, reusable | every trace and design runs as a job; the GUI never blocks |
+| Optimization | `optimization` (problems, L-BFGS-B, Nelder–Mead, differential evolution, NSGA-II, sensitivity, runs) | existing, reusable | the design goals' refinement and the experiment workspace's sweeps (phases 4, 7) |
+| Serialization | `project/ProjectSerializer`: JSON with `schemaVersion`, `migrateDocument` and `MigrationSteps`, atomic save; `materialFromJson`/`toJson(Material)` | existing, reusable | the LumaForge project document uses the same migration mechanism |
+| Project packaging | a Resonant project is one JSON file; demonstration packages are folders with a SHA-256 manifest (`demo/Package`); release ZIPs are made by Python (`tools/release`); nothing in C++ reads or writes a ZIP | missing, required | a new shared ZIP container `src/core/archive` (stored entries, CRC-32, no new dependency) |
+| Automation | `services` (one implementation per operation, JSON by name, `Session`), `automation_api` (protobuf adapter keyed by method, `Struct` payloads, a local endpoint, `JsonCall`), `automation_host`, Python client, MCP tools | existing, reusable in parts | the dispatcher is bound to a Resonant `Session`; LumaForge exposes its own `LumaForgeService` (§7) through the same conventions |
+| Logging and diagnostics | `foundation/Log` (levels, categories, sinks), `compute::detectCompute()` | existing, reusable | LumaForge's log and its diagnostics page |
+| Help | `help/` (built by `tools/help/build_help.py`), `help/HelpIndex` in core, `app/HelpWindow` | existing; the window belongs to the Resonant application | LumaForge renders its own Markdown documentation (`docs/lumaforge/`) in its own viewer |
+| GUI components | `src/app` widgets (`ViewportWidget` needs `DocumentController`; `FieldImageWidget`, `ColorLegendWidget`, `PlotWidget`) | existing, bound to the Resonant application | not linked: LumaForge does not depend on `src/app` (§3.2); a shared widget library is a later extraction if both applications need the same widget |
+| Settings isolation in tests | `tests/app/main.cpp`: a private `QSettings` path per test process (RES-APP-019) | existing pattern | copied by the LumaForge test runner |
+| Demo Studio | `demo`, `app/DemoController`, the recorder | existing, reusable | not needed for the examples (they are projects); a LumaForge demonstration is possible later |
+| Release | `tools/release/build_linux_zip.sh`, `bundle_policy.json`, `validate_bundle.py`, clean-machine containers | existing, needs extension | phase 8 adds the `lumaforge` executable and its launcher to the bundle |
+
+### 2.2 Names that suggest more than they do
+
+- `manipulators/ReflectorSurface` traces sound, `electromagnetics/OpticalResonator` is a
+  paraxial mode model: neither is an optics engine (as ADR-000336 records).
+- `geometry/MeshChecks` "printability" checks a closed display mesh in single precision. It
+  does not detect self-intersections and does not know an optical surface.
+- `services::OpticsService` (REQ-CHAT-20261206-006) will serve the Resonant application's
+  project through a Resonant `Session`. It is not a general optics API for other
+  applications; the engine's own functions are (§3.3).
+
+## 3. Architecture
+
+### 3.1 Targets and directories
+
+```text
+src/lumaforge/model/   resonant_lumaforge_model  static library, no Qt: the LumaForge application model
+src/lumaforge/app/     resonant_lumaforge_app    static library, Qt Widgets: windows, pages, controllers (.ui forms)
+src/lumaforge/main/    lumaforge                 the executable
+src/core/archive/      (in resonant_core)        the ZIP container, shared
+src/core/fabrication/  (in resonant_core)        solids and molds from optical surfaces, mesh validation, writers, shared
+src/core/optics/OpticalAssembly.*                the assembly model, a new shared file in the engine's domain
+tests/lumaforge/       resonant_lumaforge_tests  model, GUI and launch tests (suite `lumaforge`)
+examples/lumaforge/    the example projects and their catalogue
+docs/lumaforge/        user and developer documentation
+```
+
+qmake builds them as sub-projects of `project.pro`, CMake as subdirectories, with the same
+source globbing as the other targets.
+
+### 3.2 Dependencies, in one direction
+
+```text
+lumaforge ─▶ resonant_lumaforge_app ─▶ resonant_lumaforge_model ─▶ resonant_core
+                       │                                              ▲
+                       └──────────────▶ resonant_render ──────────────┘
+```
+
+- Nothing in RESONANT includes LumaForge: `src/core`, `src/render`, `src/app`,
+  `src/hardware`, `src/automation_api`, `src/automation_host` and `src/python` never name
+  `src/lumaforge`.
+- `src/lumaforge/model` includes no Qt, no OpenGL and nothing of `src/render`, `src/app` or
+  `src/hardware`.
+- `src/lumaforge/app` includes nothing of `src/app` (the RESONANT application) or
+  `src/hardware`.
+- `tools/check_layering.py` checks these rules from phase 1.
+
+LumaForge therefore launches without the RESONANT application and without its libraries'
+application layer. It shares the scientific core and the renderer.
+
+### 3.3 Consuming the optical engine
+
+LumaForge calls the engine's public functions:
+- `optics::compile` and `optics::trace` (or `OpticsTraceJob`) for every forward result;
+- the design functions of REQ-CHAT-20261206-003..005 for inverse design;
+- the analysis functions for metrics;
+- the engine's file readers (REQ-003: `stb_image`, `nanosvg`, `stb_truetype`) for every
+  imported image, SVG and text target, so the GUI and automation read a file the same way
+  (ADR-000336 decision 6). Qt only displays. LumaForge's own processing pipeline (crop,
+  resize, rotate, invert, brightness, contrast, gamma, threshold) is Qt-free code in the
+  model library, applied to the decoded grid.
+
+It adds no tracer, material catalogue, source model, target rasterizer or caustic solver
+(ADR-000336's single-tracer rule, the prompt's §2.3).
+
+It does not go through `services::OpticsService`, because that service operates on a
+Resonant project in a Resonant `Session`, while LumaForge has projects of its own. Both
+are adapters of the same engine functions, so there is still one engine. ADR-000337
+records this boundary; the owner of RES-COPT-002 is asked to word that requirement as
+"the RESONANT application".
+
+What LumaForge needs and the engine lacks is added to shared libraries, never as a private
+copy:
+- the assembly model, `optics/OpticalAssembly`: components with surfaces, materials and
+  poses, compiled into an `OpticalScene`;
+- the ZIP container, `archive/ZipArchive`;
+- the physical geometry of §6, `fabrication/*`;
+- image-similarity metrics, if the engine's analysis lacks them: `optics/ImageMetrics`.
+
+When an existing engine file must change, its owner is asked (a path request); LumaForge
+works on what does not depend on it meanwhile.
+
+### 3.4 The data model
+
+The prompt's abstractions (§6), where each lives:
+
+| Prompt | Where | What it holds |
+|---|---|---|
+| OpticalAssembly | `optics/OpticalAssembly` (new, shared) | id, revision, components; compiles into `OpticalScene.elements` |
+| OpticalComponent | `optics/OpticalAssembly` | id, name, kind (plate with one or two freeform faces, mirror, lens, aperture stop), material, pose (position, orientation), surfaces, thickness, aperture |
+| OpticalSurface | `optics/OpticalSurface` (engine) | plane, sphere, height field, mesh |
+| OpticalMaterial | `optics/OpticalMaterialData`, `optics/OpticalMedium`, `materials` (engine and core) | catalogue entries with provenance; custom materials as library materials |
+| OpticalSource | `optics/OpticalSource` (engine) + `lumaforge/model/SourcePresets` | the engine's kinds; LumaForge's presets and the user's saved custom sources |
+| OpticalScene | `optics/OpticalScene` (engine) | built from a project: assembly, sources, projection target, trace settings |
+| ProjectionTarget | `optics/OpticalTarget` (engine) + `lumaforge/model/Projection` | the receiving surface and grid; LumaForge's preset, distance, size, orientation, position |
+| TargetDistribution | the engine's target distribution (REQ-003) + `lumaforge/model/TargetDefinition` | what the user gave (file, text, pattern), the processing pipeline, the processed grid, binary or grayscale, physical size |
+| RayBundle | `optics::Ray`, `optics::PathSegment` (engine) | rays and recorded paths for drawing |
+| OpticalSimulation | `optics::trace`, `OpticsTraceJob` (engine) + `lumaforge/model/SimulationRecord` | the run's settings, seed, fidelity, summary, ledger and maps, kept in the project |
+| InverseDesignProblem | the engine's design input (REQ-003) + `lumaforge/model/DesignSettings` | built from the project: target, source, projection, material, design goal and weights |
+| OptimizationResult | the engine's design report (REQ-003) | kept in the project's optimization history |
+| AnalysisResult | the engine's analysis (REQ-005) + `optics/ImageMetrics` if needed | metrics with plain-language explanations |
+| GeometryExport | `fabrication/*` (new, shared) | solids, validation reports, files |
+| FabricationWorkflow | `lumaforge/model/FabricationPlan` | the chosen workflow (direct negative mold, positive master), its settings and results |
+
+Every design object has an id, and the assembly a revision. The project, not the GUI
+session, holds the design (§4).
+
+## 4. Projects
+
+A LumaForge project is a self-contained package, `<name>.lumaforge`: a ZIP container with
+stored (uncompressed) entries, written atomically (temporary file, then rename).
+
+```text
+lumaforge.json            the project document (JSON)
+notes.md                  the user's notes and observations
+target/original.<ext>     the file the user imported, as given
+target/processed.f64      the processed target grid (little-endian doubles)
+results/<run>/...         simulation and design results (irradiance maps, ledgers, reports)
+geometry/<revision>/...   designed surfaces (height grids), the assembly at each revision
+exports/...               generated physical geometry (STL, 3MF, ...)
+```
+
+The project document:
+- `format: "lumaforge-project"` and `schemaVersion`, migrated by
+  `project/ProjectSerializer`'s `migrateDocument` with LumaForge's own steps;
+- `application` (name, version), `engine` (the optics engine, the design algorithm and the
+  material catalogue versions), `project` (id, name, created, modified);
+- `workflow` (the stage reached and each stage's settings), `target`, `sources`,
+  `projection`, `materials`, `assembly`, `design` (goal, weights, solver settings);
+- `history` (simulations and optimizations), `revisions` (id, parent, time, summary, the
+  assembly's hash and the metrics' summary) and `exports`.
+
+Blobs are referenced by their path in the package and their SHA-256.
+
+The same layout as a folder is accepted too. The examples ship that way, so their changes
+are reviewable, and they open as untitled copies, so the originals are protected.
+
+Operations: New, Open, Save, Save As, Duplicate, Import (a package or a folder), Export (a
+package, a report), Revert to a revision, Compare revisions, and Rerun a stored design to
+compare its new result with the stored one.
+
+## 5. The application
+
+### 5.1 Windows and pages
+
+- **Main window** (`LumaMainWindow`): a page stack with Home, Workspace and (hidden until
+  asked for) Experiment. The window title names the project; the status bar shows the
+  quality level, the job in progress and the physics statement.
+- **Home** (`HomeScreen`):
+  - the identity: the LumaForge mark, *Shape Light. Create Form.*, a two-sentence
+    introduction;
+  - three primary actions: **Create a design**, **Explore examples**, **Open a project**;
+  - recent projects, the example gallery strip, the version, settings and documentation.
+
+  It is a product's start page, not a control panel.
+- **Example gallery** (`ExampleGallery`): a card per example with its thumbnail, name,
+  description, difficulty, light source, optical type and what it teaches. Opening one
+  makes an untitled copy.
+- **Workspace** (`DesignWorkspace`): the guided workflow.
+  - On the left, the six stages, each marked not started, current or complete.
+  - In the middle, the large preview: the target, the 3D assembly and rays, or the
+    projection.
+  - On the right, a short panel of plain choices, with labelled expandable **Advanced**
+    sections, closed by default.
+  - At the bottom, Back / Next and the explanation strip ("Why?" opens the technical
+    detail).
+- **Preferences** (`PreferencesDialog`), the prompt's §19: theme, recent projects, default
+  units, source, material, projection and quality, CPU/GPU, advanced-mode visibility, the
+  example library, project storage, logging and diagnostics.
+- **Documentation** (`DocumentationWindow`): `docs/lumaforge/` rendered from Markdown.
+
+All forms are Qt Designer `.ui` files (`src/lumaforge/app/forms`), as in the RESONANT
+application.
+
+### 5.2 The guided workflow
+
+| Stage | The user's choice | What LumaForge decides and explains |
+|---|---|---|
+| 1 Create your target | upload PNG, JPEG or SVG; enter text; a pattern; a geometric target; adjust (crop, resize, rotate, invert, brightness, contrast, gamma, threshold, grayscale, aspect ratio, size) | binary or grayscale; the achievable-target assessment |
+| 2 Choose your light | Sunlight, Laser, Flashlight, White LED, Ambient light, Custom | each preset is an engine source with stated parameters (sun: the solar disc; laser: wavelength, beam diameter, divergence; flashlight and LED: emitting disc and cos^m beam; ambient: a broad Lambertian area); multiple sources in the data model |
+| 3 Choose the projection | a preset (flat screen, curved surface, custom 3D surface, beam shapes, multiple regions, reflective) and a distance and size | the target surface and grid; the same target reused with other projections |
+| 4 Choose the optical design | usually nothing: LumaForge recommends | the architecture (single freeform refractive, two-sided, compound, reflective, multi-component) and why |
+| 5 Calculate and preview | a design goal: best image quality, best brightness, simplest object, balanced | progress by real stage, the predicted projection, the target–result comparison, metrics, limitations and suggestions |
+| 6 Prepare your physical object | direct negative mold, or positive master then mold | derived geometry, validation, warnings, export |
+
+A stage's state comes from the project (`DesignWorkflow` in the model), so the GUI and
+automation agree on what is complete.
+
+### 5.3 Progressive disclosure
+
+- Advanced sections exist for source, material, solver, geometry, simulation and
+  fabrication (the prompt's §10), with defaults. They are closed unless the user opens
+  them or turns on Advanced Mode in the preferences (off by default).
+- Technical terms appear with a one-line explanation.
+- Automatic decisions carry an explanation record: a sentence, an optional technical
+  detail, and the data it rests on. The workflow shows it. For example, "Your selected
+  material has no measured dispersion data. Published or estimated values are used."
+
+### 5.4 Physics capability matrix
+
+Shown in the application (About and the Simulation settings) and in the documentation:
+
+| Capability | Status |
+|---|---|
+| Geometric ray tracing, refraction, reflection, Fresnel effects, total internal reflection, absorption and transmission, extended sources, wavelength-dependent materials | modelled by the shared engine (geometric optics of incoherent light) |
+| Polarization | Fresnel averaged over s and p; polarization metadata recorded, not transported |
+| Diffraction, interference, coherence effects | not modelled (future wave-optics capability) |
+| Thermal effects | not modelled (future coupled-physics capability) |
+
+### 5.5 Identity and theme
+
+LumaForge has its own name, mark, colours and settings identity:
+- `QCoreApplication` organization "Resonant", application "LumaForge", so the settings file
+  is LumaForge's own.
+- A dark optical theme: a deep blue-black ground, cyan and warm-white light accents, and
+  generous preview space. A light theme is a preference.
+
+The RESONANT design language is kept where it helps: Fusion style, the scientific colour
+maps and the units display. Decorative effects never replace a scientific view. The mark
+on the home screen is a logo, not a simulation, and is never presented as one.
+
+### 5.6 Visualization
+
+Seven views of the prompt's §9:
+- optical assembly;
+- ray paths (recorded `PathSegment`s);
+- projection (the simulated irradiance as an image);
+- irradiance heatmap with its colour scale;
+- surface curvature;
+- error comparison (target, result and difference on one scale);
+- energy distribution (the ledger).
+
+3D views draw through `src/render`. 2D views are images from the result grids through
+`visualization/ColorMap`. Each draws only what a result holds. The target is never
+composited onto the projection surface as a result.
+
+### 5.7 Computation
+
+- **Quality levels.** Preview, Design and Validation map onto the engine's Preview,
+  Standard and High fidelity. Validation also samples the extended source and the
+  spectrum and runs the independent forward validation.
+- **Jobs.** Every trace and design is a `Job` on a `JobManager`, with progress by real
+  stage and cancellation; the GUI is never blocked.
+- **Compute.** The CPU is the baseline. A GPU backend is an interface for later; the
+  preferences show what `compute::detectCompute()` finds and use the CPU.
+
+## 6. Physical geometry (`src/core/fabrication`)
+
+A shared, Qt-free subsystem. It takes a validated optical description and derives solids;
+the optical design stays authoritative. It includes no physics domain: LumaForge maps an
+assembly's component onto its input (a plate with a freeform face given as a height grid
+in metres, a thickness, an aperture), so any application can use it.
+
+- **Positive optic:** the closed solid of the component in double precision
+  (`geometry::NamedSolid`). The freeform face is sampled on the design grid, unchanged.
+- **Workflow A, direct negative mold:**
+  - the cavity, the optic's negative, with the optical surface at its floor;
+  - a base and optional walls;
+  - alignment and registration features;
+  - a pouring opening and vents.
+- **Workflow B, positive master:**
+  - the master (the optic, optionally on a support base);
+  - reference geometry for a secondary mold (the parting plane and a mold box);
+  - optional registration features.
+- **Traceability:** a report compares the optical surface of each derived solid with the
+  design's height grid (maximum deviation, the sampling). Any intended change (an offset,
+  a draft, a shrinkage allowance) is listed. Nothing changes the optical surface
+  unreported.
+- **Validation:**
+  - open edges, non-manifold edges, degenerate triangles, orientation, enclosed volume;
+  - self-intersections, through a grid of triangle bounds;
+  - excessive density, and resolution insufficient for the surface's curvature;
+  - unsupported geometry (slopes beyond the mold's release) and mold features below a
+    minimum wall.
+
+  A valid mesh is not an optically adequate surface, and the report says both.
+- **Export:**
+  - STL, binary and ASCII;
+  - OBJ, PLY and 3MF (the 3MF core model in a stored ZIP through `archive/ZipArchive`);
+  - STEP as faceted solids through `geometry/StepWriter`.
+
+  All in millimetres in the files (3MF and STL conventions), metres in the model.
+
+## 7. Services and automation
+
+- **`LumaForgeService`** (`src/lumaforge/model`) is the one implementation of each
+  operation. It takes and returns JSON by operation name, as the RESONANT services do:
+  - create, load and save a project;
+  - import and process a target;
+  - configure the source, material and projection;
+  - create the assembly;
+  - run the forward simulation and the inverse optimization;
+  - retrieve and analyse results;
+  - export geometry;
+  - compare revisions;
+  - run the examples.
+
+  The GUI's controllers call it. There is no GUI-only path.
+- **Versioning.** The service states its API version, and every operation is documented in
+  `docs/lumaforge/API.md`.
+- **Transport (phase 8).** `proto/resonant/v1/lumaforge/lumaforge_service.proto` with
+  `google.protobuf.Struct` payloads, the RESONANT convention. It is served by the
+  LumaForge process (GUI or `lumaforge --headless`) through the automation API's transport
+  conventions, with the Python client and MCP tools beside it.
+
+## 8. Testing
+
+- **Shared additions.** Their tests sit with the core tests (`tests/core/test_archive_*.cpp`,
+  `test_fabrication_*.cpp`, `test_optical_assembly.cpp`) and use analytic expectations:
+  - the volume of a known solid;
+  - closedness of every generated solid;
+  - the traceability deviation of 0;
+  - writers that read back.
+- **LumaForge** (`tests/lumaforge`, suite `lumaforge` in `scripts/test_manifest.json`):
+  - model cases: project round trip, migration, workflow state, presets mapping onto engine
+    sources, the service's operations;
+  - GUI cases under `xvfb-run`: the home screen, the gallery, the workflow pages, advanced
+    sections hidden by default, preferences;
+  - the launch test: the built `lumaforge` executable started as its own process reaches
+    its main window and exits cleanly.
+
+  The test runner keeps its settings private (RES-APP-019's pattern).
+- **Inverse design.** For each supported problem class:
+  1. define the target;
+  2. design;
+  3. trace independently;
+  4. compute the metrics;
+  5. assert the improvement over the initial state.
+- **Examples.** Every example is a regression test, with versioned expected metrics and
+  physically meaningful tolerances, never exact image equality.
+
+## 9. Plan
+
+| Request | Phase | Delivers | Depends on | Its own acceptance |
+|---|---|---|---|---|
+| REQ-CHAT-20261206-012 | 0 | this audit and architecture, ADR-000337, RES-LUMA-001..023, the phase requests | — | review |
+| REQ-CHAT-20261206-013 | 1 | the `lumaforge` executable, main window, identity and theme, home screen, preferences, project management and the basic package (`archive/ZipArchive`), example gallery framework, guided workflow framework, documentation viewer, layering rules, the test suite | master | it launches on its own (launch test); project round trip; GUI tests |
+| REQ-CHAT-20261206-014 | 2 | `optics/OpticalAssembly`, source and projection presets, materials from the catalogue, scene building, forward simulation as a job, the 3D assembly and ray view, the irradiance view | REQ-CHAT-20261206-002 on master | presets match their stated physics; an assembly compiles and traces; a flat plate's transmission against Fresnel |
+| REQ-CHAT-20261206-015 | 3 | target import (PNG, JPEG, SVG), text and pattern targets through the engine, the processing pipeline, binary and grayscale, the achievable-target assessment, Stages 1–3 complete without advanced controls | phase 2; REQ-003's target distributions for text and SVG | processing tests; a guided configuration end to end |
+| REQ-CHAT-20261206-016 | 4 | the design run (single freeform refractive first), feasibility, design goals, progress, forward validation, metrics and comparison views, refinement | REQ-CHAT-20261206-003 | each problem class improves over its initial state by independent forward simulation |
+| REQ-CHAT-20261206-017 | 5 | `src/core/fabrication`: positive optic, both mold workflows, traceability, validation, STL/OBJ/PLY/3MF/STEP; Stage 6 | phase 2 (an assembly with a freeform face) | closed solids, zero optical-surface deviation, writers read back, both workflows from the GUI |
+| REQ-CHAT-20261206-018 | 6 | the example library (at least 1–5 of the prompt's 8; 6–8 as the engine allows) as protected projects, the gallery, example regression tests | phase 4; REQ-004/005 for 6–8 | each example reproduces its stored metrics within tolerance |
+| REQ-CHAT-20261206-019 | 7 | custom sources and materials, reflective designs, curved projection surfaces, multi-condition design, the experiment workspace, robustness analysis, wave-optics extension points | phases 4–6; REQ-004/005 | per feature |
+| REQ-CHAT-20261206-020 | 8 | the automation transport, API documentation, full documentation, the usability, performance and architecture audits, example verification, the Linux bundle with `lumaforge`, independent launch in the package lane | all | the prompt's §25 criteria, each with its evidence or its stated limitation |
+
+Each phase keeps the earlier ones working; its tests stay in the suite.
+
+## 10. Risks stated in advance
+
+- **The shared engine's schedule.** Phases 2–4 and 6–7 need the lead's requests 002–005.
+  LumaForge's phases that do not (1, 5) go first where the order allows, and a blocked
+  phase says what it waits for.
+- **Extended sources.** Sunlight's 9.3 mrad disc blurs a caustic image in proportion to the
+  projection distance. Example 3 shows it; it is not hidden.
+- **Grayscale fidelity.** A passive optic redistributes energy; it cannot create contrast
+  beyond the source's. The achievable-target assessment states the limit before a design
+  starts.
+- **Mold validity.** Steep freeform slopes can trap a cast part. The validation reports
+  slopes beyond the release angle; the optical surface is never altered to hide them.
+- **OpenGL.** The 3D views need OpenGL 4.5 Core (the renderer's requirement). The 2D views
+  and the whole workflow work without the 3D view.
+- **Package size.** Stored entries keep the container simple and dependency-free. Large
+  ray-path records are not stored, only their summaries; the maps and surfaces are.
