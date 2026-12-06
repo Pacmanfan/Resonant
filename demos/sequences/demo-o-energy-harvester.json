@@ -2,7 +2,7 @@
   "format": "resonant.demo-sequence",
   "version": 1,
   "id": "demo-o-energy-harvester",
-  "sequenceVersion": "2",
+  "sequenceVersion": "3",
   "name": "O. The Resonant Energy Harvester",
   "steps": [
     {
@@ -75,25 +75,6 @@
       "narration": "Behind the opening sits a Helmholtz resonator. A brass and ceramic cantilever closes its cavity. The air in the neck and the cantilever are coupled: they ring together, not at their own frequencies.",
       "caption": {
         "text": "The coupled device's frequency response: its power peaks and its coupled natural frequencies. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
-        "provenance": "computed"
-      }
-    },
-    {
-      "id": "conventional-scene",
-      "action": "run",
-      "description": "The sound in front of the wall and the device in a cutaway",
-      "params": {
-        "what": "harvester.scene",
-        "style": "engineering",
-        "show": [
-          "device.cutaway",
-          "acoustic.pressure"
-        ]
-      },
-      "timeoutSeconds": 120,
-      "narration": "The incident and reflected waves form a standing wave in front of the wall; the opening draws sound in and re-radiates some of it.",
-      "caption": {
-        "text": "Every dataset of the scene from one steady solution at the device's power resonance. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
         "provenance": "computed"
       }
     },
@@ -184,12 +165,52 @@
       "timeoutSeconds": 60
     },
     {
+      "id": "conventional-scene",
+      "action": "run",
+      "description": "The sound in front of the wall and the device in a cutaway",
+      "params": {
+        "what": "harvester.scene",
+        "style": "engineering",
+        "show": [
+          "device.cutaway",
+          "acoustic.pressure"
+        ]
+      },
+      "timeoutSeconds": 120,
+      "narration": "The incident and reflected waves form a standing wave in front of the wall; the opening draws sound in and re-radiates some of it.",
+      "caption": {
+        "text": "Every dataset of the scene from one steady solution at the device's power resonance. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
       "id": "conventional-shot",
       "action": "capture",
       "description": "The conventional resonator",
       "params": {
         "name": "demo-o-2-conventional.png",
         "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "engineered-camera",
+      "action": "camera",
+      "description": "Further back: the quarter-wave channel behind the wall, the sound at its mouth",
+      "params": {
+        "op": "move",
+        "target": [
+          0.015,
+          0.0,
+          -0.1
+        ],
+        "yaw": -90,
+        "pitch": 5,
+        "distance": 0.9,
+        "grid": false,
+        "transition": "cut",
+        "seconds": 1,
+        "axes": false
       },
       "timeoutSeconds": 60
     },
@@ -212,27 +233,6 @@
         "text": "The pressure, its concentration and the power passed on along the channel, from the channel's own two-port models. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
         "provenance": "computed"
       }
-    },
-    {
-      "id": "engineered-camera",
-      "action": "camera",
-      "description": "Further back: the quarter-wave channel behind the wall, the sound at its mouth",
-      "params": {
-        "op": "move",
-        "target": [
-          0.015,
-          0.0,
-          -0.1
-        ],
-        "yaw": -90,
-        "pitch": 5,
-        "distance": 0.9,
-        "grid": false,
-        "transition": "cut",
-        "seconds": 1,
-        "axes": false
-      },
-      "timeoutSeconds": 60
     },
     {
       "id": "engineered-compare",
@@ -283,25 +283,6 @@
       }
     },
     {
-      "id": "architected-scene",
-      "action": "run",
-      "description": "The moduli through the thickness and the changed response",
-      "params": {
-        "what": "harvester.scene",
-        "device": "reh-1-graded",
-        "style": "material-science",
-        "show": [
-          "device.cutaway"
-        ]
-      },
-      "timeoutSeconds": 120,
-      "narration": "The stiffness now changes through the thickness, and the cantilever's resonance moves with it.",
-      "caption": {
-        "text": "The sublayers' moduli and the beam's strain and stress, from the graded device's own solution. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
-        "provenance": "computed"
-      }
-    },
-    {
       "id": "architected-camera",
       "action": "camera",
       "description": "Close on the cantilever's section: its layers through the thickness, the graded substrate below the ceramic",
@@ -321,6 +302,25 @@
         "axes": false
       },
       "timeoutSeconds": 60
+    },
+    {
+      "id": "architected-scene",
+      "action": "run",
+      "description": "The moduli through the thickness and the changed response",
+      "params": {
+        "what": "harvester.scene",
+        "device": "reh-1-graded",
+        "style": "material-science",
+        "show": [
+          "device.cutaway"
+        ]
+      },
+      "timeoutSeconds": 120,
+      "narration": "The stiffness now changes through the thickness, and the cantilever's resonance moves with it.",
+      "caption": {
+        "text": "The sublayers' moduli and the beam's strain and stress, from the graded device's own solution. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
     },
     {
       "id": "architected-compare",
@@ -370,26 +370,6 @@
       }
     },
     {
-      "id": "mode-scene",
-      "action": "run",
-      "description": "The beam's mode shape and its deflection at the power resonance",
-      "params": {
-        "what": "harvester.scene",
-        "device": "reh-1",
-        "style": "cinematic",
-        "show": [
-          "device.cutaway",
-          "mechanical.beam_displacement"
-        ]
-      },
-      "timeoutSeconds": 120,
-      "narration": "Driven at its power resonance, the beam bends in its first mode; the picture magnifies the deflection and says by how much.",
-      "caption": {
-        "text": "The beam's deflection at its physical amplitude, magnified on screen by a stated factor. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
-        "provenance": "computed"
-      }
-    },
-    {
       "id": "mode-camera",
       "action": "camera",
       "description": "Along the cantilever: its displacement as arrows, magnified, growing to the tip",
@@ -409,6 +389,26 @@
         "axes": false
       },
       "timeoutSeconds": 60
+    },
+    {
+      "id": "mode-scene",
+      "action": "run",
+      "description": "The beam's mode shape and its deflection at the power resonance",
+      "params": {
+        "what": "harvester.scene",
+        "device": "reh-1",
+        "style": "cinematic",
+        "show": [
+          "device.cutaway",
+          "mechanical.beam_displacement"
+        ]
+      },
+      "timeoutSeconds": 120,
+      "narration": "Driven at its power resonance, the beam bends in its first mode; the picture magnifies the deflection and says by how much.",
+      "caption": {
+        "text": "The beam's deflection at its physical amplitude, magnified on screen by a stated factor. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
     },
     {
       "id": "mode-shot",

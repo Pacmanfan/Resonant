@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000279",
+ "runs": [
+  {
+   "at": "2026-12-06T13:43:04.406039+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000279",
+   "request": "2026-12-06-demonstration-o-the-resonant-e-req-auto-20261206-010.md",
+   "request_id": "REQ-AUTO-20261206-010",
+   "request_fingerprint": "b8b12ca028e92e5f6cdabcb593d215f01f899658c52d3d2fd9c071883a3547fe",
+   "request_code_paths": [
+    "demos/assets/demo-o-energy-harvester/assets.json",
+    "demos/assets/demo-o-energy-harvester/results.json",
+    "demos/profiles/demo-o-energy-harvester.json",
+    "demos/sequences/demo-o-energy-harvester.json",
+    "tests/core/test_demo_camera.cpp"
+   ],
+   "test_runs": [
+    "20261206T083054-1094971"
+   ],
+   "evidence": [
+    "VER-000284"
+   ],
+   "head": "5cd5a1194a89a18fbc74645392f34c08cb7da423",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

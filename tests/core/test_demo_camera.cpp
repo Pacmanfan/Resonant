@@ -630,3 +630,37 @@ TEST(DemoCamera, AShotWhoseCameraIsNotANumberIsRefusedInEverySafetyMode)
     mine.state = start();
     EXPECT_TRUE(mine.validate().ok());
 }
+
+// Demonstration O narrates each scene of the harvester while the scene is on screen
+// (REQ-AUTO-20261206-010, RES-REH-045). A narrated step's line is spoken while the step runs, and the
+// unnarrated steps after it run when the line has ended. In its recording, the steps that hid the solids
+// and turned the camera side-on came after the standing wave's line: the line played over the grey
+// cavity, and the standing wave was on screen for under a second before the channel replaced it. The
+// graded layers' and the bending beam's close-ups likewise came after their lines. Each scene's view is
+// now set before its line, and nothing changes it until the scene's capture records it.
+TEST(DemoCamera, DemonstrationOSetsEachScenesViewBeforeItsLine)
+{
+    const json steps = json::parse(std::ifstream(kSource / "demos" / "sequences" / "demo-o-energy-harvester.json"))["steps"];
+    const auto narrated = [](const json& step) {
+        const json n = step.value("narration", json());
+        return n.is_string() ? !n.get<std::string>().empty() : n.is_object() && !n.value("text", std::string()).empty();
+    };
+    const auto changesTheView = [](const json& step) {
+        const std::string action = step.value("action", std::string());
+        const json params = step.value("params", json::object());
+        return action == "camera" || (action == "project-action" && params.value("id", std::string()) == "scene.set");
+    };
+    int scenes = 0;
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        const json& step = steps[i];
+        if (step.value("action", std::string()) != "run" || step["params"].value("what", std::string()) != "harvester.scene")
+            continue;
+        ++scenes;
+        EXPECT_TRUE(narrated(step)) << step["id"];
+        std::size_t j = i + 1;
+        for (; j < steps.size() && steps[j].value("action", std::string()) != "capture"; ++j)
+            EXPECT_FALSE(changesTheView(steps[j])) << steps[j]["id"] << " changes the view after the line of " << step["id"];
+        EXPECT_LT(j, steps.size()) << step["id"] << " has no capture";
+    }
+    EXPECT_EQ(scenes, 4);  // the conventional resonator, the channel, the graded substrate, the bending beam
+}

@@ -6,42 +6,42 @@
    "bytes": 14672,
    "file": "reh-study-252f5d8bf58a7a30-report.md",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "6fb8cfe18c6687476352e12d2322acaac33f35e5d1173617a086e2373222a450",
+   "sha256": "8e7aa650eb6cfcd5039c244dce7803ac3a0eafae2f8885cedb27eee26b08b990",
    "step": "study"
   },
   {
    "bytes": 19868,
    "file": "reh-study-252f5d8bf58a7a30-report.html",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "62a57031fa31141e48b50cc90809b7dfa77238c603314bea3829721511a7165b",
+   "sha256": "5448c90bc028ff35d54489d43126f350a2986ad519b20717f12c587b3c49674f",
    "step": "study"
   },
   {
    "bytes": 285441,
    "file": "reh-study-252f5d8bf58a7a30.json",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "6cdc381154b98db844bd3e28381d3a6bc03c49d0bae602cfaa3dd3bbed83f4f2",
+   "sha256": "a76e5fda53aaa3f1ec3f67de54ce30a446c50ce682f23c2353b37d1527983c41",
    "step": "study"
   },
   {
    "bytes": 1393,
    "file": "reh-study-252f5d8bf58a7a30-comparisons.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "4155971f365a3f7db4584cc58d2452940051834f333e72d7caa5e99f73109279",
+   "sha256": "83a25806703a0034e1f9678357b378968d8e1e95ed01fc3cf52bdec274a65275",
    "step": "study"
   },
   {
    "bytes": 11816,
    "file": "reh-study-252f5d8bf58a7a30-frequency-response.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "052a75c4615d44fde8e3be9f8d48d83d8c23f7fa0de758f7c7887d341d10f094",
+   "sha256": "a1dd54aef3ffd1547e4bf8dbdd851aabb5d7451bd76c3589328a6018264b776f",
    "step": "study"
   },
   {
    "bytes": 617,
    "file": "reh-study-252f5d8bf58a7a30-ledger.csv",
    "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
-   "sha256": "c9d1cd68812f070f2d5e33885534a7bcba48edb8c8b2c43da8a6939eb8ded476",
+   "sha256": "947b0c6a4fbc0b1ccb7c774f6d71733e7ba11bad12f0bd78e79b6a49dcae831c",
    "step": "study"
   }
  ],
@@ -50,15 +50,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-06T12:43:46Z",
+  "finishedUtc": "2026-12-06T13:29:59Z",
   "mode": "unattended",
   "profile": "demo-o-energy-harvester",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/conversion/energy-harvester.resonant",
   "projectSha256": "f0ba50052a483e0566aa7abdafe022bf99670b6d200d5b7914b102771a37987e",
   "sequence": "demo-o-energy-harvester",
-  "sequenceVersion": "2",
-  "startedUtc": "2026-12-06T12:43:03Z",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-06T13:29:23Z",
   "status": "completed"
  },
  "screenshots": [
@@ -166,7 +166,7 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "OPT-20261206T124314-8a62: 32 candidates, simplex merit values agree within the tolerance",
+   "text": "OPT-20261206T132931-7f5d: 32 candidates, simplex merit values agree within the tolerance",
    "what": ""
   },
   {

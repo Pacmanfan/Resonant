@@ -73,6 +73,12 @@ The workspace is driven by two actions:
 The step's result names the device, its revision, the fidelity and the
 settings.
 
+A narrated step's line plays while the step runs, and the unnarrated steps after
+it run once the line has ended. So a scene's camera cut, and the steps that hide
+the solids in front of it, come before its narrated `harvester.scene` step, and
+nothing changes the view between that step and the scene's capture
+(`DemoCamera.DemonstrationOSetsEachScenesViewBeforeItsLine`, RES-REH-045).
+
 ## Limitations
 
 - **The design.** REH-1 is illustrative, with handbook constants.

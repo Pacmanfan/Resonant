@@ -976,6 +976,14 @@ frames them (42 steps):
 - **Scene 5:** the beam's displacement as magnified arrows growing to the
   tip, the factor in the panel's status.
 
+*Amended 2026-12-06 (REQ-AUTO-20261206-010):* each scene's view is set
+before its line is spoken. A narrated step's line plays while the step runs,
+and the unnarrated steps after it run once the line has ended. So the steps
+that hide the solids and the scene's camera cut come before the narrated
+scene step, and nothing changes the view between that step and the scene's
+capture. In the recording before this, the standing wave's line played over
+the grey cavity, and the standing wave was on screen for under a second.
+
 Every number is computed in the run:
 - the demonstration's steps (`run` with `what: harvester.analysis`,
   `harvester.scene`, `harvester.compare`, `harvester.check`,
@@ -990,6 +998,7 @@ The captions say "simulation-based". The study's report and exports go into
 the run folder with their SHA-256 in the run manifest, with Demo Studio's
 deterministic execution, timeline, captures and video.
 *Verification:* `EnergyHarvesterDemoTest.DemoORunsFromACleanStateAndWritesItsReport`,
+`DemoCamera.DemonstrationOSetsEachScenesViewBeforeItsLine`,
 `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
 `EnergyHarvesterPanelTest.TheScenesDatasetsAreDrawnInTheViewport`; the views
 checked on 1920 x 1080 frames of its steps.
