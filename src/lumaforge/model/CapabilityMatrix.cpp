@@ -34,7 +34,7 @@ bool designCalculationAvailable()
 
 bool geometryGenerationAvailable()
 {
-    return false;
+    return true;  // REQ-CHAT-20261206-017: src/core/fabrication
 }
 
 nlohmann::json capabilitiesJson()

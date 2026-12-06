@@ -3,6 +3,7 @@
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
+#include "LumaFabrication.h"
 #include "LumaPackage.h"
 #include "LumaScene.h"
 #include "SourcePresets.h"
@@ -167,8 +168,33 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"simulation.list", "the project's forward simulations", false},
         {"simulation.get", "a simulation's record, whether it is current, and a plain summary {id?}", false},
         {"simulation.irradiance", "a simulation's irradiance grid on the projection surface (W/m^2) {id?}", false},
+        {"fabrication.options", "the fabrication workflows, the project's options with their defaults, and the export formats", false},
+        {"fabrication.generate", "derive the physical geometry from the optic, validate it and trace its optical surfaces {workflow?, options?, component?}", false},
+        {"fabrication.export", "generate the geometry and write it, with its report, into a directory; recorded in the project "
+                               "{directory, formats?, baseName?, workflow?, options?, component?}", true},
+        {"fabrication.exports", "the project's recorded exports of physical geometry", false},
+        {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
     };
     return list;
+}
+
+Result<GeneratedGeometry> LumaForgeService::generateGeometry(const json& overrides) const
+{
+    if (!project_)
+        return Result<GeneratedGeometry>::failure("no project is open");
+    return lumaforge::generateGeometry(*project_, overrides);
+}
+
+Result<json> LumaForgeService::recordExport(const GeneratedGeometry& geometry, const ExportRequest& request)
+{
+    if (!project_)
+        return Result<json>::failure("no project is open");
+    if (!geometryCurrent(*project_, geometry))
+        return Result<json>::failure("the design changed after this geometry was generated: generate it again");
+    auto entry = exportGeometry(*project_, geometry, request);
+    if (entry)
+        touch();
+    return entry;
 }
 
 Result<PreparedSimulation> LumaForgeService::prepareSimulation(const SceneOptions& options) const
@@ -405,6 +431,8 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             auto v = fabricationFromJson(settings, p.fabrication);
             if (!v)
                 fail("invalid-argument", v.message());
+            if (Status s = validateFabricationAdvanced(v.value()); !s)
+                fail("invalid-argument", s.message());
             p.fabrication = v.take();
             break;
         }
@@ -552,6 +580,68 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
                 {"peak", s.peak()},
                 {"mean", s.mean()},
                 {"irradiance", s.irradiance}};
+    }
+
+    if (op == "fabrication.options") {
+        const LumaProject& p = requireProject();
+        auto options = fabricationOptions(p);
+        json formats = json::array();
+        for (const auto& f : resonant::fabrication::meshFormats())
+            formats.push_back({{"id", f.id}, {"extension", f.extension}, {"name", f.name}, {"units", f.units}});
+        return {{"workflows", resonant::fabrication::fabricationWorkflowIds()},
+                {"workflow", p.fabrication.workflow},
+                {"options", options ? options.value().toJson() : json(nullptr)},
+                {"problem", options ? std::string() : options.message()},
+                {"defaults", resonant::fabrication::FabricationOptions{}.toJson()},
+                {"formats", formats}};
+    }
+    if (op == "fabrication.generate") {
+        auto g = generateGeometry(args);
+        if (!g)
+            fail("failed-precondition", g.message());
+        return g.value().summary();
+    }
+    if (op == "fabrication.export") {
+        json overrides = json::object();
+        for (const char* key : {"workflow", "options", "component"})
+            if (args.contains(key))
+                overrides[key] = args[key];
+        auto g = generateGeometry(overrides);
+        if (!g)
+            fail("failed-precondition", g.message());
+        ExportRequest request;
+        request.directory = stringArgument(args, "directory", true);
+        request.baseName = stringArgument(args, "baseName", false);
+        if (args.contains("formats")) {
+            if (!args["formats"].is_array())
+                fail("invalid-argument", "formats: a list of format ids");
+            request.formats.clear();
+            for (const json& f : args["formats"]) {
+                if (!f.is_string())
+                    fail("invalid-argument", "formats: a list of format ids");
+                request.formats.push_back(f.get<std::string>());
+            }
+        }
+        auto entry = recordExport(g.value(), request);
+        if (!entry)
+            fail("failed-precondition", entry.message());
+        return {{"export", entry.value()}, {"summary", g.value().summary()}};
+    }
+    if (op == "fabrication.exports")
+        return requireProject().exports;
+    if (op == "fabrication.report") {
+        const LumaProject& p = requireProject();
+        const std::string id = stringArgument(args, "id", false);
+        const json* found = nullptr;
+        for (const json& e : p.exports)
+            if (e.is_object() && (id.empty() || e.value("id", std::string()) == id))
+                found = &e;
+        if (!found)
+            fail("not-found", id.empty() ? std::string("the project has no export yet") : "there is no export '" + id + "'");
+        const auto blob = p.blobs.find(found->value("report", std::string()));
+        if (blob == p.blobs.end())
+            fail("not-found", "the export's report is not in the project");
+        return json::parse(blob->second);
     }
 
     if (op == "revisions.list") {

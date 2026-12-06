@@ -256,7 +256,11 @@ TEST(LumaWorkflow, StagesUnlockInOrderAndCalculationIsNotPretended)
     EXPECT_FALSE(s.stages[4].complete);
     EXPECT_FALSE(designCalculationAvailable());
     EXPECT_NE(s.nextStep.find("cannot calculate"), std::string::npos) << s.nextStep;
-    EXPECT_FALSE(s.stages[5].available);
+    // Step 6 opens with the configuration: it can make the unshaped blank until a design exists
+    // (REQ-CHAT-20261206-017); it is complete only with an export of a designed optic.
+    EXPECT_TRUE(s.stages[5].available);
+    EXPECT_EQ(s.stages[5].state, "open");
+    EXPECT_FALSE(s.stages[5].complete);
     const json j = s.toJson();
     EXPECT_EQ(j["stages"].size(), 6u);
     EXPECT_EQ(j["stages"][0].value("id", std::string()), "target");

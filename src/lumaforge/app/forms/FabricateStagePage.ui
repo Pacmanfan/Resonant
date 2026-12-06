@@ -2,7 +2,7 @@
 <ui version="4.0">
  <class>FabricateStagePage</class>
  <widget class="QWidget" name="FabricateStagePage">
-  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>640</height></rect></property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>900</height></rect></property>
   <layout class="QVBoxLayout" name="rootLayout">
    <property name="spacing"><number>10</number></property>
    <property name="leftMargin"><number>4</number></property>
@@ -14,8 +14,72 @@
    <item><widget class="QLabel" name="helpLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QListWidget" name="workflowList"><property name="accessibleName"><string>Fabrication workflow</string></property><property name="minimumSize"><size><width>0</width><height>170</height></size></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QLabel" name="workflowDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-   <item><layout class="QHBoxLayout" name="exportLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="exportButton"><property name="text"><string>Generate and export...</string></property></widget></item><item><spacer name="exportLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item><widget class="QLabel" name="designStateLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="generateLayout">
+     <property name="spacing"><number>8</number></property>
+     <item><widget class="QPushButton" name="generateButton"><property name="text"><string>Generate geometry</string></property><property name="toolTip"><string>Derive the printable solids from the optical design, check them and trace the optical surfaces.</string></property></widget></item>
+     <item><widget class="QLabel" name="generateStateLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     <item><spacer name="generateSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="resultFrame">
+     <layout class="QVBoxLayout" name="resultLayout">
+      <property name="spacing"><number>6</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item><widget class="QLabel" name="solidsTitle"><property name="text"><string>What will be made</string></property></widget></item>
+      <item><widget class="QLabel" name="solidsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+      <item><widget class="QLabel" name="stepsTitle"><property name="text"><string>How to make it</string></property></widget></item>
+      <item><widget class="QLabel" name="stepsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+      <item><widget class="QLabel" name="geometryQualityTitle"><property name="text"><string>Geometric quality (the mesh)</string></property></widget></item>
+      <item><widget class="QLabel" name="geometryQualityLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+      <item><widget class="QLabel" name="surfaceQualityTitle"><property name="text"><string>Optical surface quality (what the light will meet)</string></property></widget></item>
+      <item><widget class="QLabel" name="surfaceQualityLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+      <item><widget class="QLabel" name="changesLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="exportTitle"><property name="text"><string>Export</string></property></widget></item>
+      <item><widget class="QListWidget" name="formatList"><property name="accessibleName"><string>Export formats</string></property><property name="maximumSize"><size><width>16777215</width><height>150</height></size></property></widget></item>
+      <item>
+       <layout class="QHBoxLayout" name="exportLayout">
+        <property name="spacing"><number>8</number></property>
+        <item><widget class="QPushButton" name="exportButton"><property name="text"><string>Export...</string></property><property name="toolTip"><string>Write the solids in the chosen formats, with the fabrication report, into a folder.</string></property></widget></item>
+        <item><widget class="QLabel" name="exportStateLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+        <item><spacer name="exportLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
    <item><widget class="QLabel" name="availabilityLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
+   <item>
+    <widget class="QFrame" name="advancedBody">
+     <layout class="QFormLayout" name="advancedLayout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="subdivisionsLabel"><property name="text"><string>Geometry resolution</string></property></widget></item>
+      <item row="0" column="1"><widget class="QSpinBox" name="subdivisionsSpin"><property name="accessibleName"><string>Geometry resolution</string></property><property name="toolTip"><string>Mesh cells per design cell along each side. More follows the optical surface more closely between the design's samples, at the cost of larger files.</string></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="shrinkageLabel"><property name="text"><string>Material shrinkage</string></property></widget></item>
+      <item row="1" column="1"><widget class="QDoubleSpinBox" name="shrinkageSpin"><property name="accessibleName"><string>Material shrinkage</string></property><property name="toolTip"><string>The casting material's linear shrinkage. The mold is enlarged to allow for it; the change is listed in the report.</string></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="moldWallLabel"><property name="text"><string>Mold wall</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="moldWallSpin"><property name="accessibleName"><string>Mold wall</string></property><property name="toolTip"><string>The wall around the cavity of the negative mold.</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="moldBaseLabel"><property name="text"><string>Mold floor</string></property></widget></item>
+      <item row="3" column="1"><widget class="QDoubleSpinBox" name="moldBaseSpin"><property name="accessibleName"><string>Mold floor</string></property><property name="toolTip"><string>The material under the deepest point of the cavity.</string></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="negativeLabel"><property name="text"><string>Negative mold</string></property></widget></item>
+      <item row="4" column="1"><widget class="QCheckBox" name="overflowCheck"><property name="text"><string>Pouring and venting channels</string></property><property name="toolTip"><string>Two channels through the rim, where the resin is poured and the air and excess escape.</string></property></widget></item>
+      <item row="5" column="1"><widget class="QCheckBox" name="coverPostsCheck"><property name="text"><string>Cover alignment posts</string></property><property name="toolTip"><string>Corner posts that hold a flat cover plate on the fill level and keep it square.</string></property></widget></item>
+      <item row="6" column="0"><widget class="QLabel" name="masterLabel"><property name="text"><string>Positive master</string></property></widget></item>
+      <item row="6" column="1"><widget class="QCheckBox" name="supportBaseCheck"><property name="text"><string>Support base</string></property><property name="toolTip"><string>A base under the master, so it can be printed and handled without touching the optical surface.</string></property></widget></item>
+      <item row="7" column="1"><widget class="QCheckBox" name="registrationKeysCheck"><property name="text"><string>Registration keys</string></property><property name="toolTip"><string>Keys on the support base that the secondary mold forms around, to put the master back exactly.</string></property></widget></item>
+      <item row="8" column="1"><widget class="QCheckBox" name="moldBoxCheck"><property name="text"><string>Mold box for the secondary mold</string></property><property name="toolTip"><string>A box around the master to pour the silicone of the secondary mold into.</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
    <item><spacer name="pageSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
   </layout>
  </widget>

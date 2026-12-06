@@ -151,7 +151,7 @@ TEST_F(LumaForgeGui, ANewDesignWalksTheGuidedWorkflowThroughItsWidgets)
     EXPECT_TRUE(calculate->ui().availabilityLabel->isVisible());
     EXPECT_TRUE(calculate->ui().availabilityLabel->text().contains(QStringLiteral("cannot calculate")));
     EXPECT_FALSE(ws.continueButton->isEnabled());
-    EXPECT_FALSE(ws.stageList->item(5)->flags() & Qt::ItemIsEnabled);
+    EXPECT_TRUE(ws.stageList->item(5)->flags() & Qt::ItemIsEnabled) << "step 6 opens with the configuration (it can make the blank)";
     EXPECT_EQ(ws.progressLabel->text(), QStringLiteral("4 of 6 steps complete"));
     QTest::mouseClick(ws.backButton, Qt::LeftButton);
     EXPECT_EQ(w.ws().shownStage(), 4);

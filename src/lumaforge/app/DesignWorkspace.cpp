@@ -8,10 +8,12 @@
 #include "IrradianceView.h"
 #include "LumaProjectController.h"
 #include "LumaTheme.h"
+#include "OpticalSceneView.h"
 #include "SimulationRecord.h"
 #include "StagePages.h"
 
 #include <QButtonGroup>
+#include <QColor>
 #include <QDir>
 #include <QFileInfo>
 #include <QListWidgetItem>
@@ -40,6 +42,8 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     setLumaRole(ui_->nextStepLabel, "explain");
     setLumaRole(ui_->continueButton, "primary");
     setLumaRole(ui_->simulationCaption, "caption");
+    setLumaRole(ui_->geometryCaption, "caption");
+    ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), false);
     auto* modes = new QButtonGroup(this);
     modes->addButton(ui_->asSeenButton);
     modes->addButton(ui_->heatmapButton);
@@ -63,6 +67,7 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     for (StagePage* page : pages_)
         ui_->stageStack->addWidget(page);
     connect(static_cast<CalculateStagePage*>(pages_[4]), &CalculateStagePage::showSceneRequested, this, &DesignWorkspace::showSceneRequested);
+    connect(static_cast<FabricateStagePage*>(pages_[5]), &FabricateStagePage::geometryShown, this, &DesignWorkspace::showGeometry);
     connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString&) {
         if (ok)
             ui_->previewTabs->setCurrentWidget(ui_->simulationTab);
@@ -90,6 +95,8 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
         if (!controller_->hasProject())
             return;
         shownRun_.clear();
+        ui_->geometryView->setDrawing({}, false);
+        ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), false);
         ui_->previewTabs->setCurrentWidget(ui_->targetTab);
         refresh();
         showStage(std::min(evaluateWorkflow(controller_->project()).current, 6));
@@ -97,6 +104,26 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
 }
 
 DesignWorkspace::~DesignWorkspace() = default;
+
+void DesignWorkspace::showGeometry()
+{
+    const GeneratedGeometry* g = controller_->geometry();
+    if (!g)
+        return;
+    ui_->geometryView->setDrawing(geometryDrawing(*g), true);
+    QStringList parts;
+    for (const auto& s : g->result.solids) {
+        const Eigen::Vector4f c = solidRoleColor(s.role);
+        parts << QStringLiteral("<span style=\"color:%1\">&#9632;</span> %2")
+                     .arg(QColor::fromRgbF(c.x(), c.y(), c.z()).name(), QString::fromStdString(s.label).toHtmlEscaped());
+    }
+    ui_->geometryCaption->setTextFormat(Qt::RichText);
+    ui_->geometryCaption->setText(QStringLiteral("The solids as they will be printed, side by side, optical faces as derived from the design%1: ")
+                                      .arg(g->source.blank ? QStringLiteral(" (the unshaped blank)") : QString()) +
+                                  parts.join(QStringLiteral(", ")) + QStringLiteral(". Drag to turn, scroll to zoom."));
+    ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), true);
+    ui_->previewTabs->setCurrentWidget(ui_->geometryTab);
+}
 
 IrradianceView* DesignWorkspace::irradianceView() const
 {

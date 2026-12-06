@@ -246,6 +246,25 @@ It exports STL, OBJ, PLY, 3MF and STEP.
 *Verification:* tests of closed solids, zero optical-surface deviation, validation findings
 on faulty meshes, writers read back, both workflows from the GUI (phase 5).
 
+*Delivered (phase 5, REQ-CHAT-20261206-017):* the subsystem is `src/core/fabrication`
+(no Qt, no physics domains): `ReliefSolid` (closed reliefs and slabs from height functions),
+`MeshValidation` (closed, manifold, oriented, degenerate, self-intersection, volume),
+`MeshExport` (binary and ASCII STL, OBJ, ASCII PLY, 3MF in mm, faceted STEP in m; every format
+read back) and `FabricationGeometry` (the reference optic, the direct negative mold with floor,
+rim, pouring and venting channels and cover alignment posts; the positive master on a support
+base with optional registration keys, the mold box, and a parting plate for an optic shaped on
+both faces; the shrinkage allowance as a listed change; each optical face traced against the
+design at its samples and between them; geometric warnings kept apart from optical surface
+warnings; the fabrication report). LumaForge maps the project's plate onto it through the
+engine's height fields (`lumaforge/model/LumaFabrication`), exports and records each export
+with its report in the project, offers `fabrication.*` operations, and step 6 generates in a
+background job, previews the solids in 3D and exports. Step 6 opens with steps 1 to 4; before a
+design exists it makes the unshaped blank, labelled as such everywhere, and only an export of a
+designed optic completes it. Lenses and mirrors are refused with the reason. Verified by
+`tests/core/test_fabrication.cpp`, `tests/lumaforge/test_lumaforge_fabrication.cpp` (the
+geometry's faces against the engine's surfaces) and
+`tests/lumaforge/test_lumaforge_fabrication_gui.cpp`.
+
 ### RES-LUMA-016 — The example library
 
 LumaForge ships at least five complete examples (the prompt's eight where feasible). Each

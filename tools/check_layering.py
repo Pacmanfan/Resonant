@@ -71,6 +71,8 @@ the LumaForge rules of ADR-000337:
                       (src/lumaforge/model) includes no Qt, OpenGL or render header
     src/*             nothing outside src/lumaforge includes a LumaForge header
     src/core/archive  includes no physics domain, no coupling, no services
+    src/core/fabrication  the same (it takes plain height functions; the
+                      application maps its optics onto them), and no Qt
 
 and two build rules: no two sources of one library or test target share a
 file name (qmake writes every object of a target into one directory, so
@@ -162,16 +164,23 @@ def violations():
                 if match and (match.group(1).startswith("lumaforge/") or match.group(1).rsplit("/", 1)[-1] in lumaforge_headers):
                     found.append(f"{path.relative_to(ROOT)}:{number}: src/{top} must not include <{match.group(1)}> "
                                  f"(LumaForge builds on the shared libraries; they never depend on it)")
-    # The archive (stored ZIP) is infrastructure: no physics domain, no coupling.
-    for path in sorted((ROOT / "src" / "core" / "archive").glob("*")):
-        if path.suffix not in (".h", ".cpp"):
-            continue
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            match = INCLUDE.match(line)
-            if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
-                                                             "electromagnetics", "optics", "thermal", "atomistic", "coupling",
-                                                             "services"):
-                found.append(f"{path.relative_to(ROOT)}:{number}: archive must not include <{match.group(1)}> (it is infrastructure)")
+    # The archive (stored ZIP) is infrastructure, and fabrication derives solids from plain height
+    # functions: neither includes a physics domain, a coupling or the services (ADR-000337).
+    for subsystem in ("archive", "fabrication"):
+        for path in sorted((ROOT / "src" / "core" / subsystem).glob("*")):
+            if path.suffix not in (".h", ".cpp"):
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                match = INCLUDE.match(line)
+                if not match:
+                    continue
+                if match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                       "electromagnetics", "optics", "thermal", "atomistic", "coupling",
+                                                       "services"):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: {subsystem} must not include <{match.group(1)}> "
+                                 f"(it is shared infrastructure, independent of any physics domain)")
+                if match.group(1).startswith(("Q", "qt")):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: {subsystem} must not include the Qt header <{match.group(1)}>")
     # The experiment framework is domain independent.
     for path in sorted((ROOT / "src" / "core" / "experiments").glob("*")):
         if path.suffix not in (".h", ".cpp"):

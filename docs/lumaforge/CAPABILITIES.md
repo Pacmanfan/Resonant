@@ -28,6 +28,14 @@ table is in **Help > About LumaForge**.
 
 ## This version
 
-LumaForge 0.1.0 configures designs, keeps them in projects and simulates the light through the
-optic with the optical engine (forward ray tracing, as above). It does not yet calculate a
-design or generate geometry: the workspace says so at steps 5 and 6.
+LumaForge 0.1.0 configures designs, keeps them in projects, simulates the light through the
+optic with the optical engine (forward ray tracing, as above) and makes the optic's physical
+geometry: a negative mold or a positive master, checked and exported
+([Making the physical object](FABRICATION.md)). It does not yet calculate a design: the
+workspace says so at step 5, and geometry made before a design exists is the unshaped blank,
+labelled as such.
+
+Physical geometry is checked as geometry (closed, manifold, oriented, no self-intersections)
+and as an optical surface (its deviation from the design at and between the design's samples).
+A valid mesh is not an optically adequate surface: the printed optic's quality also depends on
+the printer, the finish and the casting material, which LumaForge does not model.

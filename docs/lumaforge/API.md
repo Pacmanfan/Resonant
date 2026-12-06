@@ -42,11 +42,21 @@ A call returns `{"ok": true, "result": ...}` or
 | `simulation.list` | | the forward simulations, each with whether it is current |
 | `simulation.get` | `id?` | a simulation's record (the engine's summary and energy ledger), whether it is current, and a plain summary |
 | `simulation.irradiance` | `id?` | the newest simulation's irradiance grid in W/m² (row `j * nx + i`; `i` to the viewer's right, `j` up) |
+| `fabrication.options` | | the workflows, the project's effective options, the defaults (SI units) and the export formats |
+| `fabrication.generate` | `workflow?`, `options?`, `component?` | derive the physical geometry from the optic and check it: the solids (size, triangles, validity, traced optical faces), the steps, the geometric and the optical surface warnings, the intended changes and the figures (no mesh) |
+| `fabrication.export` | `directory`, `formats?`, `baseName?`, `workflow?`, `options?`, `component?` | generate, write every solid in every format (`stl-binary` by default; `stl-ascii`, `obj`, `ply`, `3mf`, `step`) with the fabrication report, read each file back, and record the export in the project |
+| `fabrication.exports` | | the project's recorded exports |
+| `fabrication.report` | `id?` | an export's fabrication report (the newest by default) |
 
 Light parameters are given in SI units by id, for example
 `{"stage": "light", "settings": {"preset": "laser", "parameters": {"wavelength": 6.5e-7}}}`;
 changing the preset without parameters starts from the new preset's defaults. A custom source
 is the engine's own description: `{"parameters": {"source": {"kind": "point", ...}}}`.
+
+`fabrication.generate` and `fabrication.export` start from the project's fabrication settings
+(`workflow.update` stage 6: `workflow`, `advanced`); `workflow` and `options` override them for
+the call. A lens or a mirror is refused with the reason; so is the direct mold for an optic
+shaped on both faces (use `positive-master`).
 
 Example:
 

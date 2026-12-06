@@ -1,7 +1,8 @@
 # The guided workflow
 
 A design has six steps. A step opens when the steps before it are complete, so you are never
-asked something before it means anything. Each step asks one plain question, offers presets,
+asked something before it means anything; step 6 opens with steps 1 to 4, so you can try the
+fabrication workflow on the unshaped blank before a design exists. Each step asks one plain question, offers presets,
 explains them and keeps the details in a closed **Advanced** section.
 
 | Step | Question | Complete when |
@@ -11,7 +12,7 @@ explains them and keeps the details in a closed **Advanced** section.
 | 3. Choose the projection | Where should the light go? | you continue |
 | 4. Choose the optical design | What optical object will do it? | you continue |
 | 5. Calculate and preview | Calculate the optical design. | a design has been calculated and validated by forward simulation |
-| 6. Prepare your physical object | How will you make it? | physical geometry has been exported |
+| 6. Prepare your physical object | How will you make it? | geometry of a designed optic has been exported (an export of the blank is kept but does not complete it) |
 
 ## 1. Target
 
@@ -109,5 +110,17 @@ Every picture comes from the forward simulation; the target is never drawn onto 
 
 ## 6. Physical object
 
-Choose how you will make the object: a direct negative mold to cast it in, or a positive
-master to make a mold from. Generating and exporting the geometry comes with a later version.
+Choose how you will make the object: a **direct negative mold** to cast it in, or a **positive
+master** to make a mold from. **Generate geometry** derives the solids from the optic in the
+background and lists what will be made, how to make it, the geometric quality of the mesh and,
+separately, the optical surface quality (how closely the faces follow the design). The
+**Geometry** tab shows the solids. Tick the formats (STL, OBJ, PLY, 3MF, STEP) and choose
+**Export...** to write them, with a fabrication report, into a folder; the export is recorded in
+the project.
+
+Until a design exists the optic is the unshaped blank: the step says that its geometry does not
+form your image.
+
+Advanced: the geometry resolution, the material shrinkage, the mold's wall and floor, the
+pouring and venting channels, the cover posts, the master's support base, registration keys
+and mold box. See [Making the physical object](FABRICATION.md).

@@ -353,7 +353,8 @@ in metres, a thickness, an aperture), so any application can use it.
   - OBJ, PLY and 3MF (the 3MF core model in a stored ZIP through `archive/ZipArchive`);
   - STEP as faceted solids through `geometry/StepWriter`.
 
-  All in millimetres in the files (3MF and STL conventions), metres in the model.
+  Millimetres in the mesh files (3MF and STL conventions); STEP declares its unit (metres, as
+  `StepWriter` writes it); metres in the model.
 
 ## 7. Services and automation
 
@@ -429,7 +430,7 @@ building it:
   labelled as the input, never as a result. Phase 3 replaces it with the engine's target
   distribution (REQ-003), so the preview and the design use one rasterization.
 - Steps 5 and 6 are present and say that this version cannot calculate or fabricate; nothing
-  stands in for a result.
+  stands in for a result. (Step 6 fabricates since phase 5.)
 - The catalogue lists the prompt's eight examples as in preparation, plus `starter-luma`, a
   starting configuration (steps 1–4 set) that is labelled as such.
 - A project opened by its path from inside the example library opens as an untitled copy, so
@@ -458,6 +459,46 @@ controller's simulation job, the Simulation tab (`IrradianceView`) and the 3D se
 - The engine's `OpticalSource::emit` collides with Qt's `emit` macro; LumaForge includes the
   engine through `lumaforge/model/OpticsEngine.h`, which sets the macro aside.
 - The 3D view uses `src/render` and shows its reason instead when OpenGL is unavailable.
+
+**Phase 5 as delivered (REQ-CHAT-20261206-017).** `src/core/fabrication` (`ReliefSolid`,
+`MeshValidation`, `MeshExport`, `FabricationGeometry`) as in section 6;
+`lumaforge/model/LumaFabrication` maps the project's plate onto it, writes and records exports;
+the controller's geometry job, step 6 (`FabricateStagePage`) and the workspace's Geometry tab
+(`OpticalSceneView::geometryDrawing`). Decisions taken while building it:
+- Phase 5 came before phases 3 and 4: those consume the engine's target distributions and
+  inverse design (REQ-CHAT-20261206-003), which were not on master yet, while phase 5 needs
+  only an assembly with a freeform face (phase 2).
+- Solids are built from height functions, not by booleans: a relief (cells over a rectilinear
+  grid, each empty, flat or following the surface, with vertical walls zipped between
+  neighbours) for molds, masters, mold boxes and plates; a slab between two sampled faces for
+  an optic shaped on both faces. Both are closed and outward by construction; the validator
+  checks them anyway, and reliefs whose cells meet only diagonally are refused.
+- The optical faces are the engine's height fields evaluated with `HeightField::at` (the
+  surface the forward simulation traces), in the plate's frame: x along the front face's u,
+  y along up, z along the front's normal; the back face's frame is turned half a turn about y,
+  so back(x, y) = back.at(-x, y). The test checks this against the engine's compiled faces.
+- The mesh's vertices at the design's samples are on the surface exactly; between them the
+  facets' deviation is measured (5 points per mesh cell) and reported against the surface
+  tolerance (2 µm by default), so a coarse mesh is reported as insufficient resolution.
+- The direct mold is open-faced: the shaped face is the cavity floor, the flat face is cast
+  against a cover plate held on the fill level by corner posts; pouring and venting are two
+  channels through the rim. An optic shaped on both faces cannot be cast in an open mold and is
+  refused there with the reason (the positive master, with a parting plate, makes it).
+- The shrinkage allowance scales the mold and the master by 1/(1 - s), never the reference
+  optic, and is listed as an intended change.
+- Generated geometry is not stored in the project (it is a function of the design and the
+  settings); an export is: its files' names, sizes and SHA-256, and the report as
+  `fabrication/<id>/report.json`. Geometry generated from an earlier design is not exported.
+- Step 6 opens with steps 1 to 4, so the workflow can be tried on the unshaped blank before
+  design calculation exists; the blank is labelled everywhere and its exports do not complete
+  step 6. Only plates are made; lenses and mirrors are refused with the reason.
+- `fabrication/MeshValidation` checks `NamedSolid`s in double precision, with orientation and
+  self-intersections, which `geometry/MeshChecks` (a float display mesh) does not; STEP comes
+  from `geometry/StepWriter`, but the ASCII STL is `MeshExport`'s, in millimetres
+  (`writeStlSolids` writes metres, which slicers would read as millimetres).
+- Self-intersection is tested exactly per triangle pair (strict segment–triangle crossings)
+  through a uniform grid; pairs sharing a vertex test only the edges opposite it, so rounding
+  at a shared vertex is not reported as a crossing.
 
 ## 10. Risks stated in advance
 

@@ -9,9 +9,12 @@ my-design.lumaforge
   lumaforge.json            the project document
   notes.md                  the project's notes and observations
   target/original.<ext>     an imported target image (when there is one)
+  results/<id>/...          the newest forward simulation's files
+  fabrication/<id>/report.json  the fabrication report of each export of physical geometry
 ```
 
-Later versions add `target/processed.f64`, `results/`, `geometry/` and `exports/`.
+Later versions add `target/processed.f64`. The exported mesh files themselves are written where
+you choose; the project keeps their record and report.
 
 ## The document
 
@@ -59,6 +62,18 @@ Later versions add `target/processed.f64`, `results/`, `geometry/` and `exports/
   (fidelity, seed, rays, uncertainty, energy ledger, assumptions). The newest simulation keeps
   `results/<id>/irradiance.f64` (little-endian doubles, W/m²) and `results/<id>/paths.json`
   (recorded ray segments); older ones keep their record without the files.
+- `fabrication.workflow` is `none`, `negative-mold` or `positive-master`;
+  `fabrication.advanced` holds the fabrication options you changed, by the fabrication
+  subsystem's names, in SI units (`subdivisions`, `shrinkage`, `moldWall`, `moldBase`,
+  `overflowChannels`, `coverPosts`, `supportBase`, `registrationKeys`, `moldBox`, ...); an
+  unknown option or an invalid value is refused when it is set.
+- `exports` lists the exports of physical geometry: `{"kind": "physical-geometry", "id",
+  "createdUtc", "generatedUtc", "workflow", "component", "blank", "designHash",
+  "geometryValid", "scale", "directory", "files": [{"name", "role", "format", "units",
+  "bytes", "sha256", "readBack", "closed"}], "report", "options"}`. `report` names the
+  report's file in the project (`fabrication/<id>/report.json`, a
+  `resonant.fabrication-report`); `designHash` is the SHA-256 of the optic's description, so an
+  export stays traceable to the design it came from.
 
 ## Versions
 

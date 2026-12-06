@@ -12,6 +12,7 @@
 
 #include "ExampleCatalog.h"
 #include "LumaPreferences.h"
+#include "LumaFabrication.h"
 #include "SimulationRecord.h"
 #include "LumaProject.h"
 
@@ -56,6 +57,13 @@ public:
     // scene prepared from this project in its history (the `simulation.run` operation does both).
     Result<PreparedSimulation> prepareSimulation(const SceneOptions& options = {}) const;
     Result<nlohmann::json> recordSimulation(const PreparedSimulation& prepared, const resonant::optics::TraceResult& result);
+
+    // Physical geometry in two halves, so a window can generate it in a background job:
+    // generate derives it from the open project (a pure function of the project); record writes
+    // a generation of the project as it is now and records the export (`fabrication.export` does
+    // both).
+    Result<GeneratedGeometry> generateGeometry(const nlohmann::json& overrides = nlohmann::json::object()) const;
+    Result<nlohmann::json> recordExport(const GeneratedGeometry& geometry, const ExportRequest& request);
 
 private:
     nlohmann::json dispatch(const std::string& operation, const nlohmann::json& arguments);

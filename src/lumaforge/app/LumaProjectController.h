@@ -11,6 +11,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 #include <memory>
 
@@ -57,6 +58,20 @@ public:
     // Processes events until the running simulation has finished (tests, automation).
     bool waitForSimulation(int milliseconds);
 
+    // Physical geometry (RES-LUMA-015) derived from the open project in a background job, kept
+    // here (not in the project: it is a pure function of the design and the fabrication settings)
+    // until it is exported. `overrides` as for the fabrication.generate operation.
+    bool startGeometry(const nlohmann::json& overrides = nlohmann::json::object());
+    bool geometryRunning() const { return geometryRunning_; }
+    bool waitForGeometry(int milliseconds);
+    // The last generated geometry of the open project, or null.
+    const GeneratedGeometry* geometry() const { return geometry_.get(); }
+    // Whether it was generated from the project as it is now.
+    bool geometryCurrent() const;
+    // Writes the generated geometry into `directory` and records the export in the project;
+    // returns the export entry or null (and emits `failed`).
+    nlohmann::json exportGeometry(const QString& directory, const QStringList& formats, const QString& baseName = {});
+
 signals:
     void changed();                 // any change of the open project or its state
     void projectReplaced();         // a different project was opened, created or closed
@@ -64,6 +79,8 @@ signals:
     void simulationStarted();
     void simulationProgress(double fraction);
     void simulationFinished(bool ok, const QString& message);
+    void geometryStarted();
+    void geometryFinished(bool ok, const QString& message);
 
 private:
     void onJob(const resonant::JobInfo& info);
@@ -78,6 +95,12 @@ private:
     std::string simulationProject_;
     bool running_ = false;
     double progress_ = 0.0;
+
+    std::shared_ptr<class GeometryJob> geometryJob_;
+    resonant::Id geometryJobId_;
+    std::string geometryProject_;
+    bool geometryRunning_ = false;
+    std::unique_ptr<GeneratedGeometry> geometry_;
 };
 
 }  // namespace lumaforge

@@ -8,6 +8,7 @@
 // image's up pointing up (world z).
 #pragma once
 
+#include "LumaFabrication.h"
 #include "SimulationRecord.h"
 
 #include "render/Camera.h"
@@ -30,6 +31,11 @@ struct SceneDrawing {
 
 // What the view draws for a prepared scene and the rays of a run (may be empty).
 SceneDrawing sceneDrawing(const PreparedSimulation& prepared, const std::vector<RaySegment>& rays);
+// The derived solids of generated physical geometry (RES-LUMA-015), as they will be printed (z
+// up), side by side along x in the order generated, each in its role's colour; their triangles
+// are the exported triangles.
+SceneDrawing geometryDrawing(const GeneratedGeometry& geometry);
+Eigen::Vector4f solidRoleColor(const std::string& role);
 // The display colour of a wavelength (m), roughly as the eye sees it.
 Eigen::Vector4f wavelengthColor(double wavelength, float alpha = 1.0f);
 

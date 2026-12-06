@@ -1,0 +1,64 @@
+{
+ "work": "WORK-000287",
+ "runs": [
+  {
+   "at": "2026-12-06T21:15:48.707971+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000287",
+   "request": "2026-12-06-lumaforge-phase-5-physical-geo-req-chat-20261206-017.md",
+   "request_id": "REQ-CHAT-20261206-017",
+   "request_fingerprint": "d8532f83b1b9b063898524f789a6262846b5c70eea586fdee0e5aa93335d8a26",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "src/core/fabrication/FabricationGeometry.cpp",
+    "src/core/fabrication/FabricationGeometry.h",
+    "src/core/fabrication/MeshExport.cpp",
+    "src/core/fabrication/MeshExport.h",
+    "src/core/fabrication/MeshValidation.cpp",
+    "src/core/fabrication/MeshValidation.h",
+    "src/core/fabrication/ReliefSolid.cpp",
+    "src/core/fabrication/ReliefSolid.h",
+    "src/lumaforge/app/DesignWorkspace.cpp",
+    "src/lumaforge/app/DesignWorkspace.h",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/OpticalSceneView.cpp",
+    "src/lumaforge/app/OpticalSceneView.h",
+    "src/lumaforge/app/StagePages.cpp",
+    "src/lumaforge/app/StagePages.h",
+    "src/lumaforge/app/forms/DesignWorkspace.ui",
+    "src/lumaforge/app/forms/FabricateStagePage.ui",
+    "src/lumaforge/model/CapabilityMatrix.cpp",
+    "src/lumaforge/model/ChoiceCatalog.cpp",
+    "src/lumaforge/model/DesignWorkflow.cpp",
+    "src/lumaforge/model/DesignWorkflow.h",
+    "src/lumaforge/model/LumaFabrication.cpp",
+    "src/lumaforge/model/LumaFabrication.h",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaForgeService.h",
+    "src/lumaforge/model/LumaProject.cpp",
+    "src/lumaforge/model/LumaProject.h",
+    "tests/core/test_fabrication.cpp",
+    "tests/lumaforge/test_lumaforge_fabrication.cpp",
+    "tests/lumaforge/test_lumaforge_fabrication_gui.cpp",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tests/lumaforge/test_lumaforge_model.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261206T160553-2352816"
+   ],
+   "evidence": [
+    "VER-000291"
+   ],
+   "head": "e0ffbb2230d4441d4679ac0b2197586dda9a8490",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "49 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

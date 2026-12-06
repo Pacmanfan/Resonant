@@ -12,12 +12,16 @@
 #include "DesignWorkflow.h"
 #include "LumaProject.h"
 #include "LumaProjectController.h"
+#include "LumaFabrication.h"
 #include "LumaScene.h"
 #include "LumaTheme.h"
 #include "SimulationRecord.h"
 #include "SourcePresets.h"
 
+#include <QApplication>
 #include <QButtonGroup>
+#include <QCheckBox>
+#include <QSpinBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QLabel>
@@ -599,16 +603,95 @@ FabricateStagePage::FabricateStagePage(LumaProjectController* controller, QWidge
 {
     ui_->setupUi(this);
     initFrame(ui_->stepLabel, ui_->questionLabel, ui_->helpLabel);
+    initAdvanced(ui_->advancedToggle, ui_->advancedBody, QStringLiteral("Advanced"));
     setLumaRole(ui_->workflowDetailLabel, "explain");
     setLumaRole(ui_->availabilityLabel, "warning");
+    setLumaRole(ui_->generateButton, "primary");
+    setLumaRole(ui_->generateStateLabel, "caption");
+    setLumaRole(ui_->exportStateLabel, "caption");
+    for (QLabel* title : {ui_->solidsTitle, ui_->stepsTitle, ui_->geometryQualityTitle, ui_->surfaceQualityTitle, ui_->exportTitle})
+        setLumaRole(title, "section");
+    for (QLabel* body : {ui_->solidsLabel, ui_->stepsLabel, ui_->geometryQualityLabel, ui_->surfaceQualityLabel, ui_->changesLabel})
+        setLumaRole(body, "explain");
     fillChoiceList(ui_->workflowList, fabricationChoices());
     connect(ui_->workflowList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
         if (item)
             applySettings({{"workflow", item->data(Qt::UserRole).toString().toStdString()}});
     });
+
+    for (const auto& f : resonant::fabrication::meshFormats()) {
+        auto* item = new QListWidgetItem(QStringLiteral("%1 (.%2, %3)").arg(text(f.name), text(f.extension), text(f.units)), ui_->formatList);
+        item->setData(Qt::UserRole, text(f.id));
+        item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+        item->setCheckState(f.format == resonant::fabrication::MeshFormat::StlBinary ? Qt::Checked : Qt::Unchecked);
+    }
+    connect(ui_->formatList, &QListWidget::itemChanged, this, [this] { showGeometryState(); });
+
+    ui_->subdivisionsSpin->setRange(1, 8);
+    ui_->shrinkageSpin->setRange(0.0, 10.0);
+    ui_->shrinkageSpin->setDecimals(2);
+    ui_->shrinkageSpin->setSingleStep(0.1);
+    ui_->shrinkageSpin->setSuffix(QStringLiteral(" %"));
+    for (QDoubleSpinBox* spin : {ui_->moldWallSpin, ui_->moldBaseSpin}) {
+        spin->setRange(0.5, 50.0);
+        spin->setDecimals(1);
+        spin->setSingleStep(0.5);
+        spin->setSuffix(QStringLiteral(" mm"));
+    }
+    connect(ui_->subdivisionsSpin, &QSpinBox::valueChanged, this, [this](int v) { applyAdvanced("subdivisions", v); });
+    connect(ui_->shrinkageSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyAdvanced("shrinkage", v / 100.0); });
+    connect(ui_->moldWallSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyAdvanced("moldWall", v / 1000.0); });
+    connect(ui_->moldBaseSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyAdvanced("moldBase", v / 1000.0); });
+    const std::pair<QCheckBox*, const char*> checks[] = {{ui_->overflowCheck, "overflowChannels"},
+                                                         {ui_->coverPostsCheck, "coverPosts"},
+                                                         {ui_->supportBaseCheck, "supportBase"},
+                                                         {ui_->registrationKeysCheck, "registrationKeys"},
+                                                         {ui_->moldBoxCheck, "moldBox"}};
+    for (const auto& [box, key] : checks)
+        connect(box, &QCheckBox::toggled, this, [this, key = key](bool on) { applyAdvanced(key, on); });
+
+    connect(ui_->generateButton, &QPushButton::clicked, this, [this] {
+        lastMessage_.clear();
+        lastExport_.clear();
+        this->controller()->startGeometry();
+        showGeometryState();
+    });
+    connect(ui_->exportButton, &QPushButton::clicked, this, &FabricateStagePage::exportGeometry);
+    connect(this->controller(), &LumaProjectController::geometryStarted, this, &FabricateStagePage::showGeometryState);
+    connect(this->controller(), &LumaProjectController::geometryFinished, this, [this](bool ok, const QString& message) {
+        lastMessage_ = ok ? QString() : message;
+        showGeometryState();
+        if (ok)
+            emit geometryShown();
+    });
+    chooseFolder_ = [this] {
+        return QFileDialog::getExistingDirectory(this, QStringLiteral("Export the geometry into a folder"),
+                                                 QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    };
+    showGeometryState();
 }
 
 FabricateStagePage::~FabricateStagePage() = default;
+
+void FabricateStagePage::applyAdvanced(const char* key, const json& value)
+{
+    if (loading_ || !this->controller()->hasProject())
+        return;
+    json advanced = this->controller()->project().fabrication.advanced;
+    if (!advanced.is_object())
+        advanced = json::object();
+    advanced[key] = value;
+    applySettings({{"advanced", advanced}});
+}
+
+QStringList FabricateStagePage::chosenFormats() const
+{
+    QStringList out;
+    for (int i = 0; i < ui_->formatList->count(); ++i)
+        if (ui_->formatList->item(i)->checkState() == Qt::Checked)
+            out << ui_->formatList->item(i)->data(Qt::UserRole).toString();
+    return out;
+}
 
 void FabricateStagePage::load(const LumaProject& project, const QString&)
 {
@@ -616,13 +699,150 @@ void FabricateStagePage::load(const LumaProject& project, const QString&)
     selectChoice(ui_->workflowList, project.fabrication.workflow);
     const Choice* c = findChoice(fabricationChoices(), project.fabrication.workflow);
     ui_->workflowDetailLabel->setText(c ? text(c->detail.empty() ? c->description : c->detail) : QString());
-    const bool available = geometryGenerationAvailable() && evaluateWorkflow(project).stages[4].complete;
-    ui_->exportButton->setEnabled(available);
-    ui_->availabilityLabel->setText(geometryGenerationAvailable()
-                                        ? QStringLiteral("Calculate the design first: the physical object is made from the calculated surface.")
-                                        : QStringLiteral("This version of LumaForge cannot generate physical geometry yet. Your fabrication "
-                                                         "choice is kept in the project."));
+    if (auto o = fabricationOptions(project)) {
+        const resonant::fabrication::FabricationOptions& v = o.value();
+        const QSignalBlocker b1(ui_->subdivisionsSpin), b2(ui_->shrinkageSpin), b3(ui_->moldWallSpin), b4(ui_->moldBaseSpin);
+        const QSignalBlocker b5(ui_->overflowCheck), b6(ui_->coverPostsCheck), b7(ui_->supportBaseCheck), b8(ui_->registrationKeysCheck),
+            b9(ui_->moldBoxCheck);
+        ui_->subdivisionsSpin->setValue(v.subdivisions);
+        ui_->shrinkageSpin->setValue(100.0 * v.shrinkage);
+        ui_->moldWallSpin->setValue(1000.0 * v.moldWall);
+        ui_->moldBaseSpin->setValue(1000.0 * v.moldBase);
+        ui_->overflowCheck->setChecked(v.overflowChannels);
+        ui_->coverPostsCheck->setChecked(v.coverPosts);
+        ui_->supportBaseCheck->setChecked(v.supportBase);
+        ui_->registrationKeysCheck->setChecked(v.registrationKeys);
+        ui_->moldBoxCheck->setChecked(v.moldBox);
+    }
+    const bool negative = project.fabrication.workflow != "positive-master";
+    for (QWidget* w : {static_cast<QWidget*>(ui_->overflowCheck), static_cast<QWidget*>(ui_->coverPostsCheck),
+                       static_cast<QWidget*>(ui_->moldBaseSpin)})
+        w->setEnabled(negative);
+    for (QWidget* w : {ui_->supportBaseCheck, ui_->registrationKeysCheck, ui_->moldBoxCheck})
+        w->setEnabled(!negative);
+    showGeometryState();
     loading_ = false;
+}
+
+namespace {
+
+QString millimetres(double metres, int decimals = 1)
+{
+    return QString::number(metres * 1000.0, 'f', decimals) + QStringLiteral(" mm");
+}
+
+QString bulletList(const json& lines)
+{
+    QStringList out;
+    for (const json& l : lines)
+        if (l.is_string())
+            out << QStringLiteral("• ") + QString::fromStdString(l.get<std::string>());
+    return out.join(QLatin1Char('\n'));
+}
+
+}  // namespace
+
+void FabricateStagePage::showGeometryState()
+{
+    LumaProjectController* c = this->controller();
+    const bool running = c->geometryRunning();
+    if (!c->hasProject()) {
+        ui_->generateButton->setEnabled(false);
+        ui_->resultFrame->setVisible(false);
+        return;
+    }
+    const LumaProject& project = c->project();
+    const bool chosen = project.fabrication.workflow != "none";
+    auto source = fabricationSource(project);
+    if (!source) {
+        ui_->designStateLabel->setText(QStringLiteral("This optic cannot be made into geometry: %1").arg(text(source.message())));
+        setLumaRole(ui_->designStateLabel, "warning");
+    } else if (source.value().blank) {
+        ui_->designStateLabel->setText(QStringLiteral("No design has been calculated yet, so the optic is still the unshaped blank: geometry made "
+                                                      "now does not form your image. You can make it to try the workflow, your printer and "
+                                                      "your mold; calculate the design (step 5) before you make the real object."));
+        setLumaRole(ui_->designStateLabel, "warning");
+    } else {
+        ui_->designStateLabel->setText(QStringLiteral("The geometry is derived from the designed optic (%1): its optical faces are the "
+                                                      "design's surfaces, traced and checked.")
+                                           .arg(text(source.value().componentId)));
+        setLumaRole(ui_->designStateLabel, "explain");
+    }
+    ui_->generateButton->setEnabled(!running && chosen && source);
+    ui_->generateButton->setText(c->geometry() ? QStringLiteral("Generate again") : QStringLiteral("Generate geometry"));
+    ui_->availabilityLabel->setVisible(!chosen);
+    ui_->availabilityLabel->setText(QStringLiteral("Choose how you want to make the object to generate its geometry."));
+    if (running)
+        ui_->generateStateLabel->setText(QStringLiteral("Deriving the solids, checking them and tracing the optical surfaces…"));
+    else
+        ui_->generateStateLabel->setText(lastMessage_);
+
+    const GeneratedGeometry* g = c->geometry();
+    ui_->resultFrame->setVisible(g != nullptr);
+    if (!g)
+        return;
+    const bool current = c->geometryCurrent();
+    const json summary = g->summary();
+    QStringList solids;
+    for (const json& s : summary["solids"]) {
+        const json& size = s["size"];
+        solids << QStringLiteral("• %1: %2 x %3 x %4, %5 triangles, %6")
+                      .arg(QString::fromStdString(s.value("label", std::string())), millimetres(size[0].get<double>()),
+                           millimetres(size[1].get<double>()), millimetres(size[2].get<double>()))
+                      .arg(s.value("triangles", 0))
+                      .arg(s.value("valid", false) ? QStringLiteral("closed and valid") : QStringLiteral("NOT VALID (see below)"));
+    }
+    if (!current)
+        solids.prepend(QStringLiteral("The design or the fabrication settings changed after this geometry was generated: generate it again "
+                                      "before you export."));
+    if (g->source.blank)
+        solids.prepend(QStringLiteral("The unshaped blank: it does not form your image."));
+    ui_->solidsLabel->setText(solids.join(QLatin1Char('\n')));
+    QStringList steps;
+    int n = 1;
+    for (const json& st : summary["steps"])
+        steps << QStringLiteral("%1. %2").arg(n++).arg(QString::fromStdString(st.get<std::string>()));
+    ui_->stepsLabel->setText(steps.join(QLatin1Char('\n')));
+    ui_->geometryQualityLabel->setText(summary["geometryWarnings"].empty()
+                                           ? QStringLiteral("Every solid is closed, manifold, consistently oriented and free of self-intersections.")
+                                           : bulletList(summary["geometryWarnings"]));
+    QStringList surface;
+    for (const json& s : summary["solids"])
+        for (const json& t : s["opticalSurfaces"])
+            surface << QStringLiteral("• %1, %2 face: within %3 of the design at its samples, %4 between them (tolerance %5).")
+                           .arg(QString::fromStdString(s.value("label", std::string())), QString::fromStdString(t.value("face", std::string())),
+                                millimetres(t.value("nodeDeviation", 0.0), 4), millimetres(t.value("samplingDeviation", 0.0), 4),
+                                millimetres(t.value("tolerance", 0.0), 4));
+    const QString warnings = bulletList(summary["surfaceWarnings"]);
+    if (!warnings.isEmpty())
+        surface << warnings;
+    ui_->surfaceQualityLabel->setText(surface.join(QLatin1Char('\n')));
+    ui_->changesLabel->setText(summary["intendedChanges"].empty()
+                                   ? QStringLiteral("No change was made to the optical surface: the geometry follows the design exactly at its samples.")
+                                   : QStringLiteral("Intended changes:\n") + bulletList(summary["intendedChanges"]));
+    ui_->exportButton->setEnabled(current && !running && !chosenFormats().isEmpty());
+    ui_->exportStateLabel->setText(lastExport_);
+}
+
+void FabricateStagePage::exportGeometry()
+{
+    const QStringList formats = chosenFormats();
+    if (formats.isEmpty())
+        return;
+    const QString folder = chooseFolder_ ? chooseFolder_() : QString();
+    if (folder.isEmpty())
+        return;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const json entry = this->controller()->exportGeometry(folder, formats);
+    QApplication::restoreOverrideCursor();
+    if (entry.is_null()) {
+        lastExport_ = QStringLiteral("Not exported: %1").arg(this->controller()->lastError());
+    } else {
+        lastExport_ = QStringLiteral("Wrote %1 file(s) to %2, each read back and checked, with the fabrication report.")
+                          .arg(entry["files"].size())
+                          .arg(QString::fromStdString(entry.value("directory", std::string())));
+    }
+    showGeometryState();
 }
 
 }  // namespace lumaforge

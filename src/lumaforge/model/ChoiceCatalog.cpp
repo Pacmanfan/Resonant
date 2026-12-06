@@ -136,9 +136,11 @@ const std::vector<Choice>& fabricationChoices()
     static const std::vector<Choice> list = {
         {"none", "Not yet", "Decide later how you want to make the object.", ""},
         {"negative-mold", "Direct negative mold", "Print a mold and cast the clear optic in it.",
-         "The mold cavity is the optic's negative, with base, walls, registration, pouring and venting features, derived from the optical surface."},
+         "An open mold whose cavity floor is the optic's shaped face turned down, exactly as designed at the design's samples, with a floor, a "
+         "rim, pouring and venting channels and posts that align a flat cover plate on the fill level. For an optic with one shaped face."},
         {"positive-master", "Positive master, then mold", "Print or machine the optic's shape, then make a mold from it.",
-         "The positive master with optional support and reference geometry for a secondary mold."},
+         "The optic's shape as a master on a support base (with optional registration keys), and a mold box to pour the secondary "
+         "(silicone) mold around it; an optic shaped on both faces also gets a parting plate for a two-part mold."},
     };
     return list;
 }

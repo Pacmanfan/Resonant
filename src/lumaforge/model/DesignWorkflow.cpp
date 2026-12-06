@@ -148,24 +148,44 @@ WorkflowStatus evaluateWorkflow(const LumaProject& p)
             s.summary = s.complete ? "A design validated by forward simulation" : "Not calculated yet";
             s.missing = s.complete ? "" : "a calculated design";
             break;
-        case 6:
-            s.complete = !p.exports.empty();
-            s.summary = s.complete ? std::to_string(p.exports.size()) + " exported file(s)" : "No physical geometry yet";
-            s.missing = s.complete ? "" : "exported physical geometry";
+        case 6: {
+            // Complete with an export of a designed optic; an export of the unshaped blank is
+            // kept (it checks the workflow, the printer and the mold) but does not complete it.
+            int designed = 0, blanks = 0;
+            for (const json& e : p.exports)
+                if (e.is_object())
+                    ++(e.value("blank", true) ? blanks : designed);
+            s.complete = designed > 0;
+            if (designed > 0)
+                s.summary = std::to_string(designed) + " export(s) of the designed optic";
+            else if (blanks > 0)
+                s.summary = std::to_string(blanks) + " export(s) of the unshaped blank; none of a designed optic yet";
+            else
+                s.summary = "No physical geometry yet";
+            s.missing = s.complete ? "" : "exported geometry of the designed optic";
             break;
+        }
         }
         status.stages.push_back(s);
     }
     bool previousComplete = true;
     status.current = 7;
+    bool configured = true;  // stages 1 to 4
     for (StageStatus& s : status.stages) {
         s.available = previousComplete;
+        // Step 6 opens once the configuration is complete: until a design is calculated it can
+        // make the unshaped blank (clearly labelled) to try the workflow, the printer and the mold
+        // (REQ-CHAT-20261206-017, ADR-000337 decision 5).
+        if (s.number == 6)
+            s.available = configured;
         if (!s.complete && status.current == 7)
             status.current = s.number;
         previousComplete = previousComplete && s.complete;
+        if (s.number <= 4)
+            configured = configured && s.complete;
     }
     for (StageStatus& s : status.stages)
-        s.state = s.complete ? "complete" : (s.number == status.current ? "current" : "locked");
+        s.state = s.complete ? "complete" : (s.number == status.current ? "current" : (s.available ? "open" : "locked"));
 
     const TargetSettings& t = p.target;
     switch (status.current) {

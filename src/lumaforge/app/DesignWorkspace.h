@@ -48,6 +48,7 @@ signals:
 
 private:
     void continueFromStage();
+    void showGeometry();
     void refreshSimulation(const LumaProject& project);
 
     std::unique_ptr<Ui::DesignWorkspace> ui_;

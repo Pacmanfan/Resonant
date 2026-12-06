@@ -93,6 +93,61 @@ Eigen::Vector4f wavelengthColor(double wavelength, float alpha)
     return {c(r), c(g), c(b), alpha};
 }
 
+Eigen::Vector4f solidRoleColor(const std::string& role)
+{
+    if (role == "optic")
+        return {0.55f, 0.78f, 0.95f, 1.0f};
+    if (role == "mold")
+        return {0.86f, 0.62f, 0.36f, 1.0f};
+    if (role == "master")
+        return {0.93f, 0.82f, 0.45f, 1.0f};
+    if (role == "mold-box")
+        return {0.62f, 0.64f, 0.68f, 1.0f};
+    if (role == "parting-plate")
+        return {0.55f, 0.8f, 0.6f, 1.0f};
+    return {0.7f, 0.72f, 0.75f, 1.0f};
+}
+
+SceneDrawing geometryDrawing(const GeneratedGeometry& geometry)
+{
+    SceneDrawing d;
+    double x = 0.0;
+    for (const auto& s : geometry.result.solids) {
+        const auto& solid = s.solid;
+        if (solid.triangles.empty())
+            continue;
+        Aabb box;
+        for (const Vec3& p : solid.positions)
+            box.extend(p);
+        const double gap = 0.15 * std::max(box.size().x(), 0.01);
+        const Vec3 offset(x - box.min.x() + (d.meshes.empty() ? 0.0 : gap), -box.center().y(), 0.0);
+        x = offset.x() + box.max.x();
+        auto mesh = std::make_shared<TriangleMesh>();
+        mesh->positions.reserve(3 * solid.triangles.size());
+        mesh->normals.reserve(3 * solid.triangles.size());
+        mesh->indices.reserve(3 * solid.triangles.size());
+        for (const auto& t : solid.triangles) {
+            const Vec3 a = solid.positions[t[0]], b = solid.positions[t[1]], c = solid.positions[t[2]];
+            const Vec3 n = (b - a).cross(c - a);
+            if (n.norm() <= 0.0)
+                continue;
+            const Vec3 unit = n.normalized();
+            const std::uint32_t i = mesh->addVertex(a + offset, unit), j = mesh->addVertex(b + offset, unit), k = mesh->addVertex(c + offset, unit);
+            mesh->addTriangle(i, j, k);
+        }
+        if (mesh->empty())
+            continue;
+        d.bounds.extend(box.min + offset);
+        d.bounds.extend(box.max + offset);
+        render::DrawItem item;
+        item.mesh = std::move(mesh);
+        item.color = solidRoleColor(s.role);
+        d.meshes.push_back(std::move(item));
+        ++d.surfaces;
+    }
+    return d;
+}
+
 SceneDrawing sceneDrawing(const PreparedSimulation& prepared, const std::vector<RaySegment>& rays)
 {
     SceneDrawing d;

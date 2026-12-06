@@ -29,7 +29,12 @@ Your recent projects are listed on the right.
    (Ctrl+R) to trace your light through the unshaped optic: the **Simulation** tab on the right
    shows where it lands, the step says how much of it reaches the surface, and **Show the
    optical setup in 3D** (Ctrl+3) draws the light, the optic, the surface and the rays.
-8. Save with **File > Save** (Ctrl+S). LumaForge saves a single `.lumaforge` file.
+8. **Prepare your physical object** (step 6 in the list). Choose **Direct negative mold** and
+   **Generate geometry**: LumaForge makes the mold and the optic as solids, checks them and
+   shows them in the **Geometry** tab. Before a design is calculated this is the unshaped blank,
+   and the step says so. **Export...** writes them as STL (and the other formats you tick) with
+   a fabrication report.
+9. Save with **File > Save** (Ctrl+S). LumaForge saves a single `.lumaforge` file.
 
 "Things to know" on the right explains what your choices mean: for example, that sunlight
 comes from a disc half a degree wide, so the image blurs with distance.

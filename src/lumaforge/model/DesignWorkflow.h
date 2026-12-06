@@ -41,7 +41,7 @@ struct Explanation {
 
 struct StageStatus {
     int number = 0;
-    std::string state;    // complete | current | ready | locked
+    std::string state;    // complete | current | open (available, not the next to do) | locked
     bool complete = false;
     bool available = false;
     std::string summary;  // what is chosen, in plain words

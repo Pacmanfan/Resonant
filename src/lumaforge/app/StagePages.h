@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include <functional>
+#include <functional>
 #include <memory>
 #include <string>
 #include <utility>
@@ -154,9 +155,22 @@ public:
     ~FabricateStagePage() override;
     void load(const LumaProject& project, const QString& units) override;
     Ui::FabricateStagePage& ui() { return *ui_; }
+    // The format ids ticked in the export list.
+    QStringList chosenFormats() const;
+    // Asks for the export folder (a folder dialog unless replaced, as the tests do).
+    void setFolderChooser(std::function<QString()> chooser) { chooseFolder_ = std::move(chooser); }
+
+signals:
+    void geometryShown();  // generated geometry is ready to be looked at
 
 private:
+    void showGeometryState();
+    void applyAdvanced(const char* key, const nlohmann::json& value);
+    void exportGeometry();
+
     std::unique_ptr<Ui::FabricateStagePage> ui_;
+    std::function<QString()> chooseFolder_;
+    QString lastMessage_, lastExport_;
 };
 
 // Fills a list with choices (label, description below it; the id in Qt::UserRole).
