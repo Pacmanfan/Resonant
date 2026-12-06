@@ -14,6 +14,8 @@
 #include "archive/ZipArchive.h"
 #include "optics/OpticalMaterialData.h"
 
+#include "optics/ImageFile.h"
+
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -397,14 +399,26 @@ TEST(LumaService, AnImportedImageIsKeptInTheProject)
     TempFolder tmp;
     LumaForgeService service;
     ok(service.call("project.new"));
-    const std::string bytes("\x89PNG\r\n\x1a\nnot-really-decoded-here", 32);
-    writeFile(tmp.path / "Logo.PNG", bytes);
+    // A file the engine cannot decode is refused when it is imported, not when it is designed.
+    writeFile(tmp.path / "Broken.png", std::string("\x89PNG\r\n\x1a\nnot-really-a-picture", 28));
+    EXPECT_EQ(errorCode(service.call("target.importImage", {{"path", (tmp.path / "Broken.png").string()}})), "invalid-argument");
     writeFile(tmp.path / "anim.gif", "GIF89a");
     EXPECT_EQ(errorCode(service.call("target.importImage", {{"path", (tmp.path / "anim.gif").string()}})), "invalid-argument");
+    // A real 40 x 20 picture, written by the engine.
+    resonant::optics::Raster picture(40, 20, 0.0);
+    for (int j = 5; j < 15; ++j)
+        for (int i = 10; i < 30; ++i)
+            picture.at(i, j) = 1.0;
+    ASSERT_TRUE(resonant::optics::writeGrayPng((tmp.path / "Logo.PNG").string(), picture, 1.0));
+    std::ifstream in(tmp.path / "Logo.PNG", std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     const json r = ok(service.call("target.importImage", {{"path", (tmp.path / "Logo.PNG").string()}}));
     EXPECT_EQ(r.value("image", std::string()), "target/original.png");
     EXPECT_EQ(service.project().target.kind, "image");
     EXPECT_EQ(service.project().target.imageName, "Logo.PNG");
+    // The target takes the picture's proportions at the projected image's width.
+    EXPECT_DOUBLE_EQ(service.project().target.width, service.project().projection.size);
+    EXPECT_NEAR(service.project().target.height, 0.5 * service.project().projection.size, 1e-12);
     ok(service.call("project.save", {{"path", (tmp.path / "img.lumaforge").string()}}));
     auto loaded = loadLumaProject(tmp.path / "img.lumaforge");
     ASSERT_TRUE(loaded) << loaded.message();

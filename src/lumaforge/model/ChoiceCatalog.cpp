@@ -122,11 +122,18 @@ const std::vector<Choice>& qualityChoices()
 const std::vector<Choice>& patternChoices()
 {
     static const std::vector<Choice> list = {
-        {"spot", "Round spot", "An evenly lit disc.", "A uniform disc target distribution."},
-        {"ring", "Ring", "A thin bright ring.", "An annulus target distribution."},
-        {"rectangle", "Rectangle", "An evenly lit rectangle.", "A uniform rectangular target distribution."},
-        {"line", "Line", "A bright straight line.", "A narrow rectangular target distribution."},
-        {"dot-grid", "Grid of dots", "A regular grid of small bright dots.", "Point targets on a grid, each with an equal share of the power."},
+        {"spot", "Round spot", "An evenly lit disc.", "A uniform disc, 70% of the target's smaller side across."},
+        {"ring", "Ring", "A thin bright ring.", "An annulus: outer radius 40% of the smaller side, width 8%."},
+        {"rectangle", "Rectangle", "An evenly lit rectangle.", "A uniform rectangle, 70% of the target in each direction."},
+        {"line", "Line", "A bright straight line.", "A line 80% of the target's width long and 6% of its smaller side wide."},
+        {"dot-grid", "Grid of dots", "A regular grid of small bright dots.",
+         "Gaussian spots on a grid (4 along the smaller side), each with an equal share of the power."},
+        {"two-spots", "Two bright regions", "Two separate round spots side by side.",
+         "Two uniform discs: several focal regions from one optic."},
+        {"soft-spot", "Soft glow", "A spot that fades out towards its edge.",
+         "A Gaussian of standard deviation 20% of the smaller side: a grayscale target.", "grayscale"},
+        {"gradient", "Gradient", "Light that grows brighter from left to right.",
+         "A linear ramp from 10% to 100% across the target: a grayscale target.", "grayscale"},
     };
     return list;
 }
@@ -152,6 +159,8 @@ const std::vector<Choice>& targetKindChoices()
         {"image", "Image", "Import a PNG, JPEG or SVG: a logo, a symbol, a drawing or a photograph.",
          "Read by the optical engine's image readers, then adjusted by LumaForge's processing steps."},
         {"pattern", "Pattern", "Choose a ready-made shape such as a ring or a grid of dots.", "A geometric target distribution."},
+        {"custom", "Custom definition", "Shapes, spots or values given as a target specification (Advanced).",
+         "An optical engine target specification of kind shapes, points or values, in metres on the target."},
     };
     return list;
 }

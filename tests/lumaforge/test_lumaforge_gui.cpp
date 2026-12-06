@@ -306,24 +306,29 @@ TEST_F(LumaForgeGui, TheGuideAndTheAboutDialogShowWhatLumaForgeIs)
     EXPECT_TRUE(about.ui().versionLabel->text().contains(QStringLiteral("0.1.0")));
 }
 
-TEST_F(LumaForgeGui, TheTargetPreviewDrawsTheInputAndSaysItIsNotASimulation)
+TEST_F(LumaForgeGui, TheTargetPreviewShowsTheProcessedTargetAndSaysItIsNotASimulation)
 {
-    TargetSettings text;
-    text.kind = "text";
-    text.text = "A";
-    const QImage drawn = TargetPreview::render(text, {}, QSize(64, 64));
+    // The preview draws the engine's rasterization of the target (TargetPipeline), never its own.
+    LumaProject text;
+    text.target.kind = "text";
+    text.target.text = "A";
+    auto a = processTarget(text, 64);
+    ASSERT_TRUE(a) << a.message();
+    const QImage drawn = TargetPreview::render(a.value(), QSize(64, 64));
     int lit = 0;
     for (int y = 0; y < drawn.height(); ++y)
         for (int x = 0; x < drawn.width(); ++x)
             lit += qGray(drawn.pixel(x, y)) > 128 ? 1 : 0;
     EXPECT_GT(lit, 40);
     EXPECT_LT(lit, 64 * 64 / 2);
-    TargetSettings ring;
-    ring.kind = "pattern";
-    ring.pattern = "ring";
-    const QImage r = TargetPreview::render(ring, {}, QSize(64, 64));
-    EXPECT_LT(qGray(r.pixel(32, 32)), 64) << "the ring's centre is dark";
-    EXPECT_GT(qGray(r.pixel(32, 32 - 18)), 192) << "the ring itself is lit";
+    LumaProject ring;
+    ring.target.kind = "pattern";
+    ring.target.pattern = "ring";
+    auto r = processTarget(ring, 64);
+    ASSERT_TRUE(r) << r.message();
+    const QImage ri = TargetPreview::render(r.value(), QSize(64, 64));
+    EXPECT_LT(qGray(ri.pixel(32, 32)), 64) << "the ring's centre is dark";
+    EXPECT_GT(qGray(ri.pixel(32, 32 - 23)), 192) << "the ring itself is lit (radius 40% of the side)";
 
     Window w;
     ASSERT_TRUE(w.window.newDesign());

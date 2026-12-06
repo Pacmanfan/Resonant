@@ -5,6 +5,7 @@
 #pragma once
 
 #include "ChoiceCatalog.h"
+#include "TargetAssessment.h"
 
 #include <QString>
 #include <QWidget>
@@ -75,11 +76,26 @@ public:
     Ui::TargetStagePage& ui() { return *ui_; }
     // The import dialog's choice, replaced by the tests.
     std::function<QString()> chooseImage;
+    // Advanced Mode opens "Adjust the picture" too.
+    void setAdvancedOpen(bool open) override;
+    // "Adjust the picture": the processing controls, closed by default (RES-LUMA-004).
+    CollapsibleSection* adjustSection() const { return adjust_; }
+    // The achievable-target assessment shown, or null (tests).
+    const TargetAssessment* assessment() const { return assessment_.get(); }
 
 private:
+    void applyAdjustments();   // the controls -> the recorded processing (workflow.update)
+    void loadAdjustments(const TargetSettings& target);
+    void showAssessment(const LumaProject& project);
+    void applyDefinition();
+
     std::unique_ptr<Ui::TargetStagePage> ui_;
     QButtonGroup* kinds_ = nullptr;
     double unitScale_ = 1000.0;
+    CollapsibleSection* adjust_ = nullptr;
+    int sourceWidth_ = 0, sourceHeight_ = 0;  // the picture before processing (for the resize step)
+    std::unique_ptr<TargetAssessment> assessment_;
+    std::vector<TargetAdjustment> adjustments_;  // behind the assessment's buttons
 };
 
 class LightStagePage : public StagePage {

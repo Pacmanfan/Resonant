@@ -37,15 +37,22 @@ using resonant::Status;
 
 // Stage 1: what the light should draw.
 struct TargetSettings {
-    std::string kind = "none";    // none | text | image | pattern
+    std::string kind = "none";    // none | text | image | pattern | custom
     std::string mode = "binary";  // binary | grayscale
     std::string text;             // kind text
+    std::string weight = "bold";  // kind text: the engine font's weight (light, regular, bold, black)
     std::string pattern;          // kind pattern: a pattern id (ChoiceCatalog)
     std::string image;            // kind image: the package path of the imported file
     std::string imageName;        // the imported file's own name (shown; never its folder)
-    double width = 0.20;          // m: the target's size on the projection surface
+    std::string fit = "contain";  // kind image: keep the picture's shape (contain) or fill the target (stretch)
+    nlohmann::json definition = nlohmann::json::object();  // kind custom: an engine target specification
+                                                           // (kinds shapes, points or values; metres)
+    // The target's size on the projection surface. Its width is the projected image's width
+    // (ProjectionSettings::size; the service keeps them equal); its height follows from the
+    // proportions, which an import takes from the picture.
+    double width = 0.20;          // m
     double height = 0.20;         // m
-    nlohmann::json processing = nlohmann::json::array();  // the recorded processing pipeline
+    nlohmann::json processing = nlohmann::json::array();  // the recorded processing pipeline (TargetProcessing)
 
     bool hasContent() const;
 };

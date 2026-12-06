@@ -23,7 +23,11 @@ A call returns `{"ok": true, "result": ...}` or
 | `project.get` | | the project document, notes, path and modified state |
 | `project.rename` | `name` | rename |
 | `project.setNotes` | `text` | replace the notes |
-| `target.importImage` | `path` | import a PNG, JPEG, BMP or SVG as the target |
+| `target.importImage` | `path` | import a PNG, JPEG, BMP or SVG as the target: read by the optical engine (a file it cannot read is refused), kept in the project; the target takes the picture's proportions and starts without adjustments |
+| `target.operations` | | the processing steps and their parameters |
+| `target.preview` | `resolution?` (16 to 1024), `path?` | the processed target: what the engine read or drew, the steps, its grid, its lit fraction and mean, or why it is dark; with `path`, a grey PNG of it |
+| `target.distribution` | `nx?`, `ny?` (at most 65 536 cells) | the optical engine's target distribution of the processed target: relative irradiance, peak 1, row `j * nx + i` from the bottom |
+| `target.assess` | `resolution?` | the achievable-target assessment: `verdict` (`achievable`, `limited`, `unrealistic`), the light's angular size, the blur, the finest detail, the concentration bound, the findings and the adjustments (each a `workflow.update`) |
 | `workflow.status` | | each step's state, the current step, the next step, the recommendation and the notes |
 | `workflow.update` | `stage`, `settings` | change a step's settings (`stage` is 1 to 6 or a step id) |
 | `workflow.confirm` | `stage` | confirm steps 1 to 4 |
@@ -47,6 +51,13 @@ A call returns `{"ok": true, "result": ...}` or
 | `fabrication.export` | `directory`, `formats?`, `baseName?`, `workflow?`, `options?`, `component?` | generate, write every solid in every format (`stl-binary` by default; `stl-ascii`, `obj`, `ply`, `3mf`, `step`) with the fabrication report, read each file back, and record the export in the project |
 | `fabrication.exports` | | the project's recorded exports |
 | `fabrication.report` | `id?` | an export's fabrication report (the newest by default) |
+
+The target's settings (`workflow.update` stage 1) are those of the [project format](PROJECT_FORMAT.md):
+for example `{"stage": "target", "settings": {"processing": [{"op": "rotate", "degrees": 90},
+{"op": "invert"}]}}` records two steps, and `{"settings": {"kind": "custom", "definition":
+{"kind": "shapes", "shapes": [...]}}}` a custom target, which the optical engine must be able
+to draw. A step with a missing or out-of-range parameter is refused with its place and the
+problem.
 
 Light parameters are given in SI units by id, for example
 `{"stage": "light", "settings": {"preset": "laser", "parameters": {"wavelength": 6.5e-7}}}`;

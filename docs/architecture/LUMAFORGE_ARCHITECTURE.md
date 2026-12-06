@@ -460,6 +460,29 @@ controller's simulation job, the Simulation tab (`IrradianceView`) and the 3D se
   engine through `lumaforge/model/OpticsEngine.h`, which sets the macro aside.
 - The 3D view uses `src/render` and shows its reason instead when OpenGL is unavailable.
 
+**Phase 3 as delivered (REQ-CHAT-20261206-015).** `lumaforge/model/TargetProcessing` (the
+recorded steps and the window's canonical adjustments), `TargetPipeline` (the project's target
+through the engine to its `TargetDistribution`), `TargetAssessment` (the achievable-target
+assessment); the target page's assessment, "Adjust the picture" and Advanced definition; the
+preview of the processed target; the light's simple settings. Decisions taken while building it:
+- One rasterization: the preview, the assessment, the service and (phase 4) the design all use
+  `processTarget`. The Qt drawing of the input (phase 1) is gone.
+- Text, patterns and custom definitions are drawn by the engine over the target's rectangle and
+  then processed; an imported picture is decoded (or an SVG drawn over its own view box) by the
+  engine, processed on its own pixels and then fitted, keeping its shape unless told to stretch.
+  The fitted grid goes to the engine as a `values` distribution, which sets the peak and the mask.
+- The target's width is the projected image's width: the service keeps `target.width` equal to
+  `projection.size` (changing either changes both, keeping the proportions), and an import sets
+  the proportions from the picture and clears the steps of the previous picture.
+- An import is decoded when it is made, so a file the engine cannot read is refused at once.
+- The window offers one control per step in a fixed order (`PictureAdjustments`); a pipeline
+  recorded through the service in another order is shown as such and replaced only when a
+  control changes.
+- The assessment is two geometric-optics bounds (energy, the blur of the light's angular size),
+  never a design; it says so and points to step 5.
+- Patterns of shades (soft glow, gradient) select a grey target; a grey target records no
+  threshold.
+
 **Phase 5 as delivered (REQ-CHAT-20261206-017).** `src/core/fabrication` (`ReliefSolid`,
 `MeshValidation`, `MeshExport`, `FabricationGeometry`) as in section 6;
 `lumaforge/model/LumaFabrication` maps the project's plate onto it, writes and records exports;

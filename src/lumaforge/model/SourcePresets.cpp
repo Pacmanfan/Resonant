@@ -1,5 +1,7 @@
 #include "SourcePresets.h"
 
+#include <map>
+#include <set>
 #include <cmath>
 
 namespace lumaforge {
@@ -17,7 +19,8 @@ constexpr double kDeg = kPi / 180.0;
 
 const std::vector<LightPreset>& lightPresetDefinitions()
 {
-    static const std::vector<LightPreset> list = {
+    static const std::vector<LightPreset> list = [] {
+    std::vector<LightPreset> presets = {
         {"sunlight",
          "sun",
          {{"irradiance", "Sunlight strength", "W/m²", 1.0, 1000.0, 10.0, 1400.0, 0,
@@ -62,6 +65,21 @@ const std::vector<LightPreset>& lightPresetDefinitions()
          "over the optic's aperture), a 5778 K blackbody spectrum."},
         {"custom", "any", {}, "Any engine source, given in the engine's own terms (the advanced source description)."},
     };
+    // The simple properties a first-time user changes in the step itself (REQ-CHAT-20261206-015):
+    // strength, colour, direction, distance, beam size or spread.
+    static const std::map<std::string, std::set<std::string>> simple = {
+        {"sunlight", {"irradiance", "tilt"}},
+        {"laser", {"power", "wavelength", "beamDiameter"}},
+        {"flashlight", {"power", "distance", "beamAngle"}},
+        {"white-led", {"power", "distance"}},
+        {"ambient", {"irradiance"}},
+    };
+    for (LightPreset& p : presets)
+        if (auto it = simple.find(p.id); it != simple.end())
+            for (PresetParameter& q : p.parameters)
+                q.simple = it->second.count(q.id) > 0;
+    return presets;
+    }();
     return list;
 }
 
@@ -204,7 +222,8 @@ json lightPresetsJson()
                               {"default", q.value},
                               {"minimum", q.minimum},
                               {"maximum", q.maximum},
-                              {"help", q.help}});
+                              {"help", q.help},
+                              {"simple", q.simple}});
         list.push_back({{"id", p.id}, {"engineKind", p.engineKind}, {"assumptions", p.assumptions}, {"parameters", params}});
     }
     return list;

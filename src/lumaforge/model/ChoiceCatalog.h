@@ -28,9 +28,9 @@ const std::vector<Choice>& projectionPresets();  // flat-screen, curved-surface,
 const std::vector<Choice>& architectures();      // recommended, single-freeform, two-sided-freeform, compound, reflective, multi-component
 const std::vector<Choice>& goalChoices();        // best-image, best-brightness, simplest, balanced
 const std::vector<Choice>& qualityChoices();     // preview, design, validation (with the engine's fidelity numbers)
-const std::vector<Choice>& patternChoices();     // spot, ring, rectangle, line, dot-grid
+const std::vector<Choice>& patternChoices();     // spot, ring, rectangle, line, dot-grid, two-spots, soft-spot, gradient (group "grayscale": a grey target)
 const std::vector<Choice>& fabricationChoices(); // none, negative-mold, positive-master
-const std::vector<Choice>& targetKindChoices();  // text, image, pattern
+const std::vector<Choice>& targetKindChoices();  // text, image, pattern, custom
 // The optical engine's reference catalogue: transparent materials (group "transparent") for
 // refractive designs and metals (group "reflective") for mirrors, each with its source.
 const std::vector<Choice>& materialChoices();

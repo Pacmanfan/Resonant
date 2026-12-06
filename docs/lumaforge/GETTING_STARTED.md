@@ -15,10 +15,13 @@ Your recent projects are listed on the right.
 
 1. Choose **Start a new design**. The design workspace opens at step 1.
 2. **Create your target.** Choose **Text** and type a short word, such as `LUMA`. The preview on
-   the right shows your target: what the light should draw. It is your input, not a result.
+   the right shows your target as the design will aim for it: what the light should draw. It
+   is your input, not a result. **Can an optic make this?** below says whether your light and
+   distance can draw it, and offers adjustments ([Your target](TARGETS.md)).
 3. Choose **Continue**. Step 1 is ticked in the list on the left and step 2 opens.
-4. **Choose your light.** Sunlight is the default. Each light has a short explanation; the
-   Advanced section says how the optical engine models it.
+4. **Choose your light.** Sunlight is the default. Each light has a short explanation and its
+   simple settings (strength, colour, direction, distance, beam size); the Advanced section
+   says how the optical engine models it.
 5. **Choose the projection.** Where the light lands, how far away and how wide the image is.
    The schematic on the right shows the arrangement (it is a schematic, not to scale).
 6. **Choose the optical design.** LumaForge recommends an optical object and explains why

@@ -22,57 +22,31 @@ QString label(const std::vector<Choice>& choices, const std::string& id)
     return QString::fromStdString(c ? c->label : id);
 }
 
-// Draws the target into `area` in `ink` on the current background: the input, never a result.
-void drawTarget(QPainter& p, const QRectF& area, const TargetSettings& t, const QImage& image, const QColor& ink)
+// The processed target as a picture, row 0 at the top (the raster's row 0 is at the bottom),
+// lit cells in `ink` over black.
+QImage targetImage(const GrayRaster& r, const QColor& ink)
 {
-    p.save();
-    p.setRenderHint(QPainter::Antialiasing);
-    const double s = std::min(area.width(), area.height());
-    const QPointF c = area.center();
-    if (t.kind == "text" && !t.text.empty()) {
-        QFont font = p.font();
-        font.setBold(true);
-        font.setPixelSize(100);
-        const QString text = QString::fromStdString(t.text);
-        const QFontMetricsF metrics(font);
-        const QRectF bounds = metrics.tightBoundingRect(text);
-        const double scale = std::min(area.width() * 0.86 / std::max(1.0, bounds.width()), area.height() * 0.7 / std::max(1.0, bounds.height()));
-        font.setPixelSize(std::max(6, int(100 * scale)));
-        p.setFont(font);
-        p.setPen(ink);
-        p.drawText(area, Qt::AlignCenter, text);
-    } else if (t.kind == "pattern" && !t.pattern.empty()) {
-        p.setPen(Qt::NoPen);
-        p.setBrush(ink);
-        if (t.pattern == "spot") {
-            p.drawEllipse(c, s * 0.16, s * 0.16);
-        } else if (t.pattern == "ring") {
-            QPainterPath ring;
-            ring.addEllipse(c, s * 0.34, s * 0.34);
-            ring.addEllipse(c, s * 0.24, s * 0.24);
-            p.drawPath(ring);
-        } else if (t.pattern == "rectangle") {
-            p.drawRect(QRectF(c.x() - s * 0.32, c.y() - s * 0.22, s * 0.64, s * 0.44));
-        } else if (t.pattern == "line") {
-            p.drawRect(QRectF(c.x() - s * 0.4, c.y() - s * 0.03, s * 0.8, s * 0.06));
-        } else if (t.pattern == "dot-grid") {
-            for (int i = -2; i <= 2; ++i)
-                for (int j = -2; j <= 2; ++j)
-                    p.drawEllipse(QPointF(c.x() + i * s * 0.16, c.y() + j * s * 0.16), s * 0.035, s * 0.035);
+    QImage img(std::max(1, r.nx), std::max(1, r.ny), QImage::Format_RGB32);
+    img.fill(Qt::black);
+    for (int j = 0; j < r.ny; ++j) {
+        auto* line = reinterpret_cast<QRgb*>(img.scanLine(r.ny - 1 - j));
+        for (int i = 0; i < r.nx; ++i) {
+            const double v = std::clamp(r.at(i, j), 0.0, 1.0);
+            line[i] = qRgb(int(std::lround(ink.red() * v)), int(std::lround(ink.green() * v)), int(std::lround(ink.blue() * v)));
         }
-    } else if (t.kind == "image" && !image.isNull()) {
-        QImage shown = image.convertToFormat(QImage::Format_Grayscale8);
-        if (t.mode == "binary") {
-            for (int y = 0; y < shown.height(); ++y) {
-                uchar* row = shown.scanLine(y);
-                for (int x = 0; x < shown.width(); ++x)
-                    row[x] = row[x] >= 128 ? 255 : 0;
-            }
-        }
-        const QSizeF fitted = QSizeF(shown.size()).scaled(area.size() * 0.92, Qt::KeepAspectRatio);
-        p.drawImage(QRectF(c.x() - fitted.width() / 2, c.y() - fitted.height() / 2, fitted.width(), fitted.height()), shown);
     }
-    p.restore();
+    return img;
+}
+
+// The rectangle of `aspect` (width / height) centred in `area`.
+QRectF fittedRect(const QRectF& area, double aspect)
+{
+    double w = area.width(), h = w / aspect;
+    if (h > area.height()) {
+        h = area.height();
+        w = h * aspect;
+    }
+    return QRectF(area.center().x() - w / 2, area.center().y() - h / 2, w, h);
 }
 
 }  // namespace
@@ -80,41 +54,43 @@ void drawTarget(QPainter& p, const QRectF& area, const TargetSettings& t, const 
 TargetPreview::TargetPreview(QWidget* parent) : QWidget(parent)
 {
     setAccessibleName(QStringLiteral("Your target"));
+    description_ = QStringLiteral("No target yet");
 }
 
-void TargetPreview::setTarget(const TargetSettings& target, const std::map<std::string, std::string>& blobs)
+void TargetPreview::setProcessed(const ProcessedTarget* target, const QString& problem, bool hasContent)
 {
-    target_ = target;
+    hasContent_ = hasContent;
+    problem_ = problem;
     image_ = QImage();
-    if (target.kind == "image" && !target.image.empty()) {
-        auto it = blobs.find(target.image);
-        if (it != blobs.end())
-            image_.loadFromData(reinterpret_cast<const uchar*>(it->second.data()), int(it->second.size()));
-    }
-    if (!target.hasContent())
+    aspect_ = 1.0;
+    if (target) {
+        image_ = targetImage(target->fitted, QColor(0xff, 0xf6, 0xe0));
+        aspect_ = target->height > 0 ? target->width / target->height : 1.0;
+        QString d = QStringLiteral("The processed target: ") + QString::fromStdString(target->description);
+        if (!target->steps.empty())
+            d += QStringLiteral(", %1 processing step%2").arg(target->steps.size()).arg(target->steps.size() == 1 ? "" : "s");
+        if (target->hasDistribution)
+            d += QStringLiteral("; %1% of it lit").arg(std::lround(100.0 * target->distribution.litFraction()));
+        else
+            d += QStringLiteral("; dark everywhere");
+        description_ = d;
+    } else if (hasContent) {
+        description_ = QStringLiteral("The target cannot be processed: ") + problem;
+    } else {
         description_ = QStringLiteral("No target yet");
-    else if (target.kind == "text")
-        description_ = QStringLiteral("The text \"%1\"").arg(QString::fromStdString(target.text));
-    else if (target.kind == "pattern")
-        description_ = label(patternChoices(), target.pattern);
-    else if (image_.isNull())
-        description_ = QStringLiteral("The image %1 (no preview for this file)").arg(QString::fromStdString(target.imageName));
-    else
-        description_ = QStringLiteral("The image %1, %2 x %3 pixels").arg(QString::fromStdString(target.imageName)).arg(image_.width()).arg(image_.height());
+    }
     setAccessibleDescription(description_);
     update();
 }
 
-QImage TargetPreview::render(const TargetSettings& target, const std::map<std::string, std::string>& blobs, QSize size)
+QImage TargetPreview::render(const ProcessedTarget& target, QSize size)
 {
     QImage out(size, QImage::Format_RGB32);
     out.fill(Qt::black);
-    QImage decoded;
-    if (target.kind == "image")
-        if (auto it = blobs.find(target.image); it != blobs.end())
-            decoded.loadFromData(reinterpret_cast<const uchar*>(it->second.data()), int(it->second.size()));
     QPainter p(&out);
-    drawTarget(p, QRectF(QPointF(0, 0), QSizeF(size)), target, decoded, Qt::white);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    const double aspect = target.height > 0 ? target.width / target.height : 1.0;
+    p.drawImage(fittedRect(QRectF(QPointF(0, 0), QSizeF(size)), aspect), targetImage(target.fitted, Qt::white));
     return out;
 }
 
@@ -129,13 +105,17 @@ void TargetPreview::paintEvent(QPaintEvent*)
     p.setBrush(QColor(0x05, 0x07, 0x0e));
     p.drawRoundedRect(frame, 10, 10);
     const QRectF area = frame.adjusted(14, 14, -14, -30);
-    if (target_.hasContent()) {
-        drawTarget(p, area, target_, image_, QColor(0xff, 0xf6, 0xe0));
-        if (target_.kind == "image" && image_.isNull()) {
-            p.setPen(pal.secondary);
-            p.drawText(area, Qt::AlignCenter | Qt::TextWordWrap,
-                       QStringLiteral("%1\n\nNo preview for this file. LumaForge keeps it in the project.").arg(QString::fromStdString(target_.imageName)));
-        }
+    if (!image_.isNull()) {
+        const QRectF r = fittedRect(area, aspect_);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        p.drawImage(r, image_);
+        // The target's rectangle on the projection surface.
+        p.setPen(QPen(pal.muted, 1, Qt::DashLine));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(r);
+    } else if (hasContent_) {
+        p.setPen(pal.warning);
+        p.drawText(area, Qt::AlignCenter | Qt::TextWordWrap, problem_);
     } else {
         p.setPen(pal.muted);
         p.drawText(area, Qt::AlignCenter | Qt::TextWordWrap, QStringLiteral("Your target will appear here.\nType a word, choose a pattern or import an image."));
@@ -144,7 +124,8 @@ void TargetPreview::paintEvent(QPaintEvent*)
     QFont small = font();
     small.setPointSizeF(std::max(7.0, small.pointSizeF() * 0.85));
     p.setFont(small);
-    p.drawText(frame.adjusted(12, 0, -12, -8), Qt::AlignBottom | Qt::AlignLeft, QStringLiteral("Your target (your input, not a simulation)"));
+    p.drawText(frame.adjusted(12, 0, -12, -8), Qt::AlignBottom | Qt::AlignLeft,
+               QStringLiteral("Your target, processed (not a simulation)"));
 }
 
 SetupSchematic::SetupSchematic(QWidget* parent) : QWidget(parent)

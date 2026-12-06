@@ -5,6 +5,7 @@
 
 #include "LumaForgeService.h"
 #include "SimulationRecord.h"
+#include "TargetPipeline.h"
 
 #include "foundation/Id.h"
 #include "simulation/Job.h"
@@ -72,6 +73,12 @@ public:
     // returns the export entry or null (and emits `failed`).
     nlohmann::json exportGeometry(const QString& directory, const QStringList& formats, const QString& baseName = {});
 
+    // The open project's processed target (RES-LUMA-009) for the preview and the assessment,
+    // computed by the model (TargetPipeline) when the target, its file or the projection's size
+    // changed since the last call. Null when there is no target; `targetProblem` says why.
+    const ProcessedTarget* processedTarget();
+    QString targetProblem() const { return targetProblem_; }
+
 signals:
     void changed();                 // any change of the open project or its state
     void projectReplaced();         // a different project was opened, created or closed
@@ -101,6 +108,9 @@ private:
     std::string geometryProject_;
     bool geometryRunning_ = false;
     std::unique_ptr<GeneratedGeometry> geometry_;
+    std::string targetKey_;
+    std::unique_ptr<ProcessedTarget> target_;
+    QString targetProblem_;
 };
 
 }  // namespace lumaforge

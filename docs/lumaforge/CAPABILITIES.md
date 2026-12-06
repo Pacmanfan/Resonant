@@ -35,6 +35,11 @@ geometry: a negative mold or a positive master, checked and exported
 workspace says so at step 5, and geometry made before a design exists is the unshaped blank,
 labelled as such.
 
+A target is checked before any design (**Can an optic make this?**, [Your target](TARGETS.md))
+by two geometric-optics bounds: the energy a clear optic can gather and concentrate, and the
+blur of the light's angular size at the projection distance. They say what cannot be drawn;
+they are not a design, and the design calculation is the full answer.
+
 Physical geometry is checked as geometry (closed, manifold, oriented, no self-intersections)
 and as an optical surface (its deviation from the design at and between the design's samples).
 A valid mesh is not an optically adequate surface: the printed optic's quality also depends on

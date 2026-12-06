@@ -14,6 +14,17 @@
    <item><widget class="QLabel" name="helpLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QListWidget" name="lightList"><property name="accessibleName"><string>Light source</string></property><property name="minimumSize"><size><width>0</width><height>250</height></size></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QLabel" name="lightDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <widget class="QFrame" name="simpleBody">
+     <property name="accessibleName"><string>The light's settings</string></property>
+     <layout class="QFormLayout" name="simpleLayout">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>2</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>2</number></property>
+     </layout>
+    </widget>
+   </item>
    <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
    <item>
     <widget class="QFrame" name="advancedBody">

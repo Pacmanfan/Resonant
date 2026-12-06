@@ -250,7 +250,7 @@ void DesignWorkspace::refresh()
     }
     ui_->nextStepLabel->setText(QString::fromStdString(status.nextStep));
 
-    ui_->targetPreview->setTarget(p.target, p.blobs);
+    ui_->targetPreview->setProcessed(controller_->processedTarget(), controller_->targetProblem(), p.target.hasContent());
     refreshSimulation(p);
     ui_->schematic->setProject(p, units_);
     QStringList notes;

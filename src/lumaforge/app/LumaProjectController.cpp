@@ -7,6 +7,8 @@
 #include <QElapsedTimer>
 #include <QThread>
 
+#include <functional>
+
 namespace lumaforge {
 
 using nlohmann::json;
@@ -135,6 +137,34 @@ bool LumaProjectController::waitForGeometry(int milliseconds)
     }
     QCoreApplication::processEvents();
     return !geometryRunning_;
+}
+
+const ProcessedTarget* LumaProjectController::processedTarget()
+{
+    if (!service_.hasProject()) {
+        target_.reset();
+        targetKey_.clear();
+        targetProblem_.clear();
+        return nullptr;
+    }
+    const LumaProject& p = service_.project();
+    std::string key = toJson(p.target).dump() + "|" + std::to_string(p.projection.size);
+    if (p.target.kind == "image")
+        if (auto it = p.blobs.find(p.target.image); it != p.blobs.end())
+            key += "|" + std::to_string(it->second.size()) + ":" + std::to_string(std::hash<std::string>{}(it->second));
+    if (key == targetKey_)
+        return target_.get();
+    targetKey_ = key;
+    target_.reset();
+    targetProblem_.clear();
+    if (!p.target.hasContent())
+        return nullptr;
+    auto t = processTarget(p, 256, 1024);
+    if (t)
+        target_ = std::make_unique<ProcessedTarget>(t.take());
+    else
+        targetProblem_ = QString::fromStdString(t.message());
+    return target_.get();
 }
 
 bool LumaProjectController::geometryCurrent() const

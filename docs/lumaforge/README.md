@@ -17,7 +17,13 @@ LumaForge 0.1.0 is the foundation and the forward simulation:
 
 - the home screen, the example library and the guided design workspace;
 - the six design steps with their presets, explanations and Advanced sections;
-- the lights as the optical engine's sources, with their parameters in the Advanced section;
+- targets from text, patterns, PNG, JPEG, BMP and SVG pictures or custom definitions, read or
+  drawn by the optical engine, adjusted by recorded steps (crop, rotate, mirror, aspect,
+  resolution, invert, brightness, contrast, gamma, threshold, grey conversion), black and
+  white or shades of gray, shown processed, and checked against what a passive optic can do
+  with your light and distance ([Your target](TARGETS.md));
+- the lights as the optical engine's sources, their simple settings in the step and the rest
+  in the Advanced section;
 - the forward simulation: your light traced through the optic to the projection surface by the
   optical engine, in the background, shown as seen or as an irradiance heatmap, with where the
   light goes and a 3D view of the setup and the simulated rays;
@@ -38,6 +44,7 @@ LumaForge never shows a picture in place of a calculation.
 
 - [Getting started](GETTING_STARTED.md): your first design, step by step.
 - [The guided workflow](GUIDED_WORKFLOW.md): the six steps and what every choice means.
+- [Your target](TARGETS.md): kinds of target, the adjustments and what an optic can make.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.

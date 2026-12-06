@@ -7,7 +7,7 @@ explains them and keeps the details in a closed **Advanced** section.
 
 | Step | Question | Complete when |
 |---|---|---|
-| 1. Create your target | What do you want to create? | it has a word, a pattern or an image, and you continue |
+| 1. Create your target | What do you want to create? | it has a word, a pattern, an image or a custom definition, and you continue |
 | 2. Choose your light | What should illuminate it? | you continue |
 | 3. Choose the projection | Where should the light go? | you continue |
 | 4. Choose the optical design | What optical object will do it? | you continue |
@@ -17,10 +17,21 @@ explains them and keeps the details in a closed **Advanced** section.
 ## 1. Target
 
 - **Text**: a word or a short phrase. Short words in bold letters project most clearly.
-- **Pattern**: a round spot, a ring, a rectangle, a line or a grid of dots.
-- **Image**: PNG, JPEG, BMP or SVG. The file is kept inside the project.
-- **Tone**: black and white (sharpest) or shades of gray.
-- Advanced: the target's width and height on the projection surface.
+- **Pattern**: a round spot, a ring, a rectangle, a line, a grid of dots, two bright regions,
+  a soft glow or a gradient (the last two are shades of gray).
+- **Image**: PNG, JPEG, BMP or SVG, read by the optical engine. The file is kept inside the
+  project unchanged, and the target takes the picture's proportions.
+- **Tone**: black and white (sharpest) or shades of gray; **Swap light and dark** inverts.
+- **Can an optic make this?** checks the target against your light, distance and image size
+  (energy and blur) and offers adjustments.
+- **Adjust the picture** (closed until you open it): grey conversion, crop, rotate, mirror,
+  shape (aspect ratio), detail (resolution), brightness, contrast, gamma and the
+  black-and-white threshold, recorded as steps.
+- Advanced: the target's width and height, how an image fills the target, the letters'
+  weight, and a custom definition (shapes, spots or values in metres).
+
+The preview on the right shows the processed target as the design will aim for it.
+[Your target](TARGETS.md) explains each of these.
 
 ## 2. Light
 
@@ -33,8 +44,10 @@ explains them and keeps the details in a closed **Advanced** section.
 | Ambient light | Light from many directions at once |
 | Custom | A source you define |
 
-Each preset is one of the optical engine's sources with stated parameters. The Advanced
-section names the model and lets you change them:
+Each preset is one of the optical engine's sources with stated parameters. The simple ones
+are in the step itself: the strength or power, the colour (a laser's wavelength), the
+direction (the sun's angle), the distance of a lamp, and the beam's size or spread. The
+Advanced section names the model and holds the rest:
 
 | Light | Engine source | Parameters (defaults) |
 |---|---|---|
@@ -53,8 +66,8 @@ traced as well, as it would light the wall.
 
 Flat screen, curved surface, custom surface, beam shaping, ring or line, several regions,
 custom pattern, or a reflective projection. Set the distance from the optic's centre to the
-surface and the width of the image; its height follows the target's proportions. Units follow
-Preferences (millimetres by default).
+surface and the width of the image (which is the target's width); its height follows the
+target's proportions. Units follow Preferences (millimetres by default).
 
 - A curved surface is a spherical cap; its radius is in the Advanced section (positive: a bowl
   curving towards the optic; negative: a dome or column).

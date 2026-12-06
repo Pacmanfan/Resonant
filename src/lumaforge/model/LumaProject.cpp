@@ -2,6 +2,7 @@
 
 #include "ChoiceCatalog.h"
 #include "LumaVersion.h"
+#include "TargetProcessing.h"
 
 #include "foundation/Id.h"
 #include "foundation/Time.h"
@@ -89,12 +90,14 @@ bool TargetSettings::hasContent() const
         return !image.empty();
     if (kind == "pattern")
         return !pattern.empty();
+    if (kind == "custom")
+        return definition.is_object() && !definition.empty();
     return false;
 }
 
 const std::vector<std::string>& targetKinds()
 {
-    static const std::vector<std::string> v = {"none", "text", "image", "pattern"};
+    static const std::vector<std::string> v = {"none", "text", "image", "pattern", "custom"};
     return v;
 }
 const std::vector<std::string>& targetModes()
@@ -120,8 +123,9 @@ const std::vector<std::string>& fabricationWorkflows()
 
 json toJson(const TargetSettings& v)
 {
-    return {{"kind", v.kind},   {"mode", v.mode},   {"text", v.text},       {"pattern", v.pattern},       {"image", v.image},
-            {"imageName", v.imageName}, {"width", v.width}, {"height", v.height}, {"processing", v.processing}};
+    return {{"kind", v.kind},           {"mode", v.mode},   {"text", v.text},         {"weight", v.weight},
+            {"pattern", v.pattern},     {"image", v.image}, {"imageName", v.imageName}, {"fit", v.fit},
+            {"definition", v.definition}, {"width", v.width}, {"height", v.height},     {"processing", v.processing}};
 }
 json toJson(const LightSettings& v)
 {
@@ -158,8 +162,19 @@ Result<TargetSettings> targetFromJson(const json& j, const TargetSettings& base)
     LF_TRY(readLength(j, "target", "width", v.width));
     LF_TRY(readLength(j, "target", "height", v.height));
     LF_TRY(readObject(j, "target", "processing", v.processing, true));
+    static const std::vector<std::string> weights = {"light", "regular", "bold", "black"}, fits = {"contain", "stretch"};
+    LF_TRY(readString(j, "target", "weight", v.weight, &weights));
+    LF_TRY(readString(j, "target", "fit", v.fit, &fits));
+    LF_TRY(readObject(j, "target", "definition", v.definition));
     if (v.text.size() > 200)
         return fail<TargetSettings>("target.text is longer than 200 characters");
+    if (Status s = validateProcessing(v.processing); !s)
+        return fail<TargetSettings>("target.processing: " + s.message());
+    if (!v.definition.empty()) {
+        const std::string k = v.definition.value("kind", std::string());
+        if (k != "shapes" && k != "points" && k != "values")
+            return fail<TargetSettings>("target.definition is an engine target specification of kind shapes, points or values");
+    }
     return result;
 }
 
