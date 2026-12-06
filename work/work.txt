@@ -268,7 +268,7 @@ WORK-000264 | completed | Removing an event listener or a log sink waits for cal
 WORK-000265 | completed | Touchstone import for the laboratory and an S11 comparison step for Demo G | completed/WORK-000265-touchstone-import-for-the-laboratory-and.md | RES-LAB-003, RES-DEMO-009 | VER-000271
 WORK-000266 | completed | The web panel's event-stream test reads on to its message and its clean-up ends the streams | completed/WORK-000266-the-web-panel-s-event-stream-test-reads.md | REQ-DEVOPS-046 | VER-000272
 WORK-000267 | completed | The documentation covers every feature and demonstration added since the first release | completed/WORK-000267-the-documentation-covers-every-feature-a.md | RES-HELP-012, RES-HELP-009, RES-DEMO-031 | VER-000273
-WORK-000268 | active | Every demonstration recorded as a checked video | active/WORK-000268-every-demonstration-recorded-as-a-checke.md | RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-045 | pending
+WORK-000268 | completed | Every demonstration recorded as a checked video | completed/WORK-000268-every-demonstration-recorded-as-a-checke.md | RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-045 | VER-000285
 WORK-000269 | completed | The GitHub front page covers every feature and demonstration | completed/WORK-000269-the-github-front-page-covers-every-featu.md | REQ-DEVOPS-011 | VER-000274
 WORK-000270 | completed | Demonstration S's datasets lie on their region in the scene and are seen | completed/WORK-000270-demonstration-s-s-datasets-lie-on-their.md | RES-FPCM-031, RES-FPCM-040 | VER-000275
 WORK-000271 | completed | Demonstration O: the harvester's scene drawn in the viewport | completed/WORK-000271-demonstration-o-the-harvester-s-scene-dr.md | RES-REH-038, RES-REH-045 | VER-000276

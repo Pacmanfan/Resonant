@@ -1,0 +1,73 @@
+{
+ "work": "WORK-000268",
+ "runs": [
+  {
+   "at": "2026-12-06T13:57:55.463356+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000268",
+   "request": "2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+   "request_id": "REQ-CHAT-20261205-002",
+   "request_fingerprint": "958896b66bbe76b1aa7c809d048c41f9a53a056542793c92a264f57982b9b383",
+   "request_code_paths": [
+    "demos/assets/demo-e-rf-antennas/assets.json",
+    "demos/assets/demo-e-rf-antennas/preview.png",
+    "demos/assets/demo-e-rf-antennas/results.json",
+    "demos/assets/demo-e-rf-antennas/thumbnail.png",
+    "demos/assets/demo-f-inverse-design/assets.json",
+    "demos/assets/demo-f-inverse-design/preview.png",
+    "demos/assets/demo-f-inverse-design/results.json",
+    "demos/assets/demo-f-inverse-design/thumbnail.png",
+    "demos/assets/demo-o-energy-harvester/assets.json",
+    "demos/assets/demo-o-energy-harvester/preview.png",
+    "demos/assets/demo-o-energy-harvester/results.json",
+    "demos/assets/demo-o-energy-harvester/thumbnail.png",
+    "demos/assets/demo-t-programmable-physical-computer/assets.json",
+    "demos/assets/demo-t-programmable-physical-computer/preview.png",
+    "demos/assets/demo-t-programmable-physical-computer/results.json",
+    "demos/assets/demo-t-programmable-physical-computer/thumbnail.png",
+    "demos/assets/demo-u-cooperative-physical-network/assets.json",
+    "demos/assets/demo-u-cooperative-physical-network/preview.png",
+    "demos/assets/demo-u-cooperative-physical-network/results.json",
+    "demos/assets/demo-u-cooperative-physical-network/thumbnail.png",
+    "demos/profiles/demo-e-rf-antennas.json",
+    "demos/profiles/demo-f-inverse-design.json",
+    "demos/profiles/demo-o-energy-harvester.json",
+    "demos/profiles/demo-t-programmable-physical-computer.json",
+    "demos/profiles/demo-u-cooperative-physical-network.json",
+    "demos/sequences/demo-e-rf-antennas.json",
+    "demos/sequences/demo-f-inverse-design.json",
+    "demos/sequences/demo-o-energy-harvester.json",
+    "demos/sequences/demo-t-programmable-physical-computer.json",
+    "demos/sequences/demo-u-cooperative-physical-network.json",
+    "help/src/images/screenshots/electric-bell-strike.png",
+    "python/tests/test_record_videos.py",
+    "src/app/BellPresentationController.cpp",
+    "src/app/BellPresentationController.h",
+    "src/app/DemoController.cpp",
+    "src/app/NarrationOverlay.cpp",
+    "src/app/NarrationOverlay.h",
+    "src/app/PresentationOverlay.cpp",
+    "src/app/PresentationOverlay.h",
+    "src/app/forms/NarrationOverlay.ui",
+    "tests/app/test_demo_studio.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tools/demo/record_videos.py"
+   ],
+   "test_runs": [
+    "20261206T085736-1195482"
+   ],
+   "evidence": [
+    "VER-000285"
+   ],
+   "head": "8efb5e7e18805440a24469270cec64f637314f94",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "6 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

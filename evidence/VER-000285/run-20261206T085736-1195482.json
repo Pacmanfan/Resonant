@@ -1,0 +1,531 @@
+{
+ "run_id": "20261206T085736-1195482",
+ "runner_version": 2,
+ "started_at": "2026-12-06T13:57:42.227082+00:00",
+ "wall_seconds": 6.0,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+ "changed": [
+  "IMPLEMENTATION_STATUS.md",
+  "demos/assets/demo-e-rf-antennas/assets.json",
+  "demos/assets/demo-e-rf-antennas/preview.png",
+  "demos/assets/demo-e-rf-antennas/results.json",
+  "demos/assets/demo-e-rf-antennas/thumbnail.png",
+  "demos/assets/demo-f-inverse-design/assets.json",
+  "demos/assets/demo-f-inverse-design/preview.png",
+  "demos/assets/demo-f-inverse-design/results.json",
+  "demos/assets/demo-f-inverse-design/thumbnail.png",
+  "demos/assets/demo-o-energy-harvester/assets.json",
+  "demos/assets/demo-o-energy-harvester/preview.png",
+  "demos/assets/demo-o-energy-harvester/results.json",
+  "demos/assets/demo-o-energy-harvester/thumbnail.png",
+  "demos/assets/demo-t-programmable-physical-computer/assets.json",
+  "demos/assets/demo-t-programmable-physical-computer/preview.png",
+  "demos/assets/demo-t-programmable-physical-computer/results.json",
+  "demos/assets/demo-t-programmable-physical-computer/thumbnail.png",
+  "demos/assets/demo-u-cooperative-physical-network/assets.json",
+  "demos/assets/demo-u-cooperative-physical-network/preview.png",
+  "demos/assets/demo-u-cooperative-physical-network/results.json",
+  "demos/assets/demo-u-cooperative-physical-network/thumbnail.png",
+  "demos/profiles/demo-e-rf-antennas.json",
+  "demos/profiles/demo-f-inverse-design.json",
+  "demos/profiles/demo-o-energy-harvester.json",
+  "demos/profiles/demo-t-programmable-physical-computer.json",
+  "demos/profiles/demo-u-cooperative-physical-network.json",
+  "demos/sequences/demo-e-rf-antennas.json",
+  "demos/sequences/demo-f-inverse-design.json",
+  "demos/sequences/demo-o-energy-harvester.json",
+  "demos/sequences/demo-t-programmable-physical-computer.json",
+  "demos/sequences/demo-u-cooperative-physical-network.json",
+  "docs/README.md",
+  "docs/demos/DEMONSTRATION_COVERAGE.md",
+  "docs/demos/DEMO_CATALOG.md",
+  "docs/demos/DEMO_STANDARD.md",
+  "docs/demos/DEMO_VIDEOS.md",
+  "docs/demos/VIDEO_PRODUCTION_GUIDE.md",
+  "docs/release/CHANGELOG.md",
+  "docs/requirements/automation.md",
+  "docs/requirements/electric_bell_demonstration.md",
+  "docs/requirements/energy_harvester.md",
+  "docs/requirements/requirements.txt",
+  "help/src/images/screenshots/electric-bell-strike.png",
+  "help/src/ui/demo-studio.md",
+  "python/tests/test_record_videos.py",
+  "requests/inbox/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.json",
+  "requests/inbox/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+  "requests/processing/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.json",
+  "requests/processing/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+  "src/app/BellPresentationController.cpp",
+  "src/app/BellPresentationController.h",
+  "src/app/DemoController.cpp",
+  "src/app/NarrationOverlay.cpp",
+  "src/app/NarrationOverlay.h",
+  "src/app/PresentationOverlay.cpp",
+  "src/app/PresentationOverlay.h",
+  "src/app/forms/NarrationOverlay.ui",
+  "tests/app/test_demo_studio.cpp",
+  "tests/app/test_demo_walkthrough.cpp",
+  "tests/app/test_electric_bell_demo.cpp",
+  "tools/demo/record_videos.py",
+  "work/active/WORK-000268-every-demonstration-recorded-as-a-checke.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "8efb5e7e18805440a24469270cec64f637314f94",
+ "describe": "8efb5e7e",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 2,
+  "diff_sha256": "cc7f932935ae93cb3bf68add60611daf8711e1ed159173e32100790bf54656d8",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "7ede34d44a18e580fd5cf8cb18a4721d4b1657aea1014140fca0711e1f55b96c",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "build/debug",
+ "jobs": 8,
+ "host": "dev",
+ "request": "2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md",
+ "request_fingerprint": "958896b66bbe76b1aa7c809d048c41f9a53a056542793c92a264f57982b9b383",
+ "request_code_paths": [
+  "demos/assets/demo-e-rf-antennas/assets.json",
+  "demos/assets/demo-e-rf-antennas/preview.png",
+  "demos/assets/demo-e-rf-antennas/results.json",
+  "demos/assets/demo-e-rf-antennas/thumbnail.png",
+  "demos/assets/demo-f-inverse-design/assets.json",
+  "demos/assets/demo-f-inverse-design/preview.png",
+  "demos/assets/demo-f-inverse-design/results.json",
+  "demos/assets/demo-f-inverse-design/thumbnail.png",
+  "demos/assets/demo-o-energy-harvester/assets.json",
+  "demos/assets/demo-o-energy-harvester/preview.png",
+  "demos/assets/demo-o-energy-harvester/results.json",
+  "demos/assets/demo-o-energy-harvester/thumbnail.png",
+  "demos/assets/demo-t-programmable-physical-computer/assets.json",
+  "demos/assets/demo-t-programmable-physical-computer/preview.png",
+  "demos/assets/demo-t-programmable-physical-computer/results.json",
+  "demos/assets/demo-t-programmable-physical-computer/thumbnail.png",
+  "demos/assets/demo-u-cooperative-physical-network/assets.json",
+  "demos/assets/demo-u-cooperative-physical-network/preview.png",
+  "demos/assets/demo-u-cooperative-physical-network/results.json",
+  "demos/assets/demo-u-cooperative-physical-network/thumbnail.png",
+  "demos/profiles/demo-e-rf-antennas.json",
+  "demos/profiles/demo-f-inverse-design.json",
+  "demos/profiles/demo-o-energy-harvester.json",
+  "demos/profiles/demo-t-programmable-physical-computer.json",
+  "demos/profiles/demo-u-cooperative-physical-network.json",
+  "demos/sequences/demo-e-rf-antennas.json",
+  "demos/sequences/demo-f-inverse-design.json",
+  "demos/sequences/demo-o-energy-harvester.json",
+  "demos/sequences/demo-t-programmable-physical-computer.json",
+  "demos/sequences/demo-u-cooperative-physical-network.json",
+  "help/src/images/screenshots/electric-bell-strike.png",
+  "python/tests/test_record_videos.py",
+  "src/app/BellPresentationController.cpp",
+  "src/app/BellPresentationController.h",
+  "src/app/DemoController.cpp",
+  "src/app/NarrationOverlay.cpp",
+  "src/app/NarrationOverlay.h",
+  "src/app/PresentationOverlay.cpp",
+  "src/app/PresentationOverlay.h",
+  "src/app/forms/NarrationOverlay.ui",
+  "tests/app/test_demo_studio.cpp",
+  "tests/app/test_demo_walkthrough.cpp",
+  "tests/app/test_electric_bell_demo.cpp",
+  "tools/demo/record_videos.py"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11606779997237027,
+   "wall": 0.11606779997237027,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 2.120603441959247,
+   "wall": 2.120603441959247,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.26492120418697596,
+   "wall": 0.26492120418697596,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11507673608139157,
+   "wall": 0.11507673608139157,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "repository",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 6.032477180007845,
+   "wall": 6.032477180007845,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 -m unittest scripts.tests.test_workers.Identity scripts.tests.test_root_readme.RootReadme scripts.tests.test_run_tests.ManifestTest scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "evidence_paths",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.0187047019135207,
+   "wall": 1.0187047019135207,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/evidence.py check-paths",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261206T081902-1022935 (2026-12-06T13:23:23)"
+   ],
+   "reasons": [
+    "requested by WORK-000268"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "input demos/assets/demo-e-rf-antennas/assets.json (+35)",
+    "requested by WORK-000268"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 2,
+   "statuses": [
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "input demos/assets/demo-e-rf-antennas/assets.json (+32)",
+    "requested by WORK-000268"
+   ],
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui-demos",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "input demos/assets/demo-e-rf-antennas/assets.json (+32)",
+    "requested by WORK-000268"
+   ],
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)"
+   ],
+   "reasons": [
+    "input src/app/BellPresentationController.cpp (+10)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 2.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.26,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/repository",
+   "status": "PASS",
+   "seconds": 6.03,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/evidence_paths",
+   "status": "PASS",
+   "seconds": 1.02,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-36-1195482/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T081902-1022935 (2026-12-06T13:23:23)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[1/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[2/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261206T083054-1094971 (2026-12-06T13:42:46)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

@@ -1,10 +1,12 @@
 # WORK-000268: Every demonstration recorded as a checked video
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-12-05-create-demo-videos-for-all-dem-req-chat-20261205-002.md
 **Requirements:** RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-045
-**Evidence:** pending
+**Evidence:** VER-000285
+**Test-Suites:** core, app, scripts
+**Test-Run:** 20261206T085736-1195482
 
 ## Scope
 
@@ -52,7 +54,7 @@ Found while recording and reviewing the first takes:
 - Requirements: RES-DEMO-019/022 (the budget on the frame clock), RES-DEMO-020 (every demonstration
   recorded), RES-BELLDEMO-007 (no text under the table or off the view), RES-REH-045 (O's view).
 - Docs: `docs/demos/VIDEO_PRODUCTION_GUIDE.md` "Every demonstration", `docs/demos/DEMO_VIDEOS.md` (the
-  recorded set), the changelog, `IMPLEMENTATION_STATUS.md`, `docs/README.md`; the Electric Bell's help
+  recorded set, regenerated from the final index), the changelog, `IMPLEMENTATION_STATUS.md`, `docs/README.md`; the Electric Bell's help
   screenshot recaptured with the fixed layout.
 
 ## Tests
@@ -81,6 +83,46 @@ Found while recording and reviewing the first takes:
 - The bell's overlay keeps its look where it fitted; it changes where text collided.
 - O's first frames now show the device; its steps and numbers are unchanged.
 
+## Watching the recordings
+
+Each video was watched against its narration (frames sampled during each line). Where the picture did not
+show what was said, the demonstration was fixed under its own request, with a test that fails without the
+fix, and recorded again:
+- S: the plate only (REQ-AUTO-20261206-001).
+- O: grey solids only (REQ-AUTO-20261206-004). Then each scene's line came before its view
+  (REQ-AUTO-20261206-010).
+- R: views edge-on or white and the design's text, with narration that contradicted the views
+  (REQ-AUTO-20261206-005). Then the study's answer over an empty plot (REQ-AUTO-20261206-009).
+- T: the design's text, PAPN-1 without its field, and its field playing too fast (REQ-AUTO-20261206-007).
+- U: the network map without the field, the target or the membranes (REQ-AUTO-20261206-006).
+- F: the designed focus dark on the scale of the elements' near field (REQ-AUTO-20261206-002).
+- E: the wire framed and its 3D pattern filling the view (REQ-AUTO-20261206-003).
+- The test orchestrator had reused cached core runs on demonstration changes (REQ-AUTO-20261206-008,
+  process change, ADR-000335).
+
+The demonstrations changed by those fixes have raised profile and sequence versions (DEMO_VERSIONING.md):
+O, T and U at 2 (be288bf3), then O at 3 (REQ-AUTO-20261206-010); F and E at 3 / 4; R at 2.
+
+## The recorded set
+
+23 of 23 recorded and checked by the application (`dist/demo-videos/`, gitignored): 73 min 15 s, 499 MB,
+H.264 1920 x 1080 at 30 frames a second with AAC sound. `docs/demos/DEMO_VIDEOS.md` lists each video, its
+SHA-256, when it was recorded and the commit checked out in the recording checkout at that time (from its
+reflog). The final takes of the demonstrations fixed after watching were recorded at 1042751a (E, F, R, T,
+U) and fc174ff6 (O), and their frames were sampled during each line again.
+
+Known limits, stated in `DEMO_VIDEOS.md`: the voice is synthetic; the workspace composition shows the
+panels, so a demonstration whose steps do not frame its subject shows it small; G is partial (no antenna
+model). The Adaptive Resonator panel still draws dashed curves as points (its view says so); changing it
+would change another demonstration's stated limitation.
+
+## Test runs
+
+- t2 20261206T085736-1195482: PASS. core/unit, app/gui, app/gui-demos and scripts/unit CACHED on the binaries and inputs of
+  t2 20261206T083054-1094971 (REQ-AUTO-20261206-010, PASS, core 2047 cases, GUI 321 + 46, run in full on
+  this tree); the t0 audits run. `python/tests/test_record_videos.py`: 7 passed.
+- Each fix found by watching has its own t2 and evidence (VER-000271 ... VER-000284).
+
 ## Traceability
 
 REQ-CHAT-20261205-002 -> RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-045 -> WORK-000268 -> evidence (pending)
@@ -88,3 +130,4 @@ REQ-CHAT-20261205-002 -> RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-0
 ## Transitions
 
 - 2026-12-06T04:23:09.787726+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-06T13:58:07.520218+00:00 active -> completed by agent-dev-20261204224355-fd84e4
