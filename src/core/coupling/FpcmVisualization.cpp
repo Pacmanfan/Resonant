@@ -37,8 +37,9 @@ std::shared_ptr<const vis::Geometry> cellGrid(const fpcm::ProgrammableRegion& r,
 {
     vis::StructuredGrid g;
     g.origin = Vec3(0.0, 0.0, z);
-    g.axisU = Vec3(r.length / r.cellsX, 0.0, 0.0);
-    g.axisV = Vec3(0.0, r.width / r.cellsY, 0.0);
+    // A grid's axes span its whole extent (RES-VIS): the corners of the cells, from 0 to the region's length and width.
+    g.axisU = Vec3(r.length, 0.0, 0.0);
+    g.axisV = Vec3(0.0, r.width, 0.0);
     g.axisW = Vec3::Zero();
     g.nu = r.cellsX + 1;
     g.nv = r.cellsY + 1;
@@ -73,7 +74,14 @@ json FpcmScene::toJson(bool values) const
             j["dataset"] = vis::toJson(i.dataset);
         list.push_back(std::move(j));
     }
-    return {{"items", list}, {"notes", notes}};
+    json out{{"items", list}, {"notes", notes}};
+    if (!object.empty()) {
+        json placement{{"object", object}, {"regionFrame", "origin at the object's lower corner (its least x, y and z)"}};
+        if (plateOrigin)
+            placement["plateOrigin"] = {plateOrigin->x(), plateOrigin->y(), plateOrigin->z()};
+        out["placement"] = std::move(placement);
+    }
+    return out;
 }
 
 Result<FpcmScene> fpcmScene(const fpcm::Workspace& w, const json& request, JobContext* context)
@@ -90,6 +98,8 @@ Result<FpcmScene> fpcmScene(const fpcm::Workspace& w, const json& request, JobCo
     const fpcm::ProgrammableRegion* region = w.region(regionId);
     if (!region && !regionId.empty())
         return R::failure("the workspace has no region '" + regionId + "'");
+    if (region)
+        scene.object = region->object;
 
     // --- control: electrodes, potential, field --------------------------------------------------
     if (region && !region->electrodes.empty()) {
@@ -373,8 +383,8 @@ Result<FpcmScene> fpcmScene(const fpcm::Workspace& w, const json& request, JobCo
             vis::StructuredGrid g;
             const double dx = r->length / r->cellsX, dy = r->width / r->cellsY;
             g.origin = Vec3(dx / 2, dy / 2, r->thickness);
-            g.axisU = Vec3(dx, 0.0, 0.0);
-            g.axisV = Vec3(0.0, dy, 0.0);
+            g.axisU = Vec3((r->cellsX - 1) * dx, 0.0, 0.0);  // from the first cell's centre to the last's
+            g.axisV = Vec3(0.0, (r->cellsY - 1) * dy, 0.0);
             g.nu = r->cellsX;
             g.nv = r->cellsY;
             vis::FieldDataset d;
@@ -410,6 +420,7 @@ Result<FpcmScene> fpcmScene(const fpcm::Workspace& w, const json& request, JobCo
         if (!plate || !source || !targets)
             return R::failure(!plate ? plate.message() : !source ? source.message() : targets.message());
         const double f = request.value("frequency", configured->frequency);
+        scene.plateOrigin = Vec3(-plate.value().regionX, -plate.value().regionY, 0.0);
         auto field = solvePlateWave(w, *configured, plate.value(), source.value(), targets.value(), f);
         if (!field)
             return R::failure(field.message());
@@ -423,8 +434,8 @@ Result<FpcmScene> fpcmScene(const fpcm::Workspace& w, const json& request, JobCo
         const FpcmWaveField& wf = field.value();
         vis::StructuredGrid g;
         g.origin = Vec3::Zero();
-        g.axisU = Vec3(wf.dx, 0.0, 0.0);
-        g.axisV = Vec3(0.0, wf.dy, 0.0);
+        g.axisU = Vec3((wf.nodesX - 1) * wf.dx, 0.0, 0.0);  // the whole plate: its nodes from edge to edge
+        g.axisV = Vec3(0.0, (wf.nodesY - 1) * wf.dy, 0.0);
         g.nu = wf.nodesX;
         g.nv = wf.nodesY;
         const auto grid = std::make_shared<const vis::Geometry>(vis::Geometry::ofGrid(g));

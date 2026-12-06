@@ -6,14 +6,14 @@
    "bytes": 624459,
    "file": "epewl-1-study.json",
    "method": "/resonant.v1.FieldProgrammableMaterialService/EvaluateFpcm",
-   "sha256": "2789c9b163e38a56c3aa9ff781f456c4eab66127d7e8f817ba256aa6bb1cf29d",
+   "sha256": "e7e90518765246d5c309a263d05fce1f1e6be8f5322d4a695694830b7b88b189",
    "step": "export-study"
   },
   {
    "bytes": 164510,
    "file": "epewl-1-workspace.json",
    "method": "/resonant.v1.FieldProgrammableMaterialService/EvaluateFpcm",
-   "sha256": "9ea532f059815c5c9a3a5cb019709f787a093f86b9c4c49b69af8c6e2b6166c1",
+   "sha256": "0ca88b60a47f3e836b4c0565af61df688deb9b85bbe9e2a11eb080b4f8659a5e",
    "step": "export-state"
   }
  ],
@@ -22,7 +22,7 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:53:50Z",
+  "finishedUtc": "2026-12-06T07:36:53Z",
   "mode": "unattended",
   "profile": "demo-s-material-that-changes-its-mind",
   "profileVersion": "1",
@@ -30,7 +30,7 @@
   "projectSha256": "d07ee051f16e488fc2706a1c20c81c2d6749fd58848538cb23404e22e513c3a6",
   "sequence": "demo-s-material-that-changes-its-mind",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:52:26Z",
+  "startedUtc": "2026-12-06T07:35:33Z",
   "status": "completed"
  },
  "screenshots": [],

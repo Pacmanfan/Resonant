@@ -3,7 +3,13 @@
 #include "DocumentController.h"
 #include "SceneDatasets.h"
 
+#include "geometry/Geometry.h"
+#include "geometry/TriangleMesh.h"
+#include "scene/Scene.h"
 #include "services/Services.h"
+
+#include <algorithm>
+#include <cmath>
 
 using nlohmann::json;
 using resonant::Result;
@@ -79,5 +85,39 @@ Status FpcmController::cancel(const QString& id)
 
 Result<QStringList> FpcmController::showInViewport(const json& scene, const QString& show)
 {
-    return showSceneInViewport(visualization_, QStringLiteral("fpcm"), scene, show);
+    // Region datasets are built in the region's frame, plate datasets in the plate's (RES-FPCM-031). In the
+    // viewport they lie where the region is: the region's frame at its scene object's lower corner, the
+    // plate's at the region's place on it, lifted just above the object's top so the object does not hide
+    // them (the plate's wave was inside the plate, the cells on its face: S showed neither).
+    SceneItemPlacer placer;
+    const json placement = scene.value("placement", json::object());
+    const std::string objectId = placement.value("object", std::string());
+    const resonant::SceneObject* object = objectId.empty() ? nullptr : document_->scene().find(resonant::Id(objectId));
+    if (object && object->state.geometry) {
+        const resonant::Aabb box = object->state.geometry->tessellate().bounds();
+        if (box.isValid()) {
+            const resonant::Mat4 world = document_->scene().worldMatrix(*object);
+            // The viewport draws a field layer a little behind its depth (its contour lines stay in front), by
+            // up to about a pixel's depth: seen at a slant that is more than a tenth of a millimetre over a
+            // device of tens of centimetres. A hundredth of the object's footprint keeps it in front.
+            const double lift = std::max({0.2 * box.size().z(), 0.01 * std::hypot(box.size().x(), box.size().y()), 5e-5});
+            std::optional<resonant::Vec3> plate;
+            if (placement.contains("plateOrigin")) {
+                const json& o = placement["plateOrigin"];
+                plate = resonant::Vec3(o.at(0).get<double>(), o.at(1).get<double>(), o.at(2).get<double>());
+            }
+            placer = [=](const json& item) -> std::optional<SceneItemPlacement> {
+                const bool onPlate = item.value("domain", std::string()) == "wave";
+                if (onPlate && !plate)
+                    return std::nullopt;
+                // A plate's datasets lie over the whole plate, so over the region's object too.
+                const resonant::Vec3 origin = onPlate ? resonant::Vec3(box.min.x() + plate->x(), box.min.y() + plate->y(), box.max.z() + lift)
+                                                      : resonant::Vec3(box.min.x(), box.min.y(), box.min.z() + lift);
+                resonant::Mat4 frame = resonant::Mat4::Identity();
+                frame.block<3, 1>(0, 3) = origin;
+                return SceneItemPlacement{world * frame, std::string(onPlate ? "on the plate around" : "on") + " the scene object '" + objectId + "', just above its top"};
+            };
+        }
+    }
+    return showSceneInViewport(visualization_, QStringLiteral("fpcm"), scene, show, placer);
 }

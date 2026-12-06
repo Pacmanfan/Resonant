@@ -33,7 +33,10 @@ still miss. Every result is a **simulation** of the stated models.
   applied; **Segment per cell** gives every cell its own electrode and
   channel.
 * **Field and properties** - the control field solved from the electrodes,
-  with its energy check; the datasets shown in the viewport.
+  with its energy check; the datasets shown in the viewport. Each lies where
+  its region is in the scene, just above the region's object (the plate's wave
+  over the plate), and a colour map you show hides the studio's earlier layers
+  it covers; they stay in the layer list.
 * **Simulation** - the coupled chain into the plate's wave field, the
   comparison with a baseline, and a frequency sweep that runs as a job you can
   cancel. **Lens study EPEWL-1** runs the reference application on the

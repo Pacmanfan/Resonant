@@ -10,11 +10,14 @@
 #include "FpcmPanel.h"
 #include "MainWindow.h"
 #include "PlotWidget.h"
+#include "ViewportWidget.h"
 #include "VisualizationWorkspace.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QImage>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
@@ -22,6 +25,10 @@
 #include <QTreeWidget>
 
 #include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
 
 using nlohmann::json;
 
@@ -109,6 +116,109 @@ TEST_F(FpcmPanelTest, ElectrodesTheFieldAndTheViewport)
     panel().button("viewportButton")->click();
     EXPECT_TRUE(panel().statusText().contains("shown as a layer")) << panel().statusText().toStdString();
     EXPECT_EQ(window_->visualization().stack().layers().size(), layers + 1);
+}
+
+// RES-FPCM-031 (REQ-AUTO-20261206-001): Demonstration S showed only the grey plate. Its datasets were drawn
+// in their own frames - the plate's wave at z = 0, inside the 1 mm plate; the cells at the region's
+// thickness, on the plate's face and under the patches. In the viewport they lie on the region's scene
+// object, just above its top, and they are seen.
+TEST_F(FpcmPanelTest, TheDatasetsLieOnTheirRegionInTheSceneAndAreSeen)
+{
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/fpcm/epewl-1.resonant")).ok());
+    QApplication::processEvents();
+    // Demonstration S's first step: every patch short-circuited, the plate's wave at 20 kHz.
+    const json request = json::parse(R"({"operation": "scene", "region": "epewl-lens",
+        "configuration": {"region": "epewl-lens", "frequency": 20000.0, "uniform": {"shunt": "short"}},
+        "plate": {"length": 0.455, "width": 0.21, "regionX": 0.07, "regionY": 0.045, "youngsModulus": 7.0e10, "poissonRatio": 0.33,
+                  "density": 2700.0, "thickness": 0.001, "lossFactor": 0.002, "elementsPerCell": 4, "border": 0.045, "borderLoss": 2.0},
+        "source": {"kind": "line", "position": 0.0575, "amplitude": 1.0}, "frequency": 20000.0})");
+    QString why;
+    ASSERT_TRUE(panel().runRequest(request, &why)) << why.toStdString();
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("wave/energy-density"), &why)) << why.toStdString();
+
+    // The patches (the region's object): 0.14 x 0.12 x 0.0005 m about (0.14, 0.105, 0.00075), top at 0.001 m;
+    // the datasets lie a hundredth of their footprint's diagonal (1.84 mm) above it.
+    const double top = 0.001, lift = 0.01 * std::hypot(0.14, 0.12);
+    struct Box {
+        double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+    };
+    const auto boundsOf = [&](const std::string& id) {
+        Box b;
+        const auto d = window_->visualization().registry().field(id);
+        EXPECT_TRUE(d && d->geometry) << id;
+        if (!d || !d->geometry)
+            return b;
+        for (std::size_t i = 0; i < d->geometry->pointCount(); ++i) {
+            const resonant::Vec3 p = d->geometry->position(i);
+            b.x0 = std::min(b.x0, p.x()), b.x1 = std::max(b.x1, p.x()), b.y0 = std::min(b.y0, p.y()), b.y1 = std::max(b.y1, p.y());
+            b.z0 = std::min(b.z0, p.z()), b.z1 = std::max(b.z1, p.z());
+        }
+        EXPECT_NE(d->metadata.frame.find("epewl-patches"), std::string::npos) << id << ": " << d->metadata.frame;
+        return b;
+    };
+    // The wave: over the plate (its origin at the plate's corner, the scene's origin), just above the patches' top.
+    const Box wave = boundsOf("fpcm/wave/energy-density");
+    EXPECT_LE(wave.x0, 0.07);
+    EXPECT_GE(wave.x1, 0.21);
+    EXPECT_LE(wave.y0, 0.045);
+    EXPECT_GE(wave.y1, 0.165);
+    EXPECT_NEAR(wave.x0, 0.0, 0.05);
+    EXPECT_NEAR(wave.y0, 0.0, 0.05);
+    EXPECT_GT(wave.z0, top + lift - 1e-6);
+    EXPECT_LT(wave.z1, top + lift + 1e-6);
+    // The cells: on the patches' footprint, above their top.
+    std::string cells;
+    for (const std::string& id : window_->visualization().registry().ids())
+        if (id.rfind("fpcm/properties/", 0) == 0 && cells.empty())
+            cells = id;
+    ASSERT_FALSE(cells.empty());
+    const Box c = boundsOf(cells);
+    EXPECT_NEAR(c.x0, 0.07, 1e-6);
+    EXPECT_NEAR(c.x1, 0.21, 1e-6);
+    EXPECT_NEAR(c.y0, 0.045, 1e-6);
+    EXPECT_NEAR(c.y1, 0.165, 1e-6);
+    EXPECT_GT(c.z0, top + lift - 1e-6);
+    EXPECT_LT(c.z1, top + lift + 1e-6);
+
+    // And it is seen, over the patches too, also at a slant (the layer is drawn a little behind its depth):
+    // the pixels around the patches' centre carry the colour map, not the patches' grey.
+    const auto saturated = [](const QColor& p) { return std::max({p.red(), p.green(), p.blue()}) - std::min({p.red(), p.green(), p.blue()}) > 40; };
+    for (const double pitchDegrees : {90.0, 25.0, 15.0}) {
+        resonant::render::Camera& camera = window_->viewport().camera();
+        camera.target = resonant::Vec3(0.2275, 0.105, 0.001);
+        camera.distance = 0.6;
+        camera.yaw = -1.0471975511965976;
+        camera.pitch = pitchDegrees * 3.14159265358979 / 180.0 - (pitchDegrees == 90.0 ? 1e-3 : 0.0);
+        window_->viewport().update();
+        QApplication::processEvents();
+        const QImage image = window_->viewport().grabFramebuffer().convertToFormat(QImage::Format_RGB32);
+        const Eigen::Vector4d centre(0.14, 0.105, top, 1.0);
+        const Eigen::Vector4d clip = camera.projectionMatrix(double(image.width()) / image.height()) * camera.viewMatrix() * centre;
+        const int px = int((clip.x() / clip.w() * 0.5 + 0.5) * image.width()), py = int((0.5 - clip.y() / clip.w() * 0.5) * image.height());
+        ASSERT_TRUE(image.rect().contains(px, py)) << pitchDegrees;
+        int coloured = 0, all = 0;
+        for (int dy = -6; dy <= 6; dy += 3)
+            for (int dx = -6; dx <= 6; dx += 3)
+                if (image.rect().contains(px + dx, py + dy))
+                    coloured += saturated(image.pixelColor(px + dx, py + dy)), ++all;
+        EXPECT_GT(coloured, all * 3 / 4) << "pitch " << pitchDegrees << " degrees: " << coloured << " of " << all
+                                         << " pixels over the patches carry the colour map";
+    }
+
+    // The cells and the wave lie on one surface over the patches: a colour map shown hides the studio's
+    // layers it covers (in stripes, the cells were hardly seen through the wave), and they stay in the stack.
+    const auto visibleLayers = [&] {
+        std::vector<std::string> out;
+        for (const auto& layer : window_->visualization().stack().layers())
+            if (layer.visible)
+                out.push_back(layer.dataset);
+        return out;
+    };
+    ASSERT_TRUE(panel().showDataset(QString::fromStdString(cells.substr(std::string("fpcm/").size())), &why)) << why.toStdString();
+    EXPECT_EQ(visibleLayers(), std::vector<std::string>{cells});
+    ASSERT_TRUE(panel().showDataset(QStringLiteral("wave/energy-density"), &why)) << why.toStdString();
+    EXPECT_EQ(visibleLayers(), std::vector<std::string>{"fpcm/wave/energy-density"});
+    EXPECT_EQ(window_->visualization().stack().layers().size(), 3u);
 }
 
 TEST_F(FpcmPanelTest, TheChainTheComparisonAndASweepAsAJob)

@@ -139,6 +139,21 @@
    }
   },
   {
+   "id": "cell-camera",
+   "action": "camera",
+   "description": "Close in on the driven cell, a centimetre square beside the plate",
+   "params": {
+    "op": "focus",
+    "object": "epewl-driven-cell",
+    "yaw": -60,
+    "pitch": 40,
+    "fill": 0.6,
+    "seconds": 1,
+    "transition": "cut"
+   },
+   "timeoutSeconds": 60
+  },
+  {
    "id": "electrode-view",
    "action": "show",
    "description": "The electrodes by channel",
@@ -146,6 +161,38 @@
     "panel": "fpcm",
     "section": "field",
     "dataset": "control/electrodes"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "cell-open",
+   "action": "project-action",
+   "description": "Hide the driven cell's solid: the field is inside it",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "epewl-driven-cell",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "cell-side",
+   "action": "camera",
+   "description": "Low across the cell: its two electrodes and the field between them",
+   "params": {
+    "op": "move",
+    "target": [
+     0.0,
+     -0.03,
+     -0.0015
+    ],
+    "yaw": -90,
+    "pitch": 8,
+    "distance": 0.024,
+    "transition": "cut",
+    "seconds": 1
    },
    "timeoutSeconds": 60
   },
@@ -160,6 +207,34 @@
    },
    "timeoutSeconds": 60,
    "narration": "The potential and the field are solved, not assumed: a coupled electrical and mechanical problem of the piezoelectric solid gives the field in every element, including its fringe at the electrode edges."
+  },
+  {
+   "id": "cell-close",
+   "action": "project-action",
+   "description": "The driven cell's solid again",
+   "params": {
+    "id": "scene.set",
+    "params": {
+     "object": "epewl-driven-cell",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "plate-camera",
+   "action": "camera",
+   "description": "Back to the whole plate and its patches",
+   "params": {
+    "op": "focus",
+    "object": "epewl-plate",
+    "yaw": -60,
+    "pitch": 30,
+    "fill": 0.9,
+    "seconds": 1,
+    "transition": "cut"
+   },
+   "timeoutSeconds": 60
   },
   {
    "id": "program",

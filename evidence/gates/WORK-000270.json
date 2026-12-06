@@ -1,0 +1,43 @@
+{
+ "work": "WORK-000270",
+ "runs": [
+  {
+   "at": "2026-12-06T08:32:51.116412+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000270",
+   "request": "2026-12-06-demonstration-s-a-material-tha-req-auto-20261206-001.md",
+   "request_id": "REQ-AUTO-20261206-001",
+   "request_fingerprint": "7458f5c6341c475f3f28f366f0a3d65225b908bcba0d8e5e219ba5acf148cd8c",
+   "request_code_paths": [
+    "demos/assets/demo-s-material-that-changes-its-mind/assets.json",
+    "demos/assets/demo-s-material-that-changes-its-mind/preview.png",
+    "demos/assets/demo-s-material-that-changes-its-mind/results.json",
+    "demos/assets/demo-s-material-that-changes-its-mind/thumbnail.png",
+    "demos/sequences/demo-s-material-that-changes-its-mind.json",
+    "src/app/FpcmController.cpp",
+    "src/app/FpcmController.h",
+    "src/app/SceneDatasets.cpp",
+    "src/app/SceneDatasets.h",
+    "src/core/coupling/FpcmVisualization.cpp",
+    "src/core/coupling/FpcmVisualization.h",
+    "tests/app/test_fpcm_panel.cpp",
+    "tests/core/test_fpcm_studio.cpp"
+   ],
+   "test_runs": [
+    "20261206T031710-3965048"
+   ],
+   "evidence": [
+    "VER-000275"
+   ],
+   "head": "f259236cb1910a13010e0becb5b0b97e550a3595",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "32 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261206T031710-3965048 ran with --allow-stale (binaries possibly older than their sources)"
+   ],
+   "passes": 13
+  }
+ ]
+}

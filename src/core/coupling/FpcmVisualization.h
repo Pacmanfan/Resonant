@@ -29,6 +29,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <optional>
+
 #include <string>
 #include <vector>
 
@@ -48,6 +50,11 @@ struct FpcmSceneItem {
 struct FpcmScene {
     std::vector<FpcmSceneItem> items;
     std::vector<std::string> notes;
+    // Where the frames lie in the project's scene (RES-FPCM-031): the scene object the region describes
+    // (the region's frame has its origin at the object's lower corner), and, with a plate, the plate
+    // frame's origin in the region's frame (minus where the region lies on the plate).
+    std::string object;
+    std::optional<Vec3> plateOrigin;
     const FpcmSceneItem* find(const std::string& id) const;
     nlohmann::json toJson(bool values = false) const;
 };

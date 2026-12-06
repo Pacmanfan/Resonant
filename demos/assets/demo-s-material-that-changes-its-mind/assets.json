@@ -3,23 +3,23 @@
  "demonstration": "demo-s-material-that-changes-its-mind",
  "files": [
   {
-   "bytes": 202828,
+   "bytes": 239250,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "3493014b21512834a3ac1a783d6428606c47200a18b407149af8e2432da1ccd1",
+   "sha256": "6909d2ad8c94ce1c5b9cc067f6f4038a0ea62f5b1d4570ccdb012f49a527e52c",
    "source": "the application's main window after step wave-view of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 38734,
+   "bytes": 46397,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "2bf1d3aa82659fdd3b8345fd99eb984c2cbccec35fefac8ed039f6d520c8419e",
+   "sha256": "02f220f8a8ec18670fab13915cb02dc1a5c1315fa83360ea6fcabbe7f5c3a98a",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "3bac23abf1f18dc1a8af51df141a4dc4ca3018bc23fd3725815ff9211bd22850",
+   "sha256": "76d0573a1da48d1d9282b03a7e0493f7a49eaa03d1a25de6ef62b15f10aedf76",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,7 +38,7 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:53:50Z",
+  "finishedUtc": "2026-12-06T07:36:53Z",
   "mode": "unattended",
   "profile": "demo-s-material-that-changes-its-mind",
   "profileVersion": "1",
@@ -46,7 +46,7 @@
   "projectSha256": "d07ee051f16e488fc2706a1c20c81c2d6749fd58848538cb23404e22e513c3a6",
   "sequence": "demo-s-material-that-changes-its-mind",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:52:26Z",
+  "startedUtc": "2026-12-06T07:35:33Z",
   "status": "completed",
   "window": [
    1600,

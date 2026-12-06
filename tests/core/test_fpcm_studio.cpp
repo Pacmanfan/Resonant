@@ -195,6 +195,29 @@ TEST(FpcmStudio, TheSceneShowsTheChainFromControlToWave)
     for (const char* id : {"control/electrodes", "control/potential", "control/electric-field", "control/cell-field", "mechanics/strain", "mechanics/stress",
                            "state/shunt", "wave/displacement", "wave/energy-density", "wave/scattered"})
         EXPECT_NE(scene.value().find(id), nullptr) << id;
+    // Where its frames lie in the project's scene (RES-FPCM-031): the strip's object, and the plate's
+    // origin in the strip's frame - minus where the region lies on the plate.
+    ASSERT_NE(w.region("strip"), nullptr);
+    EXPECT_FALSE(w.region("strip")->object.empty());
+    EXPECT_EQ(scene.value().object, w.region("strip")->object);
+    ASSERT_TRUE(scene.value().plateOrigin.has_value());
+    EXPECT_DOUBLE_EQ(scene.value().plateOrigin->x(), -request["plate"]["regionX"].get<double>());
+    EXPECT_DOUBLE_EQ(scene.value().plateOrigin->y(), -request["plate"]["regionY"].get<double>());
+    // The grids span what they sample (a grid's axes are its whole extent): the plate from edge to edge,
+    // the cells from corner to corner. Each spanned one node spacing - 2.5 mm - so nothing was seen.
+    const auto* wave = scene.value().find("wave/energy-density");
+    ASSERT_NE(wave, nullptr);
+    const auto& waveGrid = wave->dataset.geometry->grid;
+    EXPECT_NEAR(waveGrid.point(waveGrid.nu - 1, waveGrid.nv - 1, 0).x(), request["plate"]["length"].get<double>(), 1e-9);
+    EXPECT_NEAR(waveGrid.point(waveGrid.nu - 1, waveGrid.nv - 1, 0).y(), request["plate"]["width"].get<double>(), 1e-9);
+    const auto* cells = scene.value().find("control/cell-field");  // the strip's cells (the state is the lens's)
+    ASSERT_NE(cells, nullptr);
+    const auto& cellGrid = cells->dataset.geometry->grid;
+    EXPECT_NEAR(cellGrid.point(cellGrid.nu - 1, cellGrid.nv - 1, 0).x(), w.region("strip")->length, 1e-9);
+    EXPECT_NEAR(cellGrid.point(cellGrid.nu - 1, cellGrid.nv - 1, 0).y(), w.region("strip")->width, 1e-9);
+    const json placement = scene.value().toJson()["placement"];
+    EXPECT_EQ(placement["object"], w.region("strip")->object);
+    EXPECT_DOUBLE_EQ(placement["plateOrigin"][0].get<double>(), -request["plate"]["regionX"].get<double>());
     // The strip's induced strain gives the anisotropy glyph; its configuration comes from the solved field.
     auto strip = fpcmScene(w, {{"region", "strip"},
                                {"configuration", {{"region", "strip"}, {"fromField", {{"voltages", {{"strip-0-0", 100.0}}}}}}},

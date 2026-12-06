@@ -395,6 +395,19 @@ results:
 Region datasets are in the region's frame, plate datasets in the plate's. A user sees the chain from
 the control input (potential, field) through the material (state, properties) to the wave.
 
+**In the viewport** the datasets lie where the region is in the project's scene: the region's frame
+has its origin at its scene object's lower corner, the plate's frame at the region's place on the
+plate (its `regionX`, `regionY`), and both are lifted just above the object's top (a hundredth of its
+footprint's diagonal or a fifth of its height, whichever is larger, at least 0.05 mm), so the object
+does not hide them, also seen at a slant: the viewport draws a field layer a little behind its depth.
+A colour map shown hides the studio's earlier layers it covers (they stay in the layer stack), since
+the region's datasets lie on one surface; vectors and tensors are drawn over what is shown. Each dataset's frame says which object it
+was placed on. A region without a scene object shows its datasets in its own frame. Drawn in their own
+frames, Demonstration S's wave lay inside its 1 mm plate and its cells under the patches: the viewport
+showed only the grey plate (REQ-AUTO-20261206-001).
+*Verification:* `FpcmStudio.TheSceneShowsTheChainFromControlToWave`; `FpcmPanelTest.ElectrodesTheFieldAndTheViewport`,
+`TheDatasetsLieOnTheirRegionInTheSceneAndAreSeen`.
+
 **Not shown, stated:** the structural intensity (the plate solver gives displacement and energy
 density, not the power flow); anisotropy of a shunted 31-mode layer (uniaxial).
 
@@ -600,7 +613,7 @@ a read of the freed storage fails it every time).
 
 ### RES-FPCM-040 — Demo S, A Material That Changes Its Mind
 
-`demos/sequences/demo-s-material-that-changes-its-mind.json` (28 steps, unattended) on
+`demos/sequences/demo-s-material-that-changes-its-mind.json` (33 steps, unattended) on
 `examples/fpcm/epewl-1.resonant`: a fixed-property material (every patch short) and its wave field; the
 field-responsive regions and their mechanism; one cell's electrodes and its solved potential and field
 (the applied electrical control); the lens configuration saved as a commanded state and its state map
@@ -612,7 +625,11 @@ materials' validation status (energy and operating limits). The Demo Studio driv
 `run` with `what: fpcm.evaluate` (an evaluation, or an edit as one undoable step) and `show` with
 `panel: fpcm` (`section`, `dataset` shown in the viewport as a layer); the study and the workspace report
 are exported beside the run manifest. Every caption is computed or explanatory; the demonstration says
-it is a numerical simulation.
+it is a numerical simulation. **What it shows** (REQ-AUTO-20261206-001): each dataset it names is seen,
+on its region (RES-FPCM-031). The driven cell is a centimetre square beside the plate: the camera cuts
+to it for its electrodes, and for its field hides the cell's solid (the field is inside it) and looks
+low across it, between the two electrodes; then the solid is shown again and the camera cuts back to
+the plate.
 *Verification:* `DemoStudio/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_s_material_that_changes_its_mind`.
 
 ### RES-FPCM-041 — Verification, documentation and the completion criteria
