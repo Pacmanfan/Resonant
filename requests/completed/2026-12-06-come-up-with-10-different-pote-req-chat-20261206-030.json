@@ -1,0 +1,96 @@
+{
+  "request_id": "REQ-CHAT-20261206-030",
+  "source": "chat",
+  "type": "INVESTIGATION",
+  "priority": "NORMAL",
+  "created": "2026-12-06T17:24:29-05:00",
+  "created_utc": "2026-12-06T22:24:29+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "come up with 10 different potential logo and icon designs for LumaForge",
+  "file": "requests/inbox/2026-12-06-come-up-with-10-different-pote-req-chat-20261206-030.md",
+  "attachments": [],
+  "context": "Asked together with LumaForge Prompt 2 (REQ-CHAT-20261206-021). LumaForge - Computational Optical Design by RESONANT; tagline Shape Light. Create Form.",
+  "text_sha256": "0ada24b399b9b23324e6e75b78e4aebd24db0e840203112b8e281694fb4ac60e",
+  "classification": {
+    "proposed_type": null,
+    "proposed_source": "heuristic",
+    "normalized_type": null,
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "INVESTIGATION",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no classifiable statement; recorded for investigation",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000291"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T22:51:17.495370+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000291",
+        "at": "2026-12-06T22:51:07.913786+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261206T174918-2838171"
+        ]
+      }
+    ]
+  }
+}

@@ -290,3 +290,5 @@ WORK-000287 | completed | LumaForge phase 5: physical geometry, molds, validatio
 WORK-000289 | completed | Sculpting Light phase 3: multi-condition and spectral optics, demonstrations D and E | completed/WORK-000289-sculpting-light-phase-3-multi-condition.md | RES-COPT-021, RES-COPT-022, RES-COPT-023, RES-COPT-024, RES-COPT-007, RES-COPT-019 | VER-000294
 WORK-000288 | completed | LumaForge phase 3: the target and the guided design workflow | completed/WORK-000288-lumaforge-phase-3-the-target-and-the-gui.md | RES-LUMA-009, RES-LUMA-005, RES-LUMA-010, RES-LUMA-004 | VER-000293
 WORK-000290 | completed | LumaForge phase 4: inverse optical design, validation and analysis | completed/WORK-000290-lumaforge-phase-4-inverse-optical-design.md | RES-LUMA-012, RES-LUMA-013, RES-LUMA-014, RES-LUMA-011, RES-LUMA-006 | VER-000297
+WORK-000291 | completed | LumaForge logo and icon concepts | completed/WORK-000291-lumaforge-logo-and-icon-concepts.md | RES-LUMA-002 | VER-000295
+WORK-000292 | completed | LumaForge logo variations of concepts 1, 3, 4 and 9 | completed/WORK-000292-lumaforge-logo-variations-of-concepts-1.md | RES-LUMA-002 | VER-000296
