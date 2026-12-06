@@ -75,22 +75,46 @@
   {
    "id": "independent",
    "action": "run",
-   "description": "3. Independent operation: every node at full strength, without information",
+   "description": "3. Independent operation: the four nodes at full strength, phase zero, without information",
    "params": {
     "what": "distributed.evaluate",
     "request": {
      "operation": "scene",
      "frequencyHz": 1000.0,
-     "drive": "maximum",
+     "drive": {
+      "N1/driver": 0.002,
+      "N2/driver": 0.002,
+      "N3/driver": 0.002,
+      "N4/driver": 0.002
+     },
      "values": true
     }
    },
    "timeoutSeconds": 240,
-   "narration": "First the nodes work alone: every loudspeaker at full strength with its own phase, nobody told anything.",
+   "narration": "First the nodes work alone: every node's loudspeaker at full strength with its own phase, nobody told anything.",
    "caption": {
     "text": "Simulated: computed by the distributed models in this run from illustrative values; nothing is measured.",
     "provenance": "computed"
    }
+  },
+  {
+   "id": "field-camera",
+   "action": "camera",
+   "description": "The plane between the nodes and the target",
+   "params": {
+    "op": "move",
+    "target": [
+     0.05,
+     1.15,
+     0.0
+    ],
+    "yaw": -90,
+    "pitch": 52,
+    "distance": 3.6,
+    "transition": "cut",
+    "seconds": 1
+   },
+   "timeoutSeconds": 30
   },
   {
    "id": "independent-field",
@@ -102,7 +126,7 @@
     "dataset": "wave/pressure"
    },
    "timeoutSeconds": 60,
-   "narration": "The pressure the four nodes make together when nobody coordinates them: their waves arrive at the target out of step."
+   "narration": "The four nodes' pressure, uncoordinated, on a scale whose top is the most they can make at the target together. At the target, the small box two metres beyond them, their waves arrive out of step: the field there is dark."
   },
   {
    "id": "study",
@@ -161,7 +185,8 @@
     "section": "visualization",
     "dataset": "wave/pressure"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Phased on the target, on the same scale: a bright beam reaches it, the most the four nodes can make there together. Next to the nodes the field is stronger than the scale."
   },
   {
    "id": "local",

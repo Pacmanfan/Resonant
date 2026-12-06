@@ -6,7 +6,7 @@
    "bytes": 69226,
    "file": "can-1-study.json",
    "method": "/resonant.v1.DistributedSystemService/EvaluateDistributed",
-   "sha256": "2915032d5bef361e2b4bb554d0e92f2a92cb61449a140f8b45fa08d38525b474",
+   "sha256": "3e6babef4169d6b6d185e96db5553f42fee9cb0a0c1d1cfee5eb962e8ce25b19",
    "step": "export-study"
   }
  ],
@@ -15,7 +15,7 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T14:04:28Z",
+  "finishedUtc": "2026-12-06T10:52:34Z",
   "mode": "unattended",
   "profile": "demo-u-cooperative-physical-network",
   "profileVersion": "1",
@@ -23,7 +23,7 @@
   "projectSha256": "44ecacb24bb43af9bf9285a1df36fc5b2d290a789f0bfece5f093ef3e9a6858c",
   "sequence": "demo-u-cooperative-physical-network",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T14:04:09Z",
+  "startedUtc": "2026-12-06T10:52:16Z",
   "status": "completed"
  },
  "screenshots": [],

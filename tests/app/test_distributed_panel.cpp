@@ -10,6 +10,7 @@
 #include "MainWindow.h"
 #include "NetworkView.h"
 #include "PlotWidget.h"
+#include "ViewportWidget.h"
 #include "VisualizationWorkspace.h"
 
 #include "distributed/DistributedSystem.h"
@@ -28,6 +29,7 @@
 
 using namespace resonant;
 using nlohmann::json;
+namespace vis = resonant::visualization;
 
 namespace {
 
@@ -223,6 +225,61 @@ TEST_F(DistributedPanelTest, StrategiesAnalysisAndTheVisualizationEngine)
     panel().selectDataset("wave/intensity");
     panel().button("viewportButton")->click();
     EXPECT_EQ(window_->visualization().stack().layers().size(), layers + 2) << panel().statusText().toStdString();
+}
+
+// What Demonstration U shows is drawn (REQ-AUTO-20261206-006): the pressure the nodes make on the plane over its
+// whole extent (its grid spanned a fortieth of it), and the membranes' stiffness - values at four points, which the
+// colour map refused - on a cube around each point. After a rendered frame no layer reports a problem.
+TEST_F(DistributedPanelTest, TheScenesFieldAndItsPointValuesAreDrawn)
+{
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/distributed/can-1.resonant")).ok());
+    panel().setDrive("focused");
+    panel().button("sceneButton")->click();
+    ASSERT_GT(panel().datasetsTree()->topLevelItemCount(), 12) << panel().statusText().toStdString();
+    QString why;
+    ASSERT_TRUE(panel().showDataset("wave/pressure", &why)) << why.toStdString();
+    // Lines (couplings, channels) are the map's: refused with the reason, not reported shown and drawn as nothing.
+    EXPECT_FALSE(panel().showDataset("network/coupling-delay", &why));
+    EXPECT_TRUE(why.contains("map")) << why.toStdString();
+    ASSERT_TRUE(panel().showDataset("material/layer-stiffness", &why)) << why.toStdString();
+    const auto& layers = window_->visualization().stack().layers();
+    ASSERT_GE(layers.size(), 2u);
+    const vis::Layer& markers = layers.back();
+    EXPECT_NE(markers.dataset.find("material/layer-stiffness/markers"), std::string::npos) << markers.dataset;
+    EXPECT_NE(markers.name.find("cube"), std::string::npos) << markers.name;
+    const auto stiffness = window_->visualization().registry().field(markers.dataset);
+    ASSERT_NE(stiffness, nullptr);
+    const auto points = window_->visualization().registry().field(markers.dataset.substr(0, markers.dataset.size() - std::string("/markers").size()));
+    ASSERT_NE(points, nullptr);
+    EXPECT_EQ(stiffness->tupleCount(), 6 * points->tupleCount());  // six faces a point, each its point's value
+    EXPECT_EQ(stiffness->real(0, 6), points->real(0, 1));
+    // The plane spans its extent: its samples reach from one corner to the other, around the nodes.
+    std::shared_ptr<const vis::FieldDataset> pressure;
+    for (const auto& l : layers)
+        if (l.dataset.find("wave/pressure") != std::string::npos) {
+            pressure = window_->visualization().registry().field(l.dataset);
+            // Its colour scale is the coherent optimum at the target, the same for every drive, and its name says so.
+            EXPECT_FALSE(l.scale.automaticRange);
+            EXPECT_EQ(l.scale.minimum, 0.0);
+            EXPECT_GT(l.scale.maximum, 0.0);
+            EXPECT_NE(l.name.find("colour scale"), std::string::npos) << l.name;
+            EXPECT_NE(l.name.find("coherent optimum"), std::string::npos) << l.name;
+            EXPECT_LT(l.scale.opacity, 0.5);  // dimmed under the markers, whose colours it shares
+        }
+    ASSERT_NE(pressure, nullptr);
+    const auto& grid = pressure->geometry->grid;
+    EXPECT_GT((grid.point(grid.nu - 1, grid.nv - 1, 0) - grid.point(0, 0, 0)).norm(), 1.0);  // metres, not centimetres
+    window_->viewport().update();
+    QApplication::processEvents();
+    (void)window_->viewport().grabFramebuffer();
+    QApplication::processEvents();
+    const auto problems = window_->visualization().problems();
+    for (const auto& layer : layers) {
+        if (layer.dataset.find("wave/pressure") == std::string::npos && layer.dataset.find("layer-stiffness") == std::string::npos)
+            continue;
+        EXPECT_TRUE(layer.visible) << layer.dataset;
+        EXPECT_EQ(problems.count(layer.id), 0u) << layer.dataset << ": " << (problems.count(layer.id) ? problems.at(layer.id) : std::string());
+    }
 }
 
 TEST_F(DistributedPanelTest, TheCan1StudyRunsInTheAnalysisSection)

@@ -1,6 +1,7 @@
 #include "coupling/DistributedVisualization.h"
 
 #include "accounting/Conservation.h"
+#include "coupling/DistributedAnalysis.h"
 #include "coupling/DistributedResilience.h"
 #include "visualization/DatasetJson.h"
 
@@ -144,13 +145,13 @@ FieldPlane automaticPlane(const System& s)
     if (s.nodes.empty())
         return p;
     Vec3 lo = s.nodes.front().position, hi = lo;
-    double z = 0.0;
     for (const auto& n : s.nodes) {
         lo = lo.cwiseMin(n.position);
         hi = hi.cwiseMax(n.position);
-        z += n.position.z();
     }
-    z /= static_cast<double>(s.nodes.size());
+    // At the lowest node's height, so every node stands on or above the plane: at the nodes' mean height the opaque
+    // field hid the nodes below it - in CAN-1 the target, the monitor, N1 and the coordinator (REQ-AUTO-20261206-006).
+    const double z = lo.z();
     const double margin = std::max(0.5, 0.25 * std::max(hi.x() - lo.x(), hi.y() - lo.y()));
     p.origin = Vec3(lo.x() - margin, lo.y() - margin, z);
     p.u = Vec3(hi.x() - lo.x() + 2.0 * margin, 0.0, 0.0);
@@ -203,6 +204,8 @@ json DistributedScene::toJson(bool values) const
                {"provenance", std::string(vis::toString(i.dataset.metadata.provenance))}, {"assumptions", i.dataset.metadata.assumptions}};
         if (!i.dataset.categories.empty())
             j["categories"] = i.dataset.categories;
+        if (i.colorTop)
+            j["colorRange"] = {{"minimum", 0.0}, {"maximum", *i.colorTop}, {"meaning", i.colorTopMeaning}};
         if (values)
             j["dataset"] = vis::toJson(i.dataset);
         list.push_back(std::move(j));
@@ -423,8 +426,11 @@ Result<DistributedScene> distributedScene(const System& system, const Distribute
         const FieldPlane p = o.plane ? *o.plane : automaticPlane(where);
         vis::StructuredGrid grid;
         grid.origin = p.origin;
-        grid.axisU = p.u / static_cast<double>(p.nu - 1);
-        grid.axisV = p.v / static_cast<double>(p.nv - 1);
+        // A structured grid's axes are its whole edges (point(i) = origin + axisU i / (nu - 1)): divided by the
+        // number of cells, the plane was drawn - and its pressure computed - over a fortieth of its size at its
+        // corner, where Demonstration U showed nothing (REQ-AUTO-20261206-006).
+        grid.axisU = p.u;
+        grid.axisV = p.v;
         grid.axisW = Vec3::Zero();
         grid.nu = p.nu;
         grid.nv = p.nv;
@@ -539,6 +545,31 @@ Result<DistributedScene> distributedScene(const System& system, const Distribute
                              {vis::ValueView::own(std::move(pc))}, base, true, "plane");
             !s)
             return R::failure(s.message());
+        // One colour scale for the pressure whatever the drive (REQ-AUTO-20261206-006): its top is the pressure the
+        // cooperating actuators make together at the coordination target, each at its maximum and phased to add there
+        // (the coherent optimum: the sum over the inputs of |H| times the maximum). A coordinated focus reaches it;
+        // independent operation shows how far below it stays. Scaled to its own values, the field's top was the cells
+        // next to the apertures, where it grows as 1/r, and a focus two metres away was not seen. Those cells saturate.
+        if (where.coordination) {
+            const std::string target = pressureOutputOf(where, where.coordination->target);
+            int row = -1;
+            for (size_t r = 0; r < sol->outputs.size(); ++r)
+                if (sol->outputs[r].id == target)
+                    row = static_cast<int>(r);
+            if (row >= 0)
+                if (auto focus = networkDrive(where, sol->frequency, "focused", o.network); focus.ok()) {
+                    Complex atTarget = 0.0;
+                    for (size_t k = 0; k < sol->inputs.size(); ++k)
+                        if (const auto d = focus.value().drive.find(sol->inputs[k].id); d != focus.value().drive.end())
+                            atTarget += sol->H(row, static_cast<int>(k)) * d->second;
+                    if (std::abs(atTarget) > 0.0) {
+                        scene.items.back().colorTop = std::abs(atTarget);
+                        scene.items.back().colorTopMeaning = "the pressure the cooperating actuators make together at " + target +
+                                                             " at their maxima, phased to add there (the coherent optimum); the same for every "
+                                                             "drive, the cells next to the apertures above it";
+                    }
+                }
+        }
         std::vector<std::string> vel = base;
         vel.push_back("v = -grad p / (j omega rho) of each monopole (linear, inviscid)");
         if (Status s = field("wave/particle-velocity", "Particle velocity", {"particle_velocity", "particle velocity", "m/s"}, vis::ComponentLayout::vector(), true,

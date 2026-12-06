@@ -1,0 +1,42 @@
+{
+ "work": "WORK-000274",
+ "runs": [
+  {
+   "at": "2026-12-06T11:41:06.309159+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000274",
+   "request": "2026-12-06-demonstration-u-a-cooperative--req-auto-20261206-006.md",
+   "request_id": "REQ-AUTO-20261206-006",
+   "request_fingerprint": "10da959f01da8b8a824b13de28177582f58eb53ef87d7de60f6eaaa60c198e1e",
+   "request_code_paths": [
+    "demos/assets/demo-u-cooperative-physical-network/assets.json",
+    "demos/assets/demo-u-cooperative-physical-network/preview.png",
+    "demos/assets/demo-u-cooperative-physical-network/results.json",
+    "demos/assets/demo-u-cooperative-physical-network/thumbnail.png",
+    "demos/sequences/demo-r-computing-with-waves.json",
+    "demos/sequences/demo-t-programmable-physical-computer.json",
+    "demos/sequences/demo-u-cooperative-physical-network.json",
+    "src/app/SceneDatasets.cpp",
+    "src/app/SceneDatasets.h",
+    "src/core/coupling/DistributedVisualization.cpp",
+    "src/core/coupling/DistributedVisualization.h",
+    "tests/app/test_distributed_panel.cpp",
+    "tests/core/test_distributed_studio.cpp"
+   ],
+   "test_runs": [
+    "20261206T061849-526560"
+   ],
+   "evidence": [
+    "VER-000279"
+   ],
+   "head": "1d9fb95653ae045cc132f8da92d63515d75c50cb",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "30 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

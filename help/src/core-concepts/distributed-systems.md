@@ -108,6 +108,12 @@ Changes to the network itself act at the next **Initialize**.
 * the energy of every node and coupling, with the network's energy pathway.
 
 **Show in viewport** puts one in the main view; **Plot series** plots a series.
+The plane lies at the lowest node's height, so every node stands on or above
+it. Its pressure has one colour scale for every drive: the top is the most the
+cooperating nodes can make together at the target, and the field next to the
+nodes is above it. Values at the nodes (the membranes' stiffness) are drawn on
+a small cube at each node, with the field under them dimmed. Couplings and
+channels are drawn on the map, not in the main view.
 
 ## Automation
 

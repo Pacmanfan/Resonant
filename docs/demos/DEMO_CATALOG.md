@@ -43,7 +43,7 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![R. Computing With Waves](../../demos/assets/demo-r-computing-with-waves/thumbnail.png) | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | 9 | 38 | computing.request |
 | ![S. A Material That Changes Its Mind](../../demos/assets/demo-s-material-that-changes-its-mind/thumbnail.png) | S. A Material That Changes Its Mind (`demo-s-material-that-changes-its-mind`) | available | mechanical | 7 | 33 | fpcm.evaluate |
 | ![T. The Programmable Physical Computer](../../demos/assets/demo-t-programmable-physical-computer/thumbnail.png) | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | 11 | 51 | computing.request |
-| ![U. A Cooperative Physical Network](../../demos/assets/demo-u-cooperative-physical-network/thumbnail.png) | U. A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | available | acoustic | 6 | 20 | distributed.evaluate |
+| ![U. A Cooperative Physical Network](../../demos/assets/demo-u-cooperative-physical-network/thumbnail.png) | U. A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | available | acoustic | 6 | 21 | distributed.evaluate |
 | ![V. The Living Wave Engine](../../demos/assets/demo-v-living-wave-engine/thumbnail.png) | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | 3 | 37 | wave-experiment |
 | ![W. The Vibrational Matter Fabricator](../../demos/assets/demo-w-vibrational-matter-fabricator/thumbnail.png) | W. The Vibrational Matter Fabricator (`demo-w-vibrational-matter-fabricator`) | available | cross-domain | 5 | 32 | matter-fabricator |
 
@@ -630,26 +630,26 @@ A material state programs what an acoustic network computes: a band-pass filter 
 From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes' material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1's runs.
 
 - **Scientific objective:** Is a network of separate acoustic nodes more capable together than alone? (the problem it answers; the profile states no separate objective)
-- **Duration:** about 6 minutes, 20 steps
+- **Duration:** about 6 minutes, 21 steps
 - **Required capabilities:** calculations distributed.evaluate; the project `examples/distributed/can-1.resonant`; the distributed workspace
 - **Preview image:** `demos/assets/demo-u-cooperative-physical-network/preview.png`, captured after step `coordinated-field`
-- **Visualization techniques:** results shown in their panels
+- **Visualization techniques:** camera: move
 - **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-u-cooperative-physical-network`; as a narrated video: `resonant --run-demo demo-u-cooperative-physical-network --demo-video --demo-output <folder>`
 - **Limitations:** a numerical simulation of illustrative values: CAN-1 has not been built and nothing is measured; free-field point apertures with multiple scattering: no room, walls or directivity; coordination epochs are steady states; the latency, synchronization, material and fault results are shown from CAN-1's table, not replayed epoch by epoch; not yet part of it: a measured campaign of a built network (the laboratory's synthetic campaign verifies only the method)
 - **Problem:** Is a network of separate acoustic nodes more capable together than alone?
 - **Calculated:** CAN-1's experiments: independent, centralized, decentralized, material states, a fault and its recovery, synchronization; the fields and the energy.
 - **Assumptions:** Free-field acoustics, lumped membranes on shunted strips, modelled clocks, channels, sensors and faults; simulated, not measured.
-- **Recorded run:** 2026-12-04, application 0.1.0, profile version 1: completed; 5 calculating steps recorded; exported `can-1-study.json`. Summary: `demos/assets/demo-u-cooperative-physical-network/results.json`
+- **Recorded run:** 2026-12-06, application 0.1.0, profile version 1: completed; 5 calculating steps recorded; exported `can-1-study.json`. Summary: `demos/assets/demo-u-cooperative-physical-network/results.json`
 - **Assets:**
   - Thumbnail: `demos/assets/demo-u-cooperative-physical-network/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
-  - Preview image: `demos/assets/demo-u-cooperative-physical-network/preview.png` (960 x 1019); captured from the application's window after step `coordinated-field` of a run on 2026-12-04 (application 0.1.0, profile version 1)
+  - Preview image: `demos/assets/demo-u-cooperative-physical-network/preview.png` (960 x 1019); captured from the application's window after step `coordinated-field` of a run on 2026-12-06 (application 0.1.0, profile version 1)
   - Screenshots: none; a step's `capture` writes one into the run folder
-  - Camera sequences: no camera step; authored in `demos/sequences/demo-u-cooperative-physical-network.json`; every run records the camera's poses in its reproduction record
-  - Narration: 16 narrated steps (computed 6, explanatory 10); authored in `demos/sequences/demo-u-cooperative-physical-network.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Camera sequences: 1 camera step (move 1); authored in `demos/sequences/demo-u-cooperative-physical-network.json`; every run records the camera's poses in its reproduction record
+  - Narration: 17 narrated steps (computed 6, explanatory 11); authored in `demos/sequences/demo-u-cooperative-physical-network.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
   - Captions: 6 captions (computed 6); authored in `demos/sequences/demo-u-cooperative-physical-network.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
   - Exported video: none kept in the repository; `--demo-video` writes `demo-u-cooperative-physical-network.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
-  - Scientific result summary: `demos/assets/demo-u-cooperative-physical-network/results.json` from a run on 2026-12-04 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
-- **Steps:** open → layout → network → inspect → inspect-view → independent → independent-field → study → study-view → coordinated → coordinated-field → local → latency → material → material-chain → fault → energy → energy-view → export-study → conclusion
+  - Scientific result summary: `demos/assets/demo-u-cooperative-physical-network/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → network → inspect → inspect-view → independent → field-camera → independent-field → study → study-view → coordinated → coordinated-field → local → latency → material → material-chain → fault → energy → energy-view → export-study → conclusion
 
 ## V. The Living Wave Engine
 

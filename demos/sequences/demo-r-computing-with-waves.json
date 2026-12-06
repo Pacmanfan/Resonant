@@ -510,7 +510,7 @@
     "text": "RAPN-1 computes because its cavities store and exchange energy at their resonances: a filter is a resonance, a cancellation is two paths meeting in antiphase. The reference study answers how well: no configuration realizes the filter or the cancellation within the precision the operations ask, and configuration A's two paths come closest to cancelling at 380 hertz, by 14 decibels, not at the design's 200. The full-wave model of its geometry checks the lumped network, with the difference and its grid uncertainty stated in the RAPN-1 full-wave report. Everything shown was simulated: RAPN-1 is a design, not a manufactured computer, and nothing was measured."
    },
    "timeoutSeconds": 60,
-   "narration": "The interpretation: resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked, and the cancellation is deepest at 380 hertz. And to be clear: all of this was simulated. The network is a design; nothing was built and nothing was measured.",
+   "narration": "Resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked; the cancellation is deepest at 380 hertz. All of it simulated; nothing was built.",
    "caption": {
     "text": "The study's answers are computed in this run from its own runs. Simulated, not measured: no RAPN-1 has been manufactured.",
     "provenance": "computed"
@@ -617,7 +617,7 @@
    "action": "pause",
    "description": "A physical network filtered a band and combined two inputs, each with its error; the full-wave model checks the lumped one; every result is simulated and labelled so.",
    "params": {
-    "text": "A network of cavities filtered a band and combined two inputs, each with its error against the digital answer - neither within the precision asked, the cancellation deepest at 380 hertz - its own geometry's full-wave field checks the lumped network, and every result says how it was computed. All simulated; nothing measured."
+    "text": "A network of cavities filtered a band and combined two inputs, each with its error against the digital answer, neither within the precision asked. Its full-wave field checks the lumped network. All simulated; nothing measured."
    },
    "timeoutSeconds": 60
   }

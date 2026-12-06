@@ -43,7 +43,7 @@ Every curve is computed during the run by the application's models of a design: 
 37. **Hide r1's mouth: it stands above the plane through the necks** (`project-action`)
 38. **Hide r2's mouth: it stands above the plane through the necks** (`project-action`)
 39. **PAPN-1's own geometry in the full-wave solver, every strip open** (`run`): Its own geometry in the full-wave solver: every cell of air, every wall, and each piston a disk of cells on its suspension. A tone at the open state's band plays at mouth one.
-40. **The field through the cavities and pistons, strips open** (`show`): With the strips open, piston one's band holds the tone: the piston rings with it. The field shows the tone filling resonator one and the cavity its neck feeds; the combining cavity is too quiet for this colour scale, and its pressure follows in its own view.
+40. **The field through the cavities and pistons, strips open** (`show`): With the strips open, piston one's band holds the tone and the piston rings with it. The field shows the tone filling resonator one and the cavity it feeds; the combining cavity is too quiet for this scale and has its own view.
 41. **Piston one's motion, strips open** (`show`): Piston one's displacement in the full wave: it builds up through the tone and rings on after it.
 42. **The combining cavity: full wave and lumped network, strips open** (`show`): The combining cavity's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed.
 43. **The same geometry with every strip short-circuited** (`run`): Now every strip short-circuited, and the same tone again. Only the electrical connection of the strips has changed.

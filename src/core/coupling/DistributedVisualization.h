@@ -48,7 +48,7 @@ struct FieldPlane {
     int nu = 41, nv = 41;
 };
 Result<FieldPlane> fieldPlaneFromJson(const nlohmann::json& j);
-// The plane through the nodes' mean height covering their positions with a margin.
+// The horizontal plane at the lowest node's height (every node on or above it) covering their positions with a margin.
 FieldPlane automaticPlane(const distributed::System& system);
 
 struct SwitchingView {
@@ -79,6 +79,10 @@ struct DistributedSceneItem {
     std::string presentation;  // points, lines, plane, vectors, plot
     std::vector<std::string> tuples;  // what each point or cell is (node, coupling, channel -> destination), for linked selection
     visualization::FieldDataset dataset;
+    // A colour scale fixed by what the values mean, the same for every drive (0 to colorTop, in the dataset's unit), and
+    // what its top is; without one a view scales to the values (REQ-AUTO-20261206-006).
+    std::optional<double> colorTop;
+    std::string colorTopMeaning;
 };
 
 struct DistributedScene {

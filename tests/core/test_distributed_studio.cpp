@@ -590,14 +590,58 @@ TEST(DistributedStudio, TheSceneKeepsPhysicalAndInformationDatasetsApart)
     for (const auto& i : sc.items)
         if (i.domain == "control" && i.presentation == "plot")
             EXPECT_EQ(i.dataset.geometry.get(), first->dataset.geometry.get()) << i.id;
-    // The pressure on the plane is the network's field.
+    // The pressure on the plane is the network's field, sampled over the whole plane (REQ-AUTO-20261206-006: the
+    // grid's axes were the plane's edges divided by its cells, and the field covered a fortieth of it).
     const auto& pressure = sc.find("wave/pressure")->dataset;
+    EXPECT_LT((pressure.geometry->position(0) - Vec3(-1.0, -0.5, 0.0)).norm(), 1e-12);
+    EXPECT_LT((pressure.geometry->position(20 + 21 * 30) - Vec3(1.0, 2.5, 0.0)).norm(), 1e-12);
+    EXPECT_LT((pressure.geometry->position(7 + 21 * 12) - Vec3(-0.3, 0.7, 0.0)).norm(), 1e-12);
     auto sol = solveNetwork(s, 1000.0, o.drive);
     ASSERT_TRUE(sol.ok());
     const Vec3 x = pressure.geometry->position(7 + 21 * 12);
     EXPECT_LT(std::abs(pressure.value(0, 7 + 21 * 12) - fieldAt(sol.value(), x)), 1e-12 * std::abs(fieldAt(sol.value(), x)));
+    // One colour scale for every drive (REQ-AUTO-20261206-006): its top is the coherent optimum at the target, which the
+    // focused drive reaches there; a scene of another drive keeps it.
+    const DistributedSceneItem* p = sc.find("wave/pressure");
+    ASSERT_TRUE(p->colorTop.has_value());
+    const std::string target = pressureOutputOf(s, s.coordination->target);
+    int row = -1;
+    for (size_t r = 0; r < sol.value().outputs.size(); ++r)
+        if (sol.value().outputs[r].id == target)
+            row = static_cast<int>(r);
+    ASSERT_GE(row, 0);
+    EXPECT_NEAR(*p->colorTop, std::abs(sol.value().y(row)), 1e-9 * *p->colorTop);
+    EXPECT_EQ(sc.toJson()["items"][static_cast<size_t>(p - sc.items.data())]["colorRange"]["maximum"].get<double>(), *p->colorTop);
+    auto maximum = networkDrive(s, 1000.0, "maximum");
+    ASSERT_TRUE(maximum.ok());
+    DistributedSceneOptions om = o;
+    om.drive = maximum.value().drive;
+    om.record = nullptr;
+    auto other = distributedScene(s, om);
+    ASSERT_TRUE(other.ok()) << other.message();
+    EXPECT_NEAR(*other.value().find("wave/pressure")->colorTop, *p->colorTop, 1e-9 * *p->colorTop);
     EXPECT_FALSE(sc.pathway.bands.empty());
     EXPECT_NO_THROW((void)sc.toJson(true).dump());
+}
+
+TEST(DistributedStudio, TheAutomaticPlaneLiesUnderEveryNodeAndCoversThem)
+{
+    // At the lowest node's height (REQ-AUTO-20261206-006): at the nodes' mean height the opaque field hid the nodes below it.
+    System s = focusing();
+    ASSERT_GE(s.nodes.size(), 2u);
+    s.nodes[0].position.z() = -0.05;
+    s.nodes[1].position.z() = 0.2;
+    const FieldPlane p = automaticPlane(s);
+    EXPECT_DOUBLE_EQ(p.origin.z(), -0.05);
+    EXPECT_EQ(p.u.z(), 0.0);
+    EXPECT_EQ(p.v.z(), 0.0);
+    for (const auto& n : s.nodes) {
+        EXPECT_GE(n.position.z(), p.origin.z()) << n.identity.id;
+        EXPECT_GT(n.position.x(), p.origin.x()) << n.identity.id;
+        EXPECT_LT(n.position.x(), p.origin.x() + p.u.x()) << n.identity.id;
+        EXPECT_GT(n.position.y(), p.origin.y()) << n.identity.id;
+        EXPECT_LT(n.position.y(), p.origin.y() + p.v.y()) << n.identity.id;
+    }
 }
 
 TEST(DistributedStudio, TwoEqualInPhaseInputsInterfereFullyOnTheirSymmetryPlane)

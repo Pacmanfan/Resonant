@@ -34,7 +34,7 @@ Every curve and every field frame is computed during the run, or read from the r
 28. **10. Digital reference comparison: decoded against the digital reference** (`show`): Digital reference comparison: a minus b computed digitally is zero, the red line. The physical result decoded from cavity two is a tone of amplitude 0.73: at this frequency the two paths add, they do not cancel.
 29. **11. Accuracy and uncertainty: the error of the physical result** (`show`): The difference is the physical computation's error, 0.73, with the uncertainty the readout gives it.
 30. **The reference study: every operation on every configuration, checked** (`run`): Across the whole task, the reference study runs every operation on every configuration, checks the lumped model against an independent model and the power balance, and answers its questions from these numbers.
-31. **12. Physical interpretation** (`pause`): The interpretation: resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked, and the cancellation is deepest at 380 hertz. And to be clear: all of this was simulated. The network is a design; nothing was built and nothing was measured.
+31. **12. Physical interpretation** (`pause`): Resonances store and exchange energy, and that is what computes here. How well, the study says: no configuration reaches the precision asked; the cancellation is deepest at 380 hertz. All of it simulated; nothing was built.
 32. **Show the drawn network again** (`project-action`)
 33. **Show mouth 1's neck again** (`project-action`)
 34. **Show mouth 4's neck again** (`project-action`)

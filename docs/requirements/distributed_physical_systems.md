@@ -704,7 +704,17 @@ solved network and a run, grouped by domain:
 Information datasets carry seconds, counts or categories and physical datasets carry power or
 travel time: neither is drawn in the other's terms. Every dataset names the nodes, couplings or
 channels of its points and cells, so a selection links the views. The studio registers the
-datasets in the visualization workspace and shows one as a layer, or plots a series.
+datasets in the visualization workspace and shows one as a layer, or plots a series. The plane's
+samples span its whole extent (the grid's axes are its edges); without a stated plane it is the
+horizontal plane at the lowest node's height covering the nodes with a margin, so every node stands on
+or above it. The pressure carries one colour scale for every drive: from zero to the pressure the
+cooperating actuators make together at the coordination target at their maxima, phased to add there
+(the coherent optimum); the cells next to the apertures, where the field grows as 1/r, lie above it and
+saturate. The layer's name states the scale and its meaning. A value known only at its points (a
+node's, a material port's) is drawn on a small cube around each point coloured by it, the cube's size
+in the layer's name, and the studio's colour maps under it are dimmed; nothing is interpolated between
+the points. A dataset of lines is refused in the viewport (it is drawn on the map)
+(REQ-AUTO-20261206-006).
 
 **Not shown, stated:**
 
@@ -822,17 +832,22 @@ F's efficiency against the coherence its offsets predict), `-IndependentOperatio
 - `EvaluateDistributed` offers `can1` (`{"system", "options"}`) and `laboratory` (`{"analysis", ...}`); the
   catalog lists them and CAN-1 with its options. The studio's Analysis section runs **CAN-1 study** on the
   selected system and shows its conclusions, table, experiments and limitations.
-- Demo U, A Cooperative Physical Network (`demos/sequences/demo-u-cooperative-physical-network.json`, 20
+- Demo U, A Cooperative Physical Network (`demos/sequences/demo-u-cooperative-physical-network.json`, 21
   steps): the network, a node inspected, independent and coordinated fields, CAN-1's experiments, local
   information, latency and synchronization, the membranes' material state, a failing node, the energy and
   the analysis; Demo Studio actions `run` `distributed.evaluate` and `show` `panel: distributed` with a
-  `section`, `node` or `dataset`; the study exported beside the run manifest.
+  `section`, `node` or `dataset`; the study exported beside the run manifest. Every dataset a step shows
+  is drawn in the viewport: the pressure on the plane around the nodes, and the membranes' stiffness on
+  each node. Independent operation is CAN-1's experiment A drive (the four cooperating drivers at their
+  maximum, phase zero; the target's pilot silent), and both fields are seen from above the nodes towards
+  the target on the same colour scale (REQ-AUTO-20261206-006).
 - **Limitations:** the network operator's free field (no room or directivity), quasi-static coordination
   epochs, point-like membranes, modelled clocks, channels and faults; CAN-1 has not been built and the
   repository holds no measurement of a distributed system, so nothing is experimentally validated; the MCP
   tool rows of RES-DPS-037 remain open.
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults/demo_u_cooperative_physical_network`,
-`DistributedPanelTest.TheCan1StudyRunsInTheAnalysisSection`.
+`DistributedPanelTest.TheCan1StudyRunsInTheAnalysisSection`, `DistributedPanelTest.TheScenesFieldAndItsPointValuesAreDrawn`;
+the demonstration's views checked on 1920 x 1080 frames of its own steps.
 
 **Verification (RES-DPS-038..041):** `tests/core/test_distributed_laboratory.cpp`, `tests/core/test_distributed_can1.cpp`,
 `tests/app/test_distributed_panel.cpp`, `tests/app/test_demo_studio.cpp` (Demo U).

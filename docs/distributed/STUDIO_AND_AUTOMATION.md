@@ -119,8 +119,16 @@ Tab **Visualization**:
 - **Compute datasets** builds the scene of the running operation (its last epoch and its record),
   or of the steady state of the drive.
 - **Show in viewport** registers every dataset in the visualization workspace under
-  `distributed/<system>/<id>` and adds a layer for the chosen one: colour map for planes, points
-  and lines, glyphs for vectors.
+  `distributed/<system>/<id>` and adds a layer for the chosen one: a colour map for the plane (its
+  samples span the whole plane), a small cube around each point coloured by its value for values at
+  points (nodes, material ports; the cube's size is in the layer's name; the colour maps under it are
+  dimmed), glyphs for vectors. Lines (couplings, channels) are drawn on the map and refused in the
+  viewport with that reason (REQ-AUTO-20261206-006).
+- **The plane** without one stated lies at the lowest node's height, covering the nodes with a margin:
+  every node stands on or above it.
+- **The pressure's colour scale** is the same for every drive: from zero to the coherent optimum at the
+  coordination target (every cooperating actuator at its maximum, phased to add there), stated in the
+  layer's name and in the scene item's `colorRange`. The field next to the apertures lies above it.
 - **Plot series** draws a control series.
 - **The energy pathway** (Sankey bands of the network ledger) is listed below.
 
