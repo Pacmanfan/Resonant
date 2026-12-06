@@ -269,3 +269,4 @@ WORK-000265 | completed | Touchstone import for the laboratory and an S11 compar
 WORK-000266 | completed | The web panel's event-stream test reads on to its message and its clean-up ends the streams | completed/WORK-000266-the-web-panel-s-event-stream-test-reads.md | REQ-DEVOPS-046 | VER-000272
 WORK-000267 | completed | The documentation covers every feature and demonstration added since the first release | completed/WORK-000267-the-documentation-covers-every-feature-a.md | RES-HELP-012, RES-HELP-009, RES-DEMO-031 | VER-000273
 WORK-000268 | active | Every demonstration recorded as a checked video | active/WORK-000268-every-demonstration-recorded-as-a-checke.md | RES-DEMO-020, RES-DEMO-022, RES-BELLDEMO-007, RES-REH-045 | pending
+WORK-000269 | completed | The GitHub front page covers every feature and demonstration | completed/WORK-000269-the-github-front-page-covers-every-featu.md | REQ-DEVOPS-011 | VER-000274

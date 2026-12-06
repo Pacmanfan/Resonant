@@ -1,0 +1,27 @@
+{
+ "work": "WORK-000269",
+ "runs": [
+  {
+   "at": "2026-12-06T06:50:02.979399+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000269",
+   "request": "2026-12-05-update-the-github-main-page-an-req-chat-20261205-003.md",
+   "request_id": "REQ-CHAT-20261205-003",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [],
+   "evidence": [
+    "VER-000274"
+   ],
+   "head": "a5c18d953499e5186c9d7d85eba29cd1682f9f17",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)",
+    "No recorded test run linked (**Test-Run:** <run id> from scripts/run_tests.py) \u2014 evidence is prose only (REQ-DEVOPS-046)"
+   ],
+   "passes": 12
+  }
+ ]
+}
