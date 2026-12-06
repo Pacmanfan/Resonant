@@ -1,0 +1,107 @@
+{
+  "request_id": "REQ-AUTO-20261206-004",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-12-06T02:58:18-05:00",
+  "created_utc": "2026-12-06T07:58:18+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Demonstration O (The Resonant Energy Harvester) does not show the fields and motion its narration names: in its re-recorded video every frame shows only the grey Helmholtz cavity cylinder from below, with the cantilever as a thin line on its face. The panel lists the scene's datasets (Compute Scene, engineering and cinematic styles: device cells, sound pressure, particle velocity, intensity, the beam's deflection), but none is seen in the viewport: not the standing wave in front of the wall ('The incident and reflected waves form a standing wave'), not the beam bending in its first mode ('the picture magnifies the deflection'), not the strain in the ceramic. Found reviewing the demonstration videos (REQ-CHAT-20261205-002); frame of step 16 attached.",
+  "file": "requests/inbox/2026-12-06-demonstration-o-the-resonant-e-req-auto-20261206-004.md",
+  "attachments": [
+    "tmp/review2/demo-o-beam-step.png"
+  ],
+  "context": "Found by the agent while reviewing the recorded demonstration videos for REQ-CHAT-20261205-002, after O's camera was changed (RES-REH-045) to open on the device. The numbers are computed; the viewport does not show the datasets.",
+  "text_sha256": "9ff6f5927cfe464bcfdaee1561ae62c816966ab50a99ec416d590fee496ceaec",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstration O (The Resonant Energy Harvester) does not show the fields and motion its narration names: in its re-recorded video every frame shows only the grey Helmholtz cavity cylinder from below, "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000271"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-06T09:32:41.900755+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000271",
+        "at": "2026-12-06T09:32:36.054351+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8d6cb406100ae59c769dbf4963215347c1a5045b0b0bdbb1e93c98646c9c234f",
+        "test_runs": [
+          "20261206T041737-9539"
+        ]
+      }
+    ]
+  }
+}
