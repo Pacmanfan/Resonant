@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000280",
+ "runs": [
+  {
+   "at": "2026-12-06T16:59:06.034160+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000280",
+   "request": "2026-12-06-major-implementation-prompt-ei-req-chat-20261206-001.md",
+   "request_id": "REQ-CHAT-20261206-001",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261206T115848-1627748"
+   ],
+   "evidence": [
+    "VER-000286"
+   ],
+   "head": "6d39d53a99d2dc3fdf6e0334f6f234395f846f39",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

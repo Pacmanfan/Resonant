@@ -1,0 +1,247 @@
+# Computational optics — audit, architecture and plan ("Sculpting Light")
+
+**Status:** current (the plan before the engine; each phase corrects this document when it finds it wrong)
+**Request:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt, PART I and PART XIII); its phases are
+REQ-CHAT-20261206-002..010
+**Decision:** ADR-000336
+**Requirements:** `docs/requirements/computational_optics.md` (RES-COPT-001..010)
+
+Resonant gains a computational optics capability: light from stated sources traced through
+refracting and reflecting surfaces onto targets (forward simulation), the surface that
+sends light where it is wanted (inverse design), the numbers that say how well it does
+(analysis) and the drawings of those numbers (visualization). Eight demonstrations,
+Sculpting Light A–H, show it. This document records what the application already has,
+what the optics reuse and add, and the order of the work.
+
+## 1. Scope
+
+In scope:
+- geometric optics of incoherent light with stated wavelengths;
+- refraction, reflection, Fresnel losses, total internal reflection and absorption;
+- sources with finite angular extent and spectra;
+- irradiance on target surfaces and energy density in volumes;
+- inverse design of one or two freeform surfaces;
+- multi-condition and spectral designs;
+- the Optical Engineering workspace, Demo Studio, automation and the flagship video.
+
+Out of scope:
+- **Manufacturing.** Fabrication planning, suppliers, procurement and building devices
+  are excluded. The geometry exports through the existing STL/OBJ/STEP writers
+  (`geometry/MeshChecks`, `geometry/StepWriter`), and the design report states the
+  slopes and sag a maker would need. Manufacturing constraints are an interface
+  (bounds on slope, sag and curvature in the objective), not a planning system.
+- **Wave optics.** Diffraction, interference, coherence and polarization-resolved
+  transport are not modelled. Fresnel coefficients are averaged over s and p for
+  unpolarized light. Every result says so, and nothing is presented as a wave-optics
+  result (RES-COPT-003).
+
+## 2. The audit
+
+The audit was read from the code and its tests on 2026-12-06 (commit 6d39d53a).
+
+| Need | What exists | Category | Use |
+|---|---|---|---|
+| Vectors, units, ids, results | `foundation` (Eigen `Vec3`, SI, `Result`, `Id`) | existing, reusable | as is |
+| Ray–geometry intersection | `geometry/TriangleMesh.h` `intersect(Ray, mesh, model)`: a linear scan over the triangles, built for picking | existing, needs extension | kept for picking; optics adds a bounding-volume hierarchy for millions of rays on mesh targets |
+| Specular reflection | `manipulators/ReflectorSurface.h` `reflectRay`: one reflection on an acoustic reflector's geometry (geometrical acoustics) | existing, not reusable for light | no refraction, losses or spectrum; its geometries can be projection targets |
+| Snell's law | `manipulators/Analytics` (acoustic lens estimates); `electromagnetics/OpticalResonator` (paraxial Gaussian modes of two-mirror resonators) | existing, other purpose | not a ray tracer; the resonator stays in electromagnetics |
+| Optical materials | `materials`: property sets per `PhysicsDomain` (acoustic, mechanical, electromagnetic, thermal), each value with provenance, source, validity range and a frequency table | existing, needs extension | a fifth domain, `Optical`, holds the refractive index and extinction coefficient as tables over frequency |
+| Scene objects | `scene` (objects, transforms, geometry and material references) | existing, reusable | optical elements, sources and targets are scene objects with an optics role, like the acoustic and electromagnetic objects |
+| Background work | `simulation/Job`, `JobManager` (progress, cancellation); `compute/ThreadPool` (deterministic) | existing, reusable | forward runs and inverse designs are jobs; rays are traced in deterministic chunks with seeded generators |
+| Optimization | `optimization` (problems, L-BFGS-B, Nelder-Mead, differential evolution, NSGA-II, sensitivity, runs, persistence; adapters registered in `coupling/OptimizationRegistry`) | existing, reusable | parametric studies of an optical design go through an adapter `optics.design`; the surface solvers of §4 are optics' own (their unknowns are fields, not a handful of variables) |
+| Visualization | `visualization` data model (grids, meshes, point sets, polylines through `FlowLines`, `DensityMap`, transfer functions, volumes) and `render` layers (`FieldLayer`, `ScalarMeshLayer`, `VolumeLayer`, `ParticleLayer`, line items), one layer stack per viewport | existing, reusable | results are mapped onto datasets in `coupling/OpticsVisualization`; no second renderer |
+| Application services | `services` (`Session`, `Mutation`, `applyCopy`, jobs, audit), one service per subsystem, JSON operations by name | existing, reusable | a new `OpticsService` |
+| Automation | `proto/resonant/v1/*` with `google.protobuf.Struct` payloads, `automation_api/Handlers.cpp`, Python client, MCP tools | existing, reusable | `proto/resonant/v1/optics/optics_service.proto` |
+| Demonstrations | `demo` (profiles, sequences, run kinds, validation, packages), `app/DemoController`, the recorder `tools/demo/record_videos.py` | existing, reusable | run kinds `optics.*`; profiles `demo-optics-a-…` to `demo-optics-h-…`; the flagship is a ninth sequence |
+| Text, images and vector targets | nothing in `src/core` (the core has no Qt; `automation_host` has no Qt either) | missing, required | vendored single-file readers: `stb_truetype` (fonts), `stb_image` (PNG, JPEG), `nanosvg` (SVG), with their licences in the bundle |
+| A ray tracer for light | nothing | missing, required | `src/core/optics` |
+| Wave optics | nothing (the FDTD solvers are acoustic and microwave-scale electromagnetic) | optional, future | not attempted; stated as a limitation |
+
+Names that suggest more than they do: `manipulators/ReflectorSurface` traces sound, not
+light, and `electromagnetics/OpticalResonator` is a paraxial mode model, not an optics
+engine.
+
+## 3. Architecture
+
+### 3.1 The domain `src/core/optics`
+
+`optics` is a physics domain like acoustics or mechanics: no Qt, no OpenGL, and no
+other physics domain (the layering check gains the rule). Mapping onto other
+subsystems (visualization datasets, the optimization adapter, the accounting
+adapter) lives in `src/core/coupling`. The application layer reaches it only
+through `OpticsService`.
+
+| Prompt's abstraction | In Resonant | Responsibility |
+|---|---|---|
+| OpticalMaterial | `optics/OpticalMaterial` | complex refractive index n(λ) + i k(λ); dispersion models (Sellmeier, Cauchy, tables) with provenance and the wavelength range they hold for; read from a library material's `Optical` property set or from the reference catalogue |
+| — | `optics/Spectrum` | a spectral power distribution (lines, tables, Gaussian bands, a blackbody, a white LED) and its sampling |
+| OpticalSource | `optics/OpticalSource` | eight kinds: directional, sun (finite angular disc), point, extended (emitting area), spotlight, LED (cos^m with a spectrum), laser (Gaussian beam with divergence), multispectral; each emits rays with power, wavelength and direction drawn from its angular and spectral distribution |
+| OpticalRay, OpticalRayBundle | `optics/Ray` | position, direction, wavelength, power, optical path length, the medium it is in, its history (depth, events) |
+| OpticalSurface | `optics/OpticalSurface` | plane, sphere, height field (freeform, bicubic over a grid), triangle mesh with a bounding-volume hierarchy; intersection and normal |
+| OpticalElement | `optics/OpticalElement` | a solid between surfaces with a material (a plate with a flat face and a freeform face), or a mirror (one reflecting surface with a metal's complex index) |
+| OpticalTarget | `optics/OpticalTarget` | a receiver: plane, curved surface or a scene object's mesh, with the grid on which irradiance is accumulated |
+| OpticalScene | `optics/OpticalScene` | media, elements, sources, targets, volumes; JSON form `resonant.optical-scene` |
+| OpticalSimulation | `optics/Tracer` | the non-sequential tracer: intersection, Fresnel split or Russian-roulette choice, refraction by Snell's law in vector form, total internal reflection, absorption by Beer–Lambert, termination; deterministic in parallel |
+| OpticalDistribution, OpticalField | `optics/Irradiance`, `optics/Fluence` | irradiance on a target's grid (W/m²) with its sampling uncertainty; fluence rate and energy density in a voxel grid (W/m², J/m³) |
+| — | `optics/EnergyLedger` | incident, reflected, transmitted, absorbed, on target, off target, escaped; closes to the incident power within the stated sampling error |
+| — | `optics/TargetDistribution` | a desired distribution: text (a TrueType font), binary, grayscale and colour images, SVG shapes, geometric generators (points, rings, rectangles, lines, grids, regions), multiple planes and points in space |
+| CausticSolver, InverseOpticalDesigner | `optics/TransportMap`, `optics/SurfaceDesign`, `optics/MultiConditionDesign` | §4 |
+| OpticalOptimizationResult | `optics/DesignReport` | the target, initial and final geometry, initial and final forward results, error metrics, convergence history, ray count, resolution, energy ledger, limitations |
+| OpticalAnalysisResult | `optics/OpticalAnalysis` | image metrics, uniformity, efficiency, sensitivity sweeps, comparisons on one scale |
+| — | `optics/OpticsWorkspace` | scenes, designs and runs kept in the project (extension `optics`); a result's cache key is the hash of its configuration |
+
+### 3.2 Four separate capabilities
+
+- **Forward simulation** (`Tracer`) takes a scene and returns rays, irradiance, fluence
+  and the ledger. It never reads a target distribution.
+- **Inverse design** (`SurfaceDesign`, `MultiConditionDesign`) takes a scene, a target
+  distribution and an objective, and returns a surface. Its last step is always a forward
+  simulation by the same `Tracer`, and the report compares the two. The designer's
+  internal models (the transport map, the normals) are never shown as the result.
+- **Analysis** (`OpticalAnalysis`, `EnergyLedger`) computes metrics from forward results
+  and targets.
+- **Visualization** (`coupling/OpticsVisualization`) maps results onto datasets: the
+  surface mesh, sampled ray paths as polylines, irradiance on the target's grid,
+  fluence volumes and slices, the target and the difference map. It draws only what a
+  result holds.
+
+### 3.3 Materials
+
+`PhysicsDomain::Optical` adds two keys to the material library:
+- `refractiveIndex` (dimensionless);
+- `extinctionCoefficient` (dimensionless; absorption α = 4πk/λ).
+
+Both are tables over frequency f = c/λ, with provenance and validity. The reference
+catalogue (`optics/OpticalMaterialData`) holds the published dispersion models and
+generates those tables:
+- air (Ciddor);
+- water (Daimon–Masumura);
+- fused silica (Malitson);
+- borosilicate (SCHOTT BOROFLOAT 33);
+- optical glass (SCHOTT N-BK7);
+- PMMA and polycarbonate (Sultanova et al.);
+- sapphire (Malitson, ordinary ray);
+- aluminium (Rakić);
+- polished stainless steel (tabulated n, k with a stated source);
+- gold (Johnson and Christy).
+
+A project material can be edited like any other. The tracer reads the library, so
+configurable properties and the reference data have one path.
+
+### 3.4 Sampling, determinism and fidelity
+
+- Rays are drawn in chunks. Each chunk has its own generator, seeded from the run's
+  seed and the chunk's index, so a result is the same for any number of threads.
+- At a surface the power is split (reflected and transmitted children) up to a depth.
+  Below a power threshold, Russian roulette keeps the expectation unbiased. The choice
+  is recorded in the result.
+- Irradiance on a grid is power per cell area, with bilinear (cloud-in-cell) assignment.
+  Its relative standard error is reported per cell from the rays that reached it.
+- Fidelity presets name the ray count, the grid resolutions and the design iterations:
+  - **preview:** about 10⁵ rays and a 64² target;
+  - **standard:** about 10⁶ rays and 128²;
+  - **high:** about 10⁷ rays and 256², with convergence checked by halving.
+
+  No preset changes the physics. A run states its preset and its numbers.
+
+## 4. Inverse design
+
+Every design follows the prompt's twelve-step workflow. Its stages are separate,
+tested units:
+
+1. **Source and target distributions.** The source's irradiance on the element's
+   aperture comes from tracing the source to the aperture. The target's comes from
+   the target distribution on the target's grid. Both are normalized to the same total
+   power, after the stated efficiency. Energy is conserved by construction: a target
+   cannot ask for more than arrives.
+2. **The transport map.** Each part of the aperture is assigned to the part of the
+   target that receives its power.
+   - **Continuous targets** (text, images, rings, rectangles): the aperture's grid is
+     deformed by successive Poisson solves until every cell's share of the source power
+     equals its target cell's share. This is the Poisson-based construction of
+     Yue et al. (2014), related to the optimal-transport formulation of Schwartzburg et
+     al. (2014). The map is curl-free, but it is not certified as the L²-optimal map.
+   - **Point targets** (focal points, grids, points at several depths): a semi-discrete
+     assignment of aperture cells to points, with weights iterated until each point
+     receives its power. These are Laguerre cells on the grid (Aurenhammer et al. 1998;
+     Mérigot), the discrete form of the supporting-quadric method.
+3. **Normals.** At each aperture point, the normal that sends the ray to its assigned
+   target point follows from the vector form of Snell's law for a refracting surface,
+   or from the law of reflection for a mirror.
+4. **The surface.** The height field whose normals best match them is found by a
+   least-squares (Poisson) integration. The ray exit points move with the heights, so
+   steps 3 and 4 alternate until the heights change less than a tolerance.
+5. **Regularization and constraints.** Smoothness, maximum slope, maximum sag and
+   deformation enter as weighted terms and bounds. These are the manufacturing
+   interface of §1.
+6. **Forward validation.** The `Tracer` runs on the final surface at the requested
+   fidelity, with Fresnel losses, TIR and the source's angular extent. Error metrics,
+   the ledger and the convergence history go into the `DesignReport`.
+
+Multi-condition designs (Demonstration D) and spectral weighting (E) refine a height
+field by gradient-based optimization (L-BFGS-B of the optimization framework) of a
+weighted sum of per-condition errors. Each condition's forward model is the same
+tracer with a smooth (differentiable) splat. The separation between the conditions'
+images is measured and reported; it is limited by the étendue of one surface, and the
+report states the limit rather than a target. Volumetric targets (G) use point and
+multi-plane targets, and their result is the energy density of the traced rays. A ray
+concentration is not presented as a three-dimensional image (RES-COPT-003).
+
+## 5. Layers above the engine
+
+- **Service** `OpticsService` (`services/OpticsServices.cpp`):
+  - `catalog` (materials, sources, surfaces, targets, operations, fidelities);
+  - `scenes` and `setScene` / `deleteScene` (undoable);
+  - `evaluate` (forward, analysis, sensitivity, compare; read-only);
+  - `startDesign` (a job with progress and cancellation; the design and its report are
+    kept in the project when it ends);
+  - `design` and `export` (CSV and JSON data; STL/OBJ geometry).
+- **Automation** `OpticsService` in `proto/resonant/v1/optics/optics_service.proto` with
+  `Struct` payloads, handlers in `automation_api`, the Python client and MCP tools. The
+  GUI and Demo Studio call the same service operations.
+- **Application** `app/OpticsController` and `app/OpticsPanel` (`forms/OpticsPanel.ui`),
+  the Optical Engineering workspace:
+  - a scene editor, target editor and design editor;
+  - solver controls with progress and convergence;
+  - six views: engineering, ray paths, surface, irradiance, volume and presentation.
+
+  The physics stays in the core.
+- **Demonstrations** `demo-optics-a-refractive-typography`, `-b-grayscale-caustics`,
+  `-c-reflective-caustics`, `-d-angular-multiplexing`, `-e-chromatic-caustics`,
+  `-f-focal-patterns`, `-g-volumetric-caustics` and `-h-beam-shaping`, named "Sculpting
+  Light A–H". The existing demonstrations A–W keep their letters. Each runs through run
+  kinds `optics.design`, `optics.forward`, `optics.analysis` and `optics.view`. The
+  flagship "Sculpting Light — Eight Optical Experiments in Resonant" is a ninth sequence
+  of the same steps, recorded by `tools/demo/record_videos.py`.
+
+## 6. Plan
+
+| Request | Phase | Delivers | Its own acceptance |
+|---|---|---|---|
+| REQ-CHAT-20261206-001 | PART I | this audit and architecture, ADR-000336, RES-COPT-001..010 | review |
+| REQ-CHAT-20261206-002 | 1 core engine | materials (`Optical` domain and catalogue), spectra, sources, surfaces, elements, targets, tracer, irradiance, energy ledger, fidelity, jobs | Snell, reflection, TIR, Fresnel, flat-plate transmission, dispersion, intersection, irradiance and ledger tests against closed forms |
+| REQ-CHAT-20261206-003 | 2 inverse design; A, B, C | target distributions (text, images, SVG), transport maps, surface construction, refractive and reflective designs, design reports | a readable RESONANT, a grayscale target with measured improvement, a reflective pattern, all by forward validation |
+| REQ-CHAT-20261206-004 | 3; D, E | multi-condition design, spectral tracing and weighting | one surface, several directions, distinguishable outputs with their separation measured; chromatic displacement consistent with the dispersion model |
+| REQ-CHAT-20261206-005 | 4; F, G, H | point and region targets, volumetric fluence, beam shaping and uniformity metrics, sensitivity and comparison | three distributions each for F and H; a non-planar target evaluated in 3D |
+| REQ-CHAT-20261206-006 | PART VIII | the protobuf service, Python client, MCP tools | every operation through the automation interface |
+| REQ-CHAT-20261206-007 | 5 | the Optical Engineering workspace, the eight Demo Studio entries | each demonstration independently executable and restorable |
+| REQ-CHAT-20261206-008 | PART IX | `docs/optics/` scientific documentation with references | review, doc integrity |
+| REQ-CHAT-20261206-009 | 6 | the flagship video | recorded, checked by the recorder, watched against its narration |
+| REQ-CHAT-20261206-010 | 7 | verification against the definition of done (PART XIII) | every criterion with its evidence, or the limitation stated |
+
+Each phase keeps the earlier demonstrations working: they are regression tests from
+the moment they exist.
+
+## 7. Risks stated in advance
+
+- **D (angular multiplexing).** One continuous surface under several directions has
+  limited separation, because the outputs overlap where the surface must serve two
+  conditions. The result reports the measured cross-talk.
+- **E (dispersion).** A single material cannot remove its own dispersion. The
+  "reduced chromatic separation" experiment reports what a weighted design achieves,
+  not an achromat.
+- **G (volumes).** Energy density from a ray concentration is a time-averaged
+  incoherent quantity. It is shown as such, never as a volumetric image.
+- **High-contrast targets.** Geometric optics gives infinite irradiance on caustic
+  curves. Finite cells and the source's angular extent regularize it, and the
+  resolution is reported with every image.
