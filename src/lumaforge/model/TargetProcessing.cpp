@@ -353,6 +353,107 @@ GrayRaster resampledArea(const GrayRaster& r, int nx, int ny)
     return out;
 }
 
+double PictureAdjustments::aspectBeforeResize(int sourceWidth, int sourceHeight) const
+{
+    double w = std::max(1, sourceWidth) * std::max(1e-6, 1.0 - cutLeft - cutRight);
+    double h = std::max(1, sourceHeight) * std::max(1e-6, 1.0 - cutTop - cutBottom);
+    double turns = std::fmod(rotate, 360.0);
+    if (turns < 0)
+        turns += 360.0;
+    const double a = turns * M_PI / 180.0, c = std::abs(std::cos(a)), s = std::abs(std::sin(a));
+    const double rw = w * c + h * s, rh = w * s + h * c;
+    return aspect > 0 ? aspect : rw / rh;
+}
+
+json PictureAdjustments::processing(int sourceWidth, int sourceHeight, bool binary) const
+{
+    json steps = json::array();
+    if (channel != "luminance")
+        steps.push_back({{"op", "grayscale"}, {"channel", channel}});
+    if (cutLeft > 0 || cutRight > 0 || cutTop > 0 || cutBottom > 0)
+        steps.push_back({{"op", "crop"}, {"left", cutLeft}, {"bottom", cutBottom}, {"right", 1.0 - cutRight}, {"top", 1.0 - cutTop}});
+    if (std::fmod(rotate, 360.0) != 0.0)
+        steps.push_back({{"op", "rotate"}, {"degrees", rotate}});
+    if (mirrorLeftRight)
+        steps.push_back({{"op", "flip"}, {"axis", "horizontal"}});
+    if (mirrorTopBottom)
+        steps.push_back({{"op", "flip"}, {"axis", "vertical"}});
+    if (aspect > 0)
+        steps.push_back({{"op", "aspect"}, {"ratio", aspect}, {"fit", aspectFit}});
+    if (resizeWidth > 0) {
+        const int ny = std::clamp(int(std::lround(resizeWidth / aspectBeforeResize(sourceWidth, sourceHeight))), 1, 4096);
+        steps.push_back({{"op", "resize"}, {"nx", resizeWidth}, {"ny", ny}});
+    }
+    if (invert)
+        steps.push_back({{"op", "invert"}});
+    if (brightness != 0.0)
+        steps.push_back({{"op", "brightness"}, {"amount", brightness}});
+    if (contrast != 1.0)
+        steps.push_back({{"op", "contrast"}, {"amount", contrast}});
+    if (gamma != 1.0)
+        steps.push_back({{"op", "gamma"}, {"gamma", gamma}});
+    if (binary && threshold != 0.5)
+        steps.push_back({{"op", "threshold"}, {"level", threshold}});
+    return steps;
+}
+
+bool adjustmentsOf(const json& processing, PictureAdjustments& out)
+{
+    out = PictureAdjustments();
+    if (!processing.is_array())
+        return false;
+    if (!validateProcessing(processing))
+        return false;
+    int last = -1;
+    for (const json& step : processing) {
+        const std::string op = step.value("op", std::string());
+        int rank = -1;
+        if (op == "grayscale") {
+            rank = 0;
+            out.channel = step.value("channel", std::string("luminance"));
+        } else if (op == "crop") {
+            rank = 1;
+            out.cutLeft = step.value("left", 0.0);
+            out.cutBottom = step.value("bottom", 0.0);
+            out.cutRight = 1.0 - step.value("right", 1.0);
+            out.cutTop = 1.0 - step.value("top", 1.0);
+        } else if (op == "rotate") {
+            rank = 2;
+            out.rotate = step.value("degrees", 0.0);
+        } else if (op == "flip") {
+            const bool horizontal = step.value("axis", std::string()) == "horizontal";
+            rank = horizontal ? 3 : 4;
+            (horizontal ? out.mirrorLeftRight : out.mirrorTopBottom) = true;
+        } else if (op == "aspect") {
+            rank = 5;
+            out.aspect = step.value("ratio", 0.0);
+            out.aspectFit = step.value("fit", std::string("crop"));
+        } else if (op == "resize") {
+            rank = 6;
+            out.resizeWidth = step.value("nx", 0);
+        } else if (op == "invert") {
+            rank = 7;
+            out.invert = true;
+        } else if (op == "brightness") {
+            rank = 8;
+            out.brightness = step.value("amount", 0.0);
+        } else if (op == "contrast") {
+            rank = 9;
+            out.contrast = step.value("amount", 1.0);
+        } else if (op == "gamma") {
+            rank = 10;
+            out.gamma = step.value("gamma", 1.0);
+        } else if (op == "threshold") {
+            rank = 11;
+            out.threshold = step.value("level", 0.5);
+        }
+        if (rank <= last)
+            return false;
+        last = rank;
+    }
+    return true;
+}
+
 Result<GrayRaster> applyProcessing(const ColorPicture& picture, const json& processing, const std::string& mode)
 {
     if (picture.nx < 1 || picture.ny < 1 || picture.rgb.size() != std::size_t(picture.nx) * std::size_t(picture.ny) * 3)

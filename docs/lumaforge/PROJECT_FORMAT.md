@@ -26,7 +26,8 @@ you choose; the project keeps their record and report.
   "software": {"resonantCore": "0.1.0", "opticalEngine": "...", "opticalSceneFormat": "resonant.optical-scene v1", "serviceApi": 1},
   "project": {"id": "...", "name": "...", "createdUtc": "...", "modifiedUtc": "...", "origin": ""},
   "workflow": {"confirmed": [1, 2]},
-  "target": {"kind": "text", "mode": "binary", "text": "LUMA", "pattern": "", "image": "", "imageName": "", "width": 0.2, "height": 0.2, "processing": []},
+  "target": {"kind": "text", "mode": "binary", "text": "LUMA", "weight": "bold", "pattern": "", "image": "", "imageName": "", "fit": "contain",
+             "definition": {}, "width": 0.2, "height": 0.2, "processing": []},
   "light": {"preset": "sunlight", "parameters": {}, "sources": []},
   "projection": {"preset": "flat-screen", "distance": 1.0, "size": 0.2, "advanced": {}},
   "design": {"architecture": "recommended", "material": "pmma", "goal": "balanced", "quality": "design", "advanced": {}},
@@ -48,6 +49,15 @@ you choose; the project keeps their record and report.
   makes the project unreadable rather than silently different. Files the document does not
   list are ignored and reported.
 - `extensions` keeps data a later version or a plug-in adds.
+- `target.kind` is `none`, `text`, `pattern`, `image` or `custom`; `mode` `binary` or
+  `grayscale`; `weight` the text's (light, regular, bold, black); `fit` how an image fills the
+  target (`contain` or `stretch`); `definition` a custom target as an optical engine target
+  specification of kind `shapes`, `points` or `values` (metres); `width` is the projected
+  image's width (kept equal to `projection.size`) and `height` follows the target's
+  proportions; `processing` the recorded steps, in order (`{"op": "grayscale" | "crop" |
+  "rotate" | "flip" | "resize" | "aspect" | "invert" | "brightness" | "contrast" | "gamma" |
+  "threshold", ...}`, see `target.operations` in [the service interface](API.md)), each
+  checked when the project is read.
 - `light.parameters` holds the preset parameters you changed, by id, in SI units (a custom
   source: `{"source": <the engine's source description>}`); `design.advanced` may hold
   `opticWidth`, `opticHeight`, `thickness` (m) and `seed`; `projection.advanced` may hold a

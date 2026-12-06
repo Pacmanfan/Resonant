@@ -1,0 +1,64 @@
+{
+ "work": "WORK-000288",
+ "runs": [
+  {
+   "at": "2026-12-06T22:19:37.589954+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000288",
+   "request": "2026-12-06-lumaforge-phase-3-the-target-a-req-chat-20261206-015.md",
+   "request_id": "REQ-CHAT-20261206-015",
+   "request_fingerprint": "b6e936d4a9072dd7eb4fda1993f637f62c6a1c6175c1230932c0f7b2a0d1f84e",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "src/lumaforge/app/DesignWorkspace.cpp",
+    "src/lumaforge/app/DesignWorkspace.h",
+    "src/lumaforge/app/ExampleGallery.cpp",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/StagePages.cpp",
+    "src/lumaforge/app/StagePages.h",
+    "src/lumaforge/app/WorkflowPreviews.cpp",
+    "src/lumaforge/app/WorkflowPreviews.h",
+    "src/lumaforge/app/forms/DesignStagePage.ui",
+    "src/lumaforge/app/forms/LightStagePage.ui",
+    "src/lumaforge/app/forms/TargetStagePage.ui",
+    "src/lumaforge/model/ChoiceCatalog.cpp",
+    "src/lumaforge/model/ChoiceCatalog.h",
+    "src/lumaforge/model/DesignWorkflow.cpp",
+    "src/lumaforge/model/ExampleCatalog.cpp",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaForgeService.h",
+    "src/lumaforge/model/LumaProject.cpp",
+    "src/lumaforge/model/LumaProject.h",
+    "src/lumaforge/model/SourcePresets.cpp",
+    "src/lumaforge/model/SourcePresets.h",
+    "src/lumaforge/model/TargetAssessment.cpp",
+    "src/lumaforge/model/TargetAssessment.h",
+    "src/lumaforge/model/TargetPipeline.cpp",
+    "src/lumaforge/model/TargetPipeline.h",
+    "src/lumaforge/model/TargetProcessing.cpp",
+    "src/lumaforge/model/TargetProcessing.h",
+    "tests/lumaforge/CMakeLists.txt",
+    "tests/lumaforge/lumaforge_tests.pro",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tests/lumaforge/test_lumaforge_model.cpp",
+    "tests/lumaforge/test_lumaforge_target.cpp",
+    "tests/lumaforge/test_lumaforge_target_gui.cpp"
+   ],
+   "test_runs": [
+    "20261206T165707-2554868"
+   ],
+   "evidence": [
+    "VER-000293"
+   ],
+   "head": "4cd02cf71cd2dab6ff5cf2479b68c4269c3f1251",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "42 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

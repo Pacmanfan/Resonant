@@ -114,8 +114,13 @@ WorkflowStatus evaluateWorkflow(const LumaProject& p)
                 s.summary = t.hasContent() ? "The image " + (t.imageName.empty() ? t.image : t.imageName) + ", " + tone : "An image (not imported yet)";
             else if (t.kind == "pattern")
                 s.summary = t.hasContent() ? labelOf(patternChoices(), t.pattern) + ", " + tone : "A pattern (not chosen yet)";
+            else if (t.kind == "custom")
+                s.summary = t.hasContent() ? "A custom definition (" + t.definition.value("kind", std::string()) + "), " + tone
+                                           : "A custom definition (not given yet)";
             else
                 s.summary = "No target yet";
+            if (t.hasContent() && !t.processing.empty())
+                s.summary += ", " + std::to_string(t.processing.size()) + (t.processing.size() == 1 ? " adjustment" : " adjustments");
             if (t.hasContent())
                 s.summary += ", " + length(t.width) + " x " + length(t.height);
             s.complete = t.hasContent() && confirmed(1);

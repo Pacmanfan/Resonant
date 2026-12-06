@@ -417,7 +417,8 @@
       "LumaForgeGui/*",
       "LumaForgeLaunch/*",
       "LumaForgeSimulationGui/*",
-      "LumaForgeFabricationGui/*"
+      "LumaForgeFabricationGui/*",
+      "LumaForgeTargetGui/*"
      ],
      "wrapper": [
       "xvfb-run",

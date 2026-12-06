@@ -49,6 +49,8 @@ struct PresetParameter {
     double minimum = 0.0, maximum = 0.0;  // SI
     int decimals = 1;    // shown
     std::string help;
+    bool simple = false; // shown in the guided step itself (colour, power, direction, distance, beam size or spread);
+                         // the others are under Advanced
 };
 
 struct LightPreset {

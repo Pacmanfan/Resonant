@@ -62,6 +62,31 @@ Result<GrayRaster> applyProcessing(const ColorPicture& picture, const nlohmann::
 // The same, starting from a grey raster (text and patterns, which have no colour).
 Result<GrayRaster> applyProcessing(const GrayRaster& raster, const nlohmann::json& processing, const std::string& mode);
 
+// The window's picture adjustments: one control per step, in a fixed order (grey conversion,
+// crop, rotate, mirror left-right, mirror top-bottom, aspect, resize, invert, brightness, contrast,
+// gamma, threshold). The recorded pipeline is general (any steps in any order, through the API);
+// the window shows it with these controls when it has this form, and says otherwise.
+struct PictureAdjustments {
+    std::string channel = "luminance";  // grey conversion of a colour picture
+    double cutLeft = 0.0, cutRight = 0.0, cutTop = 0.0, cutBottom = 0.0;  // fractions cut from each edge
+    double rotate = 0.0;                // degrees, counter-clockwise
+    bool mirrorLeftRight = false, mirrorTopBottom = false;
+    double aspect = 0.0;                // width / height; 0 keeps the picture's
+    std::string aspectFit = "crop";     // crop | pad
+    int resizeWidth = 0;                // pixels across; 0 keeps the resolution (the height follows the shape)
+    bool invert = false;
+    double brightness = 0.0, contrast = 1.0, gamma = 1.0;
+    double threshold = 0.5;             // black and white targets only
+
+    // The pipeline for a picture of sourceWidth x sourceHeight pixels; `binary`: whether the
+    // threshold is recorded (a black-and-white target; one half is the default and not recorded).
+    nlohmann::json processing(int sourceWidth, int sourceHeight, bool binary) const;
+    // The picture's width over height just before the resize step.
+    double aspectBeforeResize(int sourceWidth, int sourceHeight) const;
+};
+// The adjustments a pipeline of that form records; nothing when it has another form.
+bool adjustmentsOf(const nlohmann::json& processing, PictureAdjustments& out);
+
 // The single steps, exposed for tests.
 GrayRaster toGray(const ColorPicture& picture, const std::string& channel = "luminance");
 GrayRaster cropped(const GrayRaster& r, double left, double bottom, double right, double top);

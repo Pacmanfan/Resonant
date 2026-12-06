@@ -78,6 +78,11 @@ from the project, not from the GUI. A user can complete the configuration withou
 an advanced control.
 *Verification:* model tests of the stage states; GUI tests of navigation (phase 1) and of a
 complete guided configuration (phase 3).
+*Delivered (phase 3, REQ-CHAT-20261206-015):* steps 1 to 4 complete with every Advanced section
+and "Adjust the picture" closed (`LumaForgeTargetGui.AGuidedConfigurationCompletesWithoutAnAdvancedControl`):
+the target's kind, tone, inversion and assessment, the light's simple settings (strength, colour,
+direction, distance, beam size or spread, `PresetParameter::simple`) and the projection's
+distance and size are in the steps themselves.
 
 ### RES-LUMA-006 — Decisions explained, limitations stated
 
@@ -136,6 +141,21 @@ pipeline, applied by Qt-free code: crop, resize, rotate, invert, brightness, con
 gamma, threshold, grayscale conversion, aspect ratio and dimensions. An achievable-target
 assessment states what a passive optic cannot reproduce, and offers adjustments.
 *Verification:* target-processing unit tests and a guided target import (phase 3).
+*Delivered (phase 3, REQ-CHAT-20261206-015):* `lumaforge/model/TargetPipeline` makes every
+target through the engine: text, patterns and custom definitions (shapes, points, values: several
+regions) by `makeTargetDistribution`, PNG/JPEG/BMP by `decodeImage` (linear light), SVG by the
+engine's SVG reader over its view box; then `TargetProcessing`'s recorded steps (crop, rotate,
+mirror, aspect, resize, invert, brightness, contrast, gamma, threshold, grey conversion; binary
+targets cut at one half unless a threshold is recorded); then the picture fitted to the target's
+rectangle (contain or stretch) and handed to the engine as its `TargetDistribution` (peak 1, the
+lit mask). The preview, the assessment and the service (`target.preview`, `target.distribution`,
+`target.assess`, `target.operations`) use that one rasterization. `TargetAssessment` states the
+energy bound (aperture over image area, concentrated by peak over mean), the blur of the light's
+angular size (from the engine source of the project's light), the share of strokes and gaps
+narrower than it, dark and uniform targets and grey levels as relative irradiance, each with
+adjustments that are workflow updates. An import the engine cannot read is refused with the
+reason; the target takes the picture's proportions; the target's width is the projected image's
+width. Tests: `LumaTarget` (model), `LumaForgeTargetGui` (windows).
 
 ### RES-LUMA-010 — Sources and materials
 

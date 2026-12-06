@@ -17,8 +17,14 @@
 #include "LumaTheme.h"
 #include "SimulationRecord.h"
 #include "SourcePresets.h"
+#include "TargetPipeline.h"
+#include "TargetProcessing.h"
 
 #include <QApplication>
+#include <QVariant>
+#include <QSlider>
+#include <QStackedWidget>
+#include <QComboBox>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QSpinBox>
@@ -32,6 +38,9 @@
 #include <QListWidget>
 #include <QSignalBlocker>
 #include <QStandardPaths>
+
+#include <algorithm>
+#include <cmath>
 
 namespace lumaforge {
 
@@ -159,11 +168,48 @@ TargetStagePage::TargetStagePage(LumaProjectController* controller, QWidget* par
 {
     ui_->setupUi(this);
     initFrame(ui_->stepLabel, ui_->questionLabel, ui_->helpLabel);
-    initAdvanced(ui_->advancedToggle, ui_->advancedBody, QStringLiteral("Advanced: target size"));
+    initAdvanced(ui_->advancedToggle, ui_->advancedBody, QStringLiteral("Advanced: target size and definition"));
+    setLumaRole(ui_->adjustBody, "strip");
+    adjust_ = new CollapsibleSection(ui_->adjustToggle, ui_->adjustBody, QStringLiteral("Adjust the picture"), false, this);
     setLumaRole(ui_->toneTitle, "section");
-    for (QLabel* l : {ui_->noneLabel, ui_->textHint, ui_->imageHint, ui_->advancedNote})
+    setLumaRole(ui_->assessmentFrame, "card");
+    setLumaRole(ui_->assessmentTitle, "section");
+    setLumaRole(ui_->findingsLabel, "explain");
+    setLumaRole(ui_->definitionError, "warning");
+    setLumaRole(ui_->adjustNoteLabel, "warning");
+    for (QLabel* l : {ui_->noneLabel, ui_->textHint, ui_->imageHint, ui_->advancedNote, ui_->assessmentNote, ui_->stepsLabel, ui_->customLabel,
+                      ui_->definitionLabel})
         setLumaRole(l, "caption");
     fillChoiceList(ui_->patternList, patternChoices());
+    struct Item {
+        const char* label;
+        QVariant value;
+    };
+    for (const Item& i : {Item{"The picture's own", 0.0}, Item{"Square (1:1)", 1.0}, Item{"4:3", 4.0 / 3.0}, Item{"3:2", 1.5},
+                          Item{"16:9", 16.0 / 9.0}, Item{"2:1", 2.0}, Item{"Portrait 3:4", 0.75}, Item{"Portrait 2:3", 2.0 / 3.0}})
+        ui_->aspectCombo->addItem(QString::fromUtf8(i.label), i.value);
+    ui_->aspectFitCombo->addItem(QStringLiteral("by cropping"), QStringLiteral("crop"));
+    ui_->aspectFitCombo->addItem(QStringLiteral("by adding dark edges"), QStringLiteral("pad"));
+    ui_->channelCombo->addItem(QStringLiteral("Brightness as the eye sees it"), QStringLiteral("luminance"));
+    ui_->channelCombo->addItem(QStringLiteral("Average of red, green and blue"), QStringLiteral("average"));
+    ui_->channelCombo->addItem(QStringLiteral("The red channel"), QStringLiteral("red"));
+    ui_->channelCombo->addItem(QStringLiteral("The green channel"), QStringLiteral("green"));
+    ui_->channelCombo->addItem(QStringLiteral("The blue channel"), QStringLiteral("blue"));
+    ui_->fitCombo->addItem(QStringLiteral("Keep its shape (dark edges)"), QStringLiteral("contain"));
+    ui_->fitCombo->addItem(QStringLiteral("Stretch to fill the target"), QStringLiteral("stretch"));
+    for (const char* w : {"light", "regular", "bold", "black"})
+        ui_->weightCombo->addItem(QString::fromLatin1(w).replace(0, 1, QString::fromLatin1(w).left(1).toUpper()), QString::fromLatin1(w));
+
+    // The stack is as tall as the page shown, not as the tallest page (the pattern list).
+    auto fitStack = [this](int current) {
+        for (int k = 0; k < ui_->kindStack->count(); ++k) {
+            const QSizePolicy::Policy policy = k == current ? QSizePolicy::Preferred : QSizePolicy::Ignored;
+            ui_->kindStack->widget(k)->setSizePolicy(policy, policy);
+        }
+        ui_->kindStack->updateGeometry();
+    };
+    connect(ui_->kindStack, &QStackedWidget::currentChanged, this, fitStack);
+    fitStack(ui_->kindStack->currentIndex());
 
     kinds_ = new QButtonGroup(this);
     kinds_->setExclusive(true);
@@ -179,16 +225,28 @@ TargetStagePage::TargetStagePage(LumaProjectController* controller, QWidget* par
     });
     connect(ui_->textEdit, &QLineEdit::textEdited, this, [this](const QString& value) { applySettings({{"kind", "text"}, {"text", value.toStdString()}}); });
     connect(ui_->patternList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
-        if (item)
-            applySettings({{"kind", "pattern"}, {"pattern", item->data(Qt::UserRole).toString().toStdString()}});
+        if (!item || loading_)
+            return;
+        const std::string id = item->data(Qt::UserRole).toString().toStdString();
+        json settings = {{"kind", "pattern"}, {"pattern", id}};
+        // A pattern of shades (a glow, a gradient) is a grayscale target.
+        if (const Choice* c = findChoice(patternChoices(), id); c && c->group == "grayscale")
+            settings["mode"] = "grayscale";
+        applySettings(settings);
     });
     connect(ui_->binaryRadio, &QRadioButton::toggled, this, [this](bool on) {
         if (on)
             applySettings({{"mode", "binary"}});
     });
     connect(ui_->grayscaleRadio, &QRadioButton::toggled, this, [this](bool on) {
-        if (on)
-            applySettings({{"mode", "grayscale"}});
+        if (on) {
+            // A grey target records no threshold.
+            PictureAdjustments a;
+            if (adjustmentsOf(this->controller()->project().target.processing, a))
+                applySettings({{"mode", "grayscale"}, {"processing", a.processing(sourceWidth_, sourceHeight_, false)}});
+            else
+                applySettings({{"mode", "grayscale"}});
+        }
     });
     connect(ui_->widthSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applySettings({{"width", v / unitScale_}}); });
     connect(ui_->heightSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applySettings({{"height", v / unitScale_}}); });
@@ -202,16 +260,211 @@ TargetStagePage::TargetStagePage(LumaProjectController* controller, QWidget* par
         if (!file.isEmpty())
             this->controller()->call("target.importImage", {{"path", file.toStdString()}});
     });
+
+    // The picture adjustments: every control records the whole pipeline again.
+    auto adjusted = [this] {
+        if (!loading_)
+            applyAdjustments();
+    };
+    connect(ui_->invertCheck, &QCheckBox::toggled, this, adjusted);
+    connect(ui_->brightnessSlider, &QSlider::valueChanged, this, adjusted);
+    connect(ui_->contrastSlider, &QSlider::valueChanged, this, adjusted);
+    connect(ui_->gammaSpin, &QDoubleSpinBox::valueChanged, this, adjusted);
+    connect(ui_->thresholdSlider, &QSlider::valueChanged, this, adjusted);
+    connect(ui_->angleSpin, &QDoubleSpinBox::valueChanged, this, adjusted);
+    connect(ui_->mirrorLeftRightCheck, &QCheckBox::toggled, this, adjusted);
+    connect(ui_->mirrorTopBottomCheck, &QCheckBox::toggled, this, adjusted);
+    for (QSpinBox* spin : {ui_->cropLeftSpin, ui_->cropRightSpin, ui_->cropTopSpin, ui_->cropBottomSpin, ui_->resolutionSpin})
+        connect(spin, &QSpinBox::valueChanged, this, adjusted);
+    for (QComboBox* combo : {ui_->aspectCombo, ui_->aspectFitCombo, ui_->channelCombo})
+        connect(combo, &QComboBox::currentIndexChanged, this, adjusted);
+    auto turn = [this](double by) {
+        double a = std::fmod(ui_->angleSpin->value() + by, 360.0);
+        if (a > 180.0)
+            a -= 360.0;
+        if (a <= -180.0)
+            a += 360.0;
+        ui_->angleSpin->setValue(a);  // records the pipeline
+    };
+    connect(ui_->rotateLeftButton, &QPushButton::clicked, this, [turn] { turn(90.0); });
+    connect(ui_->rotateRightButton, &QPushButton::clicked, this, [turn] { turn(-90.0); });
+    connect(ui_->resetAdjustmentsButton, &QPushButton::clicked, this, [this] { applySettings({{"processing", json::array()}}); });
+
+    connect(ui_->fitCombo, &QComboBox::currentIndexChanged, this, [this] {
+        if (!loading_)
+            applySettings({{"fit", ui_->fitCombo->currentData().toString().toStdString()}});
+    });
+    connect(ui_->weightCombo, &QComboBox::currentIndexChanged, this, [this] {
+        if (!loading_)
+            applySettings({{"weight", ui_->weightCombo->currentData().toString().toStdString()}});
+    });
+    connect(ui_->applyDefinitionButton, &QPushButton::clicked, this, &TargetStagePage::applyDefinition);
+
+    QPushButton* buttons[] = {ui_->adjustButton1, ui_->adjustButton2, ui_->adjustButton3};
+    for (int k = 0; k < 3; ++k)
+        connect(buttons[k], &QPushButton::clicked, this, [this, k] {
+            if (k < int(adjustments_.size()))
+                this->controller()->call("workflow.update", adjustments_[std::size_t(k)].change);
+        });
 }
 
 TargetStagePage::~TargetStagePage() = default;
+
+void TargetStagePage::setAdvancedOpen(bool open)
+{
+    StagePage::setAdvancedOpen(open);
+    if (adjust_)
+        adjust_->setExpanded(open);
+}
+
+void TargetStagePage::applyAdjustments()
+{
+    if (!controller()->hasProject())
+        return;
+    PictureAdjustments a;
+    a.channel = ui_->channelCombo->currentData().toString().toStdString();
+    a.cutLeft = ui_->cropLeftSpin->value() / 100.0;
+    a.cutRight = ui_->cropRightSpin->value() / 100.0;
+    a.cutTop = ui_->cropTopSpin->value() / 100.0;
+    a.cutBottom = ui_->cropBottomSpin->value() / 100.0;
+    a.rotate = ui_->angleSpin->value();
+    a.mirrorLeftRight = ui_->mirrorLeftRightCheck->isChecked();
+    a.mirrorTopBottom = ui_->mirrorTopBottomCheck->isChecked();
+    a.aspect = ui_->aspectCombo->currentData().toDouble();
+    a.aspectFit = ui_->aspectFitCombo->currentData().toString().toStdString();
+    a.resizeWidth = ui_->resolutionSpin->value();
+    a.invert = ui_->invertCheck->isChecked();
+    a.brightness = ui_->brightnessSlider->value() / 100.0;
+    a.contrast = ui_->contrastSlider->value() / 100.0;
+    a.gamma = ui_->gammaSpin->value();
+    a.threshold = ui_->thresholdSlider->value() / 100.0;
+    const bool binary = controller()->project().target.mode != "grayscale";
+    applySettings({{"processing", a.processing(sourceWidth_, sourceHeight_, binary)}});
+}
+
+void TargetStagePage::loadAdjustments(const TargetSettings& t)
+{
+    PictureAdjustments a;
+    const bool canonical = adjustmentsOf(t.processing, a);
+    if (!canonical)
+        a = PictureAdjustments();
+    const QSignalBlocker b1(ui_->invertCheck), b2(ui_->brightnessSlider), b3(ui_->contrastSlider), b4(ui_->gammaSpin), b5(ui_->thresholdSlider),
+        b6(ui_->angleSpin), b7(ui_->mirrorLeftRightCheck), b8(ui_->mirrorTopBottomCheck), b9(ui_->cropLeftSpin), b10(ui_->cropRightSpin),
+        b11(ui_->cropTopSpin), b12(ui_->cropBottomSpin), b13(ui_->resolutionSpin), b14(ui_->aspectCombo), b15(ui_->aspectFitCombo),
+        b16(ui_->channelCombo);
+    bool inverted = a.invert;
+    if (!canonical)
+        for (const json& step : t.processing)
+            inverted = inverted != (step.value("op", std::string()) == "invert");
+    ui_->invertCheck->setChecked(inverted);
+    ui_->invertCheck->setEnabled(canonical);
+    ui_->brightnessSlider->setValue(int(std::lround(a.brightness * 100.0)));
+    ui_->contrastSlider->setValue(int(std::lround(a.contrast * 100.0)));
+    ui_->gammaSpin->setValue(a.gamma);
+    ui_->thresholdSlider->setValue(int(std::lround(a.threshold * 100.0)));
+    ui_->thresholdSlider->setEnabled(t.mode != "grayscale");
+    ui_->thresholdLabel->setEnabled(t.mode != "grayscale");
+    ui_->angleSpin->setValue(a.rotate);
+    ui_->mirrorLeftRightCheck->setChecked(a.mirrorLeftRight);
+    ui_->mirrorTopBottomCheck->setChecked(a.mirrorTopBottom);
+    ui_->cropLeftSpin->setValue(int(std::lround(a.cutLeft * 100.0)));
+    ui_->cropRightSpin->setValue(int(std::lround(a.cutRight * 100.0)));
+    ui_->cropTopSpin->setValue(int(std::lround(a.cutTop * 100.0)));
+    ui_->cropBottomSpin->setValue(int(std::lround(a.cutBottom * 100.0)));
+    ui_->resolutionSpin->setValue(a.resizeWidth);
+    int aspect = -1;
+    for (int k = 0; k < ui_->aspectCombo->count(); ++k)
+        if (std::abs(ui_->aspectCombo->itemData(k).toDouble() - a.aspect) < 1e-6)
+            aspect = k;
+    if (aspect < 0) {
+        ui_->aspectCombo->addItem(QStringLiteral("%1 : 1").arg(a.aspect, 0, 'g', 4), a.aspect);
+        aspect = ui_->aspectCombo->count() - 1;
+    }
+    ui_->aspectCombo->setCurrentIndex(aspect);
+    ui_->aspectFitCombo->setCurrentIndex(std::max(0, ui_->aspectFitCombo->findData(QString::fromStdString(a.aspectFit))));
+    ui_->aspectFitCombo->setEnabled(a.aspect > 0);
+    ui_->channelCombo->setCurrentIndex(std::max(0, ui_->channelCombo->findData(QString::fromStdString(a.channel))));
+    // Grey conversion means something for a colour picture only.
+    const bool colour = t.kind == "image" && !QString::fromStdString(t.image).endsWith(QStringLiteral(".svg"));
+    ui_->channelCombo->setEnabled(colour);
+    ui_->channelLabel->setEnabled(colour);
+    for (QWidget* w : std::initializer_list<QWidget*>{ui_->brightnessSlider, ui_->contrastSlider, ui_->gammaSpin, ui_->rotateLeftButton,
+                                                      ui_->rotateRightButton, ui_->angleSpin, ui_->mirrorLeftRightCheck, ui_->mirrorTopBottomCheck,
+                                                      ui_->cropLeftSpin, ui_->cropRightSpin, ui_->cropTopSpin, ui_->cropBottomSpin, ui_->aspectCombo,
+                                                      ui_->resolutionSpin})
+        w->setEnabled(t.hasContent());
+    QStringList steps;
+    for (const json& step : t.processing)
+        steps << text(describeStep(step));
+    ui_->stepsLabel->setText(steps.isEmpty() ? QStringLiteral("No adjustments: the target is used as read.")
+                                             : QStringLiteral("Applied, in this order: ") + steps.join(QStringLiteral(", ")) + QLatin1Char('.'));
+    ui_->adjustNoteLabel->setVisible(!canonical);
+    ui_->adjustNoteLabel->setText(canonical ? QString()
+                                            : QStringLiteral("These steps were recorded outside this window. Changing a control here replaces "
+                                                             "them with the controls' settings; Undo all adjustments removes them."));
+}
+
+void TargetStagePage::showAssessment(const LumaProject& project)
+{
+    assessment_.reset();
+    adjustments_.clear();
+    QPushButton* buttons[] = {ui_->adjustButton1, ui_->adjustButton2, ui_->adjustButton3};
+    for (QPushButton* b : buttons)
+        b->setVisible(false);
+    ui_->assessmentFrame->setVisible(project.target.hasContent());
+    if (!project.target.hasContent())
+        return;
+    const ProcessedTarget* t = controller()->processedTarget();
+    if (!t) {
+        setLumaRole(ui_->verdictLabel, "warning");
+        ui_->verdictLabel->setText(QStringLiteral("LumaForge cannot read this target."));
+        ui_->findingsLabel->setText(controller()->targetProblem());
+        return;
+    }
+    assessment_ = std::make_unique<TargetAssessment>(assessTarget(t->fitted, project));
+    const TargetAssessment& a = *assessment_;
+    if (a.verdict == "achievable") {
+        setLumaRole(ui_->verdictLabel, "explain");
+        ui_->verdictLabel->setText(QStringLiteral("Yes. A passive optic can form this target with your setup."));
+    } else if (a.verdict == "limited") {
+        setLumaRole(ui_->verdictLabel, "warning");
+        ui_->verdictLabel->setText(QStringLiteral("Partly. Some of it will not come out as drawn."));
+    } else {
+        setLumaRole(ui_->verdictLabel, "warning");
+        ui_->verdictLabel->setText(QStringLiteral("Not with this setup."));
+    }
+    QStringList findings;
+    for (const std::string& f : a.findings)
+        findings << QStringLiteral("• ") + text(f);
+    ui_->findingsLabel->setText(findings.join(QLatin1Char('\n')));
+    ui_->findingsLabel->setVisible(!findings.isEmpty());
+    adjustments_ = a.adjustments;
+    for (std::size_t k = 0; k < adjustments_.size() && k < 3; ++k) {
+        buttons[k]->setText(text(adjustments_[k].label));
+        buttons[k]->setToolTip(text(adjustments_[k].why));
+        buttons[k]->setVisible(true);
+    }
+}
+
+void TargetStagePage::applyDefinition()
+{
+    const json definition = json::parse(ui_->definitionEdit->toPlainText().toStdString(), nullptr, false);
+    if (definition.is_discarded() || !definition.is_object()) {
+        ui_->definitionError->setText(QStringLiteral("This is not a JSON object."));
+        return;
+    }
+    ui_->definitionError->clear();
+    const json result = controller()->call("workflow.update", {{"stage", 1}, {"settings", {{"kind", "custom"}, {"definition", definition}}}});
+    if (result.is_null())
+        ui_->definitionError->setText(controller()->lastError());
+}
 
 void TargetStagePage::load(const LumaProject& project, const QString& units)
 {
     loading_ = true;
     const TargetSettings& t = project.target;
-    const int kind = t.kind == "text" ? 1 : t.kind == "pattern" ? 2 : t.kind == "image" ? 3 : 0;
-    if (kind > 0) {
+    const int kind = t.kind == "text" ? 1 : t.kind == "pattern" ? 2 : t.kind == "image" ? 3 : t.kind == "custom" ? 4 : 0;
+    if (kind > 0 && kind < 4) {
         const QSignalBlocker block(kinds_);
         kinds_->button(kind)->setChecked(true);
     } else {
@@ -225,7 +478,10 @@ void TargetStagePage::load(const LumaProject& project, const QString& units)
         const QSignalBlocker block(ui_->textEdit);
         ui_->textEdit->setText(text(t.text));
     }
-    selectChoice(ui_->patternList, t.pattern);
+    {
+        const QSignalBlocker block(ui_->patternList);
+        selectChoice(ui_->patternList, t.pattern);
+    }
     ui_->imageNameLabel->setText(t.imageName.empty() ? QStringLiteral("No image imported") : text(t.imageName));
     {
         const QSignalBlocker b1(ui_->binaryRadio), b2(ui_->grayscaleRadio);
@@ -235,6 +491,29 @@ void TargetStagePage::load(const LumaProject& project, const QString& units)
     unitScale_ = unitScaleOf(units);
     setSpin(ui_->widthSpin, t.width, unitScale_, units);
     setSpin(ui_->heightSpin, t.height, unitScale_, units);
+
+    const ProcessedTarget* processed = controller()->processedTarget();
+    sourceWidth_ = processed ? processed->sourceWidth : 0;
+    sourceHeight_ = processed ? processed->sourceHeight : 0;
+    if (t.kind == "custom")
+        ui_->customLabel->setText(QStringLiteral("A custom definition: %1. Edit it under Advanced.")
+                                      .arg(processed ? text(processed->description) : QStringLiteral("it cannot be drawn")));
+    loadAdjustments(t);
+
+    {
+        const QSignalBlocker b1(ui_->fitCombo), b2(ui_->weightCombo);
+        ui_->fitCombo->setCurrentIndex(std::max(0, ui_->fitCombo->findData(QString::fromStdString(t.fit))));
+        ui_->weightCombo->setCurrentIndex(std::max(0, ui_->weightCombo->findData(QString::fromStdString(t.weight))));
+    }
+    ui_->fitLabel->setVisible(t.kind == "image");
+    ui_->fitCombo->setVisible(t.kind == "image");
+    ui_->weightLabel->setVisible(t.kind == "text");
+    ui_->weightCombo->setVisible(t.kind == "text");
+    const QString definition = t.definition.empty() ? QString() : QString::fromStdString(t.definition.dump(2));
+    if (!ui_->definitionEdit->hasFocus() && ui_->definitionError->text().isEmpty() && ui_->definitionEdit->toPlainText() != definition)
+        ui_->definitionEdit->setPlainText(definition);
+
+    showAssessment(project);
     loading_ = false;
 }
 
@@ -271,8 +550,12 @@ QDoubleSpinBox* LightStagePage::parameterSpin(const QString& id) const
 void LightStagePage::buildParameters(const std::string& preset)
 {
     auto* form = static_cast<QFormLayout*>(ui_->advancedBody->layout());
+    auto* simpleForm = static_cast<QFormLayout*>(ui_->simpleBody->layout());
     for (QWidget* w : parameterRows_) {
-        form->removeRow(w);
+        if (simpleForm->indexOf(w) >= 0)
+            simpleForm->removeRow(w);
+        else
+            form->removeRow(w);
     }
     parameterRows_.clear();
     parameters_.clear();
@@ -282,11 +565,13 @@ void LightStagePage::buildParameters(const std::string& preset)
     ui_->customSourceEdit->setVisible(custom);
     ui_->applyCustomSourceButton->setVisible(custom);
     ui_->customSourceError->setVisible(custom);
+    ui_->simpleBody->setVisible(p && std::any_of(p->parameters.begin(), p->parameters.end(), [](const PresetParameter& q) { return q.simple; }));
     if (!p)
         return;
     int row = 1;
     for (const PresetParameter& q : p->parameters) {
-        auto* spin = new QDoubleSpinBox(ui_->advancedBody);
+        QWidget* owner = q.simple ? ui_->simpleBody : ui_->advancedBody;
+        auto* spin = new QDoubleSpinBox(owner);
         spin->setObjectName(QStringLiteral("param-") + QString::fromStdString(q.id));
         spin->setAccessibleName(text(q.label));
         spin->setToolTip(text(q.help));
@@ -304,8 +589,15 @@ void LightStagePage::buildParameters(const std::string& preset)
             parameters[id] = v * scale;
             applySettings({{"parameters", parameters}});
         });
-        auto* label = new QLabel(text(q.label), ui_->advancedBody);
-        form->insertRow(row++, label, spin);
+        auto* label = new QLabel(text(q.label), owner);
+        label->setBuddy(spin);
+        if (q.simple)
+            simpleForm->addRow(label, spin);
+        else
+            form->insertRow(row++, label, spin);
+        // Shown with their section now, not at the next pass of the event loop.
+        label->setVisible(true);
+        spin->setVisible(true);
         parameterRows_.push_back(spin);
         parameters_.emplace_back(q.id, spin);
     }

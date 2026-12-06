@@ -8,9 +8,12 @@
 #include "LumaScene.h"
 #include "SourcePresets.h"
 #include "LumaVersion.h"
+#include "TargetAssessment.h"
+#include "TargetPipeline.h"
 
 #include "foundation/Id.h"
 #include "foundation/Time.h"
+#include "optics/ImageFile.h"
 #include "optics/Tracer.h"
 
 #include <cctype>
@@ -46,6 +49,37 @@ std::string stringArgument(const json& args, const char* key, bool required = tr
     if (!args[key].is_string())
         fail("invalid-argument", std::string("the argument '") + key + "' must be a string");
     return args[key].get<std::string>();
+}
+
+int intArgument(const json& args, const char* key, int fallback, int lowest, int highest)
+{
+    if (!args.contains(key))
+        return fallback;
+    if (!args[key].is_number_integer())
+        fail("invalid-argument", std::string("the argument '") + key + "' must be a whole number");
+    const int n = args[key].get<int>();
+    if (n < lowest || n > highest)
+        fail("invalid-argument", std::string("'") + key + "' must be " + std::to_string(lowest) + " to " + std::to_string(highest));
+    return n;
+}
+
+// The target's processing operations and their parameters, for target.operations.
+json processingCatalogue()
+{
+    return json::array({
+        {{"op", "grayscale"}, {"label", "Grey conversion"}, {"parameters", {{"channel", "luminance | average | red | green | blue"}}}, {"note", "first step only"}},
+        {{"op", "crop"}, {"label", "Crop"}, {"parameters", {{"left", "0..1"}, {"bottom", "0..1"}, {"right", "0..1"}, {"top", "0..1"}}},
+         {"note", "the kept window's edges as fractions of the picture (0 at the left and bottom, 1 at the right and top)"}},
+        {{"op", "rotate"}, {"label", "Rotate"}, {"parameters", {{"degrees", "counter-clockwise; quarter turns are exact"}}}},
+        {{"op", "flip"}, {"label", "Mirror"}, {"parameters", {{"axis", "horizontal | vertical"}}}},
+        {{"op", "resize"}, {"label", "Resize"}, {"parameters", {{"nx", "1..4096"}, {"ny", "1..4096"}}}, {"note", "pixels, area-weighted"}},
+        {{"op", "aspect"}, {"label", "Aspect ratio"}, {"parameters", {{"ratio", "width / height"}, {"fit", "crop | pad"}}}},
+        {{"op", "invert"}, {"label", "Invert"}, {"parameters", json::object()}},
+        {{"op", "brightness"}, {"label", "Brightness"}, {"parameters", {{"amount", "-1..1, added"}}}},
+        {{"op", "contrast"}, {"label", "Contrast"}, {"parameters", {{"amount", "0..4, a factor about mid-grey"}}}},
+        {{"op", "gamma"}, {"label", "Gamma"}, {"parameters", {{"gamma", "0.1..10"}}}},
+        {{"op", "threshold"}, {"label", "Threshold"}, {"parameters", {{"level", "0..1"}}}, {"note", "makes the target black and white"}},
+    });
 }
 
 int stageArgument(const json& args)
@@ -149,7 +183,14 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"project.get", "the open project's document, path and modified state", false},
         {"project.rename", "rename the open project {name}", true},
         {"project.setNotes", "replace the project's notes and observations {text}", true},
-        {"target.importImage", "import an image file as the target {path}: PNG, JPEG, BMP or SVG, kept in the project", true},
+        {"target.importImage", "import an image file as the target {path}: PNG, JPEG, BMP or SVG, read by the optical engine and kept in the "
+                               "project; the target takes the picture's proportions", true},
+        {"target.operations", "the target's processing operations and their parameters", false},
+        {"target.preview", "the processed target: what the engine read or drew, the steps, its grid, lit fraction and mean "
+                           "{resolution? (16..1024), path? (writes a grey PNG)}", false},
+        {"target.distribution", "the engine's target distribution of the processed target, peak 1, row 0 at the bottom {nx?, ny?} (at most 65536 cells)", false},
+        {"target.assess", "the achievable-target assessment: what a passive optic can reproduce with this light, distance and optic, and the "
+                          "adjustments that would help {resolution?}", false},
         {"workflow.status", "each stage's state, the current stage, the next step, the recommendation and the notes", false},
         {"workflow.update", "change a stage's settings {stage, settings}", true},
         {"workflow.confirm", "confirm a stage's choices {stage}", true},
@@ -359,6 +400,10 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         if (!in && !in.eof())
             fail("io", "cannot read " + path.filename().string());
+        // The engine reads it now, so a file it cannot read is refused here rather than at design time.
+        auto size = pictureSize(extension, data);
+        if (!size)
+            fail("invalid-argument", "cannot read " + path.filename().string() + ": " + size.message());
         for (auto it = p.blobs.begin(); it != p.blobs.end();)
             it = it->first.rfind("target/original.", 0) == 0 ? p.blobs.erase(it) : std::next(it);
         const std::string name = "target/original" + extension;
@@ -366,8 +411,60 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         p.target.kind = "image";
         p.target.image = name;
         p.target.imageName = path.filename().string();
+        // The target takes the picture's proportions at the projected image's width, and starts
+        // without processing: the earlier steps belonged to another picture.
+        const auto [w, h] = size.value();
+        p.target.width = p.projection.size;
+        p.target.height = p.projection.size * h / w;
+        p.target.processing = json::array();
         touch();
-        return {{"image", name}, {"imageName", p.target.imageName}, {"bytes", bytes}};
+        return {{"image", name}, {"imageName", p.target.imageName}, {"bytes", bytes}, {"pixels", {w, h}}, {"width", p.target.width},
+                {"height", p.target.height}};
+    }
+    if (op == "target.operations")
+        return processingCatalogue();
+    if (op == "target.preview" || op == "target.assess") {
+        const LumaProject& p = requireProject();
+        const int resolution = intArgument(args, "resolution", 256, 16, 1024);
+        auto t = processTarget(p, resolution);
+        if (!t)
+            fail("failed-precondition", t.message());
+        if (op == "target.assess") {
+            json a = assessTarget(t.value().fitted, p).toJson();
+            a["target"] = t.value().summary();
+            return a;
+        }
+        json out = t.value().summary();
+        const std::string path = stringArgument(args, "path", false);
+        if (!path.empty()) {
+            resonant::optics::Raster r(t.value().fitted.nx, t.value().fitted.ny);
+            r.v = t.value().fitted.v;
+            if (Status s = resonant::optics::writeGrayPng(path, r, 1.0); !s)
+                fail("io", s.message());
+            out["written"] = path;
+        }
+        return out;
+    }
+    if (op == "target.distribution") {
+        const LumaProject& p = requireProject();
+        const auto [width, height] = targetRectangle(p);
+        const auto [gx, gy] = targetGrid(width, height, 128);
+        const int nx = intArgument(args, "nx", gx, 2, 4096), ny = intArgument(args, "ny", gy, 2, 4096);
+        if (nx * ny > 65536)
+            fail("invalid-argument", "nx * ny must be at most 65536");
+        auto t = processTarget(p, std::max(256, std::max(nx, ny)));
+        if (!t)
+            fail("failed-precondition", t.message());
+        if (!t.value().hasDistribution)
+            fail("failed-precondition", t.value().problem);
+        const auto d = t.value().distribution.resampled(nx, ny);
+        return {{"nx", d.nx},
+                {"ny", d.ny},
+                {"width", d.width},
+                {"height", d.height},
+                {"description", d.description},
+                {"litFraction", d.litFraction()},
+                {"values", d.values}};
     }
     if (op == "workflow.status") {
         const LumaProject& p = requireProject();
@@ -393,6 +490,20 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
                 fail("invalid-argument", v.message());
             if (v.value().kind == "image" && !v.value().image.empty() && !p.blobs.count(v.value().image))
                 fail("invalid-argument", "target.image names '" + v.value().image + "', which the project does not contain");
+            if (settings.contains("definition") && !v.value().definition.empty()) {
+                // The engine checks a custom definition: it must draw on a small grid.
+                auto drawn = resonant::optics::makeTargetDistribution(v.value().definition, 16, 16, p.projection.size,
+                                                                      p.projection.size * v.value().height / v.value().width);
+                if (!drawn)
+                    fail("invalid-argument", "target.definition: " + drawn.message());
+            }
+            // The target's width is the projected image's width.
+            if (settings.contains("width") && v.value().width != p.target.width) {
+                p.projection.size = v.value().width;
+            } else if (v.value().width != p.projection.size && v.value().width > 0) {
+                v.value().height *= p.projection.size / v.value().width;
+                v.value().width = p.projection.size;
+            }
             p.target = v.take();
             break;
         }
@@ -415,6 +526,11 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             if (Status s = validateProjectionAdvanced(v.value()); !s)
                 fail("invalid-argument", s.message());
             p.projection = v.take();
+            // The target keeps its proportions at the projected image's width.
+            if (p.target.width > 0 && p.target.width != p.projection.size) {
+                p.target.height *= p.projection.size / p.target.width;
+                p.target.width = p.projection.size;
+            }
             break;
         }
         case 4:

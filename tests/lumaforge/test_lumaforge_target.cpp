@@ -1,13 +1,23 @@
-// The target's processing pipeline (REQ-CHAT-20261206-015, RES-LUMA-009): each step against its
-// definition, the order of the recorded steps, black-and-white and grey targets, and the
-// refusals that name the step.
+// The target (REQ-CHAT-20261206-015, RES-LUMA-009): each processing step against its definition,
+// the order of the recorded steps, black-and-white and grey targets, the refusals that name the
+// step; the pipeline through the optical engine (text, patterns, custom definitions, PNG and SVG
+// read by the engine, processed, fitted, the engine's distribution); the window's adjustments;
+// the achievable-target assessment; the service's target operations.
+#include "ChoiceCatalog.h"
+#include "LumaForgeService.h"
 #include "LumaProject.h"
 #include "TargetAssessment.h"
+#include "TargetPipeline.h"
 #include "TargetProcessing.h"
+
+#include "optics/ImageFile.h"
 
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 
 using namespace lumaforge;
 using nlohmann::json;
@@ -251,4 +261,309 @@ TEST(LumaTarget, TheAssessmentStatesWhatAPassiveOpticCannotDo)
     // Grey targets are relative.
     p.target.mode = "grayscale";
     EXPECT_NE(assessTarget(bars(20), p).toJson()["findings"].dump().find("relative irradiance"), std::string::npos);
+}
+
+namespace {
+
+namespace fs = std::filesystem;
+
+// The share of a grid region at or above half: [i0, i1) x [j0, j1) of the fitted grid.
+double litShare(const GrayRaster& r, int i0, int i1, int j0, int j1)
+{
+    int lit = 0, n = 0;
+    for (int j = j0; j < j1; ++j)
+        for (int i = i0; i < i1; ++i) {
+            lit += r.at(i, j) >= 0.5;
+            ++n;
+        }
+    return n > 0 ? double(lit) / n : 0.0;
+}
+
+// A grey PNG written by the engine: `nx` x `ny`, lit where `lit(i, j)` (row 0 at the bottom).
+template <class F>
+std::string pngBytes(int nx, int ny, F lit)
+{
+    resonant::optics::Raster r(nx, ny, 0.0);
+    for (int j = 0; j < ny; ++j)
+        for (int i = 0; i < nx; ++i)
+            r.at(i, j) = lit(i, j) ? 1.0 : 0.0;
+    const fs::path path = fs::temp_directory_path() / ("lumaforge-target-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) + "-" +
+                                                       ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".png");
+    EXPECT_TRUE(resonant::optics::writeGrayPng(path.string(), r, 1.0));
+    std::ifstream in(path, std::ios::binary);
+    std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::error_code ec;
+    fs::remove(path, ec);
+    return bytes;
+}
+
+LumaProject imageProject(const std::string& name, const std::string& bytes, double aspect)
+{
+    LumaProject p;
+    p.target.kind = "image";
+    p.target.image = "target/original" + name.substr(name.rfind('.'));
+    p.target.imageName = name;
+    p.target.width = p.projection.size;
+    p.target.height = p.projection.size / aspect;
+    p.blobs[p.target.image] = bytes;
+    return p;
+}
+
+json okResult(const json& reply)
+{
+    EXPECT_TRUE(reply.value("ok", false)) << reply.dump();
+    return reply.value("result", json());
+}
+
+}  // namespace
+
+TEST(LumaTarget, TheEngineDrawsTextPatternsAndCustomDefinitions)
+{
+    LumaProject p;
+    p.target.kind = "text";
+    p.target.text = "LUMA";
+    auto t = processTarget(p, 128);
+    ASSERT_TRUE(t) << t.message();
+    EXPECT_TRUE(t.value().hasDistribution);
+    EXPECT_NE(t.value().description.find("LUMA"), std::string::npos) << t.value().description;
+    EXPECT_EQ(t.value().fitted.nx, 128);
+    EXPECT_EQ(t.value().distribution.nx, 128);
+    EXPECT_GT(t.value().distribution.litFraction(), 0.02);
+    EXPECT_LT(t.value().distribution.litFraction(), 0.6);
+    double peak = 0;
+    for (double v : t.value().distribution.values)
+        peak = std::max(peak, v);
+    EXPECT_DOUBLE_EQ(peak, 1.0) << "the engine's distribution has peak 1";
+    for (double v : t.value().fitted.v)
+        EXPECT_TRUE(v == 0.0 || v == 1.0) << "a black-and-white text is thresholded";
+
+    // Every pattern the catalogue offers is drawn by the engine.
+    for (const Choice& c : patternChoices()) {
+        p.target.kind = "pattern";
+        p.target.pattern = c.id;
+        p.target.mode = c.group == "grayscale" ? "grayscale" : "binary";
+        auto q = processTarget(p, 64);
+        ASSERT_TRUE(q) << c.id << ": " << q.message();
+        EXPECT_TRUE(q.value().hasDistribution) << c.id;
+        EXPECT_GT(q.value().distribution.litFraction(), 0.0) << c.id;
+    }
+    p.target.pattern = "ring";
+    p.target.mode = "binary";
+    const GrayRaster ring = processTarget(p, 64).value().fitted;
+    EXPECT_EQ(ring.at(32, 32), 0.0) << "the ring's centre is dark";
+    EXPECT_EQ(ring.at(32, 32 + 23), 1.0) << "the ring itself is lit";
+    p.target.pattern = "gradient";
+    p.target.mode = "grayscale";
+    const GrayRaster g = processTarget(p, 64).value().fitted;
+    EXPECT_LT(g.at(2, 32), 0.2);
+    EXPECT_GT(g.at(61, 32), 0.9);
+    EXPECT_GT(g.at(40, 32), g.at(20, 32)) << "a gradient grows from left to right";
+
+    // A custom definition: a rectangle over the left half of a 0.2 m square target.
+    p.target.kind = "custom";
+    p.target.mode = "binary";
+    p.target.definition = {{"kind", "shapes"}, {"shapes", {{{"type", "rectangle"}, {"center", {-0.05, 0.0}}, {"size", {0.1, 0.2}}}}}};
+    auto c = processTarget(p, 64);
+    ASSERT_TRUE(c) << c.message();
+    EXPECT_NEAR(c.value().distribution.litFraction(), 0.5, 0.03);
+    EXPECT_GT(litShare(c.value().fitted, 0, 30, 0, 64), 0.95);
+    EXPECT_LT(litShare(c.value().fitted, 34, 64, 0, 64), 0.05);
+
+    // An empty target is refused with what to do.
+    p.target.kind = "text";
+    p.target.text = " ";
+    auto e = processTarget(p, 64);
+    EXPECT_FALSE(e);
+    EXPECT_NE(e.message().find("empty"), std::string::npos);
+}
+
+TEST(LumaTarget, AnImportedPictureIsReadByTheEngineProcessedAndFitted)
+{
+    // 60 x 30 pixels, lit on the left half.
+    const std::string png = pngBytes(60, 30, [](int i, int) { return i < 30; });
+    LumaProject p = imageProject("half.png", png, 2.0);
+    auto t = processTarget(p, 128);
+    ASSERT_TRUE(t) << t.message();
+    EXPECT_EQ(t.value().sourceWidth, 60);
+    EXPECT_EQ(t.value().sourceHeight, 30);
+    EXPECT_EQ(t.value().fitted.nx, 128);
+    EXPECT_EQ(t.value().fitted.ny, 64) << "the target has the picture's proportions";
+    EXPECT_GT(litShare(t.value().fitted, 0, 62, 0, 64), 0.95);
+    EXPECT_LT(litShare(t.value().fitted, 66, 128, 0, 64), 0.05);
+    EXPECT_NEAR(t.value().distribution.litFraction(), 0.5, 0.02);
+
+    // Turned half way round, the light is on the right; inverted, it is on the left again.
+    p.target.processing = json::array({{{"op", "rotate"}, {"degrees", 180}}});
+    auto r = processTarget(p, 128);
+    ASSERT_TRUE(r) << r.message();
+    EXPECT_GT(litShare(r.value().fitted, 66, 128, 0, 64), 0.95);
+    p.target.processing.push_back({{"op", "invert"}});
+    EXPECT_GT(litShare(processTarget(p, 128).value().fitted, 0, 62, 0, 64), 0.95);
+    EXPECT_EQ(processTarget(p, 128).value().steps.size(), 2u);
+
+    // On a square target the picture keeps its shape: dark bands above and below.
+    p.target.processing = json::array();
+    p.target.height = p.target.width;
+    auto sq = processTarget(p, 64);
+    ASSERT_TRUE(sq);
+    EXPECT_EQ(sq.value().fitted.ny, 64);
+    EXPECT_LT(litShare(sq.value().fitted, 0, 64, 0, 14), 0.01) << "padded below";
+    EXPECT_LT(litShare(sq.value().fitted, 0, 64, 50, 64), 0.01) << "padded above";
+    EXPECT_GT(litShare(sq.value().fitted, 0, 30, 18, 46), 0.95);
+    // Stretched, it fills the target.
+    p.target.fit = "stretch";
+    EXPECT_GT(litShare(processTarget(p, 64).value().fitted, 0, 30, 0, 64), 0.95);
+
+    // A picture the engine cannot decode is refused with its name.
+    p.blobs[p.target.image] = "not a picture";
+    auto bad = processTarget(p, 64);
+    EXPECT_FALSE(bad);
+    EXPECT_NE(bad.message().find("half.png"), std::string::npos) << bad.message();
+}
+
+TEST(LumaTarget, AnSvgDrawingIsDrawnByTheEngineOverItsOwnViewBox)
+{
+    const std::string svg = R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect x="0" y="0" width="50" height="50"/></svg>)";
+    auto size = pictureSize(".svg", svg);
+    ASSERT_TRUE(size) << size.message();
+    EXPECT_DOUBLE_EQ(size.value().first, 100.0);
+    EXPECT_DOUBLE_EQ(size.value().second, 50.0);
+    LumaProject p = imageProject("logo.svg", svg, 2.0);
+    auto t = processTarget(p, 128);
+    ASSERT_TRUE(t) << t.message();
+    EXPECT_NE(t.value().description.find("logo.svg"), std::string::npos);
+    EXPECT_GT(litShare(t.value().fitted, 0, 62, 0, 64), 0.95);
+    EXPECT_LT(litShare(t.value().fitted, 66, 128, 0, 64), 0.05);
+    EXPECT_FALSE(pictureSize(".svg", "<svg"));
+}
+
+TEST(LumaTarget, ADarkTargetHasNoDistributionAndTheAssessmentOffersToInvertIt)
+{
+    LumaProject p;
+    p.target.kind = "pattern";
+    p.target.pattern = "spot";
+    p.target.processing = json::array({{{"op", "brightness"}, {"amount", -1.0}}});
+    auto t = processTarget(p, 64);
+    ASSERT_TRUE(t) << t.message();
+    EXPECT_FALSE(t.value().hasDistribution);
+    EXPECT_NE(t.value().problem.find("dark everywhere"), std::string::npos);
+    EXPECT_FALSE(t.value().summary().value("available", true));
+    const TargetAssessment a = assessTarget(t.value().fitted, p);
+    EXPECT_EQ(a.verdict, "unrealistic");
+    bool invert = false;
+    for (const TargetAdjustment& adj : a.adjustments)
+        invert = invert || adj.id == "invert";
+    EXPECT_TRUE(invert);
+}
+
+TEST(LumaTarget, TheWindowsAdjustmentsRoundTripThroughTheRecordedPipeline)
+{
+    PictureAdjustments a;
+    a.channel = "green";
+    a.cutLeft = 0.1;
+    a.cutRight = 0.2;
+    a.cutTop = 0.05;
+    a.rotate = 90;
+    a.mirrorLeftRight = true;
+    a.aspect = 1.5;
+    a.aspectFit = "pad";
+    a.resizeWidth = 300;
+    a.invert = true;
+    a.brightness = 0.1;
+    a.contrast = 1.5;
+    a.gamma = 2.2;
+    a.threshold = 0.4;
+    const json steps = a.processing(400, 200, true);
+    ASSERT_TRUE(validateProcessing(steps)) << validateProcessing(steps).message() << steps.dump();
+    EXPECT_EQ(steps.size(), 12u - 1u) << "every control but the top-to-bottom mirror records a step";
+    EXPECT_EQ(steps[0].value("op", std::string()), "grayscale");
+    EXPECT_EQ(steps.back().value("op", std::string()), "threshold");
+    PictureAdjustments b;
+    ASSERT_TRUE(adjustmentsOf(steps, b));
+    EXPECT_EQ(b.channel, "green");
+    EXPECT_NEAR(b.cutRight, 0.2, 1e-12);
+    EXPECT_NEAR(b.cutTop, 0.05, 1e-12);
+    EXPECT_EQ(b.rotate, 90.0);
+    EXPECT_TRUE(b.mirrorLeftRight);
+    EXPECT_FALSE(b.mirrorTopBottom);
+    EXPECT_EQ(b.aspectFit, "pad");
+    EXPECT_EQ(b.resizeWidth, 300);
+    EXPECT_TRUE(b.invert);
+    EXPECT_EQ(b.gamma, 2.2);
+    EXPECT_EQ(b.threshold, 0.4);
+    // The resize keeps the shape the steps before it give: 1.5 after the aspect step.
+    for (const json& s : steps)
+        if (s.value("op", std::string()) == "resize")
+            EXPECT_EQ(s.value("ny", 0), 200);
+    // Without the aspect step: 400 x 200, cut left half -> 200 x 200, turned a quarter -> square.
+    PictureAdjustments c;
+    c.cutLeft = 0.5;
+    c.rotate = 90;
+    EXPECT_NEAR(c.aspectBeforeResize(400, 200), 1.0, 1e-9);
+    c.cutLeft = 0;
+    EXPECT_NEAR(c.aspectBeforeResize(400, 200), 0.5, 1e-9) << "a quarter turn swaps the sides";
+    // A grey target records no threshold; the defaults record nothing.
+    EXPECT_EQ(PictureAdjustments().processing(10, 10, true), json::array());
+    a.threshold = 0.4;
+    for (const json& s : a.processing(400, 200, false))
+        EXPECT_NE(s.value("op", std::string()), "threshold");
+    // A pipeline recorded in another order (through the API) is not the window's form.
+    EXPECT_FALSE(adjustmentsOf(json::array({{{"op", "invert"}}, {{"op", "rotate"}, {"degrees", 90}}}), b));
+    EXPECT_FALSE(adjustmentsOf(json::array({{{"op", "invert"}}, {{"op", "invert"}}}), b));
+    EXPECT_TRUE(adjustmentsOf(json::array(), b));
+}
+
+TEST(LumaTarget, TheServicePreviewsDistributesAndAssessesTheTarget)
+{
+    LumaForgeService service;
+    okResult(service.call("project.new"));
+    EXPECT_FALSE(service.call("target.preview").value("ok", true)) << "no target yet";
+    okResult(service.call("workflow.update", {{"stage", 1}, {"settings", {{"kind", "text"}, {"text", "LUMA"}}}}));
+    EXPECT_EQ(okResult(service.call("target.operations")).size(), processingOperations().size());
+
+    const fs::path png = fs::temp_directory_path() / ("lumaforge-target-preview-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) + ".png");
+    const json preview = okResult(service.call("target.preview", {{"resolution", 64}, {"path", png.string()}}));
+    EXPECT_TRUE(preview.value("available", false));
+    EXPECT_EQ(preview["grid"].value("nx", 0), 64);
+    EXPECT_GT(preview.value("litFraction", 0.0), 0.0);
+    EXPECT_TRUE(fs::exists(png));
+    auto read = resonant::optics::readImage(png.string());
+    ASSERT_TRUE(read) << read.message();
+    EXPECT_EQ(read.value().width, 64);
+    std::error_code ec;
+    fs::remove(png, ec);
+
+    const json d = okResult(service.call("target.distribution", {{"nx", 32}, {"ny", 16}}));
+    EXPECT_EQ(d["values"].size(), 32u * 16u);
+    EXPECT_FALSE(service.call("target.distribution", {{"nx", 1024}, {"ny", 1024}}).value("ok", true)) << "too many cells";
+    const json a = okResult(service.call("target.assess"));
+    EXPECT_TRUE(a.contains("verdict"));
+    EXPECT_TRUE(a.contains("target"));
+
+    // A wrong step is refused with its place and its problem.
+    const json bad = service.call("workflow.update", {{"stage", 1}, {"settings", {{"processing", {{{"op", "rotate"}}}}}}});
+    EXPECT_FALSE(bad.value("ok", true));
+    EXPECT_NE(bad.dump().find("degrees"), std::string::npos) << bad.dump();
+    // A custom definition the engine cannot draw is refused with the engine's reason.
+    json star = json::object();
+    star["type"] = "star";
+    json definition = json::object();
+    definition["kind"] = "shapes";
+    definition["shapes"] = json::array({star});
+    json settings = json::object();
+    settings["kind"] = "custom";
+    settings["definition"] = definition;
+    const json badShape = service.call("workflow.update", {{"stage", 1}, {"settings", settings}});
+    EXPECT_FALSE(badShape.value("ok", true));
+    EXPECT_NE(badShape.dump().find("unknown shape"), std::string::npos) << badShape.dump();
+    EXPECT_FALSE(service.call("workflow.update", {{"stage", 1}, {"settings", {{"definition", {{"kind", "text"}}}}}}).value("ok", true))
+        << "a custom definition is shapes, points or values";
+
+    // The target's width is the projected image's width; its proportions stay.
+    okResult(service.call("workflow.update", {{"stage", 1}, {"settings", {{"height", 0.1}}}}));
+    okResult(service.call("workflow.update", {{"stage", 3}, {"settings", {{"size", 0.4}}}}));
+    EXPECT_DOUBLE_EQ(service.project().target.width, 0.4);
+    EXPECT_NEAR(service.project().target.height, 0.2, 1e-12);
+    okResult(service.call("workflow.update", {{"stage", 1}, {"settings", {{"width", 0.3}}}}));
+    EXPECT_DOUBLE_EQ(service.project().projection.size, 0.3);
 }

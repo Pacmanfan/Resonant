@@ -23,11 +23,83 @@
       <item><widget class="QListWidget" name="patternList"><property name="accessibleName"><string>Pattern</string></property><property name="minimumSize"><size><width>0</width><height>190</height></size></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
      <widget class="QWidget" name="imagePage"><layout class="QVBoxLayout" name="imageLayout"><property name="leftMargin"><number>0</number></property>
       <item><layout class="QHBoxLayout" name="importLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="importButton"><property name="text"><string>Import an image...</string></property></widget></item><item><widget class="QLabel" name="imageNameLabel"><property name="text"><string notr="true"/></property></widget></item><item><spacer name="importLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
-      <item><widget class="QLabel" name="imageHint"><property name="text"><string>PNG, JPEG, BMP or SVG. High-contrast images with clear shapes give the best results.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+      <item><widget class="QLabel" name="imageHint"><property name="text"><string>PNG, JPEG, BMP or SVG: a logo, a symbol, a drawing or a photograph. High-contrast pictures with clear shapes give the best results.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
+     <widget class="QWidget" name="customPage"><layout class="QVBoxLayout" name="customLayout"><property name="leftMargin"><number>0</number></property>
+      <item><widget class="QLabel" name="customLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></widget>
     </widget>
    </item>
    <item><widget class="QLabel" name="toneTitle"><property name="text"><string>Tone</string></property></widget></item>
-   <item><layout class="QHBoxLayout" name="toneLayout"><property name="spacing"><number>8</number></property><item><widget class="QRadioButton" name="binaryRadio"><property name="text"><string>Black and white (sharpest)</string></property></widget></item><item><widget class="QRadioButton" name="grayscaleRadio"><property name="text"><string>Shades of gray</string></property></widget></item><item><spacer name="toneLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item><layout class="QHBoxLayout" name="toneLayout"><property name="spacing"><number>8</number></property><item><widget class="QRadioButton" name="binaryRadio"><property name="text"><string>Black and white (sharpest)</string></property></widget></item><item><widget class="QRadioButton" name="grayscaleRadio"><property name="text"><string>Shades of gray</string></property></widget></item><item><widget class="QCheckBox" name="invertCheck"><property name="text"><string>Swap light and dark</string></property><property name="toolTip"><string>Invert the target: what was dark becomes lit.</string></property></widget></item><item><spacer name="toneLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item>
+    <widget class="QFrame" name="assessmentFrame">
+     <property name="accessibleName"><string>Can an optic make this target?</string></property>
+     <layout class="QVBoxLayout" name="assessmentLayout">
+      <property name="spacing"><number>6</number></property>
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item><widget class="QLabel" name="assessmentTitle"><property name="text"><string>Can an optic make this?</string></property></widget></item>
+      <item><widget class="QLabel" name="verdictLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="findingsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QHBoxLayout" name="adjustmentsLayout"><property name="spacing"><number>8</number></property>
+       <item><widget class="QPushButton" name="adjustButton1"><property name="text"><string notr="true"/></property></widget></item>
+       <item><widget class="QPushButton" name="adjustButton2"><property name="text"><string notr="true"/></property></widget></item>
+       <item><widget class="QPushButton" name="adjustButton3"><property name="text"><string notr="true"/></property></widget></item>
+       <item><spacer name="adjustmentsSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+      <item><widget class="QLabel" name="assessmentNote"><property name="text"><string>Checked with your light, distance and image size by geometric optics: the energy a passive optic can gather and the blur of the light's angular size. The design in step 5 gives the full answer.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item><widget class="QToolButton" name="adjustToggle"><property name="text"><string>Adjust the picture</string></property></widget></item>
+   <item>
+    <widget class="QFrame" name="adjustBody">
+     <layout class="QFormLayout" name="adjustLayout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="brightnessLabel"><property name="text"><string>Brightness</string></property></widget></item>
+      <item row="0" column="1"><widget class="QSlider" name="brightnessSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>-100</number></property><property name="maximum"><number>100</number></property><property name="value"><number>0</number></property><property name="tracking"><bool>false</bool></property><property name="accessibleName"><string>Brightness</string></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="contrastLabel"><property name="text"><string>Contrast</string></property></widget></item>
+      <item row="1" column="1"><widget class="QSlider" name="contrastSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>10</number></property><property name="maximum"><number>400</number></property><property name="value"><number>100</number></property><property name="tracking"><bool>false</bool></property><property name="accessibleName"><string>Contrast</string></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="gammaLabel"><property name="text"><string>Gamma</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="gammaSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>10</double></property><property name="singleStep"><double>0.1</double></property><property name="value"><double>1</double></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Gamma</string></property><property name="toolTip"><string>Above 1 darkens the middle tones, below 1 lightens them.</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="thresholdLabel"><property name="text"><string>Black-and-white threshold</string></property></widget></item>
+      <item row="3" column="1"><widget class="QSlider" name="thresholdSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>1</number></property><property name="maximum"><number>99</number></property><property name="value"><number>50</number></property><property name="tracking"><bool>false</bool></property><property name="accessibleName"><string>Black-and-white threshold</string></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="rotateLabel"><property name="text"><string>Rotate</string></property></widget></item>
+      <item row="4" column="1"><layout class="QHBoxLayout" name="rotateLayout"><property name="spacing"><number>6</number></property>
+       <item><widget class="QPushButton" name="rotateLeftButton"><property name="text"><string>Turn left</string></property><property name="toolTip"><string>A quarter turn counter-clockwise</string></property></widget></item>
+       <item><widget class="QPushButton" name="rotateRightButton"><property name="text"><string>Turn right</string></property><property name="toolTip"><string>A quarter turn clockwise</string></property></widget></item>
+       <item><widget class="QDoubleSpinBox" name="angleSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>-180</double></property><property name="maximum"><double>180</double></property><property name="suffix"><string>°</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Rotation angle, counter-clockwise</string></property></widget></item>
+       <item><spacer name="rotateSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+      <item row="5" column="0"><widget class="QLabel" name="mirrorLabel"><property name="text"><string>Mirror</string></property></widget></item>
+      <item row="5" column="1"><layout class="QHBoxLayout" name="mirrorLayout"><property name="spacing"><number>12</number></property>
+       <item><widget class="QCheckBox" name="mirrorLeftRightCheck"><property name="text"><string>Left to right</string></property></widget></item>
+       <item><widget class="QCheckBox" name="mirrorTopBottomCheck"><property name="text"><string>Top to bottom</string></property></widget></item>
+       <item><spacer name="mirrorSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+      <item row="6" column="0"><widget class="QLabel" name="cropLabel"><property name="text"><string>Crop</string></property></widget></item>
+      <item row="6" column="1"><layout class="QGridLayout" name="cropLayout"><property name="horizontalSpacing"><number>6</number></property>
+       <item row="0" column="0"><widget class="QSpinBox" name="cropLeftSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>45</number></property><property name="prefix"><string>Left </string></property><property name="suffix"><string>%</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Crop from the left</string></property></widget></item>
+       <item row="0" column="1"><widget class="QSpinBox" name="cropRightSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>45</number></property><property name="prefix"><string>Right </string></property><property name="suffix"><string>%</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Crop from the right</string></property></widget></item>
+       <item row="1" column="0"><widget class="QSpinBox" name="cropTopSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>45</number></property><property name="prefix"><string>Top </string></property><property name="suffix"><string>%</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Crop from the top</string></property></widget></item>
+       <item row="1" column="1"><widget class="QSpinBox" name="cropBottomSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>45</number></property><property name="prefix"><string>Bottom </string></property><property name="suffix"><string>%</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Crop from the bottom</string></property></widget></item>
+      </layout></item>
+      <item row="7" column="0"><widget class="QLabel" name="aspectLabel"><property name="text"><string>Shape</string></property></widget></item>
+      <item row="7" column="1"><layout class="QHBoxLayout" name="aspectLayout"><property name="spacing"><number>6</number></property>
+       <item><widget class="QComboBox" name="aspectCombo"><property name="accessibleName"><string>Aspect ratio</string></property></widget></item>
+       <item><widget class="QComboBox" name="aspectFitCombo"><property name="accessibleName"><string>How the shape is reached</string></property></widget></item>
+       <item><spacer name="aspectSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+      <item row="8" column="0"><widget class="QLabel" name="resolutionLabel"><property name="text"><string>Detail</string></property></widget></item>
+      <item row="8" column="1"><widget class="QSpinBox" name="resolutionSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>4096</number></property><property name="singleStep"><number>16</number></property><property name="suffix"><string> pixels across</string></property><property name="specialValueText"><string>Full resolution</string></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Resolution in pixels across</string></property><property name="toolTip"><string>Fewer pixels simplify the target: fine detail a passive optic cannot reproduce is averaged away.</string></property></widget></item>
+      <item row="9" column="0"><widget class="QLabel" name="channelLabel"><property name="text"><string>Grey from</string></property></widget></item>
+      <item row="9" column="1"><widget class="QComboBox" name="channelCombo"><property name="accessibleName"><string>Grey conversion</string></property></widget></item>
+      <item row="10" column="0" colspan="2"><widget class="QLabel" name="stepsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="11" column="0" colspan="2"><widget class="QLabel" name="adjustNoteLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="12" column="0" colspan="2"><layout class="QHBoxLayout" name="resetLayout"><item><widget class="QPushButton" name="resetAdjustmentsButton"><property name="text"><string>Undo all adjustments</string></property></widget></item><item><spacer name="resetSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+     </layout>
+    </widget>
+   </item>
    <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
    <item>
     <widget class="QFrame" name="advancedBody">
@@ -40,7 +112,14 @@
       <item row="0" column="1"><widget class="QDoubleSpinBox" name="widthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>100000</double></property><property name="singleStep"><double>10</double></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Target width</string></property></widget></item>
       <item row="1" column="0"><widget class="QLabel" name="heightLabel"><property name="text"><string>Target height</string></property></widget></item>
       <item row="1" column="1"><widget class="QDoubleSpinBox" name="heightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>100000</double></property><property name="singleStep"><double>10</double></property><property name="keyboardTracking"><bool>false</bool></property><property name="accessibleName"><string>Target height</string></property></widget></item>
-      <item row="2" column="0" colspan="2"><widget class="QLabel" name="advancedNote"><property name="text"><string>The size of the target on the projection surface. The projection stage sets how far away it is.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="fitLabel"><property name="text"><string>Picture</string></property></widget></item>
+      <item row="2" column="1"><widget class="QComboBox" name="fitCombo"><property name="accessibleName"><string>How the picture fills the target</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="weightLabel"><property name="text"><string>Letters</string></property></widget></item>
+      <item row="3" column="1"><widget class="QComboBox" name="weightCombo"><property name="accessibleName"><string>Letter weight</string></property></widget></item>
+      <item row="4" column="0" colspan="2"><widget class="QLabel" name="definitionLabel"><property name="text"><string>Custom definition: shapes, spots or values in metres on the target, as an optical engine target specification. Several shapes make several regions.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="5" column="0" colspan="2"><widget class="QPlainTextEdit" name="definitionEdit"><property name="accessibleName"><string>Custom target definition</string></property><property name="placeholderText"><string>{"kind": "shapes", "shapes": [{"type": "ring", "center": [0, 0], "radius": 0.08, "width": 0.01}]}</string></property><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property></widget></item>
+      <item row="6" column="0" colspan="2"><layout class="QHBoxLayout" name="definitionLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="applyDefinitionButton"><property name="text"><string>Use this definition</string></property></widget></item><item><widget class="QLabel" name="definitionError"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></item>
+      <item row="7" column="0" colspan="2"><widget class="QLabel" name="advancedNote"><property name="text"><string>The target's width is the projected image's width (step 3); its height follows the target's proportions, which an imported picture sets.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
      </layout>
     </widget>
    </item>
