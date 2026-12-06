@@ -2,6 +2,8 @@
 
 While the run progresses, point at the progress plot. After promoting, mention the revision record: it says which model evaluated the candidate and that it is not validated by a higher-fidelity model.
 
+The promoted design's field is shown on an absolute colour scale whose top is the pressure at the focus (the Display tab states it): the beam runs from the array to the target, and next to the elements the field is stronger than the scale and saturates.
+
 ## Steps
 
 1. **Open the acoustic focal array optimization example (a copy in the run folder: runs write checkpoints next to it)** (`open-project`)
@@ -13,7 +15,8 @@ While the run progresses, point at the progress plot. After promoting, mention t
 7. **Promote the best candidate into the design** (`promote`)
 8. **Check the promoted design's field** (`workspace`)
 9. **Field of the promoted design** (`run`)
-10. **Frame the field** (`camera`)
+10. **The field on the colour scale of the focus** (`show`)
+11. **Frame the field** (`camera`)
 
 ## The story
 

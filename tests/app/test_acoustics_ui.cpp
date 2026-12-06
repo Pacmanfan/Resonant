@@ -2,6 +2,7 @@
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
 #include "AnalysisPanel.h"
+#include "DemoController.h"
 #include "DisplayUnits.h"
 #include "DocumentController.h"
 #include "FieldAnalysisPanel.h"
@@ -9,6 +10,7 @@
 #include "PropertiesPanel.h"
 #include "SceneTreePanel.h"
 #include "ViewportWidget.h"
+#include "demo/Demo.h"
 #include "foundation/Units.h"
 
 #include <QAction>
@@ -21,9 +23,11 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTreeWidgetItem>
 
@@ -592,4 +596,50 @@ TEST_F(AcousticsUiTest, FoundationStillWorksAlongsideAcoustics)
     trigger("actionUndo");
     trigger("actionUndo");
     EXPECT_EQ(doc().scene().objectCount(), 0u);
+}
+
+// Demonstration F's final field on the colour scale of its focus (REQ-AUTO-20261206-002): normalized to the pressure next to an
+// element (about ten times the focus's) the focus it designed was dark. A demonstration's show step "scaleToPoint" makes the
+// scale absolute, its top the field's pressure at that probe or target; a point the field does not have fails the step.
+TEST_F(AcousticsUiTest, ADemonstrationShowsTheFieldOnTheColourScaleOfItsFocus)
+{
+    QTemporaryDir out;
+    DemoController& demos = window_->demos();
+    demos.setOutputDirectory(out.path());
+    const auto sequence = [](const char* point) {
+        const nlohmann::json steps = {
+            {{"id", "open"}, {"action", "open-project"}, {"params", {{"path", "examples/optimization/a-acoustic-focal-array.resonant"}}}},
+            {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-opt-a-region"}}}},
+            {{"id", "scale"}, {"action", "show"}, {"params", {{"panel", "acoustics"}, {"tab", "displayTab"}, {"scaleToPoint", point}}}}};
+        auto s = demo::sequenceFromJson({{"format", demo::kSequenceFormat}, {"version", 1}, {"id", "test"}, {"steps", steps}});
+        EXPECT_TRUE(s.ok()) << s.message();
+        return s.take();
+    };
+    QSignalSpy finished(&demos, &DemoController::runFinished);
+    const auto waitFinished = [&](int count) {
+        for (int i = 0; i < 1200 && finished.count() < count; ++i)
+            QTest::qWait(50);
+        return finished.count() == count;
+    };
+    ASSERT_TRUE(demos.start(sequence("ex-opt-a-focus")));
+    ASSERT_TRUE(waitFinished(1));
+    ASSERT_EQ(finished.back().at(0).toString(), QStringLiteral("completed")) << demos.lastRun().message;
+    const AcousticController& acoustics = window_->acoustics();
+    ASSERT_NE(acoustics.displayedResult(), nullptr);
+    double focus = -1.0;
+    for (const auto& report : acoustics.pointReports(true))
+        if (report.objectId.str() == "ex-opt-a-focus")
+            focus = std::abs(report.pressure);
+    ASSERT_GT(focus, 0.0);
+    EXPECT_EQ(acoustics.normalization(), AcousticController::Normalization::Absolute);
+    EXPECT_DOUBLE_EQ(acoustics.absoluteScale(), focus);
+    EXPECT_LT(focus, 0.5 * acoustics.displayedResult()->statistics.maxMagnitude);  // the field's own top hid the focus
+    EXPECT_TRUE(acoustics.displayDescription().contains(QStringLiteral("ABSOLUTE"))) << acoustics.displayDescription().toStdString();
+    // The plane resolves the wavelength: no "coarse" warning.
+    EXPECT_FALSE(window_->acousticsPanel().estimateText().contains(QStringLiteral("coarse"))) << window_->acousticsPanel().estimateText().toStdString();
+    ASSERT_TRUE(demos.start(sequence("no-such-point")));
+    ASSERT_TRUE(waitFinished(2));
+    EXPECT_EQ(finished.back().at(0).toString(), QStringLiteral("failed"));
+    ASSERT_EQ(demos.lastRun().steps.size(), 3u);
+    EXPECT_NE(demos.lastRun().steps[2].message.find("no probe or target 'no-such-point'"), std::string::npos) << demos.lastRun().steps[2].message;
 }

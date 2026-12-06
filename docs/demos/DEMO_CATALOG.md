@@ -28,7 +28,7 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![C. Passive acoustic focusing](../../demos/assets/demo-c-passive-focusing/thumbnail.png) | C. Passive acoustic focusing (`demo-c-passive-focusing`) | available | acoustic | 5 | 9 | acoustics.field |
 | ![D. Mechanical resonance](../../demos/assets/demo-d-mechanical-resonance/thumbnail.png) | D. Mechanical resonance (`demo-d-mechanical-resonance`) | available | mechanical | 6 | 14 | mechanics.modal, mechanics.harmonic |
 | ![E. RF antenna engineering](../../demos/assets/demo-e-rf-antennas/thumbnail.png) | E. RF antenna engineering (`demo-e-rf-antennas`) | available | electromagnetic | 6 | 13 | em.analyse, em.pattern |
-| ![F. Inverse design](../../demos/assets/demo-f-inverse-design/thumbnail.png) | F. Inverse design (`demo-f-inverse-design`) | available | optimization | 7 | 10 | optimization, acoustics.field |
+| ![F. Inverse design](../../demos/assets/demo-f-inverse-design/thumbnail.png) | F. Inverse design (`demo-f-inverse-design`) | available | optimization | 7 | 11 | optimization, acoustics.field |
 | ![G. Experimental correlation](../../demos/assets/demo-g-experimental-correlation/thumbnail.png) | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | 5 | 17 | experiment-data, laboratory.import, laboratory.compare, laboratory.calibrate, laboratory.validate |
 | ![H. Python automation](../../demos/assets/demo-h-python-automation/thumbnail.png) | H. Python automation (`demo-h-python-automation`) | available | automation | 5 | 8 | python, acoustics.field |
 | ![I. The Electric Bell](../../demos/assets/demo-i-electric-bell/thumbnail.png) | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | 4 | 49 | electric-bell |
@@ -199,7 +199,7 @@ A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased ar
 The Optimization Studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design.
 
 - **Scientific objective:** Show the Optimization Studio finding the element phases and amplitudes that give an array its strongest focus, and the design it promotes.
-- **Duration:** about 7 minutes, 10 steps; an unattended run is stopped after 900 s
+- **Duration:** about 7 minutes, 11 steps; an unattended run is stopped after 900 s
 - **Required capabilities:** calculations optimization, acoustics.field; declared physics optimization, acoustics.field; the project `examples/optimization/a-acoustic-focal-array.resonant`; the optimization workspace
 - **Preview image:** `demos/assets/demo-f-inverse-design/preview.png`, captured after step `camera`
 - **Visualization techniques:** annotation: marker, annotation: value, camera: move, scene dissolve
@@ -209,17 +209,17 @@ The Optimization Studio searches the phases of an array for the strongest focus,
 - **Calculated:** Candidate designs, each evaluated with the acoustic model, searched by the problem's algorithm.
 - **Assumptions:** The objective is evaluated with the analytical free-field model; the algorithm and its seed are those of the saved problem.
 - **Checked in every run:** the best focal pressure against the analytical optimum, every element at full amplitude and in phase at the focus: the coherent sum of A_i / r_i = 96.45 Pa, within 1 %; the promoted design's pressure at the focus against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 96.5 Pa (from the array's geometry), within 1 %
-- **Recorded run:** 2026-12-04, application 0.1.0, profile version 2: completed; 2 calculating steps recorded; best-focus 96.4524 Pa within [95.49, 97.42] Pa (passed); promoted-focus 96.4524 Pa within [95.49, 97.42] Pa (passed). Summary: `demos/assets/demo-f-inverse-design/results.json`
+- **Recorded run:** 2026-12-06, application 0.1.0, profile version 2: completed; 2 calculating steps recorded; best-focus 96.4524 Pa within [95.49, 97.42] Pa (passed); promoted-focus 96.4524 Pa within [95.49, 97.42] Pa (passed). Summary: `demos/assets/demo-f-inverse-design/results.json`
 - **Assets:**
   - Thumbnail: `demos/assets/demo-f-inverse-design/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
-  - Preview image: `demos/assets/demo-f-inverse-design/preview.png` (960 x 1019); captured from the application's window after step `camera` of a run on 2026-12-04 (application 0.1.0, profile version 2)
+  - Preview image: `demos/assets/demo-f-inverse-design/preview.png` (960 x 1019); captured from the application's window after step `camera` of a run on 2026-12-06 (application 0.1.0, profile version 2)
   - Screenshots: the help's `optimization-studio.png`, captured from the application by `help/screenshots/manifest.json`; the help's are captured again with `resonant --capture-screenshots help/screenshots/manifest.json`
   - Camera sequences: 1 camera step (move 1); authored in `demos/sequences/demo-f-inverse-design.json`; every run records the camera's poses in its reproduction record
-  - Narration: 6 narrated steps (computed 3, explanatory 2, idealized 1); authored in `demos/sequences/demo-f-inverse-design.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Narration: 7 narrated steps (computed 3, explanatory 3, idealized 1); authored in `demos/sequences/demo-f-inverse-design.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
   - Captions: 4 captions (computed 3, idealized 1); authored in `demos/sequences/demo-f-inverse-design.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
   - Exported video: none kept in the repository; `--demo-video` writes `demo-f-inverse-design.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
-  - Scientific result summary: `demos/assets/demo-f-inverse-design/results.json` from a run on 2026-12-04 (application 0.1.0, profile version 2); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
-- **Steps:** open → layout → explain-problem → run → candidates → explain-candidates → promote → layout-field → field → camera
+  - Scientific result summary: `demos/assets/demo-f-inverse-design/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 2); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → explain-problem → run → candidates → explain-candidates → promote → layout-field → field → focus-scale → camera
 
 ## G. Experimental correlation
 

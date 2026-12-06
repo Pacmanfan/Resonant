@@ -150,6 +150,18 @@
    }
   },
   {
+   "id": "focus-scale",
+   "action": "show",
+   "description": "The field on the colour scale of the focus",
+   "params": {
+    "panel": "acoustics",
+    "tab": "displayTab",
+    "scaleToPoint": "ex-opt-a-focus"
+   },
+   "timeoutSeconds": 30,
+   "narration": "On a colour scale whose top is the pressure at the focus, the beam the search found runs from the array to the target. Next to the elements the field is stronger than the scale."
+  },
+  {
    "id": "camera",
    "action": "camera",
    "description": "Frame the field",

@@ -91,6 +91,18 @@ std::unique_ptr<Project> exampleA()
 {
     auto project = acousticArray("ex-opt-a", 8, true);
     project->name = "A - acoustic focal array";
+    // The field plane resolves the wavelength: about ten samples a wavelength at 40 kHz (0.875 mm; the fixture's 41 x 41
+    // gave 3.4 and a coarse picture of Demonstration F's focus, REQ-AUTO-20261206-002).
+    {
+        SceneObject* region = project->scene.find(Id("ex-opt-a-region"));
+        EXPECT_NE(region, nullptr);
+        if (region) {
+            acoustics::RegionSettings r = dynamic_cast<const acoustics::RegionComponent&>(*region->state.component).settings;
+            r.countU = 81;
+            r.countV = 117;
+            region->state.component = std::make_shared<acoustics::RegionComponent>(r);
+        }
+    }
     OptimizationProblem p = fromTemplate(*project, "acoustic.array-phase-focus");
     for (DesignVariable& v : p.space.variables)
         v.label = v.label;  // phases from the template

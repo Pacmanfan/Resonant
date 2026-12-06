@@ -394,6 +394,19 @@ manifest says so), restarted from its first step, stopped again, and presenter
 mode gives the layout back.
 *Verification:* `DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/<id>`, `DemoRegressionTest/EveryDemonstrationStopsRestartsAndGivesTheLayoutBack/<id>`.
 
+*Amended 2026-12-06 (REQ-AUTO-20261206-002): F shows the focus it designed.*
+F's final field is shown on an absolute colour scale whose top is the field's
+pressure at the focus target (the search's best objective, the coherent
+optimum): a `show` step with `panel: acoustics` and `scaleToPoint` (a probe or
+target id) sets it, the Display tab states it, and the field next to the
+elements, stronger than the focus, saturates. Normalized to the field's own
+largest value (next to an element, about ten times the focus) the focus was
+dark. A point the displayed field does not have fails the step with the
+reason. F's field plane samples about ten points per wavelength at 40 kHz (it
+had 3.4, and the panel warned that the picture would look coarse).
+*Verification:* `AcousticsUiTest.ADemonstrationShowsTheFieldOnTheColourScaleOfItsFocus`;
+`DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_f_inverse_design`.
+
 ### RES-DEMO-010 — Asset library and recording preparation
 
 `demos/` (profiles, sequences, presenter notes, assets, screenshots, reports,

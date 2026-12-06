@@ -1808,6 +1808,24 @@ Status DemoController::doShow(const json& p)
         } else
             return Status::failure("results of '" + domain + "' cannot be chosen by index");
     }
+    // The acoustic field's colour scale (REQ-AUTO-20261206-002): "scaleToPoint" makes it absolute, its top the pressure
+    // the displayed field has at that probe or target - an array's focus - so the focus is seen; next to the elements the
+    // field is stronger and saturates. Normalized to the field's largest value, the top was the pressure next to an
+    // element and Demonstration F's focus was dark.
+    if (panel == QLatin1String("acoustics") && p.contains("scaleToPoint")) {
+        const std::string point = str(p, "scaleToPoint");
+        if (!window_.acoustics().displayedResult())
+            return Status::failure("no acoustic field is displayed to scale to '" + point + "'");
+        double top = -1.0;
+        for (const auto& report : window_.acoustics().pointReports(true))
+            if (report.objectId.str() == point)
+                top = std::abs(report.pressure);
+        if (top < 0.0)
+            return Status::failure("the displayed acoustic field has no probe or target '" + point + "'");
+        if (!(top > 0.0))
+            return Status::failure("the pressure at '" + point + "' is zero: it cannot be the top of the colour scale");
+        window_.acoustics().setNormalization(AcousticController::Normalization::Absolute, top);
+    }
     // The Adaptive Systems panel (REQ-CHAT-20261128-132): a view of its result, and the time shared by its time-based views.
     if (panel == QLatin1String("adaptive") && p.contains("view")) {
         AdaptivePanel& adaptive = window_.adaptivePanel();

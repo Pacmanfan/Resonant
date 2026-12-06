@@ -1362,8 +1362,8 @@
         "children": [],
         "component": {
           "data": {
-            "countU": 41,
-            "countV": 41,
+            "countU": 81,
+            "countV": 117,
             "countW": 41,
             "kind": "planeXZ",
             "size": [

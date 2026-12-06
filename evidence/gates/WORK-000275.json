@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000275",
+ "runs": [
+  {
+   "at": "2026-12-06T12:03:04.633228+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000275",
+   "request": "2026-12-06-demonstration-f-inverse-design-req-auto-20261206-002.md",
+   "request_id": "REQ-AUTO-20261206-002",
+   "request_fingerprint": "4ea6ed73a90db8f1e1ea7b4e0aee55a76eb1d38968e55dd66dca809987223901",
+   "request_code_paths": [
+    "demos/assets/demo-f-inverse-design/assets.json",
+    "demos/assets/demo-f-inverse-design/preview.png",
+    "demos/assets/demo-f-inverse-design/results.json",
+    "demos/assets/demo-f-inverse-design/thumbnail.png",
+    "demos/sequences/demo-f-inverse-design.json",
+    "examples/optimization/a-acoustic-focal-array.resonant",
+    "src/app/DemoController.cpp",
+    "tests/app/test_acoustics_ui.cpp",
+    "tests/core/test_optimization_examples.cpp"
+   ],
+   "test_runs": [
+    "20261206T064929-656916"
+   ],
+   "evidence": [
+    "VER-000280"
+   ],
+   "head": "ece36ed694a3763959adf58911c92cca96cf797b",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

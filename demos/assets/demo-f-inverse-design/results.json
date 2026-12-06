@@ -7,15 +7,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:45:29Z",
+  "finishedUtc": "2026-12-06T11:46:30Z",
   "mode": "unattended",
   "profile": "demo-f-inverse-design",
   "profileVersion": "2",
   "project": "examples/optimization/a-acoustic-focal-array.resonant",
-  "projectSha256": "cb05f442f7f450f93b269fbc08d5da5cf1fc12897159673f8ba641997a874fc2",
+  "projectSha256": "5ea144b337f66099fb882b6aacea88996cf234e1993732f6fe4bd074ca1bdb21",
   "sequence": "demo-f-inverse-design",
   "sequenceVersion": "3",
-  "startedUtc": "2026-12-04T12:45:10Z",
+  "startedUtc": "2026-12-06T11:46:13Z",
   "status": "completed"
  },
  "screenshots": [],
@@ -31,27 +31,27 @@
    },
    "outcome": "done",
    "provenance": "computed",
-   "text": "OPT-20261204T124511-406c: 433 candidates, projected gradient below the tolerance",
+   "text": "OPT-20261206T114613-8b0d: 433 candidates, projected gradient below the tolerance",
    "what": ""
   },
   {
    "action": "run",
    "id": "field",
    "numbers": {
-    "farPeakPa": 295.62518310546875,
+    "farPeakPa": 315.1385192871094,
     "farPeakPointM": [
-     0.010500000000000002,
+     0.009624999999999995,
      0.0,
-     0.009999999999999995
+     0.008793103448275857
     ],
     "frequencyHz": 40000.0,
-    "gridSpacingM": 0.0025,
+    "gridSpacingM": 0.0008750000000000001,
     "maxPointM": [
      0.013999999999999999,
      0.0,
-     -3.469446951953614e-18
+     0.00017241379310344376
     ],
-    "maxPressurePa": 1026.8868408203125,
+    "maxPressurePa": 1014.89501953125,
     "nearFieldM": 0.008580799441922646
    },
    "outcome": "done",

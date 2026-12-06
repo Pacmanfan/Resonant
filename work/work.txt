@@ -275,3 +275,4 @@ WORK-000271 | completed | Demonstration O: the harvester's scene drawn in the vi
 WORK-000272 | completed | Demonstration R shows the views and the field its narration describes | completed/WORK-000272-demonstration-r-shows-the-views-and-the.md | RES-PHC-039, RES-PHC-049, RES-PHC-051 | VER-000277
 WORK-000273 | completed | Demonstration T shows its views and PAPN-1's field, played with the recorded frames | completed/WORK-000273-demonstration-t-shows-its-views-and-papn.md | RES-PHC-049, RES-PHC-080 | VER-000278
 WORK-000274 | completed | Demonstration U shows its field, the target and the membranes | completed/WORK-000274-demonstration-u-shows-its-field-the-targ.md | RES-DPS-036, RES-DPS-041 | VER-000279
+WORK-000275 | completed | Demonstration F shows the focus its search found | completed/WORK-000275-demonstration-f-shows-the-focus-its-sear.md | RES-DEMO-009 | VER-000280
