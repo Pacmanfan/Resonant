@@ -1,0 +1,132 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:10.433
+A resonator answers strongly at one
+frequency. This demonstration asks what
+happens when the world does not stay at
+that frequency.
+
+2
+00:00:11.067 --> 00:00:15.447
+First, a conventional resonator, driven
+gently.
+
+3
+00:00:16.067 --> 00:00:21.767
+Swept up and swept down, the response is
+the same curve, and it lies on the linear
+prediction.
+
+4
+00:00:22.367 --> 00:00:29.167
+Now the drive grows. The spring stiffens
+as it stretches.
+
+5
+00:00:29.767 --> 00:00:40.027
+The amplitude no longer grows in
+proportion to the force. At one force it
+jumps to a larger response: a hardening
+resonator.
+
+6
+00:00:40.633 --> 00:00:43.573
+Sweep the frequency up, then down.
+
+7
+00:00:44.200 --> 00:01:01.180
+Going up, the response stays on the upper
+branch and falls off late. Coming down, it
+jumps up early. Between the two folds
+there are two stable responses, and an
+unstable one the resonator never stays on,
+drawn as points.
+
+8
+00:01:01.800 --> 00:01:08.760
+A harvester on a vibrating base. The
+excitation frequency drifts upwards.
+
+9
+00:01:09.367 --> 00:01:17.667
+The fixed harvester's resonance stays
+where it was built. The excitation moves
+away from it, and the output falls.
+
+10
+00:01:18.267 --> 00:01:25.707
+To follow the excitation we must first
+measure it. A sensor signal, with noise,
+goes to a tracker.
+
+11
+00:01:26.333 --> 00:01:35.313
+The estimate follows the true frequency.
+Where the tracker cannot stand behind a
+number, it gives none.
+
+12
+00:01:35.933 --> 00:01:44.413
+Each estimate carries its signal-to-noise
+ratio and a confidence. The loop acts only
+on estimates it can trust.
+
+13
+00:01:45.033 --> 00:01:48.953
+Now the loop is closed: tracker, decision,
+actuator.
+
+14
+00:01:49.567 --> 00:01:57.807
+The controller commands a new stiffness.
+The actuator follows with its own lag and
+its rate limit.
+
+15
+00:01:58.433 --> 00:02:09.093
+This is the physical change: the resonance
+of the structure itself moves. Each marker
+is one adjustment, checked afterwards
+against the output it produced.
+
+16
+00:02:09.700 --> 00:02:14.480
+The tuned resonator stays on its peak
+while the excitation drifts.
+
+17
+00:02:15.100 --> 00:02:26.620
+Following is not free. The sensor, the
+electronics and the actuator consume
+energy. What counts is the net: generated
+minus consumed.
+
+18
+00:02:27.233 --> 00:02:35.653
+Finally, four designs under the same
+changing excitation: fixed, passive
+nonlinear, actively tuned, and an adaptive
+array.
+
+19
+00:02:36.267 --> 00:02:44.407
+The comparison is on net energy, and the
+answers in the summary are built from
+these numbers, whichever way they fall.
+
+20
+00:02:45.033 --> 00:02:51.453
+The complete result, with its
+configuration and seed, is written next to
+the run's manifest.
+
+21
+00:02:52.067 --> 00:03:08.527
+Adaptation helps when the excitation moves
+by more than the resonator's bandwidth and
+the loop costs less than it gains. With a
+steady excitation or a costly loop, the
+fixed resonator wins. All of it was
+simulated; nothing was measured.
+

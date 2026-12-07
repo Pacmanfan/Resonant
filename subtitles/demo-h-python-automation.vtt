@@ -1,0 +1,30 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:06.073
+Automation. What was done by hand in the
+other demonstrations can also be done from
+Python.
+
+2
+00:00:06.733 --> 00:00:15.013
+The console runs Python in its own
+process. In the console, the name project
+is a copy of the open project.
+
+3
+00:00:15.633 --> 00:00:23.393
+A script adds a target, focuses the array,
+calculates the field, exports it, and
+applies the change to the open project.
+
+4
+00:00:24.600 --> 00:00:30.160
+Then the application calculates the field
+of the scripted design itself.
+
+5
+00:00:32.767 --> 00:00:38.587
+The script's change arrived as a single
+step, so a single undo would remove it.
+

@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:11.373
+Inverse design. Instead of choosing a
+design and looking at its result, we state
+the result we want and let Resonant search
+for the design.
+
+2
+00:00:12.033 --> 00:00:20.933
+The variables are the phases of the
+array's elements. The objective is the
+pressure at the focal point.
+
+3
+00:00:21.533 --> 00:00:30.393
+The optimization runs. Every candidate it
+tries is evaluated by a field calculation.
+
+4
+00:00:31.033 --> 00:00:40.853
+Each row is a design that was evaluated,
+with its objective value. The best one is
+marked.
+
+5
+00:00:41.467 --> 00:00:46.247
+The best candidate is promoted into the
+design.
+
+6
+00:00:47.467 --> 00:00:54.807
+And the field of the promoted design is
+calculated in the acoustics panel, to look
+at what the search found.
+
+7
+00:00:55.433 --> 00:01:07.673
+On a colour scale whose top is the
+pressure at the focus, the beam the search
+found runs from the array to the target.
+Next to the elements the field is stronger
+than the scale.
+

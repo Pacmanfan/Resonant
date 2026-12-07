@@ -1,0 +1,104 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:06.133
+This is the Living Wave Engine: one wave,
+one sphere, and two ways of building that
+sphere.
+
+2
+00:00:06.800 --> 00:00:19.840
+The full-wave solver calculates this
+experiment twice, on one grid: once for
+the graded lens and once for a uniform
+sphere of the same mass. It runs in the
+background while we look at the set-up.
+
+3
+00:00:23.400 --> 00:00:36.740
+The engineered object is a sphere built
+from concentric layers. Each layer is an
+idealized material in which sound travels
+at its own speed: slowest at the centre,
+almost like air at the surface.
+
+4
+00:00:37.967 --> 00:00:46.247
+Cut open, the grading is visible. This is
+the solver's own material map, cell by
+cell, not a drawing.
+
+5
+00:00:46.933 --> 00:00:50.773
+On the left sits a small source.
+
+6
+00:00:51.400 --> 00:01:00.840
+It emits a short burst of ultrasound.
+Every wavefront you see is a time step the
+solver recorded.
+
+7
+00:01:01.467 --> 00:01:05.887
+The wavefronts spread as spheres and reach
+the lens.
+
+8
+00:01:06.533 --> 00:01:17.813
+Inside the material the wave slows down,
+most of all near the centre. The fronts
+that arrived bulging outward are bent
+flat, then inward.
+
+9
+00:01:23.567 --> 00:01:33.887
+Behind the lens the wave no longer
+spreads. It converges, and the pressure
+climbs to a maximum that nobody placed
+there: the solver found it.
+
+10
+00:01:39.633 --> 00:01:44.813
+From further away: the burst passes the
+focus and leaves the region.
+
+11
+00:01:45.700 --> 00:01:55.440
+This picture is not an instant. It shows
+the largest pressure every point saw
+during the whole run: the path the energy
+took.
+
+12
+00:01:56.100 --> 00:02:11.400
+Now the reveal. Behind: a sphere of one
+uniform material, with the same mass. In
+front: the graded lens. The same wave
+enters both, at the same instant, on the
+same colour scale.
+
+13
+00:02:14.133 --> 00:02:23.193
+The uniform sphere smears the wave along
+its axis. The graded one gathers it into a
+spot behind the lens.
+
+14
+00:02:24.233 --> 00:02:32.333
+The same result, as an engineer reads it:
+where the source, the probes and the
+target region are, and the pressure
+recorded at the target.
+
+15
+00:02:33.000 --> 00:02:38.900
+And as an analyst reads it:
+cross-sections, and the measured
+comparison of the two runs.
+
+16
+00:02:39.633 --> 00:02:45.653
+From here it is yours: pause, step, turn
+the camera, cut the sphere open, or change
+the source and calculate again.
+

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resonant demonstration videos</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5b6270; --line: #e2e5ea;
+  --accent: #2257d6; --accent-ink: #ffffff; --chip: #eef1f6; --warn: #8a4b00; --warn-bg: #fff1dc;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1115; --panel: #171a21; --ink: #e8eaef; --muted: #9aa3b2; --line: #272b35;
+    --accent: #6f9bff; --accent-ink: #0b1020; --chip: #232733; --warn: #ffc074; --warn-bg: #3a2a12;
+    --shadow: none; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+header.top { max-width: 1440px; margin: 0 auto; padding: 32px 24px 8px; }
+h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--muted); max-width: 900px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+.stats li { color: var(--muted); font-size: 13px; }
+.stats b { display: block; color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar input { flex: 1 1 220px; max-width: 320px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font: inherit; }
+.f { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
+  padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.f b { color: var(--muted); font-weight: 500; margin-left: 2px; }
+.f.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.f.on b { color: inherit; opacity: .8; }
+main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.card[hidden] { display: none; }
+.thumb { position: relative; display: block; padding: 0; border: 0; cursor: pointer; background: #000; aspect-ratio: 16 / 9; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .15s; }
+.thumb:hover img, .thumb:focus-visible img { opacity: .82; }
+.play { position: absolute; inset: 50% auto auto 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+  border-radius: 50%; background: rgba(0,0,0,.55); }
+.play::after { content: ""; position: absolute; left: 22px; top: 17px; border-style: solid;
+  border-width: 11px 0 11px 17px; border-color: transparent transparent transparent #fff; }
+.dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.72); color: #fff;
+  font-size: 12px; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.body { padding: 14px 16px 4px; flex: 1; }
+.meta { display: flex; gap: 6px; align-items: center; }
+.letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+  background: var(--ink); color: var(--panel); font-weight: 700; font-size: 13px; }
+.chip { font-size: 12px; background: var(--chip); color: var(--muted); padding: 2px 8px; border-radius: 999px; }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.card h2 { margin: 10px 0 6px; font-size: 17px; line-height: 1.3; }
+.card h2 a { color: inherit; text-decoration: none; }
+.card h2 a:hover { text-decoration: underline; }
+.desc { margin: 0 0 8px; }
+.aud { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.aud span { font-weight: 600; }
+details { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+summary { cursor: pointer; }
+details ul { margin: 6px 0 0; padding-left: 18px; }
+.card footer { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 16px 14px;
+  border-top: 1px solid var(--line); font-size: 13px; }
+.card footer a { color: var(--accent); text-decoration: none; }
+.card footer a:hover { text-decoration: underline; }
+.card footer a.primary { background: var(--accent); color: var(--accent-ink); padding: 4px 14px; border-radius: 6px; font-weight: 600; }
+.card footer a.primary:hover { text-decoration: none; filter: brightness(1.08); }
+.rec { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+code { font: 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px; }
+dialog { width: min(1280px, 96vw, calc((100vh - 200px) * 16 / 9)); max-height: 98vh; padding: 0; border: 0; border-radius: 12px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgba(5,8,14,.78); }
+dialog video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+dialog .info { display: flex; gap: 16px; align-items: flex-start; padding: 14px 18px 16px; }
+dialog .info > div:first-child { flex: 1; min-width: 0; }
+dialog .info .nav { flex: none; }
+dialog h3 { margin: 0 0 4px; font-size: 18px; }
+dialog p { margin: 0; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+dialog .nav { display: flex; gap: 6px; }
+dialog .nav button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 6px 12px; font: inherit; cursor: pointer; white-space: nowrap; }
+.foot { max-width: 1440px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+.foot a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Resonant demonstration videos</h1>
+  <p class="lede">Every bundled demonstration, recorded as a narrated video by the application's own recorder.
+  Each one opens a real project, runs its calculations in the recording and says what it shows. Select a picture to play it here,
+  or download the MP4 and its subtitles.</p>
+  <ul class="stats">
+    <li><b>23 of 23</b>demonstrations recorded</li>
+    <li><b>74 min 50 s</b>of video</li>
+    <li><b>511 MB</b>in all</li>
+    <li><b>1920 × 1080</b>H.264, 30 fps, AAC narration</li>
+  </ul>
+</header>
+<div class="bar"><div class="in">
+  <input type="search" id="q" placeholder="Search demonstrations…" aria-label="Search demonstrations">
+  <button type="button" class="f on" data-f="">All <b>23</b></button><button type="button" class="f" data-f="acoustic">Acoustics <b>7</b></button><button type="button" class="f" data-f="cross-domain">Cross-domain <b>6</b></button><button type="button" class="f" data-f="mechanical">Mechanics <b>4</b></button><button type="button" class="f" data-f="experimental">Experiment <b>2</b></button><button type="button" class="f" data-f="electromagnetic">Electromagnetics <b>1</b></button><button type="button" class="f" data-f="optimization">Optimization <b>1</b></button><button type="button" class="f" data-f="automation">Automation <b>1</b></button><button type="button" class="f" data-f="materials">Materials <b>1</b></button>
+</div></div>
+<main id="grid">
+
+<article class="card" id="demo-a-overview" data-domain="cross-domain" data-search="a. resonant overview a tour of one real project: the scene, the 3d viewport, a calculated field, and where mechanics and electromagnetics live. new users, managers, first-time viewers cross-domain show in one pass what resonant is for: a scene of physical objects, a field calculated from it, and where the other domains and the help are."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-a-overview.mp4" data-poster="thumbs/demo-a-overview.png" data-track="subtitles/demo-a-overview.vtt"
+         data-title="A. Resonant overview" data-desc="A tour of one real project: the scene, the 3D viewport, a calculated field, and where mechanics and electromagnetics live.">
+  <button class="thumb" type="button" aria-label="Play A. Resonant overview">
+    <img src="thumbs/demo-a-overview.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:26</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">A</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-a-overview.mp4">Resonant overview</a></h2>
+    <p class="desc">A tour of one real project: the scene, the 3D viewport, a calculated field, and where mechanics and electromagnetics live.</p>
+    <p class="aud"><span>For</span> new users, managers, first-time viewers</p>
+    <details><summary>Limits</summary><ul><li>free-field model only (no reflections)</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-a-overview.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-a-overview.mp4" download>MP4 · 6.6 MB</a>
+    <a href="subtitles/demo-a-overview.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-a-overview.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:23 UTC · <code>07245cc2</code> · <code>98eefabf45e9</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-b-acoustic-focusing" data-domain="acoustic" data-search="b. acoustic focusing a 16-element linear array, first with all elements in phase, then focused by phase on a target: the same hardware, a different field. acoustic engineers, ultrasound and haptics designers acoustic show that the same array makes a beam or a focus depending only on the phases of its elements."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-b-acoustic-focusing.mp4" data-poster="thumbs/demo-b-acoustic-focusing.png" data-track="subtitles/demo-b-acoustic-focusing.vtt"
+         data-title="B. Acoustic focusing" data-desc="A 16-element linear array, first with all elements in phase, then focused by phase on a target: the same hardware, a different field.">
+  <button class="thumb" type="button" aria-label="Play B. Acoustic focusing">
+    <img src="thumbs/demo-b-acoustic-focusing.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:20</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">B</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-b-acoustic-focusing.mp4">Acoustic focusing</a></h2>
+    <p class="desc">A 16-element linear array, first with all elements in phase, then focused by phase on a target: the same hardware, a different field.</p>
+    <p class="aud"><span>For</span> acoustic engineers, ultrasound and haptics designers</p>
+    <details><summary>Limits</summary><ul><li>free-field model only</li><li>ideal element directivity</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-b-acoustic-focusing.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-b-acoustic-focusing.mp4" download>MP4 · 5.3 MB</a>
+    <a href="subtitles/demo-b-acoustic-focusing.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-b-acoustic-focusing.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:25 UTC · <code>07245cc2</code> · <code>b894e8d91903</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-c-passive-focusing" data-domain="acoustic" data-search="c. passive acoustic focusing a parabolic reflector gathers the sound of a distant source into its focus: focusing by geometry and material, no array needed. acoustic engineers, product designers acoustic show that a curved reflector focuses the sound of a distant source by its geometry alone, at its geometric focus."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-c-passive-focusing.mp4" data-poster="thumbs/demo-c-passive-focusing.png" data-track="subtitles/demo-c-passive-focusing.vtt"
+         data-title="C. Passive acoustic focusing" data-desc="A parabolic reflector gathers the sound of a distant source into its focus: focusing by geometry and material, no array needed.">
+  <button class="thumb" type="button" aria-label="Play C. Passive acoustic focusing">
+    <img src="thumbs/demo-c-passive-focusing.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">0:55</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">C</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-c-passive-focusing.mp4">Passive acoustic focusing</a></h2>
+    <p class="desc">A parabolic reflector gathers the sound of a distant source into its focus: focusing by geometry and material, no array needed.</p>
+    <p class="aud"><span>For</span> acoustic engineers, product designers</p>
+    <details><summary>Limits</summary><ul><li>Kirchhoff physical optics: no edge diffraction beyond the approximation, no multiple reflections</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-c-passive-focusing.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-c-passive-focusing.mp4" download>MP4 · 6.5 MB</a>
+    <a href="subtitles/demo-c-passive-focusing.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-c-passive-focusing.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:20 UTC · <code>07245cc2</code> · <code>d39fa57c96b3</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-d-mechanical-resonance" data-domain="mechanical" data-search="d. mechanical resonance an aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance. mechanical engineers, vibration specialists mechanical find the natural frequencies and mode shapes of an aluminium cantilever, and show that a force at a natural frequency produces a resonance."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-d-mechanical-resonance.mp4" data-poster="thumbs/demo-d-mechanical-resonance.png" data-track="subtitles/demo-d-mechanical-resonance.vtt"
+         data-title="D. Mechanical resonance" data-desc="An aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance.">
+  <button class="thumb" type="button" aria-label="Play D. Mechanical resonance">
+    <img src="thumbs/demo-d-mechanical-resonance.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">0:55</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">D</span>
+      <span class="chip">Mechanics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-d-mechanical-resonance.mp4">Mechanical resonance</a></h2>
+    <p class="desc">An aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance.</p>
+    <p class="aud"><span>For</span> mechanical engineers, vibration specialists</p>
+    <details><summary>Limits</summary><ul><li>linear elasticity</li><li>the project&#x27;s mesh resolution</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-d-mechanical-resonance.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-d-mechanical-resonance.mp4" download>MP4 · 6.4 MB</a>
+    <a href="subtitles/demo-d-mechanical-resonance.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-d-mechanical-resonance.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:28 UTC · <code>07245cc2</code> · <code>02a65179172a</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-e-rf-antennas" data-domain="electromagnetic" data-search="e. rf antenna engineering a half-wave dipole&#x27;s impedance and 3d radiation pattern, then an 8 x 8 phased array steered to another direction. rf engineers, antenna designers electromagnetic show the half-wave dipole&#x27;s impedance and radiation pattern, and a phased array&#x27;s beam moved by its phases alone."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-e-rf-antennas.mp4" data-poster="thumbs/demo-e-rf-antennas.png" data-track="subtitles/demo-e-rf-antennas.vtt"
+         data-title="E. RF antenna engineering" data-desc="A half-wave dipole&#x27;s impedance and 3D radiation pattern, then an 8 x 8 phased array steered to another direction.">
+  <button class="thumb" type="button" aria-label="Play E. RF antenna engineering">
+    <img src="thumbs/demo-e-rf-antennas.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:04</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">E</span>
+      <span class="chip">Electromagnetics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-e-rf-antennas.mp4">RF antenna engineering</a></h2>
+    <p class="desc">A half-wave dipole&#x27;s impedance and 3D radiation pattern, then an 8 x 8 phased array steered to another direction.</p>
+    <p class="aud"><span>For</span> RF engineers, antenna designers</p>
+    <details><summary>Limits</summary><ul><li>no mutual coupling between array elements</li><li>far-field patterns only</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-e-rf-antennas.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-e-rf-antennas.mp4" download>MP4 · 8.2 MB</a>
+    <a href="subtitles/demo-e-rf-antennas.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-e-rf-antennas.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 21:39 UTC · <code>fd4456de</code> · <code>46099d3a26b7</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-f-inverse-design" data-domain="optimization" data-search="f. inverse design the optimization studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design. design engineers, researchers optimization show the optimization studio finding the element phases and amplitudes that give an array its strongest focus, and the design it promotes."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-f-inverse-design.mp4" data-poster="thumbs/demo-f-inverse-design.png" data-track="subtitles/demo-f-inverse-design.vtt"
+         data-title="F. Inverse design" data-desc="The Optimization Studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design.">
+  <button class="thumb" type="button" aria-label="Play F. Inverse design">
+    <img src="thumbs/demo-f-inverse-design.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:11</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">F</span>
+      <span class="chip">Optimization</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-f-inverse-design.mp4">Inverse design</a></h2>
+    <p class="desc">The Optimization Studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design.</p>
+    <p class="aud"><span>For</span> design engineers, researchers</p>
+    <details><summary>Limits</summary><ul><li>the search is local to the algorithm and bounds of the saved problem</li><li>the promoted design is evaluated with the analytical model only</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-f-inverse-design.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-f-inverse-design.mp4" download>MP4 · 5.3 MB</a>
+    <a href="subtitles/demo-f-inverse-design.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-f-inverse-design.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 21:38 UTC · <code>fd4456de</code> · <code>65039d5e77a8</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-g-experimental-correlation" data-domain="experimental" data-search="g. experimental correlation a reflection measurement (touchstone s-parameters, clearly labelled synthetic) is imported and compared with a dipole&#x27;s simulated reflection. test engineers, rf engineers experimental show how a model is compared with data, calibrated on one dataset and validated on another it has not seen."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-g-experimental-correlation.mp4" data-poster="thumbs/demo-g-experimental-correlation.png" data-track="subtitles/demo-g-experimental-correlation.vtt"
+         data-title="G. Experimental correlation" data-desc="A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) is imported and compared with a dipole&#x27;s simulated reflection.">
+  <button class="thumb" type="button" aria-label="Play G. Experimental correlation">
+    <img src="thumbs/demo-g-experimental-correlation.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:41</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">G</span>
+      <span class="chip">Experiment</span>
+      <span class="chip warn" title="This demonstration is partial">Partial</span></div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-g-experimental-correlation.mp4">Experimental correlation</a></h2>
+    <p class="desc">A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) is imported and compared with a dipole&#x27;s simulated reflection.</p>
+    <p class="aud"><span>For</span> test engineers, RF engineers</p>
+    <details><summary>Limits</summary><ul><li>the data are synthetic: they verify the method, not a material or an antenna</li><li>the dipole&#x27;s Touchstone comparison applies no calibration: the laboratory has no antenna or RLC model, so the calibration is shown on the laboratory&#x27;s dielectric reflection example</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-g-experimental-correlation.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-g-experimental-correlation.mp4" download>MP4 · 9.0 MB</a>
+    <a href="subtitles/demo-g-experimental-correlation.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-g-experimental-correlation.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:40 UTC · <code>07245cc2</code> · <code>5985c126e6d6</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-h-python-automation" data-domain="automation" data-search="h. python automation the python console changes the open project, runs a simulation with the api, exports the result and applies the change as one undoable step. engineers who script, test automation automation show that a python script drives the same models as the application and that its change is one undoable step."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-h-python-automation.mp4" data-poster="thumbs/demo-h-python-automation.png" data-track="subtitles/demo-h-python-automation.vtt"
+         data-title="H. Python automation" data-desc="The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.">
+  <button class="thumb" type="button" aria-label="Play H. Python automation">
+    <img src="thumbs/demo-h-python-automation.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">0:40</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">H</span>
+      <span class="chip">Automation</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-h-python-automation.mp4">Python automation</a></h2>
+    <p class="desc">The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.</p>
+    <p class="aud"><span>For</span> engineers who script, test automation</p>
+    <details><summary>Limits</summary><ul><li>needs Python 3, NumPy and the built resonant module</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-h-python-automation.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-h-python-automation.mp4" download>MP4 · 2.4 MB</a>
+    <a href="subtitles/demo-h-python-automation.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-h-python-automation.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:30 UTC · <code>07245cc2</code> · <code>f9765689e4fd</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-i-electric-bell" data-domain="cross-domain" data-search="i. the electric bell multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run. everyone: the flagship multiphysics energy-conversion demonstration cross-domain "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-i-electric-bell.mp4" data-poster="thumbs/demo-i-electric-bell.png" data-track="subtitles/demo-i-electric-bell.vtt"
+         data-title="I. The Electric Bell" data-desc="Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.">
+  <button class="thumb" type="button" aria-label="Play I. The Electric Bell">
+    <img src="thumbs/demo-i-electric-bell.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">4:12</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">I</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-i-electric-bell.mp4">The Electric Bell</a></h2>
+    <p class="desc">Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.</p>
+    <p class="aud"><span>For</span> everyone: the flagship multiphysics energy-conversion demonstration</p>
+    <details><summary>Limits</summary><ul><li>an illustrative bronze hand-bell profile (no particular bell is copied); the modal damping is assumed, not measured</li><li>the bell&#x27;s sound is the sum of its six most strongly struck partials, each radiated by its own full-wave run; the radiated numbers carry the change between two grid resolutions as their uncertainty</li><li>one-way air coupling: the air does not act back on the bell</li><li>the Helmholtz resonator is a lumped model; the cavity and the cantilever in its back wall are drawn from the resonator&#x27;s definition</li><li>the cantilever is reduced-order: one lumped bending mode, a lumped transducer and circuit</li><li>strain, field and charge along the beam are reconstructed from the lumped state with the bending-layer constants of the model</li><li>linear piezoelectricity without dielectric loss; equipotential electrodes; the clapper&#x27;s rod, the handle&#x27;s look, the leads and the resistor are drawn schematically</li><li>handbook constants of an illustrative design (PZT-5A batches differ by 10-20 %); nothing was measured</li><li>the bell&#x27;s deformation, the clapper&#x27;s indentation and the beam&#x27;s deflection are drawn larger than calculated, by the factors on screen</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-i-electric-bell.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-i-electric-bell.mp4" download>MP4 · 24.6 MB</a>
+    <a href="subtitles/demo-i-electric-bell.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-i-electric-bell.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:00 UTC · <code>fdb68535</code> · <code>6e45a35e4333</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-j-energy-focusing-metamaterial" data-domain="acoustic" data-search="j. the energy-focusing metamaterial geometry-driven wave interaction and energy redistribution: efm-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. the structure, its graded rods, its cell&#x27;s band structure and the solver&#x27;s material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured. engineers and scientists: what makes an engineered structure a metamaterial, and what it does to a wave&#x27;s energy acoustic show that a flat slab of sub-wavelength rods with a graded filling focuses a sound wave by its inner structure, where a uniform slab of the same rods does not, and follow where the wave&#x27;s energy goes."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-j-energy-focusing-metamaterial.mp4" data-poster="thumbs/demo-j-energy-focusing-metamaterial.png" data-track="subtitles/demo-j-energy-focusing-metamaterial.vtt"
+         data-title="J. The Energy-Focusing Metamaterial" data-desc="Geometry-driven wave interaction and energy redistribution: EFM-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. The structure, its graded rods, its cell&#x27;s band structure and the solver&#x27;s material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured.">
+  <button class="thumb" type="button" aria-label="Play J. The Energy-Focusing Metamaterial">
+    <img src="thumbs/demo-j-energy-focusing-metamaterial.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">6:37</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">J</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-j-energy-focusing-metamaterial.mp4">The Energy-Focusing Metamaterial</a></h2>
+    <p class="desc">Geometry-driven wave interaction and energy redistribution: EFM-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. The structure, its graded rods, its cell&#x27;s band structure and the solver&#x27;s material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured.</p>
+    <p class="aud"><span>For</span> engineers and scientists: what makes an engineered structure a metamaterial, and what it does to a wave&#x27;s energy</p>
+    <details><summary>Limits</summary><ul><li>EFM-1 is an illustrative design; the demonstration is simulation-based and nothing is measured</li><li>the rods are rigid and the air lossless: no viscous or thermal boundary layers at the rods</li><li>the steady fields are two-dimensional (rods without end); the three-dimensional runs are transient, with rods of finite height, and concentrate less</li><li>the band structure treats the rod as a dense fluid, the plane-wave expansion cannot hold a rigid body</li><li>the design index is a long-wave relation; it is a starting point, and the field is always the solver&#x27;s</li><li>no optimization is run in the demonstration: the lens&#x27;s functional structure can be optimized in the Optimization Studio</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-j-energy-focusing-metamaterial.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-j-energy-focusing-metamaterial.mp4" download>MP4 · 35.4 MB</a>
+    <a href="subtitles/demo-j-energy-focusing-metamaterial.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-j-energy-focusing-metamaterial.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 22:55 UTC · <code>fd4456de</code> · <code>6596b8e4cafc</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-k-architected-matter" data-domain="materials" data-search="k. architected matter how the internal organization of a material decides its behaviour, in the ten scenes of the flagship demonstration: an aluminium sandwich panel with a graded printed lattice core and a bonded piezoelectric skin, from its external geometry into its layers, lattice and unit cell, its structural and thermal response, the resolved cell against the homogenized material and the validity of that description, its interfaces, what the printer can make, the trade-off an optimization finds, the correlation with a witness coupon&#x27;s (synthetic) runs, and the engineering conclusion. mechanical, materials and manufacturing engineers: what an architected material is and how its organization is analysed materials "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-k-architected-matter.mp4" data-poster="thumbs/demo-k-architected-matter.png" data-track="subtitles/demo-k-architected-matter.vtt"
+         data-title="K. Architected Matter" data-desc="How the internal organization of a material decides its behaviour, in the ten scenes of the flagship demonstration: an aluminium sandwich panel with a graded printed lattice core and a bonded piezoelectric skin, from its external geometry into its layers, lattice and unit cell, its structural and thermal response, the resolved cell against the homogenized material and the validity of that description, its interfaces, what the printer can make, the trade-off an optimization finds, the correlation with a witness coupon&#x27;s (synthetic) runs, and the engineering conclusion.">
+  <button class="thumb" type="button" aria-label="Play K. Architected Matter">
+    <img src="thumbs/demo-k-architected-matter.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">9:04</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">K</span>
+      <span class="chip">Materials</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-k-architected-matter.mp4">Architected Matter</a></h2>
+    <p class="desc">How the internal organization of a material decides its behaviour, in the ten scenes of the flagship demonstration: an aluminium sandwich panel with a graded printed lattice core and a bonded piezoelectric skin, from its external geometry into its layers, lattice and unit cell, its structural and thermal response, the resolved cell against the homogenized material and the validity of that description, its interfaces, what the printer can make, the trade-off an optimization finds, the correlation with a witness coupon&#x27;s (synthetic) runs, and the engineering conclusion.</p>
+    <p class="aud"><span>For</span> mechanical, materials and manufacturing engineers: what an architected material is and how its organization is analysed</p>
+    <details><summary>Limits</summary><ul><li>the core is an effective open-cell material (Gibson-Ashby) in sublayers of constant properties: the panel analyses do not resolve the struts; the cell is resolved only in its own voxel model, whose results depend on the voxel size: at 24 voxels per edge the nominal strut spans the four voxels required but the solid&#x27;s mean thickness is below that, so fields inside the struts are indicative</li><li>linear elasticity and steady conduction; the joints&#x27; failure index is an initiation criterion, with no damage evolution; the optimization uses lamination theory (no transverse shear)</li><li>the piezoelectric skin counts with its stiffness and mass only: its coupling is not modelled in these analyses</li><li>handbook material values, illustrative process limits and interface strengths: not those of a built panel</li><li>the coupon runs are synthetic, generated by the model with a stated joint resistance and labelled so: the correlation shows the method, it is not experimental evidence; the upper joint is not calibrated</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-k-architected-matter.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-k-architected-matter.mp4" download>MP4 · 27.1 MB</a>
+    <a href="subtitles/demo-k-architected-matter.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-k-architected-matter.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 22:48 UTC · <code>fd4456de</code> · <code>9a2405a465f6</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-l-experiment-to-model" data-domain="experimental" data-search="l. from experiment to model the experimental laboratory&#x27;s workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty, a comparison with the coupled thermal model, a calibration of the material&#x27;s conductivity, its identifiability, validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked. the data files are synthetic examples, and every step says so. test engineers, material scientists and modellers: how a measurement becomes a calibrated, validated model experimental show how the experimental laboratory turns a measurement into a calibrated and validated model without losing the original record: import, report, view, compare, calibrate, judge identifiability, validate on independent data, read the residuals, apply as a new revision and check the original."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-l-experiment-to-model.mp4" data-poster="thumbs/demo-l-experiment-to-model.png" data-track="subtitles/demo-l-experiment-to-model.vtt"
+         data-title="L. From Experiment to Model" data-desc="The experimental laboratory&#x27;s workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty, a comparison with the coupled thermal model, a calibration of the material&#x27;s conductivity, its identifiability, validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked. The data files are synthetic examples, and every step says so.">
+  <button class="thumb" type="button" aria-label="Play L. From Experiment to Model">
+    <img src="thumbs/demo-l-experiment-to-model.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:24</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">L</span>
+      <span class="chip">Experiment</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-l-experiment-to-model.mp4">From Experiment to Model</a></h2>
+    <p class="desc">The experimental laboratory&#x27;s workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty, a comparison with the coupled thermal model, a calibration of the material&#x27;s conductivity, its identifiability, validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked. The data files are synthetic examples, and every step says so.</p>
+    <p class="aud"><span>For</span> test engineers, material scientists and modellers: how a measurement becomes a calibrated, validated model</p>
+    <details><summary>Limits</summary><ul><li>the data files are synthetic: generated with the same thermal model and stated noise, so they verify the method, not the material</li><li>no physical measurement is in the repository; a measured file takes the same steps</li><li>the new material revision is not assigned to the scene&#x27;s sheet: that is a separate, explicit change</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-l-experiment-to-model.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-l-experiment-to-model.mp4" download>MP4 · 11.4 MB</a>
+    <a href="subtitles/demo-l-experiment-to-model.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-l-experiment-to-model.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 23:06 UTC · <code>c65d77a3</code> · <code>da2018952445</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-m-energy-ledger" data-domain="cross-domain" data-search="m. the energy ledger energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy it stores in the wave&#x27;s fields and as heat, the wave&#x27;s energy flowing (arrows and tracers at the energy&#x27;s own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output and storage over time, and every conservation residual and junction within its stated tolerance. simulation-based: nothing measured. engineers, students and scientists: where energy goes, and how the books are kept cross-domain make the energy transformations of one physical system understandable: its inputs, storage, transfer, conversion and dissipation, the ledger that accounts for all of them, and the residuals that show nothing is missing."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-m-energy-ledger.mp4" data-poster="thumbs/demo-m-energy-ledger.png" data-track="subtitles/demo-m-energy-ledger.vtt"
+         data-title="M. The Energy Ledger" data-desc="Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy it stores in the wave&#x27;s fields and as heat, the wave&#x27;s energy flowing (arrows and tracers at the energy&#x27;s own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output and storage over time, and every conservation residual and junction within its stated tolerance. Simulation-based: nothing measured.">
+  <button class="thumb" type="button" aria-label="Play M. The Energy Ledger">
+    <img src="thumbs/demo-m-energy-ledger.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:01</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">M</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-m-energy-ledger.mp4">The Energy Ledger</a></h2>
+    <p class="desc">Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy it stores in the wave&#x27;s fields and as heat, the wave&#x27;s energy flowing (arrows and tracers at the energy&#x27;s own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output and storage over time, and every conservation residual and junction within its stated tolerance. Simulation-based: nothing measured.</p>
+    <p class="aud"><span>For</span> engineers, students and scientists: where energy goes, and how the books are kept</p>
+    <details><summary>Limits</summary><ul><li>the food layer is an illustrative example with homogenized dielectric values; nothing is measured</li><li>a plane wave at normal incidence on an infinitely wide layer: the fields vary only through the depth</li><li>the energy density is the non-dispersive form; the coupling is one way (the heating does not change the food&#x27;s permittivity)</li><li>momentum is not accounted for in this system (declared missing in the ledger)</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-m-energy-ledger.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-m-energy-ledger.mp4" download>MP4 · 8.8 MB</a>
+    <a href="subtitles/demo-m-energy-ledger.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-m-energy-ledger.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 18:49 UTC · <code>fdb68535</code> · <code>d42bdbe64e1a</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-n-resonant-pendulum" data-domain="mechanical" data-search="n. the resonant pendulum two steel pendulums clamped on one thin steel rod whose twist couples them: the apparatus, the release, the motion with the bobs&#x27; trajectories, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, every number computed in the run, nothing measured. students, teachers and engineers: coupled oscillators, resonance and energy accounting mechanical show coupled dynamics on a system everyone has seen: two pendulums joined by a twisting rod exchange their energy, resonate at two frequencies under a drive, and lose their energy to damping - and show only the coupling the model represents."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-n-resonant-pendulum.mp4" data-poster="thumbs/demo-n-resonant-pendulum.png" data-track="subtitles/demo-n-resonant-pendulum.vtt"
+         data-title="N. The Resonant Pendulum" data-desc="Two steel pendulums clamped on one thin steel rod whose twist couples them: the apparatus, the release, the motion with the bobs&#x27; trajectories, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, every number computed in the run, nothing measured.">
+  <button class="thumb" type="button" aria-label="Play N. The Resonant Pendulum">
+    <img src="thumbs/demo-n-resonant-pendulum.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:19</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">N</span>
+      <span class="chip">Mechanics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-n-resonant-pendulum.mp4">The Resonant Pendulum</a></h2>
+    <p class="desc">Two steel pendulums clamped on one thin steel rod whose twist couples them: the apparatus, the release, the motion with the bobs&#x27; trajectories, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, every number computed in the run, nothing measured.</p>
+    <p class="aud"><span>For</span> students, teachers and engineers: coupled oscillators, resonance and energy accounting</p>
+    <details><summary>Limits</summary><ul><li>an illustrative apparatus with library constants; the demonstration is simulation-based and nothing is measured</li><li>point-mass bobs on rigid massless arms; the rod&#x27;s inertia neglected; the pivot dampers viscous; a constant drag coefficient; the rods&#x27; drag neglected</li><li>the drive is a prescribed torque; the modes are those of the network linearized about rest</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-n-resonant-pendulum.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-n-resonant-pendulum.mp4" download>MP4 · 105.4 MB</a>
+    <a href="subtitles/demo-n-resonant-pendulum.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-n-resonant-pendulum.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:06 UTC · <code>fdb68535</code> · <code>c513eb515ba0</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-o-energy-harvester" data-domain="cross-domain" data-search="o. the resonant energy harvester from incident sound to useful electrical power: reh-1&#x27;s energy source, its conventional helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study&#x27;s engineering report - every number computed in the run, nothing measured. engineers and scientists: the flagship acoustic energy-harvesting demonstration cross-domain "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-o-energy-harvester.mp4" data-poster="thumbs/demo-o-energy-harvester.png" data-track="subtitles/demo-o-energy-harvester.vtt"
+         data-title="O. The Resonant Energy Harvester" data-desc="From incident sound to useful electrical power: REH-1&#x27;s energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study&#x27;s engineering report - every number computed in the run, nothing measured.">
+  <button class="thumb" type="button" aria-label="Play O. The Resonant Energy Harvester">
+    <img src="thumbs/demo-o-energy-harvester.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:28</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">O</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-o-energy-harvester.mp4">The Resonant Energy Harvester</a></h2>
+    <p class="desc">From incident sound to useful electrical power: REH-1&#x27;s energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study&#x27;s engineering report - every number computed in the run, nothing measured.</p>
+    <p class="aud"><span>For</span> engineers and scientists: the flagship acoustic energy-harvesting demonstration</p>
+    <details><summary>Limits</summary><ul><li>REH-1 is an illustrative design with handbook constants; the demonstration is simulation-based and nothing is measured</li><li>reduced-order models: the lumped Helmholtz collector, the cantilever&#x27;s first bending mode, linear piezoelectricity; the incident wave is prescribed</li><li>the channel is a plane-wave two-port; the graded substrate is homogenized by sublayers</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-o-energy-harvester.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-o-energy-harvester.mp4" download>MP4 · 10.8 MB</a>
+    <a href="subtitles/demo-o-energy-harvester.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-o-energy-harvester.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:07 UTC · <code>fdb68535</code> · <code>105fc333d233</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-p-adaptive-resonator" data-domain="mechanical" data-search="p. the adaptive resonator from a fixed resonator to one that follows its environment: nonlinear response and hysteresis, a drifting excitation, resonance tracking, a retuning loop, its energy cost, and four designs compared on net energy. vibration, control and energy-harvesting engineers mechanical "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-p-adaptive-resonator.mp4" data-poster="thumbs/demo-p-adaptive-resonator.png" data-track="subtitles/demo-p-adaptive-resonator.vtt"
+         data-title="P. The Adaptive Resonator" data-desc="From a fixed resonator to one that follows its environment: nonlinear response and hysteresis, a drifting excitation, resonance tracking, a retuning loop, its energy cost, and four designs compared on net energy.">
+  <button class="thumb" type="button" aria-label="Play P. The Adaptive Resonator">
+    <img src="thumbs/demo-p-adaptive-resonator.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:10</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">P</span>
+      <span class="chip">Mechanics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-p-adaptive-resonator.mp4">The Adaptive Resonator</a></h2>
+    <p class="desc">From a fixed resonator to one that follows its environment: nonlinear response and hysteresis, a drifting excitation, resonance tracking, a retuning loop, its energy cost, and four designs compared on net energy.</p>
+    <p class="aud"><span>For</span> vibration, control and energy-harvesting engineers</p>
+    <details><summary>Limits</summary><ul><li>lumped models: nothing is shown in the 3D view, and there is no field, stress or mode-shape display</li><li>plots are the application&#x27;s line plot; unstable branches are drawn as points</li><li>the tuning mechanism is an idealized stiffness actuator</li><li>simulated data only: no measurement, not experimentally validated</li><li>the cinematic camera has nothing to frame: the demonstration is plots and numbers</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-p-adaptive-resonator.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-p-adaptive-resonator.mp4" download>MP4 · 11.7 MB</a>
+    <a href="subtitles/demo-p-adaptive-resonator.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-p-adaptive-resonator.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:21 UTC · <code>fdb68535</code> · <code>3511927f741c</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-q-matter-that-reconfigures" data-domain="cross-domain" data-search="q. matter that reconfigures from a static duct to a structure that reconfigures: a fixed structure&#x27;s wave response, a periodic resonator cell, an adaptive resonator, and pws-1 moved between direct transmission, resonant attenuation and redirected propagation, with its transitions&#x27; time and energy. acoustic, mechanical and systems engineers cross-domain "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-q-matter-that-reconfigures.mp4" data-poster="thumbs/demo-q-matter-that-reconfigures.png" data-track="subtitles/demo-q-matter-that-reconfigures.vtt"
+         data-title="Q. Matter That Reconfigures" data-desc="From a static duct to a structure that reconfigures: a fixed structure&#x27;s wave response, a periodic resonator cell, an adaptive resonator, and PWS-1 moved between direct transmission, resonant attenuation and redirected propagation, with its transitions&#x27; time and energy.">
+  <button class="thumb" type="button" aria-label="Play Q. Matter That Reconfigures">
+    <img src="thumbs/demo-q-matter-that-reconfigures.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:41</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">Q</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-q-matter-that-reconfigures.mp4">Matter That Reconfigures</a></h2>
+    <p class="desc">From a static duct to a structure that reconfigures: a fixed structure&#x27;s wave response, a periodic resonator cell, an adaptive resonator, and PWS-1 moved between direct transmission, resonant attenuation and redirected propagation, with its transitions&#x27; time and energy.</p>
+    <p class="aud"><span>For</span> acoustic, mechanical and systems engineers</p>
+    <details><summary>Limits</summary><ul><li>plane waves below the channels&#x27; first cross mode, lumped Helmholtz resonators; a gate&#x27;s opening is an orifice of equal area</li><li>the covers are switches with a stated switch time and energy: their motion is not simulated</li><li>rigid-body transitions along the planned motion; the frame&#x27;s mount transient is one-way (it does not act back on the drives)</li><li>illustrative dimensions and actuator characteristics, not those of a built device</li><li>simulated data only: no measurement, not experimentally validated</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-q-matter-that-reconfigures.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-q-matter-that-reconfigures.mp4" download>MP4 · 14.6 MB</a>
+    <a href="subtitles/demo-q-matter-that-reconfigures.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-q-matter-that-reconfigures.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:32 UTC · <code>fdb68535</code> · <code>0761c1ceebd1</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-r-computing-with-waves" data-domain="acoustic" data-search="r. computing with waves physical information processing in a network of helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network&#x27;s own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty. acousticians, wave-computing researchers and engineers acoustic "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-r-computing-with-waves.mp4" data-poster="thumbs/demo-r-computing-with-waves.png" data-track="subtitles/demo-r-computing-with-waves.vtt"
+         data-title="R. Computing With Waves" data-desc="Physical information processing in a network of Helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network&#x27;s own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty.">
+  <button class="thumb" type="button" aria-label="Play R. Computing With Waves">
+    <img src="thumbs/demo-r-computing-with-waves.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">4:55</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">R</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-r-computing-with-waves.mp4">Computing With Waves</a></h2>
+    <p class="desc">Physical information processing in a network of Helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network&#x27;s own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty.</p>
+    <p class="aud"><span>For</span> acousticians, wave-computing researchers and engineers</p>
+    <details><summary>Limits</summary><ul><li>RAPN-1 is a design with illustrative dimensions: it has not been built, and nothing is measured; the microphones are models</li><li>the full-wave solver is inviscid and its walls are staircased at 2 mm in the demonstration (the stated comparison uses the 1 mm reference run)</li><li>without a CUDA device the full-wave runs are the recorded runs of the same configurations, labelled so</li><li>the lumped network omits the cavities&#x27; own inertia and higher modes and the mutual radiation of the mouths</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-r-computing-with-waves.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-r-computing-with-waves.mp4" download>MP4 · 16.2 MB</a>
+    <a href="subtitles/demo-r-computing-with-waves.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-r-computing-with-waves.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 19:55 UTC · <code>fdb68535</code> · <code>5df41909a316</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-s-material-that-changes-its-mind" data-domain="mechanical" data-search="s. a material that changes its mind a plate whose piezoelectric patches change how it guides a flexural wave when their electrical circuits change: a fixed-property material, the field-responsive regions and their mechanism, an addressable cell&#x27;s electrodes with its solved field, a commanded state cell by cell, the stiffness map it gives, the wave field and its energy, a second electrical configuration, the quantitative comparison with the baseline (epewl-1), and the energy and operating limits - every number calculated. materials engineers, structural-dynamics and metamaterial researchers mechanical "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-s-material-that-changes-its-mind.mp4" data-poster="thumbs/demo-s-material-that-changes-its-mind.png" data-track="subtitles/demo-s-material-that-changes-its-mind.vtt"
+         data-title="S. A Material That Changes Its Mind" data-desc="A plate whose piezoelectric patches change how it guides a flexural wave when their electrical circuits change: a fixed-property material, the field-responsive regions and their mechanism, an addressable cell&#x27;s electrodes with its solved field, a commanded state cell by cell, the stiffness map it gives, the wave field and its energy, a second electrical configuration, the quantitative comparison with the baseline (EPEWL-1), and the energy and operating limits - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play S. A Material That Changes Its Mind">
+    <img src="thumbs/demo-s-material-that-changes-its-mind.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:58</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">S</span>
+      <span class="chip">Mechanics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-s-material-that-changes-its-mind.mp4">A Material That Changes Its Mind</a></h2>
+    <p class="desc">A plate whose piezoelectric patches change how it guides a flexural wave when their electrical circuits change: a fixed-property material, the field-responsive regions and their mechanism, an addressable cell&#x27;s electrodes with its solved field, a commanded state cell by cell, the stiffness map it gives, the wave field and its energy, a second electrical configuration, the quantitative comparison with the baseline (EPEWL-1), and the energy and operating limits - every number calculated.</p>
+    <p class="aud"><span>For</span> materials engineers, structural-dynamics and metamaterial researchers</p>
+    <details><summary>Limits</summary><ul><li>a numerical simulation of illustrative values: no material sample, electrode or test equipment exists, and nothing is measured</li><li>the mechanism is a passive shunt&#x27;s effective stiffness: about 4 % in the flexural wavenumber, so the focus is gentle (under twice the baseline&#x27;s energy density) and long</li><li>the voltage-driven cell&#x27;s prestress is not carried by the plate model (no geometric stiffness); EPEWL-1 estimates it in closed form</li><li>the control field, the material state and the wave field are shown as layers of one viewport, each in its own frame (the region&#x27;s or the plate&#x27;s), not as linked side-by-side views</li><li>ideal shunts: a capacitor bank&#x27;s steps, losses and switching energy are not modelled</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-s-material-that-changes-its-mind.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-s-material-that-changes-its-mind.mp4" download>MP4 · 13.0 MB</a>
+    <a href="subtitles/demo-s-material-that-changes-its-mind.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-s-material-that-changes-its-mind.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 20:05 UTC · <code>fdb68535</code> · <code>70c438b456a7</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-t-programmable-physical-computer" data-domain="acoustic" data-search="t. the programmable physical computer a material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips&#x27; shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state - and then papn-1, the reference network of programmable computing, in its own geometry in the full-wave solver: the field through its cavities and pistons, each piston&#x27;s motion, and the combining cavity against the lumped network, with every strip open and every strip shorted. acousticians, materials engineers, wave-computing researchers acoustic "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-t-programmable-physical-computer.mp4" data-poster="thumbs/demo-t-programmable-physical-computer.png" data-track="subtitles/demo-t-programmable-physical-computer.vtt"
+         data-title="T. The Programmable Physical Computer" data-desc="A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips&#x27; shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state - and then PAPN-1, the reference network of programmable computing, in its own geometry in the full-wave solver: the field through its cavities and pistons, each piston&#x27;s motion, and the combining cavity against the lumped network, with every strip open and every strip shorted.">
+  <button class="thumb" type="button" aria-label="Play T. The Programmable Physical Computer">
+    <img src="thumbs/demo-t-programmable-physical-computer.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">6:47</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">T</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-t-programmable-physical-computer.mp4">The Programmable Physical Computer</a></h2>
+    <p class="desc">A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips&#x27; shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state - and then PAPN-1, the reference network of programmable computing, in its own geometry in the full-wave solver: the field through its cavities and pistons, each piston&#x27;s motion, and the combining cavity against the lumped network, with every strip open and every strip shorted.</p>
+    <p class="aud"><span>For</span> acousticians, materials engineers, wave-computing researchers</p>
+    <details><summary>Limits</summary><ul><li>the two-cavity network is a design with illustrative dimensions: it has not been built, and nothing is measured; the microphones are models</li><li>PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171), is shown only in its full-wave field (two material states, one tone); its operations, configurations and tolerances are run by its own study (docs/computing/PAPN_1.md)</li><li>the lumped acoustic network omits the cavities&#x27; own modes; the piston is rigid and its suspension quasi-static strips</li><li>the full-wave field is shown for PAPN-1, not for the two-cavity network, whose propagation is the lumped network&#x27;s transfer; the full-wave solver is inviscid, its walls staircased at 2 mm and its pistons rigid disks of cells on a lumped suspension (ADR-000332); without a CUDA device the recorded runs of the same configurations are shown, and the Studio says so</li><li>the strips are shunt-controlled: a passive shunt applies no field, so no control field is solved</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-t-programmable-physical-computer.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-t-programmable-physical-computer.mp4" download>MP4 · 26.3 MB</a>
+    <a href="subtitles/demo-t-programmable-physical-computer.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-t-programmable-physical-computer.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 20:39 UTC · <code>fdb68535</code> · <code>11a828e5bc1a</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-u-cooperative-physical-network" data-domain="acoustic" data-search="u. a cooperative physical network from isolated acoustic nodes to coordinated distributed behaviour on can-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes&#x27; material states, a node failing and recovering, the energy, and the network-level analysis - every number from can-1&#x27;s runs. acousticians, control engineers, distributed-systems researchers acoustic "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-u-cooperative-physical-network.mp4" data-poster="thumbs/demo-u-cooperative-physical-network.png" data-track="subtitles/demo-u-cooperative-physical-network.vtt"
+         data-title="U. A Cooperative Physical Network" data-desc="From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes&#x27; material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1&#x27;s runs.">
+  <button class="thumb" type="button" aria-label="Play U. A Cooperative Physical Network">
+    <img src="thumbs/demo-u-cooperative-physical-network.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:50</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">U</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-u-cooperative-physical-network.mp4">A Cooperative Physical Network</a></h2>
+    <p class="desc">From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes&#x27; material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1&#x27;s runs.</p>
+    <p class="aud"><span>For</span> acousticians, control engineers, distributed-systems researchers</p>
+    <details><summary>Limits</summary><ul><li>a numerical simulation of illustrative values: CAN-1 has not been built and nothing is measured</li><li>free-field point apertures with multiple scattering: no room, walls or directivity; coordination epochs are steady states</li><li>the latency, synchronization, material and fault results are shown from CAN-1&#x27;s table, not replayed epoch by epoch</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-u-cooperative-physical-network.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-u-cooperative-physical-network.mp4" download>MP4 · 10.2 MB</a>
+    <a href="subtitles/demo-u-cooperative-physical-network.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-u-cooperative-physical-network.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 20:26 UTC · <code>fdb68535</code> · <code>5c93f2a643a2</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-v-living-wave-engine" data-domain="acoustic" data-search="v. the living wave engine watch energy move through an engineered material: a computed ultrasonic burst crosses a graded sphere and a uniform one, animated in three dimensions and measured. everyone: the flagship demonstration acoustic "
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-v-living-wave-engine.mp4" data-poster="thumbs/demo-v-living-wave-engine.png" data-track="subtitles/demo-v-living-wave-engine.vtt"
+         data-title="V. The Living Wave Engine" data-desc="Watch energy move through an engineered material: a computed ultrasonic burst crosses a graded sphere and a uniform one, animated in three dimensions and measured.">
+  <button class="thumb" type="button" aria-label="Play V. The Living Wave Engine">
+    <img src="thumbs/demo-v-living-wave-engine.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:47</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">V</span>
+      <span class="chip">Acoustics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-v-living-wave-engine.mp4">The Living Wave Engine</a></h2>
+    <p class="desc">Watch energy move through an engineered material: a computed ultrasonic burst crosses a graded sphere and a uniform one, animated in three dimensions and measured.</p>
+    <p class="aud"><span>For</span> everyone: the flagship demonstration</p>
+    <details><summary>Limits</summary><ul><li>linear acoustics of fluids at rest in three dimensions (staggered-grid FDTD); no shear waves, no structural vibration, no viscous or thermal losses</li><li>the layers are idealized lossless effective fluids (density n² times that of air, the bulk modulus of air); the microstructure that would realize them is not modelled and nothing was measured</li><li>the sphere is represented in steps of one cell; the source is a monopole in one cell</li><li>the field is shown at every third cell of the simulation grid and one recorded time step per frame; time steps are never blended</li><li>fluence and plane energy are plane-wave estimates; reflected and transmitted energy are not separated</li><li>the volume display is blended over the frame and is not hidden by scene objects in front of it</li><li>a recording&#x27;s smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not</li><li>the result cache lives in the running application only; a new session calculates again (in the background)</li><li>a recording&#x27;s smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not</li><li>the result cache lives in the running application only; a new session calculates again (in the background)</li><li>a recording&#x27;s smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not</li><li>the result cache lives in the running application only; a new session calculates again (in the background)</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-v-living-wave-engine.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-v-living-wave-engine.mp4" download>MP4 · 50.4 MB</a>
+    <a href="subtitles/demo-v-living-wave-engine.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-v-living-wave-engine.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 21:02 UTC · <code>fdb68535</code> · <code>7ffbddd3302a</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-w-vibrational-matter-fabricator" data-domain="cross-domain" data-search="w. the vibrational matter fabricator three acts in which vibration and sound arrange matter, each calculated when it runs: sand gathering on the nodal lines of two vibrating steel plates, the water in a ringing singing bowl moving with its wall at two singing modes, and a disordered cloud of polystyrene beads carried by a designed ultrasonic field into the corners of a cube, turned, measured and released - with what the models do not calculate, droplets among them, said so. students, teachers, engineers and researchers: vibration, resonance, waves and acoustic manipulation of matter cross-domain show, on calculated results only, the path from vibration revealing the geometry of a structure&#x27;s modes to sound designed to move and organize matter - and where each model stops."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-w-vibrational-matter-fabricator.mp4" data-poster="thumbs/demo-w-vibrational-matter-fabricator.png" data-track="subtitles/demo-w-vibrational-matter-fabricator.vtt"
+         data-title="W. The Vibrational Matter Fabricator" data-desc="Three acts in which vibration and sound arrange matter, each calculated when it runs: sand gathering on the nodal lines of two vibrating steel plates, the water in a ringing singing bowl moving with its wall at two singing modes, and a disordered cloud of polystyrene beads carried by a designed ultrasonic field into the corners of a cube, turned, measured and released - with what the models do not calculate, droplets among them, said so.">
+  <button class="thumb" type="button" aria-label="Play W. The Vibrational Matter Fabricator">
+    <img src="thumbs/demo-w-vibrational-matter-fabricator.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">3:27</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">W</span>
+      <span class="chip">Cross-domain</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-w-vibrational-matter-fabricator.mp4">The Vibrational Matter Fabricator</a></h2>
+    <p class="desc">Three acts in which vibration and sound arrange matter, each calculated when it runs: sand gathering on the nodal lines of two vibrating steel plates, the water in a ringing singing bowl moving with its wall at two singing modes, and a disordered cloud of polystyrene beads carried by a designed ultrasonic field into the corners of a cube, turned, measured and released - with what the models do not calculate, droplets among them, said so.</p>
+    <p class="aud"><span>For</span> students, teachers, engineers and researchers: vibration, resonance, waves and acoustic manipulation of matter</p>
+    <details><summary>Limits</summary><ul><li>the grains&#x27; transport is a reduced model: no collisions between grains, no air streaming; the plate is drawn flat with its acceleration as the colour</li><li>the water is a linear reduced model: droplets, jets, wave breaking and the Faraday pattern above its onset are not calculated, so they are not shown</li><li>the assembly&#x27;s sources are ideal point sources without directivity or crosstalk; acoustic streaming and forces between beads are not calculated; nothing consolidates the arrangement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-w-vibrational-matter-fabricator.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-w-vibrational-matter-fabricator.mp4" download>MP4 · 95.1 MB</a>
+    <a href="subtitles/demo-w-vibrational-matter-fabricator.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-w-vibrational-matter-fabricator.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 21:02 UTC · <code>fdb68535</code> · <code>cc994577f402</code></span>
+  </footer>
+</article>
+<p class="empty" id="none" hidden>No demonstration matches.</p>
+</main>
+<p class="foot">Generated 2026-12-07 00:34 UTC from <code>index.json</code> and the demonstration profiles in
+<code>demos/profiles/</code>. The voice is the owner&#x27;s, synthesized (Coqui XTTS v2 fine-tuned, through an RVC voice model); the narration is also on screen; the narration is also on screen and in the subtitles. Each video was checked by the application
+(codec, size, rate, length, sound) and watched against its narration. Commit = the commit checked out when the recording
+started. Details: <a href="https://github.com/Pacmanfan/Resonant/blob/master/docs/demos/DEMO_VIDEOS.md">docs/demos/DEMO_VIDEOS.md</a> · <a href="https://github.com/Pacmanfan/Resonant">Resonant on GitHub</a>.</p>
+
+<dialog id="player" aria-labelledby="ptitle">
+  <video id="pvideo" controls preload="metadata"></video>
+  <div class="info">
+    <div><h3 id="ptitle"></h3><p id="pdesc"></p></div>
+    <div class="nav">
+      <button type="button" id="prev" aria-label="Previous demonstration">‹ Prev</button>
+      <button type="button" id="next" aria-label="Next demonstration">Next ›</button>
+      <button type="button" id="close" aria-label="Close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const cards = [...document.querySelectorAll('.card[data-video]')];
+const dlg = document.getElementById('player'), vid = document.getElementById('pvideo');
+let current = -1;
+function visible() { return cards.filter(c => !c.hidden); }
+function open(card) {
+  current = cards.indexOf(card);
+  vid.poster = card.dataset.poster; vid.src = card.dataset.video;
+  vid.querySelectorAll('track').forEach(t => t.remove());
+  if (card.dataset.track) { const t = document.createElement('track'); t.kind = 'subtitles'; t.label = 'English';
+    t.srclang = 'en'; t.src = card.dataset.track; vid.appendChild(t); }
+  document.getElementById('ptitle').textContent = card.dataset.title;
+  document.getElementById('pdesc').textContent = card.dataset.desc;
+  if (!dlg.open) dlg.showModal();
+  history.replaceState(null, '', '#' + card.id);
+  vid.play().catch(() => {});
+}
+function step(d) {
+  const v = visible(); if (!v.length) return;
+  let i = v.indexOf(cards[current]); i = (i + d + v.length) % v.length; open(v[i]);
+}
+function close() { dlg.close(); }
+dlg.addEventListener('close', () => { vid.pause(); vid.removeAttribute('src'); vid.load();
+  history.replaceState(null, '', location.pathname); });
+dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+document.getElementById('close').onclick = close;
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+cards.forEach(c => {
+  c.querySelector('.thumb').onclick = () => open(c);
+  c.querySelector('[data-play]').onclick = e => { e.preventDefault(); open(c); };
+});
+let domain = '';
+const q = document.getElementById('q');
+function filter() {
+  const t = q.value.trim().toLowerCase();
+  let n = 0;
+  cards.forEach(c => {
+    const ok = (!domain || c.dataset.domain === domain) && (!t || c.dataset.search.includes(t));
+    c.hidden = !ok; if (ok) n++;
+  });
+  document.getElementById('none').hidden = n > 0;
+}
+q.addEventListener('input', filter);
+document.querySelectorAll('.f').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.f').forEach(x => x.classList.toggle('on', x === b));
+  domain = b.dataset.f; filter();
+});
+const start = location.hash && document.getElementById(location.hash.slice(1));
+if (start && cards.includes(start)) open(start);
+</script>
+</body>
+</html>

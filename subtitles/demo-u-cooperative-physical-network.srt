@@ -1,0 +1,121 @@
+1
+00:00:00,033 --> 00:00:11,353
+Can a network of separate acoustic nodes
+do together what none of them can do
+alone? This demonstration runs CAN-1 and
+shows only what its runs calculate.
+
+2
+00:00:12,000 --> 00:00:23,200
+Four nodes stand in the air, each with a
+loudspeaker and a microphone, a
+programmable membrane and a radio; a
+target microphone, a quiet-zone monitor
+and a coordinator complete the network.
+
+3
+00:00:23,800 --> 00:00:34,000
+Each node is inspected in the network's
+context: its interfaces, its membrane on a
+shunted piezoelectric strip, its sensor,
+actuator, policy and radio.
+
+4
+00:00:34,633 --> 00:00:41,293
+First the nodes work alone: every node's
+loudspeaker at full strength with its own
+phase, nobody told anything.
+
+5
+00:00:41,933 --> 00:00:56,573
+The four nodes' pressure, uncoordinated,
+on a scale whose top is the most they can
+make at the target together. At the
+target, the small box two metres beyond
+them, their waves arrive out of step: the
+field there is dark.
+
+6
+00:00:57,200 --> 00:01:06,940
+CAN-1 now runs every experiment:
+centralized and decentralized
+coordination, material states, a node
+failing and synchronization errors.
+
+7
+00:01:07,567 --> 00:01:17,447
+The table puts the experiments side by
+side: the coordinated network delivers
+several times the target power of the same
+nodes operating independently.
+
+8
+00:01:18,067 --> 00:01:25,827
+With the nodes phased on the target, by a
+coordinator or by each node conjugating
+the target's pilot, the waves arrive in
+step.
+
+9
+00:01:26,433 --> 00:01:37,353
+Phased on the target, on the same scale: a
+bright beam reaches it, the most the four
+nodes can make there together. Next to the
+nodes the field is stronger than the
+scale.
+
+10
+00:01:37,967 --> 00:01:46,187
+In decentralized cooperation a node knows
+only its own microphone and the target's
+pilot; it needs no message to conjugate
+it.
+
+11
+00:01:46,800 --> 00:01:56,020
+Latency slows the coordinator's stepping;
+clock offsets turn every conjugated phase,
+and the efficiency falls to what the
+offsets predict until the clocks are
+synchronized.
+
+12
+00:01:56,633 --> 00:02:04,373
+Each membrane rests on a piezoelectric
+strip whose circuit sets its stiffness: a
+material state the nodes can change.
+
+13
+00:02:05,000 --> 00:02:14,040
+Chosen together, the membranes' circuits
+quieten the quiet zone further than any
+node choosing alone; their effect on the
+focus is small, and the study says so.
+
+14
+00:02:14,667 --> 00:02:22,807
+When the most important node falls silent,
+the coordinator notices within a fraction
+of a second, works around it and takes it
+back when it returns.
+
+15
+00:02:23,433 --> 00:02:32,653
+The energy balance closes: what the
+loudspeakers inject is radiated or
+absorbed by the membranes and the resonant
+structures.
+
+16
+00:02:33,300 --> 00:02:40,100
+Every experiment's outcomes, its
+conclusions and its limitations are
+written beside the run's manifest.
+
+17
+00:02:40,700 --> 00:02:48,560
+The network's collective behaviour is more
+capable than its isolated parts here, by
+the amounts these runs calculated, within
+the stated models.
+

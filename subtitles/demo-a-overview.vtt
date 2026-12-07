@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:10.913
+This is Resonant: one application for
+designing with waves. We open an example
+project, a planar array of ultrasound
+emitters focused at a point.
+
+2
+00:00:13.567 --> 00:00:20.787
+Selecting the array shows its properties
+on the right: the grid of elements, their
+spacing, and a phase for every element.
+
+3
+00:00:21.400 --> 00:00:28.320
+The scene tree holds every object of the
+project: the array, the focus target, and
+the plane where the field will be
+calculated.
+
+4
+00:00:28.933 --> 00:00:39.633
+Now Resonant calculates the pressure field
+of the whole array on that plane. This is
+not a stored picture: the result is
+computed in this run.
+
+5
+00:00:40.233 --> 00:00:45.633
+In decibels, the strong main lobe and the
+weaker side lobes are both visible.
+
+6
+00:00:48.233 --> 00:00:57.173
+The bright spot is the focus. Every
+element's wave arrives there in phase, so
+the pressures add up.
+
+7
+00:00:57.800 --> 00:01:04.020
+The same project also hosts mechanical
+studies, of vibration and resonance,
+
+8
+00:01:04.633 --> 00:01:10.653
+and electromagnetic ones: antennas, arrays
+and transmission lines.
+
+9
+00:01:11.267 --> 00:01:15.847
+The project, with its scene and its
+settings, is saved as a file.
+
+10
+00:01:16.467 --> 00:01:25.267
+Every panel has its own help page, one key
+press away. That was the overview; the
+demonstrations that follow go deeper.
+

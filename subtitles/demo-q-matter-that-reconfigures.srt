@@ -1,0 +1,161 @@
+1
+00:00:00,033 --> 00:00:10,373
+Most materials and structures answer a
+wave in one way, fixed when they are made.
+This demonstration asks what changes when
+the structure itself can move.
+
+2
+00:00:11,033 --> 00:00:16,993
+First, a conventional acoustic structure:
+a square duct with a junction, every part
+held still.
+
+3
+00:00:17,600 --> 00:00:27,000
+Sound enters on the left. Most of it
+leaves through the far end; the closed
+side branch reflects a share back.
+
+4
+00:00:27,600 --> 00:00:41,320
+Architected matter changes the response
+through its internal geometry. A duct
+lined with side resonators every ten
+centimetres is a periodic medium: around
+the resonators' frequency it stops waves.
+
+5
+00:00:41,933 --> 00:00:47,673
+An adaptive resonator goes further: its
+dynamic properties are changed while it
+runs.
+
+6
+00:00:48,333 --> 00:00:54,673
+A loop measures the excitation and retunes
+the resonator's stiffness to follow it.
+
+7
+00:00:55,300 --> 00:01:03,900
+Its resonance moves. But its shape, its
+connections and its wave paths stay what
+they were.
+
+8
+00:01:04,500 --> 00:01:08,840
+A programmable structure changes the
+structure itself.
+
+9
+00:01:09,500 --> 00:01:19,700
+The structure has channels on a frame on
+rubber mounts, two steel gate plates on
+sliding joints with linear drives, and
+three side resonators behind solenoid
+covers.
+
+10
+00:01:20,300 --> 00:01:26,880
+Every connection is a physical engagement:
+bolted, compliant on the mounts, or
+switched by a mechanism.
+
+11
+00:01:27,500 --> 00:01:34,040
+Now the reference study runs: every
+configuration, and every transition
+between them, computed from the models.
+
+12
+00:01:34,667 --> 00:01:40,827
+Configuration A: both gates set for a
+clear path to the far end, the resonators
+covered.
+
+13
+00:01:41,433 --> 00:01:49,833
+Here is what the plane-wave network
+computes for it: the share of the incident
+power reaching each exit, and the share
+reflected.
+
+14
+00:01:50,433 --> 00:02:02,233
+To go from A to B, the solenoid covers
+open the three resonators. The planner
+sequences the actuators and the model
+returns the time and the energy it takes.
+
+15
+00:02:02,833 --> 00:02:09,113
+Every joule of the transition is in the
+ledger: what the supply gives, what the
+actuators do, what is lost.
+
+16
+00:02:09,733 --> 00:02:18,453
+Configuration B differs from A by the
+three open resonators: the comparison
+names each physical difference and the
+mechanism that makes it.
+
+17
+00:02:19,067 --> 00:02:28,287
+Around the resonators' frequency the
+transmission to the far end falls. Away
+from it, B behaves like A.
+
+18
+00:02:28,900 --> 00:02:38,900
+To reach C, both gate plates slide: the
+drives push them along their guides
+against friction. Here they are half-way,
+a sample of the simulated motion.
+
+19
+00:02:39,500 --> 00:02:47,100
+At the end of the stroke the through path
+is closed and the side path open. The time
+and energy are the simulation's.
+
+20
+00:02:47,700 --> 00:02:53,300
+Configuration C: the same parts,
+rearranged, send the sound another way.
+
+21
+00:02:53,900 --> 00:02:59,360
+Transmission to the side exit: in C the
+sound leaves through the side branch.
+
+22
+00:02:59,967 --> 00:03:08,627
+Side by side: transmission, reflection,
+the resonance, the closed gate plate's
+response, the holding power and the
+transitions' time and energy.
+
+23
+00:03:09,233 --> 00:03:17,733
+A closed gate carries the pressure
+difference across it; the frame rings on
+its mounts when the gates move. Both are
+computed.
+
+24
+00:03:18,333 --> 00:03:24,493
+The complete study, with its manifest of
+models and settings, is written next to
+the run's record.
+
+25
+00:03:25,100 --> 00:03:39,860
+One structure, three functions: the same
+channels, gates and resonators send the
+sound through, absorb it near the
+resonance or send it aside, because the
+structure was reconfigured. All of it was
+computed in this run; nothing was
+measured.
+

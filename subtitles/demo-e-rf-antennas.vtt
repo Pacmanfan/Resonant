@@ -1,0 +1,50 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:06.633
+Radio antennas. We start with the simplest
+one: a half-wave dipole.
+
+2
+00:00:07.267 --> 00:00:12.867
+Resonant calculates the dipole's input
+impedance and its directivity.
+
+3
+00:00:15.467 --> 00:00:19.607
+And its radiation pattern, in three
+dimensions.
+
+4
+00:00:23.233 --> 00:00:29.793
+The pattern is a doughnut: no radiation
+along the wire, and the most at right
+angles to it.
+
+5
+00:00:30.400 --> 00:00:34.720
+Next, a phased array: eight by eight
+identical antennas.
+
+6
+00:00:35.333 --> 00:00:41.173
+Its pattern is calculated with the beam
+steered off to one side, as the project
+was saved.
+
+7
+00:00:41.800 --> 00:00:46.560
+One command sets new element phases, to
+steer the beam straight ahead.
+
+8
+00:00:47.167 --> 00:00:49.647
+The pattern is calculated again.
+
+9
+00:00:53.267 --> 00:01:02.707
+Same array, new phases: the beam has
+moved, and nothing mechanical turned.
+Coupling between the elements is not part
+of this model.
+

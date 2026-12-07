@@ -1,0 +1,38 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:08.713
+Passive focusing. Sound can be focused
+with no electronics at all: here, by a
+parabolic reflector.
+
+2
+00:00:09.367 --> 00:00:20.607
+The reflector is a paraboloid of
+aluminium. Its focal length, its diameter
+and its material are properties of the
+object.
+
+3
+00:00:26.233 --> 00:00:32.813
+A source one metre away lights the
+reflector, and the field plane cuts
+through its focus.
+
+4
+00:00:33.433 --> 00:00:41.493
+Resonant calculates the reflected field
+with its reflector model, which treats the
+surface as large compared with the
+wavelength.
+
+5
+00:00:42.100 --> 00:00:47.280
+In decibels, the pattern of the reflected
+sound stands out.
+
+6
+00:00:47.900 --> 00:00:54.060
+The reflected waves meet at the focus: a
+bright spot, exactly where the probe sits.
+

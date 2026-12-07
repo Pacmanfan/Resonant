@@ -1,0 +1,126 @@
+1
+00:00:00,033 --> 00:00:12,673
+This is the resonant pendulum: two
+pendulums joined by a twisting steel rod.
+We follow how they move, how energy passes
+between them, how they resonate and how
+damping ends the motion.
+
+2
+00:00:13,400 --> 00:00:27,280
+Two identical steel spheres hang on light
+arms, clamped side by side on one thin
+steel rod. The rod can twist between the
+clamps, and that twist is the only thing
+joining the two pendulums.
+
+3
+00:00:27,900 --> 00:00:39,740
+At the start, the first pendulum is held
+out to one side and the second is held
+hanging straight down. The energy is
+stored in the raised sphere, and a little
+in the twisted rod.
+
+4
+00:00:40,367 --> 00:00:46,767
+Both are let go together. That release is
+the whole excitation: no force acts on
+them afterwards.
+
+5
+00:00:47,367 --> 00:00:58,007
+The first pendulum swings. Its traced path
+shows each arc; slowly, the second one
+begins to swing as well.
+
+6
+00:00:58,633 --> 00:01:08,693
+Released together and in step, they swing
+as one. The rod is never twisted, and they
+keep the frequency of a single pendulum.
+
+7
+00:01:09,300 --> 00:01:18,480
+Released opposite, they swing against each
+other. Now the rod twists back and forth
+and adds its stiffness, so this motion is
+a little faster.
+
+8
+00:01:19,100 --> 00:01:31,440
+The single release contains both of these
+motions. Their frequencies differ
+slightly, so they drift in and out of
+step, and the swing passes from one
+pendulum to the other.
+
+9
+00:01:32,067 --> 00:01:46,147
+Follow the energy. The first pendulum
+slows to almost nothing while the second
+swings fully, and then it comes back. It
+can only travel through the twisting rod,
+and the ledger accounts for every part of
+it at each moment.
+
+10
+00:01:46,767 --> 00:01:58,667
+Now a small motor torque drives the first
+pendulum, steadily, and the dampers are
+switched on. Stepping the drive's
+frequency, the steady swing peaks twice,
+once near each of the two motions.
+
+11
+00:01:59,267 --> 00:02:05,567
+At the lower peak the drive builds up a
+swing in which both pendulums move
+together.
+
+12
+00:02:09,300 --> 00:02:18,500
+At the upper peak they move against each
+other. Once the swing is steady, the
+drive's power equals what the dampers and
+the air remove.
+
+13
+00:02:19,333 --> 00:02:31,873
+In phase space each pendulum traces its
+angle against its angular velocity.
+Without losses, the loops widen and shrink
+as the energy moves between them, and they
+never settle.
+
+14
+00:02:32,500 --> 00:02:38,700
+Now damping is introduced: a damper at
+each pivot, and the drag of the air on
+each sphere.
+
+15
+00:02:39,300 --> 00:02:46,620
+Released the same way, the swing still
+passes from one pendulum to the other, but
+every swing is smaller than the one
+before.
+
+16
+00:02:48,333 --> 00:03:01,653
+The ledger follows the energy of the
+release: what is still swinging, what the
+dampers have taken and what the air has
+taken. Together they account for all of
+it, and in phase space the paths spiral
+inward towards rest.
+
+17
+00:03:02,300 --> 00:03:17,540
+Two pendulums and an elastic rod: two
+modes, a beat that carries the energy back
+and forth, two resonances under a drive,
+and damping that turns the motion into
+heat. Everything shown was computed from
+this model; nothing was measured.
+

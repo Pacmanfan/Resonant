@@ -1,0 +1,192 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:11.233
+Can a few small cavities of air compute?
+This demonstration follows a calculation
+through a design of four coupled Helmholtz
+resonators, the reference network of this
+application.
+
+2
+00:00:11.867 --> 00:00:22.207
+The problem first: three operations whose
+digital answers we know. The physics must
+produce them, and we must be able to say
+how well it does.
+
+3
+00:00:22.833 --> 00:00:35.093
+Four cavities joined by three narrow
+necks. Cavities one and four open through
+their own necks in a flat face, where
+loudspeakers drive them; microphones read
+cavities one, two and three.
+
+4
+00:00:35.700 --> 00:00:44.280
+Seen from the face: the two mouths. A plug
+can close the neck to cavity three; a
+sleeve can lengthen the neck to cavity
+two.
+
+5
+00:00:44.900 --> 00:00:54.400
+In the model, every neck is a mass of air
+and every cavity a spring. The panel lists
+the network the design gives.
+
+6
+00:00:55.000 --> 00:01:04.880
+The input information: two numbers, a and
+b, each encoded as the amplitude of a
+tone, one at mouth one and one at mouth
+four.
+
+7
+00:01:05.500 --> 00:01:18.920
+The operation asks cavity two for a minus
+b: the weights one and minus one. At the
+design's frequency, two hundred hertz, the
+network realizes other weights: b arrives
+with a, not against it.
+
+8
+00:01:19.633 --> 00:01:30.613
+Now the network's own geometry in the
+full-wave solver: every cell of air, every
+rigid wall. A short pulse leaves a source
+just above mouth one.
+
+9
+00:01:31.267 --> 00:01:40.547
+Pressure above and below ambient is
+colour. The pulse spreads from the source
+and meets the face; the walls stay still.
+
+10
+00:01:41.167 --> 00:01:51.747
+Propagation and interference: the wave and
+its reflection from the face overlap above
+the mouths. Part of it enters mouth one;
+mouth four hears it later and weaker.
+
+11
+00:01:52.400 --> 00:02:01.960
+Resonant interaction: through the necks
+the cavities exchange air. Cavity one
+rings first, cavities two and three
+follow, each with its own phase.
+
+12
+00:02:02.567 --> 00:02:14.907
+The same moment in the lumped network:
+cavity two's pressure from the full wave,
+solid, and from the lumped network driven
+by the same source, dashed. The marker is
+the frame in the viewport.
+
+13
+00:02:15.533 --> 00:02:23.333
+Physical transformation: as a filter, the
+network passes a band from mouth one to
+cavity two and rejects the rest.
+
+14
+00:02:23.967 --> 00:02:33.147
+A different configuration. The sleeve
+lengthens neck one-two, and the band moves
+down: the same input, a different physical
+response.
+
+15
+00:02:33.800 --> 00:02:41.320
+In the full-wave model the sleeve is part
+of the grid. Cavity two now rings more
+slowly.
+
+16
+00:02:41.967 --> 00:02:50.387
+Output measurement: the cancellation read
+through the cavity microphones, with their
+noise, quantization and bandwidth, in
+independent repeats.
+
+17
+00:02:51.000 --> 00:03:03.540
+Each point is one measurement, decoded.
+The microphones' noise scatters them far
+less than their distance from the digital
+answer, zero: the points lie together,
+near 0.7.
+
+18
+00:03:04.167 --> 00:03:09.987
+Decoding: the measured amplitude in cavity
+two becomes the number a minus b.
+
+19
+00:03:10.600 --> 00:03:26.380
+Digital reference comparison: a minus b
+computed digitally is zero, the red line.
+The physical result decoded from cavity
+two is a tone of amplitude 0.73: at this
+frequency the two paths add, they do not
+cancel.
+
+20
+00:03:27.000 --> 00:03:33.740
+The difference is the physical
+computation's error, 0.73, with the
+uncertainty the readout gives it.
+
+21
+00:03:34.367 --> 00:03:45.847
+Across the whole task, the reference study
+runs every operation on every
+configuration, checks the lumped model
+against an independent model and the power
+balance, and answers its questions from
+these numbers.
+
+22
+00:03:46.467 --> 00:03:58.927
+The same cancellation, a minus b at equal
+inputs, on each of the three
+configurations: all three cavities
+coupled, cavity three plugged off, and the
+neck between cavities one and two
+lengthened.
+
+23
+00:03:59.533 --> 00:04:12.313
+Each point is one configuration's error
+against the digital answer, zero; the
+dashed line is the precision the task asks
+for. Every configuration lies far above
+it.
+
+24
+00:04:12.933 --> 00:04:30.033
+Resonances store and exchange energy, and
+that is what computes here. How well, the
+study says: no configuration reaches the
+precision asked; the cancellation is
+deepest at 380 hertz. All of it simulated;
+nothing was built.
+
+25
+00:04:30.767 --> 00:04:37.767
+The complete results, with the design's
+content key, are written next to the run's
+manifest.
+
+26
+00:04:38.400 --> 00:04:54.260
+A network of cavities filtered a band and
+combined two inputs, each with its error
+against the digital answer, neither within
+the precision asked. Its full-wave field
+checks the lumped network. All simulated;
+nothing measured.
+

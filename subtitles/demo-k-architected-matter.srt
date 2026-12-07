@@ -1,0 +1,345 @@
+1
+00:00:00,033 --> 00:00:13,173
+This is an aluminium sandwich panel twenty
+centimetres long and twelve millimetres
+thick. Its behaviour does not come from
+aluminium alone: it comes from how the
+material is organized inside it.
+
+2
+00:00:13,833 --> 00:00:28,733
+The panel is described as an architecture:
+regions of material, each with its
+constituents, its process and its role.
+Two skins carry the bending, a lattice
+core keeps them apart, and a piezoelectric
+skin senses strain.
+
+3
+00:00:29,333 --> 00:00:38,293
+This is the panel as the solver builds it:
+one body, meshed in quadratic elements,
+the same body every analysis of this
+demonstration solves.
+
+4
+00:00:38,967 --> 00:00:49,607
+Through its thickness the panel is four
+layers: a one-millimetre lower skin, a
+ten-millimetre lattice core, a
+one-millimetre upper skin and a fifth of a
+millimetre of PZT on top.
+
+5
+00:00:50,233 --> 00:01:00,013
+The lines where one layer meets the next
+run around the body. The core is not solid
+aluminium: inside it is a lattice.
+
+6
+00:01:00,700 --> 00:01:15,360
+The core is a cubic lattice of aluminium
+struts in two-and-a-half-millimetre cells,
+printed by powder-bed fusion. Here is one
+cell and a block of them, voxel by voxel:
+strut or void.
+
+7
+00:01:16,000 --> 00:01:23,660
+Struts and void. The struts shown are the
+thinnest of the core, those at its
+mid-plane.
+
+8
+00:01:24,433 --> 00:01:38,273
+The lattice is graded. Its struts thicken
+towards the skins: the solid fraction
+falls from twelve per cent at each skin to
+six per cent at the mid-plane, so the
+density changes through the core.
+
+9
+00:01:38,900 --> 00:01:46,400
+On a colour range that spans the core
+alone, the grading shows: densest next to
+each skin, lightest at the mid-plane.
+
+10
+00:01:47,200 --> 00:01:56,300
+The stiffness follows the density, but
+faster: for an open-cell lattice, Young's
+modulus grows with the square of the solid
+fraction.
+
+11
+00:01:57,067 --> 00:02:05,247
+One cell of the core, resolved voxel by
+voxel: a cube with a strut along each of
+its edges, aluminium and air.
+
+12
+00:02:05,933 --> 00:02:19,893
+Its parameters: a cube two and a half
+millimetres on a side, struts four tenths
+of a millimetre thick, aligned with the
+panel's axes. One solid phase and air; the
+strut surface is their only interface.
+
+13
+00:02:20,500 --> 00:02:33,500
+The strut spans just the four voxels the
+model needs. On average the solid is
+thinner than that, so the cell's geometry
+is resolved, but the fields inside a strut
+are only indicative.
+
+14
+00:02:34,100 --> 00:02:46,020
+Aluminium fills about six per cent of this
+cell. The grading changes the strut, not
+the cell: towards the skins the same cube
+holds struts half as thick again.
+
+15
+00:02:46,733 --> 00:02:58,433
+Now a load: fifty kilopascals of pressure
+on the sensing face, the panel clamped at
+both ends. The skins carry the bending;
+the core carries the shear between them.
+
+16
+00:02:59,100 --> 00:03:07,300
+The panel bends, most at its centre. The
+largest displacement is about a seventh of
+a millimetre.
+
+17
+00:03:07,933 --> 00:03:15,533
+The same solution in the Analyze tab: the
+largest displacement, the highest stress,
+the compliance and the joints' failure
+index.
+
+18
+00:03:16,167 --> 00:03:26,667
+Now heat: one face at one hundred degrees
+Celsius, the other at twenty. The
+temperature falls almost entirely across
+the core, and it jumps at each brazed
+joint.
+
+19
+00:03:27,333 --> 00:03:34,593
+The conduction in numbers: the heat flux
+through the panel and the temperature jump
+at each interface.
+
+20
+00:03:35,200 --> 00:03:50,000
+The model: linear elasticity in
+twenty-node elements, the graded core in
+sublayers, the lattice as an effective
+open-cell material, the interfaces as
+declared. Every assumption is listed with
+the result.
+
+21
+00:03:50,733 --> 00:04:03,813
+At the scale of the panel the lattice is
+replaced by an effective material. Its
+conductivity is a tensor: for this cubic
+cell it is the same in every direction,
+and the glyph is a sphere.
+
+22
+00:04:04,500 --> 00:04:19,060
+An effective material is valid only when
+the cells are small against the part. The
+core holds four cells across its
+thickness: marginal, half of them at a
+skin. The finer lattice would put ten
+across.
+
+23
+00:04:19,733 --> 00:04:32,793
+Resolved, one cell conducts heat anywhere
+between a tenth of a watt and seven watts
+per metre kelvin, depending only on how
+its faces are held. Two cells narrow that
+range.
+
+24
+00:04:33,433 --> 00:04:46,313
+The homogenized value is the limit of many
+cells. With four cells across this core,
+the resolved structure and the effective
+material differ: that is what marginal
+means.
+
+25
+00:04:47,033 --> 00:04:59,973
+Where the layers meet, each interface has
+its own model. The skins are brazed to the
+lattice, with a stated strength and a
+thermal contact resistance; the sensor
+sits on a compliant epoxy bond line.
+
+26
+00:05:00,667 --> 00:05:12,807
+Calculated through the thickness with the
+interfaces as they are: the compliant bond
+line makes the stack softer than the same
+layers perfectly bonded, and the result
+says by how much.
+
+27
+00:05:13,467 --> 00:05:19,647
+The strain energy gathers at the clamped
+ends, in the skins, and at the joints
+between the skins and the core.
+
+28
+00:05:20,367 --> 00:05:33,667
+The most loaded joint is the lower braze,
+between the lower skin and the core. Its
+failure index is a little over a quarter:
+the joint holds this load with a margin,
+according to the strengths the project
+states.
+
+29
+00:05:34,267 --> 00:05:40,847
+Each brazed joint takes a jump of nearly
+six kelvin: the heat flux times the
+joint's contact resistance.
+
+30
+00:05:41,467 --> 00:05:57,607
+Can it be made? The printer states its
+limits: struts of at least four tenths of
+a millimetre, overhangs no flatter than
+forty-five degrees unless bridged. The
+thinnest strut of AP-1, at the mid-plane,
+is just above that limit.
+
+31
+00:05:58,267 --> 00:06:11,727
+A finer lattice, with one-millimetre
+cells, would put ten cells across the
+core, so the core would behave like a
+continuum. But its struts would be less
+than a quarter of a millimetre thick, and
+the printer cannot make them.
+
+32
+00:06:12,333 --> 00:06:17,793
+The fine cell, voxel by voxel, against the
+smallest feature the printer can make.
+
+33
+00:06:18,433 --> 00:06:24,133
+Every strut of the fine cell is thinner
+than the smallest feature the printer
+makes.
+
+34
+00:06:24,867 --> 00:06:36,347
+Two goals compete: a lighter panel and a
+stiffer one. The optimizer varies both
+skins and the grading of the core, and
+every candidate must stay printable.
+
+35
+00:06:36,967 --> 00:06:49,287
+There is no single best design: each
+candidate on the front is lighter or
+stiffer than every other, never both.
+Choosing among them is an engineering
+decision.
+
+36
+00:06:49,933 --> 00:07:02,993
+Three architectures side by side: AP-1,
+the same panel with a uniform core of the
+same mass, and the fine lattice. No single
+score is formed: each line is a calculated
+quantity.
+
+37
+00:07:03,633 --> 00:07:20,633
+With the same mass, the uniform core is
+the stiffer one: grading the core costs
+shear stiffness. The graded core conducts
+less heat. The fine lattice behaves like
+AP-1 at the scale of the panel, but cannot
+be made.
+
+38
+00:07:21,333 --> 00:07:31,853
+A witness coupon, printed and brazed with
+the panel: the lower skin on a block of
+the core. Heated through its thickness, it
+tests one brazed joint.
+
+39
+00:07:32,467 --> 00:07:42,507
+The first run: the temperature drop across
+the coupon at five heat fluxes. These data
+are synthetic, made by the model, and
+labelled so.
+
+40
+00:07:43,167 --> 00:07:50,807
+With the joint resistance the project
+records, the model predicts too small a
+drop: the difference is larger than the
+stated uncertainty.
+
+41
+00:07:51,433 --> 00:08:01,833
+Calibration estimates the one parameter
+this test determines, the lower joint's
+contact resistance, with its standard
+error. The data identify it.
+
+42
+00:08:02,433 --> 00:08:08,093
+Validation needs data the calibration did
+not see: a second run, at other heat
+fluxes.
+
+43
+00:08:08,700 --> 00:08:19,440
+With the calibrated joint, the model
+predicts the independent run within its
+uncertainty. Calibration and validation
+are separate records.
+
+44
+00:08:20,067 --> 00:08:26,127
+Point by point, the calibrated prediction
+falls within the uncertainty of the run it
+never saw.
+
+45
+00:08:26,733 --> 00:08:39,133
+The calibrated joint becomes a new
+revision of the architecture, with its
+uncertainty and its evidence; the original
+is kept. The upper joint keeps its record.
+
+46
+00:08:39,800 --> 00:08:51,980
+Where the work stands, read from the
+project with its evidence. One step stays
+open: no property of the resolved cell was
+transferred to the panel, whose core is
+the open-cell material.
+
+47
+00:08:52,633 --> 00:09:02,953
+The same aluminium, organized differently,
+behaves differently. Every value here was
+calculated in this run; the coupon data
+are synthetic.
+

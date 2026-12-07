@@ -1,0 +1,141 @@
+1
+00:00:00,033 --> 00:00:10,213
+Sound carries energy. This demonstration
+follows a little of it from the air into a
+resistor, and accounts for every part.
+
+2
+00:00:10,867 --> 00:00:24,487
+A plane wave of loud sound arrives at a
+rigid wall. Its level, its intensity and
+its wavelength follow from the definition,
+and so does the most power a small opening
+in the wall can draw from it.
+
+3
+00:00:25,133 --> 00:00:39,173
+Behind the opening sits a Helmholtz
+resonator. A brass and ceramic cantilever
+closes its cavity. The air in the neck and
+the cantilever are coupled: they ring
+together, not at their own frequencies.
+
+4
+00:00:40,000 --> 00:00:47,540
+The incident and reflected waves form a
+standing wave in front of the wall; the
+opening draws sound in and re-radiates
+some of it.
+
+5
+00:00:48,233 --> 00:00:56,973
+Now the same cantilever closes a channel a
+quarter of a wavelength long. The channel
+concentrates the pressure towards its end.
+
+6
+00:00:57,600 --> 00:01:06,500
+Under the same wave, the channel, the
+resonator and the bare cantilever deliver
+very different powers, and the comparison
+says at which stage each gain arises.
+
+7
+00:01:07,133 --> 00:01:18,773
+Inside the cantilever, the brass substrate
+is replaced by one graded from aluminium
+to brass. The layers the models solve come
+from the gradient.
+
+8
+00:01:19,433 --> 00:01:25,673
+The stiffness now changes through the
+thickness, and the cantilever's resonance
+moves with it.
+
+9
+00:01:26,300 --> 00:01:34,900
+Under the same wave, the graded substrate
+moves the resonance and changes the power,
+and the comparison names the stage where
+the difference arises.
+
+10
+00:01:35,533 --> 00:01:43,153
+Back to the conventional device. Its two
+coupled modes are where the cantilever
+moves most.
+
+11
+00:01:43,800 --> 00:01:50,140
+Driven at its power resonance, the beam
+bends in its first mode; the picture
+magnifies the deflection and says by how
+much.
+
+12
+00:01:50,800 --> 00:02:01,320
+Pick an instant of the cycle. The bending
+strain in the ceramic generates charge on
+its electrode, and the voltage follows -
+all from the same solution.
+
+13
+00:02:01,967 --> 00:02:12,127
+The resistor decides how much of the
+converted energy is delivered. Too small
+or too large a load delivers less.
+
+14
+00:02:12,767 --> 00:02:22,187
+Follow the energy: the work of the sound
+at the opening, what is re-radiated, what
+the neck's air and the beam dissipate, and
+what reaches the load.
+
+15
+00:02:22,800 --> 00:02:30,620
+The residual is what the numbers leave
+unexplained; it is checked against a
+stated tolerance before any result is
+shown as a design result.
+
+16
+00:02:31,267 --> 00:02:39,747
+Before anything changes, the conventional
+design is kept as a revision, so the
+optimized device can be compared with it.
+
+17
+00:02:40,367 --> 00:02:46,167
+Now let the optimizer choose the load and
+the cavity's length, without leaving the
+model's validity.
+
+18
+00:02:46,767 --> 00:02:55,427
+The optimization engine evaluates
+candidate designs with the same models,
+and rejects every one outside the lumped
+model's validity.
+
+19
+00:02:56,067 --> 00:03:01,707
+The optimized design against the
+conventional one, under the same wave.
+
+20
+00:03:02,367 --> 00:03:15,407
+The reference study repeats everything
+from the definition alone, with
+sensitivities, a robustness check and the
+measurement that would validate it. Its
+report goes into the run folder.
+
+21
+00:03:16,033 --> 00:03:26,933
+Every number here was calculated. Nothing
+has been measured, and the device is
+reported as unvalidated against
+experiment.
+

@@ -1,0 +1,243 @@
+1
+00:00:00,033 --> 00:00:14,093
+This is an energy-focusing metamaterial: a
+flat slab of aluminium rods standing in
+air, built to gather a sound wave into a
+focus. Everything shown is calculated
+while the demonstration runs.
+
+2
+00:00:14,767 --> 00:00:26,927
+The slab stands between a plane of small
+sound sources on the left and the space
+where the energy is to be gathered on the
+right. Its faces are flat: nothing about
+its outline would focus a wave.
+
+3
+00:00:27,567 --> 00:00:39,127
+Seen from above, the slab is a lattice of
+rods. They are thickest on the axis and
+become thinner towards both edges, row by
+row.
+
+4
+00:00:39,767 --> 00:00:51,207
+Each cell is much smaller than the
+wavelength. At the operating frequency the
+cell's first band is still straight: the
+wave crosses the rods as one smooth,
+slower medium.
+
+5
+00:00:51,833 --> 00:00:57,933
+The first gap, where the lattice starts to
+reflect, lies well above the operating
+frequency.
+
+6
+00:00:58,533 --> 00:01:11,553
+From how much of each cell is rod, the
+design gives every row an index: highest
+on the axis and falling towards the edges.
+That graded index, not the outline, is
+what is meant to focus the wave.
+
+7
+00:01:12,200 --> 00:01:23,380
+The full-wave solver resolves every rod on
+its grid. In the plane through the middle
+of the rods it calculates the steady field
+with the lens and without it.
+
+8
+00:01:24,033 --> 00:01:36,493
+This is the material map the solver
+computes with, cell by cell: the rods, and
+the air around them. None of the rods
+resonates: the slab holds rods and air,
+and no resonant inclusion.
+
+9
+00:01:37,267 --> 00:01:47,027
+A burst of sound leaves the plane of
+sources. Its wavefronts are flat as it
+travels towards the slab.
+
+10
+00:01:47,667 --> 00:02:02,527
+Inside the slab the wave is slowest where
+the rods are thickest, on the axis. The
+middle of each wavefront falls behind its
+edges, and the fronts curve. No rod rings:
+no local resonance takes part, the rods
+are rigid.
+
+11
+00:02:03,167 --> 00:02:16,307
+Behind the slab the curved wavefronts
+converge. Because the rods are graded
+across the rows only, the energy gathers
+along a line parallel to the rods rather
+than at a point.
+
+12
+00:02:17,100 --> 00:02:28,380
+Surfaces of equal pressure at the moment
+the burst reaches the target: the
+wavefronts in three dimensions. Behind the
+lens they curve around the axis and close
+in on the focal line.
+
+13
+00:02:29,133 --> 00:02:39,513
+In the plane through the middle of the
+rods, the steady field at the operating
+frequency, at one instant: warm is
+positive pressure, cool is negative.
+
+14
+00:02:40,133 --> 00:02:48,073
+The black lines are the wavefronts. They
+are straight before the slab and curve
+behind it towards the axis.
+
+15
+00:02:48,833 --> 00:02:58,393
+The streamlines follow the time-averaged
+flow of energy. Behind the slab they bend
+towards the axis and crowd together at the
+focus.
+
+16
+00:02:59,000 --> 00:03:09,920
+The dots are markers in the air, moved by
+the calculated motion of the air and
+magnified. They show how the air swings
+back and forth; they do not carry the
+energy.
+
+17
+00:03:10,567 --> 00:03:20,987
+Now the reference geometry: the same rows
+of rods, each of one radius, with the same
+total filling. It has the same mean index
+but no gradient.
+
+18
+00:03:21,633 --> 00:03:35,473
+The energy density behind the graded lens:
+one bright focus on the axis, with weaker
+lobes beside it. The waves from across the
+slab interfere: they add up on the axis
+and cancel between the lobes.
+
+19
+00:03:36,133 --> 00:03:50,093
+With the uniform slab the energy stays
+spread out. The little that gathers far
+behind it comes from the slab's finite
+width: ordinary diffraction at an opening,
+not an effect of the rods.
+
+20
+00:03:50,733 --> 00:03:59,073
+The two steady fields in the plane, with
+the graded lens and with the uniform slab,
+are now subtracted cell by cell.
+
+21
+00:03:59,733 --> 00:04:12,613
+Subtract the uniform slab's energy density
+from the lens's, point by point, for the
+same wave: red is where the lens puts
+more, blue where it leaves less. The
+gradient alone moves the energy onto the
+axis.
+
+22
+00:04:13,367 --> 00:04:26,967
+In three dimensions, side by side on one
+colour scale: the largest pressure each
+point saw during the burst. Behind the
+graded lens the pressure peaks on its
+axis; behind the uniform slab it does not.
+
+23
+00:04:27,633 --> 00:04:43,693
+The exposure is the sound energy each
+point received during the burst. Behind
+the graded lens it gathers on the axis;
+behind the uniform slab it stays spread.
+The rods end, so the effect is weaker than
+in the plane.
+
+24
+00:04:44,433 --> 00:04:59,513
+Here is the energy density with the lens
+divided by the same without it. Warm is
+more, cool is less: more on the axis
+behind the slab, less beside the focus.
+The lens moves energy from one place to
+another.
+
+25
+00:05:00,200 --> 00:05:14,540
+Around the lens, the power flowing in
+equals the power flowing out, to the
+steadiness of the calculated field: the
+rods absorb nothing. A small part of the
+wave goes back towards the sources, and
+the lens draws power in from beside it.
+
+26
+00:05:15,267 --> 00:05:29,487
+Now the frequency changes, and the
+full-wave experiment is repeated at each
+frequency with and without the lens. The
+concentration grows as the lens becomes
+wider in wavelengths.
+
+27
+00:05:30,133 --> 00:05:38,813
+It falls again near the frequency at which
+a cell is a quarter of a wavelength, where
+the design's smooth-medium description no
+longer holds.
+
+28
+00:05:39,433 --> 00:05:45,973
+At a higher frequency, within the lens's
+band, the focus is narrower and stronger.
+
+29
+00:05:46,733 --> 00:06:00,253
+Now a geometry parameter changes. The rods
+on the axis are made a millimetre thinner
+in radius, so the index falls less from
+the axis to the edges, and the experiment
+is repeated at the operating frequency.
+
+30
+00:06:00,867 --> 00:06:11,827
+With the weaker gradient the wavefronts
+curve less. The focus moves further away
+and gathers less: the gain falls to little
+more than half.
+
+31
+00:06:12,500 --> 00:06:22,280
+The results side by side, written to the
+run folder: the graded lens against the
+uniform slab in the plane, with their
+power balances, and the two
+three-dimensional runs.
+
+32
+00:06:22,967 --> 00:06:35,807
+Flat faces, cells far smaller than the
+wavelength, and an index set by how much
+of each cell is rod: that makes this slab
+a gradient-index metamaterial. It moves
+energy; it creates none.
+

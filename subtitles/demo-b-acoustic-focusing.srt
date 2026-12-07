@@ -1,0 +1,60 @@
+1
+00:00:00,033 --> 00:00:13,553
+Acoustic focusing. This is a linear array
+of sixteen ultrasound emitters. We drive
+the same hardware in two ways and compare
+the sound fields.
+
+2
+00:00:16,200 --> 00:00:24,080
+First, every element is driven in phase,
+and Resonant calculates the pressure field
+in front of the array.
+
+3
+00:00:25,400 --> 00:00:31,560
+In phase, the array makes a broad beam
+straight ahead. A beam, not a spot.
+
+4
+00:00:32,167 --> 00:00:36,887
+Now we add a focus target, a few
+centimetres in front of the array.
+
+5
+00:00:37,500 --> 00:00:44,860
+The focusing command calculates, for each
+element, the phase that makes its wave
+arrive at the target in step with all the
+others.
+
+6
+00:00:45,467 --> 00:00:49,047
+With the new phases, the field is
+calculated again.
+
+7
+00:00:49,733 --> 00:00:57,233
+The lines are the wavefronts of the
+focused field at one instant: they curve
+around the target, where the waves meet in
+step.
+
+8
+00:00:57,867 --> 00:01:04,807
+The same array before and after: the wipe
+goes from the phases that make a beam to
+the phases that make a focus.
+
+9
+00:01:05,433 --> 00:01:12,333
+The field analysis lists the peak pressure
+and the size of the focus for both
+results, side by side.
+
+10
+00:01:12,933 --> 00:01:19,333
+The energy is now concentrated at the
+target: a focus several times stronger
+than the beam, from the same array.
+

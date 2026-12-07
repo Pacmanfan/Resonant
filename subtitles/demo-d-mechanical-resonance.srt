@@ -1,0 +1,38 @@
+1
+00:00:00,033 --> 00:00:08,713
+Mechanical resonance. This is an aluminium
+beam, clamped at one end and free at the
+other.
+
+2
+00:00:09,400 --> 00:00:15,960
+A modal analysis calculates the beam's
+natural frequencies, and the shape it
+takes at each of them.
+
+3
+00:00:22,600 --> 00:00:28,380
+At the first natural frequency the beam
+bends once, and the tip moves the most.
+
+4
+00:00:30,200 --> 00:00:35,400
+Higher modes bend more times along the
+beam, at higher frequencies.
+
+5
+00:00:36,000 --> 00:00:40,160
+Now the same beam, with a shaker pushing
+at its tip.
+
+6
+00:00:40,800 --> 00:00:44,640
+The forced response is calculated across a
+range of frequencies.
+
+7
+00:00:45,267 --> 00:00:53,987
+The response peaks at the natural
+frequencies. That is resonance: a small
+force, a large motion.
+

@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:14.413
+From experiment to model. A heated polymer
+sheet was measured, and the laboratory
+turns that record into a better model. The
+data files here are synthetic examples,
+not measurements.
+
+2
+00:00:15.133 --> 00:00:25.353
+The specimen is a polymer sheet with a
+heater inside, cooled on both faces. The
+study asks whether the handbook's thermal
+conductivity describes this batch.
+
+3
+00:00:25.967 --> 00:00:37.347
+First, a measurement file is imported: the
+temperature at the middle of the sheet
+during a heating run. This file is a
+synthetic example, and its header says so.
+
+4
+00:00:38.000 --> 00:00:50.480
+The import report lists what was read: the
+file and its digest, the rows and columns,
+the provenance, the unit conversions and
+every issue with its row. Nothing is
+dropped silently.
+
+5
+00:00:51.133 --> 00:01:01.493
+The recorded temperature rises as the
+heater works against the cooling. The grey
+lines lie twice the stated uncertainty of
+each reading either side of it.
+
+6
+00:01:02.133 --> 00:01:14.993
+The coupled thermal engine predicts the
+same history from the handbook's
+conductivity. The prediction is
+inconsistent with the data: the residual
+leaves the band of the combined
+uncertainty.
+
+7
+00:01:15.633 --> 00:01:26.373
+The model's parameters are physical
+properties of the sheet's material: its
+conductivity, its density and its specific
+heat. No correction factor is offered.
+
+8
+00:01:27.000 --> 00:01:40.340
+A weighted least-squares fit estimates the
+conductivity from the calibration run. The
+estimate and its interval are kept in the
+project as a calibration record.
+
+9
+00:01:41.000 --> 00:01:53.240
+Identifiability asks whether the data
+determine each value. Freeing the density
+and specific heat as well asks too much: a
+heating run fixes only their product, and
+the correlations show it.
+
+10
+00:01:53.900 --> 00:02:05.880
+A second heating run of the same sheet is
+imported for validation. The calibration
+never saw it. It is a synthetic example
+file too.
+
+11
+00:02:06.500 --> 00:02:17.540
+The kept calibration is tested on the
+independent run. It is validated within
+the measurement uncertainty, inside the
+range the data cover and nowhere else.
+
+12
+00:02:18.200 --> 00:02:32.820
+The residuals: the independent run against
+the calibrated model. They scatter about
+zero, all but a few inside the grey band
+of twice the measurement's uncertainty.
+The nominal model's drifted out.
+
+13
+00:02:33.467 --> 00:02:44.967
+Applying the calibration creates a new
+revision of the material: the fitted
+conductivity with its uncertainty and the
+calibration it came from. The original
+material is unchanged.
+
+14
+00:02:45.600 --> 00:02:57.280
+Last, the original record is checked,
+never repaired: the kept files still hold
+their original bytes and are read-only,
+the stored data match them, and the
+original material keeps its values.
+
+15
+00:02:57.933 --> 00:03:10.393
+The study's report lists every record: the
+imports, the comparisons, the calibration,
+its validation and the new revision. It is
+written into the run folder.
+
+16
+00:03:11.000 --> 00:03:22.840
+Every value here came from synthetic
+example files. They verify the method, not
+the material. A measured file goes through
+the same steps unchanged.
+

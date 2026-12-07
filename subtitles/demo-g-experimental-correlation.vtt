@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:09.873
+Comparing a model with data. This
+demonstration is partial, and its data
+file is synthetic: generated example data,
+not a measurement.
+
+2
+00:00:10.533 --> 00:00:15.333
+We add the dipole antenna whose model the
+data will be compared with.
+
+3
+00:00:15.933 --> 00:00:25.953
+A file of reflection data is imported. It
+is a synthetic example file, and it is
+labelled as such in its header.
+
+4
+00:00:26.567 --> 00:00:32.887
+The imported reflection data is stored as
+a record of the experiment, together with
+where it came from.
+
+5
+00:00:33.500 --> 00:00:40.360
+Resonant calculates the reflection of the
+dipole model and compares it with the
+imported data.
+
+6
+00:00:40.967 --> 00:00:51.427
+The metrics show how far the model is from
+the data, frequency by frequency. With
+real measurements, the same steps compare
+a model with reality.
+
+7
+00:00:52.033 --> 00:01:03.533
+The laboratory goes further: a
+calibration, then a check on data it has
+not seen. Its example is a dielectric
+sheet on a metal plate, with two synthetic
+runs.
+
+8
+00:01:04.167 --> 00:01:10.107
+The study states its hypothesis: the data
+sheet's permittivity and loss tangent
+describe this sheet.
+
+9
+00:01:10.733 --> 00:01:25.313
+The first run is imported for the
+calibration as a network analyser writes
+it: a Touchstone file, in decibels and
+degrees. The report states its units, its
+reference impedance, its uncertainty and
+its provenance, synthetic.
+
+10
+00:01:25.933 --> 00:01:40.373
+First the hypothesis: the layered model
+with the data sheet's permittivity, 4.0,
+and loss tangent, 0.01. Its reflection
+leaves the band of the measurement's
+uncertainty: the data sheet does not
+describe this sheet.
+
+11
+00:01:41.000 --> 00:01:59.940
+The data are synthetic, so the parameters
+they were generated with are known:
+permittivity 4.2, loss tangent 0.02. With
+them the model agrees with the data within
+the combined uncertainty. That checks the
+method, not a material.
+
+12
+00:02:00.567 --> 00:02:12.727
+In a real measurement those values are
+unknown. Resonant fits the layered model
+to the first run only: the sheet's
+permittivity and loss tangent, each with
+its uncertainty, and both identified.
+
+13
+00:02:13.333 --> 00:02:20.533
+The repeat run is imported for the
+validation. The calibration has not seen
+it.
+
+14
+00:02:21.133 --> 00:02:29.433
+The calibrated model is checked against
+the repeat run: it agrees within the
+combined uncertainty of model and data.
+
+15
+00:02:30.033 --> 00:02:39.753
+Calibrate on one run, validate on another:
+never on the same data. With measured
+files, the same steps judge a real model.
+

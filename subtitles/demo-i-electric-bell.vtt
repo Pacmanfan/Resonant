@@ -1,0 +1,156 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:08.313
+This is the Electric Bell. A hand bell is
+struck, and we follow its sound into an
+electrical circuit.
+
+2
+00:00:09.067 --> 00:00:22.547
+A small bronze hand bell hangs above a
+wall, its steel clapper inside. In the
+wall is a Helmholtz resonator, and in its
+cavity a piezoelectric cantilever, wired
+to a resistor.
+
+3
+00:00:23.167 --> 00:00:33.647
+Everything you will see and hear is
+calculated now: the bell's vibration from
+its finite-element modes, and its sound
+from a full-wave solution of the air.
+
+4
+00:00:34.300 --> 00:00:40.400
+The clapper swings in at 1 metre per
+second and meets the inside of the lip.
+
+5
+00:00:41.000 --> 00:00:53.640
+The contact lasts 45.1 microseconds. The
+force peaks at 454 newtons, and 68 percent
+of the clapper's energy passes into the
+bell.
+
+6
+00:00:54.633 --> 00:01:01.213
+The bell deforms, drawn here 100 times
+larger, and the clapper bounces back.
+
+7
+00:01:01.933 --> 00:01:11.793
+Now the bell rings in its own modes. The
+lowest, at 278 hertz, rocks it on its
+handle.
+
+8
+00:01:12.400 --> 00:01:21.760
+At 772 hertz rings the prime: two nodal
+diameters, four nodal lines down the bell.
+The resonator and the cantilever are tuned
+to it.
+
+9
+00:01:23.733 --> 00:01:31.333
+Higher partials, here at 2105 hertz with
+three nodal diameters, give the bell its
+brightness.
+
+10
+00:01:31.967 --> 00:01:38.227
+Listen: this is the bell's own sound at a
+listener about half a metre away,
+calculated in this run.
+
+11
+00:01:43.467 --> 00:01:53.667
+Each partial fades at its own rate. The
+prime's decay time is 0.687 seconds, from
+the assumed damping.
+
+12
+00:01:54.300 --> 00:02:02.820
+The sound leaves the bell's surface. Each
+partial is radiated by its own full-wave
+solution of the air around the bell.
+
+13
+00:02:03.733 --> 00:02:11.613
+At the resonator's mouth the sound peaks
+at 1.05 pascals, give or take 12 percent:
+the change on a coarser grid.
+
+14
+00:02:12.267 --> 00:02:23.707
+The Helmholtz resonator is tuned to the
+prime. With the cantilever acting back, it
+raises the pressure in its cavity 4.4
+times over that at its mouth.
+
+15
+00:02:24.433 --> 00:02:37.333
+In the cavity's back wall, the cantilever,
+retuned to 16.3 millimetres for the prime,
+rings up: its tip moves at most 0.590
+micrometres, drawn 2500 times larger.
+
+16
+00:02:37.967 --> 00:02:47.167
+Coupled, the resonator and the cantilever
+ring together at 740 and 804 hertz, either
+side of the prime; the bell's other
+partials barely move them.
+
+17
+00:02:47.933 --> 00:02:56.093
+Bending strains the piezoelectric layer,
+and the strain separates charge: up to
+57.5 millivolts across it.
+
+18
+00:02:56.733 --> 00:03:06.893
+In the resistor, the strike becomes a
+decaying voltage: 9.49 nanojoules in all,
+at up to 91.7 nanowatts.
+
+19
+00:03:07.533 --> 00:03:20.353
+Where does the clapper's 3.53 millijoules
+go? Most of it heats the bronze; 37
+microjoules leave as sound, and 9.49
+nanojoules reach the load.
+
+20
+00:03:22.100 --> 00:03:27.180
+Over four seconds the cantilever's ledger
+fills, and the balance holds at every
+instant.
+
+21
+00:03:28.167 --> 00:03:37.567
+Without the resonator the load would get
+20 times less; with the original 30
+millimetre cantilever, not tuned to the
+bell, about 70 times less.
+
+22
+00:03:38.200 --> 00:03:47.920
+In summary: one strike of 3.53 millijoules
+puts 9.49 nanojoules into the load,
+through a ledger that closes at every
+stage.
+
+23
+00:03:48.767 --> 00:03:58.047
+The limits: an illustrative bell with
+assumed damping, air that does not act
+back on it, a lumped resonator and a
+reduced-order cantilever.
+
+24
+00:03:58.767 --> 00:04:05.767
+Every value here, and the sound you heard,
+was calculated in this run, from a project
+you can open and change.
+

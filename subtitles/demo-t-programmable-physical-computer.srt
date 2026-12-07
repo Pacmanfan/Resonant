@@ -1,0 +1,275 @@
+1
+00:00:00,033 --> 00:00:15,773
+Can a material that changes its stiffness
+on command change what a network of air
+cavities computes? This demonstration
+follows one computation through a small
+acoustic network whose coupling is
+programmed by a piezoelectric material.
+
+2
+00:00:16,433 --> 00:00:24,173
+First the task, stated without any device:
+a band-pass filter, its centre, its
+bandwidth and how close the result must
+be.
+
+3
+00:00:24,800 --> 00:00:43,280
+An open Helmholtz resonator, driven by a
+loudspeaker at its mouth, and a closed
+cavity, joined by a rigid piston in the
+wall between them. The piston rides on a
+suspension of two thin piezoelectric
+strips. Microphones read both cavities.
+
+4
+00:00:43,900 --> 00:00:53,320
+In the model the neck and the piston are
+masses of air and metal, the cavities and
+the suspension are springs; the strips'
+stiffness comes from their material state.
+
+5
+00:00:53,933 --> 00:01:01,953
+The information: the value 0.8, carried by
+the loudspeaker's pressure amplitude on a
+carrier at the band's centre.
+
+6
+00:01:02,567 --> 00:01:08,347
+This is the waveform the encoding makes of
+the value at the mouth.
+
+7
+00:01:08,967 --> 00:01:15,027
+The excitation that drives the network: a
+tone at the band's centre on the
+loudspeaker.
+
+8
+00:01:15,633 --> 00:01:19,693
+The drive the network receives.
+
+9
+00:01:20,300 --> 00:01:35,560
+Now the material. Each strip's electrodes
+are left open, so its charge cannot flow
+and the layer resists stretching more. Its
+state, its modulus and the suspension's
+stiffness follow, stage by stage.
+
+10
+00:01:36,167 --> 00:01:47,267
+The control of each strip: an open shunt
+across its electrodes. A passive shunt
+applies no field; it sets the electrical
+boundary of the layer.
+
+11
+00:01:47,867 --> 00:01:52,887
+Each strip's effective modulus, computed
+from its state: the open circuit stiffens
+it.
+
+12
+00:01:53,500 --> 00:01:58,920
+The two strips together give the piston's
+suspension its stiffness.
+
+13
+00:01:59,533 --> 00:02:13,113
+How the loudspeaker's pressure reaches the
+closed cavity: through the resonator's
+neck and the piston, whose mass and
+programmed suspension resonate together.
+The transfer shows a sharp band where they
+do.
+
+14
+00:02:13,733 --> 00:02:21,173
+The response of the closed cavity per
+pascal at the mouth: one narrow band, set
+by the piston and its suspension.
+
+15
+00:02:21,800 --> 00:02:28,060
+The operation itself: the network filters,
+and the result is compared with the
+band-pass the task asks for.
+
+16
+00:02:28,667 --> 00:02:34,527
+The realized band against the second-order
+band-pass of the requested centre and
+bandwidth.
+
+17
+00:02:35,133 --> 00:02:44,433
+Tones below, at and above the band were
+sent through the network in time; each is
+read from the closed cavity's pressure
+record after the network has settled.
+
+18
+00:02:45,033 --> 00:02:58,773
+Decoding reads each tone's amplitude from
+the record. The digital reference is the
+band-pass of the same tones computed
+numerically: the centre tone passes, the
+others are rejected, in both.
+
+19
+00:02:59,400 --> 00:03:06,720
+The difference between the realized filter
+and the digital reference, frequency by
+frequency.
+
+20
+00:03:07,333 --> 00:03:18,053
+Now the strips' electrodes are
+short-circuited. Nothing moves and nothing
+is rebuilt: only the electrical connection
+changes, and with it the material's
+stiffness.
+
+21
+00:03:18,667 --> 00:03:25,287
+The short circuit lets the charge flow,
+and each strip's modulus falls by the
+piezoelectric coupling.
+
+22
+00:03:25,900 --> 00:03:38,280
+The same network, the same loudspeaker,
+the same request: the band the closed
+cavity receives has moved down. The
+network now selects a different band, and
+no longer the one the task asks for.
+
+23
+00:03:38,900 --> 00:03:44,680
+The realized band now sits below the
+requested one: the material state chose
+the operation.
+
+24
+00:03:45,300 --> 00:03:52,580
+Against the requested band the error is
+now large: the short-circuited network
+performs a different filter.
+
+25
+00:03:53,200 --> 00:04:02,200
+Both strips open, one open and one
+shorted, both shorted: three material
+states of one structure, three bands, one
+of which the task asks for.
+
+26
+00:04:02,800 --> 00:04:08,240
+Each material state's band centre: the
+strips' shunts step the band down.
+
+27
+00:04:08,867 --> 00:04:14,347
+Against the stated tolerance, only the
+state that the task was designed for
+realizes it.
+
+28
+00:04:14,967 --> 00:04:27,527
+Finally the analysis: the accuracy of each
+state against the reference, the spread
+under manufacturing tolerances of the
+piston, the energy inside a stated system
+boundary, and the numerical integrity of
+each model.
+
+29
+00:04:28,133 --> 00:04:40,273
+A material state changed what an acoustic
+network computes. Everything you saw is
+computed and labelled so; this network is
+a design, not hardware.
+
+30
+00:04:40,933 --> 00:04:48,573
+The results, with the design's content key
+and every configuration's material state,
+are written next to the run's manifest.
+
+31
+00:04:49,233 --> 00:05:02,693
+Now PAPN-1, the reference network of this
+programme: two open resonators driven by
+loudspeakers, three closed cavities, two
+necks, and two pistons whose suspensions
+are strips of the same shunted material.
+
+32
+00:05:03,433 --> 00:05:15,693
+Its own geometry in the full-wave solver:
+every cell of air, every wall, and each
+piston a disk of cells on its suspension.
+A tone at the open state's band plays at
+mouth one.
+
+33
+00:05:16,300 --> 00:05:32,940
+With the strips open, piston one's band
+holds the tone and the piston rings with
+it. The field shows the tone filling
+resonator one and the cavity it feeds; the
+combining cavity is too quiet for this
+scale and has its own view.
+
+34
+00:05:33,567 --> 00:05:39,727
+Piston one's displacement in the full
+wave: it builds up through the tone and
+rings on after it.
+
+35
+00:05:40,333 --> 00:05:48,193
+The combining cavity's pressure from the
+full wave, solid, and from the lumped
+network driven by the same source, dashed.
+
+36
+00:05:48,800 --> 00:05:57,360
+Now every strip short-circuited, and the
+same tone again. Only the electrical
+connection of the strips has changed.
+
+37
+00:05:57,967 --> 00:06:11,027
+Shorted, the strips are softer and the
+piston's band lies below the tone: the
+piston follows it far less. Near the
+source the field looks the same; the
+difference is in the piston and the
+combining cavity, shown next.
+
+38
+00:06:11,633 --> 00:06:18,293
+Piston one's displacement, on the same
+scale of time: driven off its band, it
+moves far less.
+
+39
+00:06:18,900 --> 00:06:27,380
+And the combining cavity, full wave
+against the lumped network: the material
+state selected the band in the network's
+own geometry too.
+
+40
+00:06:28,133 --> 00:06:45,833
+Open strips: one band. Shorted strips:
+another - in the lumped network and in the
+reference network's full-wave geometry.
+The material state programmed a physical
+network's operation. All simulated;
+nothing measured.
+

@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:14.013
+The energy ledger. A layer of food lies in
+a microwave beam. Where does the beam's
+energy go, and is every joule accounted
+for? Everything here is calculated,
+nothing is measured.
+
+2
+00:00:14.733 --> 00:00:28.513
+The system: a food layer a finger thick,
+seen edge-on. A plane microwave wave
+arrives from below. The food's
+permittivity and losses, and the air
+cooling both faces, are in the project.
+
+3
+00:00:29.133 --> 00:00:39.993
+First, the inputs. Over five minutes of
+heating, only one source of energy enters
+the system: the incident wave, the band on
+the left of the flow diagram.
+
+4
+00:00:40.633 --> 00:00:52.953
+Stored energy. The colours show the energy
+the wave holds in its fields: about as
+much inside the food as in front of it,
+and very little behind it, where only the
+transmitted wave remains.
+
+5
+00:00:53.567 --> 00:01:02.947
+The food stores energy too, as heat. Over
+the five minutes the stored heat keeps
+growing as the food warms.
+
+6
+00:01:03.600 --> 00:01:17.700
+Energy transfer. The arrows are the net
+flow of the wave's energy. The dots carry
+it at the speed the energy itself travels:
+slower inside the food, at the speed of
+light behind it.
+
+7
+00:01:18.300 --> 00:01:25.240
+Played slowed down billions of times, the
+energy streams into the food and only a
+trickle leaves the far side.
+
+8
+00:01:25.900 --> 00:01:39.360
+Conversion. The colours now show where,
+and how strongly, the food turns the
+wave's energy into heat: dielectric loss,
+the field working against the food's polar
+molecules.
+
+9
+00:01:40.000 --> 00:01:53.340
+Dissipation. The absorbed energy is now
+heat. It flows from the warm middle
+towards both faces, and leaves the food
+there by convection to the air.
+
+10
+00:01:53.967 --> 00:02:02.207
+In the books, convection at both faces is
+the heat's way out, and the reflected and
+transmitted waves are the beam's.
+
+11
+00:02:02.867 --> 00:02:18.107
+The ledger. The wave brings energy in;
+reflection, transmission and convection
+carry it out; what remains is stored as
+heat. Every band's width is a calculated
+amount.
+
+12
+00:02:18.767 --> 00:02:28.027
+Input against output. At every moment,
+what has come in equals what has gone out
+plus what is stored: the two curves lie on
+top of each other.
+
+13
+00:02:28.667 --> 00:02:40.087
+The residuals. What the energy ledger
+leaves unexplained lies within the
+numerical errors the solvers state: no
+energy is missing, and none is invented.
+
+14
+00:02:40.700 --> 00:02:48.940
+Every junction is checked on its own: what
+the wave gives up is what the heat
+receives, and each part balances its own
+books, within its stated tolerance.
+
+15
+00:02:49.600 --> 00:02:59.580
+Every joule is accounted for: in, stored
+and out, and every join between them, each
+within its stated tolerance. All of it
+calculated, none of it measured.
+
