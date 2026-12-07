@@ -1,0 +1,96 @@
+{
+  "request_id": "REQ-CHAT-20261207-001",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-07T11:08:00-05:00",
+  "created_utc": "2026-12-07T16:08:00+00:00",
+  "id_date": "2026-12-07",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Change Resonant's own licence to the LGPL: the owner said \"we're going to make this LGPL license\" (2026-12-07), replacing the MIT decision of 2026-11-28. Record the decision, the licence texts and every place that names the licence.",
+  "file": "requests/inbox/2026-12-07-change-resonant-s-own-licence--req-chat-20261207-001.md",
+  "attachments": [],
+  "context": "Owner decision in chat on 2026-12-07 together with: No one asked for Fedora - build a release to post on github for Ubuntu.",
+  "text_sha256": "b920757638ddb5f4f84688c1707f618ba9f6da9a6fb2070ed7eabb3b6e9852b7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000312"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T16:47:10.177077+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000312",
+        "at": "2026-12-07T16:47:09.958152+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1941cde587d2380ac7c529eaa4b33a4de00897edf96da9e444f907993c876160",
+        "test_runs": [
+          "20261207T112110-2857818"
+        ]
+      }
+    ]
+  }
+}
