@@ -134,7 +134,8 @@ export RESONANT_NARRATION_COMMAND='<program> <arguments with {batch}>'
 ```
 
 - `{text}` is one narration and `{out}` the WAV file to write; `{batch}` is a
-  file with `<out file><TAB><text>` per line.
+  file with `<out file><TAB><text>` per line, written in the run's folder (runs at
+  the same time each have their own).
 - The command line is split into words (quotes group words) and run without a
   shell: the narration text is passed as it is and never interpreted.
 - Each line an engine has spoken is kept in the user's cache folder (or
@@ -154,10 +155,23 @@ export RESONANT_NARRATION_COMMAND='python3 tools/narration/xtts_voice.py --model
 
 It needs Python 3 with the Coqui `TTS` package, NumPy and an installed model;
 Resonant installs none of them. It speaks one line at a time (an 8 GB GPU is
-enough), trims the silence XTTS puts before a sentence, can apply a text
-filter (`--text-filter`) and can run a further command on every clip
-(`--post-command "<program> {in} {out}"`), which is where a voice-conversion
-stage is chained. XTTS v2 models are under the Coqui Public Model License,
+enough) and trims the silence XTTS puts before a sentence. It can also:
+- apply a text filter (`--text-filter`);
+- run a further command on every clip (`--post-command "<program> {in} {out}"`);
+- run one command on all of a run's clips (`--post-batch-command "<program>
+  {indir} {outdir}"`).
+
+The last two are where a voice-conversion stage is chained. The batch form starts the
+conversion model once, after the speech model has released the GPU.
+`--post-batch-pad <seconds>` adds silence before and after each clip for the
+conversion and cuts it off again. Without it, a conversion model can blur a clip's
+first or last word.
+
+Parallel recordings can share one GPU by taking turns: start the command under
+`flock <lock file>`.
+
+The demonstration videos are narrated by the owner's fine-tuned XTTS v2 voice
+through an RVC voice-conversion model (`DEMO_VIDEOS.md`). XTTS v2 models are under the Coqui Public Model License,
 which allows non-commercial use only: that licence is a condition of using
 this engine, and what it speaks may be published only within it.
 

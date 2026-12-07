@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000282",
+ "runs": [
+  {
+   "at": "2026-12-07T01:20:22.449326+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000282",
+   "request": "2026-12-06-i-want-to-rerender-all-the-dem-req-chat-20261206-011.md",
+   "request_id": "REQ-CHAT-20261206-011",
+   "request_fingerprint": "34fbfce6c109cf4cb32371d54234e1390602b541b2c6756d316456b9d3b60567",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "scripts/tests/test_record_videos.py",
+    "scripts/tests/test_video_gallery.py",
+    "scripts/tests/test_xtts_voice.py",
+    "src/app/DemoController.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tools/demo/record_videos.py",
+    "tools/demo/video_gallery.py",
+    "tools/narration/xtts_voice.py"
+   ],
+   "test_runs": [
+    "20261206T200347-3553214"
+   ],
+   "evidence": [
+    "VER-000301"
+   ],
+   "head": "95467cbcd5f5d3b0318750b41e01df8171755c61",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

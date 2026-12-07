@@ -20,6 +20,25 @@ demonstration, `runs/<demonstration>-<UTC time>/`:
 `dist/demo-videos/INDEX.md` and `index.json` list them (`tools/demo/record_videos.py
 --reindex` writes them again from the run folders).
 
+**Published copies** (REQ-CHAT-20261206-011), for watching without a checkout:
+- the gallery, <https://pacmanfan.github.io/Resonant/>: GitHub Pages from the
+  branch `gh-pages`, which holds only the page, the thumbnails and the subtitles
+  (SubRip and WebVTT); the page plays each video in the browser, with subtitles;
+- the videos, as the assets of the release
+  [`demo-videos-2026-12-06`](https://github.com/Pacmanfan/Resonant/releases/tag/demo-videos-2026-12-06),
+  `<demonstration>.mp4`, with `SHA256SUMS.txt`. They are not in the
+  repository's history: they would make every clone 0.5 GB larger.
+
+`tools/demo/video_gallery.py` writes the gallery from `dist/demo-videos/index.json`. Run
+without `--site`, it writes the local page, `dist/demo-videos/index.html`, which plays the
+run folders' own files. With `--site <folder> --video-base <the release's download URL>
+--repo-url <the repository>`, it writes the published page into `<folder>`, with the
+thumbnails and subtitles beside it. That folder is the content of the `gh-pages` branch:
+it was committed as the branch's only content and pushed. The release was made with
+`gh release create demo-videos-2026-12-06 <the 23 MP4 files> SHA256SUMS.txt`. Pages
+publishes the branch `gh-pages` (`/`), on 2026-12-07 at 00:35 UTC. Before that, the
+repository's Pages was set to a GitHub Actions workflow that had never deployed anything.
+
 ## How they were recorded
 
 ```bash
@@ -31,9 +50,20 @@ python3 tools/demo/record_videos.py --resonant build/debug/src/main/resonant \
   factor 20 (`medium`), 4 x antialiasing, the frame clock (every frame
   rendered, however long it takes), the whole window (the workspace
   composition: the panels a step shows are in the picture).
-- **Voice**: synthesized by `espeak-ng`; the narration is also on screen.
-- **Build**: the Debug build of the commit checked out in the recording
-  checkout when each recording started (the table's last column), under Xvfb.
+- **Voice**: the owner's voice, synthesized: a Coqui XTTS v2 model
+  fine-tuned on the owner's narration ("Steve"), passed through an RVC
+  voice-conversion model (`steve_rvc_30e.pth`; index rate 0, protect 0.33,
+  pitch by crepe, 0.5 s of padding). It is generated speech, not a live
+  recording; the narration is also on screen. Each run's manifest names the
+  engine (`steve-xtts-v2-rvc30`) of every step, and every step was checked to
+  be spoken by it. The engine, its models and its set-up stay outside the
+  repository (`DEMO_STANDARD.md`, "Voice"). XTTS v2 and models derived from it
+  are under the Coqui Public Model License: non-commercial use only. The
+  first recordings (before 2026-12-06 18:00 UTC) used `espeak-ng`.
+- **Build**: Debug builds of the `track/p30-demo` worktree on 2026-12-06,
+  between commits `07245cc2` (when the recordings began, 18:10 UTC) and
+  `fd4456de` (the build of 21:31 UTC that recorded E, F, J, K and L), with
+  this request's recorder changes; under Xvfb.
 - **Checked**: each video by the application with `ffprobe` (codec, size,
   rate, length, the sound track's length against the picture's, the frame
   count against the plan's); a recording without that check is not listed as
@@ -41,31 +71,31 @@ python3 tools/demo/record_videos.py --resonant build/debug/src/main/resonant \
 
 ## The set
 
-| Demonstration | Length | Size | SHA-256 (start) | Recorded (UTC) | Commit |
-|---|---|---|---|---|---|
-| A. Resonant overview | 1 min 23 s | 6.3 MB | `bf8ca97bae535899` | 2026-12-06 06:33 | `a5c18d95` |
-| B. Acoustic focusing | 1 min 19 s | 5.4 MB | `0f0d7d093246a7c9` | 2026-12-06 06:31 | `a5c18d95` |
-| C. Passive acoustic focusing | 50 s | 5.7 MB | `14cd9cf1dda7790a` | 2026-12-06 06:28 | `a5c18d95` |
-| D. Mechanical resonance | 51 s | 5.9 MB | `1d6c6134bafd27c4` | 2026-12-06 06:27 | `a5c18d95` |
-| E. RF antenna engineering | 1 min 01 s | 8.1 MB | `0abe37533f79578e` | 2026-12-06 12:51 | `1042751a` |
-| F. Inverse design | 58 s | 4.5 MB | `e80e492ed170105a` | 2026-12-06 12:50 | `1042751a` |
-| G. Experimental correlation | 2 min 35 s | 8.4 MB | `27456e8db22b37d3` | 2026-12-06 06:49 | `a5c18d95` |
-| H. Python automation | 39 s | 2.3 MB | `73d9d11b871feceb` | 2026-12-06 06:38 | `a5c18d95` |
-| I. The Electric Bell | 4 min 13 s | 23.5 MB | `721049a1e0e0d75a` | 2026-12-06 07:19 | `a5c18d95` |
-| J. The Energy-Focusing Metamaterial | 6 min 25 s | 34.3 MB | `076dde4aacc2aafc` | 2026-12-06 08:03 | `a5c18d95` |
-| K. Architected Matter | 8 min 49 s | 25.5 MB | `f2922e97ecf10ee4` | 2026-12-06 07:46 | `a5c18d95` |
-| L. From Experiment to Model | 3 min 11 s | 10.5 MB | `77fe265d9c771e84` | 2026-12-06 07:13 | `1fb877dd` |
-| M. The Energy Ledger | 2 min 49 s | 8.1 MB | `c9bad954c320f268` | 2026-12-06 07:28 | `1fb877dd` |
-| N. The Resonant Pendulum | 3 min 18 s | 105.7 MB | `1cccfe3dad69d040` | 2026-12-06 07:54 | `1fb877dd` |
-| O. The Resonant Energy Harvester | 3 min 19 s | 10.3 MB | `3e83c1033ba3c074` | 2026-12-06 13:55 | `fc174ff6` |
-| P. The Adaptive Resonator | 2 min 54 s | 10.4 MB | `8cf101785864c088` | 2026-12-06 08:08 | `1fb877dd` |
-| Q. Matter That Reconfigures | 3 min 42 s | 14.4 MB | `75e5cd774ceb129b` | 2026-12-06 08:13 | `1fb877dd` |
-| R. Computing With Waves | 4 min 55 s | 15.3 MB | `e8c02ab4e3b958ab` | 2026-12-06 13:12 | `1042751a` |
-| S. A Material That Changes Its Mind | 4 min 01 s | 13.1 MB | `6a822d57369009f0` | 2026-12-06 09:54 | `8ce29316` |
-| T. The Programmable Physical Computer | 6 min 47 s | 25.9 MB | `39da8fff0228b3ac` | 2026-12-06 13:23 | `1042751a` |
-| U. A Cooperative Physical Network | 3 min 03 s | 10.9 MB | `4674c97596f28077` | 2026-12-06 13:19 | `1042751a` |
-| V. The Living Wave Engine | 2 min 49 s | 50.1 MB | `645a603fa4e053f2` | 2026-12-06 09:23 | `1fb877dd` |
-| W. The Vibrational Matter Fabricator | 3 min 25 s | 94.5 MB | `e9137bfb1cdf6366` | 2026-12-06 09:56 | `8ce29316` |
+| Demonstration | Length | Size | SHA-256 (start) | Recorded (UTC) |
+|---|---|---|---|---|
+| A. Resonant overview | 1 min 26 s | 6.6 MB | `98eefabf45e9c845` | 2026-12-06 18:23 |
+| B. Acoustic focusing | 1 min 20 s | 5.3 MB | `b894e8d91903c4e2` | 2026-12-06 18:25 |
+| C. Passive acoustic focusing | 55 s | 6.5 MB | `d39fa57c96b386f3` | 2026-12-06 18:20 |
+| D. Mechanical resonance | 55 s | 6.4 MB | `02a65179172a4c78` | 2026-12-06 18:28 |
+| E. RF antenna engineering | 1 min 04 s | 8.2 MB | `46099d3a26b7bf09` | 2026-12-06 21:39 |
+| F. Inverse design | 1 min 11 s | 5.3 MB | `65039d5e77a8f46d` | 2026-12-06 21:38 |
+| G. Experimental correlation | 2 min 41 s | 9.0 MB | `5985c126e6d69d19` | 2026-12-06 18:40 |
+| H. Python automation | 40 s | 2.4 MB | `f9765689e4fdec9b` | 2026-12-06 18:30 |
+| I. The Electric Bell | 4 min 12 s | 24.6 MB | `6e45a35e433309e8` | 2026-12-06 19:00 |
+| J. The Energy-Focusing Metamaterial | 6 min 37 s | 35.4 MB | `6596b8e4cafca4b5` | 2026-12-06 22:55 |
+| K. Architected Matter | 9 min 04 s | 27.1 MB | `9a2405a465f6ed81` | 2026-12-06 22:48 |
+| L. From Experiment to Model | 3 min 24 s | 11.4 MB | `da2018952445a0c9` | 2026-12-06 23:06 |
+| M. The Energy Ledger | 3 min 01 s | 8.8 MB | `d42bdbe64e1af455` | 2026-12-06 18:49 |
+| N. The Resonant Pendulum | 3 min 19 s | 105.4 MB | `c513eb515ba096e4` | 2026-12-06 19:06 |
+| O. The Resonant Energy Harvester | 3 min 28 s | 10.8 MB | `105fc333d23321df` | 2026-12-06 19:07 |
+| P. The Adaptive Resonator | 3 min 10 s | 11.7 MB | `3511927f741c6420` | 2026-12-06 19:21 |
+| Q. Matter That Reconfigures | 3 min 41 s | 14.6 MB | `0761c1ceebd11da6` | 2026-12-06 19:32 |
+| R. Computing With Waves | 4 min 55 s | 16.2 MB | `5df41909a31635fa` | 2026-12-06 19:55 |
+| S. A Material That Changes Its Mind | 3 min 58 s | 13.0 MB | `70c438b456a7cdd2` | 2026-12-06 20:05 |
+| T. The Programmable Physical Computer | 6 min 47 s | 26.3 MB | `11a828e5bc1a854e` | 2026-12-06 20:39 |
+| U. A Cooperative Physical Network | 2 min 50 s | 10.2 MB | `5c93f2a643a2b11d` | 2026-12-06 20:26 |
+| V. The Living Wave Engine | 2 min 47 s | 50.4 MB | `7ffbddd3302a0555` | 2026-12-06 21:02 |
+| W. The Vibrational Matter Fabricator | 3 min 27 s | 95.1 MB | `cc994577f40202d4` | 2026-12-06 21:02 |
 
 ## What recording them found
 
@@ -88,7 +118,23 @@ python3 tools/demo/record_videos.py --resonant build/debug/src/main/resonant \
   incident wave's plane widened it and the wall hid the device, so no frame
   showed the resonator or the cantilever. It now opens on the device from
   below the wall (RES-REH-045).
-- **Limits.** The voice is synthetic. The workspace composition shows the
+- **Intelligibility.** Every narration clip of the 23 recordings (423 clips) was
+  transcribed with Whisper and compared, word by word, with the line it was given:
+
+  | Word match | Clips |
+  |---|---|
+  | 0.95 or better | 49 % |
+  | 0.90 or better | 75 % |
+  | 0.85 or better | 87 % |
+  | 0.75 or better | 98 % |
+
+  Most of the difference is how the transcript is written ("two" heard as "2",
+  possessives, punctuation). A few words are spoken unclearly: "graded" heard as
+  "grated" (K), "shunts" as "shots" and "mouth" as "mouse" (T), the first or last
+  word of a few clips (E, K). The engine is deterministic: recording a clip again
+  gives the same sound, so such a line is corrected by rewording it, not by
+  recording again. The narration is also on screen and in the subtitles.
+- **Limits.** The voice is synthetic (above). The workspace composition shows the
   application as it is used, panels included; a demonstration whose steps do
   not frame its subject shows it small (C's field plane is seen at an
   angle). Demonstration G is partial (no antenna model).

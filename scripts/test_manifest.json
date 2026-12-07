@@ -165,7 +165,9 @@
     "scripts/**",
     "devsys.json",
     "docs/process/historical-id-collisions.md",
-    "tools/panel/**"
+    "tools/panel/**",
+    "tools/narration/**",
+    "tools/demo/**"
    ],
    "groups": {
     "unit": {

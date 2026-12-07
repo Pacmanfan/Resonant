@@ -34,7 +34,7 @@ resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
 | Program | For | Without it |
 |---|---|---|
 | `ffmpeg` (with libx264 and AAC) | assembling the video | the frames and clips are kept, the manifest says why, the command fails |
-| a voice command (`RESONANT_NARRATION_COMMAND`) | the narration's voice | `espeak-ng` is used |
+| a voice command (`RESONANT_NARRATION_COMMAND`) | the narration's voice (the bundled set's: `DEMO_VIDEOS.md`) | `espeak-ng` is used |
 | `espeak-ng` | a fallback voice | the narration is shown on screen only |
 | `aplay`, `paplay`, `pw-play` or `ffplay` | live voice in a walk-through | the overlay says it is not spoken |
 

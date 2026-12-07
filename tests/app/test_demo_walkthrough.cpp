@@ -562,6 +562,7 @@ TEST_F(DemoWalkthroughTest, AConfiguredVoiceCommandSpeaksEachLineOnceAndIsNamedI
                "clip=$1; log=$2; shift 2\n"
                "if [ \"$1\" = line ]; then echo \"$2\" >> \"$log\"; case \"$2\" in *refuse*) exit 3;; esac; cp \"$clip\" \"$3\"; exit 0; fi\n"
                "tab=$(printf '\\t')\n"
+               "echo \"$2\" >> \"$log.lists\"\n"
                "while IFS=\"$tab\" read -r out text; do echo \"$text\" >> \"$log\"; cp \"$clip\" \"$out\"; done < \"$2\"\n";
     }
     const auto spoken = [&] {
@@ -619,6 +620,17 @@ TEST_F(DemoWalkthroughTest, AConfiguredVoiceCommandSpeaksEachLineOnceAndIsNamedI
     ASSERT_TRUE(demos().start(more));
     ASSERT_TRUE(waitUntil([&] { return third.count() == 1; }, 60000));
     EXPECT_EQ(spoken().mid(2), (QStringList{QStringLiteral("A third line."), QStringLiteral("A fourth line.")}));  // only the new ones
+    // The list of lines was the run's own, in its folder, not in the cache that runs at the same time
+    // share; it is removed once spoken.
+    {
+        QFile lists(log + QStringLiteral(".lists"));
+        ASSERT_TRUE(lists.open(QIODevice::ReadOnly));
+        const QStringList used = QString::fromUtf8(lists.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        ASSERT_EQ(used.size(), 1);
+        EXPECT_TRUE(used[0].startsWith(runFolder() + QLatin1Char('/'))) << used[0].toStdString();
+        EXPECT_FALSE(used[0].startsWith(cache_.path()));
+        EXPECT_FALSE(QFile::exists(used[0]));
+    }
     j = manifest();
     for (int k = 0; k < 3; ++k)
         EXPECT_EQ(j["steps"][k]["narration"]["engine"], "stand-in-voice") << k;

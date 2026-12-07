@@ -5007,7 +5007,11 @@ void DemoController::prepareNarration()
     if (!toSpeak.isEmpty()) {
         logInfo("demo", "narration: " + std::to_string(toSpeak.size()) + " line(s) to be spoken by the voice engine '" + tools.voiceEngine + "'");
         if (voiceCommandIsBatch(tools.voiceCommand)) {
-            if (Status s = voicePlayer_->speakBatchWithCommand(toSpeak, cache.absoluteFilePath(QStringLiteral("lines-to-speak.tsv"))); !s)
+            // The list goes into this run's own folder: runs at the same time share the cache, and a
+            // list there would be overwritten (and removed) by another run's (REQ-CHAT-20261206-011).
+            const QString list = QDir(runDirectory_).absoluteFilePath(QStringLiteral("narration/lines-to-speak.tsv"));
+            QDir().mkpath(QFileInfo(list).absolutePath());
+            if (Status s = voicePlayer_->speakBatchWithCommand(toSpeak, list); !s)
                 commandFailure = qs(s.message());
         } else
             for (const auto& line : toSpeak)

@@ -517,8 +517,10 @@ The voice of a narration comes from the first source that applies:
 4. no audio: the narration is shown on screen only.
 
 - **Voice command.** A command line with `{text}` and `{out}`, or `{batch}`
-  for a list of lines, run without a shell. The engine, its model and what it
-  speaks stay outside the repository.
+  for a list of lines, run without a shell. The list is written in the run's
+  own folder, so runs at the same time never share one; it is removed once
+  spoken (REQ-CHAT-20261206-011). The engine, its model and what it speaks
+  stay outside the repository.
 - **Cache.** A line a configured engine has spoken is kept by engine and text
   in the user's cache folder and is not synthesized again.
 - **Manifest.** Each step states the source, the engine's name (never a path),
@@ -742,6 +744,17 @@ status (recorded, failed with the log's reason, not recorded), length, size,
 SHA-256 and folder; a demonstration not named keeps its earlier row. The
 recorded set is listed in `docs/demos/DEMO_VIDEOS.md`.
 *Verification:* `python/tests/test_record_videos.py`; `docs/demos/DEMO_VIDEOS.md`.
+
+*Amended 2026-12-07 (REQ-CHAT-20261206-011): the gallery and the published copies.*
+`tools/demo/video_gallery.py` writes a page from `index.json` that plays every
+recorded video with its description, thumbnail and subtitles (SubRip and
+WebVTT); a demonstration not recorded is shown as such. The local page plays
+the run folders' files. The published page plays the videos from a release of
+the repository (the MP4 files and their SHA-256 sums as its assets, never in
+the history) and is served by GitHub Pages from the branch `gh-pages`, which
+holds only the page, the thumbnails and the subtitles. `README.md` links the
+gallery and the release.
+*Verification:* `scripts/tests/test_video_gallery.py`; `docs/demos/DEMO_VIDEOS.md` ("Published copies").
 
 ### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
 

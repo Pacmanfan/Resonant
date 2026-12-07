@@ -48,11 +48,15 @@ def catalog(profiles: Path = PROFILES) -> list[dict]:
     return out
 
 
+def display_taken(n: int) -> bool:
+    """An X server holds display n (its lock file or its socket exists)."""
+    return os.path.exists(f"/tmp/.X{n}-lock") or os.path.exists(f"/tmp/.X11-unix/X{n}")
+
+
 def free_displays(count: int, first: int = 300, taken=None) -> list[int]:
     """Display numbers no X server holds (no lock file, no socket), from `first` up."""
     if taken is None:
-        def taken(n: int) -> bool:
-            return os.path.exists(f"/tmp/.X{n}-lock") or os.path.exists(f"/tmp/.X11-unix/X{n}")
+        taken = display_taken
     out, n = [], first
     while len(out) < count and n < first + 1000:
         if not taken(n):
@@ -217,16 +221,29 @@ def main(argv=None) -> int:
         previous = {r["id"]: r for r in json.loads((output / "index.json").read_text(encoding="utf-8"))["videos"]
                     if r.get("status") != "not recorded"}
     rows, lock = dict(previous), threading.Lock()
-    free = list(displays)
+    in_use: set[int] = set()
 
     def one(demo: dict) -> dict:
-        with lock:
-            display = free.pop()
-        try:
-            row = record(args.resonant, demo, output, args.profile, display, args.keep_frames, args.nice)
-        finally:
+        # A display is chosen when each recording starts, not once for the whole run: other programs
+        # (test runs) start and stop X servers meanwhile, and one may have taken a number this run used
+        # before. If the X server still fails to start (another program took the number at the same
+        # moment), the recording is started again on another display (REQ-CHAT-20261206-011).
+        for attempt in range(3):
             with lock:
-                free.append(display)
+                display = None if args.display == "current" else \
+                    free_displays(1, taken=lambda n: n in in_use or display_taken(n))[0]
+                if display is not None:
+                    in_use.add(display)
+            try:
+                row = record(args.resonant, demo, output, args.profile, display, args.keep_frames, args.nice)
+            finally:
+                with lock:
+                    in_use.discard(display)
+            log = (output / "logs" / f"{demo['id']}.log").read_text(encoding="utf-8", errors="replace")
+            if row["status"] == "recorded" or "Xvfb failed to start" not in log:
+                break
+            print(f"{demo['id']}: the X server on display {display} did not start; trying another", flush=True)
+            time.sleep(2)
         with lock:
             rows[demo["id"]] = row
             write_index(output, rows, demos)
