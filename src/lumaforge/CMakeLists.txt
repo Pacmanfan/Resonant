@@ -26,11 +26,25 @@ target_link_libraries(resonant_lumaforge_app
     PUBLIC resonant_lumaforge_model resonant_render resonant_core Qt6::Widgets Qt6::OpenGLWidgets
     PRIVATE resonant_warnings)
 
+# resonant_lumaforge_automation: LumaForgeService through RESONANT's automation server
+# (REQ-CHAT-20261206-020), when the automation API is built.
+if(RESONANT_HAVE_AUTOMATION_API)
+    file(GLOB LUMAFORGE_AUTOMATION_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/automation/*.cpp)
+    file(GLOB LUMAFORGE_AUTOMATION_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/automation/*.h)
+    add_library(resonant_lumaforge_automation STATIC ${LUMAFORGE_AUTOMATION_SOURCES} ${LUMAFORGE_AUTOMATION_HEADERS})
+    set_target_properties(resonant_lumaforge_automation PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+    target_include_directories(resonant_lumaforge_automation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/automation)
+    target_link_libraries(resonant_lumaforge_automation PUBLIC resonant_lumaforge_model resonant_automation_api PRIVATE resonant_warnings)
+endif()
+
 add_executable(lumaforge ${CMAKE_CURRENT_SOURCE_DIR}/main/main.cpp)
 target_link_libraries(lumaforge PRIVATE resonant_lumaforge_app resonant_warnings)
-if(NOT RESONANT_BUNDLE_LAYOUT)
-    # The Linux bundle of LumaForge is its own release step (LumaForge phase 8).
-    install(TARGETS lumaforge RUNTIME DESTINATION bin)
-    install(DIRECTORY ${CMAKE_SOURCE_DIR}/examples/lumaforge/ DESTINATION share/lumaforge/examples)
-    install(DIRECTORY ${CMAKE_SOURCE_DIR}/docs/lumaforge/ DESTINATION share/lumaforge/docs)
+if(RESONANT_HAVE_AUTOMATION_API)
+    target_link_libraries(lumaforge PRIVATE resonant_lumaforge_automation)
 endif()
+# Installed and in the Linux bundle alike (RES-LUMA-023, REQ-CHAT-20261206-020): bin/lumaforge finds
+# its examples and its guide in ../share/lumaforge (LumaPaths); the bundle's ./lumaforge launcher
+# starts it.
+install(TARGETS lumaforge RUNTIME DESTINATION bin)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/examples/lumaforge/ DESTINATION share/lumaforge/examples)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/docs/lumaforge/ DESTINATION share/lumaforge/docs)

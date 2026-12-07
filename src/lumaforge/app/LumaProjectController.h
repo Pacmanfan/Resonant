@@ -42,6 +42,9 @@ public:
 
     // Calls an operation; on failure emits `failed` with the message and returns a null result.
     nlohmann::json call(const std::string& operation, const nlohmann::json& arguments = nlohmann::json::object());
+    // The same call with the service's whole reply ({"ok", "result" | "error"}): the automation
+    // transport serving this window (lumaforge --automation) keeps the error's code.
+    nlohmann::json reply(const std::string& operation, const nlohmann::json& arguments = nlohmann::json::object());
     QString lastError() const { return lastError_; }
 
     bool newProject(const QString& name = {});

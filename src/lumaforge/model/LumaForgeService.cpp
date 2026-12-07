@@ -4,6 +4,7 @@
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
 #include "DesignFeasibility.h"
+#include "ExampleBuilder.h"
 #include "LumaConditions.h"
 #include "LumaDesign.h"
 #include "LumaFabrication.h"
@@ -25,6 +26,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 
 namespace lumaforge {
 
@@ -245,8 +247,36 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
                                "{directory, formats?, baseName?, workflow?, options?, component?}", true},
         {"fabrication.exports", "the project's recorded exports of physical geometry", false},
         {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
+        {"examples.check", "check a finished example against its versioned expectation: its stored project complete and current, and "
+                           "with rebuild, made again from its recipe through the optical engine and compared {id, rebuild?}", false},
     };
     return list;
+}
+
+std::string operationAccess(const std::string& operation)
+{
+    static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
+                                                 "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
+                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set"};
+    static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
+                                                  "fabrication.generate", "examples.check"};
+    static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export"};
+    if (modify.count(operation))
+        return "modify";
+    if (execute.count(operation))
+        return "execute";
+    if (files.count(operation))
+        return "files";
+    return "read";
+}
+
+std::string requiredAccess(const std::string& operation, const json& arguments)
+{
+    if (arguments.is_object())
+        for (const char* key : {"path", "directory"})
+            if (const auto it = arguments.find(key); it != arguments.end() && it->is_string() && !it->get<std::string>().empty())
+                return "files";
+    return operationAccess(operation);
 }
 
 Result<json> LumaForgeService::recordStudy(const std::string& study, json summary)
@@ -345,7 +375,7 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
     if (op == "service.describe") {
         json list = json::array();
         for (const OperationInfo& o : operations())
-            list.push_back({{"name", o.name}, {"summary", o.summary}, {"mutating", o.mutating}});
+            list.push_back({{"name", o.name}, {"summary", o.summary}, {"mutating", o.mutating}, {"access", operationAccess(o.name)}});
         return {{"name", kLumaForgeName}, {"version", kLumaForgeVersion}, {"apiVersion", kServiceApiVersion}, {"operations", list}};
     }
     if (op == "choices.list")
@@ -635,6 +665,27 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         if (!catalog)
             fail("unavailable", catalog.message());
         return catalog.value().toJson();
+    }
+    if (op == "examples.check") {
+        const std::string id = stringArgument(args, "id");
+        if (examplesRoot_.empty())
+            fail("unavailable", "no example library is installed");
+        auto catalog = loadExampleCatalog(examplesRoot_);
+        if (!catalog)
+            fail("unavailable", catalog.message());
+        if (!catalog.value().find(id))
+            fail("not-found", "there is no example '" + id + "'");
+        fs::path rebuildInto;
+        if (args.value("rebuild", false)) {
+            std::error_code ec;
+            rebuildInto = fs::temp_directory_path(ec) / ("lumaforge-check-" + id + "-" + resonant::Id::generate().str());
+        }
+        const ExampleCheck check = checkExample(catalog.value(), id, rebuildInto);
+        if (!rebuildInto.empty()) {
+            std::error_code ec;
+            fs::remove_all(rebuildInto, ec);
+        }
+        return check.toJson();
     }
     if (op == "examples.open") {
         const std::string id = stringArgument(args, "id");

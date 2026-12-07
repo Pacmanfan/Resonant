@@ -68,7 +68,9 @@ includes a C++ gRPC header):
 the LumaForge rules of ADR-000337:
 
     src/lumaforge     includes nothing from src/app or src/hardware; its model
-                      (src/lumaforge/model) includes no Qt, OpenGL or render header
+                      (src/lumaforge/model) includes no Qt, OpenGL or render header;
+                      only its automation transport (src/lumaforge/automation, no Qt)
+                      includes the application services or the automation API
     src/*             nothing outside src/lumaforge includes a LumaForge header
     src/core/archive  includes no physics domain, no coupling, no services
     src/core/fabrication  the same (it takes plain height functions; the
@@ -139,10 +141,12 @@ def violations():
     # Qt and no OpenGL; none of it uses the RESONANT application (src/app) or the instrument
     # drivers (src/hardware); and nothing outside src/lumaforge and its tests uses LumaForge.
     lumaforge = ROOT / "src" / "lumaforge"
+    LUMAFORGE_TRANSPORT_HEADERS = {p.name for p in (ROOT / "src" / "automation_api").glob("*.h")}
     for path in sorted(lumaforge.rglob("*")):
         if path.suffix not in (".h", ".cpp"):
             continue
         model = path.relative_to(lumaforge).parts[0] == "model"
+        transport = path.relative_to(lumaforge).parts[0] == "automation"
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = INCLUDE.match(line)
             if not match:
@@ -152,8 +156,13 @@ def violations():
             if header.startswith(("app/", "hardware/")) or name in APP_HEADERS or name in HARDWARE_HEADERS:
                 found.append(f"{path.relative_to(ROOT)}:{number}: LumaForge must not include <{header}> "
                              f"(it uses the core and the render library, never the RESONANT application or the drivers)")
-            elif model and (re.match(r"Q[A-Z]", name) or header.startswith(("Qt", "GL/", "render/")) or name in RENDER_HEADERS):
-                found.append(f"{path.relative_to(ROOT)}:{number}: LumaForge's model must not include <{header}> (no Qt, no OpenGL)")
+            elif (model or transport) and (re.match(r"Q[A-Z]", name) or header.startswith(("Qt", "GL/", "render/")) or name in RENDER_HEADERS):
+                found.append(f"{path.relative_to(ROOT)}:{number}: LumaForge's {'model' if model else 'automation transport'} must not "
+                             f"include <{header}> (no Qt, no OpenGL)")
+            elif not transport and (header.startswith(("services/", "resonant/v1/", "resonant/transport/")) or name in LUMAFORGE_TRANSPORT_HEADERS):
+                # REQ-CHAT-20261206-020: LumaForgeService is the one implementation; the transport adapts it.
+                found.append(f"{path.relative_to(ROOT)}:{number}: only LumaForge's automation transport (src/lumaforge/automation) may "
+                             f"include <{header}> (the application services and the automation API)")
     lumaforge_headers = {p.name for p in lumaforge.rglob("*.h")}
     for top in ("core", "render", "app", "hardware", "main", "automation_api", "automation_host", "python"):
         for path in sorted((ROOT / "src" / top).rglob("*")):

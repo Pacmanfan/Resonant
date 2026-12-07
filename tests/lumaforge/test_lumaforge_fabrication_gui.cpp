@@ -19,6 +19,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTabBar>
 #include <QTest>
 #include <QToolButton>
 
@@ -135,6 +136,8 @@ TEST_F(LumaForgeFabricationGui, StepSixMakesTheBlankWithAWarningAndExportsIt)
     // The Geometry preview shows the generated solids.
     EXPECT_TRUE(ws.previewTabs->isTabVisible(ws.previewTabs->indexOf(ws.geometryTab)));
     EXPECT_EQ(ws.previewTabs->currentWidget(), ws.geometryTab);
+    // The four preview tabs fit the panel side by side, none cut off (the release usability audit, REQ-CHAT-20261206-020).
+    EXPECT_LE(ws.previewTabs->tabBar()->sizeHint().width(), ws.previewTabs->width());
     EXPECT_EQ(ws.geometryView->drawing().meshes.size(), 2u);
     EXPECT_TRUE(ws.geometryCaption->text().contains(QStringLiteral("unshaped blank")));
     screenshot(&w.window, "lumaforge-fabricate-blank");

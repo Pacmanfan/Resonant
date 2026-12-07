@@ -27,6 +27,13 @@ The build:
    profiles and sequences, the reference data, the licences and the manifests;
 5. checks the tree and writes the ZIP and its checksum.
 
+LumaForge, the computational optical design application (ADR-000337, RES-LUMA-023), ships in the
+same ZIP as its own program: `bin/lumaforge` with its examples and guide in `share/lumaforge/`,
+started by the `./lumaforge` launcher. It shares the bundle's Qt and libraries and never starts
+Resonant; `validate_bundle.py` checks that it starts (`--version`, `--smoke-test`) and that its
+automation server (`./lumaforge --serve`) answers the bundled Python client, opens an example and
+checks it against its versioned expectation.
+
 Runtime dependencies are discovered from the built ELF files
 (`tools/release/inspect_dependencies.sh`), never listed by hand. A library the
 policy neither bundles nor leaves to the system fails the build.

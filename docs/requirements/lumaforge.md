@@ -37,6 +37,9 @@ It launches without the RESONANT application and without RESONANT's application 
 (`src/app`).
 *Verification:* a test starts the built `lumaforge` executable as its own process and sees
 it reach its main window and exit cleanly (from phase 1); `tools/check_layering.py`.
+*Delivered (phase 8, REQ-CHAT-20261206-020):* it also runs without a window as an automation
+server (`lumaforge --serve`, its own process and endpoint, never Resonant's), and the Linux
+bundle starts it through its own launcher (`./lumaforge`, RES-LUMA-023).
 
 ### RES-LUMA-003 — Shared libraries, in one direction
 
@@ -361,6 +364,9 @@ simulation. Each opens as a copy on its result. The catalogue holds versioned ex
 with tolerances; `LumaExampleLibrary` checks the stored projects and `LumaExampleRebuild` (t2)
 rebuilds each from its recipe. Examples 6 and 7 are in preparation until multi-condition and
 broadband design (phase 7).
+*Delivered (phase 8, REQ-CHAT-20261206-020):* all eight examples finished (6 and 7 in phase 7);
+`examples.check` checks one against its expectation through the service and the API, rebuilt
+from its recipe on request; the release audit rebuilt all eight.
 
 ### RES-LUMA-017 — Quality levels and responsiveness
 
@@ -398,6 +404,15 @@ conventions.
 `simulation.irradiance` (`docs/lumaforge/API.md`).
 *Delivered (phase 4, REQ-CHAT-20261206-016):* `design.feasibility`, `design.methods`,
 `design.run`, `design.list`, `design.get`, `design.images` and `design.report`.
+*Delivered (phase 8, REQ-CHAT-20261206-020):* the transport. `LumaForgeService` in
+`proto/resonant/v1/lumaforge/lumaforge_service.proto` (`DescribeLumaForge`, `ReadLumaForge`,
+`ModifyLumaForge`, `ExecuteLumaForge`, `FilesLumaForge`, Struct payloads), served by the
+LumaForge process (`lumaforge --serve`, or the window with `--automation`) through RESONANT's
+automation server: its token, sessions, permissions and audit trail. Each operation needs the
+permission of its class (read, modify, execute, files); file operations are confined to the
+folder the host allows; changes are audited. `service.describe` states each operation's access;
+`examples.check` runs an example's check. Tested in process, through the executable and with
+the Python client (`LumaAutomation`); documented in `docs/lumaforge/API.md`.
 
 ### RES-LUMA-019 — Preferences
 
@@ -441,6 +456,11 @@ It cites the scientific references of the implemented methods. It distinguishes
 established physics, numerical approximations, engineering assumptions and unimplemented
 capabilities. The application shows it.
 *Verification:* `scripts/doc_integrity.py`; review (phases 1 and 8).
+*Delivered (phase 8, REQ-CHAT-20261206-020):* the source, projection and material guides
+(`LIGHTS.md`, `PROJECTION.md`, `MATERIALS.md`) and `SCIENCE.md` (the optical design concepts,
+how each result is calculated, the simulation limitations, the four classes of statement and
+the references); the guide window lists every page in reading order (a GUI test checks the new
+pages and the four classes).
 
 ### RES-LUMA-022 — The physics capability matrix
 
@@ -467,3 +487,7 @@ chromatic and robustness analysis.
 The Linux bundle carries `lumaforge` with its own launcher, documentation and examples.
 Its package validation starts LumaForge on its own.
 *Verification:* the `package` lane (phase 8).
+*Delivered (phase 8, REQ-CHAT-20261206-020):* `bin/lumaforge` and `share/lumaforge/{examples,
+docs}` in the bundle layout, the `./lumaforge` launcher, `package.py` requiring them and
+`validate_bundle.py` starting LumaForge on its own (`--version`, `--smoke-test`) and serving its
+API to the bundled Python client (`docs/audits/lumaforge-release-readiness.md` records what ran).

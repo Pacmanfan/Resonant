@@ -21,4 +21,17 @@ LUMAFORGE_TEST_LIBS = $$OUT_PWD/../../src/lumaforge/app/libresonant_lumaforge_ap
 LIBS += $$LUMAFORGE_TEST_LIBS
 PRE_TARGETDEPS += $$LUMAFORGE_TEST_LIBS
 
+# The automation transport's tests, when the automation API is built (REQ-CHAT-20261206-020).
+include(../../protobuf.pri)
+equals(RESONANT_AUTOMATION_API, 1) {
+    DEFINES += RESONANT_HAVE_AUTOMATION_API
+    INCLUDEPATH += $$PWD/../../src/lumaforge/automation $$PWD/../../src/automation_api
+    QMAKE_CXXFLAGS += -isystem $$OUT_PWD/../../src/automation_api/generated $$RESONANT_PROTOBUF_CFLAGS
+    LUMAFORGE_API_LIBS = $$OUT_PWD/../../src/lumaforge/automation/libresonant_lumaforge_automation.a \
+        $$OUT_PWD/../../src/automation_api/libresonant_automation_api.a
+    LIBS = $$LUMAFORGE_API_LIBS $$LIBS $$RESONANT_PROTOBUF_LIBS
+    PRE_TARGETDEPS += $$LUMAFORGE_API_LIBS
+    DEFINES += LUMAFORGE_API_DESCRIPTORS=\\\"$$OUT_PWD/../../src/automation_api/resonant_api.desc\\\"
+}
+
 DEFINES += LUMAFORGE_SOURCE_DIR=\\\"$$clean_path($$PWD/../..)\\\"

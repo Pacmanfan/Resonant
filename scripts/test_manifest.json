@@ -413,7 +413,8 @@
       "LumaLights/*",
       "LumaStudiesTest/*",
       "LumaPropagation/*",
-      "LumaAdvancedService/*"
+      "LumaAdvancedService/*",
+      "LumaAutomation/*"
      ],
      "env": {
       "QT_QPA_PLATFORM": "offscreen"

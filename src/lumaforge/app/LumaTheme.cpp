@@ -79,6 +79,7 @@ QRadioButton, QCheckBox { spacing: 8px; }
 QTabWidget::pane { border: 1px solid %BORDER%; border-radius: 8px; top: -1px; }
 QTabBar::tab { background: %SURFACE%; border: 1px solid %BORDER%; padding: 6px 14px; border-top-left-radius: 6px; border-top-right-radius: 6px; }
 QTabBar::tab:selected { background: %RAISED%; color: %ACCENT%; }
+QTabWidget#previewTabs QTabBar::tab { padding: 6px 8px; }
 QHeaderView::section { background: %RAISED%; border: none; padding: 4px; }
 QTableWidget { background: %SURFACE%; gridline-color: %BORDER%; border: 1px solid %BORDER%; border-radius: 6px; }
 QScrollArea { background: transparent; border: none; }

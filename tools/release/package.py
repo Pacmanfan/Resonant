@@ -278,7 +278,8 @@ def stage(build_dir, root):
         shutil.rmtree(root)
     os.makedirs(root)
     run(["cmake", "--install", build_dir, "--prefix", root, "--strip"])
-    for required in ("bin/resonant", "help/index.json", "help/index.html", "python/resonant/__init__.py"):
+    for required in ("bin/resonant", "help/index.json", "help/index.html", "python/resonant/__init__.py",
+                     "bin/lumaforge", "share/lumaforge/examples/catalog.json", "share/lumaforge/docs/README.md"):
         if not os.path.exists(os.path.join(root, required)):
             raise PackagingError(f"the installation lacks {required}")
     report = load_json(os.path.join(root, "help", "build-report.json"))
@@ -592,7 +593,7 @@ def write_notices(root, summary):
 # --- top-level files, manifests and checks ------------------------------------
 
 def write_top_level(root, info, meta):
-    for name in ("resonant", "resonant.sh"):
+    for name in ("resonant", "resonant.sh", "lumaforge"):  # lumaforge: LumaForge's launcher (RES-LUMA-023)
         dest = os.path.join(root, name)
         shutil.copyfile(os.path.join(HERE, "launcher", name), dest)
         os.chmod(dest, 0o755)

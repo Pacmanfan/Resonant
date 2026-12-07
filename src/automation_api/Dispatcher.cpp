@@ -16,14 +16,19 @@ Reply failure(services::ServiceError e, const std::string& requestId)
 }
 }  // namespace detail
 
-Dispatcher::Dispatcher(services::Session& session, Executor run, std::uint32_t policy)
+Dispatcher::Dispatcher(services::Session& session, Executor run, std::uint32_t policy, unsigned groups)
     : session_(session), run_(run ? std::move(run) : Executor([](const std::function<void()>& f) { f(); })), policy_(policy)
 {
-    registerApplication();
-    registerProjectAndScene();
-    registerPhysics();
-    registerAutomation();
-    registerStreams();
+    if (groups & ApplicationGroup)
+        registerApplication();
+    if (groups & ProjectAndSceneGroup)
+        registerProjectAndScene();
+    if (groups & PhysicsGroup)
+        registerPhysics();
+    if (groups & AutomationGroup)
+        registerAutomation();
+    if (groups & StreamsGroup)
+        registerStreams();
 }
 
 Dispatcher::~Dispatcher() = default;

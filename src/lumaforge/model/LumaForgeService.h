@@ -33,6 +33,13 @@ struct OperationInfo {
     bool mutating = false;
 };
 
+// What an operation needs, the automation transport's permission classes (phase 8): "read"
+// (changes nothing), "modify" (changes the open design), "execute" (a calculation), "files"
+// (reads or writes files).
+std::string operationAccess(const std::string& operation);
+// The access a call needs: the operation's, or "files" when it is given a path or a directory.
+std::string requiredAccess(const std::string& operation, const nlohmann::json& arguments);
+
 class LumaForgeService {
 public:
     explicit LumaForgeService(std::filesystem::path examplesRoot = {});

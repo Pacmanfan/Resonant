@@ -303,6 +303,16 @@ TEST_F(LumaForgeGui, TheGuideAndTheAboutDialogShowWhatLumaForgeIs)
     EXPECT_FALSE(guide->ui().browser->toPlainText().isEmpty());
     EXPECT_TRUE(guide->showDocument(QStringLiteral("CAPABILITIES.md")));
     EXPECT_TRUE(guide->ui().browser->toPlainText().contains(QStringLiteral("Diffraction")));
+    // The source, projection and material guides, and how LumaForge calculates: the physics it
+    // rests on, its approximations and assumptions, what it does not implement, and the
+    // references (RES-LUMA-021, REQ-CHAT-20261206-020).
+    EXPECT_GE(guide->documentCount(), 15);
+    for (const QString page : {QStringLiteral("LIGHTS.md"), QStringLiteral("PROJECTION.md"), QStringLiteral("MATERIALS.md"), QStringLiteral("SCIENCE.md")})
+        EXPECT_TRUE(guide->showDocument(page)) << page.toStdString();
+    const QString science = guide->ui().browser->toPlainText();
+    for (const QString heading : {QStringLiteral("Established physics"), QStringLiteral("Numerical approximations"),
+                                  QStringLiteral("Engineering assumptions"), QStringLiteral("Not implemented"), QStringLiteral("References")})
+        EXPECT_TRUE(science.contains(heading)) << heading.toStdString();
     guide->close();
 
     LumaAboutDialog about;

@@ -1,0 +1,48 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+
+// LumaForge's automation service (RES-LUMA-018, ADR-000337 decision 4). LumaForge is a separate
+// program: this service is served by the LumaForge process (`lumaforge --serve`, or the window with
+// `lumaforge --automation`), not by Resonant, through the same automation server, sessions,
+// permissions and audit. Every operation of LumaForgeService (docs/lumaforge/API.md) is reachable
+// by name with its arguments and result as JSON values, grouped by the permission it needs:
+// reading (Read), changing the open design (Modify), calculating (Execute) and reading or writing
+// files (Files: open, save, import, export, and any operation given a `path` or `directory`).
+
+message DescribeLumaForgeRequest { RequestHeader header = 1; }
+// {"name": "LumaForge", "version", "apiVersion", "operations": [{"name", "access": "read" | "modify" |
+// "execute" | "files", "method": the RPC that runs it}], "statement": the physics this version models}
+message DescribeLumaForgeResponse { ResponseHeader header = 1; google.protobuf.Struct service = 2; }
+
+// `operation` is an operation's name ("project.new", "workflow.update", "simulation.run", ...);
+// `arguments` its arguments as LumaForgeService takes them (SI units), e.g. {"stage": 1,
+// "settings": {"kind": "text", "text": "LUMA"}}.
+message LumaForgeOperationRequest {
+  RequestHeader header = 1;
+  string operation = 2;
+  google.protobuf.Struct arguments = 3;
+}
+// The operation's result as LumaForgeService returns it (an object, a list or a value), and the
+// open project's state after it: {"id", "name", "path", "modified"} (empty without a project).
+message LumaForgeOperationResponse {
+  ResponseHeader header = 1;
+  google.protobuf.Value result = 2;
+  google.protobuf.Struct project = 3;
+}
+
+// LumaForge's operations by name, grouped by the permission each needs (served by the LumaForge program).
+service LumaForgeService {
+  // The service: its version, every operation with the permission it needs and the RPC that runs it, and what the physics models. Needs no session.
+  rpc DescribeLumaForge(DescribeLumaForgeRequest) returns (DescribeLumaForgeResponse);
+  // A reading operation (project.get, workflow.status, scene.get, simulation.get, design.get, design.images without a path, examples.list, capabilities.get, ...). Changes nothing.
+  rpc ReadLumaForge(LumaForgeOperationRequest) returns (LumaForgeOperationResponse);
+  // An operation that changes the open design (project.new, workflow.update, workflow.confirm, conditions.set, assembly.set, revisions.create, revisions.revert, examples.open, ...). Needs the modify permission.
+  rpc ModifyLumaForge(LumaForgeOperationRequest) returns (LumaForgeOperationResponse);
+  // A calculation (simulation.run, design.run, study.sweep, study.robustness, study.colour, fabrication.generate, examples.check). It runs to its end before the reply; it can take minutes at design or validation quality. Needs the execute permission.
+  rpc ExecuteLumaForge(LumaForgeOperationRequest) returns (LumaForgeOperationResponse);
+  // An operation that reads or writes files (project.open, project.save, target.importImage, fabrication.export, and any operation given a path or a directory), within the folder the server allows. Needs the files permission.
+  rpc FilesLumaForge(LumaForgeOperationRequest) returns (LumaForgeOperationResponse);
+}

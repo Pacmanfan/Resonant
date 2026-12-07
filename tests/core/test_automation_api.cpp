@@ -10,6 +10,7 @@
 #ifdef RESONANT_HAVE_AUTOMATION_API
 
 #include "Dispatcher.h"
+#include "HandlerSupport.h"
 #include "Client.h"
 #include "JsonCall.h"
 #include "Server.h"
@@ -96,7 +97,9 @@ TEST(AutomationApi, TheDispatcherImplementsExactlyTheContractsMethods)
         if (file.package() == "resonant.v1")
             for (const auto& service : file.service())
                 for (const auto& method : service.method())
-                    contract["/resonant.v1." + service.name() + "/" + method.name()] = method.server_streaming();
+                    // LumaForgeService is served by the LumaForge program (REQ-CHAT-20261206-020), not by Resonant.
+                    if (service.name() != "LumaForgeService")
+                        contract["/resonant.v1." + service.name() + "/" + method.name()] = method.server_streaming();
     Api api;
     std::map<std::string, bool> implemented;
     for (const MethodInfo& m : api.dispatcher.methods())
@@ -112,6 +115,59 @@ TEST(AutomationApi, TheDispatcherImplementsExactlyTheContractsMethods)
             EXPECT_EQ(m.permission, services::Permission::Read) << m.method;
         }
     }
+}
+
+TEST(AutomationApi, ADispatcherServesTheGroupsItIsGivenAndAHostsOwnMethods)
+{
+    // A host serving another application's service (LumaForge, REQ-CHAT-20261206-020) takes the
+    // application group only and adds its own methods, with the same sessions and permissions.
+    services::OwnedProjectHost host{Project::createNew("group")};
+    services::Session session{host};
+    host.setSession(&session);
+    Dispatcher d{session, {}, services::kDefaultRemotePermissions, Dispatcher::ApplicationGroup};
+    std::set<std::string> services;
+    for (const MethodInfo& m : d.methods())
+        services.insert(m.method.substr(0, m.method.rfind('/')));
+    EXPECT_EQ(services, (std::set<std::string>{"/resonant.v1.ApplicationService", "/resonant.v1.SessionService", "/resonant.v1.AuditService"}));
+
+    int calls = 0;
+    d.addUnary<v1::GetApplicationInfoRequest, v1::GetApplicationInfoResponse>(
+        "ExampleService", "Describe", services::Permission::Modify, true, false,
+        [&](const v1::GetApplicationInfoRequest&, v1::GetApplicationInfoResponse& out, const services::CallContext& context) -> detail::Failure {
+            if (auto ok = session.authorize(context, services::Permission::Modify); !ok)
+                return ok.error();
+            ++calls;
+            out.mutable_info()->set_application_name("Example");
+            return std::nullopt;
+        });
+    const std::vector<MethodInfo> methods = d.methods();
+    const auto added = std::find_if(methods.begin(), methods.end(), [](const MethodInfo& m) { return m.method == "/resonant.v1.ExampleService/Describe"; });
+    ASSERT_NE(added, methods.end());
+    EXPECT_TRUE(added->mutating);
+    EXPECT_EQ(added->permission, services::Permission::Modify);
+
+    auto open = [&](v1::Permission permission) {
+        v1::OpenSessionRequest r;
+        r.set_client_name("group test");
+        r.add_requested_permissions(permission);
+        v1::OpenSessionResponse out;
+        out.ParseFromString(d.call("/resonant.v1.SessionService/OpenSession", r.SerializeAsString(), services::Interface::Grpc).payload);
+        return out.session().session_id();
+    };
+    auto describe = [&](const std::string& id) {
+        v1::GetApplicationInfoRequest r;
+        r.mutable_header()->set_session_id(id);
+        return d.call("/resonant.v1.ExampleService/Describe", r.SerializeAsString(), services::Interface::Grpc);
+    };
+    const Reply modifying = describe(open(v1::PERMISSION_MODIFY));
+    EXPECT_EQ(modifying.status, 0);
+    v1::GetApplicationInfoResponse info;
+    ASSERT_TRUE(info.ParseFromString(modifying.payload));
+    EXPECT_EQ(info.info().application_name(), "Example");
+    EXPECT_EQ(describe(open(v1::PERMISSION_READ)).status, 7) << "a reading session may not call it";
+    EXPECT_EQ(calls, 1);
+    // A method of an unserved group is unknown.
+    EXPECT_EQ(d.call("/resonant.v1.ProjectService/GetProject", {}, services::Interface::Grpc).status, 12);
 }
 
 TEST(AutomationApi, UnaryCallsRoundTripAndErrorsAreStructured)

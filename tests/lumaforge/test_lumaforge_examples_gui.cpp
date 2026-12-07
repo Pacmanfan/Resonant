@@ -110,7 +110,7 @@ TEST_F(LumaForgeExamplesGui, TheGalleryShowsTheFinishedExamplesAndEachOpensOnIts
     LibraryWindow w;
     w.window.showPage(LumaMainWindow::Page::Examples);
     ExampleGallery* gallery = w.window.gallery();
-    EXPECT_TRUE(gallery->ui().messageLabel->text().contains(QStringLiteral("9 example(s) ready to open.")))
+    EXPECT_TRUE(gallery->ui().messageLabel->text().contains(QStringLiteral("9 examples ready to open.")))
         << gallery->ui().messageLabel->text().toStdString();
     auto* result = gallery->findChild<QLabel*>(QStringLiteral("result-light-writes-a-word"));
     ASSERT_NE(result, nullptr);

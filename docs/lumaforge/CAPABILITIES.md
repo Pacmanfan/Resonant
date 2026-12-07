@@ -2,7 +2,9 @@
 
 LumaForge uses geometric optics: light is traced as rays by RESONANT's shared optical engine.
 This page lists what is calculated, what is only recorded and what is not modelled. The same
-table is in **Help > About LumaForge**.
+table is in **Help > About LumaForge**. How each effect is calculated, which numbers are
+approximations or assumptions, and the scientific references are in
+[How LumaForge calculates](SCIENCE.md).
 
 | Effect | Status | Note |
 |---|---|---|

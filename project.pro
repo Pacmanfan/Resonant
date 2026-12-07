@@ -57,6 +57,12 @@ equals(RESONANT_AUTOMATION_API, 1) {
     main.depends += automation_api
     core_tests.depends += automation_api
     app_tests.depends += automation_api
+    # LumaForge's automation transport (REQ-CHAT-20261206-020): its executable and tests link it.
+    SUBDIRS += lumaforge_automation
+    lumaforge_automation.file = src/lumaforge/automation/lumaforge_automation.pro
+    lumaforge_automation.depends = core lumaforge_model automation_api
+    lumaforge.depends += lumaforge_automation
+    lumaforge_tests.depends += lumaforge_automation
 }
 
 # The Python API module, when Python and pybind11 are found (python.pri).

@@ -298,6 +298,14 @@ Result<std::vector<BuiltExample>> rebuildExampleLibrary(const fs::path& root, co
     return built;
 }
 
+json ExampleCheck::toJson() const
+{
+    json j = {{"id", id}, {"ok", ok}, {"problems", problems}, {"stored", stored.toJson()}, {"expected", expected.toJson()}};
+    if (wasRebuilt)
+        j["rebuilt"] = rebuilt.toJson();
+    return j;
+}
+
 ExampleCheck checkExample(const ExampleCatalog& catalog, const std::string& id, const fs::path& rebuildInto)
 {
     ExampleCheck c;
@@ -374,6 +382,7 @@ ExampleCheck checkExample(const ExampleCatalog& catalog, const std::string& id, 
             problem("rebuilding: " + b.message());
         } else {
             c.rebuilt = b.value().metrics;
+            c.wasRebuilt = true;
             compare(c.rebuilt, "rebuilt");
             if (c.rebuilt.verdict != c.expected.metrics.verdict)
                 problem("rebuilt verdict " + c.rebuilt.verdict + ", expected " + c.expected.metrics.verdict);
