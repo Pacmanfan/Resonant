@@ -6,6 +6,11 @@
 //   lumaforge --version      print the version and exit
 //   lumaforge --smoke-test   start, show the main window, check the example library and the
 //                            guide are found, print "LUMAFORGE READY <version>" and exit 0
+//   lumaforge --build-examples <library> [--example <id>]
+//                            make the example library's finished examples again from their
+//                            recipes (ExampleBuilder): each design calculated, validated and
+//                            saved, its thumbnail and expected metrics recorded in catalog.json
+#include "ExampleBuilder.h"
 #include "LumaApplication.h"
 #include "LumaMainWindow.h"
 #include "LumaPaths.h"
@@ -31,13 +36,33 @@ int main(int argc, char** argv)
     parser.addHelpOption();
     const QCommandLineOption version(QStringLiteral("version"), QStringLiteral("Print the version and exit."));
     const QCommandLineOption smoke(QStringLiteral("smoke-test"), QStringLiteral("Start, check the installation, print LUMAFORGE READY and exit."));
+    const QCommandLineOption buildExamples(QStringLiteral("build-examples"),
+                                           QStringLiteral("Make the example library's finished examples again from their recipes."),
+                                           QStringLiteral("library"));
+    const QCommandLineOption onlyExample(QStringLiteral("example"), QStringLiteral("With --build-examples: only this example."),
+                                         QStringLiteral("id"));
     parser.addOption(version);
     parser.addOption(smoke);
+    parser.addOption(buildExamples);
+    parser.addOption(onlyExample);
     parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("A .lumaforge project or project folder to open."), QStringLiteral("[project]"));
     parser.process(application);
 
     if (parser.isSet(version)) {
         std::printf("%s %s (RESONANT core %s)\n", lumaforge::kLumaForgeName, lumaforge::kLumaForgeVersion, resonant::kApplicationVersion);
+        return 0;
+    }
+
+    if (parser.isSet(buildExamples)) {
+        // No window: the examples are made through the service, as a script would.
+        auto built = lumaforge::rebuildExampleLibrary(parser.value(buildExamples).toStdString(), parser.value(onlyExample).toStdString());
+        if (!built) {
+            std::fprintf(stderr, "LUMAFORGE EXAMPLES FAILED: %s\n", built.message().c_str());
+            return 1;
+        }
+        for (const lumaforge::BuiltExample& b : built.value())
+            std::printf("%s: similarity %.4f, structural similarity %.4f, light in the image %.4f (%s, %s quality) in %.0f s\n", b.id.c_str(),
+                        b.metrics.ncc, b.metrics.ssim, b.metrics.efficiency, b.metrics.verdict.c_str(), b.metrics.quality.c_str(), b.seconds);
         return 0;
     }
 

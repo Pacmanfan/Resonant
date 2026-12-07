@@ -83,7 +83,8 @@ struct BuiltScene {
 
 Result<BuiltScene> buildScene(const LumaProject& project, const SceneOptions& options = {});
 
-// The hash of a scene's optics and trace settings (not the thread count).
+// The hash of a scene's optics and trace settings (not the thread count, nor the scene's id and
+// name, which are the project's).
 std::string configurationHash(const resonant::optics::OpticalScene& scene);
 
 }  // namespace lumaforge

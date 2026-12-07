@@ -65,6 +65,8 @@ what it means:
 | Contrast (black-and-white targets) | how much brighter the lit areas are than the dark ones |
 | Edge sharpness (black-and-white) | how steep the edges are compared with the target's, and their width in mm |
 | Dark, middle and bright regions (grey targets) | the error in each band of brightness |
+| Light shared between the spots (a custom target of spots) | each spot's share of the light that reaches the spots, achieved against asked, in the order the spots are defined |
+| Light in the spots (a custom target of spots) | of the light in the image, the share within three radii of the spots |
 | Coverage | how much of the target's lit area receives at least half its light |
 | Uniformity | how evenly the lit areas are lit, relative to the target |
 | Placement and size | how far the image's centre is from where it should be, and its size against the target's |
@@ -93,10 +95,13 @@ setup until it is calculated again; the optic stays as designed.
   design; others (gradient-based, evolutionary, adjoint) plug into the same interface and are
   judged by the same forward simulation.
 - **Objectives**: the weights with which the best round is chosen (similarity, structural
-  similarity, irradiance error, light in the image), the surface's smoothing, the slope limit
-  and the number of correction rounds. They start from the goal of step 4 (best image, best
-  brightness, simplest object or balanced); a value you set replaces the goal's until you
-  choose **Use the goal's settings**.
+  similarity, irradiance error, light in the image), the surface's smoothing, the slope limit,
+  the number of correction rounds, and the **least light in dark parts**: the floor every part
+  of the target is raised to (2 % of its brightest level unless you set it) so that every part
+  of the image is reachable. A lower floor keeps dark areas darker; for a few small spots on a
+  large dark area it keeps the light on the spots (the example Many Places at Once uses
+  0.2 %). They start from the goal of step 4 (best image, best brightness, simplest object or
+  balanced); a value you set replaces the goal's until you choose **Use the goal's settings**.
 
 ## Limits of this version
 

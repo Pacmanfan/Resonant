@@ -1,5 +1,6 @@
 #include "DesignWorkspace.h"
 
+#include "ui_CalculateStagePage.h"
 #include "ui_DesignWorkspace.h"
 
 #include "CapabilityMatrix.h"
@@ -16,6 +17,8 @@
 #include "StagePages.h"
 
 #include <QButtonGroup>
+#include <QScrollBar>
+#include <QTimer>
 #include <QColor>
 #include <QDir>
 #include <QFileInfo>
@@ -144,7 +147,25 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
         ui_->previewTabs->setTabVisible(ui_->previewTabs->indexOf(ui_->geometryTab), false);
         ui_->previewTabs->setCurrentWidget(ui_->targetTab);
         refresh();
-        showStage(std::min(evaluateWorkflow(controller_->project()).current, 6));
+        const LumaProject& p = controller_->project();
+        const nlohmann::json* design = latestDesign(p);
+        if (p.info.origin.rfind("example:", 0) == 0 && design && designCurrent(p, *design)) {
+            // A finished example opens on its result: step 5 with the target beside the
+            // simulated image.
+            showStage(5);
+            ui_->previewTabs->setCurrentWidget(ui_->comparisonTab);
+            // Scrolled to the result card once the page's layout has settled.
+            QTimer::singleShot(0, this, [this] {
+                auto* calculate = static_cast<CalculateStagePage*>(page(5));
+                if (shownStage() != 5 || !calculate || !calculate->ui().resultFrame->isVisible())
+                    return;
+                ui_->stageScroll->widget()->layout()->activate();
+                const int y = calculate->ui().resultFrame->mapTo(ui_->stageScroll->widget(), QPoint(0, 0)).y();
+                ui_->stageScroll->verticalScrollBar()->setValue(std::max(0, y - 12));
+            });
+        } else {
+            showStage(std::min(evaluateWorkflow(p).current, 6));
+        }
     });
 }
 

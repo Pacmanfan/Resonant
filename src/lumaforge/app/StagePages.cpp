@@ -736,12 +736,16 @@ DesignStagePage::DesignStagePage(LumaProjectController* controller, QWidget* par
             [this] { applySettings({{"architecture", ui_->architectureCombo->currentData().toString().toStdString()}}); });
     connect(ui_->opticWidthSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyGeometry("opticWidth", v / 1000.0); });
     connect(ui_->thicknessSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyGeometry("thickness", v / 1000.0); });
-    for (QDoubleSpinBox* spin : {ui_->opticWidthSpin, ui_->thicknessSpin}) {
+    connect(ui_->opticHeightSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyGeometry("opticHeight", v / 1000.0); });
+    for (QDoubleSpinBox* spin : {ui_->opticWidthSpin, ui_->opticHeightSpin, ui_->thicknessSpin}) {
         spin->setSuffix(QStringLiteral(" mm"));
         spin->setDecimals(1);
     }
     ui_->opticWidthSpin->setRange(5.0, 2000.0);
     ui_->opticWidthSpin->setSingleStep(5.0);
+    ui_->opticHeightSpin->setRange(0.0, 2000.0);
+    ui_->opticHeightSpin->setSingleStep(5.0);
+    ui_->opticHeightSpin->setSpecialValueText(QStringLiteral("As the image"));
     ui_->thicknessSpin->setRange(0.5, 200.0);
     ui_->thicknessSpin->setSingleStep(0.5);
 }
@@ -751,7 +755,10 @@ void DesignStagePage::applyGeometry(const char* key, double metres)
     if (loading_ || !this->controller()->hasProject())
         return;
     json advanced = this->controller()->project().design.advanced;
-    advanced[key] = metres;
+    if (metres > 0)
+        advanced[key] = metres;
+    else
+        advanced.erase(key);  // the optic's height follows the image's proportions again
     applySettings({{"advanced", advanced}});
 }
 
@@ -782,9 +789,14 @@ void DesignStagePage::load(const LumaProject& project, const QString&)
     ui_->architectureDetailLabel->setText(a ? text(a->description) : QString());
     const OpticGeometry geometry = opticGeometry(project);
     {
-        const QSignalBlocker b1(ui_->opticWidthSpin), b2(ui_->thicknessSpin);
+        const QSignalBlocker b1(ui_->opticWidthSpin), b2(ui_->thicknessSpin), b3(ui_->opticHeightSpin);
         ui_->opticWidthSpin->setValue(geometry.width * 1000.0);
         ui_->thicknessSpin->setValue(geometry.thickness * 1000.0);
+        const bool ownHeight = project.design.advanced.is_object() && project.design.advanced.contains("opticHeight");
+        ui_->opticHeightSpin->setValue(ownHeight ? geometry.height * 1000.0 : 0.0);
+        ui_->opticHeightSpin->setToolTip(QStringLiteral("The height of the optical object, now %1 mm; \"As the image\" follows the target's "
+                                                        "proportions.")
+                                             .arg(geometry.height * 1000.0, 0, 'f', 1));
     }
     loading_ = false;
 }
@@ -843,6 +855,11 @@ CalculateStagePage::CalculateStagePage(LumaProjectController* controller, QWidge
     ui_->maxSlopeSpin->setSuffix(QStringLiteral("°"));
     ui_->maxSlopeSpin->setSpecialValueText(QStringLiteral("No limit"));
     ui_->correctionsSpin->setRange(0, 10);
+    ui_->floorSpin->setRange(0.0, 50.0);
+    ui_->floorSpin->setDecimals(1);
+    ui_->floorSpin->setSingleStep(0.5);
+    ui_->floorSpin->setSuffix(QStringLiteral(" %"));
+    connect(ui_->floorSpin, &QDoubleSpinBox::valueChanged, this, [this](double percent) { applyObjective("floor", percent / 100.0); });
     const std::pair<QDoubleSpinBox*, const char*> weights[] = {{ui_->weightNccSpin, "weightNcc"},
                                                                {ui_->weightSsimSpin, "weightSsim"},
                                                                {ui_->weightRmseSpin, "weightRmse"},
@@ -857,7 +874,7 @@ CalculateStagePage::CalculateStagePage(LumaProjectController* controller, QWidge
         if (!this->controller()->hasProject())
             return;
         json advanced = this->controller()->project().design.advanced;
-        for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections"})
+        for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections", "floor"})
             advanced.erase(key);
         applySettings({{"advanced", advanced}});
     });
@@ -966,8 +983,10 @@ void CalculateStagePage::loadObjectives(const LumaProject& project)
                                 ? it->get<int>()
                                 : (project.design.quality == "preview" ? 1 : (project.design.quality == "validation" ? 3 : 2));
     ui_->correctionsSpin->setValue(corrections);
+    const auto floor = project.design.advanced.find("floor");
+    ui_->floorSpin->setValue(100.0 * (floor != project.design.advanced.end() && floor->is_number() ? floor->get<double>() : 0.02));
     bool own = false;
-    for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections"})
+    for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections", "floor"})
         own = own || project.design.advanced.contains(key);
     ui_->resetWeightsButton->setEnabled(own);
     ui_->weightsNoteLabel->setText(own ? QStringLiteral("Your own objective settings replace those of the goal \"%1\".").arg(choiceLabel(goalChoices(), project.design.goal))
@@ -1038,7 +1057,8 @@ void CalculateStagePage::showDesign(const LumaProject& project)
     QString rows;
     for (const json& l : a.value("lines", json::array())) {
         const std::string id = l.value("id", std::string());
-        const bool key = id == "ncc" || id == "ssim" || id == "efficiency" || id == "contrast" || id == "edgeSharpness" || id.rfind("region-", 0) == 0;
+        const bool key = id == "ncc" || id == "ssim" || id == "efficiency" || id == "contrast" || id == "edgeSharpness" || id.rfind("region-", 0) == 0 ||
+                         id == "shares" || id == "inSpots";
         if (!key && !all)
             continue;
         const std::string rating = l.value("rating", std::string());

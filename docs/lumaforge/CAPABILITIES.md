@@ -40,7 +40,12 @@ the solver's own estimate, and by several measures at once. It is designed at on
 (the light's mean) and assumes an optic made and placed exactly; the tolerance traces (the
 light turned by half a degree, the surface 5 % nearer and further) show what small errors do.
 This version designs one shaped surface aimed at a flat surface, and refractive designs need
-parallel light.
+parallel light. Several separate spots on that surface, each with its share of the light, are
+one target (the example Many Places at Once); spots or images at different places in space are
+not designed.
+
+The examples ([The example library](EXAMPLES.md)) are designs LumaForge calculated and
+simulated, with their numbers; they are rebuilt from their recipes by the tests.
 
 A target is checked before any design (**Can an optic make this?**, [Your target](TARGETS.md))
 by two geometric-optics bounds: the energy a clear optic can gather and concentrate, and the

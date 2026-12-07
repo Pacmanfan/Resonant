@@ -15,7 +15,9 @@ own window, projects, examples and settings, and it starts without the RESONANT 
 
 LumaForge 0.1.0 designs, simulates and prepares for making:
 
-- the home screen, the example library and the guided design workspace;
+- the home screen, the guided design workspace and the example library: six finished designs,
+  each made by LumaForge from a recipe, opened as your own copy on its result, and checked by
+  the tests against its versioned metrics ([The example library](EXAMPLES.md));
 - the six design steps with their presets, explanations and Advanced sections;
 - targets from text, patterns, PNG, JPEG, BMP and SVG pictures or custom definitions, read or
   drawn by the optical engine, adjusted by recorded steps (crop, rotate, mirror, aspect,
@@ -43,8 +45,8 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
 
 It designs one shaped surface aimed at a flat surface; refractive designs need parallel light
 (sunlight, a laser or a collimated beam), mirrors also work with a lamp. Designs for several
-lights or colours at once, curved projection surfaces, optics of two shaped faces and the
-example library come in the next versions (the plan is in
+lights or colours at once, curved projection surfaces and optics of two shaped faces come in
+the next versions (the plan is in
 [docs/architecture/LUMAFORGE_ARCHITECTURE.md](../architecture/LUMAFORGE_ARCHITECTURE.md)).
 LumaForge never shows a picture in place of a calculation.
 
@@ -55,6 +57,7 @@ LumaForge never shows a picture in place of a calculation.
 - [Your target](TARGETS.md): kinds of target, the adjustments and what an optic can make.
 - [Calculating the design](DESIGN.md): the check before, the calculation, the measures and their meaning.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
+- [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.
 - [The service interface](API.md): the operations behind every window, for automation.
@@ -66,6 +69,7 @@ lumaforge                      # the main window
 lumaforge my-design.lumaforge  # open a project
 lumaforge --version
 lumaforge --smoke-test         # start, check the installation, print LUMAFORGE READY and exit
+lumaforge --build-examples examples/lumaforge [--example <id>]  # make the finished examples again
 ```
 
 In a development build the executable is `build/debug/src/lumaforge/main/lumaforge`; it finds

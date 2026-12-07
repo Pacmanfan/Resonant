@@ -579,6 +579,44 @@ building it:
   `ChromaticAnalysis`, `SpectralColour`) is phase 7, with the advanced sources. Curved
   surfaces and two-surface optics need the engine's solver for them.
 
+**Phase 6 as delivered (REQ-CHAT-20261206-018).** `lumaforge/model/ExampleBuilder` (recipes,
+the builder, thumbnails, the versioned expectations and the regression check), the recipe and
+expectation fields of `ExampleCatalog`, `lumaforge --build-examples`, six finished examples in
+`examples/lumaforge` (1 to 5 and 8 of the prompt) with their sources, the gallery's calculated
+result on each card, and finished examples opening on their result. Decisions taken while
+building it:
+- An example is made, never drawn: its catalogue recipe is a list of `LumaForgeService`
+  operations (the workflow steps, `design.run`, the notes), run by the builder exactly as a
+  user or a script would. The thumbnail is drawn from the stored validated simulation, and the
+  notes end with the calculated numbers, so neither can disagree with the design.
+- Examples are regression tests in two layers: the stored projects are checked against their
+  catalogue expectation on every model-test run (fast), and each is rebuilt from its recipe
+  through the optical engine in the t2 `examples` group (about a minute). Expectations carry
+  physical tolerances (0.02 similarity, 0.03 SSIM, 0.02 of the light), not exact equality; a
+  rebuild that changes the metrics bumps the expectation's version.
+- Recipes were chosen by measurement, and the notes say so. The word is LUMA on a square
+  100 mm plate (similarity 0.94; on the default plate of the image's proportions LUMA gave
+  0.86 and LIGHT about 0.68). The laser example is a flat-top square (0.999): a ring from a
+  Gaussian beam reached only 0.3 to 0.55 with this design method, and the notes say the ring
+  is the harder problem. Example 8 is
+  three Gaussian spots with powers 1 : 2 : 3 through the engine's `points` target, achieved
+  17 / 33 / 49 %; it is a pattern on one surface, not points in space (REQ-005).
+- A target of separate spots needs a lower target floor: at the usual 2 % the floor alone took
+  about half of the light (46 % on the spots); at 0.2 % the spots hold 86 %. The floor is now
+  in step 5's Advanced objectives (**Least light in dark parts**), and the optic's height in
+  step 4's Advanced section (**As the image** by default).
+- The analysis reports, for a custom `points` target, the light shared between the spots
+  (normalized among the spots) and the light in the spots (each cell within three radii of a
+  spot counts for the nearest one).
+- The scene's configuration hash leaves out the scene's id and name, which are the project's:
+  an opened example (a copy with a new id) and a duplicate keep their simulations current.
+  Earlier projects' simulations are shown as out of date once and are current again after one
+  simulation.
+- Examples 6 (two images under two light directions) and 7 (chromatic light) need the engine's
+  multi-condition design and chromatic analysis in LumaForge's workflow (phase 7) and stay in
+  preparation. The library takes about 14 MB (6 MB compressed): each project keeps its grids,
+  its validation and a sample of ray paths.
+
 ## 10. Risks stated in advance
 
 - **The shared engine's schedule.** Phases 2–4 and 6–7 need the lead's requests 002–005.

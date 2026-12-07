@@ -328,6 +328,15 @@ example library is such a copy too. An example that cannot yet be made complete 
 in preparation and cannot be opened. Every example is a regression test with versioned
 expected metrics and tolerances.
 *Verification:* the gallery and copy tests (phase 1); example regression tests (phase 6).
+*Delivered (phase 6, REQ-CHAT-20261206-018):* six finished examples (1 to 5 and 8: Light
+Writes a Word, A Picture Made of Light, The Solar Signature, Laser Light Sculptor, The
+Reflective Signature, Many Places at Once), each made by `lumaforge/model/ExampleBuilder` from
+its catalogue recipe through `LumaForgeService` (`lumaforge --build-examples`), with its
+validated design, forward simulation, metrics, notes and a thumbnail drawn from the
+simulation. Each opens as a copy on its result. The catalogue holds versioned expected metrics
+with tolerances; `LumaExampleLibrary` checks the stored projects and `LumaExampleRebuild` (t2)
+rebuilds each from its recipe. Examples 6 and 7 are in preparation until multi-condition and
+broadband design (phase 7).
 
 ### RES-LUMA-017 — Quality levels and responsiveness
 

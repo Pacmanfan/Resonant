@@ -1,0 +1,305 @@
+{
+  "request_id": "REQ-CHAT-20261206-018",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:36-05:00",
+  "created_utc": "2026-12-06T18:29:36+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 6 - the example library: at least five complete, functional, reproducible example projects (preferably all eight of the prompt), editable and protected, each an automated regression test.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phases 4 and 5; examples 6 to 8 (angle-dependent projection, chromatic light, many places at once) need the shared engine's multi-condition, spectral and point-target work (REQ-CHAT-20261206-004, -005). The examples ship as folder-form projects under examples/lumaforge/ with a catalogue and open as untitled copies.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 6 \u2014 Example library\n\nComplete at least five functional examples.\n\nPreferably deliver all eight specified examples.\n\nEnsure each is editable and reproducible.\n\n# 11. INCLUDED EXAMPLE LIBRARY\n\nThe application must ship with at least FIVE complete, pre-generated optical design examples.\n\nThese are not screenshots or static illustrations.\n\nEach example must contain:\n\n- A saved optical project.\n- A target definition.\n- A source definition.\n- Material definitions.\n- Optical assembly geometry.\n- Projection configuration.\n- Simulation results.\n- Quality metrics.\n- A descriptive explanation.\n- Instructions for exploring and modifying it.\n\nExamples should be immediately openable and reproducible.\n\nProvide an Explore Examples gallery on the home screen.\n\nEach example should have:\n\n- Thumbnail.\n- Name.\n- Description.\n- Difficulty.\n- Light source.\n- Optical type.\n- What the user can learn.\n\nInclude the following eight examples if feasible. At minimum, complete the first five.\n\n## Example 1 \u2014 Light Writes a Word\n\n**Category:** Refractive image projection.\n\nCreate a transparent freeform optical object that projects a bold word onto a flat screen.\n\nUse a simple, high-contrast text target.\n\nDemonstrate:\n\n- Text-to-target conversion.\n- Inverse optical design.\n- Forward simulation.\n- Projection distance.\n- Image quality.\n- Geometry inspection.\n\nAllow users to change the text and recalculate the design.\n\nThis is the flagship introductory example.\n\n## Example 2 \u2014 A Picture Made of Light\n\n**Category:** Grayscale projection.\n\nCreate an optical assembly designed to reproduce a grayscale image.\n\nDemonstrate:\n\n- Grayscale target processing.\n- Irradiance redistribution.\n- Energy constraints.\n- Image similarity.\n- Contrast and sharpness.\n- Limitations of passive optics.\n\nAllow the user to replace the image and explore how target complexity affects the solution.\n\n## Example 3 \u2014 The Solar Signature\n\n**Category:** Sunlight and refractive caustics.\n\nCreate an optic that produces a recognizable image or symbol when illuminated by sunlight.\n\nDemonstrate:\n\n- Extended solar source modeling.\n- Source direction.\n- Projection distance.\n- Angular source effects.\n- Image blur and contrast.\n- Sensitivity to sun position.\n\nAllow the user to change solar incidence and observe the projection.\n\n## Example 4 \u2014 Laser Light Sculptor\n\n**Category:** Laser beam shaping.\n\nCreate an optical assembly that shapes a laser beam into a ring, rectangle, or other geometric distribution.\n\nDemonstrate:\n\n- Wavelength selection.\n- Beam diameter.\n- Divergence.\n- Optical surfaces.\n- Irradiance distribution.\n- Beam-shaping objectives.\n\nClearly indicate that the initial geometric-optics simulation does not calculate diffraction or interference patterns.\n\n## Example 5 \u2014 The Reflective Signature\n\n**Category:** Reflective optical design.\n\nCreate a reflective surface that redistributes incident light into a recognizable pattern on a target surface.\n\nDemonstrate:\n\n- Reflective surface modeling.\n- Surface geometry.\n- Incident direction.\n- Ray reflection.\n- Target irradiance.\n- Inverse design.\n\nAllow users to change the target and source direction.\n\n## Example 6 \u2014 One Object, Two Images\n\n**Category:** Angle-dependent projection.\n\nCreate one optical assembly that produces different patterns under different illumination directions.\n\nThe same geometry must be used for every illumination condition.\n\nDemonstrate multi-condition optimization.\n\nDo not substitute separate geometry or textures for the different projections.\n\n## Example 7 \u2014 Chromatic Light\n\n**Category:** Spectral behavior.\n\nCreate an optic demonstrating wavelength-dependent refraction.\n\nShow how different wavelengths produce different spatial distributions.\n\nDemonstrate dispersion and spectral sampling.\n\nClearly distinguish geometric spectral dispersion from diffraction and interference.\n\n## Example 8 \u2014 Many Places at Once\n\n**Category:** Multiple focal regions.\n\nCreate an optical assembly that produces several separate illuminated regions or focal patterns.\n\nDemonstrate multi-target optimization and energy distribution.\n\nInclude a visualization of the spatial optical distribution.\n\nDo not claim a stable volumetric image where the simulation only establishes ray density or focal concentration.\n\n## Example library requirements\n\nUsers must be able to:\n\n- Open an example.\n- Inspect its parameters.\n- Inspect the optical assembly.\n- Run its simulation.\n- Change the source.\n- Change the target.\n- Change projection distance.\n- Change material.\n- Recalculate.\n- Save a modified copy.\n\nProtect the original examples from accidental modification.\n\nExamples should also serve as automated regression tests for the optical engine.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-6-the-example--req-chat-20261206-018.md",
+  "attachments": [],
+  "context": "Phase 6 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "2b78da79b6c389492920f668a2fbeeedb20371715c23670d3e0c63235175ce32",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: request statement is framed as bug: reproducible)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "reproducible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 6 - the example library: at least five complete, functional, reproducible example projects (preferably all eight of the prompt), editable and protected, each an automated regression te"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 6",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 6 - the example library: at least five complete, functional, reproducible example projects (preferably all eight of the prompt), editable and protected, each an automated regression te"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 6",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 6"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "deliver",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Preferably deliver all eight specified examples."
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "reproducible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Ensure each is editable and reproducible."
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "are not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These are not screenshots or static illustrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an Explore Examples gallery on the home screen."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What the user can learn."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a transparent freeform optical object that projects a bold word onto a flat screen."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to change the text and recalculate the design."
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "reproduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optical assembly designed to reproduce a grayscale image."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optical assembly designed to reproduce a grayscale image."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to replace the image and explore how target complexity affects the solution."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optic that produces a recognizable image or symbol when illuminated by sunlight."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to change solar incidence and observe the projection."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optical assembly that shapes a laser beam into a ring, rectangle, or other geometric distribution."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Beam-shaping objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reflective surface that redistributes incident light into a recognizable pattern on a target surface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to change the target and source direction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create one optical assembly that produces different patterns under different illumination directions."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demonstrate multi-condition optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optic demonstrating wavelength-dependent refraction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an optical assembly that produces several separate illuminated regions or focal patterns."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Users must be able to:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 20
+      },
+      "BUG": {
+        "head": 1,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 32,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000294"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T00:34:43.640145+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000294",
+        "at": "2026-12-07T00:34:27.312397+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5c5f31b90889ec8eee178784942e74f720746880b8d704b820c543a05246eff0",
+        "test_runs": [
+          "20261206T191740-3126827"
+        ]
+      }
+    ]
+  }
+}

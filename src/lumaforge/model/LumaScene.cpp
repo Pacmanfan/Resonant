@@ -201,6 +201,10 @@ std::string configurationHash(const optics::OpticalScene& scene)
     json j = scene.toJson();
     if (j.contains("settings"))
         j["settings"].erase("threads");
+    // The scene's identity is the project's, not its optics: a copy of a project (an example
+    // opened, a duplicate) keeps its results current.
+    j.erase("id");
+    j.erase("name");
     return resonant::laboratory::sha256Hex(j.dump());
 }
 

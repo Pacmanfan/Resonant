@@ -1,0 +1,1493 @@
+{
+ "constraints": {
+  "maxSag": {
+   "limit": 0.0,
+   "met": true,
+   "value": 0.0012051788978796802
+  },
+  "maxSlope": {
+   "limit": 0.0,
+   "met": true,
+   "value": 0.09402052252606848
+  }
+ },
+ "convergence": {
+  "best": 1,
+  "iterations": [
+   {
+    "efficiency": 0.9041057174565419,
+    "iteration": 0,
+    "metrics": {
+     "contrast": 18.693909619042213,
+     "maskPower": 0.8631753060975885,
+     "ncc": 0.9374654130910426,
+     "psnr": 16.66587321556503,
+     "rmse": 0.14679333563786665,
+     "ssim": 0.6116720368146736,
+     "targetContrast": 41.93404418783299,
+     "targetMaskPower": 0.9339997432853213
+    },
+    "score": 1.6953542902266503,
+    "seconds": 1.119079851,
+    "surface": {
+     "history": {
+      "columns": [
+       "iteration",
+       "maxChange",
+       "slopeResidual",
+       "invalid"
+      ],
+      "rows": [
+       [
+        0,
+        0.0008038698268988287,
+        0.0003305269408694099,
+        0
+       ],
+       [
+        1,
+        6.079516878404565e-05,
+        0.0003586506552318472,
+        0
+       ],
+       [
+        2,
+        3.0622573147116037e-06,
+        0.0003585709614319591,
+        0
+       ],
+       [
+        3,
+        1.0089261155568977e-07,
+        0.00035857350222512,
+        0
+       ],
+       [
+        4,
+        2.4655575390575626e-09,
+        0.00035857342928403394,
+        0
+       ]
+      ]
+     },
+     "invalidNodes": 0,
+     "limitedSlopes": 0,
+     "maxSlope": 0.09194148907018784,
+     "method": "normals from Snell's law / the law of reflection, least-squares (Poisson) integration, alternated",
+     "nodes": [
+      91,
+      129
+     ],
+     "sag": 0.0007825368625968991,
+     "slopeResidual": 0.00035857342928403394
+    },
+    "transport": {
+     "cells": [
+      128,
+      128
+     ],
+     "converged": true,
+     "history": {
+      "columns": [
+       "iteration",
+       "l1Error",
+       "dualValue",
+       "sigma"
+      ],
+      "rows": [
+       [
+        0,
+        1.3675612728786177,
+        0.0,
+        1.0675192260745763
+       ],
+       [
+        1,
+        0.5569183191137747,
+        0.01528962727791175,
+        1.0675192260745763
+       ],
+       [
+        2,
+        0.3397070070911511,
+        0.015856890000131203,
+        0.683212304687729
+       ],
+       [
+        3,
+        0.26493788365591303,
+        0.01596632610369737,
+        0.5465698437501832
+       ],
+       [
+        4,
+        0.21379811097548457,
+        0.015988409650928407,
+        0.4372558750001466
+       ],
+       [
+        5,
+        0.2000448941062706,
+        0.01600178351671434,
+        0.4372558750001466
+       ],
+       [
+        6,
+        0.19607585585863355,
+        0.015992386502126962,
+        0.4372558750001466
+       ],
+       [
+        7,
+        0.1975671588744532,
+        0.016001979932605177,
+        0.4372558750001466
+       ],
+       [
+        8,
+        0.19338865605232655,
+        0.01599212880787628,
+        0.4372558750001466
+       ],
+       [
+        9,
+        0.19655698256447252,
+        0.016000859949811878,
+        0.4372558750001466
+       ],
+       [
+        10,
+        0.19318396071733035,
+        0.015991668612392998,
+        0.4372558750001466
+       ],
+       [
+        11,
+        0.19660004387141547,
+        0.016000299950158833,
+        0.4372558750001466
+       ],
+       [
+        12,
+        0.19333661693097706,
+        0.01599123439074012,
+        0.4372558750001466
+       ],
+       [
+        13,
+        0.19674109102739978,
+        0.015999992824244875,
+        0.4372558750001466
+       ],
+       [
+        14,
+        0.19348831072735972,
+        0.015991009745463424,
+        0.4372558750001466
+       ],
+       [
+        15,
+        0.19679299275314366,
+        0.015999830088187155,
+        0.4372558750001466
+       ],
+       [
+        16,
+        0.19354169444623404,
+        0.015990876664630668,
+        0.4372558750001466
+       ],
+       [
+        17,
+        0.1968479341724814,
+        0.015999725767827523,
+        0.4372558750001466
+       ],
+       [
+        18,
+        0.19356640064427275,
+        0.015990809029661664,
+        0.4372558750001466
+       ],
+       [
+        19,
+        0.1968671867222248,
+        0.015999681492533193,
+        0.4372558750001466
+       ],
+       [
+        20,
+        0.1935614157248222,
+        0.015990776743709384,
+        0.4372558750001466
+       ],
+       [
+        21,
+        0.1968836792850782,
+        0.01599965225792987,
+        0.4372558750001466
+       ],
+       [
+        22,
+        0.1935611615859157,
+        0.015990758845945297,
+        0.4372558750001466
+       ],
+       [
+        23,
+        0.19688483780168886,
+        0.01599963823671633,
+        0.4372558750001466
+       ],
+       [
+        24,
+        0.19354894116083465,
+        0.015990751074491737,
+        0.4372558750001466
+       ],
+       [
+        25,
+        0.19688423993036047,
+        0.015999628403198685,
+        0.4372558750001466
+       ],
+       [
+        26,
+        0.1935391217217769,
+        0.015990747062146843,
+        0.4372558750001466
+       ],
+       [
+        27,
+        0.1968834450647577,
+        0.01599962449323547,
+        0.4372558750001466
+       ],
+       [
+        28,
+        0.1935350675762189,
+        0.015990745849847422,
+        0.4372558750001466
+       ],
+       [
+        29,
+        0.1968822494925791,
+        0.015999620504850008,
+        0.4372558750001466
+       ],
+       [
+        30,
+        0.1935317982559391,
+        0.015990743779947046,
+        0.4372558750001466
+       ],
+       [
+        31,
+        0.19688039895251142,
+        0.01599961771331721,
+        0.4372558750001466
+       ],
+       [
+        32,
+        0.19352758357352823,
+        0.015990743916384623,
+        0.4372558750001466
+       ],
+       [
+        33,
+        0.19687729335907755,
+        0.01599961485107658,
+        0.4372558750001466
+       ],
+       [
+        34,
+        0.1935241763149496,
+        0.015990745189063446,
+        0.4372558750001466
+       ],
+       [
+        35,
+        0.19687514793715727,
+        0.015999613931188032,
+        0.4372558750001466
+       ],
+       [
+        36,
+        0.19352088231077247,
+        0.015990745509738745,
+        0.4372558750001466
+       ]
+      ]
+     },
+     "iterations": 37,
+     "l1Error": 0.19318396071733035,
+     "method": "L2 optimal transport, back-and-forth method (Jacobs and Leger 2020)",
+     "seconds": 0.480790997
+    }
+   },
+   {
+    "efficiency": 0.8989068146903723,
+    "iteration": 1,
+    "metrics": {
+     "contrast": 21.331686175242325,
+     "maskPower": 0.8780307985586641,
+     "ncc": 0.9523879539539224,
+     "psnr": 17.821725323031536,
+     "rmse": 0.12850313821835552,
+     "ssim": 0.642681864710653,
+     "targetContrast": 41.93404418783299,
+     "targetMaskPower": 0.9339997432853213
+    },
+    "score": 1.723182293654435,
+    "seconds": 1.511319359,
+    "surface": {
+     "history": {
+      "columns": [
+       "iteration",
+       "maxChange",
+       "slopeResidual",
+       "invalid"
+      ],
+      "rows": [
+       [
+        0,
+        0.0004041195096790419,
+        0.00042849608811155126,
+        0
+       ],
+       [
+        1,
+        2.78689344456475e-05,
+        0.0004388618469045314,
+        0
+       ],
+       [
+        2,
+        1.1029228179635416e-06,
+        0.00043886420026052265,
+        0
+       ],
+       [
+        3,
+        3.1101801021117884e-08,
+        0.000438864384745107,
+        0
+       ]
+      ]
+     },
+     "invalidNodes": 0,
+     "limitedSlopes": 0,
+     "maxSlope": 0.09402052252606848,
+     "method": "normals from Snell's law / the law of reflection, least-squares (Poisson) integration, alternated",
+     "nodes": [
+      91,
+      129
+     ],
+     "sag": 0.0012051788978796802,
+     "slopeResidual": 0.000438864384745107
+    },
+    "transport": {
+     "cells": [
+      128,
+      128
+     ],
+     "converged": false,
+     "history": {
+      "columns": [
+       "iteration",
+       "l1Error",
+       "dualValue",
+       "sigma"
+      ],
+      "rows": [
+       [
+        0,
+        1.3603347667601013,
+        0.0,
+        0.5001756626748532
+       ],
+       [
+        1,
+        0.8530166442557491,
+        0.013070923394059814,
+        0.5001756626748532
+       ],
+       [
+        2,
+        0.5432352376552536,
+        0.014436929889150005,
+        0.6252195783435666
+       ],
+       [
+        3,
+        0.3556713745034189,
+        0.014758098811992592,
+        0.6252195783435666
+       ],
+       [
+        4,
+        0.23396535509247324,
+        0.014839679480582025,
+        0.6252195783435666
+       ],
+       [
+        5,
+        0.24700560799651505,
+        0.014794702953856516,
+        0.6252195783435666
+       ],
+       [
+        6,
+        0.3075901939230928,
+        0.014684711475827715,
+        0.6252195783435666
+       ],
+       [
+        7,
+        0.3505560336542253,
+        0.014650912189954436,
+        0.5001756626748532
+       ],
+       [
+        8,
+        0.3108078178349538,
+        0.01469509093374336,
+        0.4001405301398826
+       ],
+       [
+        9,
+        0.3036810944245254,
+        0.01473371656183674,
+        0.4001405301398826
+       ],
+       [
+        10,
+        0.29109481842966356,
+        0.014734548376659738,
+        0.4001405301398826
+       ],
+       [
+        11,
+        0.29665887905183397,
+        0.01474404324137439,
+        0.4001405301398826
+       ],
+       [
+        12,
+        0.2872823947611027,
+        0.014731890678111847,
+        0.4001405301398826
+       ],
+       [
+        13,
+        0.29831432445469885,
+        0.014743445873026591,
+        0.4001405301398826
+       ],
+       [
+        14,
+        0.2867673524103932,
+        0.014735966542828743,
+        0.4001405301398826
+       ],
+       [
+        15,
+        0.2962848887525987,
+        0.014745329795034026,
+        0.4001405301398826
+       ],
+       [
+        16,
+        0.28598878927731075,
+        0.014735287383304669,
+        0.4001405301398826
+       ],
+       [
+        17,
+        0.2971733737583196,
+        0.014744861404363017,
+        0.4001405301398826
+       ],
+       [
+        18,
+        0.2861414758248904,
+        0.014736185783066647,
+        0.4001405301398826
+       ],
+       [
+        19,
+        0.29643908089124416,
+        0.01474524149104653,
+        0.4001405301398826
+       ],
+       [
+        20,
+        0.28588153160081925,
+        0.014735749257737778,
+        0.4001405301398826
+       ],
+       [
+        21,
+        0.29697939376689264,
+        0.014744965968259706,
+        0.4001405301398826
+       ],
+       [
+        22,
+        0.286295950597204,
+        0.014735764373339408,
+        0.4001405301398826
+       ],
+       [
+        23,
+        0.29672065136780157,
+        0.014744901394366653,
+        0.4001405301398826
+       ],
+       [
+        24,
+        0.2862768295418432,
+        0.014735511397951644,
+        0.4001405301398826
+       ],
+       [
+        25,
+        0.2969744480008128,
+        0.014744778573070648,
+        0.4001405301398826
+       ],
+       [
+        26,
+        0.28648253983775995,
+        0.014735482495232913,
+        0.4001405301398826
+       ],
+       [
+        27,
+        0.29680172143431927,
+        0.014744738233920352,
+        0.4001405301398826
+       ],
+       [
+        28,
+        0.28641333243088435,
+        0.01473545500148438,
+        0.4001405301398826
+       ],
+       [
+        29,
+        0.29681121575014696,
+        0.014744724317307967,
+        0.4001405301398826
+       ],
+       [
+        30,
+        0.2864497785025436,
+        0.0147355791325798,
+        0.4001405301398826
+       ],
+       [
+        31,
+        0.29666525212411105,
+        0.014744735269307366,
+        0.4001405301398826
+       ],
+       [
+        32,
+        0.28632965122689463,
+        0.014735642997532708,
+        0.4001405301398826
+       ],
+       [
+        33,
+        0.2966932290624747,
+        0.014744765674665133,
+        0.4001405301398826
+       ],
+       [
+        34,
+        0.2863316963370229,
+        0.01473563565230169,
+        0.4001405301398826
+       ],
+       [
+        35,
+        0.29669084917162036,
+        0.014744745208534304,
+        0.4001405301398826
+       ],
+       [
+        36,
+        0.2863308204964144,
+        0.01473562987673816,
+        0.4001405301398826
+       ],
+       [
+        37,
+        0.296708150616845,
+        0.014744745995138357,
+        0.4001405301398826
+       ],
+       [
+        38,
+        0.286329784625903,
+        0.014735654476127067,
+        0.4001405301398826
+       ],
+       [
+        39,
+        0.29669621877725677,
+        0.014744758866818065,
+        0.4001405301398826
+       ],
+       [
+        40,
+        0.2863152930113907,
+        0.014735665824599712,
+        0.4001405301398826
+       ],
+       [
+        41,
+        0.2966971111271488,
+        0.014744767312139414,
+        0.4001405301398826
+       ],
+       [
+        42,
+        0.2863128593114862,
+        0.014735675671953111,
+        0.4001405301398826
+       ],
+       [
+        43,
+        0.29668946315308536,
+        0.014744771515381337,
+        0.4001405301398826
+       ],
+       [
+        44,
+        0.28630946954987146,
+        0.014735675519171727,
+        0.4001405301398826
+       ]
+      ]
+     },
+     "iterations": 45,
+     "l1Error": 0.23396535509247324,
+     "method": "L2 optimal transport, back-and-forth method (Jacobs and Leger 2020)",
+     "seconds": 0.898830829
+    }
+   },
+   {
+    "efficiency": 0.900395149920688,
+    "iteration": 2,
+    "metrics": {
+     "contrast": 23.9619951751111,
+     "maskPower": 0.889945895479011,
+     "ncc": 0.8880377647200827,
+     "psnr": 13.706523945277343,
+     "rmse": 0.2063829437502934,
+     "ssim": 0.6723688202961008,
+     "targetContrast": 41.93404418783299,
+     "targetMaskPower": 0.9339997432853213
+    },
+    "score": 1.674419749828477,
+    "seconds": 1.535689131,
+    "surface": {
+     "history": {
+      "columns": [
+       "iteration",
+       "maxChange",
+       "slopeResidual",
+       "invalid"
+      ],
+      "rows": [
+       [
+        0,
+        0.00023644068915284496,
+        0.0004602786980680577,
+        0
+       ],
+       [
+        1,
+        1.0762804786615702e-05,
+        0.0004679036616939268,
+        0
+       ],
+       [
+        2,
+        4.6024131197960026e-07,
+        0.0004678914722573451,
+        0
+       ],
+       [
+        3,
+        1.3389174558127437e-08,
+        0.00046789133311092926,
+        0
+       ]
+      ]
+     },
+     "invalidNodes": 0,
+     "limitedSlopes": 0,
+     "maxSlope": 0.09498406949669225,
+     "method": "normals from Snell's law / the law of reflection, least-squares (Poisson) integration, alternated",
+     "nodes": [
+      91,
+      129
+     ],
+     "sag": 0.001080020144761177,
+     "slopeResidual": 0.00046789133311092926
+    },
+    "transport": {
+     "cells": [
+      128,
+      128
+     ],
+     "converged": false,
+     "history": {
+      "columns": [
+       "iteration",
+       "l1Error",
+       "dualValue",
+       "sigma"
+      ],
+      "rows": [
+       [
+        0,
+        1.3659243788798368,
+        0.0,
+        0.23381569465840046
+       ],
+       [
+        1,
+        0.9220851893669726,
+        0.009659727380164353,
+        0.3653370229037507
+       ],
+       [
+        2,
+        0.6939633895702292,
+        0.013104148144013235,
+        0.45667127862968837
+       ],
+       [
+        3,
+        0.48231892108288077,
+        0.013966087932246882,
+        0.5708390982871104
+       ],
+       [
+        4,
+        0.33930190132528326,
+        0.014211724146027177,
+        0.5708390982871104
+       ],
+       [
+        5,
+        0.26927340352223517,
+        0.014281543826662557,
+        0.5708390982871104
+       ],
+       [
+        6,
+        0.24556250777453198,
+        0.014276853959130295,
+        0.45667127862968837
+       ],
+       [
+        7,
+        0.25351379146921166,
+        0.014268474511519915,
+        0.45667127862968837
+       ],
+       [
+        8,
+        0.2823099345778181,
+        0.014192642087801376,
+        0.45667127862968837
+       ],
+       [
+        9,
+        0.31549665919238273,
+        0.014146046674077262,
+        0.45667127862968837
+       ],
+       [
+        10,
+        0.3432699268613556,
+        0.014076632786340576,
+        0.45667127862968837
+       ],
+       [
+        11,
+        0.35305635707970184,
+        0.014039040707464492,
+        0.45667127862968837
+       ],
+       [
+        12,
+        0.37049163211597574,
+        0.014009141843972978,
+        0.45667127862968837
+       ],
+       [
+        13,
+        0.3692953397795381,
+        0.013991808664242466,
+        0.45667127862968837
+       ],
+       [
+        14,
+        0.3816154320181237,
+        0.013983239361254464,
+        0.45667127862968837
+       ],
+       [
+        15,
+        0.37606199023831555,
+        0.013972084958542299,
+        0.45667127862968837
+       ],
+       [
+        16,
+        0.38671134493206255,
+        0.013966804071940639,
+        0.45667127862968837
+       ],
+       [
+        17,
+        0.38085250665388765,
+        0.013960188139999856,
+        0.45667127862968837
+       ],
+       [
+        18,
+        0.3900824455295647,
+        0.013959246801284641,
+        0.45667127862968837
+       ],
+       [
+        19,
+        0.3822278394687482,
+        0.013957195316321542,
+        0.45667127862968837
+       ],
+       [
+        20,
+        0.3909848980738079,
+        0.013954997614983056,
+        0.45667127862968837
+       ],
+       [
+        21,
+        0.3835740024725354,
+        0.013954734899196831,
+        0.45667127862968837
+       ],
+       [
+        22,
+        0.3919063116583114,
+        0.013953979511520302,
+        0.45667127862968837
+       ],
+       [
+        23,
+        0.3841288750821395,
+        0.013954102395185797,
+        0.45667127862968837
+       ],
+       [
+        24,
+        0.3920703094701446,
+        0.013953110382959025,
+        0.45667127862968837
+       ],
+       [
+        25,
+        0.3844655874404631,
+        0.013953589189856386,
+        0.45667127862968837
+       ],
+       [
+        26,
+        0.3921532759673007,
+        0.013953202616440058,
+        0.45667127862968837
+       ],
+       [
+        27,
+        0.3844374333412389,
+        0.01395384243464817,
+        0.45667127862968837
+       ],
+       [
+        28,
+        0.39196307226512755,
+        0.01395298131566046,
+        0.45667127862968837
+       ],
+       [
+        29,
+        0.38462772601369083,
+        0.013953726855439658,
+        0.45667127862968837
+       ],
+       [
+        30,
+        0.39202072798643645,
+        0.013953171647570527,
+        0.45667127862968837
+       ],
+       [
+        31,
+        0.3846334869602801,
+        0.013953919532550752,
+        0.45667127862968837
+       ],
+       [
+        32,
+        0.39197074932561404,
+        0.01395303990861178,
+        0.45667127862968837
+       ],
+       [
+        33,
+        0.38476113341037155,
+        0.013953813625237363,
+        0.45667127862968837
+       ],
+       [
+        34,
+        0.39217044708440846,
+        0.013953174408975769,
+        0.45667127862968837
+       ],
+       [
+        35,
+        0.3848208961479519,
+        0.013954014571439837,
+        0.45667127862968837
+       ],
+       [
+        36,
+        0.3921830295234744,
+        0.01395307478254891,
+        0.45667127862968837
+       ],
+       [
+        37,
+        0.38485713194597904,
+        0.013954102639576381,
+        0.45667127862968837
+       ],
+       [
+        38,
+        0.39233179884889613,
+        0.013953169094394487,
+        0.45667127862968837
+       ],
+       [
+        39,
+        0.38490289814520373,
+        0.013954274548826053,
+        0.45667127862968837
+       ],
+       [
+        40,
+        0.39218934804314964,
+        0.013953154304068481,
+        0.45667127862968837
+       ],
+       [
+        41,
+        0.3847730231476634,
+        0.013954375089210703,
+        0.45667127862968837
+       ],
+       [
+        42,
+        0.3923911685240154,
+        0.013953206973175663,
+        0.45667127862968837
+       ],
+       [
+        43,
+        0.3848026039635287,
+        0.013954451552228913,
+        0.45667127862968837
+       ],
+       [
+        44,
+        0.392267624995021,
+        0.013953178258909703,
+        0.45667127862968837
+       ],
+       [
+        45,
+        0.38476924148067465,
+        0.013954480353217131,
+        0.45667127862968837
+       ],
+       [
+        46,
+        0.39235717416392824,
+        0.013953218449170884,
+        0.45667127862968837
+       ]
+      ]
+     },
+     "iterations": 47,
+     "l1Error": 0.24556250777453198,
+     "method": "L2 optimal transport, back-and-forth method (Jacobs and Leger 2020)",
+     "seconds": 0.942808709
+    }
+   }
+  ]
+ },
+ "design": "lumaforge-design",
+ "element": {
+  "final": {
+   "baseThickness": 0.0,
+   "maxSlope": 0.09402052252606848,
+   "maxThickness": 0.0012051788978796802,
+   "nodes": [
+    91,
+    129
+   ],
+   "sag": 0.0012051788978796802,
+   "slopeResidual": 0.000438864384745107
+  },
+  "initial": {
+   "coating": "aluminium",
+   "id": "mirror",
+   "surface": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "height": 0.14142135623730953,
+    "normal": [
+     0.0,
+     0.7071067811865476,
+     -0.7071067811865476
+    ],
+    "shape": "plane",
+    "up": [
+     0.0,
+     0.7071067811865475,
+     0.7071067811865475
+    ],
+    "width": 0.1
+   },
+   "twoSided": false,
+   "type": "mirror"
+  }
+ },
+ "energy": {
+  "final": {
+   "absorbedAtSurface": {
+    "mirror": 0.8909773160817144
+   },
+   "absorbedInMedium": {},
+   "accounted": 10.000000000000004,
+   "closure": 9.841016890277388e-13,
+   "escapedBackward": 0.021536587073805947,
+   "escapedForward": 0.09841794993987138,
+   "incident": 10.000000000000988,
+   "interfaceFlows": {
+    "mirror": {
+     "absorbed": 0.8909773160817144,
+     "events": 992414,
+     "incident": 9.924140000000913,
+     "reflected": 9.033162683918283,
+     "totalInternalReflections": 0,
+     "transmitted": 0.0
+    }
+   },
+   "lost": 0.0,
+   "onTarget": {
+    "image": 8.98906814690461
+   },
+   "relativeClosure": 9.841016890276415e-14,
+   "statement": "every emitted watt to where it ends; escaped forward or backward is relative to the emitted direction; interface flows are sums over events",
+   "truncated": 0.0
+  },
+  "initial": {
+   "absorbedAtSurface": {
+    "mirror": 0.8947799249889914
+   },
+   "absorbedInMedium": {},
+   "accounted": 9.999999999999993,
+   "closure": 9.947598300641403e-13,
+   "escapedBackward": 0.0,
+   "escapedForward": 0.024060000000000015,
+   "incident": 10.000000000000988,
+   "interfaceFlows": {
+    "mirror": {
+     "absorbed": 0.8947799249889914,
+     "events": 997594,
+     "incident": 9.975940000000968,
+     "reflected": 9.081160075011,
+     "totalInternalReflections": 0,
+     "transmitted": 0.0
+    }
+   },
+   "lost": 0.0,
+   "onTarget": {
+    "image": 9.081160075011
+   },
+   "relativeClosure": 9.94759830064042e-14,
+   "statement": "every emitted watt to where it ends; escaped forward or backward is relative to the emitted direction; interface flows are sums over events",
+   "truncated": 0.0
+  }
+ },
+ "format": "lumaforge.design-report",
+ "forward": {
+  "final": {
+   "efficiency": 0.8989068146903723,
+   "metrics": {
+    "contrast": 21.331686175242325,
+    "maskPower": 0.8780307985586641,
+    "ncc": 0.9523879539539224,
+    "psnr": 17.821725323031536,
+    "rmse": 0.12850313821835552,
+    "ssim": 0.642681864710653,
+    "targetContrast": 41.93404418783299,
+    "targetMaskPower": 0.9339997432853213
+   },
+   "trace": {
+    "blocks": 64,
+    "branches": 1000000,
+    "cancelled": false,
+    "deepest": 1,
+    "determinism": "bit-identical for any number of threads with the same seed, rays and scene",
+    "events": 992414,
+    "fidelity": "standard",
+    "ledger": {
+     "absorbedAtSurface": {
+      "mirror": 0.8909773160817144
+     },
+     "absorbedInMedium": {},
+     "accounted": 10.000000000000004,
+     "closure": 9.841016890277388e-13,
+     "escapedBackward": 0.021536587073805947,
+     "escapedForward": 0.09841794993987138,
+     "incident": 10.000000000000988,
+     "interfaceFlows": {
+      "mirror": {
+       "absorbed": 0.8909773160817144,
+       "events": 992414,
+       "incident": 9.924140000000913,
+       "reflected": 9.033162683918283,
+       "totalInternalReflections": 0,
+       "transmitted": 0.0
+      }
+     },
+     "lost": 0.0,
+     "onTarget": {
+      "image": 8.98906814690461
+     },
+     "relativeClosure": 9.841016890276415e-14,
+     "statement": "every emitted watt to where it ends; escaped forward or backward is relative to the emitted direction; interface flows are sums over events",
+     "truncated": 0.0
+    },
+    "media": [
+     {
+      "id": "air",
+      "inRange": true,
+      "k": 0.0,
+      "n": 1.0002779122102925,
+      "name": "Air (standard: dry, 15 degC, 101.325 kPa, 450 ppm CO2)",
+      "origin": "reference catalogue",
+      "source": "P. E. Ciddor, Refractive index of air: new equations for the visible and near infrared, Appl. Opt. 35, 1566-1573 (1996) (refractiveindex.info: other/mixed gases/air/nk/Ciddor.yml; 15 degC, 101325 Pa)",
+      "validWavelengths": [
+       2.3e-07,
+       1.69e-06
+      ],
+      "wavelength": 5.462256155925071e-07
+     },
+     {
+      "id": "aluminium",
+      "inRange": true,
+      "k": 6.583721358584161,
+      "n": 0.9991685277655078,
+      "name": "Aluminium (evaporated film)",
+      "origin": "reference catalogue",
+      "source": "A. D. Rakic, Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum, Appl. Opt. 34, 4755-4767 (1995) (refractiveindex.info: main/Al/nk/Rakic.yml; room temperature; a clean, smooth surface)",
+      "validWavelengths": [
+       3.0996e-07,
+       1.7712e-06
+      ],
+      "wavelength": 5.462256155925071e-07
+     }
+    ],
+    "rays": 1000000,
+    "seconds": 0.601624773,
+    "seed": 1,
+    "settings": {
+     "bilinearDeposit": false,
+     "fidelity": "standard",
+     "maxDepth": 32,
+     "minRelativePower": 0.0001,
+     "rays": 0,
+     "recordPaths": 0,
+     "seed": 1,
+     "targetResolution": 0,
+     "threads": 0
+    },
+    "sources": [
+     {
+      "id": "light",
+      "model": "sun source of 10 W, directions uniform over a disc of angular radius 4.65 mrad (no limb darkening); spectrum blackbody"
+     }
+    ],
+    "statement": "Geometric optics of incoherent light: rays with Fresnel reflection and refraction (unpolarized), total internal reflection, absorption in media (Beer-Lambert) and at metal surfaces. Not modelled: diffraction, interference, polarization transport, scattering, fluorescence and coherence.",
+    "targets": [
+     {
+      "height": 0.2,
+      "layout": "grid",
+      "litCells": 15791,
+      "meanIrradiance": 224.72670367262157,
+      "nx": 128,
+      "ny": 128,
+      "peakIrradiance": 2256.7422320842024,
+      "power": 8.989068146904641,
+      "rays": 987569,
+      "relativeErrorBrightestTenth": 0.06405243213637772,
+      "target": "image",
+      "width": 0.2
+     }
+    ],
+    "threads": 16
+   }
+  },
+  "initial": {
+   "efficiency": 0.9081160075010104,
+   "metrics": {
+    "contrast": 10.25797282979237,
+    "maskPower": 0.7758727866369701,
+    "ncc": 0.7160159177912769,
+    "psnr": 9.599981147194592,
+    "rmse": 0.33113184020659436,
+    "ssim": 0.18141971810450888,
+    "targetContrast": 41.93404418783299,
+    "targetMaskPower": 0.9339997432853213
+   },
+   "trace": {
+    "blocks": 64,
+    "branches": 1000000,
+    "cancelled": false,
+    "deepest": 1,
+    "determinism": "bit-identical for any number of threads with the same seed, rays and scene",
+    "events": 997594,
+    "fidelity": "standard",
+    "ledger": {
+     "absorbedAtSurface": {
+      "mirror": 0.8947799249889914
+     },
+     "absorbedInMedium": {},
+     "accounted": 9.999999999999993,
+     "closure": 9.947598300641403e-13,
+     "escapedBackward": 0.0,
+     "escapedForward": 0.024060000000000015,
+     "incident": 10.000000000000988,
+     "interfaceFlows": {
+      "mirror": {
+       "absorbed": 0.8947799249889914,
+       "events": 997594,
+       "incident": 9.975940000000968,
+       "reflected": 9.081160075011,
+       "totalInternalReflections": 0,
+       "transmitted": 0.0
+      }
+     },
+     "lost": 0.0,
+     "onTarget": {
+      "image": 9.081160075011
+     },
+     "relativeClosure": 9.94759830064042e-14,
+     "statement": "every emitted watt to where it ends; escaped forward or backward is relative to the emitted direction; interface flows are sums over events",
+     "truncated": 0.0
+    },
+    "media": [
+     {
+      "id": "air",
+      "inRange": true,
+      "k": 0.0,
+      "n": 1.0002779122102925,
+      "name": "Air (standard: dry, 15 degC, 101.325 kPa, 450 ppm CO2)",
+      "origin": "reference catalogue",
+      "source": "P. E. Ciddor, Refractive index of air: new equations for the visible and near infrared, Appl. Opt. 35, 1566-1573 (1996) (refractiveindex.info: other/mixed gases/air/nk/Ciddor.yml; 15 degC, 101325 Pa)",
+      "validWavelengths": [
+       2.3e-07,
+       1.69e-06
+      ],
+      "wavelength": 5.462256155925071e-07
+     },
+     {
+      "id": "aluminium",
+      "inRange": true,
+      "k": 6.583721358584161,
+      "n": 0.9991685277655078,
+      "name": "Aluminium (evaporated film)",
+      "origin": "reference catalogue",
+      "source": "A. D. Rakic, Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum, Appl. Opt. 34, 4755-4767 (1995) (refractiveindex.info: main/Al/nk/Rakic.yml; room temperature; a clean, smooth surface)",
+      "validWavelengths": [
+       3.0996e-07,
+       1.7712e-06
+      ],
+      "wavelength": 5.462256155925071e-07
+     }
+    ],
+    "rays": 1000000,
+    "seconds": 0.176933676,
+    "seed": 1,
+    "settings": {
+     "bilinearDeposit": false,
+     "fidelity": "standard",
+     "maxDepth": 32,
+     "minRelativePower": 0.0001,
+     "rays": 0,
+     "recordPaths": 0,
+     "seed": 1,
+     "targetResolution": 0,
+     "threads": 0
+    },
+    "sources": [
+     {
+      "id": "light",
+      "model": "sun source of 10 W, directions uniform over a disc of angular radius 4.65 mrad (no limb darkening); spectrum blackbody"
+     }
+    ],
+    "statement": "Geometric optics of incoherent light: rays with Fresnel reflection and refraction (unpolarized), total internal reflection, absorption in media (Beer-Lambert) and at metal surfaces. Not modelled: diffraction, interference, polarization transport, scattering, fluorescence and coherence.",
+    "targets": [
+     {
+      "height": 0.2,
+      "layout": "grid",
+      "litCells": 4614,
+      "meanIrradiance": 227.02900187528064,
+      "nx": 128,
+      "ny": 128,
+      "peakIrradiance": 1007.7185645169683,
+      "power": 9.081160075011002,
+      "rays": 997594,
+      "relativeErrorBrightestTenth": 0.06229699531633179,
+      "target": "image",
+      "width": 0.2
+     }
+    ],
+    "threads": 16
+   }
+  }
+ },
+ "kind": "reflective",
+ "limitations": [],
+ "method": {
+  "alignment": {
+   "reverseFirst": true,
+   "reverseSecond": false,
+   "swap": false
+  },
+  "correction": "forward-validated: the distribution given to the transport is multiplied by (target / result)^0.600000 between rounds (the engine's correctDistribution)",
+  "designWavelength": 5.462256155925071e-07,
+  "id": "transport",
+  "name": "Optimal-transport caustic design",
+  "surface": "normals from the vector form of the law of reflection, least-squares integration (the engine's SurfaceDesign)",
+  "transport": "L2 optimal transport between the source's irradiance on the aperture and the target (the engine's TransportMap)"
+ },
+ "name": "The Reflective Signature",
+ "sampling": {
+  "fidelity": "standard",
+  "rays": 1000000,
+  "seed": 1,
+  "surfaceNodes": [
+   91,
+   129
+  ],
+  "targetGrid": [
+   128,
+   128
+  ],
+  "transportGrid": [
+   128,
+   128
+  ]
+ },
+ "seconds": 4.357585768,
+ "settings": {
+  "correctionGamma": 0.6,
+  "corrections": 2,
+  "fidelity": "standard",
+  "maxSag": 0.0,
+  "maxSlope": 0.0,
+  "nodes": 0,
+  "rays": 0,
+  "seed": 1,
+  "smoothing": 0.0,
+  "surfaceIterations": 10,
+  "targetCells": 0,
+  "transport": {
+   "dualTolerance": 1e-07,
+   "maxIterations": 400,
+   "samples": 3,
+   "stallIterations": 40,
+   "tolerance": 0.01
+  },
+  "transportCells": 0,
+  "weights": {
+   "efficiency": 0.5,
+   "ncc": 1.0,
+   "rmse": 0.0,
+   "ssim": 0.5
+  }
+ },
+ "source": {
+  "angularRadius": 0.00465,
+  "aperture": {
+   "height": 0.1,
+   "shape": "rectangle",
+   "width": 0.1
+  },
+  "direction": [
+   0.0,
+   -0.0,
+   1.0
+  ],
+  "id": "light",
+  "kind": "sun",
+  "name": "sunlight",
+  "position": [
+   0.0,
+   0.0,
+   -0.061000000000000006
+  ],
+  "power": 10.0,
+  "spectrum": {
+   "kind": "blackbody",
+   "maxWavelength": 7e-07,
+   "minWavelength": 4e-07,
+   "temperature": 5778.0
+  },
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "sourceModel": "sun source of 10 W, directions uniform over a disc of angular radius 4.65 mrad (no limb darkening); spectrum blackbody",
+ "target": {
+  "description": "values 256 x 256",
+  "grid": [
+   128,
+   128
+  ],
+  "litFraction": 0.2523193359375,
+  "size": [
+   0.2,
+   0.2
+  ]
+ },
+ "version": 1
+}
