@@ -6,7 +6,9 @@
 and plan in `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md`. Inverse design,
 which validates every design with this tracer, is in `docs/optics/INVERSE_DESIGN.md`
 (phase 2). Several illuminations, wavelength-dependent analysis and colour are in
-`docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (phase 3).
+`docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (phase 3). Wave optics (propagation of
+fields, diffraction, interference, gratings and zone plates) is in `docs/optics/WAVE_OPTICS.md`
+(REQ-CHAT-20261206-022).
 
 The engine traces light from stated sources through refracting and reflecting
 surfaces onto targets, and accounts for every watt. It is the domain `src/core/optics`:
@@ -224,7 +226,8 @@ No preset changes the physics. A scene may set its own ray count and grid instea
 ## Limitations
 
 - Geometric optics only (above). An irradiance map is a concentration of rays, not an
-  image.
+  image. Diffraction by thin elements is computed by the wave optics of
+  `docs/optics/WAVE_OPTICS.md`, not by this tracer.
 - A lens has no edge surface. Light leaving it through the open side is counted as
   lost. A plate is closed; its edges are flat.
 - Sources emit into the ambient medium.

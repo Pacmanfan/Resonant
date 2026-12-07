@@ -14,6 +14,7 @@
 #include "LumaPreferencesStore.h"
 #include "LumaProjectController.h"
 #include "SceneWindow.h"
+#include "DemoStudioWindow.h"
 #include "ExperimentWorkspace.h"
 #include "LumaTheme.h"
 #include "LumaVersion.h"
@@ -138,6 +139,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionCancelSimulation, &QAction::triggered, controller_, &LumaProjectController::cancelSimulation);
     connect(ui_->actionScene, &QAction::triggered, this, &LumaMainWindow::showScene);
     connect(ui_->actionExperiments, &QAction::triggered, this, &LumaMainWindow::showExperiments);
+    connect(ui_->actionDemoStudio, &QAction::triggered, this, &LumaMainWindow::showDemoStudio);
     connect(workspace_, &DesignWorkspace::showSceneRequested, this, &LumaMainWindow::showScene);
     connect(controller_, &LumaProjectController::simulationStarted, this, &LumaMainWindow::refreshActions);
     connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString& message) {
@@ -149,6 +151,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(home_, &HomeScreen::examplesRequested, this, [this] { showPage(Page::Examples); });
     connect(home_, &HomeScreen::openRequested, ui_->actionOpen, &QAction::trigger);
     connect(home_, &HomeScreen::learnRequested, this, [this] { showGuide(QStringLiteral("GETTING_STARTED.md")); });
+    connect(home_, &HomeScreen::demoStudioRequested, this, &LumaMainWindow::showDemoStudio);
     connect(home_, &HomeScreen::recentRequested, this, [this](const QString& path) { openProject(path); });
     connect(home_, &HomeScreen::clearRecentRequested, this, [this] {
         clearRecentProjects();
@@ -300,6 +303,7 @@ void LumaMainWindow::applyPreferences(const LumaPreferences& preferences)
             applyLumaTheme(*app, QString::fromStdString(preferences.theme));
     const QString examples = examplesDirectory(QString::fromStdString(preferences.examplesFolder));
     controller_->service().setExamplesRoot(examples.toStdString());
+    controller_->service().setDemosRoot(demosDirectory().toStdString());
     gallery_->setLibrary(examples);
     workspace_->setUnits(QString::fromStdString(preferences.units));
     workspace_->setAdvancedMode(preferences.advancedMode);
@@ -433,6 +437,23 @@ void LumaMainWindow::showExperiments()
 ExperimentWorkspace* LumaMainWindow::experimentWorkspace() const
 {
     return experiments_;
+}
+
+void LumaMainWindow::showDemoStudio()
+{
+    if (!demoStudio_) {
+        demoStudio_ = new DemoStudioWindow(demosDirectory(), this);
+        demoStudio_->setAttribute(Qt::WA_DeleteOnClose);
+        demoStudio_->resize(1320, 900);
+    }
+    demoStudio_->show();
+    demoStudio_->raise();
+    demoStudio_->activateWindow();
+}
+
+DemoStudioWindow* LumaMainWindow::demoStudio() const
+{
+    return demoStudio_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

@@ -1,0 +1,464 @@
+{
+  "request_id": "REQ-CHAT-20261206-020",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:36-05:00",
+  "created_utc": "2026-12-06T18:29:36+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 8 - integration and release readiness: API integration, documentation, the full regression suite, the usability, performance and architecture audits, example verification, packaging and installation, independent launch verification.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phases 1 to 7. The automation transport exposes LumaForgeService through proto/resonant/v1/lumaforge with Struct payloads (ADR-000337 decision 4); the Linux bundle (ADR-000230) gains the lumaforge executable; the prompt's acceptance criteria (section 25) are checked one by one, each with its evidence or its stated limitation.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 8 \u2014 Integration and release readiness\n\nComplete:\n\n- API integration.\n- Documentation.\n- Full regression suite.\n- Application usability audit.\n- Performance audit.\n- Architecture audit.\n- Example verification.\n- Packaging and installation.\n- Independent launch verification.\n\n# 17. AUTOMATION AND PROTOBUF API\n\nLumaForge must integrate with the RESONANT automation architecture.\n\nEvery meaningful application operation should be accessible through a well-defined API.\n\nThis includes:\n\n- Create project.\n- Load project.\n- Import target.\n- Process target.\n- Configure source.\n- Configure material.\n- Configure projection.\n- Create optical assembly.\n- Run forward simulation.\n- Run inverse optimization.\n- Retrieve results.\n- Analyze results.\n- Export geometry.\n- Save project.\n- Compare revisions.\n- Run examples.\n\nGUI operations should invoke the same underlying services used by automation.\n\nDo not implement a separate GUI-only optical engine.\n\nSupport programmatic creation and modification of designs.\n\nMaintain API versioning and document the available operations.\n\nThe application should eventually be usable by other RESONANT tools and autonomous engineering agents.\n\n# 20. DOCUMENTATION AND SCIENTIFIC REFERENCES\n\nCreate application-specific documentation.\n\nInclude:\n\n- Getting started.\n- Guided workflow.\n- Source guide.\n- Projection guide.\n- Material guide.\n- Optical design concepts.\n- Simulation limitations.\n- Inverse-design methodology.\n- Physical geometry export.\n- Project format.\n- API documentation.\n- Example documentation.\n\nInclude scientific references for implemented optical methods.\n\nDistinguish:\n\n- Established physics.\n- Numerical approximations.\n- Engineering assumptions.\n- Unimplemented future capabilities.\n\nDocument how the software calculates its results.\n\nDo not make unsupported claims about the physical accuracy of an optical design.\n\n# 21. TESTING AND VALIDATION\n\nTesting is mandatory.\n\n## Unit tests\n\nTest:\n\n- Refraction.\n- Reflection.\n- Fresnel behavior.\n- Total internal reflection.\n- Absorption.\n- Material dispersion.\n- Source distributions.\n- Ray intersections.\n- Coordinate transforms.\n- Target processing.\n- Irradiance accumulation.\n- Geometry generation.\n- Project serialization.\n\n## Optical regression tests\n\nUse analytical or independently established expected results wherever possible.\n\nTest:\n\n- Flat-interface refraction.\n- Reflection from known surfaces.\n- Simple focusing geometries.\n- Energy accounting.\n- Known material behavior.\n- Source angular distributions.\n\n## Inverse-design tests\n\nFor each supported problem class:\n\n1. Define a target.\n2. Calculate an optical geometry.\n3. Run independent forward simulation.\n4. Calculate quality metrics.\n5. Verify that the design improves over its initial state.\n\nDo not accept a solver simply because it returns a geometry.\n\n## Application tests\n\nVerify:\n\n- Standalone launch.\n- Project creation.\n- Project loading.\n- Target import.\n- Source selection.\n- Guided workflow.\n- Optical optimization.\n- Simulation visualization.\n- Example exploration.\n- Example modification.\n- Geometry export.\n- Both mold workflows.\n- Save and reload.\n- Automation operations.\n\n## Example regression tests\n\nAll included examples must be reproducible.\n\nTheir expected outputs and tolerances should be versioned.\n\nAvoid relying exclusively on exact floating-point image equality. Use physically meaningful numerical tolerances.\n\n# 24. ENGINEERING PROCESS REQUIREMENTS\n\nFollow the project's established engineering workflow.\n\nBefore modifying code:\n\n1. Read AGENTS.md and applicable project instructions.\n2. Audit the existing architecture.\n3. Inspect related RESONANT libraries.\n4. Identify existing implementations and reusable interfaces.\n5. Establish the intended dependency boundaries.\n6. Produce an implementation plan.\n7. Identify risks and testing requirements.\n\nDo not begin with broad speculative refactoring.\n\nPrefer small, coherent, verifiable changes.\n\nDo not replace existing infrastructure without demonstrating why it is inadequate.\n\nMaintain compatibility with existing RESONANT functionality.\n\nUse the established work-item, ADR, verification, and evidence conventions.\n\nCreate or update:\n\n- Architecture decision records.\n- Work items.\n- Verification records.\n- Test evidence.\n- Scientific documentation.\n\nEvery completed phase must have an explicit completion gate.\n\nBuild and run tests after each meaningful implementation milestone.\n\nPerform a final architecture and integration audit.\n\nCommit changes using the project's established conventions.\n\nPush only after all applicable completion gates pass.\n\nDo not claim functionality is complete unless it is implemented and verified.\n\nClearly distinguish implemented functionality from placeholders and future extensions.\n\n# 25. ACCEPTANCE CRITERIA\n\nThe project is not complete merely because the application window opens.\n\nThe following criteria must be satisfied.\n\n## Application\n\n- LumaForge is a standalone application.\n- It launches without the main RESONANT application.\n- It uses shared RESONANT libraries appropriately.\n- It has its own identity and project management.\n- It has a polished home screen and guided workflow.\n\n## Ease of use\n\n- A new user can create a basic design without understanding optical engineering.\n- Advanced settings are hidden or minimized by default.\n- The guided workflow provides understandable feedback.\n- The application explains important physical limitations.\n\n## Optical functionality\n\n- Image and text targets work.\n- Binary and grayscale targets work.\n- Sunlight, laser, flashlight/LED, and ambient source models are available.\n- Projection configuration is independent of the target.\n- The optical engine performs actual forward simulation.\n- Inverse design generates actual optical geometry.\n- Forward simulation independently validates inverse-design results.\n\n## Geometry\n\n- Optical assemblies are represented independently of the GUI.\n- Positive geometry can be generated.\n- Negative mold geometry can be generated.\n- Both fabrication workflows are available.\n- Exported geometry passes applicable mesh validation.\n\n## Examples\n\n- At least five complete, reproducible examples ship with the application.\n- Examples can be opened, inspected, simulated, modified, and saved as new projects.\n- Examples use the actual optical engine.\n\n## Engineering\n\n- Core physics has unit tests.\n- Inverse-design behavior has regression tests.\n- Project serialization is tested.\n- Automation interfaces are documented and tested.\n- Documentation distinguishes modeled physics from future capabilities.\n- Build, test, audit, and verification evidence is available.\n\n# 26. FINAL PRODUCT PRINCIPLE\n\nLumaForge should make a sophisticated scientific process feel approachable.\n\nA user should be able to say:\n\n\"I want this image projected onto a wall, from this distance, using sunlight.\"\n\nAnd LumaForge should help them turn that intention into:\n\n- A defined optical target.\n- A configured illumination system.\n- A calculated optical assembly.\n- A validated projection.\n- A physical geometry.\n- A reproducible engineering project.\n\nThe application should be simple on the surface and sophisticated underneath.\n\nDo not build a simplified toy that sacrifices scientific correctness.\n\nDo not build an intimidating professional optics application that requires the user to understand everything before they can create something.\n\nBuild a guided creative engineering application backed by a serious computational optics platform.\n\n**LumaForge \u2014 Shape Light. Create Form.**",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-8-integration--req-chat-20261206-020.md",
+  "attachments": [],
+  "context": "Phase 8 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "970d2878e1502130b5a731ff82ee7a5434feecc335a29bdb3be1e347581d5102",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: integration, phase 8",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 8",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 8 - integration and release readiness: API integration, documentation, the full regression suite, the usability, performance and architecture audits, example verification, packaging an"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 8 - integration and release readiness: API integration, documentation, the full regression suite, the usability, performance and architecture audits, example verification, packaging an"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 8 - integration and release readiness: API integration, documentation, the full regression suite, the usability, performance and architecture audits, example verification, packaging an"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The automation transport exposes LumaForgeService through proto/resonant/v1/lumaforge with Struct payloads (ADR-000337 decision 4); the Linux bundle (ADR-000230) gains the lumaforge executable; the pr"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "acceptance criteria",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The automation transport exposes LumaForgeService through proto/resonant/v1/lumaforge with Struct payloads (ADR-000337 decision 4); the Linux bundle (ADR-000230) gains the lumaforge executable; the pr"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 8",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 8"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integration and release readiness"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "API integration."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Performance audit",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Performance audit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge must integrate with the RESONANT automation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create project."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create optical assembly."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Run inverse optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement a separate GUI-only optical engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support programmatic creation and modification of designs."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create application-specific documentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Unimplemented future capabilities."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optical optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify existing implementations and reusable interfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an implementation plan."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build and run tests after each meaningful implementation milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build and run tests after each meaningful implementation milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Perform a final architecture and integration audit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A new user can create a basic design without understanding optical engineering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A new user can create a basic design without understanding optical engineering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provides",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The guided workflow provides understandable feedback."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Documentation distinguishes modeled physics from future capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build, test, audit, and verification evidence is available."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user should be able to say:"
+      },
+      {
+        "category": "BUILD",
+        "where": "body",
+        "phrase": "Do not build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build a simplified toy that sacrifices scientific correctness."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build a simplified toy that sacrifices scientific correctness."
+      },
+      {
+        "category": "BUILD",
+        "where": "body",
+        "phrase": "Do not build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build an intimidating professional optics application that requires the user to understand everything before they can create something."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "build an ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build an intimidating professional optics application that requires the user to understand everything before they can create something."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build an intimidating professional optics application that requires the user to understand everything before they can create something."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a guided creative engineering application backed by a serious computational optics platform."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Form.**"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 31
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 2
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 14
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 11
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 75,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000298"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "7fd7aa5a4814d14309d359290cf745d6f8014a24",
+      "at": "2026-12-07T02:21:26.208473+00:00",
+      "paths": [
+        "CMakeLists.txt",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/LUMAFORGE_ARCHITECTURE.md",
+        "docs/lumaforge/API.md",
+        "docs/lumaforge/CAPABILITIES.md",
+        "docs/lumaforge/LIGHTS.md",
+        "docs/lumaforge/MATERIALS.md",
+        "docs/lumaforge/PROJECTION.md",
+        "docs/lumaforge/README.md",
+        "docs/lumaforge/SCIENCE.md",
+        "docs/release/DEPLOYMENT.md",
+        "docs/requirements/lumaforge.md",
+        "project.pro",
+        "proto/resonant/v1/lumaforge/lumaforge_service.proto",
+        "python/tests/test_automation_api.py",
+        "scripts/test_manifest.json",
+        "src/automation_api/Dispatcher.cpp",
+        "src/automation_api/Dispatcher.h",
+        "src/lumaforge/CMakeLists.txt",
+        "src/lumaforge/app/DocumentationWindow.cpp",
+        "src/lumaforge/app/ExampleGallery.cpp",
+        "src/lumaforge/app/LumaProjectController.cpp",
+        "src/lumaforge/app/LumaProjectController.h",
+        "src/lumaforge/app/LumaTheme.cpp",
+        "src/lumaforge/automation/LumaForgeAutomation.cpp",
+        "src/lumaforge/automation/LumaForgeAutomation.h",
+        "src/lumaforge/automation/lumaforge_automation.pro",
+        "src/lumaforge/main/lumaforge.pro",
+        "src/lumaforge/main/main.cpp",
+        "src/lumaforge/model/ExampleBuilder.cpp",
+        "src/lumaforge/model/ExampleBuilder.h",
+        "src/lumaforge/model/LumaForgeService.cpp",
+        "src/lumaforge/model/LumaForgeService.h",
+        "tests/core/test_automation_api.cpp",
+        "tests/lumaforge/CMakeLists.txt",
+        "tests/lumaforge/lumaforge_tests.pro",
+        "tests/lumaforge/test_lumaforge_automation.cpp",
+        "tests/lumaforge/test_lumaforge_examples_gui.cpp",
+        "tests/lumaforge/test_lumaforge_fabrication_gui.cpp",
+        "tests/lumaforge/test_lumaforge_gui.cpp",
+        "tools/check_layering.py",
+        "tools/release/README.txt",
+        "tools/release/launcher/lumaforge",
+        "tools/release/package.py",
+        "tools/release/validate_bundle.py",
+        "work/active/WORK-000298-lumaforge-phase-8-integration-and-releas.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T03:47:16.515434+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000298",
+        "at": "2026-12-07T03:47:13.157939+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9759efee4a3035e96dda03be05fe0964debe86468d2435d04514179cb402f1f2",
+        "test_runs": [
+          "20261206T221448-4180662"
+        ]
+      }
+    ]
+  }
+}

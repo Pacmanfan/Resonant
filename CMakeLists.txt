@@ -180,7 +180,7 @@ if(RESONANT_BUNDLE_LAYOUT)
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Packaging the Linux ZIP"
         USES_TERMINAL VERBATIM)
-    foreach(target resonant resonant-automation _resonant resonant_help)
+    foreach(target resonant resonant-automation _resonant resonant_help lumaforge)
         if(TARGET ${target})
             add_dependencies(package_linux_zip ${target})
         endif()

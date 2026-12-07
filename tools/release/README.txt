@@ -14,6 +14,13 @@ Start
     ./resonant --diagnostics           a report to read or share (--report report.txt saves it)
     ./resonant --software-gl           Mesa's software OpenGL renderer (slower; for systems without a working GPU driver)
 
+LumaForge, the computational optical design application, is in the same
+folder and starts on its own (it does not start Resonant):
+    ./lumaforge                        LumaForge: design optics that turn light into words and images
+    ./lumaforge --smoke-test           starts, checks its examples and guide, and exits
+    ./lumaforge --serve                no window: its automation API (Python: resonant_api)
+Its examples and guide are in share/lumaforge/.
+
 From a file manager, open this folder and run "resonant" (many file
 managers offer "Run as a Program" or "Run" for it). The launcher works from
 any folder, also through a symbolic link, e.g.  ln -s "$PWD/resonant" ~/.local/bin/resonant

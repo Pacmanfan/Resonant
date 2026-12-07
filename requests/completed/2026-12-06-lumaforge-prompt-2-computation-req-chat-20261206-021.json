@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261206-021",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:23:44-05:00",
+  "created_utc": "2026-12-06T22:23:44+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# LUMAFORGE \u2014 PROMPT 2\n# COMPUTATIONAL OPTICAL DESIGN, DIFFRACTIVE ENGINEERING & MICROFABRICATION\n\n## Project Identity\n\n**Application:** LumaForge  \n**Product identity:** LumaForge \u2014 Computational Optical Design by RESONANT  \n**Tagline:** Shape Light. Create Form.\n\n**Parent engineering ecosystem:** RESONANT\n\n**Mission:** Expand LumaForge into a comprehensive computational optical engineering environment capable of designing, simulating, optimizing, fabricating, and experimentally validating optical structures that manipulate light through geometric optics, diffraction, interference, phase modulation, and hybrid optical systems.\n\n---\n\n# 1. MISSION\n\nImplement the next major architectural capability of LumaForge.\n\nLumaForge must evolve beyond conventional freeform optical design into a general-purpose computational optical design and microfabrication studio.\n\nThe application must allow users to specify a desired optical result and calculate the physical structures necessary to produce that result.\n\nThe user should be able to:\n\n- Import an image.\n- Enter text.\n- Draw a shape.\n- Define an optical intensity distribution.\n- Design a diffraction grating.\n- Generate a Fresnel zone plate.\n- Create a computer-generated hologram.\n- Specify a desired beam shape.\n- Specify an image that should appear at a particular observation plane.\n- Design different optical outputs for different viewing angles.\n- Combine conventional optical geometry with microscopic diffractive structures.\n- Select a material and fabrication technology.\n- Evaluate whether the resulting structure can actually be manufactured.\n- Simulate the expected optical output.\n- Generate manufacturing geometry and machine-specific fabrication instructions.\n- Manufacture the object.\n- Measure its actual optical performance.\n- Compare measurements against predictions.\n- Refine the design and fabrication parameters.\n\nThe application must support the complete engineering cycle:\n\n**Design \u2192 Simulate \u2192 Optimize \u2192 Validate Manufacturability \u2192 Fabricate \u2192 Measure \u2192 Refine**\n\nThis is not simply a graphical engraving application.\n\nIt is a computational optics and experimental engineering platform.\n\n---\n\n# 2. ENGINEERING PRINCIPLES\n\nThese principles govern the entire implementation.\n\n## 2.1 Physics Before Presentation\n\nAll displayed optical effects must originate from the underlying optical simulation.\n\nDo not create visual effects by compositing an expected image over a simulated projection.\n\nDo not fabricate artificial diffraction patterns for demonstrations.\n\nDo not represent geometric ray tracing as wave-optical simulation.\n\nDo not claim a surface creates a holographic reconstruction unless the actual modeled phase structure and propagation calculation support that claim.\n\nEvery demonstration must be backed by the appropriate physical model.\n\n## 2.2 Separate Design, Simulation, and Fabrication\n\nThe optical design must be independent of the manufacturing equipment.\n\nA user should be able to create an optical design without owning a laser, 3D printer, or lithography system.\n\nThe same design should be usable with multiple fabrication processes, provided the selected process can achieve the required geometry.\n\nNever encode a particular laser's assumptions into the optical design engine.\n\n## 2.3 Manufacturability Is a First-Class Concern\n\nAn ideal optical structure is not necessarily physically achievable.\n\nThe application must distinguish:\n\n1. The theoretically optimal optical structure.\n2. The geometry that can be represented digitally.\n3. The geometry that a selected fabrication process can produce.\n4. The geometry that has been experimentally demonstrated.\n5. The optical performance achieved by the manufactured object.\n\nDo not silently substitute a manufacturable approximation without reporting the resulting optical performance loss.\n\n## 2.4 Progressive Disclosure\n\nLumaForge must remain approachable.\n\nBasic users should be able to create interesting optical objects without understanding phase retrieval, Fourier propagation, or laser process parameters.\n\nAdvanced functionality should be available through progressively disclosed controls.\n\nThe interface should offer:\n\n- Guided creation.\n- Example-based learning.\n- Visual parameter controls.\n- Advanced physics controls.\n- Engineering diagnostics.\n- Fabrication controls.\n- Experimental measurement tools.\n\n## 2.5 Reuse RESONANT Infrastructure\n\nBefore implementing new infrastructure, audit the existing RESONANT and LumaForge repositories.\n\nReuse suitable components, libraries, data models, visualization infrastructure, serialization, project packaging, automation APIs, and engineering conventions.\n\nDo not duplicate existing capabilities unnecessarily.\n\nLumaForge must nevertheless remain a standalone application with its own executable, UI, lifecycle, project identity, release lifecycle, and documentation.\n\n---\n\n# 3. REQUIRED INITIAL REPOSITORY AUDIT\n\nBefore making changes:\n\n1. Inspect the complete repository structure.\n2. Read the applicable `AGENTS.md` files.\n3. Inspect existing LumaForge implementation and architecture.\n4. Inspect RESONANT shared libraries and APIs.\n5. Identify existing geometric optics functionality.\n6. Identify existing optical materials and source models.\n7. Inspect current simulation and visualization architecture.\n8. Inspect project serialization and ZIP packaging.\n9. Inspect the automation/protobuf API.\n10. Inspect the existing Demo Studio and demonstration conventions.\n11. Inspect build, test, audit, and verification workflows.\n12. Identify existing work items, ADR conventions, evidence requirements, and completion gates.\n\nProduce an architecture audit before implementation.\n\nThe audit must identify:\n\n- What already exists.\n- What can be reused.\n- What is missing.\n- What needs to be extended.\n- What must remain isolated.\n- Which architectural changes require ADRs.\n- Which proposed features are too large to implement safely in one increment.\n\nDo not begin by replacing existing architecture.\n\nPrefer incremental extensions and well-defined interfaces.\n\nIf the existing codebase contradicts assumptions in this prompt, document the discrepancy and follow the actual repository architecture unless a justified architectural decision is approved.\n\n---\n\n# 4. TARGET ARCHITECTURE\n\nLumaForge must support four interconnected engineering domains.\n\n## 4.1 Optical Design\n\nDefines the desired physical optical structure and intended behavior.\n\n## 4.2 Optical Simulation\n\nCalculates how the structure interacts with light.\n\n## 4.3 Fabrication Engineering\n\nDetermines how to manufacture the optical structure using a selected process.\n\n## 4.4 Experimental Validation\n\nMeasures the manufactured object and compares actual behavior against the simulation.\n\nThese must be separate architectural subsystems.\n\nRecommended high-level architecture:\n\n    LumaForge Application\n    |\n    +-- Project and Experiment Manager\n    |\n    +-- Optical Design System\n    |   +-- Geometric Optics Designer\n    |   +-- Diffractive Optics Designer\n    |   +-- Hologram Designer\n    |   +-- Hybrid Assembly Designer\n    |   +-- Inverse Design\n    |\n    +-- Optical Simulation System\n    |   +-- Geometric Optics Engine\n    |   +-- Wave Optics Engine\n    |   +-- Hybrid Simulation Coordinator\n    |   +-- Reconstruction Analyzer\n    |\n    +-- Fabrication System\n    |   +-- Fabrication Device Registry\n    |   +-- Process Capability Profiles\n    |   +-- Material Profiles\n    |   +-- Feasibility Analyzer\n    |   +-- Geometry Export\n    |   +-- Toolpath and Job Generation\n    |\n    +-- Experimental System\n    |   +-- Calibration Manager\n    |   +-- Measurement Import\n    |   +-- Optical Measurement Analysis\n    |   +-- Prediction Comparison\n    |   +-- Experiment Records\n    |\n    +-- Visualization and Demo Studio\n    |\n    +-- Automation API\n    |\n    +-- RESONANT Shared Libraries\n\nTreat this as a conceptual architecture. Adapt it to existing repository conventions.\n\n---\n\n# 5. GEOMETRIC OPTICS ENGINE\n\nPreserve and extend the existing geometric optics engine.\n\nIt must support:\n\n- Ray tracing.\n- Reflection.\n- Refraction.\n- Snell's law.\n- Fresnel reflection and transmission.\n- Total internal reflection.\n- Absorption.\n- Material dispersion.\n- Irradiance calculations.\n- Energy distribution.\n- Freeform optical surfaces.\n- Reflective optical surfaces.\n- Compound optical assemblies.\n- Extended light sources.\n- Multiple wavelengths.\n- Multiple observation planes.\n\nThe engine must continue supporting the original LumaForge workflows:\n\n- Refractive optics.\n- Reflective optics.\n- Caustic image generation.\n- Grayscale projections.\n- Text and image projections.\n- Optical molds and replication geometry.\n\nDo not regress existing geometric-optics functionality.\n\n---\n\n# 6. NEW WAVE OPTICS ENGINE\n\nImplement a dedicated wave-optics subsystem.\n\nThis is one of the most important architectural additions.\n\nGeometric ray tracing is insufficient for modeling microscopic diffraction and holographic reconstruction.\n\nThe wave-optics subsystem must support appropriate scalar and, where justified, vectorial electromagnetic models.\n\n## 6.1 Required Physical Models\n\nImplement the following capabilities in an extensible manner:\n\n- Scalar wave propagation.\n- Fresnel diffraction.\n- Fraunhofer diffraction.\n- Angular spectrum propagation.\n- Fourier-based propagation.\n- Near-field and far-field calculations.\n- Phase modulation.\n- Amplitude modulation.\n- Complex optical fields.\n- Interference.\n- Coherent and partially coherent sources.\n- Wavelength-dependent propagation.\n- Diffraction efficiency.\n- Spatial frequency analysis.\n- Polarization-aware modeling through an appropriate extensible model.\n\nUse established numerical methods and validate them against analytical solutions and trusted reference cases.\n\nDo not use a single propagation approximation for every optical problem.\n\nThe application must select or recommend the appropriate model based on the physical situation.\n\n## 6.2 Numerical Requirements\n\nThe engine must explicitly manage:\n\n- Sampling interval.\n- Spatial resolution.\n- Computational grid dimensions.\n- Nyquist limits.\n- Aliasing.\n- Padding.\n- Propagation distance.\n- Numerical precision.\n- Boundary conditions.\n- Computational memory.\n- GPU availability.\n\nProvide diagnostics when a requested simulation is undersampled or numerically unreliable.\n\nNever silently produce a visually plausible but invalid result.\n\n## 6.3 Performance\n\nDesign the engine to support:\n\n- CPU execution.\n- Multithreaded processing.\n- GPU acceleration where supported.\n- Reusable simulation buffers.\n- Efficient FFT operations.\n- Large simulation grids.\n- Progressive rendering.\n- Cached intermediate calculations.\n\nDo not make GPU support a requirement for the first working implementation.\n\nProvide a reliable CPU reference implementation.\n\nGPU results must be validated against CPU reference results within documented numerical tolerances.\n\n---\n\n# 7. DIFRACTIVE OPTICAL ELEMENT DESIGNER\n\nCreate a dedicated DOE design subsystem.\n\nThe user must be able to create, inspect, modify, simulate, and export microscopic optical structures.\n\n## 7.1 Required Structure Types\n\nSupport these structures through a reusable parameterized primitive system:\n\n1. Linear diffraction gratings.\n2. Radial diffraction gratings.\n3. Concentric diffraction gratings.\n4. Crossed diffraction gratings.\n5. Two-dimensional periodic gratings.\n6. Variable-period gratings.\n7. Variable-orientation gratings.\n8. Blazed gratings.\n9. Binary phase gratings.\n10. Multilevel phase gratings.\n11. Continuous phase-relief structures.\n12. Fresnel zone plates.\n13. Binary Fresnel zone plates.\n14. Spatially varying phase structures.\n15. Composite diffractive structures.\n16. Computer-generated holograms.\n\nEach primitive must expose appropriate parameters.\n\nExamples:\n\n- Period.\n- Orientation.\n- Groove depth.\n- Duty cycle.\n- Phase depth.\n- Material.\n- Wavelength.\n- Spatial extent.\n- Local frequency.\n- Local phase.\n- Diffraction order.\n\nThe structure system must support combinations of primitives.\n\n## 7.2 Physical Parameter Calculations\n\nImplement the relevant physical calculations.\n\nFor a transmission grating, support:\n\n    d(sin(theta_m) - sin(theta_i)) = m * lambda\n\nFor a reflection grating, use the corresponding sign convention consistently.\n\nThe implementation must document its angle conventions.\n\nFor phase-relief structures, calculate the phase difference using the refractive-index contrast and optical path difference.\n\nFor a simple transmissive relief:\n\n    delta_phi = (2*pi/lambda) * (n_structure - n_environment) * h\n\nWhere:\n\n- lambda is wavelength.\n- n_structure is the refractive index of the structured material.\n- n_environment is the surrounding refractive index.\n- h is the local relief depth.\n\nAccount for more complex optical geometry when the simple approximation is insufficient.\n\nThe design interface must explain the physical meaning of important parameters.\n\n---\n\n# 8. COMPUTER-GENERATED HOLOGRAM SYSTEM\n\nImplement a dedicated CGH subsystem.\n\nThis must be a real computational holography capability, not an image texture generator.\n\n## 8.1 Target Types\n\nAllow users to define:\n\n- Grayscale images.\n- Binary images.\n- Text.\n- Logos.\n- Intensity distributions.\n- Multiple focal points.\n- Multiple target planes.\n- Desired beam profiles.\n- Three-dimensional target distributions where supported.\n\n## 8.2 Required Algorithms\n\nDesign the subsystem to support:\n\n- Fourier-based hologram generation.\n- Fresnel hologram generation.\n- Phase-only holograms.\n- Amplitude holograms.\n- Complex-field holograms.\n- Gerchberg\u2013Saxton iteration.\n- Iterative Fourier transform algorithms.\n- Phase retrieval.\n- Multi-plane optimization.\n\nDo not attempt to implement every advanced algorithm in one development increment.\n\nEstablish the algorithm interfaces and implement a validated initial algorithm.\n\n## 8.3 Hologram Validation\n\nEvery generated hologram must be propagated through the wave-optics engine.\n\nThe reconstructed field must be compared with the requested target.\n\nReport:\n\n- Reconstruction error.\n- Image correlation.\n- Intensity uniformity.\n- Efficiency.\n- Unwanted energy.\n- Speckle or artifacts where measurable.\n- Sensitivity to wavelength.\n- Sensitivity to observation distance.\n- Sensitivity to fabrication error.\n\nThe application must show the actual calculated reconstruction, not simply display the original input image.\n\n---\n\n# 9. HYBRID OPTICAL ASSEMBLIES\n\nThe most interesting designs will often combine macroscopic and microscopic structures.\n\nCreate an optical assembly model that supports multiple components.\n\nExamples:\n\n- Conventional lens with a diffractive overlay.\n- Reflective freeform surface with microscopic grating.\n- Fresnel lens with a phase-modulating structure.\n- Two diffractive plates.\n- Lens plus holographic phase element.\n- Caustic generator plus microstructured surface.\n- Multiple optical elements with different orientations.\n\nEach component must define:\n\n- Geometry.\n- Material.\n- Position.\n- Orientation.\n- Optical properties.\n- Surface properties.\n- Associated simulation model.\n- Fabrication requirements.\n\n## 9.1 Hybrid Simulation\n\nCreate a coordinator that allows the geometric and wave-optics engines to work together.\n\nA suitable initial approach is:\n\n1. Calculate incident illumination and macroscopic ray distribution.\n2. Determine the relevant local optical field at the diffractive structure.\n3. Transfer the appropriate field representation into the wave-optics engine.\n4. Calculate diffraction and propagation.\n5. Return the resulting optical field to the assembly-level simulation.\n\nDo not assume that every ray-to-wave transition is physically valid.\n\nDocument the assumptions and limitations of each coupling method.\n\nPreserve phase information wherever it is physically meaningful and available.\n\nDo not invent coherence or phase information from an incoherent ray distribution.\n\n---\n\n# 10. LIGHT SOURCE MODEL\n\nExpand the light-source architecture.\n\nThe source model must not assume a single idealized laser.\n\nSupport:\n\n- Sunlight.\n- Extended solar illumination.\n- Flashlights.\n- White LEDs.\n- Monochromatic LEDs.\n- Laser diodes.\n- Fiber lasers.\n- Solid-state lasers.\n- Multiple simultaneous sources.\n- Custom spectral sources.\n- Partially coherent sources.\n- Polarized and unpolarized illumination.\n\nRepresent sources through a reusable source profile.\n\nRelevant properties include:\n\n- Wavelength or spectral distribution.\n- Power.\n- Spatial extent.\n- Angular distribution.\n- Beam diameter.\n- Divergence.\n- Coherence.\n- Polarization.\n- Beam profile.\n- Temporal characteristics where relevant.\n\nThe system must distinguish between:\n\n- Idealized theoretical source.\n- Manufacturer-specified source.\n- Experimentally characterized source.\n\nA simulation must identify which source model it is using.\n\nFor broadband illumination, calculate wavelength-dependent behavior rather than treating white light as a single wavelength.\n\nFor partially coherent sources, support an appropriate model or explicitly identify limitations.\n\n---\n\n# 11. FABRICATION PROCESS ABSTRACTION\n\nThis subsystem must make LumaForge independent of any particular manufacturing machine.\n\nCreate a general Fabrication Device and Fabrication Process architecture.\n\nA process must define:\n\n- Process identifier.\n- Process type.\n- Supported materials.\n- Minimum feature width.\n- Minimum feature spacing.\n- Minimum feature depth.\n- Maximum feature depth.\n- Positioning accuracy.\n- Depth repeatability.\n- Surface roughness capability.\n- Available working area.\n- Supported output formats.\n- Calibration status.\n- Process limitations.\n- Measured performance.\n\nThe system must distinguish between nominal manufacturer specifications and experimentally demonstrated capabilities.\n\n## 11.1 Initial Fabrication Technology Families\n\nArchitecturally support:\n\n### A. Fiber Laser\n\nSupport configurable profiles for fiber laser marking and micromachining systems.\n\nPotential applications:\n\n- Reflective metal gratings.\n- Surface microstructures.\n- Diffractive markings.\n- Optical security patterns.\n- Master fabrication.\n\nDo not assume a particular power level or wavelength.\n\nA 20W 1064 nm fiber laser may be the first available machine, but it must be treated as one device profile rather than a universal process definition.\n\n### B. UV Laser\n\nSupport future profiles for:\n\n- Polymer microstructuring.\n- Precision ablation.\n- Optical master production.\n- Fine surface patterning.\n\n### C. CO2 Laser\n\nSupport:\n\n- Cutting.\n- Material preparation.\n- Suitable engraving workflows.\n- Fixture and enclosure component production.\n\nDo not assume a conventional CO2 laser can manufacture optical-grade microstructures.\n\n### D. Picosecond and Femtosecond Lasers\n\nProvide process abstractions for ultrafast laser processing.\n\nPotential applications:\n\n- Fine surface modification.\n- Transparent material processing where compatible.\n- Micro-optical structures.\n- Advanced optical masters.\n\n### E. Photolithography\n\nSupport future workflows for:\n\n- Binary relief patterns.\n- Gratings.\n- Zone plates.\n- Multilevel structures.\n- Master fabrication.\n\n### F. Grayscale Lithography\n\nSupport continuous or multilevel surface-profile workflows where suitable equipment and process profiles exist.\n\n### G. High-Resolution Additive Manufacturing\n\nSupport:\n\n- Optical master creation.\n- Micro-optical geometry.\n- Complex three-dimensional structures.\n- Suitable replication workflows.\n\nInclude a distinction between conventional resin printing and specialized high-resolution microfabrication.\n\n### H. CNC Micromachining and Diamond Turning\n\nSupport larger-scale precision optical geometry and hybrid structures.\n\n### I. Master and Replication\n\nSupport:\n\n1. Direct master fabrication.\n2. Secondary mold creation.\n3. Replication material selection.\n4. Replicated geometry generation.\n5. Replication fidelity assessment.\n\nAccount for shrinkage, demolding, material deformation, feature rounding, and loss of high-frequency details.\n\nNever assume that a conventional silicone mold or casting resin can faithfully reproduce every diffractive structure.\n\n---\n\n# 12. FABRICATION FEASIBILITY ANALYZER\n\nCreate a dedicated manufacturability analysis subsystem.\n\nThis is essential.\n\nThe user must be able to select a fabrication process and receive an assessment of whether the optical design can actually be produced.\n\nEvaluate:\n\n- Minimum feature width.\n- Minimum feature spacing.\n- Minimum relief depth.\n- Maximum relief depth.\n- Positioning accuracy.\n- Depth accuracy.\n- Surface roughness.\n- Material compatibility.\n- Thermal effects.\n- Surface deformation.\n- Toolpath limitations.\n- Working-area limitations.\n- Replication fidelity.\n- Expected optical degradation.\n\n## 12.1 Three Resolution Levels\n\nAlways distinguish:\n\n**Design resolution:** The feature size required by the ideal optical calculation.\n\n**Process resolution:** The feature size the selected fabrication process is expected to achieve.\n\n**Demonstrated resolution:** The feature size actually achieved and measured for the selected machine/material combination.\n\nThese are not interchangeable.\n\n## 12.2 Feasibility Results\n\nClassify designs as:\n\n- Feasible.\n- Feasible with reduced performance.\n- Experimental.\n- Not supported by the selected process.\n- Insufficient characterization data.\n\nFor each result, explain why.\n\nProvide alternative process recommendations when possible.\n\n## 12.3 Fabrication-Aware Optimization\n\nWhere practical, allow the optical design engine to optimize against fabrication constraints.\n\nFor example:\n\n- Increase feature dimensions.\n- Simplify phase levels.\n- Reduce spatial frequency.\n- Change material.\n- Change fabrication process.\n- Adjust optical distance.\n- Use a replication workflow.\n\nThe optimized design must be re-simulated.\n\nShow the difference between ideal and fabrication-constrained optical performance.\n\nNever silently degrade the design.\n\n---\n\n# 13. MATERIAL LIBRARY\n\nExpand the existing material library.\n\nSupport:\n\n- Air.\n- Water.\n- Optical glass.\n- Borosilicate.\n- Fused silica.\n- PMMA.\n- Polycarbonate.\n- Optical polymers.\n- Optical resins.\n- Metals.\n- Reflective coatings.\n- Suitable photoresists.\n- Replication materials.\n\nEach material profile should support, where applicable:\n\n- Refractive index.\n- Dispersion.\n- Absorption.\n- Reflectivity.\n- Transmission.\n- Density.\n- Thermal properties.\n- Fabrication compatibility.\n- Surface properties.\n- Wavelength-dependent data.\n\nDistinguish between:\n\n- Generic theoretical material.\n- Manufacturer-characterized material.\n- Experimentally characterized material.\n\nProvide provenance for measured material properties.\n\nDo not treat a generic resin profile as an optical-grade material specification.\n\n---\n\n# 14. INVERSE OPTICAL DESIGN\n\nThis should become a central LumaForge capability.\n\nThe user should describe what light should do.\n\nLumaForge should calculate a candidate optical structure.\n\nExamples:\n\n- Produce this image at a specified distance.\n- Generate a ring-shaped beam.\n- Create an array of focal points.\n- Separate white light into a particular pattern.\n- Create two different images at different angles.\n- Focus light at a specified location.\n- Produce a desired intensity distribution.\n- Generate a recognizable holographic reconstruction.\n\n## 14.1 Inverse Design Pipeline\n\nImplement a reusable optimization framework:\n\n1. Accept desired optical behavior.\n2. Define source and illumination conditions.\n3. Define optical material and geometry constraints.\n4. Select the appropriate optical model.\n5. Generate an initial structure.\n6. Simulate its optical response.\n7. Calculate error against the target.\n8. Optimize design parameters.\n9. Apply fabrication constraints.\n10. Re-simulate the constrained design.\n11. Report performance and feasibility.\n\nSupport appropriate optimization methods through extensible interfaces.\n\nDo not tie inverse design to one particular optimization algorithm.\n\n## 14.2 Independent Forward Validation\n\nThis is mandatory.\n\nEvery inverse-designed result must be independently evaluated by the forward simulation engine.\n\nThe application must not report success simply because an optimizer converged.\n\nShow:\n\n- Requested result.\n- Calculated result.\n- Error distribution.\n- Performance metrics.\n- Remaining limitations.\n\n---\n\n# 15. ANGLE-, WAVELENGTH-, AND POLARIZATION-DEPENDENT DESIGN\n\nCreate a multi-condition optical design system.\n\nA single structure may be required to produce different effects under different conditions.\n\nSupport design targets based on:\n\n- Observation angle.\n- Illumination angle.\n- Wavelength.\n- Polarization state.\n- Propagation distance.\n\nExamples:\n\n- Different images at different viewing angles.\n- Color-shifting structures.\n- Hidden messages.\n- Angle-dependent security features.\n- Multi-wavelength diffraction.\n- Polarization-dependent optical behavior.\n\nAllow multiple target conditions to be defined in one design.\n\nThe inverse-design engine should be capable of optimizing a structure across multiple target conditions.\n\nReport compromises and conflicting requirements.\n\n---\n\n# 16. OPTICAL MEASUREMENT AND EXPERIMENTAL VALIDATION\n\nCreate a new experimental engineering subsystem.\n\nThe purpose is to close the gap between calculated optical performance and actual manufactured performance.\n\n## 16.1 Measurement Inputs\n\nSupport importing:\n\n- Camera images.\n- Grayscale measurement images.\n- CSV measurement data.\n- Intensity maps.\n- Spectral measurements where available.\n- Manually entered measurements.\n- Calibration datasets.\n\nProvide extensible interfaces for future direct camera and measurement-device integration.\n\nDo not require specific hardware for the initial implementation.\n\n## 16.2 Analysis\n\nImplement suitable measurement analysis capabilities:\n\n- Image alignment.\n- Image registration.\n- Background correction.\n- Intensity normalization.\n- Contrast measurement.\n- Spatial-frequency analysis.\n- Diffraction-order detection.\n- Peak-location measurement.\n- Beam-profile extraction.\n- Focal-position measurement.\n- Reconstruction correlation.\n- Error maps.\n\nCompare actual results against the predicted optical output.\n\n## 16.3 Experiment Records\n\nEvery experiment must be reproducible.\n\nRecord:\n\n- Project ID.\n- Design revision.\n- Simulation revision.\n- Source configuration.\n- Material.\n- Fabrication device.\n- Fabrication process.\n- Process settings.\n- Calibration profile.\n- Fabrication date.\n- Measurement conditions.\n- Measurement files.\n- Predicted performance.\n- Measured performance.\n- Analysis results.\n- User notes.\n\nPreserve experiment history.\n\nDo not overwrite previous experimental results when a design is changed.\n\n---\n\n# 17. CALIBRATION SYSTEM\n\nCreate a reusable calibration manager.\n\nA calibration profile must be associated with the relevant machine, material, process, and measurement conditions.\n\nSupport calibration artifacts such as:\n\n- Linear gratings with known periods.\n- Crossed gratings.\n- Known-depth relief structures.\n- Test patterns for positioning accuracy.\n- Repeated-feature structures.\n- Surface-quality test patterns.\n- Known optical reference elements.\n\nThe calibration manager should allow users to:\n\n1. Select a test artifact.\n2. Generate its geometry.\n3. Export it to a supported fabrication process.\n4. Record the actual process parameters.\n5. Import measurements.\n6. Analyze deviations.\n7. Update the calibration profile.\n8. Preserve the previous calibration revision.\n\nCalibration must be evidence-based.\n\nNever claim a process is characterized simply because a machine specification says it can achieve a particular resolution.\n\n---\n\n# 18. THE NINE REQUIRED DEMONSTRATIONS\n\nImplement all nine demonstrations as first-class LumaForge Demo Studio projects.\n\nThey must be accessible from the application and independently runnable through the existing demonstration infrastructure.\n\nEach demo must contain:\n\n- A clear explanation.\n- A defined optical objective.\n- A complete source configuration.\n- A defined optical structure.\n- The appropriate simulation model.\n- An interactive visualization.\n- Relevant calculated measurements.\n- A fabrication feasibility assessment.\n- Exportable geometry where applicable.\n- Documentation of physical limitations.\n\nThe demonstrations should progressively introduce the major capabilities of LumaForge.\n\n## DEMO A \u2014 RAINBOW SIGNATURE\n\n**Objective:** Demonstrate wavelength-dependent diffraction using a reflective microstructured surface.\n\nCreate a linear and crossed grating on a reflective surface.\n\nSimulate white-light illumination.\n\nDisplay the resulting diffraction orders and color distribution.\n\nAllow users to modify:\n\n- Grating period.\n- Orientation.\n- Groove profile.\n- Illumination angle.\n- Observation angle.\n- Spectral distribution.\n- Reflective material.\n\nShow how changing the period changes diffraction angles.\n\nInclude a 3D surface visualization and an optical output visualization.\n\nProvide a metal-surface fabrication profile as the initial practical manufacturing route.\n\nThe result should be suitable for a small physical demonstration coupon if the selected fabrication process can produce the required features.\n\n**Acceptance:** Calculated diffraction orders must agree with analytical grating-equation reference cases within documented tolerances.\n\n## DEMO B \u2014 LIGHT SPLITTER\n\n**Objective:** Demonstrate controlled division of a coherent laser beam.\n\nCreate a diffractive optical element that distributes incoming light into a defined arrangement of output beams.\n\nSupport:\n\n- Two output spots.\n- Four output spots.\n- Symmetric arrays.\n- Custom spot arrangements.\n- Line patterns.\n- Simple geometric distributions.\n\nDisplay:\n\n- Incident beam.\n- Diffractive structure.\n- Propagated intensity distribution.\n- Individual diffraction orders.\n- Relative output energy.\n\nAllow adjustment of phase structure and design parameters.\n\nInclude fabrication feasibility analysis.\n\n**Acceptance:** The simulation must calculate actual output locations and relative intensities. It must not draw decorative spots independently of the optical model.\n\n## DEMO C \u2014 FLAT LENS\n\n**Objective:** Demonstrate focusing with a Fresnel zone plate.\n\nCreate a zone plate for a selected wavelength and focal distance.\n\nAllow users to specify:\n\n- Wavelength.\n- Focal distance.\n- Aperture.\n- Zone count.\n- Material.\n- Binary or supported multilevel structure.\n\nVisualize the concentric structure.\n\nCalculate and display propagation through the focal region.\n\nShow the axial intensity distribution and focal position.\n\nCompare against an appropriate analytical reference.\n\nInclude geometry export and manufacturing feasibility.\n\n**Acceptance:** The calculated focal position must agree with the expected theoretical result within documented numerical tolerances.\n\n## DEMO D \u2014 HIDDEN MESSAGE\n\n**Objective:** Create a microstructured optical element that reveals a message under selected viewing or illumination conditions.\n\nAllow the user to enter:\n\n- Text.\n- A simple symbol.\n- A logo.\n- A binary image.\n\nSupport a defined illumination and observation configuration.\n\nDevelop an initial design method based on diffractive patterns or a suitable holographic approach.\n\nShow the intended output and the results at other angles.\n\nDo not claim that an arbitrary message can be invisibly encoded in every simple grating.\n\nExplain the actual design method used.\n\n**Acceptance:** The simulated optical output must demonstrate the encoded message under its specified conditions, and show the result under at least one alternate condition.\n\n## DEMO E \u2014 HOLOGRAPHIC PORTRAIT\n\n**Objective:** Demonstrate genuine computer-generated holography.\n\nAllow the user to load a grayscale image or choose a built-in target.\n\nGenerate a phase-only hologram using an implemented and validated algorithm.\n\nBegin with a manageable target resolution.\n\nPropagate the calculated field to the reconstruction plane.\n\nDisplay:\n\n- Original target.\n- Calculated phase map.\n- Generated microstructure representation.\n- Reconstructed intensity.\n- Reconstruction error.\n- Efficiency.\n- Propagation distance.\n\nAllow users to modify the wavelength and reconstruction distance.\n\nInclude a fabrication feasibility assessment.\n\nDo not promise that a conventional fiber laser can reproduce every generated phase pattern.\n\n**Acceptance:** The reconstructed image must originate from the simulated phase pattern and forward propagation, not from displaying the input image.\n\n## DEMO F \u2014 VORTEX BEAM\n\n**Objective:** Demonstrate optical phase manipulation and an optical vortex.\n\nGenerate a phase structure that produces a beam with a defined topological charge.\n\nSupport a basic Laguerre-Gaussian-style vortex-beam model or another appropriate validated formulation.\n\nDisplay:\n\n- Phase distribution.\n- Intensity distribution.\n- Propagation.\n- Characteristic central intensity minimum.\n- Phase winding around the vortex.\n\nAllow users to change the topological charge and wavelength.\n\nShow how the intensity and phase change.\n\nInclude a feasibility assessment for manufacturing the required phase structure.\n\n**Acceptance:** Demonstrate the expected phase winding and vortex intensity distribution through the actual wave-optics simulation.\n\n## DEMO G \u2014 TWO IMAGES, ONE SURFACE\n\n**Objective:** Demonstrate angle-dependent optical reconstruction.\n\nAllow users to specify two different target images or patterns.\n\nDefine two illumination and/or observation conditions.\n\nCalculate a diffractive structure intended to produce the two different outputs.\n\nBegin with manageable image complexity.\n\nShow both target conditions and the actual simulated outputs.\n\nReport reconstruction quality and compromises.\n\nThe same physical structure must be used for both conditions.\n\nDo not simulate two unrelated optical structures and present them as a single surface.\n\nInclude manufacturing feasibility analysis.\n\n**Acceptance:** The same generated structure must be independently simulated under both conditions, and both outputs must be measured against their targets.\n\n## DEMO H \u2014 SCULPTED LIGHT\n\n**Objective:** Demonstrate controlled beam shaping.\n\nAllow the user to specify an output intensity distribution.\n\nInclude built-in targets:\n\n- Circular ring.\n- Rectangle.\n- Line.\n- Multiple spots.\n- Uniform top-hat approximation.\n- Custom grayscale intensity target.\n\nGenerate a diffractive optical element to transform the incoming beam.\n\nShow:\n\n- Input beam profile.\n- Calculated phase structure.\n- Propagated output.\n- Target intensity.\n- Error distribution.\n- Efficiency.\n\nInclude inverse design and forward validation.\n\n**Acceptance:** The output must be generated through the calculated optical structure and propagation engine, with quantitative comparison to the desired distribution.\n\n## DEMO I \u2014 STRUCTURAL COLOR\n\n**Objective:** Demonstrate color generated through microscopic structure rather than conventional pigment.\n\nCreate a surface with controllable periodic or spatially varying microstructure.\n\nSupport:\n\n- Grating period.\n- Groove orientation.\n- Local period variation.\n- Surface orientation.\n- Illumination angle.\n- Viewing angle.\n- Broadband source spectrum.\n\nCalculate the wavelength-dependent output and resulting observed color.\n\nDisplay the same surface under different illumination and viewing conditions.\n\nInclude reflective and, where supported, transmissive configurations.\n\nThe application must distinguish structural color from conventional material coloration.\n\n**Acceptance:** The color visualization must be derived from the calculated wavelength-dependent optical response.\n\n---\n\n# 19. DEMONSTRATION IMPLEMENTATION STRATEGY\n\nAll nine demos must be included in the architecture and delivered as part of this milestone.\n\nHowever, their implementation should follow dependency order.\n\nRecommended sequence:\n\n### Foundation\n\n- A \u2014 Rainbow Signature.\n- B \u2014 Light Splitter.\n- C \u2014 Flat Lens.\n\nThese validate basic diffraction, propagation, and analytical reference cases.\n\n### Wave and Phase Engineering\n\n- F \u2014 Vortex Beam.\n- H \u2014 Sculpted Light.\n\nThese validate phase modulation and inverse beam shaping.\n\n### Image Reconstruction\n\n- D \u2014 Hidden Message.\n- E \u2014 Holographic Portrait.\n\nThese validate image-based optical design and reconstruction.\n\n### Multi-condition and Material Effects\n\n- G \u2014 Two Images, One Surface.\n- I \u2014 Structural Color.\n\nThese validate multi-condition optimization and broadband illumination.\n\nA demo may initially be delivered as a software simulation before a compatible fabrication profile exists.\n\nThe application must make this distinction explicit.\n\nDo not mark a physical manufacturing workflow as validated when only its simulation is complete.\n\n---\n\n# 20. OPTICAL PLAYGROUND\n\nCreate an interactive Optical Playground.\n\nThis should be a major usability and educational feature.\n\nThe user should be able to interactively explore optical structures and see how the calculated output changes.\n\nInclude interactive controls for:\n\n- Grating period.\n- Grating orientation.\n- Zone plate focal distance.\n- Wavelength.\n- Illumination angle.\n- Observation angle.\n- Phase depth.\n- Material.\n- Propagation distance.\n- Source coherence where supported.\n\nThe user should be able to switch between:\n\n- Geometric optics.\n- Wave optics.\n- Hybrid optics.\n\nProvide an intuitive visualization of:\n\n- Optical surfaces.\n- Microstructure.\n- Incident light.\n- Propagation.\n- Phase.\n- Intensity.\n- Diffraction orders.\n- Focal distributions.\n\nThe Playground must use the actual simulation engine.\n\nIt must not be a collection of static illustrative images.\n\nProvide beginner-friendly presets and advanced controls.\n\n---\n\n# 21. FABRICATION GEOMETRY AND EXPORT\n\nExtend existing geometry-generation functionality to include microscopic structures.\n\nSupport:\n\n- Surface mesh generation.\n- Height-field representation.\n- Binary relief representation.\n- Multilevel relief.\n- Phase-to-depth conversion.\n- Hybrid macro/micro geometry.\n- Separate optical surfaces.\n- Master geometry.\n- Mold geometry.\n- Replication geometry.\n\nSupport suitable export formats through an extensible export architecture.\n\nPotential formats include:\n\n- STL.\n- 3MF.\n- OBJ.\n- PLY.\n- Height maps.\n- Image-based process representations.\n- Machine-specific formats where a validated device integration exists.\n\nPreserve precision.\n\nDo not silently quantize or simplify microstructures beyond the selected process capabilities.\n\nProvide geometry inspection tools.\n\nAllow the user to examine the smallest feature, maximum depth, surface continuity, and export resolution.\n\n## 21.1 Replication Workflows\n\nSupport both:\n\n**Direct negative mold**\n\nGenerate a negative geometry suitable for the selected mold-making process.\n\n**Positive master followed by secondary mold**\n\nGenerate a positive master, then calculate a secondary mold accounting for appropriate orientation, shrinkage, material, and demolding constraints.\n\nPreserve microstructure fidelity.\n\nProvide warnings for:\n\n- Undercuts.\n- Fragile features.\n- Excessively high spatial frequencies.\n- Features smaller than the mold material can reproduce.\n- Expected shrinkage.\n- Surface rounding.\n- Demolding difficulty.\n\n---\n\n# 22. MACHINE-SPECIFIC JOB GENERATION\n\nCreate an extensible job-generation layer.\n\nA machine profile must specify:\n\n- Supported process.\n- Supported materials.\n- Machine coordinate system.\n- Working area.\n- Positioning accuracy.\n- Motion capabilities.\n- Supported commands.\n- Process parameter ranges.\n- Output format.\n- Calibration data.\n- Safety requirements.\n\nDo not assume every laser uses the same command format or process model.\n\nFor laser-based processes, support the relevant machine-specific parameters where applicable:\n\n- Wavelength.\n- Average power.\n- Pulse duration.\n- Pulse repetition frequency.\n- Pulse energy.\n- Scan speed.\n- Hatch spacing.\n- Spot size.\n- Focus.\n- Pass count.\n- Scan strategy.\n\nDo not assume that a 20W laser has a known spot size, pulse duration, or achievable optical resolution.\n\nThese values must come from the actual device profile or measured characterization.\n\n## 22.1 Safety and Execution Boundaries\n\nThe initial implementation should prioritize job preparation, preview, validation, and export.\n\nDo not automatically execute a laser job.\n\nDirect machine execution must require a validated device integration and appropriate safety interlocks.\n\nThe application must not bypass:\n\n- Enclosures.\n- Interlocks.\n- Emergency stops.\n- Manufacturer safety systems.\n- Applicable laser safety requirements.\n\nProvide a preflight validation step.\n\nDo not encourage open-beam operation.\n\n---\n\n# 23. MATERIAL AND PROCESS CHARACTERIZATION\n\nImplement versioned material and process profiles.\n\nThe user must be able to create custom profiles.\n\nEach profile should identify:\n\n- Profile name.\n- Version.\n- Material or machine.\n- Process.\n- Measurement source.\n- Characterization date.\n- Known limitations.\n- Calibration references.\n- Measured properties.\n\nAllow multiple profiles for different combinations of machine and material.\n\nFor example, a fiber laser operating on one grade of stainless steel must not automatically reuse a characterization profile for another metal.\n\nKeep theoretical and measured values distinguishable.\n\n---\n\n# 24. EXPERIMENT MANAGEMENT\n\nExtend the LumaForge project model to support optical experiments.\n\nAn experiment should reference:\n\n- Optical design.\n- Design revision.\n- Simulation configuration.\n- Light source.\n- Material.\n- Fabrication process.\n- Device profile.\n- Calibration revision.\n- Fabrication job.\n- Actual measurements.\n- Analysis.\n- Photographs.\n- Notes.\n\nPreserve a complete revision history.\n\nThe user should be able to compare two experiments side by side.\n\nAllow the user to create an experiment directly from a design.\n\nProvide exportable experiment reports.\n\nThe system must be useful for actual laboratory work.\n\n---\n\n# 25. USER INTERFACE AND WORKFLOW\n\nPreserve the approachable LumaForge identity.\n\nAdd a new top-level creation choice:\n\n1. Refractive / Reflective Optic.\n2. Diffractive Surface.\n3. Computer-Generated Hologram.\n4. Hybrid Optical Assembly.\n5. Optical Experiment.\n6. Explore Optical Playground.\n\n## 25.1 Guided Workflow\n\nFor a diffractive optical design, provide the following guided workflow:\n\n### Step 1 \u2014 Define the Goal\n\nSelect:\n\n- Create a grating.\n- Focus light.\n- Split a beam.\n- Generate an image.\n- Create a hologram.\n- Shape a beam.\n- Create an angle-dependent effect.\n- Create structural color.\n- Define a custom optical target.\n\n### Step 2 \u2014 Define the Light Source\n\nSelect a preset or custom source.\n\n### Step 3 \u2014 Define the Optical Conditions\n\nSet:\n\n- Wavelength.\n- Source characteristics.\n- Illumination geometry.\n- Observation plane.\n- Distance.\n- Viewing angle.\n\nHide advanced controls initially.\n\n### Step 4 \u2014 Choose the Optical Structure\n\nRecommend a suitable structure or inverse-design method.\n\nExplain why it was selected.\n\n### Step 5 \u2014 Calculate and Simulate\n\nGenerate the structure.\n\nRun the appropriate forward simulation.\n\nDisplay actual calculated output.\n\n### Step 6 \u2014 Select Fabrication Process\n\nChoose a supported machine and material.\n\n### Step 7 \u2014 Evaluate Feasibility\n\nShow process limitations and expected optical degradation.\n\n### Step 8 \u2014 Generate Fabrication Geometry\n\nPrepare the selected output.\n\n### Step 9 \u2014 Create Experiment\n\nAllow the user to record fabrication and measurement results.\n\n## 25.2 Advanced Workspace\n\nProvide a separate advanced workspace for:\n\n- Detailed optical parameters.\n- Numerical propagation controls.\n- Phase visualization.\n- Frequency-domain analysis.\n- Material properties.\n- Fabrication constraints.\n- Optimization controls.\n- Measurement analysis.\n\nDo not overwhelm the default workflow.\n\n---\n\n# 26. VISUALIZATION REQUIREMENTS\n\nThe application must provide technically useful visualizations.\n\nRequired visualizations:\n\n1. Three-dimensional optical surface.\n2. Microscopic surface relief.\n3. Incident light.\n4. Propagated wavefront.\n5. Phase map.\n6. Intensity map.\n7. Diffraction-order visualization.\n8. Focal-region visualization.\n9. Reconstructed holographic image.\n10. Fabrication geometry.\n11. Fabrication feasibility overlay.\n12. Measured-versus-predicted comparison.\n\nProvide suitable color scales and numerical legends.\n\nFor phase maps, clearly identify the phase range and wavelength.\n\nFor intensity maps, indicate normalization and physical units where available.\n\nFor geometric and wave simulations, identify the simulation method being displayed.\n\nDo not mix incompatible physical representations without clearly explaining the approximation.\n\n---\n\n# 27. AUTOMATION API\n\nExtend the existing automation/protobuf API.\n\nEvery major operation must be accessible programmatically.\n\nInclude operations for:\n\n- Create diffractive design.\n- Create grating.\n- Create zone plate.\n- Generate hologram.\n- Create optical assembly.\n- Configure light source.\n- Run wave propagation.\n- Run hybrid simulation.\n- Run inverse design.\n- Evaluate fabrication feasibility.\n- Generate geometry.\n- Generate fabrication job.\n- Import measurements.\n- Analyze measurement data.\n- Create experiment.\n- Run demonstration.\n- Export report.\n\nThe GUI should use the same underlying operations as the automation API.\n\nDo not implement GUI-only optical calculations.\n\nThe automation API must support structured results and meaningful error reporting.\n\nDocument all operations and include tests for them.\n\n---\n\n# 28. PROJECT FORMAT AND REPRODUCIBILITY\n\nExtend the existing LumaForge project package.\n\nA project must preserve:\n\n- Optical designs.\n- Optical assemblies.\n- Source profiles.\n- Materials.\n- Simulation settings.\n- Generated phase patterns.\n- Fabrication profiles.\n- Geometry.\n- Toolpaths.\n- Experiment records.\n- Measurements.\n- Calibration references.\n- Demo configuration.\n- Revision history.\n\nUse versioned serialization.\n\nProvide migration handling for previous project versions.\n\nDo not break existing LumaForge projects.\n\nA project must remain portable and reproducible.\n\nWhere practical, store enough information to rerun its simulation on another compatible installation.\n\n---\n\n# 29. TESTING AND PHYSICS VALIDATION\n\nThis milestone must include meaningful physics validation.\n\nVisual plausibility is not sufficient.\n\n## 29.1 Grating Tests\n\nValidate diffraction-order positions against the grating equation.\n\nTest:\n\n- Multiple wavelengths.\n- Multiple periods.\n- Multiple incidence angles.\n- Different diffraction orders.\n\n## 29.2 Zone Plate Tests\n\nValidate focal distance against analytical calculations.\n\nTest:\n\n- Different wavelengths.\n- Different apertures.\n- Different zone counts.\n- Different focal distances.\n\n## 29.3 Propagation Tests\n\nValidate Fresnel and angular spectrum propagation against appropriate analytical or reference solutions.\n\nTest numerical stability and sampling constraints.\n\n## 29.4 Hologram Tests\n\nValidate:\n\n- Phase generation.\n- Forward propagation.\n- Reconstruction quality.\n- Algorithm convergence.\n- Numerical reproducibility.\n\n## 29.5 Vortex Tests\n\nValidate phase winding and expected intensity structure.\n\n## 29.6 Beam-Shaping Tests\n\nValidate target intensity distributions and energy accounting.\n\n## 29.7 Multi-Condition Tests\n\nEnsure the same optical structure is evaluated under each requested viewing or illumination condition.\n\n## 29.8 Fabrication Tests\n\nTest:\n\n- Feature-limit calculations.\n- Material compatibility.\n- Process compatibility.\n- Geometry generation.\n- Export precision.\n- Feasibility classifications.\n- Calibration profile versioning.\n\n## 29.9 Regression Tests\n\nRun the complete existing LumaForge and relevant RESONANT test suites.\n\nDo not regress:\n\n- Existing optical design workflows.\n- Existing project files.\n- Existing geometric optics.\n- Existing demos.\n- Existing automation functionality.\n- Existing packaging.\n\n---\n\n# 30. DOCUMENTATION\n\nCreate or update architecture and user documentation.\n\nRequired documentation:\n\n- LumaForge optical architecture.\n- Geometric versus wave optics.\n- Wave propagation methods.\n- Diffractive optical structures.\n- Computer-generated holography.\n- Hybrid optical systems.\n- Inverse design.\n- Fabrication process architecture.\n- Fabrication feasibility.\n- Material characterization.\n- Calibration.\n- Experimental workflows.\n- Automation API.\n- All nine demonstrations.\n\nInclude equations and references to established optical theory.\n\nClearly distinguish:\n\n- Analytical theory.\n- Numerical approximation.\n- Simulated results.\n- Manufacturer specifications.\n- Experimentally measured results.\n\nDo not present unvalidated performance claims as established capabilities.\n\n---\n\n# 31. IMPLEMENTATION PHASES\n\nImplement this as a controlled architectural expansion.\n\nDo not attempt to build every advanced capability simultaneously.\n\n## Phase 0 \u2014 Audit and Architecture\n\n- Complete repository audit.\n- Identify reusable infrastructure.\n- Establish architecture.\n- Create ADRs.\n- Define subsystem boundaries.\n- Define data models.\n- Establish the implementation plan.\n\n## Phase 1 \u2014 Wave Optics Foundation\n\n- Wave-field representation.\n- FFT infrastructure.\n- Fresnel propagation.\n- Angular spectrum propagation.\n- Basic grating simulation.\n- Basic zone plate simulation.\n- Numerical validation.\n\nDeliver working A, B, and C demonstrations.\n\n## Phase 2 \u2014 Diffractive Design\n\n- Grating primitives.\n- Zone plates.\n- Phase structures.\n- Microstructure visualization.\n- Geometry generation.\n- Fabrication feasibility foundation.\n\n## Phase 3 \u2014 Phase Engineering and Beam Shaping\n\n- Phase-only structures.\n- Vortex beam.\n- Basic inverse design.\n- Beam-shaping optimization.\n- Forward validation.\n\nDeliver F and H.\n\n## Phase 4 \u2014 Holography and Image Reconstruction\n\n- CGH framework.\n- Initial Gerchberg\u2013Saxton implementation.\n- Image reconstruction.\n- Hidden-message design.\n- Reconstruction metrics.\n\nDeliver D and E.\n\n## Phase 5 \u2014 Multi-Condition and Broadband Design\n\n- Multiple target conditions.\n- Angle-dependent optimization.\n- Broadband spectral simulation.\n- Structural color.\n- Multi-condition validation.\n\nDeliver G and I.\n\n## Phase 6 \u2014 Fabrication Architecture\n\n- Device registry.\n- Process profiles.\n- Material profiles.\n- Calibration architecture.\n- Export pipeline.\n- Job generation.\n- Manufacturing constraints.\n\nSupport the initial available laser through a configurable profile, without hardcoding assumptions about its capabilities.\n\n## Phase 7 \u2014 Experimental Validation\n\n- Measurement import.\n- Image analysis.\n- Prediction comparison.\n- Experiment records.\n- Calibration updates.\n- Reporting.\n\n## Phase 8 \u2014 Integration and Release\n\n- Full regression.\n- Performance review.\n- Documentation.\n- Demo verification.\n- Packaging.\n- Final acceptance audit.\n\nPhases may be reorganized if repository dependencies require it, but the dependency order must remain sound.\n\n---\n\n# 32. ENGINEERING WORK MANAGEMENT\n\nFollow the established RESONANT engineering workflow.\n\nFor every meaningful implementation increment:\n\n- Create or update a work item.\n- Record architecture decisions.\n- Define acceptance criteria.\n- Implement the smallest coherent change.\n- Add appropriate tests.\n- Run required builds.\n- Run audits.\n- Capture verification evidence.\n- Update documentation.\n- Complete the work item only when its acceptance criteria are satisfied.\n\nUse existing repository conventions and tools, including `AGENTS.md`, claim scripts, ADRs, work records, and verification evidence where applicable.\n\nDo not bypass repository ownership or task-claim procedures.\n\nDo not claim completion based solely on successful compilation.\n\nDo not mark a physical fabrication capability complete when only a theoretical simulation exists.\n\nDo not commit incomplete or unverified work.\n\nCommit and push only after the applicable verification and completion gates have passed.\n\nIf an external hardware dependency prevents full validation, document precisely what was tested, what remains untested, and why.\n\n---\n\n# 33. NON-GOALS AND SCOPE BOUNDARIES\n\nThis milestone establishes the computational design, simulation, fabrication-planning, and experimental architecture.\n\nDo not attempt to:\n\n- Build every possible laser driver.\n- Support every commercial machine immediately.\n- Claim nanoscale manufacturing from conventional laser marking.\n- Assume every resin is suitable for optical applications.\n- Assume every microstructure can be replicated using conventional molding.\n- Implement full vector electromagnetic simulation unless justified by a concrete requirement and appropriate validation.\n- Claim full-color holographic reconstruction without a validated physical and numerical basis.\n- Automatically execute laser jobs without validated hardware integration and safety systems.\n- Replace existing RESONANT functionality unnecessarily.\n\nThe architecture should make future expansion possible without pretending all future capabilities are already implemented.\n\n---\n\n# 34. FINAL ACCEPTANCE CRITERIA\n\nThe milestone is accepted only when all of the following are satisfied.\n\n## Architecture\n\n- LumaForge remains a standalone application.\n- Shared RESONANT infrastructure is reused appropriately.\n- Geometric and wave-optics engines have clear boundaries.\n- Hybrid optics has a defined integration architecture.\n- Fabrication and measurement systems are independent subsystems.\n- Automation APIs expose the new operations.\n- Project files remain versioned and portable.\n\n## Optical Engineering\n\n- Grating calculations are validated.\n- Fresnel zone plate calculations are validated.\n- Wave propagation is validated.\n- Phase structures can be generated and simulated.\n- At least one CGH method is implemented and validated.\n- Forward simulation independently evaluates inverse-designed results.\n- Hybrid simulation assumptions are documented.\n\n## Fabrication\n\n- Fabrication devices are represented by configurable profiles.\n- Material profiles are versioned.\n- Process capabilities are evaluated.\n- Feasibility reports identify unsupported features.\n- Geometry export preserves required precision.\n- Direct and master/replication workflows are represented.\n- Machine-specific execution is not assumed.\n\n## Demonstrations\n\nAll nine demonstrations must be included:\n\n- A \u2014 Rainbow Signature.\n- B \u2014 Light Splitter.\n- C \u2014 Flat Lens.\n- D \u2014 Hidden Message.\n- E \u2014 Holographic Portrait.\n- F \u2014 Vortex Beam.\n- G \u2014 Two Images, One Surface.\n- H \u2014 Sculpted Light.\n- I \u2014 Structural Color.\n\nEach must have a working simulation, documentation, and feasibility assessment.\n\n## User Experience\n\n- The new workflows are accessible through the main LumaForge UI.\n- Beginners can use guided workflows.\n- Advanced parameters remain accessible.\n- The Optical Playground uses actual simulations.\n- The user can inspect and export generated structures.\n- Results clearly identify theoretical, simulated, and measured capabilities.\n\n## Verification\n\n- Relevant builds pass.\n- Relevant automated tests pass.\n- Physics validation tests pass.\n- Regression tests pass.\n- All nine demos run.\n- Documentation is complete.\n- Work items and evidence are complete.\n- Final engineering audit passes.\n\n---\n\n# 35. FINAL PRODUCT VISION\n\nLumaForge should become a place where someone can begin with an idea about light and work toward a physical optical device.\n\nA user should be able to say:\n\n\"I want this image to appear over there.\"\n\n\"I want a flat surface that focuses light.\"\n\n\"I want a piece of metal that creates a rainbow.\"\n\n\"I want this laser beam to become a ring.\"\n\n\"I want a microscopic structure that creates two different images depending on the viewing angle.\"\n\n\"I want a holographic pattern that reconstructs this image.\"\n\nAnd LumaForge should help answer:\n\n- What optical structure can accomplish this?\n- What physics governs the effect?\n- What will the actual output look like?\n- How accurate is the simulation?\n- What material should be used?\n- What manufacturing technology can produce it?\n- What will manufacturing limitations do to the result?\n- How can the manufactured object be measured?\n- How can the next iteration be improved?\n\nThe defining capability of LumaForge is not simply producing attractive optical designs.\n\nIt is connecting **desired optical behavior, mathematical design, physical simulation, manufacturable geometry, and measured experimental results** in one coherent engineering environment.\n\nBuild that foundation carefully.\n\nMake it extensible.\n\nMake it scientifically honest.\n\nMake it approachable enough to explore and powerful enough to engineer real optical devices.\n\n**LumaForge \u2014 Shape Light. Create Form.**",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-computation-req-chat-20261206-021.md",
+  "attachments": [],
+  "context": "LumaForge Prompt 2, added by the owner during the LumaForge Prompt 1 work (REQ-CHAT-20261206-012..020). Its Phase 0 (audit and architecture) is this request; phases 1-8 are separate requests that refer to it.",
+  "text_sha256": "99d8b54e9bd70ac7a3cf0db5113a26d3ae83e3954724029818aab6ad584c346c",
+  "classification": {
+    "proposed_type": null,
+    "proposed_source": "heuristic",
+    "normalized_type": null,
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create, Design, Generate, Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Form."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimizing",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "**Mission:** Expand LumaForge into a comprehensive computational optical engineering environment capable of designing, simulating, optimizing, fabricating, and experimentally validating optical struct"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major architectural capability of LumaForge."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major architectural capability of LumaForge."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "evolve",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge must evolve beyond conventional freeform optical design into a general-purpose computational optical design and microfabrication studio."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must allow users to specify a desired optical result and calculate the physical structures necessary to produce that result."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a diffraction grating."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate a Fresnel zone plate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a computer-generated hologram."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design different optical outputs for different viewing angles."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate manufacturing geometry and machine-specific fabrication instructions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The application must support the complete engineering cycle:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create visual effects by compositing an expected image over a simulated projection."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not claim a surface creates a holographic reconstruction unless the actual modeled phase structure and propagation calculation support that claim."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user should be able to create an optical design without owning a laser, 3D printer, or lithography system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user should be able to create an optical design without owning a laser, 3D printer, or lithography system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Basic users should be able to create interesting optical objects without understanding phase retrieval, Fourier propagation, or laser process parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Basic users should be able to create interesting optical objects without understanding phase retrieval, Fourier propagation, or laser process parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should offer",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The interface should offer:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implementing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Before implementing new infrastructure, audit the existing RESONANT and LumaForge repositories."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse suitable components, libraries, data models, visualization infrastructure, serialization, project packaging, automation APIs, and engineering conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not duplicate existing capabilities unnecessarily."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture audit before implementation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Which proposed features are too large to implement safely in one increment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Which proposed features are too large to implement safely in one increment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge must support four interconnected engineering domains."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "+-- Process Capability Profiles"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Preserve and extend the existing geometric optics engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a dedicated wave-optics subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The wave-optics subsystem must support appropriate scalar and, where justified, vectorial electromagnetic models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the following capabilities in an extensible manner:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the following capabilities in an extensible manner:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide diagnostics when a requested simulation is undersampled or numerically unreliable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design the engine to support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reusable simulation buffers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a reliable CPU reference implementation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated DOE design subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to create, inspect, modify, simulate, and export microscopic optical structures."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 10,
+        "body": 251
+      },
+      "BUG": {
+        "head": 0,
+        "body": 13
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 12
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 5
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 15
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 55
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 6
+      }
+    },
+    "evidence_total": 369,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000299"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T03:49:31.132102+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000299",
+        "at": "2026-12-07T03:49:19.087597+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261206T224904-200449"
+        ]
+      }
+    ]
+  }
+}

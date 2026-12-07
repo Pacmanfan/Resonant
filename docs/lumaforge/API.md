@@ -2,9 +2,13 @@
 
 Every window of LumaForge works through one service, `LumaForgeService`
 (`src/lumaforge/model/LumaForgeService.h`). Its operations take and return JSON by name, so a
-script or an automation client can do everything the windows do. The automation transport
-(a local endpoint and a Python client) comes with a later version; the operations are the
-contract.
+script or an automation client can do everything the windows do, through the same code. The
+operations are the contract; [the automation transport](#the-automation-transport) below serves
+them to other programs (Python, agents, other RESONANT tools) over RESONANT's automation server.
+
+`service.describe` gives the service's version (`apiVersion` 1: operations and arguments are
+only added within a version) and, for every operation, whether it changes the project and the
+permission it needs (`access`: `read`, `modify`, `execute` or `files`).
 
 A call returns `{"ok": true, "result": ...}` or
 `{"ok": false, "error": {"code": ..., "message": ...}}`. The codes are `invalid-argument`,
@@ -33,6 +37,7 @@ A call returns `{"ok": true, "result": ...}` or
 | `workflow.confirm` | `stage` | confirm steps 1 to 4 |
 | `examples.list` | | the example catalogue, with each finished example's expected metrics |
 | `examples.open` | `id` | an untitled copy of an example |
+| `examples.check` | `id`, `rebuild?` | check a finished example against its versioned expectation: its stored metrics within their tolerances, and with `rebuild` the example made again from its recipe by the optical engine in a scratch folder (minutes at design quality) and checked the same way: `ok`, `problems`, `stored`, `expected`, `rebuilt` |
 | `revisions.list` | | the revisions |
 | `revisions.create` | `summary?` | record the design as a revision |
 | `revisions.revert` | `id` | restore a revision's design |
@@ -60,7 +65,13 @@ A call returns `{"ok": true, "result": ...}` or
 | `study.robustness` | `quality?`, `record?` | the designed optic traced with its light, placement, manufacture and material a little off, each against the unchanged optic |
 | `study.colour` | `quality?`, `path?`, `record?` | the engine's chromatic analysis of the current design: each colour's index, similarity and size, the lateral colour, the Abbe number, the white-light similarity; `path` writes `colours.png` and `white-light.png` |
 | `study.list` | | the studies kept in the project |
-| `propagation.models` | | the light propagation models (geometric available; wave optics declared with the reason) and the diffraction estimate |
+| `propagation.models` | | how a project's light is calculated (geometric for a freeform design; the scalar wave model with the reason it is not used for its picture) and the diffraction estimate |
+| `wave.recommend` | `source`, `grid`, `aperture?`, `distance` | the propagation method the physics and the sampling call for, with the Fresnel number, the paraxial error and every check (no field computed) |
+| `wave.propagate` | `source` (`{kind: plane \| gaussian, wavelength}`; a plane wave's `irradiance?`, `alpha?`, `beta?` (direction cosines); a Gaussian beam's `power?`, `waist`, `waistDistance?`, `beamQuality?`, `centreX?`, `centreY?`), `grid` (`{n \| nx, ny, pitch}`), `aperture?` (`{shape: disc \| rectangle \| slit, width, height?}`), `distance`, `method?` (`recommended`, `angular-spectrum`, `fresnel-transfer-function`, `fresnel-single-transform`, `fraunhofer`), `padding?`, `acceptUnreliable?`, `values?` | the field carried by the engine's wave optics: the method and why, the model statement, every check with its numbers, the input and output power, the peak and the beam radius; refused with the reason when a check fails (unless `acceptUnreliable`, then marked); `values` adds the irradiance on at most 256 x 256 cells |
+| `diffractive.grating` | `period`, `profile?` (`binary-phase`, `binary-amplitude`, `sinusoidal-phase`, `sinusoidal-amplitude`, `blazed`, `multilevel`), `depth?` or `phase?`, `dutyCycle?`, `levels?`, `mode?` (`transmission`, `reflection`), `wavelength`, `incidence?`, `nIncident?`, `nExit?`, `material?` or `nStructure?`, `maxOrder?` | each order's direction (grating equation), whether it propagates and its scalar efficiency; the phase from the relief depth (or the depth for a phase); the scalar model's validity at this period |
+| `diffractive.zonePlate` | `wavelength`, `focalLength`, `zones?` or `aperture?`, `type?` (`binary-amplitude`, `binary-phase`, `multilevel`, `kinoform`), `levels?`, `material?`, `simulate?` | the zone radii, the outermost zone width, the foci with their efficiencies and the relief depth; with `simulate`, the plate's field propagated along the axis and the focus found in it |
+| `demos.list` | | the Demo Studio's demonstrations: objective, explanation, parameters, criteria, limitations, and whether each is computed in this version or the phase that delivers it |
+| `demos.run` | `id` (an id or a letter), `parameters?`, `values?`, `directory?` | a demonstration computed: each criterion with the measured value, the verdict, the measurements, the model, limitations, feasibility and manufacturing status; `values` adds the views' grids; `directory` writes `manifest.json`, `views.json` and the pictures |
 | `fabrication.options` | | the workflows, the project's effective options, the defaults (SI units) and the export formats |
 | `fabrication.generate` | `workflow?`, `options?`, `component?` | derive the physical geometry from the optic and check it: the solids (size, triangles, validity, traced optical faces), the steps, the geometric and the optical surface warnings, the intended changes and the figures (no mesh) |
 | `fabrication.export` | `directory`, `formats?`, `baseName?`, `workflow?`, `options?`, `component?` | generate, write every solid in every format (`stl-binary` by default; `stl-ascii`, `obj`, `ply`, `3mf`, `step`) with the fabrication report, read each file back, and record the export in the project |
@@ -89,3 +100,74 @@ Example:
 ```json
 {"operation": "workflow.update", "arguments": {"stage": "target", "settings": {"kind": "text", "text": "LUMA"}}}
 ```
+
+## The automation transport
+
+LumaForge serves `LumaForgeService` through RESONANT's automation server (ADR-000235,
+ADR-000337 decision 4): the same local endpoint, token, discovery file, sessions, permissions
+and audit trail as Resonant's, and the contract
+`proto/resonant/v1/lumaforge/lumaforge_service.proto` (package `resonant.v1`). The server runs in
+the LumaForge process, never in Resonant, and the GUI and every client call the same service.
+
+```bash
+lumaforge --serve                         # no window: serve until Ctrl+C or SIGTERM
+lumaforge --serve --socket ./lf.sock --allow-files ~/LumaForge
+lumaforge --automation my-design.lumaforge  # the window, also serving its open project
+```
+
+| Option | Meaning |
+|---|---|
+| `--serve` | no window: serve the API (prints the endpoint as one line of JSON, then waits) |
+| `--automation` | with the window: serve the project the window shows; what a client changes appears in the window |
+| `--socket <path>` / `--no-socket` | the Unix-domain socket (default: `lumaforge.sock` in the per-user runtime folder, mode 0600) |
+| `--tcp <host:port>` | also listen on loopback TCP (`127.0.0.1:0` picks a port) |
+| `--token-file <path>` | where the token is written (default: `lumaforge.token` beside the socket, mode 0600; `LUMAFORGE_AUTOMATION_TOKEN` gives the token) |
+| `--discovery-dir <dir>` / `--no-discovery` | the discovery file other tools find the server by |
+| `--allow-files <folder>` | offer the files permission, confined to this folder |
+| `--open <project>` | with `--serve`: open a project first |
+
+A client connects with the token, opens a session with the permissions it asks for (at most the
+server's policy: read, modify and execute; files only with `--allow-files`), and calls:
+
+| RPC | Runs | Permission |
+|---|---|---|
+| `DescribeLumaForge` | the service: version, every operation with its `access` and `method`, the physics statement, the files folder | none (no session needed) |
+| `ReadLumaForge` | an operation that only reads (`project.get`, `workflow.status`, `design.get`, `examples.list`, ...) | read |
+| `ModifyLumaForge` | an operation that changes the open design (`project.new`, `workflow.update`, `workflow.confirm`, `conditions.set`, `assembly.set`, `revisions.*`, `examples.open`, ...) | modify |
+| `ExecuteLumaForge` | a calculation (`simulation.run`, `design.run`, `study.*`, `fabrication.generate`, `examples.check`); it runs to its end before the reply | execute |
+| `FilesLumaForge` | an operation that reads or writes files (`project.open`, `project.save`, `target.importImage`, `fabrication.export`) and any operation given a `path` or a `directory` | files |
+
+Each request is `{operation, arguments}` (arguments as above, a JSON object), each reply
+`{result, project}`: the operation's result and the open project's `{id, name, path,
+modified}`. An operation sent through another RPC than its own is refused with
+`INVALID_ARGUMENT` naming the right one; an unknown operation is `NOT_FOUND`; a missing
+permission `PERMISSION_DENIED`; the service's own errors keep their codes (`invalid-argument`,
+`not-found`, `failed-precondition`, `unavailable`, `io`). Relative paths are resolved inside the
+files folder, and a path outside it is refused. Every operation that changes something is
+recorded in the audit trail (`AuditService.QueryAudit`) as `lumaforge.<operation>` with its
+session; reads are not. `ApplicationService.GetApplicationInfo` names the application
+(`LumaForge`), its version and whether it has a window (`gui`) or not (`headless`).
+
+With the Python client (`python/resonant_api`):
+
+```python
+from resonant_api import connect
+from google.protobuf.json_format import MessageToDict
+
+api = connect(socket_path="lf.sock", token_file="lumaforge.token", client_name="my script",
+              permissions=["read", "modify", "execute"])
+lf = api.LumaForgeService
+lf.ModifyLumaForge(operation="project.new", arguments={"name": "Hello light"})
+lf.ModifyLumaForge(operation="workflow.update",
+                   arguments={"stage": "target", "settings": {"kind": "text", "text": "HELLO"}})
+for stage in (1, 2, 3, 4):
+    lf.ModifyLumaForge(operation="workflow.confirm", arguments={"stage": stage})
+lf.ExecuteLumaForge(operation="design.run", arguments={"quality": "preview"})
+design = MessageToDict(lf.ReadLumaForge(operation="design.get").result)
+print(design["description"], design["design"]["analysis"]["metrics"]["ncc"])
+```
+
+The tests (`tests/lumaforge/test_lumaforge_automation.cpp`) exercise the contract, a server in
+process (sessions, permissions, routing, audit), the `lumaforge --serve` executable (a design
+calculated and validated, files kept inside their folder, a clean exit on SIGTERM) and this
+Python client.

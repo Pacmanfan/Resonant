@@ -378,8 +378,9 @@ in metres, a thickness, an aperture), so any application can use it.
   `docs/lumaforge/API.md`.
 - **Transport (phase 8).** `proto/resonant/v1/lumaforge/lumaforge_service.proto` with
   `google.protobuf.Struct` payloads, the RESONANT convention. It is served by the
-  LumaForge process (GUI or `lumaforge --headless`) through the automation API's transport
-  conventions, with the Python client and MCP tools beside it.
+  LumaForge process (the window with `lumaforge --automation`, or `lumaforge --serve` without
+  one) through the automation API's server, sessions, permissions and audit, with the Python
+  client beside it (as delivered: below, phase 8).
 
 ## 8. Testing
 
@@ -646,6 +647,38 @@ engine (no tracer, catalogue or solver of LumaForge's own):
 - Curved projection surfaces stay forward-simulated only: the engine's transport solver
   designs for a flat target, and step 5 says so. A saved source library and characterized
   resins (which need the engine catalogue's resin entries) remain.
+
+**Phase 8 as delivered (REQ-CHAT-20261206-020).** Integration and release readiness:
+
+- **The automation transport** (`src/lumaforge/automation`, a static library without Qt):
+  `LumaForgeAutomation` serves `LumaForgeService` through RESONANT's automation server
+  (`automation_api::Server`, the token, the discovery file) with a `Dispatcher` of its own
+  bound to a `services::Session` (sessions, permissions, the audit trail). The dispatcher
+  gained two small public extensions for it: registration groups (LumaForge serves only the
+  application group: ApplicationService, SessionService, AuditService) and `addUnary` /
+  `addBlocking` for a host's own methods. `LumaForgeService` (the contract's five RPCs:
+  `DescribeLumaForge` and `Read`/`Modify`/`Execute`/`FilesLumaForge`) routes each operation by
+  the permission it needs (`operationAccess`, `requiredAccess`: a `path` or `directory` makes
+  any operation a files operation), confines files to the folder the host allows, maps the
+  service's error codes onto the API's and audits every change as `lumaforge.<operation>`.
+  The host supplies the call and the executor: `lumaforge --serve` takes a lock around a
+  headless `LumaForgeService`; the window (`lumaforge --automation`) marshals each call to its
+  GUI thread through `LumaProjectController::reply`, so the window shows what a client changes
+  and both use the same controller. Resonant's own dispatcher and its tests ignore the new
+  service (it is served by LumaForge only). `tools/check_layering.py` keeps the services and
+  the automation API out of every other LumaForge directory and Qt out of the transport.
+- **Examples through the API:** `examples.check` checks an example against its versioned
+  expectation, optionally rebuilt from its recipe in a scratch folder.
+- **The Linux bundle:** `bin/lumaforge` with `share/lumaforge/{examples,docs}` is installed in
+  the bundle layout too, `./lumaforge` (`tools/release/launcher/lumaforge`) starts it with the
+  bundle's Qt and libraries, `package.py` requires it, and `validate_bundle.py` checks
+  `--version`, `--smoke-test` under a virtual display and the automation server with the
+  bundled Python client (an example opened and checked).
+- **Documentation:** the source, projection and material guides (`LIGHTS.md`, `PROJECTION.md`,
+  `MATERIALS.md`), how LumaForge calculates with the four classes of statement and the
+  references (`SCIENCE.md`), the transport in `API.md`; the guide window reads them in order.
+- **Audits and acceptance:** `docs/audits/lumaforge-release-readiness.md` (usability,
+  performance, architecture, example verification, and the prompt's §25 criteria one by one).
 
 ## 10. Risks stated in advance
 

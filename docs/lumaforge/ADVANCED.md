@@ -1,7 +1,7 @@
 # Advanced functions
 
 These functions are for when the guided design is not enough. They stay out of the way until
-you open them: Step 4's **Advanced** section, and **Design > Experiment Workspace** (Ctrl+E).
+you open them: Step 4's **Advanced** section, and **Design > Experiment Workspace** (Ctrl+Shift+E).
 Every number and picture here comes from the optical engine's forward simulation of your
 optic, as everywhere in LumaForge.
 
@@ -114,8 +114,10 @@ refraction, reflection, Fresnel losses, absorption and dispersion. The **Light m
 - scalar wave propagation, for diffraction and laser speckle;
 - partially coherent propagation, for sunlight's limited coherence.
 
-Both are marked unavailable, with the reason. A wave model would be added to the shared
-optical engine and listed there.
+Both are marked unavailable for a freeform design's picture, with the reason. The shared
+optical engine's scalar wave optics exists and computes diffractive elements in the
+[Demo Studio](DEMO_STUDIO.md); a freeform optic's field from its relief follows with hybrid
+assemblies.
 
 The tab also gives an **estimate** of where geometric optics stops being a fair account. Each
 detail of the picture is formed by a small patch of the optic, and that patch diffracts the

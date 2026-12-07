@@ -1,0 +1,84 @@
+{
+  "id": "rainbow-signature",
+  "letter": "A",
+  "title": "Rainbow Signature",
+  "phase": 1,
+  "request": "REQ-CHAT-20261206-022",
+  "objective": "Wavelength-dependent diffraction by a reflective microstructured surface: white light split into colours by a grating.",
+  "explanation": "A grating is a surface whose height repeats every period d. Light reflected from it leaves only in the directions where the waves from all the periods arrive in step: sin θ_m = sin θ_i + m λ/d (the grating equation, order m). Each wavelength λ therefore leaves at its own angle, and white light fans out into a rainbow on each side of the mirror reflection. LumaForge computes the reflected field of the grating for 31 wavelengths from 400 to 700 nm, takes its angular spectrum (the power travelling in each direction) and finds the orders there; the colour seen in each direction is the sum of the wavelengths arriving in it, weighted by the light's spectrum and the eye's colour-matching functions. Change the period and the colours move: a finer grating bends light further.",
+  "parameters": {
+    "period": {
+      "value": 1.6,
+      "unit": "µm",
+      "min": 0.8,
+      "max": 20.0,
+      "label": "Grating period"
+    },
+    "depth": {
+      "value": 120.0,
+      "unit": "nm",
+      "min": 0.0,
+      "max": 1000.0,
+      "label": "Groove depth (peak to valley)"
+    },
+    "profile": {
+      "value": "sinusoidal-phase",
+      "choices": [
+        "sinusoidal-phase",
+        "binary-phase",
+        "blazed"
+      ],
+      "label": "Groove profile",
+      "advanced": true
+    },
+    "incidence": {
+      "value": 30.0,
+      "unit": "°",
+      "min": 0.0,
+      "max": 80.0,
+      "label": "Illumination angle"
+    },
+    "light": {
+      "value": "sunlight",
+      "choices": [
+        "sunlight",
+        "white-led",
+        "halogen-lamp"
+      ],
+      "label": "Light"
+    },
+    "material": {
+      "value": "aluminium",
+      "choices": [
+        "aluminium",
+        "gold",
+        "stainless-steel"
+      ],
+      "label": "Reflective material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "order-directions",
+      "description": "Every diffraction order's direction, found in the propagated field at each of the 31 wavelengths, agrees with the grating equation sin θ_m = sin θ_i + mλ/d to a quarter of the simulation's angular resolution λ/(N dx).",
+      "file": "manifest.json",
+      "pointer": "/values/orderDirectionError",
+      "unit": "cells",
+      "max": 0.25
+    },
+    {
+      "id": "order-efficiencies",
+      "description": "Every order's share of the reflected light, measured in the propagated field, agrees with the scalar efficiency of the groove profile (Bessel functions for a sinusoid, sinc² for a blaze) within 0.01.",
+      "file": "manifest.json",
+      "pointer": "/values/orderEfficiencyError",
+      "max": 0.01
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model: the relief adds the phase 4πh cos θ/λ to the reflected light; shadowing and multiple reflections inside the grooves are not modelled.",
+    "The metal's reflectance is its normal-incidence value from its complex refractive index, the same for every order; polarization is not modelled.",
+    "The light is a collimated beam: the sun's 0.53° disc would blur each colour's direction by about ±0.27°.",
+    "The colour is that of the light leaving in each direction, seen by a distant observer; the surface's surroundings and the eye's adaptation are not modelled."
+  ]
+}

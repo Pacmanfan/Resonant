@@ -1,9 +1,12 @@
 #include "LumaForgeService.h"
 
+#include "WaveOperations.h"
+
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
 #include "DesignFeasibility.h"
+#include "ExampleBuilder.h"
 #include "LumaConditions.h"
 #include "LumaDesign.h"
 #include "LumaFabrication.h"
@@ -25,6 +28,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 
 namespace lumaforge {
 
@@ -174,9 +178,31 @@ void LumaForgeService::setExamplesRoot(fs::path root)
     examplesRoot_ = std::move(root);
 }
 
+void LumaForgeService::setDemosRoot(fs::path root)
+{
+    demosRoot_ = std::move(root);
+}
+
+fs::path LumaForgeService::demosRoot() const
+{
+    if (!demosRoot_.empty() || examplesRoot_.empty())
+        return demosRoot_;
+    fs::path examples = examplesRoot_.lexically_normal();
+    if (examples.filename().empty())
+        examples = examples.parent_path();
+    std::error_code ec;
+    for (const char* name : {"demos", "lumaforge-demos"}) {
+        const fs::path candidate = examples.parent_path() / name;
+        if (fs::exists(candidate / "catalog.json", ec))
+            return candidate;
+    }
+    return {};
+}
+
 const std::vector<OperationInfo>& LumaForgeService::operations()
 {
-    static const std::vector<OperationInfo> list = {
+    static const std::vector<OperationInfo> list = [] {
+        std::vector<OperationInfo> l = {
         {"service.describe", "the service's name, version, API version and operations", false},
         {"choices.list", "the guided workflow's choices: light, projection, architecture, goal, quality, pattern, fabrication, material", false},
         {"capabilities.get", "the physics capability matrix and what this version can calculate", false},
@@ -237,16 +263,50 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"study.colour", "the engine's chromatic analysis of the current design: the picture at 630, 532 and 450 nm and under white light "
                          "{quality?, path? (writes the pictures as PNG), record?}", false},
         {"study.list", "the studies kept in the project's history", false},
-        {"propagation.models", "the light propagation models (geometric available; wave optics declared for a later version) and the "
-                               "diffraction estimate for the project", false},
+        {"propagation.models", "how a project's light is calculated (geometric optics for a freeform design; the scalar wave model "
+                               "where it applies) and the diffraction estimate for the project", false},
         {"fabrication.options", "the fabrication workflows, the project's options with their defaults, and the export formats", false},
         {"fabrication.generate", "derive the physical geometry from the optic, validate it and trace its optical surfaces {workflow?, options?, component?}", false},
         {"fabrication.export", "generate the geometry and write it, with its report, into a directory; recorded in the project "
                                "{directory, formats?, baseName?, workflow?, options?, component?}", true},
         {"fabrication.exports", "the project's recorded exports of physical geometry", false},
         {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
-    };
+        {"examples.check", "check a finished example against its versioned expectation: its stored project complete and current, and "
+                           "with rebuild, made again from its recipe through the optical engine and compared {id, rebuild?}", false},
+        };
+        // The wave optics, diffractive and Demo Studio operations (REQ-CHAT-20261206-022).
+        const std::vector<OperationInfo>& wave = waveOperations();
+        l.insert(l.end(), wave.begin(), wave.end());
+        return l;
+    }();
     return list;
+}
+
+std::string operationAccess(const std::string& operation)
+{
+    static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
+                                                 "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
+                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set"};
+    static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
+                                                  "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
+                                                  "demos.run"};
+    static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export"};
+    if (modify.count(operation))
+        return "modify";
+    if (execute.count(operation))
+        return "execute";
+    if (files.count(operation))
+        return "files";
+    return "read";
+}
+
+std::string requiredAccess(const std::string& operation, const json& arguments)
+{
+    if (arguments.is_object())
+        for (const char* key : {"path", "directory"})
+            if (const auto it = arguments.find(key); it != arguments.end() && it->is_string() && !it->get<std::string>().empty())
+                return "files";
+    return operationAccess(operation);
 }
 
 Result<json> LumaForgeService::recordStudy(const std::string& study, json summary)
@@ -345,7 +405,7 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
     if (op == "service.describe") {
         json list = json::array();
         for (const OperationInfo& o : operations())
-            list.push_back({{"name", o.name}, {"summary", o.summary}, {"mutating", o.mutating}});
+            list.push_back({{"name", o.name}, {"summary", o.summary}, {"mutating", o.mutating}, {"access", operationAccess(o.name)}});
         return {{"name", kLumaForgeName}, {"version", kLumaForgeVersion}, {"apiVersion", kServiceApiVersion}, {"operations", list}};
     }
     if (op == "choices.list")
@@ -635,6 +695,27 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         if (!catalog)
             fail("unavailable", catalog.message());
         return catalog.value().toJson();
+    }
+    if (op == "examples.check") {
+        const std::string id = stringArgument(args, "id");
+        if (examplesRoot_.empty())
+            fail("unavailable", "no example library is installed");
+        auto catalog = loadExampleCatalog(examplesRoot_);
+        if (!catalog)
+            fail("unavailable", catalog.message());
+        if (!catalog.value().find(id))
+            fail("not-found", "there is no example '" + id + "'");
+        fs::path rebuildInto;
+        if (args.value("rebuild", false)) {
+            std::error_code ec;
+            rebuildInto = fs::temp_directory_path(ec) / ("lumaforge-check-" + id + "-" + resonant::Id::generate().str());
+        }
+        const ExampleCheck check = checkExample(catalog.value(), id, rebuildInto);
+        if (!rebuildInto.empty()) {
+            std::error_code ec;
+            fs::remove_all(rebuildInto, ec);
+        }
+        return check.toJson();
     }
     if (op == "examples.open") {
         const std::string id = stringArgument(args, "id");
@@ -1154,6 +1235,12 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         const std::string from = stringArgument(args, "from");
         const std::string to = stringArgument(args, "to", false);
         return {{"from", from}, {"to", to.empty() ? "current" : to}, {"differences", compareSnapshots(snapshotOf(from), snapshotOf(to))}};
+    }
+    // The wave optics, diffractive and Demo Studio operations (WaveOperations.h).
+    if (std::optional<Result<json>> wave = waveOperation(op, args, demosRoot())) {
+        if (!*wave)
+            fail("invalid-argument", wave->message());
+        return std::move(wave->value());
     }
     fail("not-found", "there is no operation '" + op + "'");
 }

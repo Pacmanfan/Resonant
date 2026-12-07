@@ -1,0 +1,116 @@
+#!/bin/sh
+# LumaForge launcher for the Linux ZIP (RES-LUMA-023, REQ-CHAT-20261206-020).
+#
+#   ./lumaforge [project.lumaforge]   LumaForge, the computational optical design application
+#   ./lumaforge --smoke-test          start, check the examples and the guide are found, exit
+#   ./lumaforge --serve [...]         no window: serve LumaForge's automation API (see --help)
+#   ./lumaforge --software-gl         use Mesa's software OpenGL renderer (slower; explicit only)
+#
+# LumaForge is its own program in the same package as Resonant: it shares the package's Qt and
+# libraries and never starts Resonant. Like ./resonant, the launcher finds the package from its
+# own location (also through a symbolic link), clears the variables that would make LumaForge
+# load another Qt, checks what must hold before the program can load, then runs bin/lumaforge
+# with the arguments unchanged and returns its exit status.
+set -u
+
+self=$0
+case $self in
+    */*) ;;
+    *) self=$(command -v -- "$self" 2>/dev/null || printf '%s' "$self") ;;
+esac
+while [ -L "$self" ]; do
+    link=$(readlink -- "$self")
+    case $link in
+        /*) self=$link ;;
+        *) self=$(dirname -- "$self")/$link ;;
+    esac
+done
+here=$(cd -P -- "$(dirname -- "$self")" 2>/dev/null && pwd -P) || {
+    echo "lumaforge: cannot determine the package folder" >&2
+    exit 1
+}
+app=$here/bin/lumaforge
+loader=/lib64/ld-linux-x86-64.so.2
+
+fail() {
+    echo "lumaforge: $*" >&2
+    exit 1
+}
+
+software_gl=0
+headless_ok=0
+for arg in "$@"; do
+    case $arg in
+        --software-gl) software_gl=1 ;;
+        --serve|--version|-v|--help|-h|--help-all) headless_ok=1 ;;
+    esac
+done
+if [ "$software_gl" = 1 ]; then
+    count=$#
+    while [ "$count" -gt 0 ]; do
+        arg=$1
+        shift
+        [ "$arg" = "--software-gl" ] || set -- "$@" "$arg"
+        count=$((count - 1))
+    done
+fi
+
+[ "$(uname -s)" = Linux ] || fail "this package is for Linux; this system is $(uname -s)."
+machine=$(uname -m)
+[ "$machine" = x86_64 ] || fail "this package is for x86_64 (64-bit Intel/AMD); this system is $machine."
+[ -x "$loader" ] || fail "$loader is missing: this package needs a glibc-based distribution (not musl, e.g. Alpine)."
+for required in bin/lumaforge bin/qt.conf resonant-runtime.json lib/qt6/plugins/platforms/libqxcb.so share/lumaforge/examples/catalog.json; do
+    [ -e "$here/$required" ] || fail "the package is incomplete ($required is missing): extract the ZIP again."
+done
+[ -x "$app" ] || fail "bin/lumaforge is not executable: extract the ZIP with a tool that keeps permissions (unzip, file-roller, ark)."
+
+minimum=$(sed -n 's/.*"minimumGlibc": *"\([0-9.]*\)".*/\1/p' "$here/resonant-runtime.json" | head -n 1)
+glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc *//p')
+version_ge() {  # version_ge A B: A >= B (dotted numbers)
+    a1=${1%%.*}; a2=${1#*.}; a2=${a2%%.*}
+    b1=${2%%.*}; b2=${2#*.}; b2=${b2%%.*}
+    [ "$a1" -gt "$b1" ] || { [ "$a1" -eq "$b1" ] && [ "$a2" -ge "$b2" ]; }
+}
+if [ -n "$glibc" ] && [ -n "$minimum" ] && ! version_ge "$glibc" "$minimum"; then
+    fail "this system has glibc $glibc; this package needs glibc $minimum or newer (see README.txt)."
+fi
+
+# Every library of the program and of the X11 platform plugin must resolve.
+missing=
+for object in "$app" "$here/lib/qt6/plugins/platforms/libqxcb.so"; do
+    out=$(LD_TRACE_LOADED_OBJECTS=1 LD_WARN=yes "$loader" "$object" 2>&1) || true
+    for lib in $(printf '%s\n' "$out" | sed -n 's/^[[:space:]]*\([^[:space:]]*\) => not found.*/\1/p'); do
+        case " $missing " in *" $lib "*) ;; *) missing="$missing $lib" ;; esac
+    done
+    if printf '%s\n' "$out" | grep -q "version .* not found"; then
+        detail=$(printf '%s\n' "$out" | grep "version .* not found" | head -n 1 | sed 's/^[[:space:]]*//')
+        fail "a system library is too old for this package: $detail. Use a newer distribution (see README.txt)."
+    fi
+done
+if [ -n "$missing" ]; then
+    fail "the system lacks libraries the package does not contain:$missing. ./resonant --check-runtime names the packages that provide them."
+fi
+
+# A graphical session, unless only the version, the help or the automation server is asked for.
+if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    if [ "$headless_ok" = 1 ]; then
+        export QT_QPA_PLATFORM=offscreen
+    else
+        fail "no graphical session: DISPLAY and WAYLAND_DISPLAY are unset. Start LumaForge from a desktop session (./lumaforge --serve needs none)."
+    fi
+fi
+
+unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH PYTHONHOME PYTHONPATH
+if [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    if [ -n "${DISPLAY:-}" ]; then
+        export QT_QPA_PLATFORM="xcb;wayland"
+    else
+        export QT_QPA_PLATFORM="wayland;xcb"
+    fi
+fi
+if [ "$software_gl" = 1 ]; then
+    export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe __GLX_VENDOR_LIBRARY_NAME=mesa
+    echo "lumaforge: software OpenGL rendering (Mesa llvmpipe) as requested: the 3D view is slower." >&2
+fi
+
+exec "$app" "$@"

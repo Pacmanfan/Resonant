@@ -28,6 +28,7 @@ signals:
     void examplesRequested();
     void openRequested();
     void learnRequested();
+    void demoStudioRequested();
     void recentRequested(const QString& path);
     void clearRecentRequested();
 

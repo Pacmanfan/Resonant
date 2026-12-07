@@ -186,8 +186,9 @@ void ExampleGallery::rebuild()
     else if (catalog_.entries.empty())
         ui_->messageLabel->setText(QStringLiteral("The example library is empty."));
     else
-        ui_->messageLabel->setText(QStringLiteral("%1 example(s) ready to open%2.")
+        ui_->messageLabel->setText(QStringLiteral("%1 %2 ready to open%3.")
                                        .arg(available)
+                                       .arg(available == 1 ? QStringLiteral("example") : QStringLiteral("examples"))
                                        .arg(preparing ? QStringLiteral(", %1 in preparation").arg(preparing) : QString()));
 }
 

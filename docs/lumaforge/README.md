@@ -48,7 +48,13 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
 - a material of your own (refractive index and absorption) and further lights in a scene;
 - projects: new, open, save, save as a folder, duplicate, rename, notes, revisions and recent
   projects; each simulation, each export and each kept study is kept in the project;
-- preferences and this guide.
+- the Demo Studio: demonstrations of computational optical design computed by the optical
+  engine's wave optics and checked against analytical references - a grating fanning white light
+  into colours, a beam split into equal beams, a flat zone-plate lens and its focus - with the
+  later ones described until their phase arrives ([The Demo Studio](DEMO_STUDIO.md));
+- automation: every operation through RESONANT's automation server, from Python or any client,
+  with or without the window (`lumaforge --serve`, [The service interface](API.md));
+- preferences and this guide, also in the Linux package (`./lumaforge`).
 
 It designs one shaped surface aimed at a flat surface; refractive designs need parallel light
 (sunlight, a laser or a collimated beam), mirrors also work with a lamp. Designs for several
@@ -63,13 +69,18 @@ LumaForge never shows a picture in place of a calculation.
 - [Getting started](GETTING_STARTED.md): your first design, step by step.
 - [The guided workflow](GUIDED_WORKFLOW.md): the six steps and what every choice means.
 - [Your target](TARGETS.md): kinds of target, the adjustments and what an optic can make.
+- [Choosing the light](LIGHTS.md): each light in the calculation and what it means for a design.
+- [Where the light goes](PROJECTION.md): the projection surfaces, the geometry, distance and size.
+- [Materials](MATERIALS.md): the clear materials and metals, their data and what they change.
 - [Calculating the design](DESIGN.md): the check before, the calculation, the measures and their meaning.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
 - [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
+- [The Demo Studio](DEMO_STUDIO.md): the demonstrations of diffractive optics, their criteria, views and limitations.
+- [How LumaForge calculates](SCIENCE.md): the optics, the methods, what is physics, approximation or assumption, what is not implemented, and the references.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.
-- [The service interface](API.md): the operations behind every window, for automation.
+- [The service interface](API.md): the operations behind every window, and the automation transport.
 
 ## Running it
 
@@ -79,7 +90,12 @@ lumaforge my-design.lumaforge  # open a project
 lumaforge --version
 lumaforge --smoke-test         # start, check the installation, print LUMAFORGE READY and exit
 lumaforge --build-examples examples/lumaforge [--example <id>]  # make the finished examples again
+lumaforge --run-demo flat-lens  # no window: compute a Demo Studio demonstration (DEMO_STUDIO.md)
+lumaforge --serve              # no window: serve the automation API (API.md)
+lumaforge --automation         # the window, also serving its project to automation clients
 ```
 
 In a development build the executable is `build/debug/src/lumaforge/main/lumaforge`; it finds
-the example library (`examples/lumaforge`) and this guide in the source tree.
+the example library (`examples/lumaforge`) and this guide in the source tree. In the Linux
+package it is `./lumaforge` beside `./resonant`, with its examples and this guide in
+`share/lumaforge/`; it starts on its own and never starts Resonant.

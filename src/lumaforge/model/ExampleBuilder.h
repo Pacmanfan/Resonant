@@ -72,6 +72,8 @@ struct ExampleCheck {
     std::vector<std::string> problems;
     ExampleMetrics stored, rebuilt;
     ExampleExpectation expected;
+    bool wasRebuilt = false;
+    nlohmann::json toJson() const;  // {"id", "ok", "problems", "stored", "rebuilt"?, "expected"}
 };
 // Checks the stored project (complete: target, light, material, assembly, projection, a current
 // validated design, its simulation, notes) against the expectation; with `rebuildInto`, also

@@ -1,0 +1,742 @@
+# LumaForge optical engineering: audit, architecture and plan (Prompt 2)
+
+**Request:** REQ-CHAT-20261206-021 (LumaForge Prompt 2, "Computational Optical Design, Diffractive
+Engineering & Microfabrication", section 31 Phase 0)
+**Decision:** ADR-000338 (builds on ADR-000336 and ADR-000337)
+**Requirements:** RES-WOPT-001..014 (`docs/requirements/wave_optics.md`), RES-OFAB-001..010
+(`docs/requirements/optical_fabrication.md`), RES-LUMA-024..039 (`docs/requirements/lumaforge.md`)
+**Phases:** REQ-CHAT-20261206-022..029
+**Status:** current; each phase corrects what it finds wrong here.
+
+## 1. Scope
+
+LumaForge (ADR-000337, `docs/architecture/LUMAFORGE_ARCHITECTURE.md`) designs freeform refractive and
+reflective optics by geometric optics on RESONANT's shared optical engine. Prompt 2 extends it to
+the complete engineering cycle
+
+    design -> simulate -> optimize -> validate manufacturability -> fabricate -> measure -> refine
+
+for microscopic diffractive structures, computer-generated holograms and hybrid assemblies, with
+fabrication processes as profiles and experiments that compare made objects with their
+predictions. This document is the prompt's Phase 0, written before any of its code:
+- the audit of the repository (§2) and its discrepancies with the prompt (§3);
+- the architecture (§4–§8);
+- the data models (§5–§7);
+- the test strategy (§8);
+- the plan by request (§9), with what is deliberately left for later (§10).
+
+## 2. The audit
+
+The prompt's section 3 lists twelve things to inspect. Each finding below was read from the code
+at the start of this request (master at 9b8af16a plus the phase 8 interim commit 7fd7aa5a).
+
+### 2.1 What exists and is reused
+
+| Area | Where | What it gives Prompt 2 |
+|---|---|---|
+| Geometric optics engine | `src/core/optics` (ADR-000336, lead-owned) | One Monte Carlo tracer (Snell, Fresnel averaged over polarization, total internal reflection, complex indices for metals, Beer-Lambert, dispersion); scenes, surfaces (flat, spherical, freeform height fields), `OpticalAssembly`; sources (directional, sun, point, lamp, laser with M²); irradiance with uncertainty and the energy ledger; caustic, spatial and multi-condition inverse design; chromatic analysis; `SpectralColour` (CIE 1931 by the Wyman–Sloan–Shirley fit); image, SVG and font readers; `ImageMetrics` (NCC, SSIM, RMSE, PSNR); fidelity statements; jobs. Preserved unchanged; the original LumaForge workflows keep using it. |
+| Material catalogue | `optics/OpticalMaterialData`, `OpticalMedium` | Cited dispersion (Sellmeier, n-k tables) for glasses, polymers, water, sapphire, metals; `OpticalMedium::constant` for a user's constant index. Material profiles (§6.3) refer to it. |
+| Exact electromagnetic solvers | `src/core/electromagnetics` | `LayeredMedia`/`ObliqueLayers`: exact transfer matrices, TE/TM at oblique incidence, for thin-film colour (demo I). `Yee`/`EmFullWave`: FDTD with a 2D TM mode, a rigorous reference for selected grating cases. `OpticalResonator`: paraxial Hermite-Gaussian modes, cross-checking the Gaussian beam. |
+| Fourier transform | `src/core/dsp/Spectrum.h` | `dsp::fft`, a radix-2 1D transform, too narrow for wave optics. The new `dsp/FourierTransform` (§4.2) adds arbitrary-size, 2D and threaded transforms beside it. |
+| Threads, GPU | `src/core/compute` (`ThreadPool`, `CudaRuntime` with a stub) | Data-parallel loops for the FFT and the propagators; the place a cuFFT path would go. |
+| Optimization | `src/core/optimization` (sweep, Nelder–Mead, L-BFGS with finite-difference gradients, differential evolution, NSGA-II, Bayesian) | Few-parameter problems: grating period, depth and duty cycle; zone-plate levels; process parameters. Not for 10⁴–10⁶ phase pixels (§4.5). |
+| Colour maps | `src/core/visualization/ColorMap` | Sequential maps for intensity, and the cyclic `phase-circle` (isoluminant OKLab) for phase maps. |
+| Physical geometry | `src/core/fabrication` (ADR-000337) | Solids and molds from plain height functions (`ReliefSolid`, `FabricationGeometry`), mesh validation, STL, OBJ, PLY and 3MF writers (`MeshExport`). Microstructure reliefs (§6.2) build on them. |
+| Archive, serialization | `src/core/archive` (stored ZIP), `foundation` migrations | The `.lumaforge` package and its schema migrations; version 2 (§7.1) is a migration step. |
+| Laboratory | `src/core/laboratory` | Conventions reused: provenance (measured or synthetic), content fingerprints of linked revisions (`Sha256`), import reports that list every issue, CSV import (`LabImport`), scalar comparison with uncertainties (E_n, `Validation`). |
+| Physical-output safety | `src/core/experiments/Safety` | The pattern any future machine integration must follow (`OutputAuthorization`, emergency stop). Nothing in this milestone drives a machine. |
+| Demonstration conventions | `src/core/demo` (`DemoSequence`, `VerificationCriterion`, `VerificationResult`) | Data types for demonstration definitions and verification. LumaForge's Demo Studio (§7.5) uses them. |
+| LumaForge | `src/lumaforge/{model,app,automation,main}` | A Qt-free model, the six-stage workflow, `LumaForgeService` (55 JSON operations by name; `kServiceApiVersion` 1) with its gRPC transport (`--serve`, `--automation`), the `.lumaforge` package (schema 1), preferences, the example library verified by `examples.check` (`examples/lumaforge`), the capability matrix, `PropagationModels` declaring wave optics unavailable, the numerical studies window, the guide, and the bundle with its launcher and package checks. |
+| Process | `AGENTS.md`, `scripts/` | Requests, claims, work records, evidence, t2 runs, the completion gate, `tools/check_layering.py` (one-way dependencies and unique file names), the test manifest. Every phase follows them. |
+
+### 2.2 What is missing
+
+- **Wave optics.** No complex field, propagation, diffraction, interference, grating equation,
+  zone plate, hologram, vortex or partial coherence exists anywhere in the core. The capability
+  matrix and `PropagationModels` say so.
+- **An FFT of arbitrary size or in two dimensions.**
+- **Inverse design with analytic gradients for large phase maps.**
+- **Fabrication processes, devices, process feasibility, microstructure reliefs (binary or
+  multilevel), height-map and level-bitmap export, replication chains with shrinkage, jobs,
+  process calibration.**
+- **Material profiles with provenance classes and versions.** The catalogue has cited data,
+  but no "manufacturer" or "measured by us" classes, no fabrication properties and no user
+  versions.
+- **Source profiles.** These are sources with coherence, polarization, a beam profile and a
+  provenance class (idealized, manufacturer or characterized).
+- **Optical measurement analysis.** This means registration, background, diffraction orders,
+  beam profiles and focal position on images.
+- **Physical experiment records, a laboratory window, a Demo Studio in LumaForge, an Optical
+  Playground, and a multi-kind project.**
+
+### 2.3 What is extended
+
+- **`LumaForgeService`.** New operation groups (§7.4). The transport carries them unchanged.
+- **The project package.** Schema 2 with a migration (§7.1).
+- **`PropagationModels` and the capability matrix.** The scalar-wave model becomes available
+  with its validity; hybrid couplings are listed.
+- **The home screen.** The six creation choices (§7.2).
+- **The example gallery.** It gains the Demo Studio tab.
+- **The bundle.** `share/lumaforge/demos`, its package check and validation.
+- **The guide.** New pages (§7.6).
+
+### 2.4 What stays isolated
+
+- **The tracer and the existing engine files.** They are not changed by this work. Tracer
+  needs go to the engine's owner as path requests (§10.2).
+- **`src/core/fabrication`.** It stays domain-free: no optics include (the rule of
+  ADR-000337). Optical consequences of fabrication are computed in LumaForge's model (§6.5).
+- **LumaForge.** It still includes nothing from `src/app` or `src/hardware`, and nothing
+  includes LumaForge.
+- **The experiment framework (`src/core/experiments`).** It is not bent to optical coupons
+  (ADR-000338 alternatives).
+- **The existing LumaForge workflows, examples and API.** They are unchanged. The
+  `freeform` kind is the version-1 project.
+
+### 2.5 Architectural changes and their ADRs
+
+All of Prompt 2's architecture is decided in ADR-000338:
+- wave optics in the engine;
+- the FFT;
+- the scalar model and its limits;
+- inverse design;
+- the fabrication libraries;
+- no execution;
+- schema 2;
+- the application;
+- the Demo Studio;
+- the phases.
+
+A phase that has to depart from it records a new ADR. Examples: a GPU path, a vector solver, a
+tracer change, a different FFT.
+
+### 2.6 Too large for one increment
+
+The prompt says so itself (sections 8.2, 31 and 33). These are planned as separate steps or
+left as interfaces (§10):
+- the full set of hologram algorithms (Gerchberg–Saxton first);
+- three-dimensional hologram targets;
+- partially coherent propagation of extended sources at large grids;
+- GPU acceleration;
+- machine drivers and direct execution;
+- camera integration;
+- vector electromagnetics;
+- full-colour holography.
+
+## 3. Discrepancies between the prompt and the repository
+
+The repository's architecture is followed (the prompt's section 3 asks for that):
+
+1. **"Extend the existing automation/protobuf API."**
+   - LumaForge has its own `LumaForgeService`: operations by name with JSON payloads, served
+     in-process to the GUI and over gRPC by `--serve`.
+   - The new operations are added to it, and the gRPC contract
+     (`proto/resonant/v1/lumaforge`) is unchanged.
+   - RESONANT's `OpticsService` (the lead's) is a separate adapter of the same engine. It may
+     expose wave optics later.
+2. **"The existing Demo Studio and demonstration infrastructure."**
+   - RESONANT's Demo Studio executes in `src/app` (DemoController, recordings, narration).
+     LumaForge must not include that.
+   - The nine demonstrations are therefore LumaForge Demo Studio projects. They follow
+     RESONANT's conventions and use `core/demo`'s verification types, and they run from the
+     application and headless (`--run-demo`).
+3. **"Expand the existing material library."**
+   - The published catalogue is the engine's (lead-owned). It gains entries only through its
+     owner, with citations.
+   - Prompt 2's material profiles (provenance classes, versions, fabrication properties, custom
+     dispersion) are a new layer that refers to it.
+   - Tracing a custom dispersive material needs `OpticalMedium` to accept a dispersion model.
+     That is requested from the owner (§10.2); until then the tracer takes a profile's index at
+     the design wavelength, and says so.
+4. **"Preserve and extend the geometric optics engine."**
+   - It is preserved. Its extensions are the lead's (REQ-CHAT-20261206-002..010).
+   - Multiple observation planes and extended sources already exist (`SpatialDesign`,
+     `OpticalSource`).
+5. **"Experiment" in LumaForge.**
+   - Prompt 1's "experiment workspace" is numerical studies of a design.
+   - Prompt 2's experiments are physical: a coupon, a process, measurements.
+   - They get distinct names and windows ("Numerical experiments" and "Laboratory").
+6. **Demo G in Prompt 1 and Prompt 2.**
+   - The example `one-object-two-images` is a geometric two-condition caustic.
+   - Prompt 2's demo G is a diffractive structure reconstructing two images under two
+     illumination conditions.
+   - Both remain; the guide explains the difference.
+7. **"Material and process characterization ... a 20 W 1064 nm fiber laser."**
+   - The machine's spot size, pulse duration and achievable resolution are unknown until
+     characterized.
+   - The profile records them as unknown. Feasibility against it reports "insufficient
+     characterization data" until a calibration fills them, never a guess.
+
+## 4. The optical engines
+
+### 4.1 Boundaries
+
+    src/core/optics  (one physics domain, ADR-000336)
+      geometric:  Tracer, OpticalScene, OpticalSource, OpticalMedium, Irradiance, CausticDesign, ...
+      wave:       WaveField, WavePropagation, WaveSources, DiffractiveStructure, GratingOptics,
+                  ZonePlate, Hologram, WaveDesign, StructuralColour, OpticalMeasurement
+      coupling:   HybridOptics  (uses both; states each coupling's assumptions)
+    src/core/dsp/FourierTransform   (domain-free infrastructure)
+    src/core/fabrication            (domain-free: processes, reliefs, feasibility, jobs, calibration)
+    src/lumaforge/model             (composes both into projects; optical consequences of fabrication)
+
+The wave components never trace rays. The tracer never propagates fields. `HybridOptics` is the
+only place they meet, and each of its couplings declares:
+- what it transfers (power and direction, or a complex field);
+- which approximation it makes;
+- when it is invalid.
+
+Every result carries a model statement:
+- the model: geometric, scalar wave, or hybrid;
+- the method: angular spectrum, Fresnel transfer function, Fresnel single-FFT, Fraunhofer, or a
+  named coupling;
+- the approximations: thin element, paraxial, scalar, unpolarized;
+- the numerical diagnostics (§4.3).
+
+The application labels every view with it.
+
+### 4.2 Data model of the wave engine
+
+- **`WaveField`**: an `nx × ny` grid of `std::complex<double>`, with:
+  - pitch `dx, dy` [m] and the plane's origin and frame;
+  - vacuum wavelength λ₀ [m] and the medium's index n;
+  - amplitude units √(W/m²), so the plane's power is Σ|U|² dx dy.
+
+  Operations: power, resample, crop and pad (explicit, with the energy they keep), and
+  intensity and phase maps. `PolarizedField` holds two such components (Jones x, y) for
+  polarization-aware components.
+- **`FourierTransform`** (`src/core/dsp`): `FftPlan1D(n)` handles any n by mixed radix (2, 3, 4,
+  5) with Bluestein's chirp-z for other factors. `FftPlan2D(nx, ny)` is a row–column transform
+  over `ThreadPool` and is deterministic: each row is computed by one thread in a fixed order.
+  Forward and inverse are unnormalized and normalized respectively, documented. Plans and
+  scratch buffers are cached per size.
+- **`Propagation`**:
+  - inputs: a request (distance z, method or "recommend", output pitch where the method allows
+    it, padding policy, accept-unreliable flag);
+  - outputs: a result (the field, the model statement, diagnostics, timing).
+
+  Methods:
+  - angular spectrum, band-limited after Matsushima & Shimobaba (2009);
+  - Fresnel transfer function;
+  - Fresnel single FFT (impulse response, with the output pitch scaled to λz/(N dx));
+  - Fraunhofer;
+  - lens Fourier transform (a field at a lens's back focal plane).
+- **`WaveSource`**:
+  - plane and tilted plane waves, Gaussian beams (waist, position, M² as an equivalent embedded
+    Gaussian, stated), Laguerre–Gaussian LG_pℓ, vortex phase exp(iℓφ), apertures (rectangle,
+    disc, slit, an image mask);
+  - spectral samples with weights for broadband light;
+  - for partially coherent light, a set of mutually incoherent fields: points of an extended
+    source and spectral samples, whose intensities sum.
+
+  `fromOpticalSource` maps an engine source where the mapping is physical: a laser gives a
+  Gaussian; a directional source gives a plane wave over its aperture; the sun gives incoherent
+  plane waves over its disc with its spectrum. Otherwise it refuses with the reason.
+
+### 4.3 Numerical policy (RES-WOPT-005)
+
+Before a propagation the engine computes:
+- the Fresnel number N_F = a²/(λz);
+- the sampling conditions of the method:
+  - the angular-spectrum transfer function is free of aliasing for z ≤ z_max = N dx² /
+    (λ√(1−(λ/(2dx))²)) or else band-limited;
+  - the Fresnel transfer function for dx ≥ λz/L;
+  - the impulse response for dx ≤ λz/L;
+- the phase gradient of the input field against the Nyquist limit (|∇φ| ≤ π/dx);
+- the guard band against wrap-around (the field's support plus the spread λz/(2dx));
+- the memory of the padded grid.
+
+It recommends the method that satisfies them and refuses an unreliable request with the failed
+condition and the change that fixes it. Examples: "pad to 2048 × 2048", "reduce the pitch to
+2.1 µm". It computes the request only if the caller accepts a result marked unreliable. The
+result reports:
+- power before and after, with the fraction lost to the window or the band limit;
+- the maximum phase step;
+- the guard ratio;
+- the precision (double).
+
+### 4.4 Validation references (RES-WOPT-014, prompt §29)
+
+| Test | Reference | Tolerance (stated in the test) |
+|---|---|---|
+| FFT | Direct DFT for sizes 1–257, primes, 2ᵃ3ᵇ5ᶜ; Parseval | ≤ 1e-12 relative |
+| Gaussian beam | w(z) = w₀√(1+(z/z_R)²), Gouy phase, curvature | width ≤ 0.5 %, phase ≤ 0.01 rad |
+| Rectangular and circular apertures, far field | sinc² and Airy patterns, first zeros at λz/a and 1.22 λz/D | zero positions ≤ one sample |
+| Fresnel diffraction of a slit or edge | Fresnel integrals C, S | ≤ 1 % of the peak |
+| Grating orders | d(sin θ_m − sin θ_i) = mλ, several λ, d, θ_i, m | angle ≤ 1e-9 rad (analytic); FFT peak within one sample |
+| Grating efficiencies | Binary π-phase: 4/(m²π²); sinusoidal: J_m²(Δφ/2); blazed: sinc²; N-level: sinc²(1/N) | ≤ 1e-3 absolute |
+| Zone plate | f = r₁²/λ; orders f/m; axial maximum from propagation | focal position ≤ 1 % or one axial step |
+| Vortex | Winding 2πℓ around the core; dark core; LG ring radius w√(ℓ/2) | winding exact; radius ≤ 2 % |
+| Beam shaping | Energy accounting (efficiency + spill + losses = 1); target uniformity | closure ≤ 1e-9 |
+| Holograms | GS error decreasing over iterations; reproducible bit for bit for a seed; reconstruction NCC above stated floors | stated per test |
+| Thin-film colour | `ObliqueLayers` against the Airy formula | ≤ 1e-9 |
+
+### 4.5 Inverse design (RES-WOPT-011, prompt §14)
+
+The pipeline, as an interface `WaveDesignProblem`:
+1. Targets: intensity at planes, spots, beam profiles; each with a condition (λ, incidence angle,
+   observation plane, polarization).
+2. The source per condition.
+3. Constraints: phase levels, maximum depth, minimum feature, material.
+4. The model: chosen by §4.3.
+5. An initial structure: random or analytic phase (a lens, a grating, a ramp).
+6. A forward simulation.
+7. The error.
+8. An algorithm behind `WaveDesignAlgorithm`:
+   - Gerchberg–Saxton and the iterative Fourier transform with amplitude freedom;
+   - gradient descent or L-BFGS on the phase with the analytic adjoint gradient (one forward
+     and one backward propagation per condition);
+   - few-parameter problems through the core optimization engine.
+9. The fabrication constraints: projection onto levels and feature sizes.
+10. A re-simulation.
+11. A report (§4.6).
+
+**Independent validation.** The final structure is converted to its relief, back to phase, and
+propagated with a finer grid and its own sampling check. The reported metrics come from this
+propagation, never from the optimizer's last iterate.
+
+### 4.6 Holograms (RES-WOPT-010)
+
+- **`HologramTarget`**: an image (grayscale, binary, text or logo through the engine's readers),
+  spot sets, intensity distributions, profiles, and planes at given distances.
+- **`HologramSpec`**: Fourier or Fresnel; phase-only, amplitude or complex encoding; size, pitch,
+  λ, distance; quantization.
+- **The algorithms.** Gerchberg–Saxton in phase 4, with random phase seeding (a seeded
+  generator, reproducible). Phase retrieval and multi-plane optimization follow behind the same
+  interface.
+- **`ReconstructionReport`**:
+  - NMSE, NCC and SSIM (`ImageMetrics`);
+  - uniformity in the target region;
+  - diffraction efficiency into the signal window and energy outside it;
+  - speckle contrast σ/⟨I⟩ in flat regions;
+  - sensitivities: the reconstruction at λ ± Δλ, z ± Δz, and a depth error ε of the relief.
+
+### 4.7 Hybrid optics (RES-WOPT-012, prompt §9)
+
+`HybridAssembly` = `OpticalAssembly` (geometric components) + diffractive layers attached to a
+component face. Each layer has a `DiffractiveStructure`, its material and its model. Two
+couplings come first:
+
+1. **Grating on a surface met by rays (incoherent).**
+   - The tracer brings rays to the face.
+   - Each ray is replaced by one ray per propagating order. The order's direction comes from the
+     local grating vector (k_t' = k_t + m K) and its scalar efficiency from the local profile.
+   - Tracing continues.
+   - Valid for a slowly varying period (many periods across a ray's footprint), with no
+     coherence between rays.
+2. **Coherent beam on a diffractive element.**
+   - A laser source's field reaches the element (a Gaussian through any refractive optics by
+     ABCD where paraxial; otherwise refused).
+   - It is multiplied by the element's transmission and propagated by the wave engine.
+   - The result is either a field at an observation plane, or rays drawn from its local
+     spatial frequencies (the local plane-wave decomposition, stated).
+
+Phase and coherence are never invented for incoherent rays. A coupling outside its validity
+refuses with the reason.
+
+### 4.8 Colour from structure (RES-WOPT-013)
+
+The colour of a surface patch under an illuminant comes from summing, over the spectrum,
+the power each wavelength sends towards the observer:
+- the grating's orders, with their efficiencies, within the viewing solid angle;
+- or a thin film's reflectance (`ObliqueLayers`).
+
+The CIE 1931 functions of `SpectralColour` turn that sum into XYZ and sRGB. Pigment
+(absorption colour from a material's k) is reported separately, so that structural colour is
+distinguishable.
+
+### 4.9 Performance
+
+- **CPU.** CPU first and threaded: 2D FFTs parallel over rows; propagation kernels cached per
+  (size, pitch, λ, z).
+- **Progressive results.** The Playground computes a preview grid (256²) then the full grid,
+  on a job with cancellation. Memory is checked before allocation (16 bytes per sample, times
+  2–3 buffers).
+- **GPU.** A GPU path (cuFFT via `compute/CudaRuntime`) is optional. When added, it is tested
+  against the CPU reference within a stated tolerance (ADR to be written then).
+- **Timings.** Each phase records the timings of its demos in its work record.
+
+## 5. Diffractive structures (prompt §7)
+
+`DiffractiveStructure` is a tree of parameterized primitives. Each primitive evaluates a local
+**phase** (or relief depth) and **amplitude** at a point and reports its local period and
+orientation (for hybrid coupling and feasibility). Combinators: sum of phases (modulo 2π),
+product of transmissions, masked regions. The primitives:
+
+| # | Primitive | Parameters |
+|---|---|---|
+| 1–3 | Linear, radial, concentric grating | period, orientation or centre, duty cycle, depth |
+| 4–5 | Crossed and 2D periodic grating | two grating vectors, unit-cell profile |
+| 6–7 | Variable-period and variable-orientation grating | period(x, y), angle(x, y) as fields or expressions |
+| 8 | Blazed grating | period, blaze order, depth for the design λ |
+| 9–11 | Binary, multilevel and continuous phase relief | levels, depth per level, profile |
+| 12–13 | Fresnel zone plate (phase or amplitude, binary or multilevel) | λ, f, aperture, zone count, levels |
+| 14 | Spatially varying phase map | a phase grid with pitch (from a design) |
+| 15 | Composite | children and combinators |
+| 16 | Computer-generated hologram | a `Hologram` result |
+
+**Conversions.** Phase to relief and back by Δφ = (2π/λ)(n_s − n_e) h for transmission and
+Δφ = (4π/λ) n_e h cos θ_i for reflection. With levels, quantization is to L levels with the
+quantization's efficiency reported.
+
+**Thin-element validity.** The structure is checked for period ≫ λ (a warning below 5 λ, unreliable
+below 2 λ) and aspect ratio. A structure below these limits is still computed and marked, and the
+guide explains why.
+
+## 6. Fabrication, materials and characterization
+
+### 6.1 Process and device profiles (RES-OFAB-002)
+
+A `ProcessProfile` holds:
+- id, version, technology family (one of the nine families of prompt §11.1), type;
+- supported material ids;
+- limits: minimum feature width, spacing and depth; maximum depth; positioning accuracy;
+  depth repeatability; roughness Ra; working area;
+- output formats, calibration status, limitations, and measured performance.
+
+Every numeric limit is a `ProfileValue {value, unit, basis: nominal | demonstrated | unknown,
+source, date}`.
+
+A `DeviceProfile` holds:
+- a process id;
+- a coordinate system (origin, axes, units);
+- the working area, motion and command capabilities;
+- parameter ranges (for lasers: wavelength, average power, pulse duration, repetition rate,
+  pulse energy, spot size, scan speed, hatch, focus, passes, strategy);
+- output formats;
+- a calibration reference;
+- safety requirements as text.
+
+Built-in profiles are generic family templates, with values marked nominal and taken from
+cited typical ranges, or unknown. The 20 W 1064 nm fiber laser is one user-editable device
+profile with its unknowns unknown. Profiles are JSON, versioned, stored in the user library and
+copied into a project that uses them, so the project stays reproducible.
+
+### 6.2 Microstructure geometry and export (RES-OFAB-006, -007)
+
+These live in `src/core/fabrication` and are domain-free.
+- **`MicroRelief`**:
+  - a height grid with pitch and extent, and its levels (binary, L-level, continuous);
+  - optionally placed on a macroscopic height function (hybrid geometry: the relief added
+    along the macroscopic surface's normal);
+  - inspection: the smallest feature (connected-component widths per level), maximum depth,
+    slope and continuity, and the export resolution against the smallest feature.
+- **`ReliefExport`**:
+  - 16-bit PNG height maps with a JSON sidecar (pitch, depth scale, units, levels), CSV grids,
+    and one bitmap per level (lithography masks, layered laser passes);
+  - meshes through `MeshExport` (STL, 3MF, OBJ, PLY) using the existing solids.
+
+  Nothing is quantized beyond the requested levels and pitch, and any resampling is reported
+  with its maximum height error.
+- **`Replication`**:
+  - the direct negative mold, and master → secondary mold → replica;
+  - each with linear shrinkage per material, corner rounding (a radius by the mold material's
+    resolvable feature), a draft and undercut check, and a high-frequency fidelity limit;
+  - warnings with locations.
+
+### 6.3 Material profiles (RES-OFAB-003)
+
+`optics/MaterialProfile`:
+- id, version, provenance class (generic, manufacturer, measured) with source, date and
+  conditions;
+- optical data: a catalogue reference or a dispersion model (constant, Cauchy, Sellmeier, n-k
+  table) with its validity range;
+- absorption, reflectivity, transmission, density, thermal properties (conductivity,
+  expansion, maximum service temperature), surface properties (roughness, coatings) and
+  fabrication compatibility (by process family).
+
+Built-ins cover:
+- air, water, optical glass, borosilicate, fused silica, PMMA and polycarbonate (the
+  catalogue);
+- aluminium, silver, gold and stainless steel (the catalogue where present);
+- generic optical resins, photoresists and replication silicones and polyurethanes, marked
+  generic with their sources.
+
+A generic resin is labelled "not an optical-grade specification" wherever it is used.
+
+### 6.4 Feasibility (RES-OFAB-004, -005)
+
+The analysis is split in two:
+- `fabrication/ProcessFeasibility` checks geometry against a process: each check, the three
+  resolutions, the classification and its reasons, and alternative processes from the library;
+- the LumaForge model's `FabricationAssessment` adds the optical side.
+
+The optical side:
+1. Build the as-made relief: the minimum feature filtered, depth errors and rounding applied,
+   levels quantized, shrinkage applied.
+2. Simulate it with the same wave model.
+3. Report the ideal against the as-made performance (efficiency, NCC, focal spot) as the
+   expected optical degradation.
+
+Classifications:
+
+| Classification | When |
+|---|---|
+| Feasible | Every check passes on demonstrated or nominal values. |
+| Feasible with reduced performance | Every check passes, with a stated optical loss. |
+| Experimental | It depends on values beyond the demonstrated ones. |
+| Not supported | A hard limit fails. |
+| Insufficient characterization data | A needed value is unknown. |
+
+Fabrication-aware design re-runs the inverse design with the process's constraints and shows both.
+
+### 6.5 Jobs (RES-OFAB-008)
+
+`fabrication/FabricationJob`:
+- a job from a relief and a device profile: layers or passes, hatching per level within the
+  working area, parameters from the profile or a calibration;
+- a preview (paths, time estimate);
+- a preflight: unknown parameters, out-of-range values, area, format;
+- export to the device's validated format.
+
+The initial formats are generic: a JSON job description and per-level bitmaps or vector
+hatches as SVG/DXF-like polylines. There is no execute function. A future driver would live in
+`src/hardware` behind an authorization like `OutputAuthorization`, with interlocks.
+
+### 6.6 Calibration and measurement (RES-OFAB-009, -010)
+
+- **`fabrication/ProcessCalibration`**: test artifacts as reliefs (linear and crossed gratings
+  of known periods, depth steps, position crosses, repeated features, roughness patches,
+  reference elements). A calibration run records the actual parameters and the measured
+  deviations (period error, depth, position, feature width). Fitting updates the profile's
+  `demonstrated` values, with a new revision; the previous revision is kept.
+- **`optics/OpticalMeasurement`**:
+  - image analysis: registration by phase correlation via the FFT, background subtraction,
+    normalization, contrast, the 2D power spectrum, peak finding with sub-pixel centroids,
+    diffraction-order assignment from the grating equation and the camera geometry, D4σ beam
+    widths, focal position from a z-stack, and the reconstruction's NCC and SSIM against the
+    prediction, with error maps;
+  - inputs: images (`ImageFile`), CSV grids (the laboratory's import with its report) and
+    manual values.
+
+  Synthetic test measurements are labelled synthetic.
+
+## 7. The application
+
+### 7.1 Project schema 2 (RES-LUMA-036)
+
+    lumaforge.json  { schemaVersion: 2, kind: freeform|diffractive|hologram|hybrid,
+                      design: {...kind-specific...}, sources: [...], materials: [...refs],
+                      simulation: {...}, fabrication: {process, device, feasibility[], jobs[]},
+                      experiments: [...], calibrations: [...refs], demo: {...}?,
+                      revisions: [{id, time, summary, fingerprint}] }
+    files/          phase maps (.npy-like raw float with JSON header), reliefs, exports,
+                    measurements, photographs
+
+The migration from 1 to 2 adds `kind: "freeform"`, keeps the version-1 fields where they are,
+and adds empty sections. It is tested on every shipped example and on a stored version-1
+project.
+
+### 7.2 Creation choices, workflow and windows (RES-LUMA-026)
+
+The home screen offers six choices.
+- **Refractive / Reflective Optic.** The existing six stages, unchanged.
+- **Diffractive Surface, Computer-Generated Hologram and Hybrid Optical Assembly.** The
+  nine-step guided workflow:
+  1. Goal: grating, focus, split, image, hologram, beam shape, angle-dependent effect,
+     structural colour, custom.
+  2. Light source.
+  3. Optical conditions (advanced controls folded).
+  4. Structure, with the recommended one and why.
+  5. Calculate and simulate.
+  6. Fabrication process.
+  7. Feasibility.
+  8. Fabrication geometry.
+  9. Experiment.
+- **Optical Experiment.** Opens the Laboratory window.
+- **Explore Optical Playground.** Opens the Playground.
+
+Separate windows: the **Advanced workspace** (propagation controls, phase and frequency views,
+materials, constraints, optimization, measurement analysis), the **Fabrication workspace**
+(processes, devices, feasibility, geometry inspection, jobs) and the **Laboratory** (experiments,
+calibration, measurements, comparisons). All forms are `.ui` files. The theme and progressive
+disclosure are LumaForge's existing ones.
+
+### 7.3 Visualizations (RES-LUMA-038)
+
+The twelve required views:
+- the 3D surface and the microscopic relief: the existing `OpticalSceneView` and a relief view
+  with exaggeration stated;
+- incident light, the propagated wavefront, phase and intensity maps;
+- diffraction orders and the focal region;
+- the reconstruction;
+- the fabrication geometry and its feasibility overlay;
+- measured against predicted.
+
+Every view states:
+- its method;
+- its units;
+- normalization for intensity: relative to the peak, or W/m² when the source power is known;
+- the phase range (−π..π, `phase-circle`) and the wavelength for phase.
+
+### 7.4 Automation (RES-LUMA-037)
+
+New `LumaForgeService` operations, each with structured results and the existing error codes,
+are documented in `docs/lumaforge/API.md` and tested.
+
+| Group | Operations | Phase |
+|---|---|---|
+| Wave | `wave.propagate`, `wave.recommend`, `wave.sources` | 1 |
+| Diffractive | `diffractive.create`, `diffractive.grating`, `diffractive.zonePlate`, `diffractive.orders`, `diffractive.relief` | 1–2 |
+| Holography | `hologram.generate`, `hologram.reconstruct` | 4 |
+| Design | `inverse.design`, `inverse.validate` | 3–5 |
+| Assemblies | `assembly.create`, `hybrid.simulate` | 5 |
+| Sources and materials | `sources.configure`, `materials.profiles` | 1, 6 |
+| Fabrication | `fabrication.processes`, `fabrication.feasibility`, `fabrication.geometry`, `fabrication.job` | 2, 6 |
+| Laboratory | `measurement.import`, `measurement.analyze`, `experiment.create`, `experiment.compare`, `calibration.*` | 7 |
+| Demos and reports | `demos.list`, `demos.run`, `report.export` | 1, 8 |
+
+The GUI calls the same operations. No optical calculation exists only in the GUI.
+
+### 7.5 The Demo Studio and the nine demonstrations (RES-LUMA-034)
+
+Each demo lives in `examples/lumaforge/demos/<id>/` and is installed to `share/lumaforge/demos`.
+It is a project with a `demo.json`, which holds:
+- the explanation and objective;
+- the source, structure and model;
+- the views to show and the measurements to compute;
+- feasibility, exports and limitations;
+- acceptance criteria as `core/demo` `VerificationCriterion` entries.
+
+`lumaforge --run-demo <id>` and `demos.run` compute the demo and write a run manifest: the
+measured values, the verdicts, the model statement and the timings. Tests run every demo.
+
+| Demo | Model | Acceptance (computed) | Phase |
+|---|---|---|---|
+| A Rainbow Signature | Grating orders and efficiencies over a white spectrum; reflective; colour by §4.8 | Order angles against the grating equation | 1 (feasibility 2, 6) |
+| B Light Splitter | Binary or multilevel Dammann-type phase grating, optimized; Fraunhofer propagation | Spot positions and relative energies from the propagated field | 1 |
+| C Flat Lens | Zone plate; angular spectrum through the focal region | Axial maximum at f within tolerance | 1 |
+| F Vortex Beam | Spiral phase on a Gaussian; propagation | Winding ℓ, dark core, ring radius | 3 |
+| H Sculpted Light | Inverse-designed phase for ring, rectangle, line, spots, top hat, custom | Efficiency, uniformity, NMSE against the target | 3 |
+| D Hidden Message | Fourier hologram of a message under its condition; other angle or λ shown | Message NCC under its condition and lower under the other | 4 |
+| E Holographic Portrait | GS phase-only hologram; Fresnel or Fourier reconstruction | Reconstruction from the phase only; NCC, efficiency | 4 |
+| G Two Images, One Surface | One phase structure optimized for two incidence angles or wavelengths | Both conditions simulated on the same structure and measured | 5 |
+| I Structural Color | Grating colour (orders × spectrum × CIE) and thin film; several angles | Colour follows the computed spectral response | 5 |
+
+Each demo states whether its manufacturing route is simulated only. None is marked as
+fabricated until an experiment record shows it was.
+
+### 7.6 Documentation (RES-LUMA-039)
+
+These are added to `docs/lumaforge` and `docs/optics`:
+- the optical architecture (this document, with its user version);
+- geometric versus wave optics;
+- the wave propagation methods (`docs/optics/WAVE_OPTICS.md`);
+- diffractive structures;
+- holography;
+- hybrid systems;
+- inverse design;
+- the fabrication process architecture, feasibility, material characterization and calibration;
+- the experimental workflow;
+- the automation API;
+- one page per demonstration.
+
+Each separates analytical theory, numerical approximation, simulated results, manufacturer
+specifications and measured results, and gives references:
+- Goodman, *Introduction to Fourier Optics*;
+- Born & Wolf;
+- Saleh & Teich;
+- Voelz, *Computational Fourier Optics*;
+- Matsushima & Shimobaba 2009;
+- Gerchberg & Saxton 1972;
+- Fienup 1982;
+- O'Shea et al., *Diffractive Optics*;
+- Dammann & Görtler 1971;
+- Allen et al. 1992 (orbital angular momentum).
+
+## 8. Testing (prompt §29)
+
+| Prompt | Tests | Suite |
+|---|---|---|
+| 29.1 gratings | `tests/core/test_wave_gratings.cpp` | core unit |
+| 29.2 zone plates | `tests/core/test_wave_zone_plates.cpp` | core unit |
+| 29.3 propagation | `tests/core/test_fourier_transform.cpp`, `test_wave_propagation.cpp` | core unit |
+| 29.4 holograms | `tests/core/test_wave_holograms.cpp` | core unit |
+| 29.5 vortex, 29.6 beam shaping | `tests/core/test_wave_design.cpp` | core unit |
+| 29.7 multi-condition | `tests/core/test_wave_design.cpp`, the demo G run | core unit, LumaForge |
+| 29.8 fabrication | `tests/core/test_fabrication_processes.cpp`, `test_micro_relief.cpp`, `test_process_calibration.cpp` | core unit |
+| Demos | `tests/lumaforge/test_lumaforge_demos.cpp` (every demo's run manifest) | LumaForge |
+| GUI | `tests/lumaforge/test_lumaforge_*_gui.cpp` under xvfb | LumaForge GUI |
+| 29.9 regression | The existing LumaForge, optics, fabrication and automation suites; `examples.check`; the package lane in phase 8 | t2, package |
+
+The test files are registered in `scripts/test_manifest.json`. Tolerances are stated in each
+test with their reason.
+
+## 9. The plan
+
+| Request | Prompt phase | Delivers | Requirements | Depends on |
+|---|---|---|---|---|
+| REQ-CHAT-20261206-022 | 1 Wave foundation | `dsp/FourierTransform`, `WaveField`, `WavePropagation` (angular spectrum, Fresnel, Fraunhofer, lens transform, direction spectrum, axial scan, recommendation, diagnostics), `WaveSources` (plane, Gaussian, apertures, spectra from the engine's `Spectrum`), `GratingOptics` (orders, efficiencies, crossed gratings), `ZonePlate`; LumaForge's Demo Studio (window, `--run-demo`, run manifests) with demos A, B, C; `wave.*`, `diffractive.grating`/`zonePlate`, `demos.*`; `PropagationModels` and the capability matrix updated; `docs/optics/WAVE_OPTICS.md` | RES-WOPT-001..005, -007, -008, -009 (part), -014; RES-LUMA-025, -034 (A–C), -037 (part), -038 (part) | this request |
+| REQ-CHAT-20261206-023 | 2 Diffractive design | `DiffractiveStructure` primitives 1–15 and composition; phase ↔ relief; project schema 2 with its migration; the six creation choices and the Diffractive Surface workflow (steps 1–5); `fabrication/MicroRelief`, `ReliefExport`, `ProcessFeasibility` (foundation with generic family profiles); microstructure and relief views; the Optical Playground (geometric and wave); feasibility for A–C | RES-WOPT-006, -007; RES-OFAB-004 (foundation), -006; RES-LUMA-026 (part), -027, -031 (part), -035, -036 | 022 |
+| REQ-CHAT-20261206-024 | 3 Phase engineering | Laguerre–Gaussian and vortex sources; `WaveDesign` (problem, algorithms, analytic gradient, constraints, independent validation); beam shaping; demos F, H | RES-WOPT-009, -011 (single condition); RES-LUMA-034 (F, H) | 023 |
+| REQ-CHAT-20261206-025 | 4 Holography | `Hologram` interface, Gerchberg–Saxton (Fourier and Fresnel), reconstruction report with sensitivities; the Hologram creation choice and designer; demos D, E | RES-WOPT-010; RES-LUMA-028, -034 (D, E) | 024 |
+| REQ-CHAT-20261206-026 | 5 Multi-condition and broadband | Multi-condition `WaveDesign`; broadband and partially coherent sums; `StructuralColour` (gratings and thin films); `HybridOptics` (both couplings) and the Hybrid choice; demos G, I; Playground hybrid mode | RES-WOPT-011, -012, -013; RES-LUMA-029, -034 (G, I) | 025 |
+| REQ-CHAT-20261206-027 | 6 Fabrication architecture | `FabricationProcess` device and process profiles (all families; the fiber-laser profile), `optics/MaterialProfile`, `Replication`, `FabricationJob` with preflight and export, fabrication-aware design, the Fabrication workspace, source profiles with provenance; feasibility of every demo against the profiles | RES-OFAB-001..008; RES-LUMA-030, -031 | 026 |
+| REQ-CHAT-20261206-028 | 7 Experimental validation | `ProcessCalibration`, `OpticalMeasurement`, experiment records and history, comparisons side by side, reports; the Laboratory window; the numerical-experiments relabel | RES-OFAB-009, -010; RES-LUMA-032, -033 | 027 |
+| REQ-CHAT-20261206-029 | 8 Integration and release | Full regression, performance review, documentation (§7.6), all nine demos verified with every part, the bundle (`share/lumaforge/demos`), the package lane, the final acceptance audit against prompt §34 | RES-LUMA-039 and the acceptance of all | 028 |
+
+The prompt allows phases to be reorganized when the repository's dependencies require it. The
+project schema 2 and the creation choices move from phase 1 to phase 2: they carry the
+diffractive designs that phase 2 introduces. Phase 1 reaches its demonstrations through the
+Demo Studio window.
+
+Each phase follows the request procedure in `AGENTS.md`:
+- a work record;
+- the t2 tier with its run linked;
+- evidence;
+- the drift, documentation and layering audits;
+- the completion gate.
+
+A phase that cannot complete something says precisely what and why, in its work record and in
+`IMPLEMENTATION_STATUS.md`.
+
+### 9.1 As delivered
+
+- **Phase 1 (REQ-CHAT-20261206-022).** As planned: `dsp/FourierTransform` and the wave optics of
+  the engine (`WaveField`, `WavePropagation` with `axialScan` and `crossSection`, `WaveSources`,
+  `GratingOptics`, `ZonePlate`, `docs/optics/WAVE_OPTICS.md`); LumaForge's Demo Studio
+  (`model/DemoStudio`, `app/DemoStudioWindow`, `app/DemoViewWidget`, the demonstrations in
+  `examples/lumaforge-demos`, installed as `share/lumaforge/demos`), `lumaforge --run-demo`, the
+  operations `wave.recommend`, `wave.propagate`, `diffractive.grating`, `diffractive.zonePlate`,
+  `demos.list`, `demos.run` (`model/WaveOperations`). The propagation models keep the scalar wave
+  model unavailable for a freeform design's picture (it is not used there yet) and say where it
+  is used; the capability matrix states diffraction and interference as modelled for diffractive
+  elements. The shortcut clashes of the main window (Ctrl+E, Ctrl+3) are resolved: the
+  experiment workspace is Ctrl+Shift+E and the 3D setup Ctrl+Shift+D.
+
+## 10. Left for later, and risks
+
+### 10.1 Deliberately left as interfaces
+
+- **GPU FFT and propagation.** The CPU reference comes first.
+- **Hologram algorithms.** Phase retrieval with support constraints and multi-plane or 3D
+  targets follow after Gerchberg–Saxton and the gradient method.
+- **Vector electromagnetics (RCWA, full-wave).** Rigorous checks of selected cases go through
+  the existing FDTD where useful.
+- **Partially coherent propagation of extended sources at large grids.** Phase 5 provides it
+  by incoherent sums at the sizes the demos need.
+- **Machine drivers and execution, and direct camera or instrument integration.** The
+  interfaces are there and nothing is executed.
+- **Full-colour holography.** It is not claimed.
+
+### 10.2 Needs from the shared engine (path requests to its owner)
+
+- `OpticalMedium` built from a dispersion model, so that the tracer can trace custom resins
+  with dispersion. The wave engine takes n(λ) directly.
+- The tracer starting from given rays and reporting rays arriving on a face, for the hybrid
+  coupling of §4.7. Without it, phase 5 couples through the engine's existing scene objects
+  and says so.
+- A link to `docs/optics/WAVE_OPTICS.md` from `docs/optics/OPTICAL_ENGINE.md`.
+
+### 10.3 Risks
+
+- **Grid sizes.** A 2048² double complex field is 64 MB, and gradient design needs several.
+  Memory is checked before allocation, and the demos stay at 512²–1024².
+- **Scalar model limits.** Fine gratings (period < 5λ) are where scalar efficiencies err by
+  tens of percent. They are marked and explained, never hidden.
+- **Hologram quality.** Phase-only holograms of photographs carry speckle. It is measured and
+  shown, and demo E starts at 256²–512² targets.
+- **Unknown machine values.** Feasibility for the fiber-laser profile is "insufficient
+  characterization data" until a calibration exists. That is the correct answer.
+- **Scope.** Eight phases with a large UI surface. Each phase is a complete increment with its
+  own tests and demos, so the work can stop between phases without leaving anything half-made.

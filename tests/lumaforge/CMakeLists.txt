@@ -11,6 +11,11 @@ target_compile_definitions(resonant_lumaforge_tests PRIVATE LUMAFORGE_SOURCE_DIR
 # The generated ui_*.h headers of the windows the tests drive.
 target_include_directories(resonant_lumaforge_tests PRIVATE ${CMAKE_BINARY_DIR}/src/lumaforge/resonant_lumaforge_app_autogen/include)
 add_dependencies(resonant_lumaforge_tests lumaforge)
+# The automation transport's tests (REQ-CHAT-20261206-020).
+if(RESONANT_HAVE_AUTOMATION_API)
+    target_link_libraries(resonant_lumaforge_tests PRIVATE resonant_lumaforge_automation)
+    target_compile_definitions(resonant_lumaforge_tests PRIVATE LUMAFORGE_API_DESCRIPTORS="${CMAKE_BINARY_DIR}/src/automation_api/resonant_api.desc")
+endif()
 
 set(command $<TARGET_FILE:resonant_lumaforge_tests>)
 find_program(LUMAFORGE_XVFB_RUN xvfb-run)

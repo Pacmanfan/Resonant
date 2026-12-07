@@ -16,9 +16,14 @@ namespace lumaforge {
 
 namespace {
 
-// The guide's reading order; other Markdown files of the folder follow alphabetically.
-const QStringList kOrder = {QStringLiteral("README.md"),         QStringLiteral("GETTING_STARTED.md"), QStringLiteral("GUIDED_WORKFLOW.md"),
-                            QStringLiteral("CAPABILITIES.md"),   QStringLiteral("PROJECT_FORMAT.md"),  QStringLiteral("API.md")};
+// The guide's reading order (the order of docs/lumaforge/README.md); other Markdown files of the
+// folder follow alphabetically.
+const QStringList kOrder = {QStringLiteral("README.md"),      QStringLiteral("GETTING_STARTED.md"), QStringLiteral("GUIDED_WORKFLOW.md"),
+                            QStringLiteral("TARGETS.md"),     QStringLiteral("LIGHTS.md"),          QStringLiteral("PROJECTION.md"),
+                            QStringLiteral("MATERIALS.md"),   QStringLiteral("DESIGN.md"),          QStringLiteral("FABRICATION.md"),
+                            QStringLiteral("EXAMPLES.md"),    QStringLiteral("ADVANCED.md"),        QStringLiteral("DEMO_STUDIO.md"),
+                            QStringLiteral("SCIENCE.md"),
+                            QStringLiteral("CAPABILITIES.md"), QStringLiteral("PROJECT_FORMAT.md"), QStringLiteral("API.md")};
 
 QString titleOf(const QString& path)
 {

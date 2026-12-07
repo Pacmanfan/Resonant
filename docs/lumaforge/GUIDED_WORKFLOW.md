@@ -136,7 +136,7 @@ project:
   absorbed, beside the surface) and how uncertain the brightest parts are;
 - when you change the setup, the projection says it is from an earlier setup until you
   simulate again;
-- *Show the optical setup in 3D* (Design > Optical Setup in 3D, Ctrl+3) draws the light, the
+- *Show the optical setup in 3D* (Design > Optical Setup in 3D, Ctrl+Shift+D) draws the light, the
   optic, the projection surface and the simulated ray paths, coloured by wavelength.
 
 Every picture comes from the forward simulation; the target is never drawn onto the surface.

@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000299",
+ "runs": [
+  {
+   "at": "2026-12-07T03:49:19.087597+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000299",
+   "request": "2026-12-06-lumaforge-prompt-2-computation-req-chat-20261206-021.md",
+   "request_id": "REQ-CHAT-20261206-021",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261206T224904-200449"
+   ],
+   "evidence": [
+    "VER-000304"
+   ],
+   "head": "2702899afe3880ed4ea4ecd1340f879f25e24c6c",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

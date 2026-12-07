@@ -99,6 +99,12 @@ class DesktopRuntimeDirectory(unittest.TestCase):
             shutil.rmtree(base, ignore_errors=True)
 
 
+def resonant_methods(contract):
+    """The resonant.v1 methods Resonant serves: all but LumaForgeService, which the LumaForge program
+    serves (REQ-CHAT-20261206-020)."""
+    return {name for name in contract.methods if name.startswith("/resonant.v1.") and not name.startswith("/resonant.v1.LumaForgeService/")}
+
+
 @unittest.skipUnless(AVAILABLE, "this build has no automation API (protobuf) or the host was not given")
 class AutomationApiTests(unittest.TestCase):
     @classmethod
@@ -204,7 +210,7 @@ class AutomationApiTests(unittest.TestCase):
             ids = {c.capability_id: c for c in caps.capabilities}
             self.assertTrue(ids["solver.acoustic.freefield.analytical"].available)
             self.assertFalse(ids["feature.hardware-outputs"].available)
-            self.assertEqual(len(caps.operations), len([m for m in self.contract.methods if m.startswith("/resonant.v1.")]))
+            self.assertEqual(len(caps.operations), len(resonant_methods(self.contract)))
 
     # --- several clients ----------------------------------------------------------------------------
 
@@ -440,7 +446,7 @@ class AutomationApiTests(unittest.TestCase):
         with ServerTransport(self.contract, self.socket, self.token) as transport:
             offered = transport.discover()
         methods = {m.method: m for m in offered.methods}
-        self.assertEqual(set(methods), {name for name in self.contract.methods if name.startswith("/resonant.v1.")})
+        self.assertEqual(set(methods), resonant_methods(self.contract))
         self.assertEqual(sorted(offered.permissions), ["execute", "files", "modify", "read"])  # this host allows files, not admin
         for m in offered.methods:
             self.assertEqual(m.allowed, m.permission in offered.permissions, m.method)
@@ -475,7 +481,7 @@ class AutomationApiTests(unittest.TestCase):
         self.assertEqual(json.loads(refused.stderr)["code"], "ERROR_CODE_NOT_FOUND")
         listed = subprocess.run([HOST, "methods"], capture_output=True, text=True, timeout=60).stdout.split("\n")
         names = {line.split()[0] for line in listed if line.strip()}
-        self.assertEqual(names, {name for name in self.contract.methods if name.startswith("/resonant.v1.")})
+        self.assertEqual(names, resonant_methods(self.contract))
 
     def test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal(self):
         """resonant --automation-server: the real window serves the server (socket and loopback TCP),

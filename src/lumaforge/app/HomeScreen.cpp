@@ -27,7 +27,7 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     setLumaRole(ui_->physicsLabel, "caption");
     setLumaRole(ui_->versionLabel, "caption");
     setLumaRole(ui_->clearRecentButton, "link");
-    for (QToolButton* b : {ui_->newDesignButton, ui_->openExampleButton, ui_->openProjectButton, ui_->learnButton}) {
+    for (QToolButton* b : {ui_->newDesignButton, ui_->openExampleButton, ui_->openProjectButton, ui_->learnButton, ui_->demoStudioButton}) {
         setLumaRole(b, "action");
         b->setCursor(Qt::PointingHandCursor);
         b->setAccessibleName(b->text().section(QLatin1Char('\n'), 0, 0));
@@ -42,6 +42,7 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     connect(ui_->openExampleButton, &QToolButton::clicked, this, &HomeScreen::examplesRequested);
     connect(ui_->openProjectButton, &QToolButton::clicked, this, &HomeScreen::openRequested);
     connect(ui_->learnButton, &QToolButton::clicked, this, &HomeScreen::learnRequested);
+    connect(ui_->demoStudioButton, &QToolButton::clicked, this, &HomeScreen::demoStudioRequested);
     connect(ui_->clearRecentButton, &QPushButton::clicked, this, &HomeScreen::clearRecentRequested);
     connect(ui_->recentList, &QListWidget::itemActivated, this, [this](QListWidgetItem* item) {
         if (item && (item->flags() & Qt::ItemIsEnabled))

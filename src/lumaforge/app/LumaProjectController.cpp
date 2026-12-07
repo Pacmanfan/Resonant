@@ -581,15 +581,21 @@ QString LumaProjectController::displayName() const
 
 json LumaProjectController::call(const std::string& operation, const json& arguments)
 {
+    const json r = reply(operation, arguments);
+    return r.value("ok", false) ? r["result"] : json(nullptr);
+}
+
+json LumaProjectController::reply(const std::string& operation, const json& arguments)
+{
     const std::uint64_t before = service_.changeCount();
     const bool hadProject = service_.hasProject();
     const std::string idBefore = hadProject ? service_.project().info.id : std::string();
-    json reply = service_.call(operation, arguments);
-    if (!reply.value("ok", false)) {
-        lastError_ = QString::fromStdString(reply["error"].value("message", std::string("the operation failed")));
+    json r = service_.call(operation, arguments);
+    if (!r.value("ok", false)) {
+        lastError_ = QString::fromStdString(r["error"].value("message", std::string("the operation failed")));
         resonant::logWarning("lumaforge", operation + ": " + lastError_.toStdString());
         emit failed(lastError_);
-        return nullptr;
+        return r;
     }
     lastError_.clear();
     if (service_.changeCount() != before) {
@@ -604,7 +610,7 @@ json LumaProjectController::call(const std::string& operation, const json& argum
         }
         emit changed();
     }
-    return reply["result"];
+    return r;
 }
 
 bool LumaProjectController::newProject(const QString& name)

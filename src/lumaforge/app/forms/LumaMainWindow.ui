@@ -56,6 +56,7 @@
    <widget class="QMenu" name="helpMenu">
     <property name="title"><string>&amp;Help</string></property>
     <addaction name="actionGuide"/>
+    <addaction name="actionDemoStudio"/>
     <addaction name="actionCapabilities"/>
     <addaction name="separator"/>
     <addaction name="actionAbout"/>
@@ -69,8 +70,9 @@
   <widget class="QStatusBar" name="statusBar"/>
   <action name="actionSimulate"><property name="text"><string>&amp;Simulate the Light</string></property><property name="shortcut"><string>Ctrl+R</string></property><property name="toolTip"><string>Trace the light through the optic with the optical engine</string></property></action>
   <action name="actionCancelSimulation"><property name="text"><string>&amp;Cancel Simulation</string></property></action>
-  <action name="actionExperiments"><property name="text"><string>&amp;Experiment Workspace...</string></property><property name="shortcut"><string>Ctrl+E</string></property><property name="toolTip"><string>Sweeps, robustness and colour studies of the designed optic</string></property></action>
-  <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+3</string></property></action>
+  <action name="actionExperiments"><property name="text"><string>&amp;Experiment Workspace...</string></property><property name="shortcut"><string>Ctrl+Shift+E</string></property><property name="toolTip"><string>Sweeps, robustness and colour studies of the designed optic</string></property></action>
+  <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+Shift+D</string></property></action>
+  <action name="actionDemoStudio"><property name="text"><string>&amp;Demo Studio...</string></property><property name="toolTip"><string>Nine demonstrations of computational optical design, computed by the optical engine's wave optics</string></property></action>
   <action name="actionNew"><property name="text"><string>&amp;New Design</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>&amp;Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>
   <action name="actionOpenExample"><property name="text"><string>Open &amp;Example...</string></property><property name="shortcut"><string>Ctrl+E</string></property></action>

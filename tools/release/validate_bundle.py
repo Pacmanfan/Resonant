@@ -113,7 +113,7 @@ def extract(zip_path, dest):
 
 
 def check_tree(pkg):
-    for rel in ("resonant", "resonant.sh", "bin/resonant", "bin/resonant-automation", "python/runtime/bin/python3"):
+    for rel in ("resonant", "resonant.sh", "bin/resonant", "bin/resonant-automation", "python/runtime/bin/python3", "lumaforge", "bin/lumaforge"):
         p = os.path.join(pkg, rel)
         if not record(f"executable {rel}", os.path.isfile(p) and os.access(p, os.X_OK), "executable after unzip" if os.access(p, os.X_OK) else "not executable"):
             pass
@@ -129,7 +129,7 @@ def check_tree(pkg):
                 problems.append(f"{rel}: symbolic link")
             if any(fnmatch.fnmatchcase(name, pat) for pat in POLICY["forbidden"]["patterns"]):
                 problems.append(f"{rel}: development file")
-            if name in ("automation.token", ".netrc", "id_rsa", "id_ed25519", "credentials.json", ".env") or name.endswith(".resonant-autosave"):
+            if name in ("automation.token", "lumaforge.token", ".netrc", "id_rsa", "id_ed25519", "credentials.json", ".env") or name.endswith(".resonant-autosave"):
                 private.append(f"{rel}: private file")
         for name in filenames:
             p = os.path.join(dirpath, name)
@@ -265,6 +265,31 @@ finally:
     host.terminate(); host.wait(10)
 """
 
+# LumaForge's automation server through the package's launcher and its Python client (RES-LUMA-023):
+# the service describes itself, opens an example and checks it against its versioned expectation.
+LUMAFORGE_PROBE = r"""
+import json, os, subprocess, sys
+root, sock = sys.argv[1], sys.argv[2]
+host = subprocess.Popen([os.path.join(root, "lumaforge"), "--serve", "--socket", sock, "--no-discovery"],
+                        stdout=subprocess.PIPE, text=True)
+try:
+    endpoint = json.loads(host.stdout.readline())
+    from resonant_api import connect
+    from google.protobuf.json_format import MessageToDict
+    api = connect(socket_path=sock, token_file=endpoint["tokenFile"], client_name="validate-lumaforge",
+                  permissions=["read", "modify", "execute"])
+    info = api.ApplicationService.GetApplicationInfo().info
+    described = MessageToDict(api.LumaForgeService.DescribeLumaForge().service)
+    api.LumaForgeService.ModifyLumaForge(operation="examples.open", arguments={"id": "light-writes-a-word"})
+    status = MessageToDict(api.LumaForgeService.ReadLumaForge(operation="workflow.status").result)
+    check = MessageToDict(api.LumaForgeService.ExecuteLumaForge(operation="examples.check", arguments={"id": "light-writes-a-word"}).result)
+    print(json.dumps({"application": info.application_name, "operations": len(described["operations"]),
+                      "stage": status.get("current"), "example": check.get("ok"), "problems": check.get("problems")}))
+    api.close()
+finally:
+    host.terminate(); host.wait(30)
+"""
+
 
 def check_runtime(pkg, work, projects, demo):
     launcher = os.path.join(pkg, "resonant")
@@ -328,6 +353,26 @@ def check_runtime(pkg, work, projects, demo):
     record("Python, automation host and gRPC bridge", probe.get("local") == "resonant.v1" and probe.get("grpc") == "resonant.v1" and not probe.get("foreignPaths"),
            f"bundled Python with NumPy {probe.get('numpy')}; local socket and gRPC answer {probe.get('local')}; sys.path inside the package"
            if probe else (r.stdout + r.stderr)[-600:])
+
+    # LumaForge (RES-LUMA-023): its own launcher starts it without Resonant, on the package's examples
+    # and guide, and its automation server answers the bundled Python client.
+    lumaforge = os.path.join(pkg, "lumaforge")
+    r = subprocess.run([lumaforge, "--version"], capture_output=True, text=True, env=env, cwd="/", timeout=120)
+    record("lumaforge --version", r.returncode == 0 and r.stdout.startswith("LumaForge "), r.stdout.strip()[:200] or r.stderr[-300:])
+    r = xvfb([lumaforge, "--smoke-test"], env, cwd="/")
+    record("LumaForge starts on its own (--smoke-test)", r.returncode == 0 and "LUMAFORGE READY" in r.stdout and "(not found)" not in r.stdout,
+           "; ".join(l.replace(pkg, "<package>") for l in r.stdout.splitlines())[:400] if r.returncode == 0 else (r.stdout + r.stderr)[-600:])
+    lsock = os.path.join(env["XDG_RUNTIME_DIR"], "lf.sock")
+    r = subprocess.run([py, "-c", LUMAFORGE_PROBE, pkg, lsock], capture_output=True, text=True, env=penv, timeout=600)
+    try:
+        lprobe = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        lprobe = {}
+    record("LumaForge automation server (--serve)", lprobe.get("application") == "LumaForge" and lprobe.get("example") is True
+           and (lprobe.get("stage") or 0) >= 5 and not os.path.exists(lsock),
+           f"{lprobe.get('operations')} operations; an example opened with its design calculated and checked against its expectation; socket "
+           f"removed on exit"
+           if lprobe.get("example") else (r.stdout + r.stderr)[-600:])
 
     # Relocation: renamed, in another folder, through a link, from another current directory.
     moved = os.path.join(work, "elsewhere", "Resonant renamed")

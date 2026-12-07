@@ -162,11 +162,11 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
             ui_->previewTabs->setCurrentWidget(ui_->comparisonTab);
             // Scrolled to the result card once the page's layout has settled.
             QTimer::singleShot(0, this, [this] {
-                auto* calculate = static_cast<CalculateStagePage*>(page(5));
-                if (shownStage() != 5 || !calculate || !calculate->ui().resultFrame->isVisible())
+                auto* calculatePage = static_cast<CalculateStagePage*>(page(5));
+                if (shownStage() != 5 || !calculatePage || !calculatePage->ui().resultFrame->isVisible())
                     return;
                 ui_->stageScroll->widget()->layout()->activate();
-                const int y = calculate->ui().resultFrame->mapTo(ui_->stageScroll->widget(), QPoint(0, 0)).y();
+                const int y = calculatePage->ui().resultFrame->mapTo(ui_->stageScroll->widget(), QPoint(0, 0)).y();
                 ui_->stageScroll->verticalScrollBar()->setValue(std::max(0, y - 12));
             });
         } else {

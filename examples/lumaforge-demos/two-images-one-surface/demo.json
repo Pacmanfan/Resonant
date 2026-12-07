@@ -1,0 +1,11 @@
+{
+  "id": "two-images-one-surface",
+  "letter": "G",
+  "title": "Two Images, One Surface",
+  "phase": 5,
+  "request": "REQ-CHAT-20261206-026",
+  "objective": "Angle-dependent reconstruction: one diffractive structure producing two different images under two conditions.",
+  "explanation": "Arrives with the multi-condition phase: one phase structure is optimized for two illumination conditions and simulated under each.",
+  "parameters": {},
+  "limitations": []
+}

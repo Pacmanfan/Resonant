@@ -14,6 +14,16 @@ LUMAFORGE_LIBS = $$OUT_PWD/../app/libresonant_lumaforge_app.a $$OUT_PWD/../model
 LIBS += $$LUMAFORGE_LIBS
 PRE_TARGETDEPS += $$LUMAFORGE_LIBS
 
+# The automation transport (lumaforge --serve, --automation), when the automation API is built.
+include(../../../protobuf.pri)
+equals(RESONANT_AUTOMATION_API, 1) {
+    DEFINES += RESONANT_HAVE_AUTOMATION_API
+    INCLUDEPATH += $$PWD/../automation
+    LUMAFORGE_API_LIBS = $$OUT_PWD/../automation/libresonant_lumaforge_automation.a $$OUT_PWD/../../automation_api/libresonant_automation_api.a
+    LIBS = $$LUMAFORGE_API_LIBS $$LIBS $$RESONANT_PROTOBUF_LIBS
+    PRE_TARGETDEPS += $$LUMAFORGE_API_LIBS
+}
+
 isEmpty(PREFIX): PREFIX = /usr/local
 target.path = $$PREFIX/bin
 INSTALLS += target

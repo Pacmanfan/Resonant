@@ -565,11 +565,11 @@ Result<DesignTask> designTask(const LumaProject& p, const DesignOptions& o)
         // (the same optic, projection and settings) and the multi-condition method joins them.
         pr.conditions.push_back({"light", conditionName(p, 0), advancedNumber(p.design.advanced, "conditionWeight", 1.0)});
         for (std::size_t k = 1; k <= extra.size(); ++k) {
-            auto c = designTask(conditionProject(p, k), o);
-            if (!c)
-                return R::failure("light condition '" + conditionName(p, k) + "': " + c.message());
+            auto conditionTask = designTask(conditionProject(p, k), o);
+            if (!conditionTask)
+                return R::failure("light condition '" + conditionName(p, k) + "': " + conditionTask.message());
             pr.conditions.push_back({extra[k - 1].id, conditionName(p, k), extra[k - 1].weight});
-            pr.conditionSpecs.push_back(c.value().spec);
+            pr.conditionSpecs.push_back(conditionTask.value().spec);
         }
     }
     pr.notes.push_back("The target: " + t.description + ", " + std::to_string(t.fitted.nx) + " x " + std::to_string(t.fitted.ny) +

@@ -1,0 +1,11 @@
+{
+  "id": "hidden-message",
+  "letter": "D",
+  "title": "Hidden Message",
+  "phase": 4,
+  "request": "REQ-CHAT-20261206-025",
+  "objective": "A microstructured element that reveals a message under selected viewing or illumination conditions.",
+  "explanation": "Arrives with the holography phase: a computer-generated hologram of the message reconstructs it under its design condition, and the result under another angle or wavelength is shown beside it.",
+  "parameters": {},
+  "limitations": []
+}

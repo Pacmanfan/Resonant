@@ -45,9 +45,38 @@ public:
     // Receives each streamed message; returns false when the client went away.
     using Sink = std::function<bool(const std::string& message)>;
 
+    // The groups of resonant.v1 methods a dispatcher serves. A host that serves another
+    // application's service over the same server (LumaForge, ADR-000337) takes only the
+    // application group (application information, sessions, audit) and adds its own methods.
+    enum Group : unsigned {
+        ApplicationGroup = 1u,      // ApplicationService, SessionService, AuditService
+        ProjectAndSceneGroup = 2u,
+        PhysicsGroup = 4u,
+        AutomationGroup = 8u,
+        StreamsGroup = 16u,
+        AllGroups = 31u,
+    };
+
     // `policy`: the permissions a remote session may hold (default read, modify, execute).
-    Dispatcher(services::Session& session, Executor run = {}, std::uint32_t policy = services::kDefaultRemotePermissions);
+    Dispatcher(services::Session& session, Executor run = {}, std::uint32_t policy = services::kDefaultRemotePermissions,
+               unsigned groups = AllGroups);
     ~Dispatcher();
+
+    // Adds (or replaces) a unary method "/resonant.v1.<service>/<name>" served by the host's own
+    // component: f(request, response, context) -> std::optional<services::ServiceError>, run on the
+    // owner thread like every built-in method. Instantiated where HandlerSupport.h is included.
+    template <class Request, class Response, class F>
+    void addUnary(const std::string& service, const std::string& name, services::Permission permission, bool mutating, bool idempotent, F f)
+    {
+        unary<Request, Response>(service, name, permission, mutating, idempotent, f);
+    }
+    // Adds (or replaces) a unary method that waits on the transport's thread and visits the owner
+    // thread itself through runOnOwner (a long calculation that must not hold the owner thread).
+    template <class Request, class Response, class F>
+    void addBlocking(const std::string& service, const std::string& name, services::Permission permission, F f)
+    {
+        blocking<Request, Response>(service, name, permission, f);
+    }
 
     // A unary method. `source` is the transport's interface (gRPC, MCP, Python).
     Reply call(const std::string& method, const std::string& payload, services::Interface source);
