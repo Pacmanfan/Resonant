@@ -31,17 +31,36 @@ It states only what ran. Where something was not verified, it says so.
 | 5 · Multi-condition and broadband | REQ-CHAT-20261206-026 | WORK-000306 | VER-000313 | 20261207T045312-2040335 (PASS) |
 | 6 · Fabrication architecture | REQ-CHAT-20261206-027 | WORK-000308 | VER-000314 | 20261207T062305-2248773 (PASS) |
 | 7 · Experimental validation | REQ-CHAT-20261206-028 | WORK-000309 | VER-000315 | 20261207T073645-2403698 (PASS) |
-| 8 · Integration and release | REQ-CHAT-20261206-029 | WORK-000310 | {VER} | {T2} ({T2CLASS}) |
+| 8 · Integration and release | REQ-CHAT-20261206-029 | WORK-000310 | VER-000316 | 20261207T082255-2497099 (PASS) |
 
 Phases 4, 6 and 7 each had a failed first run, recorded in their work records and evidence and
 fixed before the passing run. These are the only runs linked as evidence.
 
 ## 2. Full regression
 
-The t2 tier ran on the phase's final code: `{T2}`, {T2SUMMARY}. t2 selects the suites the
-change affects and skips groups whose binary and inputs are unchanged since they last passed
-(ADR-000186). The engine's wave-optics, fabrication and measurement suites (`tests/core`) last
-ran and passed in the phase 7 run, and nothing under `src/core` changed in phase 8.
+The t2 tier ran on the phase's code on 2026-12-07 from 13:22 UTC: run `20261207T082255-2497099`
+(`--build`, `--jobs 6`), classification **PASS**, 197 s wall. It ran:
+- the 184 LumaForge cases in five groups, all passed: model 82, diffractive 33, demos 16, GUI 45
+  (under a virtual display) and the example rebuilds 8;
+- the layering rules;
+- the repository, drift, documentation-integrity, invariant and evidence-path audits.
+
+t2 selects the suites the change affects and skips groups whose binary and inputs are unchanged
+since they last passed (ADR-000186). Three groups were skipped this way (CACHED):
+- `core/unit` (the engine's wave-optics, fabrication and measurement suites among them) last ran
+  and passed in run `20261207T072651-2360827` (phase 7);
+- `app/gui` and `app/gui-demos` last ran and passed in run `20261207T060346-2182175` (phase 6).
+
+Both of those runs failed in other groups: a header name and an artifact count in phase 7, and
+a demonstration count in phase 6. Those failures were fixed before each phase's passing run
+(§1). The groups skipped here passed in them.
+
+Nothing under `src/core`, `tests/core`, `src/automation_api` or `proto` changed in phase 8.
+
+Before t2, the whole LumaForge test program ran locally under a virtual display (184 cases).
+One case failed: `LumaFabrication.TheServiceSelectsAssessesReplicatesPreparesAndRecords`, which
+expected two feasibility views where the overlay is now the third. The test was corrected to
+check the overlay. It is the only regression this phase found in its own tests.
 
 Phase 8 adds these tests:
 
@@ -153,10 +172,16 @@ and limitations.
 | Automation API | `docs/lumaforge/API.md` (every operation, checked by a test); `docs/optics/API_AND_AUTOMATION.md` |
 | All nine demonstrations | `docs/lumaforge/DEMO_STUDIO.md`, one section each (A to I) |
 
-The equations and references are in `docs/optics/WAVE_OPTICS.md` and in the references of
-`docs/lumaforge/SCIENCE.md`. These include Goodman, Born & Wolf, Saleh & Teich, Voelz,
-Matsushima & Shimobaba, Gerchberg & Saxton, Fienup, O'Shea et al., Dammann & Görtler and
-Allen et al.
+The equations and their references are in `docs/optics/WAVE_OPTICS.md` and in the references
+of `docs/lumaforge/SCIENCE.md`. These include:
+- Goodman; Born & Wolf; Siegman;
+- Voelz (added in this phase, for the sampling checks);
+- Matsushima & Shimobaba; Gerchberg & Saxton; Fienup;
+- O'Shea et al.; Allen et al.
+
+The architecture's plan also named Saleh & Teich and Dammann & Görtler. They are not cited,
+because no delivered method rests on them: demonstration B's splitter is a binary grating with
+closed-form efficiencies, not an optimized Dammann design (architecture §7.6).
 
 The five kinds of claim are kept apart:
 - `SCIENCE.md` separates established physics, numerical approximations, engineering
@@ -172,7 +197,45 @@ orders of magnitude, nothing has been made or measured on a bench, and the docum
 
 ## 6. Packaging
 
-{ZIP}
+The release ZIP was built on 2026-12-07 by `tools/release/build_linux_zip.sh --jobs 6`:
+- from the committed interim tree of this phase, commit `408503bd`, in a separate worktree, so
+  it is not `-dirty`;
+- as a Release CMake tree, then bundled (78 libraries bundled, 33 left to the system, 61
+  licensed components, minimum glibc 2.38).
+
+The ZIP is `RESONANT-Linux-x86_64-0.1.0.zip`, 215.6 MB, with SHA-256
+`e182971f579eada92b5e0277704de40878180b7d63c5d2971a75d9693eb7c719`. Its checksum file verifies.
+The commits after `408503bd` change documentation and process records only: this audit, the
+work record, the Voelz reference in `SCIENCE.md` and a note in the architecture.
+
+| Check | Result |
+|---|---|
+| Bundle validation (`validate_bundle.py`, the package lane's `validate`: layout, runtime closure, licences, help, start-up and every RESONANT demonstration under a virtual display) | **71 passed, 0 failed** (2234.7 s). Among them: `lumaforge --version`; LumaForge starting on its own (`--smoke-test`, its examples, guide and demonstrations found in `share/lumaforge`); the automation server (`--serve`: 111 operations, an example opened and its design calculated and checked against its expectation) |
+| The packaged LumaForge's nine demonstrations (`bin/lumaforge --run-demo all`, on the build machine) | 9 of 9 passed, 38 of 38 criteria met, 47.9 s, 655 MB resident |
+| The package lane's `clean-machine` group (`tools/release/package_lane.sh clean-machine`, docker, offline) | ubuntu:24.04: bare image refused with the missing libraries named (PASS); desktop image PASS (121 projects, 32 of 32 demonstrations, 8 essentials, restart and relocation). ubuntu:22.04 and debian:bookworm: refused for their older glibc, as they must (PASS). fedora:41 and fedora:42: bare images PASS; desktop images **FAIL**, see below |
+| LumaForge on the same clean desktop images, offline (`lumaforge --version`, `--smoke-test` and `--run-demo all` under a virtual display) | ubuntu:24.04, fedora:41 and fedora:42: each started, reported ready, and passed all nine demonstrations with their 38 criteria |
+
+**The Fedora desktop failure is pre-existing and outside LumaForge (EXPECTED / PRE-EXISTING).**
+On fedora:41 and fedora:42, `resonant --run-demo <id> --demo-output /root/demo-run` stops
+before the run with "the output folder is not writable". RESONANT's demonstration readiness
+check (`src/core/demo/DemoValidation.cpp`, since 2026-12-04, commit `a7689f5e`) judges the
+nearest existing folder above the output by its permission bits. On the Fedora images `/root` has
+mode 0550, which root can nevertheless write to, so the check refuses a location that is in fact
+writable. Ubuntu's `/root` is 0700, which is why Ubuntu passes.
+
+Phase 8 changed nothing under `src/core`, and LumaForge's demonstrations do not use that check:
+they passed on both Fedora images. The defect is recorded as request REQ-AUTO-20261207-001 (BUG)
+for the owner of the RESONANT demonstrations.
+
+The clean-machine group is part of the package lane, which must pass on the exact ZIP before
+publication. **The ZIP is therefore not publishable as it stands, and it is not published.**
+Publication also needs:
+- the owner's licensing decision (`docs/release/LICENSING_DECISION.md`);
+- the LGPL corresponding sources next to the ZIP.
+
+The lane's two groups were run by their own commands (`build_linux_zip.sh` validates, then
+`package_lane.sh clean-machine`), not through `run_tests.py --tier package`. Their records are
+copied to this phase's evidence, `evidence/VER-000316/`.
 
 ## 7. Final acceptance criteria (§34)
 
@@ -233,14 +296,19 @@ orders of magnitude, nothing has been made or measured on a bench, and the docum
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| Relevant builds pass | Met | The t2 run builds before testing ({T2}); the Release ZIP build (§6) |
-| Relevant automated tests pass | Met | {T2} ({T2CLASS}) |
-| Physics validation tests pass | Met | The engine's wave-optics suites (§7, Optical engineering), last run in the phase 7 t2 run and unchanged since |
-| Regression tests pass | Met | {T2}; the example rebuilds (`LumaExampleRebuild`) |
-| All nine demos run | Met | §4 |
+| Relevant builds pass | Met | The t2 run builds before testing (20261207T082255-2497099); the Release ZIP build from the committed tree, validated 71 of 71 (§6) |
+| Relevant automated tests pass | Met | 20261207T082255-2497099 (PASS) |
+| Physics validation tests pass | Met | The engine's wave-optics suites (above, Optical engineering) in `core/unit`, which passed in run 20261207T072651-2360827; the engine is unchanged since (§2). The LumaForge physics cases (scalar-theory references, the demonstrations' criteria) in 20261207T082255-2497099 |
+| Regression tests pass | Met | 20261207T082255-2497099; the example rebuilds (`LumaExampleRebuild`) |
+| All nine demos run | Met | §4 (the development build), §6 (the packaged build, and offline on Ubuntu 24.04, Fedora 41 and Fedora 42) |
 | Documentation is complete | Met | §5 |
 | Work items and evidence are complete | Met | §1: each phase's work record and evidence passed its completion gate |
 | Final engineering audit passes | Met | This document |
+
+One release finding stands outside these criteria. The package lane's clean-machine group fails
+on the Fedora desktop images, because of RESONANT's demonstration readiness check (§6,
+REQ-AUTO-20261207-001). LumaForge itself passes on every image, but the ZIP is not to be
+published until the lane passes.
 
 ## 8. What remains, stated
 

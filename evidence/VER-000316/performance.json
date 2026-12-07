@@ -1,0 +1,172 @@
+[
+ {
+  "operation": "service.describe (the operation list)",
+  "seconds": 0.0012,
+  "best of": 5
+ },
+ {
+  "operation": "project.new (diffractive)",
+  "seconds": 0.0027,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.simulate: 10° grating, 8 levels",
+  "seconds": 0.0429,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.get",
+  "seconds": 0.0007,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.set",
+  "seconds": 0.0008,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.simulate: f = 50 mm zone plate, preview",
+  "seconds": 0.4439,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.simulate: f = 50 mm zone plate, full",
+  "seconds": 3.0791,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.element (zone plate)",
+  "seconds": 0.3595,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.spectrum (zone plate, padding 2)",
+  "seconds": 0.5047,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.propagate: 50 mm, recommended",
+  "seconds": 1.2244,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.propagate: 2 mm, angular spectrum, padding 4",
+  "seconds": 0.4972,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.focalRegion: 121 planes",
+  "seconds": 0.4253,
+  "best of": 3
+ },
+ {
+  "operation": "materials.dispersion (PMMA, 81 wavelengths)",
+  "seconds": 0.0007,
+  "best of": 5
+ },
+ {
+  "operation": "fabrication.feasibility (photolithography)",
+  "seconds": 1.5074,
+  "best of": 3
+ },
+ {
+  "operation": "diffractive.set",
+  "seconds": 0.0032,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.design: beam shaper, 64 × 64 cells, default iterations",
+  "seconds": 0.2647,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.set",
+  "seconds": 0.0133,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.design: beam shaper, 128 × 128 cells, default iterations",
+  "seconds": 0.6758,
+  "best of": 1
+ },
+ {
+  "operation": "project.new",
+  "seconds": 0.0009,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.design: hologram portrait, 128 cells (Gerchberg-Saxton)",
+  "seconds": 0.7826,
+  "best of": 1
+ },
+ {
+  "operation": "diffractive.simulate: hologram, validated",
+  "seconds": 5.765,
+  "best of": 1
+ },
+ {
+  "operation": "project.new",
+  "seconds": 0.0011,
+  "best of": 1
+ },
+ {
+  "operation": "hybrid.simulate: grating plate and lens",
+  "seconds": 0.7374,
+  "best of": 3
+ },
+ {
+  "operation": "playground.compute: zone plate, wave",
+  "seconds": 0.0492,
+  "best of": 3
+ },
+ {
+  "operation": "demos.list",
+  "seconds": 0.0023,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Rainbow Signature",
+  "seconds": 0.059,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Light Splitter",
+  "seconds": 0.2561,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Flat Lens",
+  "seconds": 8.4907,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Hidden Message",
+  "seconds": 11.6183,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Holographic Portrait",
+  "seconds": 10.211,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Vortex Beam",
+  "seconds": 0.5442,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Two Images, One Surface",
+  "seconds": 2.9626,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Sculpted Light",
+  "seconds": 14.3218,
+  "best of": 1
+ },
+ {
+  "operation": "demos.run: Structural Color",
+  "seconds": 0.5069,
+  "best of": 1
+ }
+]

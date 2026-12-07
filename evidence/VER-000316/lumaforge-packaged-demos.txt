@@ -1,0 +1,10 @@
+DEMO rainbow-signature PASSED in 0.1 s (tmp/zip29/demos/rainbow-signature)
+DEMO light-splitter PASSED in 0.2 s (tmp/zip29/demos/light-splitter)
+DEMO flat-lens PASSED in 8.7 s (tmp/zip29/demos/flat-lens)
+DEMO hidden-message PASSED in 12.0 s (tmp/zip29/demos/hidden-message)
+DEMO holographic-portrait PASSED in 8.8 s (tmp/zip29/demos/holographic-portrait)
+DEMO vortex-beam PASSED in 0.5 s (tmp/zip29/demos/vortex-beam)
+DEMO two-images-one-surface PASSED in 3.0 s (tmp/zip29/demos/two-images-one-surface)
+DEMO sculpted-light PASSED in 13.7 s (tmp/zip29/demos/sculpted-light)
+DEMO structural-color PASSED in 0.4 s (tmp/zip29/demos/structural-color)
+elapsed 47.85 s, max RSS 655116 kB

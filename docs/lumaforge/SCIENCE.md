@@ -231,6 +231,9 @@ Optics and ray tracing:
 - J. W. Goodman, *Introduction to Fourier Optics*, 3rd ed., Roberts and Company (2005): the
   diffraction scale behind the diffraction estimate; the angular spectrum, Fresnel and
   Fraunhofer propagation, gratings and zone plates of the Demo Studio.
+- D. G. Voelz, *Computational Fourier Optics: A MATLAB Tutorial*, SPIE Press (2011): the
+  sampling of the Fresnel transfer function and the single-transform method, and when each is
+  adequate (the engine's propagation checks).
 - K. Matsushima and T. Shimobaba, Band-limited angular spectrum method for numerical
   simulation of free-space propagation in far and near fields, *Optics Express* 17,
   19662-19673 (2009): the band limit of the angular spectrum method.

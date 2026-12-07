@@ -1,0 +1,12 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+2026-12-07 14:19:20.105 [info] application: Resonant 0.1.0 starting
+2026-12-07 14:19:20.105 [info] application: operating system: Fedora Linux 41 (Container Image) (x86_64)
+2026-12-07 14:19:20.105 [info] application: platform plugin: xcb
+2026-12-07 14:19:20.105 [info] application: dependencies: Qt 6.4.2, Eigen 3.4.0, nlohmann-json 3.11.3
+2026-12-07 14:19:20.106 [info] application: compute: CPU: 16 hardware threads. VOLK: version 3.1.2, kernels for 'avx2_64_mmx_orc'. CUDA: CUDA runtime 13.5; no NVIDIA driver (no error); no device.
+2026-12-07 14:19:20.378 [info] render: graphics initialized: OpenGL 4.5 (Core Profile) Mesa 25.0.7 / llvmpipe (LLVM 19.1.7, 256 bits) / Mesa
+2026-12-07 14:19:20.451 [info] project: loaded /root/RESONANT-Linux-x86_64-0.1.0/examples/acoustics/c-focused-planar-array.resonant
+2026-12-07 14:19:20.451 [error] demo: the demonstration 'demo-a-overview' is not ready to run: Not ready: 18 checks, 1 error, 0 warnings. output: the output folder is not writable.
+2026-12-07 14:19:20.451 [error] demo: before the run: output: the output folder is not writable
+2026-12-07 14:19:20.529 [info] render: graphics shut down
+demo: could not start (see the log)

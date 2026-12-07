@@ -1,10 +1,10 @@
 # WORK-000310: LumaForge Prompt 2 phase 8: integration and release
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-12-06-lumaforge-prompt-2-phase-8-int-req-chat-20261206-029.md
 **Requirements:** RES-LUMA-026, RES-LUMA-035, RES-LUMA-036, RES-LUMA-037, RES-LUMA-038, RES-LUMA-039
-**Evidence:** pending
+**Evidence:** VER-000316
 
 ## Scope
 
@@ -121,6 +121,56 @@ phase 8, §34): integration and release. It covers:
   `LumaFabrication.TheServiceSelectsAssessesReplicatesPreparesAndRecords`, which expected two
   feasibility views; the overlay is the third. The test now checks the overlay, and it passed
   when run alone.
+- t2 run 20261207T082255-2497099 (`--build`, `--jobs 6`): PASS. LumaForge model 82, diffractive
+  33, demos 16, GUI 45 (xvfb) and examples 8 (184 cases, all passed); layering and the audits.
+  core/unit was cached from 20261207T072651-2360827, and app/gui and app/gui-demos were
+  unchanged since 20261207T060346-2182175; nothing under `src/core` or `tests/core` changed.
+  Linked as **Test-Run:**.
+
+## Performance review and demonstration verification
+
+Measured through the automation transport (`lumaforge --serve` and the bundled Python client),
+on the development build. The machine was a 16-core Intel Core Ultra 7 255H with 30 GB, shared
+(load 2.4 to 4.3). The table is in the acceptance audit, §3. In summary:
+- interactive operations answer within half a second (the Playground 0.05 s, a design's preview
+  0.4 s);
+- full calculations take 1 to 6 s;
+- the demonstrations take up to 14 s each.
+
+Two problems were found and fixed (Decisions). `lumaforge --run-demo all` passed all nine
+demonstrations with every one of their 38 criteria met: 50.0 s, exit 0, at most 654 MB
+resident (audit §4).
+
+## Release run (ZIP)
+
+- The ZIP was built from the interim commit 408503bd, a committed tree in a separate worktree
+  (`/home/dev/Resonant-worktrees/lf-release29`, detached), by
+  `tools/release/build_linux_zip.sh --jobs 6`: `RESONANT-Linux-x86_64-0.1.0.zip`, 215.6 MB,
+  SHA-256 e182971f…c719 (the checksum verifies).
+- `validate_bundle.py`: 71 passed, 0 failed (2234.7 s). This includes `lumaforge --version`,
+  `--smoke-test` and the automation server with 111 operations.
+- The packaged `bin/lumaforge --run-demo all`: 9 of 9 passed, 38 criteria met, 47.9 s.
+- The package lane's clean-machine group (`tools/release/package_lane.sh clean-machine`, run
+  directly, not through `run_tests.py`):
+  - PASS on ubuntu:24.04 (bare and desktop: 32 of 32 RESONANT demonstrations);
+  - ubuntu:22.04 and debian:bookworm refused for their glibc, as they must;
+  - the Fedora 41 and 42 bare images PASS;
+  - the Fedora 41 and 42 desktop images FAIL at the RESONANT demonstrations, with "the output
+    folder is not writable".
+
+  The cause is `src/core/demo/DemoValidation.cpp` (a7689f5e, 2026-12-04). It judges the
+  output's nearest existing folder by its permission bits, and the Fedora images' `/root` is
+  0550, which root can write to. This is classified **EXPECTED / PRE-EXISTING**: it is outside
+  LumaForge, and this request changed nothing under `src/core`. It is recorded as
+  REQ-AUTO-20261207-001 (BUG, HIGH) for the RESONANT demonstrations' owner.
+- LumaForge on the same desktop images, offline (`--version`, `--smoke-test`,
+  `--run-demo all` under xvfb): ubuntu:24.04, fedora:41 and fedora:42 each passed 9 of 9 with
+  38 criteria.
+- Not published. The package lane's clean-machine group must pass on the exact ZIP first, and
+  publication also needs the owner's licensing decision and the LGPL sources.
+- The records are copied to the evidence: the validation JSON, the clean-machine summary, and the
+  LumaForge clean-image and packaged-demonstration logs. The performance JSON and the demo run
+  log are copied too.
 
 ## Regression impact and documentation
 
@@ -137,8 +187,12 @@ phase 8, §34): integration and release. It covers:
   - `PLAYGROUND.md` (the surface in 3D);
   - `README.md` (the page);
   - `docs/requirements/lumaforge.md` (phase 8 notes on RES-LUMA-026, -035 to -039);
-  - `docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md` (§7.2 as built, §9.1 phase 8);
+  - `SCIENCE.md` (Voelz, for the propagation's sampling checks);
+  - `docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md` (§7.2 as built, §7.6 the references
+    cited and why two planned ones are not, §9.1 phase 8);
   - `docs/audits/lumaforge-optical-engineering-acceptance.md` (new: the final audit).
+- Requests created: REQ-AUTO-20261207-001 (BUG), the Fedora demonstration refusal found by the
+  clean-machine group.
 
 ## Traceability
 
@@ -147,3 +201,4 @@ REQ-CHAT-20261206-029 -> RES-LUMA-026, RES-LUMA-035, RES-LUMA-036, RES-LUMA-037,
 ## Transitions
 
 - 2026-12-07T12:42:02.416326+00:00 created in active by agent-dev-20261206131719-ff86ad
+- 2026-12-07T14:28:22.239731+00:00 active -> completed by agent-dev-20261206131719-ff86ad

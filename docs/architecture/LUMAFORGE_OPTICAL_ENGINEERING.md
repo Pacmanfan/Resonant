@@ -811,6 +811,13 @@ specifications and measured results, and gives references:
 - Dammann & Görtler 1971;
 - Allen et al. 1992 (orbital angular momentum).
 
+*As built (phase 8, REQ-CHAT-20261206-029):* the documents cite the references their methods
+rest on. Saleh & Teich and Dammann & Görtler are not cited. Demonstration B's splitter is a
+binary phase grating with closed-form efficiencies, not an optimized Dammann design (arbitrary
+spot arrangements are the inverse design of demonstration H). The Gaussian and Laguerre-Gaussian
+beams follow Siegman and Allen et al. The audit maps §30 of the prompt to the documents
+(`docs/audits/lumaforge-optical-engineering-acceptance.md` §5).
+
 ## 8. Testing (prompt §29)
 
 | Prompt | Tests | Suite |
