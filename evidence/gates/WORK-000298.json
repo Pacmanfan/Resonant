@@ -1,0 +1,65 @@
+{
+ "work": "WORK-000298",
+ "runs": [
+  {
+   "at": "2026-12-07T03:47:13.157939+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000298",
+   "request": "2026-12-06-lumaforge-phase-8-integration--req-chat-20261206-020.md",
+   "request_id": "REQ-CHAT-20261206-020",
+   "request_fingerprint": "9759efee4a3035e96dda03be05fe0964debe86468d2435d04514179cb402f1f2",
+   "request_code_paths": [
+    "CMakeLists.txt",
+    "project.pro",
+    "proto/resonant/v1/lumaforge/lumaforge_service.proto",
+    "python/tests/test_automation_api.py",
+    "scripts/test_manifest.json",
+    "src/automation_api/Dispatcher.cpp",
+    "src/automation_api/Dispatcher.h",
+    "src/lumaforge/CMakeLists.txt",
+    "src/lumaforge/app/DocumentationWindow.cpp",
+    "src/lumaforge/app/ExampleGallery.cpp",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/LumaTheme.cpp",
+    "src/lumaforge/automation/LumaForgeAutomation.cpp",
+    "src/lumaforge/automation/LumaForgeAutomation.h",
+    "src/lumaforge/automation/lumaforge_automation.pro",
+    "src/lumaforge/main/lumaforge.pro",
+    "src/lumaforge/main/main.cpp",
+    "src/lumaforge/model/ExampleBuilder.cpp",
+    "src/lumaforge/model/ExampleBuilder.h",
+    "src/lumaforge/model/LumaDesign.cpp",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaForgeService.h",
+    "tests/CMakeLists.txt",
+    "tests/core/test_automation_api.cpp",
+    "tests/lumaforge/CMakeLists.txt",
+    "tests/lumaforge/lumaforge_tests.pro",
+    "tests/lumaforge/test_lumaforge_automation.cpp",
+    "tests/lumaforge/test_lumaforge_examples_gui.cpp",
+    "tests/lumaforge/test_lumaforge_fabrication_gui.cpp",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tools/check_layering.py",
+    "tools/release/README.txt",
+    "tools/release/launcher/lumaforge",
+    "tools/release/package.py",
+    "tools/release/validate_bundle.py"
+   ],
+   "test_runs": [
+    "20261206T221448-4180662"
+   ],
+   "evidence": [
+    "VER-000303"
+   ],
+   "head": "7fd7aa5a4814d14309d359290cf745d6f8014a24",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

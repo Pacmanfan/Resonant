@@ -1,0 +1,322 @@
+{
+ "format": "resonant.bundle-validation",
+ "version": 1,
+ "zip": "RESONANT-Linux-x86_64-0.1.0.zip",
+ "sha256": "4f7b11ffbe3a655cd9ffe203d7e43c2b89d21540f5b56a61b62e560010fee123",
+ "sizeBytes": 209260785,
+ "seconds": 2043.8,
+ "passed": 62,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "checksum",
+   "status": "PASS",
+   "detail": "SHA-256 4f7b11ffbe3a655c... (RESONANT-Linux-x86_64-0.1.0.sha256)"
+  },
+  {
+   "check": "sha256sum -c",
+   "status": "PASS",
+   "detail": "RESONANT-Linux-x86_64-0.1.0.zip: OK"
+  },
+  {
+   "check": "archive entries",
+   "status": "PASS",
+   "detail": "3261 entries in one folder RESONANT-Linux-x86_64-0.1.0"
+  },
+  {
+   "check": "no links in the archive",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "check": "extract with unzip",
+   "status": "PASS",
+   "detail": "into a folder with spaces (extracted here)"
+  },
+  {
+   "check": "executable resonant",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable resonant.sh",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable bin/resonant",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable bin/resonant-automation",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable python/runtime/bin/python3",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable lumaforge",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "executable bin/lumaforge",
+   "status": "PASS",
+   "detail": "executable after unzip"
+  },
+  {
+   "check": "no links or development files",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "check": "no private data or machine paths",
+   "status": "PASS",
+   "detail": "no home, repository or staging path, key or token"
+  },
+  {
+   "check": "ELF architecture",
+   "status": "PASS",
+   "detail": "155 ELF files, all ELF64 x86-64"
+  },
+  {
+   "check": "relative search paths",
+   "status": "PASS",
+   "detail": "every DT_RPATH is $ORIGIN-relative, no DT_RUNPATH"
+  },
+  {
+   "check": "dependencies resolve",
+   "status": "PASS",
+   "detail": "every non-system library is found in the package"
+  },
+  {
+   "check": "nothing from the development environment",
+   "status": "PASS",
+   "detail": "libraries outside the package are all system libraries of the policy"
+  },
+  {
+   "check": "Qt plugins",
+   "status": "PASS",
+   "detail": "16 plugins"
+  },
+  {
+   "check": "resources",
+   "status": "PASS",
+   "detail": "20 required files, native module _resonant.cpython-312-x86_64-linux-gnu.so, 120 example projects"
+  },
+  {
+   "check": "package file list",
+   "status": "PASS",
+   "detail": "2813 files match diagnostics/FILES.sha256"
+  },
+  {
+   "check": "help",
+   "status": "PASS",
+   "detail": "help: PASS: 148 topics, 149 pages, 1935 internal links, 56 images, 0 links to web sites, no remote resources; browser search: 'phased array' finds 5 topics"
+  },
+  {
+   "check": "licenses",
+   "status": "PASS",
+   "detail": "licenses: PASS: 61 components, every bundled library, plugin and Python package accounted for"
+  },
+  {
+   "check": "launcher --check-runtime",
+   "status": "PASS",
+   "detail": "PASS  Launcher: x86_64, glibc 2.39 (needs 2.38), every system library found, platform xcb;wayland; PASS  OpenGL: 4.5 core (llvmpipe (LLVM 20.1.2, 256 bits); Mesa); PASS  Python: <repo>/tmp/rv/extracted here/RESONANT-Linux-x86_64-0.1.0/python/runtime/bin/python3 3.12.3 (bundled), resonant API 1.0, NumPy 2.2.6; Result: 0 failed, 0 warning(s)"
+  },
+  {
+   "check": "--diagnostics report",
+   "status": "PASS",
+   "detail": "saved (134 lines); home shown as ~, environment values not shown"
+  },
+  {
+   "check": "help from the package (--check-help)",
+   "status": "PASS",
+   "detail": "sa 25.2.8-0ubuntu0.24.04.5 / llvmpipe (LLVM 20.1.2, 256 bits) / Mesa\n2026-12-06 21:39:52.392 [info] render: graphics shut down\nhelp: PASS; 148 topics from <repo>/tmp/rv/extracted here/RESONANT-Linux-x86_64-0.1.0/help; search 'array': 30 topics, first acoustics.arrays"
+  },
+  {
+   "check": "main window and viewport",
+   "status": "PASS",
+   "detail": "screenshot 329 KiB of examples/accounting/a-closed-collision.resonant"
+  },
+  {
+   "check": "every example project opens",
+   "status": "PASS",
+   "detail": "120 of 120 opened"
+  },
+  {
+   "check": "demonstration demo-a-overview",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-b-acoustic-focusing",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-c-passive-focusing",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-d-mechanical-resonance",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-e-rf-antennas",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-f-inverse-design",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-g-experimental-correlation",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-h-python-automation",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-i-electric-bell",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-j-energy-focusing-metamaterial",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-k-architected-matter",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-l-experiment-to-model",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-m-energy-ledger",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-n-resonant-pendulum",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-o-energy-harvester",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-p-adaptive-resonator",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-q-matter-that-reconfigures",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-r-computing-with-waves",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-s-material-that-changes-its-mind",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-t-programmable-physical-computer",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-u-cooperative-physical-network",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-v-living-wave-engine",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "demonstration demo-w-vibrational-matter-fabricator",
+   "status": "PASS",
+   "detail": "narration: No voice was asked for: the narration was shown on screen only."
+  },
+  {
+   "check": "essential operations (--check-essentials)",
+   "status": "PASS",
+   "detail": "essentials: 8 passed, 0 failed, 0 skipped"
+  },
+  {
+   "check": "Python, automation host and gRPC bridge",
+   "status": "PASS",
+   "detail": "bundled Python with NumPy 2.2.6; local socket and gRPC answer resonant.v1; sys.path inside the package"
+  },
+  {
+   "check": "lumaforge --version",
+   "status": "PASS",
+   "detail": "LumaForge 0.1.0 (RESONANT core 0.1.0)"
+  },
+  {
+   "check": "LumaForge starts on its own (--smoke-test)",
+   "status": "PASS",
+   "detail": "examples: <package>/share/lumaforge/examples; guide: <package>/share/lumaforge/docs; LUMAFORGE READY 0.1.0"
+  },
+  {
+   "check": "LumaForge automation server (--serve)",
+   "status": "PASS",
+   "detail": "55 operations; an example opened with its design calculated and checked against its expectation; socket removed on exit"
+  },
+  {
+   "check": "relocated, renamed, through a link",
+   "status": "PASS",
+   "detail": "renamed to 'Resonant renamed' in another folder, started through a symbolic link from another current directory"
+  },
+  {
+   "check": "resonant.sh",
+   "status": "PASS",
+   "detail": "the same checks through resonant.sh"
+  },
+  {
+   "check": "read-only package",
+   "status": "PASS",
+   "detail": "the checks and the main window work with every file and folder of the package read-only"
+  },
+  {
+   "check": "nothing written into the package",
+   "status": "PASS",
+   "detail": "no file added or changed by any run"
+  },
+  {
+   "check": "user data outside the package",
+   "status": "PASS",
+   "detail": "83 files written under the scratch HOME (.config/Resonant, .local/share/Resonant)"
+  },
+  {
+   "check": "extracted without permissions",
+   "status": "PASS",
+   "detail": "resonant: bin/resonant is not executable: extract the ZIP with a tool that keeps permissions (unzip, file-roller, ark)."
+  }
+ ]
+}

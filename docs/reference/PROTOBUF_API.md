@@ -27,6 +27,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [GeometryService](#geometryservice) (4 methods)
 - [JobService](#jobservice) (4 methods)
 - [LaboratoryService](#laboratoryservice) (24 methods)
+- [LumaForgeService](#lumaforgeservice) (5 methods)
 - [MaterialService](#materialservice) (6 methods)
 - [MaterialStateService](#materialstateservice) (12 methods)
 - [MatterFabricatorService](#matterfabricatorservice) (8 methods)
@@ -259,6 +260,18 @@ The experimental laboratory: studies linking experiments to models, imported dat
 | `SetLaboratoryStudy` | `SetLaboratoryStudyRequest` | `SetLaboratoryStudyResponse` | Adds or replaces a study; new model links get the content's current revision; one undo step. |
 | `StartCalibration` | `StartCalibrationRequest` | `StartCalibrationResponse` | Calibrates a model's physical parameters against datasets, as a job. |
 | `ValidateCalibration` | `ValidateCalibrationRequest` | `ValidateCalibrationResponse` | Validates a kept calibration on independent datasets; one undo step. |
+
+## LumaForgeService
+
+LumaForge's operations by name, grouped by the permission each needs (served by the LumaForge program).
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DescribeLumaForge` | `DescribeLumaForgeRequest` | `DescribeLumaForgeResponse` | The service: its version, every operation with the permission it needs and the RPC that runs it, and what the physics models. Needs no session. |
+| `ExecuteLumaForge` | `LumaForgeOperationRequest` | `LumaForgeOperationResponse` | A calculation (simulation.run, design.run, study.sweep, study.robustness, study.colour, fabrication.generate, examples.check). It runs to its end before the reply; it can take minutes at design or validation quality. Needs the execute permission. |
+| `FilesLumaForge` | `LumaForgeOperationRequest` | `LumaForgeOperationResponse` | An operation that reads or writes files (project.open, project.save, target.importImage, fabrication.export, and any operation given a path or a directory), within the folder the server allows. Needs the files permission. |
+| `ModifyLumaForge` | `LumaForgeOperationRequest` | `LumaForgeOperationResponse` | An operation that changes the open design (project.new, workflow.update, workflow.confirm, conditions.set, assembly.set, revisions.create, revisions.revert, examples.open, ...). Needs the modify permission. |
+| `ReadLumaForge` | `LumaForgeOperationRequest` | `LumaForgeOperationResponse` | A reading operation (project.get, workflow.status, scene.get, simulation.get, design.get, design.images without a path, examples.list, capabilities.get, ...). Changes nothing. |
 
 ## MaterialService
 
@@ -1693,6 +1706,21 @@ Deletes objects with their children, in one undoable step.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `catalog` | `google.protobuf.Struct` | Study kinds with their fields and references, nonlinear components with their laws, parameters, units, ranges and limitations, integration methods, what is not implemented. |
+
+### DescribeLumaForgeRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### DescribeLumaForgeResponse
+
+{"name": "LumaForge", "version", "apiVersion", "operations": [{"name", "access": "read" | "modify" | "execute" | "files", "method": the RPC that runs it}], "statement": the physics this version models}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `service` | `google.protobuf.Struct` |  |
 
 ### DescribePhysicalComputingRequest
 
@@ -4043,6 +4071,26 @@ Requests and responses of the laboratory (REQ-CHAT-20261126-023, RES-LAB-017). T
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `workflows` | repeated `WorkflowTemplate` |  |
+
+### LumaForgeOperationRequest
+
+`operation` is an operation's name ("project.new", "workflow.update", "simulation.run", ...); `arguments` its arguments as LumaForgeService takes them (SI units), e.g. {"stage": 1, "settings": {"kind": "text", "text": "LUMA"}}.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `operation` | `string` |  |
+| `arguments` | `google.protobuf.Struct` |  |
+
+### LumaForgeOperationResponse
+
+The operation's result as LumaForgeService returns it (an object, a list or a value), and the open project's state after it: {"id", "name", "path", "modified"} (empty without a project).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Value` |  |
+| `project` | `google.protobuf.Struct` |  |
 
 ### Material
 
