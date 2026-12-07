@@ -38,10 +38,29 @@ OpticGeometry opticGeometry(const LumaProject& project);
 // opticHeight (0 to 2 m), its thickness (0 to 0.2 m) and the trace seed (a whole number >= 1);
 // the design's objectives (LumaDesign): weightNcc, weightSsim, weightRmse and weightEfficiency
 // (0 to 10), smoothing (0 to 100), maxSlope (0 to 5), maxSag (0 to 0.1 m), floor (0 to 0.5) and
-// corrections (a whole number, 0 to 10); the curved projection surface's surfaceRadius (a
-// number, at least 1 cm either way).
+// corrections (a whole number, 0 to 10); the further illumination conditions (LumaConditions);
+// a custom material (below); the curved projection surface's surfaceRadius (a number, at least
+// 1 cm either way).
 Status validateDesignAdvanced(const DesignSettings& design);
 Status validateProjectionAdvanced(const ProjectionSettings& projection);
+
+// A material of the user's own (REQ-CHAT-20261206-019, RES-LUMA-010): design.material "custom"
+// with design.advanced.customMaterial = {"name", "index" (1.2 to 2.6), "absorption" (1/m, the
+// intensity coefficient at 550 nm)}; without it, n = 1.5 and no absorption. It becomes a
+// constant medium of the optical engine: one index at every wavelength (no dispersion in this
+// version) and k = alpha * 550 nm / (4 pi).
+inline constexpr const char* kCustomMaterial = "custom";
+struct CustomMaterial {
+    std::string name = "Custom material";
+    double index = 1.5;
+    double absorption = 0.0;  // 1/m
+    double extinction() const;
+    nlohmann::json medium() const;  // the engine scene's medium declaration
+};
+Result<CustomMaterial> customMaterial(const nlohmann::json& definition);
+// The optic's medium (the catalogue's, or the custom one) and the media a scene must declare.
+Result<resonant::optics::OpticalMedium> projectMedium(const LumaProject& project);
+nlohmann::json projectMedia(const LumaProject& project);
 
 // Whether the optic is a mirror (a reflective projection or architecture).
 bool isReflective(const LumaProject& project);

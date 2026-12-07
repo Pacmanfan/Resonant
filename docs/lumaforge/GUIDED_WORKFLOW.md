@@ -85,11 +85,14 @@ surface.
 
 - **Material**: transparent materials for refractive optics (PMMA, polycarbonate, N-BK7,
   fused silica, borosilicate glass, sapphire, water) and metals for mirrors (aluminium,
-  stainless steel, gold), each from the optical engine's catalogue with its source.
+  stainless steel, gold), each from the optical engine's catalogue with its source; or **Your
+  own material**, by its refractive index and absorption (no dispersion).
 - **Design goal**: balanced, best image, best brightness or simplest object.
 - Advanced: choose the optical object yourself, and set the optic's width, its height (**As the
   image** follows the target's proportions; a square plate for a wide word gathers more light
-  and can spread it more evenly) and the thickness of the blank.
+  and can spread it more evenly) and the thickness of the blank. With sunlight, **Also show a
+  second picture when the sun is at another angle**: one optic designed for two sun angles,
+  each showing its own word ([Advanced functions](ADVANCED.md)).
 
 ## 5. Calculate and preview
 

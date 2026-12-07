@@ -51,6 +51,7 @@
     <addaction name="actionCancelSimulation"/>
     <addaction name="separator"/>
     <addaction name="actionScene"/>
+    <addaction name="actionExperiments"/>
    </widget>
    <widget class="QMenu" name="helpMenu">
     <property name="title"><string>&amp;Help</string></property>
@@ -68,6 +69,7 @@
   <widget class="QStatusBar" name="statusBar"/>
   <action name="actionSimulate"><property name="text"><string>&amp;Simulate the Light</string></property><property name="shortcut"><string>Ctrl+R</string></property><property name="toolTip"><string>Trace the light through the optic with the optical engine</string></property></action>
   <action name="actionCancelSimulation"><property name="text"><string>&amp;Cancel Simulation</string></property></action>
+  <action name="actionExperiments"><property name="text"><string>&amp;Experiment Workspace...</string></property><property name="shortcut"><string>Ctrl+E</string></property><property name="toolTip"><string>Sweeps, robustness and colour studies of the designed optic</string></property></action>
   <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+3</string></property></action>
   <action name="actionNew"><property name="text"><string>&amp;New Design</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>&amp;Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>

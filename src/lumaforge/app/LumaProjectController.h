@@ -5,6 +5,7 @@
 
 #include "LumaDesign.h"
 #include "LumaForgeService.h"
+#include "LumaStudies.h"
 #include "SimulationRecord.h"
 #include "TargetPipeline.h"
 
@@ -95,6 +96,19 @@ public:
     // The open project's processed target (RES-LUMA-009) for the preview and the assessment,
     // computed by the model (TargetPipeline) when the target, its file or the projection's size
     // changed since the last call. Null when there is no target; `targetProblem` says why.
+    // Studies of the designed optic (LumaStudies), one at a time in the background on a copy of
+    // the project: kind sweep {parameter, values | materials, quality}, robustness {quality} or
+    // colour {quality}. The newest result of each kind stays until the project is replaced.
+    bool startStudy(const QString& kind, const nlohmann::json& arguments = nlohmann::json::object());
+    void cancelStudy();
+    bool studyRunning() const { return studyRunning_; }
+    bool waitForStudy(int milliseconds);
+    const SweepResult* sweepResult() const { return sweep_.get(); }
+    const RobustnessResult* robustnessResult() const { return robustness_.get(); }
+    const ColourStudy* colourResult() const { return colour_.get(); }
+    // Keeps the newest study of `kind` in the project's history; its entry, or null.
+    nlohmann::json recordStudy(const QString& kind);
+
     const ProcessedTarget* processedTarget();
     QString targetProblem() const { return targetProblem_; }
 
@@ -111,6 +125,9 @@ signals:
     void designProgress(double fraction, const QString& stage);
     void designFinished(bool ok, const QString& message);
     void designRoundReady();
+    void studyStarted(const QString& kind);
+    void studyProgress(double fraction, const QString& stage);
+    void studyFinished(const QString& kind, bool ok, const QString& message);
 
 private:
     void onJob(const resonant::JobInfo& info);
@@ -139,6 +156,14 @@ private:
     QString designStage_;
     QElapsedTimer designTimer_;
     std::unique_ptr<DesignRoundPreview> designPreview_;
+    std::shared_ptr<class StudyJob> studyJob_;
+    resonant::Id studyJobId_;
+    std::string studyProject_;
+    QString studyKind_;
+    bool studyRunning_ = false;
+    std::unique_ptr<SweepResult> sweep_;
+    std::unique_ptr<RobustnessResult> robustness_;
+    std::unique_ptr<ColourStudy> colour_;
     std::string targetKey_;
     std::unique_ptr<ProcessedTarget> target_;
     QString targetProblem_;

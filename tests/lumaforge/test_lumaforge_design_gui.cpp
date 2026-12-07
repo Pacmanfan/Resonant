@@ -230,8 +230,9 @@ TEST_F(LumaForgeDesignGui, TheAdvancedObjectivesFollowTheGoalUntilChangedAndCanB
     QApplication::processEvents();
     Ui::CalculateStagePage& ui = w.ui();
     EXPECT_TRUE(ui.advancedBody->isVisible());
-    EXPECT_EQ(ui.methodCombo->count(), 1);
-    EXPECT_EQ(ui.methodCombo->currentData().toString(), QStringLiteral("transport"));
+    EXPECT_EQ(ui.methodCombo->count(), 2);
+    EXPECT_EQ(ui.methodCombo->currentData().toString(), QStringLiteral("transport"));  // one light
+    EXPECT_FALSE(ui.methodCombo->isEnabled()) << "the method follows the design, it is shown, not chosen";
     EXPECT_FALSE(ui.resetWeightsButton->isEnabled());
     EXPECT_EQ(ui.correctionsSpin->value(), 1);  // preview's rounds
 

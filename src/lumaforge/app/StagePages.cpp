@@ -13,6 +13,7 @@
 #include "LumaProject.h"
 #include "LumaProjectController.h"
 #include "DesignFeasibility.h"
+#include "LumaConditions.h"
 #include "LumaDesign.h"
 #include "LumaFabrication.h"
 #include "LumaScene.h"
@@ -748,6 +749,55 @@ DesignStagePage::DesignStagePage(LumaProjectController* controller, QWidget* par
     ui_->opticHeightSpin->setSpecialValueText(QStringLiteral("As the image"));
     ui_->thicknessSpin->setRange(0.5, 200.0);
     ui_->thicknessSpin->setSingleStep(0.5);
+
+    // A material of your own (shown when "Your own material" is chosen).
+    auto applyCustom = [this] {
+        if (loading_ || !this->controller()->hasProject())
+            return;
+        json advanced = this->controller()->project().design.advanced;
+        json m = advanced.value("customMaterial", json::object());
+        m["index"] = ui_->customIndexSpin->value();
+        m["absorption"] = ui_->customAbsorptionSpin->value();
+        if (!m.contains("name"))
+            m["name"] = "Your own material";
+        advanced["customMaterial"] = m;
+        applySettings({{"advanced", advanced}});
+    };
+    connect(ui_->customIndexSpin, &QDoubleSpinBox::valueChanged, this, applyCustom);
+    connect(ui_->customAbsorptionSpin, &QDoubleSpinBox::valueChanged, this, applyCustom);
+
+    // A second light condition (multi-condition design, sunlight): the sun's angle and a word.
+    setLumaRole(ui_->conditionNoteLabel, "caption");
+    connect(ui_->conditionCheck, &QCheckBox::toggled, this, [this](bool on) {
+        for (QWidget* w : std::initializer_list<QWidget*>{ui_->conditionAngleLabel, ui_->conditionAngleSpin, ui_->conditionTextLabel, ui_->conditionTextEdit})
+            w->setVisible(on);
+        applyCondition();
+    });
+    connect(ui_->conditionAngleSpin, &QDoubleSpinBox::valueChanged, this, [this] { applyCondition(); });
+    connect(ui_->conditionTextEdit, &QLineEdit::editingFinished, this, [this] { applyCondition(); });
+}
+
+void DesignStagePage::applyCondition()
+{
+    if (loading_ || !this->controller()->hasProject())
+        return;
+    json advanced = this->controller()->project().design.advanced;
+    const QString word = ui_->conditionTextEdit->text().trimmed();
+    if (!ui_->conditionCheck->isChecked()) {
+        if (!advanced.contains("conditions"))
+            return;
+        advanced.erase("conditions");
+    } else {
+        if (word.isEmpty()) {
+            ui_->conditionNoteLabel->setText(QStringLiteral("Type the word the second sun angle should show."));
+            return;
+        }
+        const double degrees = ui_->conditionAngleSpin->value();
+        IlluminationConditionSettings c = textCondition("second-light", word.toStdString(), degrees * M_PI / 180.0);
+        c.name = QStringLiteral("The sun at %1°").arg(degrees, 0, 'f', 1).toStdString();
+        advanced["conditions"] = json::array({c.toJson()});
+    }
+    applySettings({{"advanced", advanced}});
 }
 
 void DesignStagePage::applyGeometry(const char* key, double metres)
@@ -798,6 +848,41 @@ void DesignStagePage::load(const LumaProject& project, const QString&)
                                                         "proportions.")
                                              .arg(geometry.height * 1000.0, 0, 'f', 1));
     }
+    // Your own material.
+    const bool custom = project.design.material == kCustomMaterial;
+    for (QWidget* w : std::initializer_list<QWidget*>{ui_->customIndexLabel, ui_->customIndexSpin, ui_->customAbsorptionLabel, ui_->customAbsorptionSpin})
+        w->setVisible(custom);
+    if (custom) {
+        const QSignalBlocker b1(ui_->customIndexSpin), b2(ui_->customAbsorptionSpin);
+        const auto m = customMaterial(project.design.advanced.value("customMaterial", json::object()));
+        ui_->customIndexSpin->setValue(m ? m.value().index : 1.5);
+        ui_->customAbsorptionSpin->setValue(m ? m.value().absorption : 0.0);
+    }
+    // The second light condition.
+    {
+        const bool sun = project.light.preset == "sunlight";
+        const std::vector<IlluminationConditionSettings> extra = extraConditions(project);
+        const QSignalBlocker b1(ui_->conditionCheck), b2(ui_->conditionAngleSpin), b3(ui_->conditionTextEdit);
+        ui_->conditionCheck->setEnabled(sun || !extra.empty());
+        // Checked but no word typed yet: the condition is still being entered.
+        const bool pending = sun && extra.empty() && ui_->conditionCheck->isChecked() && ui_->conditionTextEdit->text().trimmed().isEmpty();
+        ui_->conditionCheck->setChecked(!extra.empty() || pending);
+        const bool on = !extra.empty();
+        for (QWidget* w : std::initializer_list<QWidget*>{ui_->conditionAngleLabel, ui_->conditionAngleSpin, ui_->conditionTextLabel, ui_->conditionTextEdit})
+            w->setVisible(on || ui_->conditionCheck->isChecked());
+        if (on) {
+            ui_->conditionAngleSpin->setValue(extra.front().light.value("tilt", 0.0) * 180.0 / M_PI);
+            ui_->conditionTextEdit->setText(QString::fromStdString(extra.front().target.text));
+        } else if (ui_->conditionAngleSpin->value() == 0.0) {
+            ui_->conditionAngleSpin->setValue(project.light.parameters.value("tilt", 0.0) * 180.0 / M_PI - 20.0);
+        }
+        ui_->conditionNoteLabel->setText(
+            !sun && extra.empty()
+                ? QStringLiteral("A second picture under another sun angle needs sunlight (step 2).")
+                : on ? QStringLiteral("One optic, two pictures: the optic's aperture is shared, so each picture is dimmer and coarser than a "
+                                      "design for one light. Calculate shows each picture under its own light.")
+                     : QStringLiteral("One optic can show a different picture when the sun is at another angle."));
+    }
     loading_ = false;
 }
 
@@ -839,8 +924,11 @@ CalculateStagePage::CalculateStagePage(LumaProjectController* controller, QWidge
     for (const DesignMethod* m : designMethods())
         ui_->methodCombo->addItem(text(m->name()), text(m->id()));
     ui_->methodDetailLabel->setText(designMethods().empty() ? QString() : text(designMethods().front()->description()));
-    ui_->methodCombo->setToolTip(QStringLiteral("This version has one inverse-design method; others plug into the same interface and are judged "
-                                                "by the same forward simulation."));
+    // The method follows the problem (one light: optimal transport; several: the multi-condition
+    // design), so the list shows which one this design uses rather than offering a choice.
+    ui_->methodCombo->setEnabled(false);
+    ui_->methodCombo->setToolTip(QStringLiteral("The method follows your design: one light uses optimal transport, several lights (step 4's "
+                                                "Advanced section) the multi-condition design. Each is judged by the same forward simulation."));
     for (QDoubleSpinBox* spin : {ui_->weightNccSpin, ui_->weightSsimSpin, ui_->weightRmseSpin, ui_->weightEfficiencySpin}) {
         spin->setRange(0.0, 10.0);
         spin->setDecimals(2);
@@ -1186,6 +1274,10 @@ void CalculateStagePage::load(const LumaProject& project, const QString&)
     ui_->availabilityLabel->setText(!available ? QStringLiteral("This version of LumaForge cannot calculate the optical design.")
                                                : QStringLiteral("Complete the first four steps to calculate the design."));
     loadObjectives(project);
+    const QString method = hasConditions(project) ? QStringLiteral("multi-condition") : QStringLiteral("transport");
+    selectCombo(ui_->methodCombo, method.toStdString());
+    if (const DesignMethod* m = findDesignMethod(method.toStdString()))
+        ui_->methodDetailLabel->setText(text(m->description()));
     showDesign(project);
     showDesignState();
     auto built = buildScene(project);

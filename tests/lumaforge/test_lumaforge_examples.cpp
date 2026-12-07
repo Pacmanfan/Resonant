@@ -9,7 +9,9 @@
 #include "ExampleCatalog.h"
 #include "DesignWorkflow.h"
 #include "LumaAnalysis.h"
+#include "LumaConditions.h"
 #include "LumaDesign.h"
+#include "LumaStudies.h"
 #include "LumaPackage.h"
 #include "SimulationRecord.h"
 
@@ -62,10 +64,11 @@ std::string readFile(const fs::path& p)
     return s.str();
 }
 
-// The examples the library must hold finished (the five the specification requires, and the
-// eighth); LumaExampleRebuild has one rebuild test for each.
-const std::vector<std::string> kFinished = {"light-writes-a-word",    "a-picture-made-of-light",  "the-solar-signature",
-                                            "laser-light-sculptor",   "the-reflective-signature", "many-places-at-once"};
+// The examples the library must hold finished (the five the specification requires, the sixth,
+// seventh and eighth); LumaExampleRebuild has one rebuild test for each.
+const std::vector<std::string> kFinished = {"light-writes-a-word",      "a-picture-made-of-light", "the-solar-signature",
+                                            "laser-light-sculptor",     "the-reflective-signature", "many-places-at-once",
+                                            "one-object-two-images",    "chromatic-light"};
 
 std::string joined(const std::vector<std::string>& lines)
 {
@@ -292,6 +295,64 @@ TEST(LumaExampleLibrary, TheSpotsExampleSharesTheLightAsAsked)
     EXPECT_GT(d->value("analysis", json::object()).value("inSpots", 0.0), 0.8) << "the low floor keeps the light on the spots";
 }
 
+TEST(LumaExampleLibrary, TheTwoImagesExampleShowsEachPictureUnderItsOwnLight)
+{
+    const ExampleCatalog catalog = library();
+    auto copy = openExampleCopy(catalog, "one-object-two-images");
+    ASSERT_TRUE(copy) << copy.message();
+    const LumaProject& p = copy.value().project;
+    ASSERT_TRUE(hasConditions(p));
+    const json* d = latestDesign(p);
+    ASSERT_NE(d, nullptr);
+    EXPECT_TRUE(designCurrent(p, *d));
+    EXPECT_EQ(d->value("method", std::string()), "multi-condition");
+    const json conditions = d->value("conditions", json::array());
+    ASSERT_EQ(conditions.size(), 2u);
+    for (std::size_t k = 0; k < 2; ++k) {
+        SCOPED_TRACE(k);
+        const json against = conditions[k].value("nccAgainst", json::array());
+        ASSERT_EQ(against.size(), 2u);
+        // Each picture is its own target's, not the other's.
+        EXPECT_GT(conditions[k].value("ncc", 0.0), 0.75);
+        EXPECT_GT(against[k].get<double>() - against[1 - k].get<double>(), 0.5);
+        EXPECT_GT(conditions[k].value("efficiency", 0.0), 0.3);
+        // The second light's pictures are kept in the project.
+        auto images = designImages(p, *d, int(k));
+        ASSERT_TRUE(images) << images.message();
+    }
+    bool separation = false;
+    for (const json& l : d->value("analysis", json::object()).value("lines", json::array()))
+        if (l.value("id", std::string()) == "separation")
+            separation = l.value("value", 0.0) > 0.5;
+    EXPECT_TRUE(separation);
+}
+
+TEST(LumaExampleLibrary, TheChromaticExampleKeepsItsColourAnalysis)
+{
+    const ExampleCatalog catalog = library();
+    auto copy = openExampleCopy(catalog, "chromatic-light");
+    ASSERT_TRUE(copy) << copy.message();
+    const LumaProject& p = copy.value().project;
+    EXPECT_EQ(p.design.material, "polycarbonate");
+    const json* study = nullptr;
+    for (const json& h : p.history)
+        if (h.value("kind", std::string()) == "study" && h.value("study", std::string()) == "colour")
+            study = &h;
+    ASSERT_NE(study, nullptr);
+    const json channels = study->value("channels", json::array());
+    ASSERT_EQ(channels.size(), 3u);
+    // Polycarbonate bends blue more than red: the blue ring is the larger, by millimetres.
+    EXPECT_GT(channels[2].value("index", 0.0), channels[0].value("index", 0.0) + 0.02);
+    EXPECT_GT(channels[2].value("scale", 0.0), channels[0].value("scale", 0.0));
+    EXPECT_GT(study->value("lateralColour", 0.0), 0.001);
+    EXPECT_LT(study->value("abbe", 0.0), 35.0);
+    // The kept study is the analysis of this design: traced again, it gives the same numbers.
+    auto again = colourAnalysis(p);
+    ASSERT_TRUE(again) << again.message();
+    EXPECT_NEAR(again.value().chromatic.lateralColour, study->value("lateralColour", 0.0), 1e-9);
+    EXPECT_NE(p.notes.find("The colours, as calculated"), std::string::npos);
+}
+
 TEST(LumaAnalysis, SpotSharesCountTheLightAroundEachSpot)
 {
     // Two spots on a 1 x 1 m grid of 10 x 10 cells: one cell lit at each, 1 : 3, and a faint glow.
@@ -320,3 +381,5 @@ TEST(LumaExampleRebuild, TheSolarSignature) { checkRebuild("the-solar-signature"
 TEST(LumaExampleRebuild, LaserLightSculptor) { checkRebuild("laser-light-sculptor"); }
 TEST(LumaExampleRebuild, TheReflectiveSignature) { checkRebuild("the-reflective-signature"); }
 TEST(LumaExampleRebuild, ManyPlacesAtOnce) { checkRebuild("many-places-at-once"); }
+TEST(LumaExampleRebuild, OneObjectTwoImages) { checkRebuild("one-object-two-images"); }
+TEST(LumaExampleRebuild, ChromaticLight) { checkRebuild("chromatic-light"); }

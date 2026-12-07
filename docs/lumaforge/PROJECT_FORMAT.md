@@ -65,7 +65,13 @@ you choose; the project keeps their record and report.
   replace the goal's: `weightNcc`, `weightSsim`, `weightRmse`, `weightEfficiency` (0 to 10),
   `smoothing` (0 to 100), `maxSlope` (a slope, 0 to 5; 0 none), `maxSag` (m, reported against),
   `floor` (the target's floor, 0 to 0.5 of its peak) and `corrections` (rounds after the
-  first, 0 to 10); `projection.advanced` may hold a curved surface's `surfaceRadius` (m).
+  first, 0 to 10); `conditions` (up to three further light conditions for one optic: `{"id",
+  "name", "light": {preset parameters, SI}, "target": {"kind": "text" | "pattern" | "custom",
+  ...}, "weight"}`) and `conditionWeight` (the project's own light's weight); and with the
+  material `custom`, `customMaterial` (`{"name", "index", "absorption"}`: the refractive index,
+  1.2 to 2.6, and the absorption per metre at 550 nm). `light.sources` lists further lights,
+  each `{"preset", "parameters"}`, simulated with the first. `projection.advanced` may hold a
+  curved surface's `surfaceRadius` (m).
 - `assembly` is empty until a design exists (the optic is then the unshaped blank), or the
   optical assembly: `{"id", "name", "components": [{"id", "name", "kind", "material",
   "position", "axis", "up", "width", "height", "thickness", "front", "back", ...}]}`, the
@@ -92,7 +98,14 @@ you choose; the project keeps their record and report.
   the suggestions and the limitations. The newest design keeps `designs/<id>/target.f64`,
   `predicted.f64`, `validated.f64` (W/m²), `difference.f64` and `heights.f64` (m), little-endian
   doubles, and `designs/<id>/report.json` (the inverse solver's report); older designs keep
-  their record without the files. The designed optic itself is the project's `assembly`.
+  their record without the files. The designed optic itself is the project's `assembly`. A
+  multi-condition design (`method` `multi-condition`) also lists `conditions`: each light's
+  `id`, `name`, `weight`, `share` of the aperture, `ncc`, `ssim`, `efficiency`, `ownFraction`
+  and `nccAgainst` (its picture against every light's target), with the further lights'
+  `condition-<k>-target.f64` and `condition-<k>-validated.f64`.
+- `history` also keeps the studies you kept from the experiment workspace: `{"kind": "study",
+  "study": "sweep" | "robustness" | "colour", "id", "createdUtc", ...}` with the study's numbers
+  (no pictures).
 - `fabrication.workflow` is `none`, `negative-mold` or `positive-master`;
   `fabrication.advanced` holds the fabrication options you changed, by the fabrication
   subsystem's names, in SI units (`subdivisions`, `shrinkage`, `moldWall`, `moldBase`,

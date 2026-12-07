@@ -1,5 +1,7 @@
 #include "LumaScene.h"
 
+#include "LumaConditions.h"
+
 #include "ChoiceCatalog.h"
 
 #include "laboratory/Sha256.h"
@@ -24,6 +26,8 @@ double advancedNumber(const json& advanced, const char* key, double fallback)
 
 std::string materialName(const std::string& id)
 {
+    if (id == kCustomMaterial)
+        return "your own material";
     for (const auto& m : optics::referenceOpticalMaterials())
         if (m.id == id)
             return m.name;
@@ -84,7 +88,67 @@ Status validateDesignAdvanced(const DesignSettings& design)
         return s;
     if (const auto it = a.find("corrections"); it != a.end() && (!it->is_number_integer() || it->get<std::int64_t>() < 0 || it->get<std::int64_t>() > 10))
         return Status::failure("design.advanced.corrections: a whole number of correction rounds from 0 to 10");
+    if (Status s = check("conditionWeight", 0.0999, 10.0, "the project's own light condition's weight from 0.1 to 10"); !s)
+        return s;
+    // Further illumination conditions (multi-condition design, LumaConditions).
+    if (const auto it = a.find("conditions"); it != a.end())
+        if (Status s = validateConditions(*it); !s)
+            return s;
+    // A material of the user's own (material "custom").
+    if (const auto it = a.find("customMaterial"); it != a.end())
+        if (auto m = customMaterial(*it); !m)
+            return Status::failure(m.message());
     return Status::success();
+}
+
+Result<CustomMaterial> customMaterial(const json& j)
+{
+    using R = Result<CustomMaterial>;
+    if (!j.is_object())
+        return R::failure("design.advanced.customMaterial: {\"name\", \"index\", \"absorption\"}");
+    CustomMaterial m;
+    m.name = j.value("name", std::string("Custom material"));
+    if (m.name.empty() || m.name.size() > 80)
+        m.name = "Custom material";
+    const json index = j.value("index", json(1.5)), absorption = j.value("absorption", json(0.0));
+    if (!index.is_number() || !(index.get<double>() >= 1.2 && index.get<double>() <= 2.6))
+        return R::failure("design.advanced.customMaterial.index: a refractive index from 1.2 to 2.6");
+    if (!absorption.is_number() || !(absorption.get<double>() >= 0.0 && absorption.get<double>() <= 1000.0))
+        return R::failure("design.advanced.customMaterial.absorption: an absorption coefficient from 0 to 1000 per metre");
+    m.index = index.get<double>();
+    m.absorption = absorption.get<double>();
+    return m;
+}
+
+double CustomMaterial::extinction() const
+{
+    // k = alpha lambda / (4 pi) at 550 nm: the absorption is given at that wavelength.
+    return absorption * 550e-9 / (4.0 * M_PI);
+}
+
+json CustomMaterial::medium() const
+{
+    return {{"id", kCustomMaterial}, {"name", name}, {"n", index}, {"k", extinction()}};
+}
+
+Result<optics::OpticalMedium> projectMedium(const LumaProject& project)
+{
+    if (project.design.material == kCustomMaterial) {
+        auto m = customMaterial(project.design.advanced.value("customMaterial", json::object()));
+        if (!m)
+            return Result<optics::OpticalMedium>::failure(m.message());
+        return optics::OpticalMedium::constant(kCustomMaterial, m.value().index, m.value().extinction());
+    }
+    return optics::OpticalMedium::fromReference(project.design.material);
+}
+
+json projectMedia(const LumaProject& project)
+{
+    json media = json::array();
+    if (project.design.material == kCustomMaterial)
+        if (auto m = customMaterial(project.design.advanced.value("customMaterial", json::object())))
+            media.push_back(m.value().medium());
+    return media;
 }
 
 Status validateProjectionAdvanced(const ProjectionSettings& projection)
@@ -175,8 +239,8 @@ Result<ScreenFrame> screenFrame(const LumaProject& project)
     s.width = 1.5 * s.imageWidth;
     s.height = 1.5 * s.imageHeight;
     if (p.preset == "custom-surface")
-        return R::failure("a custom 3D projection surface needs an imported mesh, which this version cannot import yet (planned for "
-                          "phase 7); choose a flat or curved surface");
+        return R::failure("a custom 3D projection surface needs an imported mesh, which this version cannot import yet (planned for a "
+                          "later version); choose a flat or curved surface");
     if (isReflective(project)) {
         s.center = Vec3(0, p.distance, 0);
         s.normal = Vec3(0, -1, 0);
@@ -252,8 +316,23 @@ Result<BuiltScene> buildScene(const LumaProject& project, const SceneOptions& op
     s.id = project.info.id.empty() ? std::string("lumaforge") : project.info.id;
     s.name = project.info.name;
     s.ambient = "air";
+    s.media = projectMedia(project);  // a custom material's constant medium
     b.assembly.addTo(s);
     s.sources.push_back(source.take());
+    // Further lights shine together with the first (the design is calculated for the first).
+    int extra = 0;
+    for (const json& more : project.light.sources) {
+        auto settings = lightFromJson(more, LightSettings{});
+        if (!settings)
+            return R::failure("light.sources[" + std::to_string(extra) + "]: " + settings.message());
+        auto further = buildSource(settings.value(), b.aperture);
+        if (!further)
+            return R::failure("light.sources[" + std::to_string(extra) + "]: " + further.message());
+        ++extra;
+        optics::OpticalSource src = further.take();
+        src.id = "light-" + std::to_string(extra + 1);
+        s.sources.push_back(src);
+    }
 
     optics::OpticalTarget t;
     t.id = "screen";
@@ -281,6 +360,11 @@ Result<BuiltScene> buildScene(const LumaProject& project, const SceneOptions& op
                               : "The optic is an unshaped flat blank of " + materialName(optic.material) +
                                     ": no design has been calculated, so this shows the light before a design.");
     b.notes.push_back("The light: " + s.sources.front().model() + ".");
+    for (std::size_t k = 1; k < s.sources.size(); ++k)
+        b.notes.push_back("With it, light " + std::to_string(k + 1) + ": " + s.sources[k].model() + ".");
+    if (project.design.material == kCustomMaterial)
+        b.notes.push_back("The optic's material is your own: one refractive index at every wavelength (no dispersion), its absorption "
+                          "given at 550 nm.");
     if (const LightPreset* lp = findLightPreset(project.light.preset))
         b.notes.push_back(lp->assumptions);
     return b;

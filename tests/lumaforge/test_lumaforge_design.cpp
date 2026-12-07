@@ -515,8 +515,9 @@ TEST(LumaDesign, TheServiceDesignsAndServesTheResultsAndThePackageKeepsThem)
     const json f = ok(service.call("design.feasibility"));
     EXPECT_TRUE(f.value("canCalculate", false)) << f.dump(1);
     const json methods = ok(service.call("design.methods"));
-    ASSERT_EQ(methods["methods"].size(), 1u);
+    ASSERT_EQ(methods["methods"].size(), 2u);
     EXPECT_EQ(methods["methods"][0].value("id", std::string()), "transport");
+    EXPECT_EQ(methods["methods"][1].value("id", std::string()), "multi-condition");  // phase 7
     EXPECT_TRUE(methods["objectives"].contains("weightNcc"));
     EXPECT_TRUE(ok(service.call("design.list")).empty());
     EXPECT_EQ(service.call("design.get")["error"].value("code", std::string()), "not-found");

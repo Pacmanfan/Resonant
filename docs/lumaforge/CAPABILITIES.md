@@ -14,8 +14,13 @@ table is in **Help > About LumaForge**.
 | Absorption and transmission | Modelled | Beer-Lambert absorption inside materials |
 | Extended sources | Modelled | Sources with a size and an angular spread (the sun's disc, an LED) |
 | Wavelength-dependent materials | Modelled | Dispersion from published data |
+| Custom materials | Modelled | Your own refractive index and absorption, as a constant medium (no dispersion) |
+| Several light sources | Modelled | Further lights shine with the first; the design is made for the first |
+| Chromatic analysis | Modelled | The designed optic traced at red, green and blue and under white light |
+| Multi-condition design | Modelled | One surface for up to four lights, each picture checked by its own simulation |
+| Robustness analysis | Modelled | The optic traced with its light, placement, manufacture and material a little off |
 | Polarization | Recorded only | Kept with a source; not transported through the system |
-| Diffraction | Not modelled | A future wave-optics capability |
+| Diffraction | Not modelled | A future wave-optics capability; the experiment workspace estimates its blur |
 | Interference | Not modelled | A future wave-optics capability |
 | Coherence effects | Not modelled | No speckle or laser coherence |
 | Thermal effects | Not modelled | A future coupled-physics capability |

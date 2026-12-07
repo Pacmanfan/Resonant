@@ -15,7 +15,7 @@ own window, projects, examples and settings, and it starts without the RESONANT 
 
 LumaForge 0.1.0 designs, simulates and prepares for making:
 
-- the home screen, the guided design workspace and the example library: six finished designs,
+- the home screen, the guided design workspace and the example library: eight finished designs,
   each made by LumaForge from a recipe, opened as your own copy on its result, and checked by
   the tests against its versioned metrics ([The example library](EXAMPLES.md));
 - the six design steps with their presets, explanations and Advanced sections;
@@ -39,14 +39,22 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
 - the physical object: a direct negative mold or a positive master with its mold box, derived
   from the optic, checked (closed, manifold, no self-intersections, the optical faces traced
   against the design) and exported as STL, OBJ, PLY, 3MF or STEP with a fabrication report;
+- one optic for several lights: a second sun angle with its own picture, designed together by
+  the optical engine's multi-condition design and checked under each light
+  ([Advanced functions](ADVANCED.md));
+- the experiment workspace: sweeps of the designed optic (distance, sun angle, laser colour,
+  material) with the pictures side by side, the robustness analysis, the colour analysis and
+  the light models with a diffraction estimate ([Advanced functions](ADVANCED.md));
+- a material of your own (refractive index and absorption) and further lights in a scene;
 - projects: new, open, save, save as a folder, duplicate, rename, notes, revisions and recent
-  projects; each simulation and each export is kept in the project;
+  projects; each simulation, each export and each kept study is kept in the project;
 - preferences and this guide.
 
 It designs one shaped surface aimed at a flat surface; refractive designs need parallel light
 (sunlight, a laser or a collimated beam), mirrors also work with a lamp. Designs for several
-lights or colours at once, curved projection surfaces and optics of two shaped faces come in
-the next versions (the plan is in
+lights are made by sharing the optic's aperture (each light's picture is formed by its own
+band). Designs for curved projection surfaces and optics of two shaped faces come in the next
+versions (the plan is in
 [docs/architecture/LUMAFORGE_ARCHITECTURE.md](../architecture/LUMAFORGE_ARCHITECTURE.md)).
 LumaForge never shows a picture in place of a calculation.
 
@@ -58,6 +66,7 @@ LumaForge never shows a picture in place of a calculation.
 - [Calculating the design](DESIGN.md): the check before, the calculation, the measures and their meaning.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
+- [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.
 - [The service interface](API.md): the operations behind every window, for automation.

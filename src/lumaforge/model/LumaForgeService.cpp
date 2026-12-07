@@ -4,10 +4,13 @@
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
 #include "DesignFeasibility.h"
+#include "LumaConditions.h"
 #include "LumaDesign.h"
 #include "LumaFabrication.h"
 #include "LumaPackage.h"
 #include "LumaScene.h"
+#include "LumaStudies.h"
+#include "PropagationModels.h"
 #include "SourcePresets.h"
 #include "LumaVersion.h"
 #include "TargetAssessment.h"
@@ -221,6 +224,21 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"design.images", "the newest design's grids: the target, the solver's prediction, the validated projection, the error map and the "
                           "surface heights {id?, path? (writes PNGs into the directory), values? (the grids' numbers)}", false},
         {"design.report", "the newest design's report from the inverse solver {id?, path? (writes it as JSON)}", false},
+        {"conditions.get", "the design's light conditions: the project's own light and target, and the further conditions one optic is "
+                           "designed for together", false},
+        {"conditions.set", "set the further light conditions {conditions: [{id, name?, light: {preset parameters, SI}, target: {kind: "
+                           "text | pattern | custom, ...}, weight?}] (at most 3; [] for none)}", true},
+        {"study.parameters", "the parameters an experiment can sweep for this project, with their units, ranges and the project's values", false},
+        {"study.sweep", "trace the designed optic with one parameter swept, each point compared with the design's target {parameter, "
+                        "from?, to?, steps? (1..24), values?, materials? (for material), quality?, path? (writes each picture as PNG), "
+                        "record? (keep the summary in the project's history)}", false},
+        {"study.robustness", "the designed optic's tolerance: the light, its placement, its manufacture and its material changed a little, "
+                             "each traced {quality?, record?}", false},
+        {"study.colour", "the engine's chromatic analysis of the current design: the picture at 630, 532 and 450 nm and under white light "
+                         "{quality?, path? (writes the pictures as PNG), record?}", false},
+        {"study.list", "the studies kept in the project's history", false},
+        {"propagation.models", "the light propagation models (geometric available; wave optics declared for a later version) and the "
+                               "diffraction estimate for the project", false},
         {"fabrication.options", "the fabrication workflows, the project's options with their defaults, and the export formats", false},
         {"fabrication.generate", "derive the physical geometry from the optic, validate it and trace its optical surfaces {workflow?, options?, component?}", false},
         {"fabrication.export", "generate the geometry and write it, with its report, into a directory; recorded in the project "
@@ -229,6 +247,21 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
     };
     return list;
+}
+
+Result<json> LumaForgeService::recordStudy(const std::string& study, json summary)
+{
+    if (!project_)
+        return Result<json>::failure("no project is open");
+    if (study != "sweep" && study != "robustness" && study != "colour")
+        return Result<json>::failure("unknown study '" + study + "'");
+    summary["kind"] = "study";
+    summary["study"] = study;
+    summary["id"] = "study-" + resonant::Id::generate().str().substr(0, 8);
+    summary["createdUtc"] = resonant::utcNowIso8601();
+    project_->history.push_back(summary);
+    touch();
+    return summary;
 }
 
 Result<json> LumaForgeService::recordDesign(const DesignOutcome& outcome)
@@ -723,6 +756,151 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             fail("failed-precondition", entry.message());
         return {{"design", entry.value()}, {"current", true}, {"description", describeDesign(entry.value())}};
     }
+    if (op == "conditions.get")
+        return conditionsJson(requireProject());
+    if (op == "conditions.set") {
+        LumaProject& p = requireProject();
+        if (!args.contains("conditions") || !args["conditions"].is_array())
+            fail("invalid-argument", "the argument 'conditions' must be a list ([] for none)");
+        LumaProject changed = p;
+        if (args["conditions"].empty())
+            changed.design.advanced.erase("conditions");
+        else
+            changed.design.advanced["conditions"] = args["conditions"];
+        if (Status s = validateDesignAdvanced(changed.design); !s)
+            fail("invalid-argument", s.message());
+        for (std::size_t k = 1; k <= args["conditions"].size(); ++k)
+            if (Status s = validateLightParameters(conditionProject(changed, k).light); !s)
+                fail("invalid-argument", "conditions[" + std::to_string(k - 1) + "].light: " + s.message());
+        p.design = changed.design;
+        touch();
+        return conditionsJson(p);
+    }
+    if (op == "study.parameters") {
+        json list = json::array();
+        for (const SweepParameter& sp : sweepParameters(requireProject()))
+            list.push_back({{"id", sp.id}, {"label", sp.label}, {"unit", sp.unit}, {"scale", sp.scale}, {"from", sp.from}, {"to", sp.to},
+                            {"current", sp.current}, {"categorical", sp.categorical}, {"description", sp.description}});
+        return list;
+    }
+    if (op == "study.sweep" || op == "study.robustness" || op == "study.colour") {
+        const std::string quality = args.contains("quality") ? stringArgument(args, "quality") : std::string("preview");
+        const std::string path = stringArgument(args, "path", false);
+        json summary;
+        if (op == "study.sweep") {
+            const std::string parameter = stringArgument(args, "parameter");
+            std::vector<double> values;
+            std::vector<std::string> materials;
+            if (args.contains("values")) {
+                if (!args["values"].is_array())
+                    fail("invalid-argument", "the argument 'values' must be a list of numbers (SI)");
+                for (const json& v : args["values"]) {
+                    if (!v.is_number())
+                        fail("invalid-argument", "the argument 'values' must be a list of numbers (SI)");
+                    values.push_back(v.get<double>());
+                }
+            } else if (args.contains("materials")) {
+                if (!args["materials"].is_array())
+                    fail("invalid-argument", "the argument 'materials' must be a list of material ids");
+                for (const json& v : args["materials"]) {
+                    if (!v.is_string())
+                        fail("invalid-argument", "the argument 'materials' must be a list of material ids");
+                    materials.push_back(v.get<std::string>());
+                }
+            } else {
+                const auto params = sweepParameters(requireProject());
+                const auto found = std::find_if(params.begin(), params.end(), [&](const SweepParameter& sp) { return sp.id == parameter; });
+                if (found == params.end())
+                    fail("invalid-argument", "'" + parameter + "' cannot be swept for this project");
+                if (found->categorical)
+                    fail("invalid-argument", "give the materials to compare: materials: [ids]");
+                auto number = [&](const char* key, double fallback) {
+                    if (!args.contains(key))
+                        return fallback;
+                    if (!args[key].is_number())
+                        fail("invalid-argument", std::string("the argument '") + key + "' must be a number (SI)");
+                    return args[key].get<double>();
+                };
+                values = sweepValues(number("from", found->from), number("to", found->to), intArgument(args, "steps", 5, 1, 24));
+            }
+            auto r = runSweep(requireProject(), parameter, values, materials, quality);
+            if (!r)
+                fail("failed-precondition", r.message());
+            summary = r.value().toJson();
+            if (!path.empty()) {
+                std::error_code ec;
+                std::filesystem::create_directories(path, ec);
+                const SweepResult& sr = r.value();
+                double sumT = 0;
+                for (double v : sr.target.v)
+                    sumT += v;
+                const double white = sr.target.v.empty() ? 1.0 : *std::max_element(sr.target.v.begin(), sr.target.v.end());
+                json written = json::array();
+                if (Status st = resonant::optics::writeGrayPng((std::filesystem::path(path) / "target.png").string(), sr.target, white); !st)
+                    fail("io", st.message());
+                written.push_back("target.png");
+                for (std::size_t k = 0; k < sr.points.size(); ++k) {
+                    resonant::optics::Raster pic = sr.points[k].picture;
+                    double sum = 0;
+                    for (double v : pic.v)
+                        sum += v;
+                    for (double& v : pic.v)
+                        v *= sum > 0 ? sumT / sum : 0.0;
+                    const std::string name = "point-" + std::to_string(k + 1) + ".png";
+                    if (Status st = resonant::optics::writeGrayPng((std::filesystem::path(path) / name).string(), pic, white); !st)
+                        fail("io", st.message());
+                    written.push_back(name);
+                }
+                summary["written"] = written;
+            }
+        } else if (op == "study.robustness") {
+            auto r = robustnessAnalysis(requireProject(), quality);
+            if (!r)
+                fail("failed-precondition", r.message());
+            summary = r.value().toJson();
+        } else {
+            auto r = colourAnalysis(requireProject(), quality);
+            if (!r)
+                fail("failed-precondition", r.message());
+            summary = r.value().toJson();
+            if (!path.empty()) {
+                std::error_code ec;
+                std::filesystem::create_directories(path, ec);
+                json written = json::array();
+                const auto& c = r.value().chromatic;
+                for (auto [name, image] : {std::pair<const char*, const resonant::optics::ColorImage*>{"colours.png", &c.combined},
+                                           {"white-light.png", &c.whiteLight}}) {
+                    if (image->width == 0)
+                        continue;
+                    float peak = 0;
+                    for (float v : image->rgb)
+                        peak = std::max(peak, v);
+                    if (Status st = resonant::optics::writeColorPng((std::filesystem::path(path) / name).string(), *image, peak > 0 ? peak : 1.0); !st)
+                        fail("io", st.message());
+                    written.push_back(name);
+                }
+                summary["written"] = written;
+            }
+        }
+        if (args.value("record", false)) {
+            json kept = summary;
+            kept.erase("written");
+            auto entry = recordStudy(op.substr(6), kept);
+            if (!entry)
+                fail("failed-precondition", entry.message());
+            summary["id"] = entry.value()["id"];
+        }
+        return summary;
+    }
+    if (op == "study.list") {
+        json list = json::array();
+        for (const json& h : requireProject().history)
+            if (h.is_object() && h.value("kind", std::string()) == "study")
+                list.push_back(h);
+        return list;
+    }
+    if (op == "propagation.models")
+        return {{"models", propagationModelsJson()}, {"diffraction", project_ ? diffractionEstimate(*project_).toJson() : json(nullptr)}};
     if (op == "design.list") {
         const LumaProject& p = requireProject();
         json list = json::array();
@@ -762,7 +940,8 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             }
             return report;
         }
-        auto images = designImages(p, *d);
+        const int condition = intArgument(args, "condition", 0, 0, kMaxExtraConditions);
+        auto images = designImages(p, *d, condition);
         if (!images)
             fail("failed-precondition", images.message());
         const DesignImages& im = images.value();
@@ -803,7 +982,7 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             for (std::size_t k = 0; k < T.v.size(); ++k) {
                 sumT += T.v[k];
                 sumV += V.v[k];
-                sumP += P.v[k];
+                sumP += k < P.v.size() ? P.v[k] : 0.0;
             }
             optics::Raster Vs = V, Ps = P;  // on the target's scale
             for (double& v : Vs.v)
@@ -813,9 +992,13 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             const double white = *std::max_element(T.v.begin(), T.v.end());
             const double hmax = H.v.empty() ? 0.0 : *std::max_element(H.v.begin(), H.v.end());
             json written = json::array();
+            if (!P.v.empty()) {
+                if (Status st = optics::writeGrayPng((std::filesystem::path(path) / "predicted.png").string(), Ps, white); !st)
+                    fail("io", std::string("predicted.png: ") + st.message());
+                written.push_back("predicted.png");
+            }
             for (auto [name, status] : {std::pair<const char*, Status>{"target.png", optics::writeGrayPng((std::filesystem::path(path) / "target.png").string(), T, white)},
                                         {"validated.png", optics::writeGrayPng((std::filesystem::path(path) / "validated.png").string(), Vs, white)},
-                                        {"predicted.png", optics::writeGrayPng((std::filesystem::path(path) / "predicted.png").string(), Ps, white)},
                                         {"difference.png", optics::writeDivergingPng((std::filesystem::path(path) / "difference.png").string(), D, 0.5 * white)},
                                         {"surface.png", optics::writeGrayPng((std::filesystem::path(path) / "surface.png").string(), H, hmax > 0 ? hmax : 1.0)}}) {
                 if (!status)

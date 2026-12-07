@@ -15,6 +15,8 @@
 #endif
 
 #include "optics/CausticDesign.h"
+#include "optics/ChromaticAnalysis.h"
+#include "optics/MultiConditionDesign.h"
 #include "optics/OpticalAssembly.h"
 #include "optics/OpticalScene.h"
 #include "optics/OpticalSource.h"

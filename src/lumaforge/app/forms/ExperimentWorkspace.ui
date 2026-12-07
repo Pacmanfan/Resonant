@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ExperimentWorkspace</class>
+ <widget class="QWidget" name="ExperimentWorkspace">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>860</height></rect></property>
+  <property name="windowTitle"><string>Experiment Workspace</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item><widget class="QLabel" name="introLabel"><property name="text"><string>Experiments trace your designed optic with one thing changed and compare each picture with the design's target. They never change your design.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="qualityRow">
+     <item><widget class="QLabel" name="qualityLabel"><property name="text"><string>Quality</string></property></widget></item>
+     <item><widget class="QComboBox" name="qualityCombo"><property name="accessibleName"><string>Experiment quality</string></property><property name="toolTip"><string>Preview traces quickly; Design traces ten times more rays.</string></property></widget></item>
+     <item><widget class="QLabel" name="designLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     <item><spacer name="qualitySpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="sweepTab">
+      <attribute name="title"><string>Sweep</string></attribute>
+      <layout class="QVBoxLayout" name="sweepLayout">
+       <item>
+        <layout class="QFormLayout" name="sweepForm">
+         <item row="0" column="0"><widget class="QLabel" name="parameterLabel"><property name="text"><string>Change</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="parameterCombo"><property name="accessibleName"><string>Parameter to sweep</string></property></widget></item>
+         <item row="1" column="1"><widget class="QLabel" name="parameterDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+         <item row="2" column="0"><widget class="QLabel" name="fromLabel"><property name="text"><string>From</string></property></widget></item>
+         <item row="2" column="1"><widget class="QDoubleSpinBox" name="fromSpin"><property name="accessibleName"><string>Sweep from</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+         <item row="3" column="0"><widget class="QLabel" name="toLabel"><property name="text"><string>To</string></property></widget></item>
+         <item row="3" column="1"><widget class="QDoubleSpinBox" name="toSpin"><property name="accessibleName"><string>Sweep to</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+         <item row="4" column="0"><widget class="QLabel" name="stepsLabel"><property name="text"><string>Points</string></property></widget></item>
+         <item row="4" column="1"><widget class="QSpinBox" name="stepsSpin"><property name="accessibleName"><string>Number of points</string></property><property name="minimum"><number>2</number></property><property name="maximum"><number>24</number></property><property name="value"><number>5</number></property></widget></item>
+         <item row="5" column="0"><widget class="QLabel" name="materialsLabel"><property name="text"><string>Materials</string></property></widget></item>
+         <item row="5" column="1"><widget class="QListWidget" name="materialList"><property name="accessibleName"><string>Materials to compare</string></property><property name="maximumSize"><size><width>16777215</width><height>130</height></size></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPushButton" name="runSweepButton"><property name="text"><string>Run the sweep</string></property></widget></item>
+       <item><widget class="QTableWidget" name="sweepTable"><property name="minimumSize"><size><width>0</width><height>170</height></size></property><property name="accessibleName"><string>Sweep results</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property></widget></item>
+       <item><widget class="QListWidget" name="sweepPictures"><property name="accessibleName"><string>The pictures side by side</string></property><property name="viewMode"><enum>QListView::IconMode</enum></property><property name="flow"><enum>QListView::LeftToRight</enum></property><property name="wrapping"><bool>false</bool></property><property name="iconSize"><size><width>120</width><height>120</height></size></property><property name="minimumSize"><size><width>0</width><height>170</height></size></property><property name="movement"><enum>QListView::Static</enum></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="robustnessTab">
+      <attribute name="title"><string>Robustness</string></attribute>
+      <layout class="QVBoxLayout" name="robustnessLayout">
+       <item><widget class="QLabel" name="robustnessIntroLabel"><property name="text"><string>How much the picture suffers when the light, the optic's placement, its manufacture or its material are a little off. Each change is traced and compared with the unchanged optic traced the same way.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="runRobustnessButton"><property name="text"><string>Test the robustness</string></property></widget></item>
+       <item><widget class="QLabel" name="robustnessSummaryLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QTableWidget" name="robustnessTable"><property name="minimumSize"><size><width>0</width><height>300</height></size></property><property name="accessibleName"><string>Robustness results</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="colourTab">
+      <attribute name="title"><string>Colour</string></attribute>
+      <layout class="QVBoxLayout" name="colourLayout">
+       <item><widget class="QLabel" name="colourIntroLabel"><property name="text"><string>White light is many colours. The optic's material bends blue a little more than red, so each colour draws a slightly different picture: the colour fringes of a real optic.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="runColourButton"><property name="text"><string>Analyse the colours</string></property></widget></item>
+       <item><widget class="QLabel" name="colourSummaryLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QTableWidget" name="colourTable"><property name="accessibleName"><string>Colour results</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="minimumSize"><size><width>0</width><height>130</height></size></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="colourImages">
+         <item><layout class="QVBoxLayout" name="combinedColumn"><item><widget class="QLabel" name="combinedImage"><property name="minimumSize"><size><width>200</width><height>200</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="accessibleName"><string>Red, green and blue pictures together</string></property></widget></item><item><widget class="QLabel" name="combinedCaption"><property name="text"><string>Red, green and blue together</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item></layout></item>
+         <item><layout class="QVBoxLayout" name="whiteColumn"><item><widget class="QLabel" name="whiteImage"><property name="minimumSize"><size><width>200</width><height>200</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="accessibleName"><string>The picture under white light</string></property></widget></item><item><widget class="QLabel" name="whiteCaption"><property name="text"><string>Under white light</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item></layout></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="modelsTab">
+      <attribute name="title"><string>Light models</string></attribute>
+      <layout class="QVBoxLayout" name="modelsLayout">
+       <item><widget class="QLabel" name="diffractionLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QLabel" name="modelsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+       <item><spacer name="modelsSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="historyTab">
+      <attribute name="title"><string>Kept studies</string></attribute>
+      <layout class="QVBoxLayout" name="historyLayout">
+       <item><widget class="QLabel" name="historyIntroLabel"><property name="text"><string>Studies you kept are saved with the project. Record a revision (File menu) to keep a variant of the design itself, or Duplicate to explore another branch.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QListWidget" name="historyList"><property name="accessibleName"><string>Kept studies</string></property></widget></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="statusRow">
+     <item><widget class="QProgressBar" name="progressBar"><property name="maximum"><number>1000</number></property><property name="textVisible"><bool>false</bool></property></widget></item>
+     <item><widget class="QLabel" name="statusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     <item><widget class="QPushButton" name="cancelButton"><property name="text"><string>Cancel</string></property></widget></item>
+     <item><widget class="QPushButton" name="keepButton"><property name="text"><string>Keep in the project</string></property><property name="toolTip"><string>Save this tab's newest result with the project (its numbers; the pictures are traced again when needed).</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -71,6 +71,9 @@ public:
     // both).
     Result<GeneratedGeometry> generateGeometry(const nlohmann::json& overrides = nlohmann::json::object()) const;
     Result<nlohmann::json> recordExport(const GeneratedGeometry& geometry, const ExportRequest& request);
+    // Keeps a study's summary (LumaStudies: sweep | robustness | colour) in the project's history
+    // as {"kind": "study", "study", "id", "createdUtc", ...the summary}. Returns the entry.
+    Result<nlohmann::json> recordStudy(const std::string& study, nlohmann::json summary);
 
 private:
     nlohmann::json dispatch(const std::string& operation, const nlohmann::json& arguments);

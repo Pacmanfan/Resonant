@@ -184,6 +184,11 @@ const std::vector<Choice>& materialChoices()
             std::string description = metal ? "A reflective metal for mirrors." : "A clear " + m.category + ".";
             out.push_back({m.id, m.name, description, detail, metal ? "reflective" : "transparent"});
         }
+        // A clear material of the user's own (LumaScene's CustomMaterial, REQ-CHAT-20261206-019).
+        out.push_back({"custom", "Your own material", "A clear material you describe by its refractive index and absorption.",
+                       "One refractive index at every wavelength (no dispersion) and an absorption coefficient at 550 nm, both entered in "
+                       "the design's advanced settings; the optical engine traces it as a constant medium.",
+                       "transparent"});
         return out;
     }();
     return list;

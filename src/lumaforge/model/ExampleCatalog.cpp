@@ -79,6 +79,14 @@ Result<ExampleCatalog> loadExampleCatalog(const fs::path& root)
         if (e.contains("recipe")) {
             if (!e["recipe"].is_object() || !e["recipe"].contains("steps") || !e["recipe"]["steps"].is_array())
                 return R::failure("the example '" + entry.id + "' has a recipe without steps");
+            if (e["recipe"].contains("studies")) {
+                const json& studies = e["recipe"]["studies"];
+                if (!studies.is_array())
+                    return R::failure("the example '" + entry.id + "' recipe's studies are a list of colour | robustness");
+                for (const json& k : studies)
+                    if (!k.is_string() || (k.get<std::string>() != "colour" && k.get<std::string>() != "robustness"))
+                        return R::failure("the example '" + entry.id + "' recipe's studies are a list of colour | robustness");
+            }
             entry.recipe = e["recipe"];
         }
         if (e.contains("expected")) {

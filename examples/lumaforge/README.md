@@ -13,15 +13,16 @@ An entry whose `status` is `in-preparation` has no project yet. The gallery show
 `statusNote` and it cannot be opened. A finished example holds its calculated design, its
 forward simulation and its metrics, never a picture standing in for them.
 
-Six examples are finished (REQ-CHAT-20261206-018): Light Writes a Word, A Picture Made of Light,
-The Solar Signature, Laser Light Sculptor, The Reflective Signature and Many Places at Once.
-One Object, Two Images and Chromatic Light are in preparation. `starter-luma` is a starting
-configuration, not a finished example: the first four steps are set and nothing is calculated.
+Eight examples are finished: Light Writes a Word, A Picture Made of Light, The Solar Signature,
+Laser Light Sculptor, The Reflective Signature and Many Places at Once (REQ-CHAT-20261206-018),
+One Object, Two Images (one optic designed for two sun angles) and Chromatic Light (with its
+colour analysis) (REQ-CHAT-20261206-019). `starter-luma` is a starting configuration, not a
+finished example: the first four steps are set and nothing is calculated.
 
 A finished example's entry also holds:
 
-- `recipe`: the service operations that make it (the workflow steps, the design options and the
-  notes file in `sources/`);
+- `recipe`: the service operations that make it (the workflow steps, the design options, the
+  studies kept with it (`studies`: `colour`, `robustness`) and the notes file in `sources/`);
 - `expected`: the versioned metrics it was made with and their tolerances.
 
 `thumbnails/<id>.png` is drawn from the example's validated simulation. The finished project

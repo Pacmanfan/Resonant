@@ -141,6 +141,7 @@ public:
 
 private:
     void applyGeometry(const char* key, double metres);
+    void applyCondition();
 
     std::unique_ptr<Ui::DesignStagePage> ui_;
     CollapsibleSection* why_ = nullptr;

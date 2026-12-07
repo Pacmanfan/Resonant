@@ -62,6 +62,7 @@ private:
     bool shownRunCurrent_ = false;
     std::string shownDesign_;
     bool shownDesignCurrent_ = false;
+    int shownCondition_ = 0;
 };
 
 }  // namespace lumaforge

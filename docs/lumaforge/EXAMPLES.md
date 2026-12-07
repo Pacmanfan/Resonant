@@ -23,8 +23,8 @@ calculation.
 | **Laser Light Sculptor** | a flat-top beam shaper: a Gaussian laser beam made into an evenly lit square about 10 cm across at 50 cm | 5 mW, 532 nm laser | similarity 1.00, 92 %, good |
 | **The Reflective Signature** | an aluminium mirror, folded at 45°, forming a five-pointed star 20 cm across at 50 cm | sunlight | similarity 0.95, 90 %, good |
 | **Many Places at Once** | one laser beam sent to three separate spots, the light shared 1 : 2 : 3 | 5 mW, 532 nm laser | similarity 1.00, 92 %, good; shares 17 / 33 / 49 % |
-| One Object, Two Images | in preparation: one optic for two light directions | | |
-| Chromatic Light | in preparation: dispersion of white light | | |
+| **One Object, Two Images** | a PMMA plate 100 mm square writing **SUN** when the sun stands 12° above its axis and **MOON** when it stands 12° below, at 50 cm: one optic designed for both lights | sunlight, two angles | similarity 0.92 and 0.94 under the two lights, about 48 % of the light in each picture, separation 0.63, good |
+| **Chromatic Light** | a polycarbonate plate drawing a ring 25 cm across at 50 cm, with its colour analysis: each colour draws its own ring | sunlight | similarity 0.93, 89 %, good; the colours' rings differ in size by 2.5 mm (Abbe number 28) |
 
 The similarity is the validated simulation's normalized cross-correlation with the target; the
 light in the image is the share of the light reaching the optic that lands in the image. Every
@@ -68,8 +68,16 @@ aligned with the light they were designed for.
   screen; away from it the rays cross and spread again. This is not an image floating in
   space, and LumaForge does not claim one.
 
-Examples 6 and 7 need one optic designed for several lights or colours at once; LumaForge adds
-these designs with its advanced functions and the examples with them.
+- **One Object, Two Images**: a multi-condition design ([Advanced functions](ADVANCED.md)).
+  The plate's aperture is shared in two bands, each a prism shaped for its own sun angle, so
+  the relief is deep (about 3 cm) and each word gets about half of the light. Step 5 lists the
+  picture under each light and the **Separation of the pictures**; the Comparison tab's
+  **Picture under** switches between them.
+- **Chromatic Light**: dispersion. Polycarbonate (Abbe number about 30) bends blue more than
+  red, so the blue ring is about 1.7 % larger than the red one. The recipe keeps the colour
+  analysis with the example (**Design > Experiment Workspace > Kept studies**); **Colour**
+  traces it again with the red, green and blue pictures together and the ring under white
+  light.
 
 ## Opening and changing an example
 

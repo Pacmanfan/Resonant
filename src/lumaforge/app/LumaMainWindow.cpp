@@ -14,6 +14,7 @@
 #include "LumaPreferencesStore.h"
 #include "LumaProjectController.h"
 #include "SceneWindow.h"
+#include "ExperimentWorkspace.h"
 #include "LumaTheme.h"
 #include "LumaVersion.h"
 
@@ -136,6 +137,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     });
     connect(ui_->actionCancelSimulation, &QAction::triggered, controller_, &LumaProjectController::cancelSimulation);
     connect(ui_->actionScene, &QAction::triggered, this, &LumaMainWindow::showScene);
+    connect(ui_->actionExperiments, &QAction::triggered, this, &LumaMainWindow::showExperiments);
     connect(workspace_, &DesignWorkspace::showSceneRequested, this, &LumaMainWindow::showScene);
     connect(controller_, &LumaProjectController::simulationStarted, this, &LumaMainWindow::refreshActions);
     connect(controller_, &LumaProjectController::simulationFinished, this, [this](bool ok, const QString& message) {
@@ -389,7 +391,7 @@ void LumaMainWindow::refreshActions()
 {
     const bool open = controller_->hasProject();
     for (QAction* a : {ui_->actionSave, ui_->actionSaveAs, ui_->actionSaveFolder, ui_->actionDuplicate, ui_->actionRecordRevision, ui_->actionClose,
-                       ui_->actionRename, ui_->actionWorkspace, ui_->actionScene})
+                       ui_->actionRename, ui_->actionWorkspace, ui_->actionScene, ui_->actionExperiments})
         a->setEnabled(open);
     ui_->actionSimulate->setEnabled(open && !controller_->simulationRunning());
     ui_->actionCancelSimulation->setEnabled(controller_->simulationRunning());
@@ -412,6 +414,25 @@ void LumaMainWindow::showScene()
 SceneWindow* LumaMainWindow::sceneWindow() const
 {
     return scene_;
+}
+
+void LumaMainWindow::showExperiments()
+{
+    if (!controller_->hasProject())
+        return;
+    if (!experiments_) {
+        experiments_ = new ExperimentWorkspace(controller_, this);
+        experiments_->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    experiments_->refresh();
+    experiments_->show();
+    experiments_->raise();
+    experiments_->activateWindow();
+}
+
+ExperimentWorkspace* LumaMainWindow::experimentWorkspace() const
+{
+    return experiments_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

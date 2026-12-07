@@ -14,11 +14,21 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Extended sources", "modelled", "Sources with a size and an angular spread (the sun's disc, an LED's emitter)."},
         {"Wavelength-dependent materials", "modelled", "Dispersion from published data, sampled at each ray's wavelength."},
         {"Polarization", "metadata", "Recorded with a source; Fresnel coefficients are averaged over polarization, not transported."},
-        {"Diffraction", "future", "Not calculated. A future wave-optics capability."},
+        {"Custom materials", "modelled", "A material of your own: one refractive index at every wavelength and an absorption, traced as a "
+                                         "constant medium (its dispersion is not modelled)."},
+        {"Several light sources", "modelled", "Further lights shine together with the first in a simulation; the design is made for the first."},
+        {"Chromatic analysis", "modelled", "The designed optic traced at red, green and blue wavelengths and under white light: the colour "
+                                           "fringes from the material's dispersion."},
+        {"Diffraction", "future", "Not calculated. A future wave-optics capability; the experiment workspace estimates its blur from "
+                                  "the wavelength, the distance and the picture's detail."},
         {"Interference", "future", "Not calculated. A future wave-optics capability."},
         {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
         {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport and checked by "
                                        "independent forward simulation; several surfaces at once are a future capability."},
+        {"Multi-condition design", "modelled", "One surface designed for up to four lights at once, each showing its own picture: the "
+                                               "aperture is shared in bands and every picture is checked by its own forward simulation."},
+        {"Robustness analysis", "modelled", "The designed optic traced with the light turned, the optic tilted and moved, its relief scaled "
+                                            "and rippled and its index changed; each change's effect on the picture."},
         {"Thermal effects", "future", "Not calculated. A future coupled-physics capability."},
     };
     return list;

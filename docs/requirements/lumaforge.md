@@ -185,6 +185,15 @@ cos^m emitting disc (m from the beam half-angle) with the white-LED spectrum; wh
 Lambertian disc; ambient light a Lambertian emitter over the aperture (equivalent, on the
 optic, to a uniform sky of the stated irradiance); custom any engine source in the engine's
 own JSON. The source library and several sources per project are phase 7.
+*Delivered (phase 7, REQ-CHAT-20261206-019):* several sources per project: the light's
+`sources` (further lights, each a preset with its parameters) are built into the same scene and
+shine together with the first in every forward simulation (the design is made for the first).
+A material of the user's own: design material `custom` with `design.advanced.customMaterial`
+(`name`, refractive `index` 1.2 to 2.6, `absorption` per metre at 550 nm) becomes the engine's
+constant medium (one index at every wavelength; k = α·550 nm/4π), declared in the forward
+scene and in the design problem (`LumaScene` `CustomMaterial`, `projectMedium`). Remaining: a
+saved source library, and distinguishing generic from characterized resins, which needs resin
+entries with provenance in the engine's material catalogue (requested from the engine's owner).
 
 ### RES-LUMA-011 — The optical assembly
 
@@ -228,6 +237,12 @@ screen), recorded as a simulation; every measure, the Comparison tab's simulated
 difference come from that trace. While a design runs, each round's surface and the solver's
 own forward trace of it are shown, marked preliminary; the progress and the stage are the
 calculation's (`lumaforge/model/LumaDesign`).
+*Delivered (phase 7, REQ-CHAT-20261206-019):* a multi-condition design (one optic for up to four
+lights, each with its own picture: `design.advanced.conditions`, `lumaforge/model/LumaConditions`)
+is solved by the engine's `MultiConditionDesign` and then checked by an independent forward
+simulation of the one designed optic under each light; every condition's picture, its
+similarity and the separation between pictures come from those traces. Every study of the
+experiment workspace (sweeps, robustness, colour) traces the designed optic.
 
 ### RES-LUMA-013 — Quantitative analysis
 
@@ -252,6 +267,15 @@ binary targets contrast and edge sharpness, for grey ones the dark, middle and b
 errors; each with its rating and a plain meaning; a verdict that needs the similarity, the
 structure and the light to agree. Sensitivity to the light's direction or position and to the
 projection distance by three tolerance traces (robustness beyond them is phase 7).
+*Delivered (phase 7, REQ-CHAT-20261206-019):* the robustness analysis (`LumaStudies`,
+`study.robustness`, the experiment workspace) traces the designed optic with the light turned
+0.5° three ways (or a lamp moved 2 mm), the projection surface 5 % nearer and further, the
+optic tilted 0.5° and moved 1 mm, its relief 3 % shallower and deeper, a 2 µm ripple of 5 mm
+period on the shaped face and the refractive index 0.01 higher; each case's similarity drop is
+against the unchanged optic traced at the same quality. A multi-condition design adds each
+light's similarity and the pictures' separation to the analysis. The colour analysis (the
+engine's `ChromaticAnalysis`): the picture at 630, 532 and 450 nm, the lateral colour, the
+centroids' spread, the Abbe number and the picture under white light.
 
 ### RES-LUMA-014 — Feasibility before optimization
 
@@ -396,6 +420,13 @@ An optional, initially hidden workspace offers:
 - notes and observations.
 
 *Verification:* tests (phase 7).
+*Delivered (phase 7, REQ-CHAT-20261206-019):* Design > Experiment Workspace (a secondary
+window, `lumaforge/app/ExperimentWorkspace`): parameter sweeps of the designed optic (the
+projection distance, the sun's angle, the laser's wavelength, the material) with a table and
+the pictures side by side; the robustness analysis; the colour analysis; the light models; and
+the studies kept in the project's history (`study.*`). Variants and branches are the project's
+revisions and Duplicate; the optimization history is each design's recorded rounds; notes are
+the project's notes. Studies run in the background and never change the design.
 
 ### RES-LUMA-021 — Documentation
 
@@ -422,6 +453,14 @@ The application and its documentation state:
 
 Nothing claims diffraction, interference or laser coherence when only ray optics is used.
 *Verification:* a GUI test that the matrix is shown (phase 1); review.
+*Delivered (phase 7, REQ-CHAT-20261206-019):* the extension point for wave optics:
+`lumaforge/model/PropagationModels` lists the propagation models (geometric ray tracing,
+available; scalar wave and partially coherent propagation, declared unavailable with the
+reason) for the API (`propagation.models`) and the experiment workspace, and estimates from the
+project's numbers how far diffraction would blur the picture's details (λL over the optic's
+patch per detail), labelled as an estimate. A wave model is added in the shared engine and
+listed there; the matrix adds multi-condition design, custom materials, several sources,
+chromatic and robustness analysis.
 
 ### RES-LUMA-023 — Release and independent launch
 

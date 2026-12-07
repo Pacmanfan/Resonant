@@ -110,18 +110,18 @@ TEST_F(LumaForgeExamplesGui, TheGalleryShowsTheFinishedExamplesAndEachOpensOnIts
     LibraryWindow w;
     w.window.showPage(LumaMainWindow::Page::Examples);
     ExampleGallery* gallery = w.window.gallery();
-    EXPECT_TRUE(gallery->ui().messageLabel->text().contains(QStringLiteral("7 example(s) ready to open, 2 in preparation")))
+    EXPECT_TRUE(gallery->ui().messageLabel->text().contains(QStringLiteral("9 example(s) ready to open.")))
         << gallery->ui().messageLabel->text().toStdString();
     auto* result = gallery->findChild<QLabel*>(QStringLiteral("result-light-writes-a-word"));
     ASSERT_NE(result, nullptr);
     EXPECT_TRUE(result->text().contains(QStringLiteral("similarity 0.94"))) << result->text().toStdString();
     EXPECT_TRUE(result->text().contains(QStringLiteral("(good)")));
-    EXPECT_FALSE(gallery->openButton(QStringLiteral("one-object-two-images"))->isEnabled());
     screenshot(&w.window, "examples-gallery");
 
     for (const QString id : {QStringLiteral("light-writes-a-word"), QStringLiteral("a-picture-made-of-light"), QStringLiteral("the-solar-signature"),
                              QStringLiteral("laser-light-sculptor"), QStringLiteral("the-reflective-signature"),
-                             QStringLiteral("many-places-at-once")}) {
+                             QStringLiteral("many-places-at-once"), QStringLiteral("one-object-two-images"),
+                             QStringLiteral("chromatic-light")}) {
         SCOPED_TRACE(id.toStdString());
         ASSERT_TRUE(w.open(id));
         const LumaProject& p = w.controller().project();

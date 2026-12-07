@@ -26,6 +26,8 @@ namespace {
 
 std::string materialName(const std::string& id)
 {
+    if (id == kCustomMaterial)
+        return "your own material";
     for (const auto& m : optics::referenceOpticalMaterials())
         if (m.id == id)
             return m.name;
@@ -175,7 +177,7 @@ Result<FabricationSource> fabricationSource(const LumaProject& project, const st
         s.notes.push_back("No optical design has been calculated yet: this is the unshaped blank of the optic, which does not form your image. "
                           "Calculate the design (step 5) before you make the real object.");
     std::string index;
-    if (auto medium = optics::OpticalMedium::fromReference(c->material)) {
+    if (auto medium = c->material == kCustomMaterial ? projectMedium(project) : optics::OpticalMedium::fromReference(c->material)) {
         char b[48];
         std::snprintf(b, sizeof b, " (refractive index %.4f at 550 nm)", medium.value().index(550e-9).real());
         index = b;

@@ -10,6 +10,7 @@
 #include "LumaPackage.h"
 #include "LumaPreferences.h"
 #include "LumaProject.h"
+#include "LumaScene.h"
 #include "LumaVersion.h"
 
 #include "archive/ZipArchive.h"
@@ -213,6 +214,8 @@ TEST(LumaChoices, MaterialsComeFromTheOpticalEnginesCatalogue)
     const auto& materials = materialChoices();
     ASSERT_FALSE(materials.empty());
     for (const Choice& c : materials) {
+        if (c.id == kCustomMaterial)  // your own material: a constant engine medium (phase 7)
+            continue;
         EXPECT_TRUE(engine.count(c.id)) << c.id << " is not in the engine's catalogue";
         EXPECT_FALSE(c.detail.empty()) << c.id;
         EXPECT_TRUE(c.group == "transparent" || c.group == "reflective") << c.id;
@@ -221,6 +224,9 @@ TEST(LumaChoices, MaterialsComeFromTheOpticalEnginesCatalogue)
     ASSERT_NE(pmma, nullptr);
     EXPECT_NE(pmma->detail.find("550 nm"), std::string::npos) << pmma->detail;
     EXPECT_EQ(findChoice(materials, "air"), nullptr) << "a gas is not a material to make an optic from";
+    const Choice* own = findChoice(materials, kCustomMaterial);
+    ASSERT_NE(own, nullptr);
+    EXPECT_EQ(own->group, "transparent");
 }
 
 TEST(LumaChoices, QualityLevelsUseTheEnginesFidelityPresets)

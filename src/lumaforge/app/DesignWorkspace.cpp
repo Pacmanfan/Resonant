@@ -77,6 +77,12 @@ DesignWorkspace::DesignWorkspace(LumaProjectController* controller, QWidget* par
     connect(static_cast<FabricateStagePage*>(pages_[5]), &FabricateStagePage::geometryShown, this, &DesignWorkspace::showGeometry);
     auto* calculate = static_cast<CalculateStagePage*>(pages_[4]);
     connect(calculate, &CalculateStagePage::comparisonRequested, this, [this] { ui_->previewTabs->setCurrentWidget(ui_->comparisonTab); });
+    ui_->conditionLabel->setVisible(false);
+    ui_->conditionCombo->setVisible(false);
+    connect(ui_->conditionCombo, &QComboBox::currentIndexChanged, this, [this] {
+        if (controller_->hasProject())
+            refreshComparison(controller_->project());
+    });
     connect(calculate, &CalculateStagePage::stageRequested, this, [this](int stage) { showStage(stage); });
     connect(controller_, &LumaProjectController::designFinished, this, [this](bool ok, const QString&) {
         shownDesign_.clear();  // the preliminary rounds give way to the recorded design
@@ -237,28 +243,48 @@ void DesignWorkspace::refreshComparison(const LumaProject& p)
     }
     const std::string id = design->value("id", std::string());
     const bool current = designCurrent(p, *design);
-    if (id == shownDesign_ && current == shownDesignCurrent_)
+    // A multi-condition design: one picture per light condition, chosen in the combo.
+    const nlohmann::json conditions = design->value("conditions", nlohmann::json::array());
+    if (id != shownDesign_) {
+        const QSignalBlocker block(ui_->conditionCombo);
+        ui_->conditionCombo->clear();
+        for (const nlohmann::json& c : conditions)
+            ui_->conditionCombo->addItem(QString::fromStdString(c.value("name", std::string())));
+    }
+    const bool several = conditions.size() >= 2;
+    ui_->conditionLabel->setVisible(several);
+    ui_->conditionCombo->setVisible(several);
+    const int condition = several ? std::max(0, ui_->conditionCombo->currentIndex()) : 0;
+    if (id == shownDesign_ && current == shownDesignCurrent_ && condition == shownCondition_)
         return;
     shownDesign_ = id;
     shownDesignCurrent_ = current;
-    auto images = designImages(p, *design);
+    shownCondition_ = condition;
+    auto images = designImages(p, *design, condition);
     if (!images) {
         ui_->comparisonView->clear(QString::fromStdString(images.message()));
         return;
     }
     ui_->comparisonView->setImages(images.value(), current);
     const nlohmann::json analysis = design->value("analysis", nlohmann::json::object());
-    const nlohmann::json metrics = analysis.value("metrics", nlohmann::json::object());
+    nlohmann::json metrics = analysis.value("metrics", nlohmann::json::object());
+    double efficiency = analysis.value("efficiency", 0.0);
+    if (several) {
+        const nlohmann::json& c = conditions[std::size_t(condition)];
+        metrics = {{"ncc", c.value("ncc", 0.0)}, {"ssim", c.value("ssim", 0.0)}};
+        efficiency = c.value("efficiency", 0.0);
+    }
     // "design-N-xxxxxxxx": the user sees "Design N".
     QString number = QString::fromStdString(id).section(QLatin1Char('-'), 1, 1);
     ui_->comparisonCaption->setText(
-        QStringLiteral("Design %1 (%2 quality). The simulated image is an independent forward ray trace of the designed optic by the optical "
+        QStringLiteral("Design %1 (%2 quality)%6. The simulated image is an independent forward ray trace of the designed optic by the optical "
                        "engine, never the target redrawn; in the difference, blue is too little light and red too much. Similarity %3, "
                        "structural similarity %4, %5 % of the light in the image.")
             .arg(number, QString::fromStdString(design->value("quality", std::string())))
             .arg(metrics.value("ncc", 0.0), 0, 'f', 2)
             .arg(metrics.value("ssim", 0.0), 0, 'f', 2)
-            .arg(100.0 * analysis.value("efficiency", 0.0), 0, 'f', 0));
+            .arg(100.0 * efficiency, 0, 'f', 0)
+            .arg(several ? QStringLiteral(", under ") + ui_->conditionCombo->currentText() : QString()));
 }
 
 int DesignWorkspace::shownStage() const

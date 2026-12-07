@@ -25,8 +25,9 @@ const std::vector<LightPreset>& lightPresetDefinitions()
          "sun",
          {{"irradiance", "Sunlight strength", "W/m²", 1.0, 1000.0, 10.0, 1400.0, 0,
            "Direct sunlight on a clear day is about 1000 W/m²; haze and a low sun give less."},
-          {"tilt", "Sun's angle from straight on", "°", kDeg, 0.0, 0.0, 60.0 * kDeg, 1,
-           "0° when the sunlight meets the optic head-on. The light then arrives tilted downwards by this angle."},
+          {"tilt", "Sun's angle from straight on", "°", kDeg, 0.0, -60.0 * kDeg, 60.0 * kDeg, 1,
+           "0° when the sunlight meets the optic head-on. A positive angle: the light arrives tilted downwards by this angle; a "
+           "negative one: upwards."},
           {"angularRadius", "Sun's angular radius", "mrad", 1e-3, 4.65e-3, 0.0, 20e-3, 2,
            "The sun is a disc 4.65 mrad in radius seen from the Earth; 0 gives perfectly parallel light (a reference, not real sunlight)."}},
          "Sunlight over the optic's aperture (as if the optic sat in an opaque holder), directions uniform over the solar disc "

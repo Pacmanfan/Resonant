@@ -25,6 +25,7 @@ class ExampleGallery;
 class HomeScreen;
 class LumaProjectController;
 class SceneWindow;
+class ExperimentWorkspace;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
@@ -58,6 +59,9 @@ public:
     // The optical setup in 3D (Design > Optical Setup in 3D).
     void showScene();
     SceneWindow* sceneWindow() const;
+    // The experiment workspace (Design > Experiment Workspace): studies of the designed optic.
+    void showExperiments();
+    ExperimentWorkspace* experimentWorkspace() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -86,6 +90,7 @@ private:
     DesignWorkspace* workspace_;
     QPointer<DocumentationWindow> guide_;
     QPointer<SceneWindow> scene_;
+    QPointer<ExperimentWorkspace> experiments_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

@@ -407,12 +407,18 @@
       "LumaDesign/*",
       "LumaFeasibility/*",
       "LumaAnalysis/*",
-      "LumaExampleLibrary/*"
+      "LumaExampleLibrary/*",
+      "LumaConditions/*",
+      "LumaMaterials/*",
+      "LumaLights/*",
+      "LumaStudiesTest/*",
+      "LumaPropagation/*",
+      "LumaAdvancedService/*"
      ],
      "env": {
       "QT_QPA_PLATFORM": "offscreen"
      },
-     "expected_seconds": 12,
+     "expected_seconds": 40,
      "timeout_seconds": 300
     },
     "gui": {
@@ -426,7 +432,8 @@
       "LumaForgeFabricationGui/*",
       "LumaForgeTargetGui/*",
       "LumaForgeDesignGui/*",
-      "LumaForgeExamplesGui/*"
+      "LumaForgeExamplesGui/*",
+      "LumaForgeAdvancedGui/*"
      ],
      "wrapper": [
       "xvfb-run",
@@ -440,7 +447,7 @@
      "requires": [
       "exe:xvfb-run"
      ],
-     "expected_seconds": 30,
+     "expected_seconds": 50,
      "timeout_seconds": 600
     },
     "examples": {
@@ -453,8 +460,8 @@
      "env": {
       "QT_QPA_PLATFORM": "offscreen"
      },
-     "shards": 2,
-     "expected_seconds": 70,
+     "shards": 3,
+     "expected_seconds": 120,
      "timeout_seconds": 900
     }
    }

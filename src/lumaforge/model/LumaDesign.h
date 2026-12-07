@@ -60,6 +60,11 @@ struct DesignTask {
     std::string goal;
     std::string inputHash;              // designInputHash of the project
     std::vector<std::string> notes;     // plain sentences: how the problem was stated
+    // Several illumination conditions (LumaConditions, REQ-CHAT-20261206-019): condition k's
+    // problem (0: `spec`, the project's own light) with its id, name and weight. Empty for a
+    // design for one light; the multi-condition method designs one optic for all of them.
+    std::vector<resonant::optics::DesignSpec> conditionSpecs;
+    std::vector<resonant::optics::IlluminationCondition> conditions;
 };
 
 // A round of a method, as it happens: the preliminary surface and the solver's own forward trace
@@ -131,6 +136,19 @@ struct DesignControl {
     DesignRoundCallback round;  // each round's preliminary surface and traced projection
 };
 
+// One illumination condition's independent check (a multi-condition design): LumaForge's own
+// forward simulation of the one designed optic under that condition's light.
+struct ConditionCheck {
+    std::string id, name;
+    double weight = 1, share = 0;                  // its weight; its share of the optic's aperture
+    resonant::optics::Raster target, validated;    // on the design's grid; validated in W/m²
+    std::vector<unsigned char> mask;               // the target's lit part
+    resonant::optics::ImageComparison metrics;     // validated against its own target
+    double efficiency = 0;                         // power in the intended image / power reaching the optic
+    double ownFraction = -1;                       // the solver's: the picture's light through its own band (-1: not measured)
+    std::vector<double> ncc;                       // the validated picture against every condition's target
+};
+
 struct DesignOutcome {
     DesignTask problem;
     std::string method;
@@ -140,8 +158,13 @@ struct DesignOutcome {
     resonant::optics::TraceResult validation;   // its forward trace
     resonant::optics::Raster validated;         // its intended image, on the target's grid (W/m²)
     DesignAnalysis analysis;
+    std::vector<ConditionCheck> conditions;     // a multi-condition design's every condition (0: the project's light)
     double seconds = 0;
 };
+
+// The lines (each condition's picture, the pictures' separation), the limitation and the verdict
+// of a multi-condition design's checks.
+void addConditionAnalysis(DesignAnalysis& analysis, const std::vector<ConditionCheck>& checks);
 
 // The designed optic: the project's blank with the designed face.
 Result<resonant::optics::OpticalAssembly> designedAssembly(const LumaProject& project, const resonant::optics::HeightField& field);
@@ -168,7 +191,9 @@ struct DesignImages {
     double surfaceWidth = 0, surfaceHeight = 0;
     std::vector<double> heights;       // m, the designed face
 };
-Result<DesignImages> designImages(const LumaProject& project, const nlohmann::json& design);
+// `condition`: a multi-condition design's condition (0: the project's own light); its target and
+// validated picture (predicted is the solver's for condition 0 only, empty for the others).
+Result<DesignImages> designImages(const LumaProject& project, const nlohmann::json& design, int condition = 0);
 
 // One line per point of the design's result, for a summary.
 std::vector<std::string> describeDesign(const nlohmann::json& design);

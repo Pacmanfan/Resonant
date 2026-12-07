@@ -144,7 +144,7 @@ DesignFeasibility assessFeasibility(const LumaProject& p)
                          change("sunlight", "Use sunlight", "Parallel light from one direction.", 2, {{"preset", "sunlight"}})});
             const double lambda = source.value().spectrum.meanWavelength();
             if (!reflective)
-                if (auto medium = optics::OpticalMedium::fromReference(p.design.material))
+                if (auto medium = projectMedium(p))
                     f.refractiveIndex = medium.value().index(lambda > 0 ? lambda : 550e-9).real();
         }
     }

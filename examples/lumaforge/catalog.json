@@ -415,34 +415,181 @@
       "id": "one-object-two-images",
       "name": "One Object, Two Images",
       "category": "Angle-dependent projection",
-      "description": "One optic, two patterns: the same geometry under two illumination directions.",
+      "description": "One clear plate, two pictures: SUN when the sun stands 12° above the optic's axis, MOON when it stands 12° below. The plate's aperture is shared between the two lights and designed for both at once.",
       "difficulty": "Advanced",
-      "light": "Directional",
+      "light": "Sunlight, two angles",
       "opticalType": "Refractive freeform",
       "learn": [
-        "multi-condition optimization"
+        "multi-condition optimization",
+        "shared apertures",
+        "cross-talk between pictures"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs one optic designed for several lights or colours at once (the optical engine's multi-condition design and chromatic analysis), which LumaForge adds with its advanced functions (phase 7)."
+      "thumbnail": "thumbnails/one-object-two-images.png",
+      "folder": "one-object-two-images",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "stage": 1,
+            "settings": {
+              "kind": "text",
+              "text": "SUN",
+              "mode": "binary",
+              "weight": "black",
+              "width": 0.2,
+              "height": 0.1
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight",
+              "parameters": {
+                "tilt": 0.20944
+              }
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "balanced",
+              "advanced": {
+                "opticHeight": 0.1,
+                "conditions": [
+                  {
+                    "id": "low-sun",
+                    "name": "The sun 12° below",
+                    "light": {
+                      "tilt": -0.20944
+                    },
+                    "target": {
+                      "kind": "text",
+                      "text": "MOON",
+                      "mode": "binary",
+                      "weight": "black"
+                    },
+                    "weight": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/one-object-two-images.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.0,
+          "efficiency": 0.48324905783384503,
+          "ncc": 0.9240632231358368,
+          "quality": "design",
+          "ssim": 0.6378098820027513,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "chromatic-light",
       "name": "Chromatic Light",
       "category": "Spectral behaviour",
-      "description": "Different wavelengths refracted to different places: dispersion with spectral sampling, not diffraction.",
+      "description": "A polycarbonate plate draws a ring in sunlight. Polycarbonate bends blue more than red, so each colour draws its own ring: the colour analysis traces red, green and blue and the white sunlight to show the fringes. Dispersion by ray tracing over the spectrum, not diffraction.",
       "difficulty": "Advanced",
-      "light": "White light",
+      "light": "Sunlight (white)",
       "opticalType": "Refractive",
       "learn": [
         "dispersion",
+        "Abbe number",
         "spectral sampling"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs one optic designed for several lights or colours at once (the optical engine's multi-condition design and chromatic analysis), which LumaForge adds with its advanced functions (phase 7)."
+      "thumbnail": "thumbnails/chromatic-light.png",
+      "folder": "chromatic-light",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "stage": 1,
+            "settings": {
+              "kind": "pattern",
+              "pattern": "ring",
+              "mode": "binary",
+              "width": 0.25,
+              "height": 0.25
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "polycarbonate",
+              "goal": "balanced"
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "studies": [
+          "colour"
+        ],
+        "notes": "sources/chromatic-light.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": -0.21204949999328063,
+          "efficiency": 0.892487123802884,
+          "ncc": 0.9333649265430094,
+          "quality": "design",
+          "ssim": 0.763104203465013,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "many-places-at-once",

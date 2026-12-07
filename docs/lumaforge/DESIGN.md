@@ -110,7 +110,9 @@ setup until it is calculated again; the optic stays as designed.
   differently by the material and are traced as such.
 - The optic is assumed made and placed exactly; the tolerance traces show what small errors do.
 - One shaped surface (a plate's exit face or a mirror) aimed at a flat surface; refractive
-  designs need parallel light. Designs for several lights or colours at once, curved surfaces
-  and two-surface optics are planned.
+  designs need parallel light. Several lights share the surface's aperture
+  ([Advanced functions](ADVANCED.md)); curved surfaces and two-surface optics are planned.
+- The experiment workspace's robustness and colour analyses go beyond the tolerance traces
+  ([Advanced functions](ADVANCED.md)).
 - A design is validated at its quality's sampling; Validation quality has the least noise.
 - Step 6 makes plates; a designed mirror is calculated and simulated but cannot be made there yet.

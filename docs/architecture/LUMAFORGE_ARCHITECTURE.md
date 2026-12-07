@@ -617,6 +617,36 @@ building it:
   preparation. The library takes about 14 MB (6 MB compressed): each project keeps its grids,
   its validation and a sample of ray paths.
 
+**Phase 7 as delivered (REQ-CHAT-20261206-019).** The advanced functions, each on the shared
+engine (no tracer, catalogue or solver of LumaForge's own):
+
+- **Multi-condition design** (`lumaforge/model/LumaConditions`, the `multi-condition` method of
+  `LumaDesign`): further illumination conditions live in `design.advanced.conditions` (so they
+  are part of the design input, its hash and its revisions). Each is the project with its light
+  parameters merged and its own target; `designTask` states one engine `DesignSpec` per
+  condition and the method calls `optics::runMultiConditionDesign`. The outcome is checked by a
+  forward simulation of the one designed optic under each condition's light in LumaForge's own
+  scene (`ConditionCheck`), recorded per condition with its pictures; the analysis adds each
+  picture's similarity and the pictures' separation; the Comparison tab chooses the light.
+  Step 4's Advanced section offers a second sun angle with a word.
+- **Several sources** in one scene (`light.sources`), and a **material of your own** (material
+  `custom`, a constant engine medium declared in the scene's and the design's `media`).
+- **Studies** (`lumaforge/model/LumaStudies`): sweeps, robustness and colour (the engine's
+  `analyseChromatic` on a `DesignResult` rebuilt from the project's design problem and its
+  designed face). The **experiment workspace** (`lumaforge/app/ExperimentWorkspace`, Design >
+  Experiment Workspace) runs them as background jobs of the project controller (`StudyJob`),
+  shows the tables and pictures, and keeps a study's numbers in the project's history
+  (`kind: "study"`). The service has `conditions.*`, `study.*` and `propagation.models`.
+- **Wave-optics extension point** (`lumaforge/model/PropagationModels`): the propagation models
+  (geometric available; scalar wave and partially coherent declared unavailable with the
+  reason) and a diffraction-scale estimate. A wave model belongs to the shared engine.
+- **Examples 6 and 7**: *One Object, Two Images* (SUN and MOON under the sun at +12° and -12°,
+  a multi-condition design) and *Chromatic Light* (a polycarbonate ring with its colour
+  analysis kept by the recipe's `studies`). All eight finished examples rebuild from recipes.
+- Curved projection surfaces stay forward-simulated only: the engine's transport solver
+  designs for a flat target, and step 5 says so. A saved source library and characterized
+  resins (which need the engine catalogue's resin entries) remain.
+
 ## 10. Risks stated in advance
 
 - **The shared engine's schedule.** Phases 2–4 and 6–7 need the lead's requests 002–005.

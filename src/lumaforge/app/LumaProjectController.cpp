@@ -3,6 +3,7 @@
 #include "foundation/Log.h"
 #include "DesignFeasibility.h"
 #include "LumaDesign.h"
+#include "LumaStudies.h"
 #include "OpticsEngine.h"
 
 #include <QCoreApplication>
@@ -69,6 +70,66 @@ private:
     DesignOptions options_;
     DesignRoundCallback onRound_;
     std::unique_ptr<DesignOutcome> result_;
+};
+
+// Runs a study of the designed optic (LumaStudies) on a copy of the project.
+class StudyJob : public resonant::Job {
+public:
+    StudyJob(LumaProject project, std::string kind, json arguments)
+        : project_(std::move(project)), kind_(std::move(kind)), arguments_(std::move(arguments))
+    {
+    }
+    std::string name() const override { return "LumaForge study: " + kind_; }
+    resonant::JobEnd run(resonant::JobContext& context) override
+    {
+        StudyControl control;
+        control.cancelled = [&context] { return context.cancelRequested(); };
+        control.progress = [&context](double f, const std::string& stage) { context.reportProgress(f, stage); };
+        const std::string quality = arguments_.value("quality", std::string("preview"));
+        std::string error;
+        if (kind_ == "sweep") {
+            std::vector<double> values;
+            std::vector<std::string> materials;
+            for (const json& v : arguments_.value("values", json::array()))
+                if (v.is_number())
+                    values.push_back(v.get<double>());
+            for (const json& v : arguments_.value("materials", json::array()))
+                if (v.is_string())
+                    materials.push_back(v.get<std::string>());
+            auto r = runSweep(project_, arguments_.value("parameter", std::string()), values, materials, quality, control);
+            if (r)
+                sweep_ = std::make_unique<SweepResult>(r.take());
+            else
+                error = r.message();
+        } else if (kind_ == "robustness") {
+            auto r = robustnessAnalysis(project_, quality, control);
+            if (r)
+                robustness_ = std::make_unique<RobustnessResult>(r.take());
+            else
+                error = r.message();
+        } else if (kind_ == "colour") {
+            auto r = colourAnalysis(project_, quality, control);
+            if (r)
+                colour_ = std::make_unique<ColourStudy>(r.take());
+            else
+                error = r.message();
+        } else {
+            error = "unknown study '" + kind_ + "'";
+        }
+        if (context.cancelRequested() || error == "cancelled")
+            return resonant::JobEnd::cancelled();
+        if (!error.empty())
+            return resonant::JobEnd::failed(error);
+        return resonant::JobEnd::completed();
+    }
+    std::unique_ptr<SweepResult> sweep_;
+    std::unique_ptr<RobustnessResult> robustness_;
+    std::unique_ptr<ColourStudy> colour_;
+
+private:
+    LumaProject project_;
+    std::string kind_;
+    json arguments_;
 };
 
 LumaProjectController::LumaProjectController(QObject* parent) : QObject(parent), jobs_(std::make_unique<resonant::JobManager>(1))
@@ -204,6 +265,68 @@ bool LumaProjectController::startDesign(bool refine)
     resonant::logInfo("lumaforge", std::string("design started: quality ") + project().design.quality + (refine ? ", refining" : ""));
     emit designStarted();
     return true;
+}
+
+bool LumaProjectController::startStudy(const QString& kind, const json& arguments)
+{
+    if (studyRunning_) {
+        lastError_ = QStringLiteral("a study is already running");
+        emit failed(lastError_);
+        return false;
+    }
+    if (!hasProject()) {
+        lastError_ = QStringLiteral("no project is open");
+        emit failed(lastError_);
+        return false;
+    }
+    studyJob_ = std::make_shared<StudyJob>(project(), kind.toStdString(), arguments);
+    studyKind_ = kind;
+    studyProject_ = project().info.id;
+    studyRunning_ = true;
+    studyJobId_ = jobs_->submit(studyJob_);
+    resonant::logInfo("lumaforge", "study started: " + kind.toStdString());
+    emit studyStarted(kind);
+    return true;
+}
+
+void LumaProjectController::cancelStudy()
+{
+    if (studyRunning_)
+        jobs_->cancel(studyJobId_);
+}
+
+bool LumaProjectController::waitForStudy(int milliseconds)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (studyRunning_ && timer.elapsed() < milliseconds) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+        if (studyRunning_)
+            QThread::msleep(5);
+    }
+    QCoreApplication::processEvents();
+    return !studyRunning_;
+}
+
+json LumaProjectController::recordStudy(const QString& kind)
+{
+    json summary;
+    if (kind == QStringLiteral("sweep") && sweep_)
+        summary = sweep_->toJson();
+    else if (kind == QStringLiteral("robustness") && robustness_)
+        summary = robustness_->toJson();
+    else if (kind == QStringLiteral("colour") && colour_)
+        summary = colour_->toJson();
+    else
+        return nullptr;
+    auto entry = service_.recordStudy(kind.toStdString(), summary);
+    if (!entry) {
+        lastError_ = QString::fromStdString(entry.message());
+        emit failed(lastError_);
+        return nullptr;
+    }
+    emit changed();
+    return entry.value();
 }
 
 void LumaProjectController::cancelDesign()
@@ -352,6 +475,39 @@ void LumaProjectController::onJob(const resonant::JobInfo& info)
         emit designFinished(true, QString());
         return;
     }
+    if (studyRunning_ && info.id == studyJobId_) {
+        if (info.state == resonant::JobState::Running) {
+            emit studyProgress(info.progress, QString::fromStdString(info.message));
+            return;
+        }
+        if (!resonant::isFinished(info.state))
+            return;
+        studyRunning_ = false;
+        std::shared_ptr<StudyJob> job = std::move(studyJob_);
+        if (info.state == resonant::JobState::Cancelled) {
+            emit studyFinished(studyKind_, false, QStringLiteral("Cancelled."));
+            return;
+        }
+        if (info.state == resonant::JobState::Failed || !job) {
+            lastError_ = QString::fromStdString(info.message.empty() ? std::string("the study failed") : info.message);
+            resonant::logWarning("lumaforge", "study: " + lastError_.toStdString());
+            emit studyFinished(studyKind_, false, lastError_);
+            return;
+        }
+        if (!hasProject() || project().info.id != studyProject_) {
+            emit studyFinished(studyKind_, false, QStringLiteral("The design was closed while it was being studied."));
+            return;
+        }
+        if (job->sweep_)
+            sweep_ = std::move(job->sweep_);
+        if (job->robustness_)
+            robustness_ = std::move(job->robustness_);
+        if (job->colour_)
+            colour_ = std::move(job->colour_);
+        resonant::logInfo("lumaforge", "study finished: " + studyKind_.toStdString());
+        emit studyFinished(studyKind_, true, QString());
+        return;
+    }
     if (geometryRunning_ && info.id == geometryJobId_) {
         if (!resonant::isFinished(info.state))
             return;
@@ -441,6 +597,9 @@ json LumaProjectController::call(const std::string& operation, const json& argum
         if (hadProject != service_.hasProject() || idBefore != idAfter || operation == "project.open" || operation == "project.new" ||
             operation == "examples.open") {
             geometry_.reset();
+            sweep_.reset();
+            robustness_.reset();
+            colour_.reset();
             emit projectReplaced();
         }
         emit changed();

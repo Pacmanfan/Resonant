@@ -2,6 +2,7 @@
 
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
+#include "LumaConditions.h"
 #include "SourcePresets.h"
 #include "TargetPipeline.h"
 
@@ -55,6 +56,8 @@ std::vector<double> doublesOf(const std::string& bytes)
 
 std::string materialName(const std::string& id)
 {
+    if (id == kCustomMaterial)
+        return "your own material";
     for (const auto& m : optics::referenceOpticalMaterials())
         if (m.id == id)
             return m.name;
@@ -86,6 +89,8 @@ public:
     }
     std::string unsupported(const DesignTask& p) const override
     {
+        if (p.conditions.size() >= 2)
+            return "it designs an optic for one light condition (the multi-condition method designs for several)";
         if (p.spec.target.surface.shape() != optics::SurfaceShape::Plane)
             return "the transport design aims at a flat projection surface";
         if (p.spec.source.kind == optics::SourceKind::Extended)
@@ -278,6 +283,107 @@ Result<optics::DesignResult> TransportDesignMethod::solve(const DesignTask& task
     return out;
 }
 
+// One optic for several illumination conditions: the shared engine's multi-condition design
+// (optics/MultiConditionDesign). The aperture is divided into bands, one per condition; every
+// round designs each band for its condition and traces the one assembled element under every
+// condition. Returned as the project's own condition's design result (its trace, target and the
+// shared surface); the report holds every condition's outcome and the separation matrix.
+class MultiConditionDesignMethod final : public DesignMethod {
+public:
+    std::string id() const override { return "multi-condition"; }
+    std::string name() const override { return "Shared-aperture design for several lights"; }
+    std::string description() const override
+    {
+        return "Designs one optic that shows a different picture under each light condition: the aperture is shared in bands, each "
+               "band is shaped by optimal transport for its own light, and every round traces the one assembled surface under every "
+               "condition and corrects the bands jointly. The pictures separate because each light direction sends its band's light "
+               "into the window; built on the shared optical engine's multi-condition design (MultiConditionDesign).";
+    }
+    std::string unsupported(const DesignTask& p) const override
+    {
+        if (p.conditions.size() < 2 || p.conditionSpecs.size() != p.conditions.size())
+            return "it designs one optic for several light conditions; this design has one";
+        if (p.spec.target.surface.shape() != optics::SurfaceShape::Plane)
+            return "the multi-condition design aims at a flat projection surface";
+        for (const optics::DesignSpec& d : p.conditionSpecs) {
+            if (d.source.kind == optics::SourceKind::Extended)
+                return "light from every direction cannot be mapped onto a target";
+            if (!d.reflective && !collimatedKind(d.source.kind))
+                return "the refractive multi-condition design needs parallel light (sunlight, a laser or a collimated beam)";
+        }
+        return {};
+    }
+    Result<optics::DesignResult> solve(const DesignTask& task, const optics::TraceControl& control, const DesignRoundCallback&) const override
+    {
+        using R = Result<optics::DesignResult>;
+        const auto start = std::chrono::steady_clock::now();
+        optics::MultiConditionSpec spec;
+        spec.id = "lumaforge-multi-condition";
+        spec.name = task.spec.name;
+        spec.conditions = task.conditions;
+        spec.designs = task.conditionSpecs;
+        spec.axis = "auto";
+        spec.joint = true;
+        spec.sweepSteps = 0;  // the transitions are a study of their own (not needed for the design)
+        spec.sweepWide = 0;
+        auto mc = optics::runMultiConditionDesign(spec, control);
+        if (!mc)
+            return R::failure(mc.message());
+        const optics::MultiConditionResult& m = mc.value();
+        auto prepared = optics::prepareDesign(task.spec);
+        if (!prepared)
+            return R::failure(prepared.message());
+        optics::DesignResult out;
+        out.spec = prepared.value().spec;
+        out.target = m.conditions.front().target;
+        out.alignment = prepared.value().alignment;
+        out.finalScene = m.conditions.front().scene;
+        out.finalTrace = m.conditions.front().trace;
+        out.finalMetrics = m.conditions.front().metrics;
+        out.finalEfficiency = m.conditions.front().efficiency;
+        // The unshaped element under the project's own light: the starting point the analysis compares with.
+        out.initialScene = out.spec.scene(nullptr);
+        out.initialScene.settings = prepared.value().trace;
+        auto flat = optics::compile(out.initialScene);
+        if (!flat)
+            return R::failure("the design's scene: " + flat.message());
+        optics::TraceControl tc;
+        tc.cancelled = control.cancelled;
+        out.initialTrace = optics::trace(flat.value(), tc);
+        if (out.initialTrace.cancelled)
+            return R::failure("cancelled");
+        out.initialMetrics = optics::compareImages(out.initialRaster(), out.target.raster(), out.target.mask);
+        const auto onTarget = out.initialTrace.ledger.onTarget.find(out.spec.target.id);
+        out.initialEfficiency = out.initialTrace.ledger.incident > 0 && onTarget != out.initialTrace.ledger.onTarget.end()
+                                    ? onTarget->second / out.initialTrace.ledger.incident
+                                    : 0.0;
+        out.surface.field = m.field;
+        out.surface.sag = m.sag;
+        out.surface.maxSlope = m.maxSlope;
+        out.best = m.best;
+        for (const nlohmann::json& r : m.rounds) {
+            const nlohmann::json first = r.value("conditions", nlohmann::json::array()).empty() ? nlohmann::json::object()
+                                                                                                 : r["conditions"][0];
+            out.iterations.push_back({{"iteration", r.value("round", 0)},
+                                      {"metrics", first.value("metrics", nlohmann::json::object())},
+                                      {"efficiency", first.value("efficiency", 0.0)},
+                                      {"score", r.value("score", 0.0)},
+                                      {"seconds", r.value("seconds", 0.0)},
+                                      {"conditions", r.value("conditions", nlohmann::json::array())}});
+        }
+        out.report = m.report;
+        out.report["separation"] = m.separation;
+        out.report["targetSimilarity"] = m.targetSimilarity;
+        out.report["seamStep"] = m.seamStep;
+        out.report["seconds"] = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        out.report["sampling"] = {{"fidelity", optics::toString(task.spec.settings.fidelity)},
+                                  {"rays", out.finalTrace.rays},
+                                  {"seed", task.spec.settings.seed},
+                                  {"targetGrid", {out.target.nx, out.target.ny}}};
+        return out;
+    }
+};
+
 int defaultCorrections(const std::string& quality)
 {
     return quality == "preview" ? 1 : (quality == "validation" ? 3 : 2);
@@ -288,7 +394,8 @@ int defaultCorrections(const std::string& quality)
 const std::vector<const DesignMethod*>& designMethods()
 {
     static const TransportDesignMethod transport;
-    static const std::vector<const DesignMethod*> list = {&transport};
+    static const MultiConditionDesignMethod multiCondition;
+    static const std::vector<const DesignMethod*> list = {&transport, &multiCondition};
     return list;
 }
 
@@ -411,6 +518,7 @@ Result<DesignTask> designTask(const LumaProject& p, const DesignOptions& o)
     s.name = p.info.name;
     s.reflective = c.kind == "mirror";
     s.ambient = "air";
+    s.media = projectMedia(p);  // a custom material's constant medium
     s.source = source.take();
     s.fillElement = false;  // LumaForge's own light, as the forward simulation has it
     if (s.reflective)
@@ -451,11 +559,32 @@ Result<DesignTask> designTask(const LumaProject& p, const DesignOptions& o)
     st.maxSag = g.maxSag;
 
     pr.inputHash = designInputHash(p);
+    const std::vector<IlluminationConditionSettings> extra = extraConditions(p);
+    if (!extra.empty()) {
+        // Condition 0 is the project's own light and target; each further one is stated alone
+        // (the same optic, projection and settings) and the multi-condition method joins them.
+        pr.conditions.push_back({"light", conditionName(p, 0), advancedNumber(p.design.advanced, "conditionWeight", 1.0)});
+        for (std::size_t k = 1; k <= extra.size(); ++k) {
+            auto c = designTask(conditionProject(p, k), o);
+            if (!c)
+                return R::failure("light condition '" + conditionName(p, k) + "': " + c.message());
+            pr.conditions.push_back({extra[k - 1].id, conditionName(p, k), extra[k - 1].weight});
+            pr.conditionSpecs.push_back(c.value().spec);
+        }
+    }
     pr.notes.push_back("The target: " + t.description + ", " + std::to_string(t.fitted.nx) + " x " + std::to_string(t.fitted.ny) +
                        " cells over the intended image; the design samples it on the quality's grid.");
     pr.notes.push_back("The light: " + s.source.model() + ".");
     pr.notes.push_back(s.reflective ? "The optic: a " + materialName(c.material) + " mirror whose face is shaped."
                                     : "The optic: a " + materialName(c.material) + " plate whose exit face is shaped; the light enters its flat face.");
+    if (!pr.conditions.empty()) {
+        pr.conditionSpecs.insert(pr.conditionSpecs.begin(), pr.spec);
+        std::string names;
+        for (std::size_t k = 0; k < pr.conditions.size(); ++k)
+            names += (k == 0 ? "" : k + 1 == pr.conditions.size() ? " and " : ", ") + pr.conditions[k].name;
+        pr.notes.push_back("One optic for " + std::to_string(pr.conditions.size()) + " light conditions (" + names +
+                           "): its aperture is shared, each condition's picture formed by its own band.");
+    }
     return pr;
 }
 
@@ -478,6 +607,122 @@ Result<optics::OpticalAssembly> designedAssembly(const LumaProject& p, const opt
     if (Status s = a.validate(); !s)
         return R::failure(s.message());
     return a;
+}
+
+namespace {
+
+// A multi-condition design's checks (DesignOutcome::conditions): condition 0 is the validation
+// already traced; each further condition is a forward simulation of the designed project under
+// that condition's light, compared with the condition's own target on the design's grid.
+Result<std::vector<ConditionCheck>> checkConditions(const DesignOutcome& out, const LumaProject& designed, const ScreenImage& first,
+                                                    const SceneOptions& so, const std::function<bool()>& cancelled,
+                                                    const std::function<void(double)>& progress)
+{
+    using R = Result<std::vector<ConditionCheck>>;
+    const std::size_t K = out.problem.conditions.size();
+    const json solver = out.design.report.value("conditions", json::array());
+    std::vector<ConditionCheck> checks(K);
+    std::vector<optics::TargetDistribution> targets(K);
+    for (std::size_t k = 0; k < K; ++k) {
+        if (k == 0) {
+            targets[k] = out.design.target;
+        } else {
+            auto prepared = optics::prepareDesign(out.problem.conditionSpecs[k]);
+            if (!prepared)
+                return R::failure("light condition '" + out.problem.conditions[k].name + "': " + prepared.message());
+            targets[k] = prepared.value().target;
+        }
+    }
+    for (std::size_t k = 0; k < K; ++k) {
+        ConditionCheck& c = checks[k];
+        c.id = out.problem.conditions[k].id;
+        c.name = out.problem.conditions[k].name;
+        c.weight = out.problem.conditions[k].weight;
+        if (k < solver.size()) {
+            c.share = solver[k].value("share", 0.0);
+            c.ownFraction = solver[k].value("ownFraction", -1.0);
+        }
+        c.target = targets[k].raster();
+        c.mask = targets[k].mask;
+        ScreenImage screen = first;
+        double incident = out.validation.ledger.incident;
+        if (k > 0) {
+            if (cancelled && cancelled())
+                return R::failure("cancelled");
+            auto prepared = prepareSimulation(conditionProject(designed, k), so);
+            if (!prepared)
+                return R::failure("light condition '" + c.name + "': " + prepared.message());
+            optics::TraceControl tc;
+            tc.cancelled = cancelled;
+            if (progress)
+                tc.progress = [&, k](double f) { progress((double(k - 1) + std::clamp(f, 0.0, 1.0)) / double(K - 1)); };
+            const optics::TraceResult t = optics::trace(prepared.value().compiled, tc);
+            if (t.cancelled)
+                return R::failure("cancelled");
+            const optics::IrradianceMap* map = t.map("screen");
+            if (!map || map->cells() == 0)
+                return R::failure("light condition '" + c.name + "': no irradiance on the projection surface");
+            screen = screenImageOf(prepared.value().built, *map);
+            incident = t.ledger.incident;
+        }
+        c.validated = k == 0 ? out.validated : imageRegion(screen, out.design.target.nx, out.design.target.ny);
+        c.metrics = optics::compareImages(c.validated, c.target, c.mask);
+        double inImage = 0;
+        const double cell = screen.imageWidth / c.validated.nx * screen.imageHeight / c.validated.ny;
+        for (double v : c.validated.v)
+            inImage += v * cell;
+        c.efficiency = incident > 0 ? inImage / incident : 0.0;
+        for (std::size_t j = 0; j < K; ++j)
+            c.ncc.push_back(optics::compareImages(c.validated, targets[j].raster()).ncc);
+    }
+    if (progress)
+        progress(1.0);
+    return checks;
+}
+
+}  // namespace
+
+void addConditionAnalysis(DesignAnalysis& a, const std::vector<ConditionCheck>& checks)
+{
+    auto rate = [](double v, double good, double fair) { return v >= good ? "good" : v >= fair ? "fair" : "poor"; };
+    char buf[64];
+    double worstSeparation = 1.0;
+    std::string worst = "good", worstName;
+    for (std::size_t k = 0; k < checks.size(); ++k) {
+        const ConditionCheck& c = checks[k];
+        double other = -1.0;
+        for (std::size_t j = 0; j < c.ncc.size(); ++j)
+            if (j != k)
+                other = std::max(other, c.ncc[j]);
+        worstSeparation = std::min(worstSeparation, c.metrics.ncc - other);
+        std::snprintf(buf, sizeof buf, "%.2f", c.metrics.ncc);
+        const std::string r = rate(c.metrics.ncc, 0.8, 0.6);
+        if ((r == "poor") || (r == "fair" && worst == "good")) {
+            worst = r;
+            worstName = c.name;
+        }
+        // "The picture under your light", "... under the sun 12° below": the name within a sentence.
+        std::string within = k == 0 ? std::string("your light") : c.name;
+        if (within.rfind("The ", 0) == 0)
+            within[0] = 't';
+        a.lines.push_back({"condition-" + c.id, "The picture under " + within, c.metrics.ncc, buf, r,
+                           "How closely the optic's picture under this light matches its own target (1 is identical), from LumaForge's own "
+                           "forward simulation of the one designed optic under this light."});
+    }
+    std::snprintf(buf, sizeof buf, "%.2f", worstSeparation);
+    a.lines.push_back({"separation", "Separation of the pictures", worstSeparation, buf, rate(worstSeparation, 0.3, 0.15),
+                       "How much more each picture resembles its own target than any other condition's target (the smallest such margin); "
+                       "a small margin means one picture shows through another."});
+    a.limitations.push_back("The optic shares its aperture between " + std::to_string(checks.size()) +
+                            " light conditions: each picture is formed by its own band of the optic, so it is dimmer and coarser than a design "
+                            "for one light would be, and the pictures separate only as far as the light directions differ.");
+    if (worst != "good" && (a.verdict == "good" || (a.verdict == "fair" && worst == "poor"))) {
+        a.verdict = worst;
+        std::string within = worstName == "Your light" ? std::string("your light") : worstName;
+        if (within.rfind("The ", 0) == 0)
+            within[0] = 't';
+        a.headline = "The picture under " + within + " is " + worst + ": see each light condition below.";
+    }
 }
 
 Result<DesignOutcome> calculateDesign(const LumaProject& p, const DesignOptions& o, const DesignControl& control)
@@ -564,6 +809,16 @@ Result<DesignOutcome> calculateDesign(const LumaProject& p, const DesignOptions&
     out.validated = imageRegion(screen, out.design.target.nx, out.design.target.ny);
     out.analysis = analyseDesign(p, out.design, screen, out.validation.ledger);
 
+    if (out.problem.conditions.size() >= 2) {
+        // Every condition's own check: the one designed optic under that condition's light.
+        auto checks = checkConditions(out, designed, screen, so, control.cancelled,
+                                      [&](double f) { report(0.86 + 0.07 * f, "Checking every light condition: a forward simulation of the optic under each light"); });
+        if (!checks)
+            return R::failure(checks.message());
+        out.conditions = checks.take();
+        addConditionAnalysis(out.analysis, out.conditions);
+    }
+
     if (o.sensitivity) {
         report(0.93, "Testing the tolerance: the light turned or moved, the surface nearer and further");
         auto s = sensitivityAnalysis(designed, out.design.targetRaster(), control.cancelled,
@@ -624,6 +879,29 @@ Result<json> recordDesign(LumaProject& project, const DesignOutcome& o)
     project.blobs[files["heights"]] = bytesOf(d.surface.field.z);
     project.blobs[files["report"]] = d.report.dump(1);
 
+    json conditionsJson = json::array();
+    for (std::size_t k = 0; k < o.conditions.size(); ++k) {
+        const ConditionCheck& cc = o.conditions[k];
+        json item = {{"id", cc.id},
+                     {"name", cc.name},
+                     {"weight", cc.weight},
+                     {"share", cc.share},
+                     {"ncc", cc.metrics.ncc},
+                     {"ssim", cc.metrics.ssim},
+                     {"efficiency", cc.efficiency},
+                     {"ownFraction", cc.ownFraction},
+                     {"nccAgainst", cc.ncc}};
+        if (k > 0) {
+            const std::string prefix = "condition-" + std::to_string(k) + "-";
+            item["files"] = {{"target", designFiles(id, (prefix + "target.f64").c_str())}, {"validated", designFiles(id, (prefix + "validated.f64").c_str())}};
+            project.blobs[item["files"]["target"]] = bytesOf(cc.target.v);
+            project.blobs[item["files"]["validated"]] = bytesOf(cc.validated.v);
+            files[prefix + "target"] = item["files"]["target"];
+            files[prefix + "validated"] = item["files"]["validated"];
+        }
+        conditionsJson.push_back(item);
+    }
+
     const optics::AssemblyComponent& c = o.assembly.components.front();
     const double base = c.kind == "mirror" ? 0.0 : c.thickness;
     json iterations = json::array();
@@ -670,6 +948,7 @@ Result<json> recordDesign(LumaProject& project, const DesignOutcome& o)
           {"constraints", d.report.value("constraints", json::object())},
           {"sampling", d.report.value("sampling", json::object())}}},
         {"analysis", o.analysis.toJson()},
+        {"conditions", conditionsJson},
         {"notes", o.problem.notes},
         {"seconds", o.seconds},
         {"files", files},
@@ -699,10 +978,20 @@ bool designCurrent(const LumaProject& project, const json& design)
     return design.value("inputHash", std::string()) == designInputHash(project);
 }
 
-Result<DesignImages> designImages(const LumaProject& project, const json& design)
+Result<DesignImages> designImages(const LumaProject& project, const json& design, int condition)
 {
     using R = Result<DesignImages>;
-    const json files = design.value("files", json::object());
+    json files = design.value("files", json::object());
+    if (condition > 0) {
+        const json conditions = design.value("conditions", json::array());
+        if (std::size_t(condition) >= conditions.size())
+            return R::failure("the design has no light condition " + std::to_string(condition));
+        const json own = conditions[std::size_t(condition)].value("files", json::object());
+        if (files.empty() || own.empty())
+            return R::failure("only the newest design keeps its images; calculate again to see this one");
+        files["target"] = own.value("target", std::string());
+        files["validated"] = own.value("validated", std::string());
+    }
     if (files.empty())
         return R::failure("only the newest design keeps its images; calculate again to see this one");
     DesignImages img;
@@ -727,6 +1016,8 @@ Result<DesignImages> designImages(const LumaProject& project, const json& design
                                       std::tuple{"validated", &img.validated, cells},
                                       std::tuple{"difference", &img.difference, cells},
                                       std::tuple{"heights", &img.heights, std::size_t(img.surfaceNx) * std::size_t(img.surfaceNy)}}) {
+        if (condition > 0 && (std::string(key) == "predicted" || std::string(key) == "difference"))
+            continue;  // the solver's own trace and the difference are recorded for the project's light
         const std::string path = files.value(key, std::string());
         const auto blob = project.blobs.find(path);
         if (blob == project.blobs.end())
@@ -734,6 +1025,17 @@ Result<DesignImages> designImages(const LumaProject& project, const json& design
         if (blob->second.size() != count * sizeof(double))
             return R::failure(std::string("the design's ") + key + " grid does not match its size");
         *target = doublesOf(blob->second);
+    }
+    if (condition > 0) {
+        // The difference as for the project's light: the picture scaled to the target's total, minus the target.
+        double st = 0, sv = 0;
+        for (std::size_t i = 0; i < cells; ++i) {
+            st += img.target[i];
+            sv += img.validated[i];
+        }
+        img.difference.resize(cells);
+        for (std::size_t i = 0; i < cells; ++i)
+            img.difference[i] = (sv > 0 ? img.validated[i] * st / sv : 0.0) - img.target[i];
     }
     return img;
 }

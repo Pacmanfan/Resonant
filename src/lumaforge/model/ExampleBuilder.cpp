@@ -72,6 +72,26 @@ std::string calculatedSection(const json& design)
     return s;
 }
 
+// A kept study's numbers, appended to the notes after the design's (the recipe's "studies").
+std::string studySection(const json& study)
+{
+    const std::string kind = study.value("study", std::string());
+    std::string s;
+    if (kind == "colour") {
+        s = "\n## The colours, as calculated\n\nThe experiment workspace's colour analysis (Design > Experiment Workspace > Colour), kept "
+            "with the project:\n\n";
+        for (const json& c : study.value("channels", json::array()))
+            s += "- " + fixed(1e9 * c.value("wavelength", 0.0), 0) + " nm: refractive index " + fixed(c.value("index", 0.0), 4) +
+                 ", similarity " + fixed(c.value("ncc", 0.0), 2) + ", size " + fixed(c.value("scale", 1.0), 4) + " of the reference\n";
+        s += "- the colours' pictures differ in size by " + fixed(1000.0 * study.value("lateralColour", 0.0), 2) + " mm and their centres by " +
+             fixed(1000.0 * study.value("centroidSpread", 0.0), 2) + " mm; the material's Abbe number is " + fixed(study.value("abbe", 0.0), 1) +
+             "\n- under white light the similarity is " + fixed(study.value("whiteNcc", 0.0), 2) + "\n";
+    } else if (kind == "robustness") {
+        s = "\n## Its robustness, as calculated\n\n" + study.value("summary", std::string()) + "\n";
+    }
+    return s;
+}
+
 }  // namespace
 
 json ExampleMetrics::toJson() const
@@ -209,6 +229,15 @@ Result<BuiltExample> buildExample(const ExampleCatalog& catalog, const std::stri
     while (!notes.empty() && (notes.back() == '\n' || notes.back() == ' '))
         notes.pop_back();
     notes += calculatedSection(design);
+    // Studies of the designed optic kept with the example (the experiment workspace's).
+    for (const json& kind : recipe.value("studies", json::array())) {
+        auto study = callService(service, "study." + kind.get<std::string>(), {{"quality", "preview"}, {"record", true}});
+        if (!study)
+            return R::failure(id + ": " + study.message());
+        json kept = study.value();
+        kept["study"] = kind.get<std::string>();
+        notes += studySection(kept);
+    }
     if (auto r = callService(service, "project.setNotes", {{"text", notes}}); !r)
         return R::failure(r.message());
 
