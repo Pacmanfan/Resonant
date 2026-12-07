@@ -689,3 +689,35 @@ minutes).
 `OpticsService.EachKeptScenesLatestDesignStaysViewableAfterManyRuns`;
 `DemoAnnotations.EveryKindIsCheckedAndKeptThroughItsFile` (the title card) (REQ-CHAT-20261206-009,
 `docs/demos/DEMO_VIDEOS.md`).
+
+### RES-COPT-036 — Verification: convergence, performance and the definition of done
+
+The computational optics capability is verified as a whole against the prompt's definition of done
+(its 24 criteria), each mapped to the requirement, tests and evidence that show it, in
+`docs/optics/VERIFICATION.md`. A criterion that is not met to the required physical standard is
+stated there as a limitation, not hidden.
+
+- **Numerical convergence.** Each numerical method converges at the rate it should:
+  - the forward tracer's irradiance converges to a closed form as the rays increase, at least
+    as fast as Monte Carlo's 1/sqrt(N), and the error each result states per cell is not smaller
+    than the error it makes;
+  - the Neumann Poisson solver is second order in the grid spacing;
+  - the transport map's residual falls to the push-forward estimate's sampling floor, its dual
+    functional rises, and the map converges as its grid is refined;
+  - an inverse design does not measure worse with more correction rounds, and a coarser transport
+    grid measures worse.
+- **Performance.** The perf lane's benchmark times the tracer (rays per second) and each of the
+  eight inverse designs at standard fidelity through the operations funnel; the numbers measured
+  are recorded with the evidence.
+- **Regression.** The tiers' suites pass on the request's code, so existing capabilities stay
+  intact.
+- **Videos.** The flagship and the eight demonstration videos are checked with `ffprobe`
+  (H.264, 1920 × 1080, 30 frames per second, AAC sound as long as the picture). The published
+  copies match their checksums.
+
+*Verification:* `OpticsConvergence.TheIrradianceConvergesToTheClosedFormAsTheRaysIncrease`,
+`OpticsConvergence.ThePoissonSolverIsSecondOrderInTheGridSpacing`,
+`OpticsConvergence.TheTransportMapConvergesInItsIterationsAndUnderRefinement`,
+`OpticsConvergence.ADesignDoesNotGetWorseWithMoreCorrectionsOrAFinerGrid`,
+`OpticsBenchmark.DISABLED_BenchmarkTheTracerAndTheEightDesigns` (perf lane); the t2 run and the
+evidence of REQ-CHAT-20261206-010 (`docs/optics/VERIFICATION.md`).

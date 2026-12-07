@@ -1,0 +1,30 @@
+{
+ "work": "WORK-000307",
+ "runs": [
+  {
+   "at": "2026-12-07T09:49:52.059837+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000307",
+   "request": "2026-12-06-sculpting-light-phase-7-verifi-req-chat-20261206-010.md",
+   "request_id": "REQ-CHAT-20261206-010",
+   "request_fingerprint": "9e6359dac4aac1738c910966faf6df095db78b4a0d0f1a6aef93bd502c50186f",
+   "request_code_paths": [
+    "tests/core/test_optics_convergence.cpp"
+   ],
+   "test_runs": [
+    "20261207T042010-1937270"
+   ],
+   "evidence": [
+    "VER-000312"
+   ],
+   "head": "835ad6d6738a6863039bd1e787383fb0ed02a59d",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

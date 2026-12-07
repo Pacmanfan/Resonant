@@ -221,6 +221,7 @@ No preset changes the physics. A scene may set its own ray count and grid instea
 | `OpticsSurfaces.*` | sphere and height-field hits against a brute-force march; slopes against finite differences; the hierarchy against every triangle; JSON round trips |
 | `OpticsSources.*` | each kind's moments: aperture variance, the Gaussian radius, the solar disc, ⟨cos⟩ = (m+1)/(m+2), the laser's divergence; spectra sampled by power |
 | `OpticsSpatialVolume.*` | a collimated beam's fluence rate P/A and energy density P/(A c) in every voxel, n times the energy in a medium of index n; a biconvex lens's energy-density peak at f = R/(2(n − 1)); probes against P π r²/A, the same rays at two probes on one line, nothing outside the beam, any number of threads |
+| `OpticsConvergence.TheIrradianceConvergesToTheClosedFormAsTheRaysIncrease` | a lamp's cos³θ/h² cell averages: the error falls as N^-0.76 (quasi-random emission, faster than Monte Carlo's N^-0.5) to 0.4% at 3.2 million rays, and each cell's stated error is larger than the error made (`docs/optics/VERIFICATION.md`) |
 | `OpticsTracer.*` | a uniform beam's irradiance; a point source's cos³θ/h² law and solid angle; a slab's T = 2n/(n²+1); Beer-Lambert in the ledger; total internal reflection; a plano-convex lens's back focal length; bit-identical results at 1 and 8 threads; refused scenes; the stated model; the job |
 
 ## Limitations
@@ -232,5 +233,6 @@ No preset changes the physics. A scene may set its own ray count and grid instea
   lost. A plate is closed; its edges are flat.
 - Sources emit into the ambient medium.
 - The sun has no limb darkening.
-- The engine is not yet reachable from the application or the automation interface
-  (`OpticsService`, REQ-CHAT-20261206-006).
+- The engine is reached only through `OpticsService` (RES-COPT-031): the Optical Engineering
+  workspace, the automation interface, the Python client and the MCP tools all run it there
+  (`docs/optics/API_AND_AUTOMATION.md`).
