@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261206-008",
+  "source": "chat",
+  "type": "DOCUMENTATION",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:16-05:00",
+  "created_utc": "2026-12-06T16:52:16+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PART IX \u2014 COMPUTATIONAL OPTICS SCIENTIFIC DOCUMENTATION\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n# PART IX \u2014 SCIENTIFIC DOCUMENTATION\n\n## 18. Permanent computational optics documentation\n\nCreate a dedicated documentation section.\n\nInclude:\n\n1. Geometric optics.\n2. Ray tracing.\n3. Reflection.\n4. Refraction.\n5. Fresnel equations.\n6. Caustic formation.\n7. Computational caustics.\n8. Inverse optical design.\n9. Optimal transport.\n10. Irradiance reconstruction.\n11. Chromatic dispersion.\n12. Multi-condition optimization.\n13. Three-dimensional ray distributions.\n14. Beam shaping.\n15. Numerical accuracy.\n16. Simulation limitations.\n\nInclude relevant scientific literature.\n\nInvestigate the following starting references:\n\n- High-contrast Computational Caustic Design, SIGGRAPH 2014.\n- Controlling Caustics.\n- Computational caustics research from EPFL's Computer Graphics and Geometry Laboratory.\n- Established optical ray-tracing and non-imaging optics literature.\n- Classical beam-shaping and optical design research.\n\nUse actual scientific publications and reliable references.\n\nClearly distinguish:\n- Established physics.\n- Published numerical methods.\n- RESONANT-specific algorithms.\n- Experimental or exploratory functionality.\n\nDocument assumptions and equations.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-part-ix-comput-req-chat-20261206-008.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "4bd8a754a9040fa445738c80f19582f8645adf8fd97f787e3c13d940208af82a",
+  "classification": {
+    "proposed_type": "DOCUMENTATION",
+    "proposed_source": "override",
+    "normalized_type": "DOCUMENTATION",
+    "heuristic_type": "DOCUMENTATION",
+    "final_type": "DOCUMENTATION",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as documentation: DOCUMENTATION",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "DOCUMENTATION",
+        "where": "head",
+        "phrase": "DOCUMENTATION",
+        "strength": "strong",
+        "note": "",
+        "sentence": "COMPUTATIONAL OPTICS SCIENTIFIC DOCUMENTATION"
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated documentation section."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Multi-condition optimization."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document assumptions and equations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000302"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T04:36:06.590446+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000302",
+        "at": "2026-12-07T04:35:57.301038+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261206T233541-864365"
+        ]
+      }
+    ]
+  }
+}
