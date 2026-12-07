@@ -105,7 +105,7 @@ Look at two tabs of the **Analysis** panel once:
 - **Console** shows the startup log: version, operating system, Qt platform plugin, dependency versions and the compute capabilities found.
 - **Diagnostics** lists the environment, the graphics driver, the project and, when CUDA is built in, the CUDA runtime, driver and each device with its memory.
 
-**Help > About Resonant** shows the version (0.1.0) and the graphics
+**Help > About Resonant** shows the version (0.2.0) and the graphics
 context in use.
 
 If OpenGL 4.5 Core cannot be created, Resonant says so in a message box

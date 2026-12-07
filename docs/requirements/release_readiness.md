@@ -134,3 +134,39 @@ balance. The coverage of the milestone's areas is audited.
 It never describes preparation as completed scientific functionality.
 *Verification:* `IMPLEMENTATION_STATUS.md` (the milestone 27 table); `scripts/doc_integrity.py`.
 
+### RES-REL-008 — A published release carries the sources of its LGPL libraries
+
+A published release carries, on the page that holds the ZIP, the corresponding
+source of every library in the ZIP that is under the GNU LGPL, and names where
+Resonant's own source is: the release is a tag of the public repository.
+
+`tools/release/fetch_corresponding_sources.py <zip> --output <folder>` collects
+them from the ZIP's own component list (`licenses/third_party/components.json`):
+- **A library from an Ubuntu package:** the source package and version that
+  package was built from, looked up on the machine that built the ZIP, fetched
+  from Ubuntu's archive, and every file checked against the size and SHA-256
+  its `.dsc` states. A package that is no longer installed in the bundled
+  version is refused: the sources would not be those of the ZIP.
+- **A library inside a Python package** (the GCC runtime libraries in NumPy's
+  wheel) has no distribution source package. `tools/release/third_party.json`
+  declares its source: the file in the ZIP, the GNU build ID that identifies
+  the build it is, and the source file with its address, size and SHA-256.
+  The tool fetches the declared file only while the file in the ZIP still has
+  the declared build ID; a wheel with other libraries is refused until its
+  libraries are identified again.
+
+The folder gains `SOURCES.md` (library, licence, what is in the ZIP, the source
+package and version, its files) and `SHA256SUMS`, which are published with the
+sources. A component under the LGPL with neither a package nor a declared
+source stops the tool, and the package lane's licence validation fails such a
+package, so a release cannot be assembled without noticing it.
+
+A release states the system it was built and verified on. Resonant is built on
+Ubuntu 24.04 and its package lane must pass on the exact ZIP that is published.
+
+A release has a version of its own. It is stated in two places, which agree:
+the build (`CMakeLists.txt`, which names the ZIP and its build record) and the
+programs (`src/core/foundation/Version.h`). `CHANGELOG.md` has a section of
+that version, or of what is not released yet.
+*Verification:* `scripts/tests/test_fetch_corresponding_sources.py`; `python/tests/test_release_tools.py` (`test_an_lgpl_component_must_have_a_source_that_can_be_published`, `test_the_build_and_the_program_state_one_version`); the published release's `SOURCES.md` (REQ-CHAT-20261207-002).
+

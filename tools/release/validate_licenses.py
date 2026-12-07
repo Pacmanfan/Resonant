@@ -62,6 +62,23 @@ def application_license_errors(pkg):
     return errors
 
 
+def corresponding_source_errors(components):
+    """A component under the LGPL has a source that can be published with the package: it comes from
+    distribution packages (whose source packages are fetched by name and version), or it declares the
+    source of the LGPL library it carries, with the build ID that identifies it
+    (fetch_corresponding_sources.py; RES-REL-008)."""
+    errors = []
+    for c in components:
+        declared = c.get("correspondingSource", [])
+        for d in declared:
+            missing = [k for k in ("covers", "inPackage", "buildId", "file", "url", "bytes", "sha256") if not d.get(k)]
+            if missing:
+                errors.append(f"{c['id']}: a declared corresponding source states no {', '.join(missing)}")
+        if "LGPL" in c["license"] and not c.get("packages") and not any("LGPL" in d.get("covers", "") for d in declared):
+            errors.append(f"{c['id']}: under the LGPL, from no distribution package, and no corresponding source is declared")
+    return errors
+
+
 def validate(pkg):
     errors = []
     for required in ("LICENSE", "licenses/application/LICENSE", "THIRD_PARTY_NOTICES.txt", "licenses/third_party/components.json"):
@@ -108,6 +125,7 @@ def validate(pkg):
             dist = name.split("-")[0]
             if not any(f == f"python/site-packages ({dist})" for f in covered):
                 errors.append(f"the Python distribution {dist} belongs to no component")
+    errors += corresponding_source_errors(components)
     if any("GPL" in c["license"] for c in components):
         for text in ("LGPL-2.1", "LGPL-3", "GPL-3"):
             if not os.path.exists(os.path.join(pkg, "licenses", "common", text)):

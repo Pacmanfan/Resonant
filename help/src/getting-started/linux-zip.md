@@ -31,8 +31,8 @@ provides it, before anything else happens.
 Keep the ZIP and its `.sha256` file together and check the download:
 
 ```bash
-sha256sum -c RESONANT-Linux-x86_64-0.1.0.sha256
-unzip RESONANT-Linux-x86_64-0.1.0.zip
+sha256sum -c RESONANT-Linux-x86_64-0.2.0.sha256
+unzip RESONANT-Linux-x86_64-0.2.0.zip
 ```
 
 Any folder works, also on a second drive or a USB stick, and paths with
@@ -42,7 +42,7 @@ programs executable.
 ## Start
 
 ```bash
-cd RESONANT-Linux-x86_64-0.1.0
+cd RESONANT-Linux-x86_64-0.2.0
 ./resonant
 ./resonant examples/acoustics/c-focused-planar-array.resonant
 ```

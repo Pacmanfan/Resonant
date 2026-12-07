@@ -18,13 +18,14 @@ then change one thing and see what happens. Every result names its model and lim
 * **Matter by design** — architected and graded materials, metamaterial lenses,
   structures that reconfigure, materials whose state changes how they guide a
   wave, and the Matter Fabricator Studio, where sound arranges particles.
+* **Light** — lenses and mirrors found by inverse design that write a word or a picture in light;
+  **LumaForge**, a second program, turns a target image into an optic you can make (`docs/lumaforge/README.md`).
 * **Energy you can follow** — an energy ledger for every result; coupled physics
   (a microwave heats a slab, the heat changes its loss); the Electric Bell, from
   a struck hand bell to volts; a resonant energy harvester.
 * **Systems that adapt, compute and cooperate** — resonators that retune
   themselves, programmable structures, computing with waves, networks of nodes.
-* **The Living Wave Engine** — an ultrasonic burst crossing a graded material,
-  its energy flow drawn as it moves.
+* **The Living Wave Engine** — an ultrasonic burst crossing a graded material, its energy flow drawn as it moves.
 * **The laboratory** — measurements (CSV, Touchstone) compared with a model,
   calibrated and checked on a fresh run; outputs start only when you allow it.
 * **Script it, extend it, connect it** — Python, workflows, plugins, an
@@ -47,7 +48,7 @@ select a picture below to play one; the MP4 files are on the [release page](http
 
 ## Get started
 
-On Linux, extract the release ZIP and start `resonant` in it — nothing to install. To build it yourself (C++20, Qt 6, Eigen 3.4, OpenGL 4.5; see `BUILDING.md`):
+On Linux, download the ZIP of the [latest release](https://github.com/Pacmanfan/Resonant/releases/latest) (built and verified on Ubuntu 24.04), check and extract it, and start `resonant` or `lumaforge` in it — nothing to install. To build it yourself (C++20, Qt 6, Eigen 3.4, OpenGL 4.5; see `BUILDING.md`):
 
 ```sh
 git clone https://github.com/Pacmanfan/Resonant.git && cd Resonant
@@ -58,12 +59,11 @@ cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build
 
 ## How it grows
 
-Resonant is built with a development-control system for coding agents.
-**Requests** are records under `requests/`; **claims** give one agent each
-request and every path it edits; **gated completion** admits a change only
-with its requirement, tests, evidence and documentation; **workers** and
-**agent coordination** add unattended sessions, messages and live panels
-(web control panel, terminal dashboard, Qt control panel).
+Resonant is built with a development-control system for coding agents. **Requests** are
+records under `requests/`; **claims** give one agent each request and every path it edits;
+**gated completion** admits a change only with its requirement, tests, evidence and
+documentation; **workers** and **agent coordination** add unattended sessions, messages and
+live panels (web control panel, terminal dashboard, Qt control panel).
 
 ```bash
 python3 scripts/devsys.py doctor      # environment and configuration

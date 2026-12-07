@@ -526,6 +526,10 @@ def record_licenses(root, closure, python_info, table):
         summary.append({"id": cid, "name": c["name"], "versions": sorted(u["versions"]), "license": c["license"], "source": c["source"],
                         "linking": c["linking"], "packages": sorted(u["packages"]), "files": sorted(u["files"]),
                         "licenseFiles": sorted(f"licenses/third_party/{cid}/{n}" for n in copied), "notes": c.get("notes", "")})
+        if c.get("correspondingSource"):
+            # A library that comes inside a Python package has no distribution source package: its
+            # source is declared, with the build ID that identifies it (fetch_corresponding_sources.py).
+            summary[-1]["correspondingSource"] = c["correspondingSource"]
     common = os.path.join(root, "licenses", "common")
     os.makedirs(common, exist_ok=True)
     for name in table.get("commonLicenses", []):
@@ -575,7 +579,9 @@ def write_notices(root, summary):
              "Libraries under the GNU LGPL are separate shared libraries in lib/ (dynamically",
              "linked, never modified): you may replace any of them with a compatible build. Their",
              "sources are those of the named Debian/Ubuntu source package and version",
-             "(apt-get source <package>=<version>, or https://launchpad.net/ubuntu/+source/<package>).", ""]
+             "(apt-get source <package>=<version>, or https://launchpad.net/ubuntu/+source/<package>).",
+             "A published release carries these source packages on the page that holds this ZIP;",
+             "SOURCES.md there lists them.", ""]
     for c in summary:
         lines += [f"{c['name']}", "-" * len(c["name"]),
                   f"  Version:  {', '.join(c['versions']) or 'see the license file'}",
@@ -586,6 +592,8 @@ def write_notices(root, summary):
                   f"  License files: {', '.join(c['licenseFiles'])}"]
         if c["notes"]:
             lines.append(f"  Notes:    {c['notes']}")
+        for d in c.get("correspondingSource", []):
+            lines.append(f"  Source of {d['covers']}: {d['file']} ({d['url']}); the build {d['builtAs']}, build ID {d['buildId']}")
         lines.append("")
     with open(os.path.join(root, "THIRD_PARTY_NOTICES.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))

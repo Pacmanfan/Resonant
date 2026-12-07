@@ -73,8 +73,25 @@ A missing tool fails its group; the lane never substitutes a weaker check.
    has to be available with the ZIP: the release is made from a tag of the
    public repository, on the page that holds the ZIP.
 3. The LGPL corresponding sources are published next to the ZIP, one per name
-   and version in `THIRD_PARTY_NOTICES.txt`.
-4. `CHANGELOG.md` and `RELEASE_REPORT.md` describe the release.
+   and version in `THIRD_PARTY_NOTICES.txt` (RES-REL-008). They are collected on
+   the machine that built the ZIP, from the ZIP's own component list:
+
+   ```bash
+   python3 tools/release/fetch_corresponding_sources.py dist/RESONANT-Linux-x86_64-<version>.zip --output dist/sources-<version>
+   ```
+
+   - It fetches each Ubuntu source package in the version the bundled library
+     was built from and checks every file against its `.dsc`; for the GCC
+     runtime libraries inside NumPy's wheel it fetches the source declared in
+     `tools/release/third_party.json`, while the file in the ZIP has the
+     declared build ID.
+   - It writes `SOURCES.md` and `SHA256SUMS`, which are published with the files.
+   - `--plan` lists what would be fetched. An LGPL library with no source stops it.
+4. The version is the release's own, in `CMakeLists.txt` and
+   `src/core/foundation/Version.h` alike, and the release is a tag of that
+   name (`v<version>`) on the commit the ZIP was built from.
+5. `CHANGELOG.md` and `RELEASE_REPORT.md` describe the release, and the
+   release's notes state the system it was built and verified on.
 
 ## What is not done instead
 

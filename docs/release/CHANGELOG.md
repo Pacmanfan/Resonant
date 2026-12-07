@@ -1,10 +1,43 @@
 # Resonant changelog
 
-## Unreleased (since 0.1.0)
+## 0.2.0 (2026-12-07)
 
-Everything below was added after the 0.1.0 ZIP (built from `642f1cf`) and is
-on `master`; it is in the next ZIP.
+The first release published on GitHub: the Linux ZIP, built and verified on
+Ubuntu 24.04, with its checksum and the sources of its LGPL libraries on the
+release page (`RELEASE_REPORT.md`). Everything below was added after the 0.1.0
+ZIP (built from `642f1cf`), which was built and verified but not published.
 
+- **Light:** computational optics, a physics domain of its own. Light is traced
+  from stated sources through refracting and reflecting surfaces onto targets
+  (geometric optics with Fresnel losses and dispersion, and scalar wave optics
+  for diffractive surfaces), and the surfaces that put the light where it is
+  wanted are found by inverse design: one condition or several, one wavelength
+  or a spectrum. Eight demonstrations, Sculpting Light A to H (refractive
+  typography, grayscale image caustics, a reflective caustic sculpture,
+  angularly multiplexed images, chromatic caustics, focal points and
+  illumination patterns, three-dimensional caustic formation, precision beam
+  shaping), and a flagship presentation; `docs/requirements/computational_optics.md`.
+- **LumaForge:** a second program in the same package, *Computational Optical
+  Design by RESONANT* (`./lumaforge`, `docs/lumaforge/README.md`). You say what
+  the light should create (a word, a pattern, a picture); LumaForge calculates
+  the optic on the shared optical engine, simulates what it really does, and
+  prepares it for making (a mold or a master, STL, OBJ, PLY, 3MF or STEP, with a
+  fabrication report). It has a guided workspace with eight finished examples,
+  diffractive surfaces (gratings, beam splitters, flat lenses, vortex plates,
+  beam shapers, holograms, two pictures on one surface, structural colour) in
+  a guided designer and an Advanced Workspace, an Optical Playground, a
+  Laboratory for measurements, fabrication engineering with process and machine
+  limits, an automation server with a Python client, and a Demo Studio of nine
+  demonstrations, A to I.
+- **Videos:** all 41 demonstrations (Resonant's 23, the nine of Sculpting Light,
+  LumaForge's nine) are published as narrated videos with subtitles: the gallery
+  <https://pacmanfan.github.io/Resonant/> (`docs/demos/DEMO_VIDEOS.md`).
+- **The release itself:** `tools/release/fetch_corresponding_sources.py` collects
+  the source packages of the LGPL libraries in a ZIP, each file checked against
+  its published checksum, to be published with the ZIP; the licence validation
+  fails a package that has an LGPL library with no publishable source. The
+  packaged application no longer refuses every demonstration when it is run as
+  root from a home folder without owner write permission.
 - **License:** Resonant is now under the GNU Lesser General Public License,
   version 3 (the owner's decision of 2026-12-07; `NOTICE`, `LICENSE`,
   `docs/release/LICENSING_DECISION.md`). What was published before that day

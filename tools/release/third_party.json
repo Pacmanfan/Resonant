@@ -662,7 +662,29 @@
      ]
     }
    ],
-   "notes": "NumPy is BSD-3-Clause; its wheel bundles OpenBLAS (BSD-3-Clause), libgfortran (GPL-3.0-or-later with the GCC Runtime Library Exception) and libquadmath (LGPL-2.1-or-later), whose texts are in its LICENSE.txt."
+   "notes": "NumPy is BSD-3-Clause; its wheel bundles OpenBLAS (BSD-3-Clause), libgfortran (GPL-3.0-or-later with the GCC Runtime Library Exception) and libquadmath (LGPL-2.1-or-later), whose texts are in its LICENSE.txt. The two GCC runtime libraries are the CentOS 7 builds the wheel was repaired with (identified by build ID); their source packages are published with each release.",
+   "correspondingSource": [
+    {
+     "covers": "libquadmath (LGPL-2.1-or-later)",
+     "inPackage": "python/site-packages/numpy.libs/libquadmath-*.so.0.0.0",
+     "buildId": "549b4c82347785459571c79239872ad31509dcf4",
+     "builtAs": "libquadmath-4.8.5-44.el7.x86_64 (CentOS 7)",
+     "file": "gcc-4.8.5-44.el7.src.rpm",
+     "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/gcc-4.8.5-44.el7.src.rpm",
+     "bytes": 79314655,
+     "sha256": "642c4085f6af9565e39583e54a9d7a5d9e6b93dd8c8e9474aec8a892d6c7aa36"
+    },
+    {
+     "covers": "libgfortran (GPL-3.0-or-later with the GCC Runtime Library Exception)",
+     "inPackage": "python/site-packages/numpy.libs/libgfortran-*.so.5.0.0",
+     "buildId": "5bbe74eb6855e0a2c043c0bec2f484bf3e9f14c0",
+     "builtAs": "libgfortran5-8.3.1-2.1.1.el7.x86_64 (CentOS 7)",
+     "file": "gcc-libraries-8.3.1-2.1.1.el7.src.rpm",
+     "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/gcc-libraries-8.3.1-2.1.1.el7.src.rpm",
+     "bytes": 137336608,
+     "sha256": "cf2a1d2c2e5a56eb2e495c2638e64769b73db07555e1f7ce34cbd9feff6891f5"
+    }
+   ]
   },
   "protobuf-python": {
    "name": "protobuf (Python)",

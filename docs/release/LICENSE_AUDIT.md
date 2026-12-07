@@ -48,7 +48,15 @@ statically linked CUDA runtime (`LICENSING_DECISION.md`, "Open point").
   that keeps it available. Publishing the source packages of the LGPL
   components next to the ZIP (`apt-get source` for each name and version in
   the notice) satisfies all of these; the pointer to Ubuntu's archive alone
-  may not.
+  may not. **Closed for a published release** (RES-REL-008, 2026-12-07):
+  `tools/release/fetch_corresponding_sources.py` collects those source
+  packages for the exact ZIP, each file checked against its `.dsc`, and they
+  are published on the release's page with `SOURCES.md` and `SHA256SUMS`.
+  The one LGPL library that is not from an Ubuntu package, libquadmath inside
+  NumPy's wheel, was identified by its GNU build ID as CentOS 7's
+  `libquadmath-4.8.5-44.el7`; its source (`gcc-4.8.5-44.el7.src.rpm`) and that
+  of the wheel's libgfortran are declared in `tools/release/third_party.json`
+  and published with the others.
 - **GPL with the GCC Runtime Library Exception (libgomp, NumPy's
   libgfortran)**: the exception permits distribution with the programs.
 - **MPL-2.0 (Eigen)**: unmodified, the source location is named in the notice.

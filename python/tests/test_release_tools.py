@@ -189,6 +189,25 @@ class ReleaseTools(unittest.TestCase):
         self.assertTrue(any("MIT License" in e for e in check(self.stage_licenses(application=mit))))
         self.assertIn("LICENSE and licenses/application/LICENSE differ", check(self.stage_licenses(second=template + "\n")))
 
+    def test_an_lgpl_component_must_have_a_source_that_can_be_published(self):
+        check = validate_licenses.corresponding_source_errors
+        declared = {"covers": "libquadmath (LGPL-2.1-or-later)", "inPackage": "python/site-packages/numpy.libs/libquadmath-*.so.0.0.0",
+                    "buildId": "54" * 20, "file": "gcc.src.rpm", "url": "https://example/gcc.src.rpm", "bytes": 3, "sha256": "ab" * 32}
+        packaged = {"id": "gmp", "license": "LGPL-3.0-or-later", "packages": ["libgmp10"]}
+        wheel = {"id": "numpy", "license": "BSD-3-Clause AND LGPL-2.1-or-later", "packages": []}
+        self.assertEqual(check([packaged, dict(wheel, correspondingSource=[declared]), {"id": "zlib", "license": "Zlib", "packages": []}]), [])
+        self.assertEqual(check([wheel]), ["numpy: under the LGPL, from no distribution package, and no corresponding source is declared"])
+        # A declared source of another library does not stand for the LGPL one, and a declaration is complete.
+        other = dict(declared, covers="libgfortran (GPL-3.0-or-later with the GCC Runtime Library Exception)")
+        self.assertEqual(len(check([dict(wheel, correspondingSource=[other])])), 1)
+        cut = {k: v for k, v in declared.items() if k != "sha256"}
+        self.assertEqual(check([dict(wheel, correspondingSource=[cut])]), ["numpy: a declared corresponding source states no sha256"])
+        # The table every package is written from passes, with what package.py makes of it.
+        table = json.loads(self.read("tools", "release", "third_party.json"))["components"]
+        summary = [dict(id=cid, license=c["license"], packages=["a-package"] if c.get("match", {}).get("debSource") else [],
+                        **({"correspondingSource": c["correspondingSource"]} if c.get("correspondingSource") else {})) for cid, c in table.items()]
+        self.assertEqual(check(summary), [])
+
     # --- the launcher, with a stand-in for bin/resonant ------------------------
 
     def make_launcher_package(self, minimum="2.17"):
@@ -218,6 +237,22 @@ class ReleaseTools(unittest.TestCase):
             env["DISPLAY"] = display
         env.update(extra or {})
         return subprocess.run(["sh", via or os.path.join(top, "resonant"), *args], capture_output=True, text=True, env=env, cwd="/")
+
+    def test_the_build_and_the_program_state_one_version(self):
+        """CMake's project version names the package and its build record; Version.h is what the
+        programs report. A release raises both, or the ZIP's name and its About dialog differ."""
+        import re
+        with open(os.path.join(ROOT, "CMakeLists.txt"), encoding="utf-8") as f:
+            built = re.search(r"project\(Resonant VERSION ([0-9]+\.[0-9]+\.[0-9]+)", f.read())
+        with open(os.path.join(ROOT, "src", "core", "foundation", "Version.h"), encoding="utf-8") as f:
+            reported = re.search(r'kApplicationVersion = "([0-9]+\.[0-9]+\.[0-9]+)"', f.read())
+        self.assertIsNotNone(built)
+        self.assertIsNotNone(reported)
+        self.assertEqual(built.group(1), reported.group(1))
+        with open(os.path.join(ROOT, "docs", "release", "CHANGELOG.md"), encoding="utf-8") as f:
+            first = re.search(r"^## (\S+)", f.read(), re.M)
+        self.assertIn(first.group(1), (reported.group(1), "Unreleased"),
+                      "the changelog's newest section is the version being built, or what is not released yet")
 
     def test_launcher_forwards_arguments_and_the_exit_status(self):
         top = self.make_launcher_package()

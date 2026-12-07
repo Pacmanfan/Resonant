@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Resonant VERSION 0.1.0 DESCRIPTION "Wave Field Engineering Studio" LANGUAGES CXX)
+project(Resonant VERSION 0.2.0 DESCRIPTION "Wave Field Engineering Studio" LANGUAGES CXX)
 
 # The same targets are built by qmake (project.pro). Both builds collect the
 # sources of a target by globbing its directory, so there is no source list
