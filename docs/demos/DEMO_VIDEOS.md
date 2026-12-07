@@ -2,8 +2,9 @@
 
 Every bundled demonstration is recorded as a narrated video by the
 application's own recorder (REQ-CHAT-20261205-002; `VIDEO_PRODUCTION_GUIDE.md`, RES-DEMO-020).
-32 of 32 are recorded: 95 min 58 s of video, 622 MB. That is A to W, and the nine Sculpting Light
-videos (the flagship presentation and Optics A to H, below).
+41 of 41 are recorded: 118 min 04 s of video, 727 MB. That is Resonant's A to W, the nine
+Sculpting Light videos (the flagship presentation and Optics A to H, below), and the nine
+demonstrations of LumaForge's Demo Studio, which LumaForge records itself (below).
 
 ## Where they are
 
@@ -15,7 +16,7 @@ demonstration, `runs/<demonstration>-<UTC time>/`:
 |---|---|
 | `<demonstration>.mp4` | the video: H.264 1920 x 1080 at 30 frames a second, AAC sound |
 | `narration.srt` | the narration as subtitles on the video's clock |
-| `package/` | the presentation package: video, subtitles, thumbnail, `results.md`, presenter notes, `REPRODUCE.md`, the run manifest |
+| `package/` | the presentation package: video, subtitles, thumbnail, `results.md`, presenter notes, `REPRODUCE.md`, the run manifest (a LumaForge run: the thumbnail only) |
 | `run-manifest.json` | the run, its steps and numbers, the video and its check (`video.validated`) and SHA-256 |
 
 `dist/demo-videos/INDEX.md` and `index.json` list them (`tools/demo/record_videos.py
@@ -43,6 +44,10 @@ repository's Pages was set to a GitHub Actions workflow that had never deployed 
 The nine Sculpting Light videos were added to the same release on 2026-12-07
 (`gh release upload`), so that one address serves every video, and the gallery was written
 again with them.
+
+The nine LumaForge videos were added to the same release on 2026-12-07 at 18:56 UTC, with the
+checksum list of all 41, and the gallery was written again with them (41 cards; a LumaForge
+card is written from the demonstration's `demo.json`).
 
 ## How they were recorded
 
@@ -175,6 +180,95 @@ What making them found, each fixed before the recordings listed:
   so rewording is checked in the recording itself. The words are also on screen and in the
   subtitles.
 
+## LumaForge (REQ-CHAT-20261207-003)
+
+LumaForge, the computational optical design application, has a Demo Studio of its own with nine
+demonstrations, A to I (computational optical design, diffractive engineering and
+microfabrication). They are recorded by LumaForge's own recorder (`lumaforge --record-demo`,
+RES-LUMA-040, ADR-000339; `docs/lumaforge/DEMO_STUDIO.md`, "The videos"), which
+`record_videos.py` drives beside Resonant's:
+
+```bash
+. <the voice's settings>; export RESONANT_NARRATION_CACHE=<a folder for the checked clips>
+python3 tools/demo/record_videos.py --lumaforge build/debug/src/lumaforge/main/lumaforge \
+        --output dist/demo-videos --only lumaforge-a-rainbow-signature,...,lumaforge-i-structural-color
+```
+
+- **What a video is.** The Demo Studio window itself, on a stage of the video's size: the
+  recorder chooses the demonstration, presses Run, shows the calculation for as long as it takes,
+  then each computed view, the acceptance criteria and the stated limits, with the narration
+  under the window. Nothing is drawn for the video.
+- **What is said.** No number in a narration is typed: each is filled from the run. The lines
+  are spoken from a calculation made before the recording, and the recorded run is compared with
+  them; a line that would read differently fails the recording. All nine passed that comparison,
+  and every acceptance criterion of every recorded run is met (38 criteria).
+- **Profile** `standard`: 1920 x 1080, 30 frames a second, H.264 with AAC, checked by `ffprobe`.
+- **Build**: a Debug build of commit `58c5cae3`, the commit `master` was at.
+- **A run folder** holds the MP4, `narration.srt`, the recorded run (`demo-run/`), the clips,
+  `package/thumbnail.png` (the step chosen as the still picture) and `run-manifest.json`. There
+  is no presentation package.
+
+| Video | Length | Size | SHA-256 (start) | Recorded (UTC) |
+|---|---|---|---|---|
+| LumaForge A. Rainbow Signature | 2 min 07 s | 9.0 MB | `42cd6f51c2acb206` | 2026-12-07 18:52 |
+| LumaForge B. Light Splitter | 2 min 11 s | 8.4 MB | `5620b51324b641d0` | 2026-12-07 18:52 |
+| LumaForge C. Flat Lens | 2 min 20 s | 10.2 MB | `4faa91e4430780de` | 2026-12-07 18:53 |
+| LumaForge D. Hidden Message | 2 min 42 s | 13.6 MB | `2bab59a557874ae8` | 2026-12-07 18:53 |
+| LumaForge E. Holographic Portrait | 2 min 41 s | 13.4 MB | `af454f381b25e7b6` | 2026-12-07 18:54 |
+| LumaForge F. Vortex Beam | 2 min 16 s | 10.2 MB | `7c3e0896c46c6083` | 2026-12-07 18:54 |
+| LumaForge G. Two Images, One Surface | 2 min 31 s | 13.3 MB | `11e27c50be86d7de` | 2026-12-07 18:54 |
+| LumaForge H. Sculpted Light | 2 min 31 s | 12.7 MB | `bb9ade6511f6257a` | 2026-12-07 18:55 |
+| LumaForge I. Structural Color | 2 min 47 s | 14.0 MB | `626d1c5a235883c2` | 2026-12-07 18:55 |
+
+Nine videos, 22 min 06 s, 105 MB.
+
+**The voice was checked clip by clip, before the recording.** The owner's synthesized voice
+(`steve-xtts-v2-rvc30`) speaks every step: 99 clips. LumaForge's recorder keeps a spoken line
+(`RESONANT_NARRATION_CACHE`) and uses the kept clip again, so the procedure was:
+
+1. A voiced trial of all nine at the `preview` profile spoke and kept the 99 clips.
+2. Every kept clip was transcribed by two speech-recognition models (Whisper `medium.en` and
+   `large-v3`) and compared with its line: every number in the line has to be heard, the first
+   two words and the last, and the name LumaForge; the words have to match to 0.85 at least.
+3. A line whose clip did not pass was spoken again, four to eight takes at a time, and the
+   clearest take took the clip's place when it was clearer than the kept one. Four rounds:
+   47, 12, 1 and 15 lines, 358 takes.
+4. The nine were then recorded at `standard`. Every step of every run manifest is marked as
+   spoken from a kept clip, and each run's clip is the same file as the checked one.
+
+| | First pass | As recorded |
+|---|---|---|
+| Clips with a number or the wording wrong | 9 | 0 |
+| Clips with a lesser difference (first or last word, the name) | 38 | 3 |
+| Clean clips | 52 | 96 |
+| Word match 0.95 or better | 57 % | 89 % |
+| Word match 0.90 or better | 84 % | 100 % |
+
+The first pass was judged by `medium.en`; the recorded clips by both models, the worse of the
+two counting. (The tables for the other recordings, above and below, were made with a smaller
+model and less levelling of spellings; with that method this first pass gave 47 %, 70 %, 85 % and
+98 %: the same voice as theirs.) In the first pass the voice had said "32" for "532", dropped
+"1000", said "500 B 9" for "589", spoken one line twice and begun several with a sound that is
+not in the line. The three clips that still differ: "designed phase" is heard as "design
+phase" (H), and one of the two models writes "mmHg" for "millimetres" (D) and "We're on the
+demonstration" for "Run the demonstration" (I). No line had to be reworded for a clip.
+
+**What recording them found:**
+- **A zero after the decimal point is dropped.** In the first voiced trial the voice said "0.7"
+  for "0.07", in three transcriptions. The narrations now give such values as percentages, and a
+  test refuses a narration that would say one (`expectPresented`, `tests/lumaforge/test_lumaforge_demos.cpp`).
+- **The voice is not deterministic.** The same line came out 14.6 s long in one run and 15.2 s
+  in the next. A misread clip can therefore be replaced by another take, and a clip that was
+  checked has to be kept to be the one in the video: that is what the kept clips are for.
+- **Bar labels ran into each other.** At a video's size a bar has less room than its label
+  ("in the picture", "rest of window", "beyond window", "unaccounted"). Labels that do not fit
+  are now written on two alternating lines.
+- **"Scale: ." under every chart.** A view whose axes carry the units states no scale, and its
+  caption printed the empty clause. The caption now names a scale only when the view has one.
+- **Limits.** The voice is synthetic. The window is shown as it is used, so a view is small at
+  1080p and its numbers are read from the narration and the criteria table. The pictures of G
+  are small and grainy (a thin element of few cells in coherent light), as its narration says.
+
 ## What recording them found
 
 - **Time budgets.** Demonstrations L and W failed in their first recordings:
@@ -209,9 +303,11 @@ What making them found, each fixed before the recordings listed:
   Most of the difference is how the transcript is written ("two" heard as "2",
   possessives, punctuation). A few words are spoken unclearly: "graded" heard as
   "grated" (K), "shunts" as "shots" and "mouth" as "mouse" (T), the first or last
-  word of a few clips (E, K). The engine is deterministic: recording a clip again
-  gives the same sound, so such a line is corrected by rewording it, not by
-  recording again. The narration is also on screen and in the subtitles.
+  word of a few clips (E, K). These recordings carry their clips as first spoken.
+  The engine samples: a line spoken again comes out differently (measured on
+  2026-12-07, see "LumaForge" above), so a misread clip can be replaced by a
+  better take as well as by rewording the line. The narration is also on screen
+  and in the subtitles.
 - **Limits.** The voice is synthetic (above). The workspace composition shows the
   application as it is used, panels included; a demonstration whose steps do
   not frame its subject shows it small (C's field plane is seen at an

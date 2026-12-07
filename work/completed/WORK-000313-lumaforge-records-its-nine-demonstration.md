@@ -1,11 +1,11 @@
 # WORK-000313: LumaForge records its nine demonstrations as narrated videos, and they are posted with the others
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-12-07-record-the-nine-lumaforge-demo-req-chat-20261207-003.md
 **Requirements:** RES-LUMA-040, RES-DEMO-020
 **Decision:** ADR-000339
-**Evidence:** pending
+**Evidence:** VER-000319
 **Test-Suites:** lumaforge, scripts
 
 ## Scope
@@ -96,12 +96,56 @@ that index and publish the videos; then records and publishes them.
   the pictures of the window (the title card has no rainbow, the colour view has); a setting changed
   between the narration and the recorded run fails the recording at the step that names it; the
   refusals; a clip kept from before is used and the engine not asked for it again; the bar labels'
-  two lines. The recording tests are skipped where `ffmpeg` or `ffprobe` is missing.
+  two lines; a view without a scale captioned without one. The recording tests are skipped where
+  `ffmpeg` or `ffprobe` is missing.
 - `tests/lumaforge/test_lumaforge_launch.cpp`: the command line (exit codes, the failure line, a
   preview recording without a voice).
 - `python/tests/test_record_videos.py`: the catalog with LumaForge's nine, their command, a run with a
   stand-in LumaForge (recorded, failed, indexed, re-indexed, only the needed application required).
 - `scripts/tests/test_video_gallery.py`: a LumaForge card from its definition, locally and published.
+
+- Test runs. The first complete t2 run on the final code (20261207T133144-3166612) was a FAIL and is
+  not the evidence: `audits/repository` and `scripts/unit` each failed the same case,
+  `test_no_machine_specific_paths`, on a path in WORK-000310 that REQ-AUTO-20261207-001 had corrected
+  on `master` an hour before (EXPECTED / PRE-EXISTING for a tree without that commit); every other
+  group passed (core/unit, app/gui, app/gui-demos, the five LumaForge groups, the layering rules).
+  After `master` was merged in, run 20261207T134757-3259888 was a PASS (the audits and the script
+  tests ran; the unchanged groups were taken from the run before), and the recorder was committed
+  (58c5cae3). Two earlier runs (20261207T121021-2995157, 20261207T121821-3027839) were stopped by
+  me when the narration changed (INTERRUPTED; not evidence).
+- The closing run, 20261207T140010-3317514, on the final tree with every group executed
+  (`--no-cache`): PASS. `core/unit` 2304 cases, `app/gui` 335, `app/gui-demos` 55, `lumaforge/model`
+  82, `lumaforge/diffractive` 33, `lumaforge/demos` 21, `lumaforge/gui` 51, `lumaforge/examples` 8,
+  the script tests, the six audits and the layering rules.
+
+**Test-Run:** 20261207T134757-3259888
+**Test-Run:** 20261207T140010-3317514
+
+## The recordings and their publication
+
+- **The voice, checked before the recording.** The neural voice speaks a line differently each time
+  and misreads some (the first voiced trial of A said "0.7" for "0.07"; the repository's note that
+  the engine is deterministic was wrong and is corrected in `docs/demos/DEMO_VIDEOS.md`). A voiced
+  trial of all nine at `preview` kept the 99 clips; each was transcribed by Whisper `medium.en` and
+  `large-v3` on the GPU and compared with its line (numbers, first and last words, the name, the
+  word match); the lines that did not pass were spoken again in four rounds (47, 12, 1 and 15 lines;
+  358 takes), the clearest take replacing the kept clip. Result: 96 clips clean for both models, 3
+  with a trivial difference ("designed"/"design"; "mmHg" and "We're on" from one model), none with
+  a number or the wording wrong. No narration line had to be reworded for it.
+- **Recorded** on 2026-12-07 from 18:52 to 18:55 UTC, from commit 58c5cae3 (`master`), profile
+  `standard` (1920 x 1080, 30 frames a second), by `record_videos.py --lumaforge ... --only <the nine>`:
+  9 of 9 recorded, each checked by `ffprobe`, 22 min 06 s and 105 MB together. Every recorded run
+  passed (38 of 38 acceptance criteria) and matched what had been spoken; every one of the 99 steps
+  is marked in its manifest as spoken by `steve-xtts-v2-rvc30` from a kept clip, and each run's clip
+  is byte for byte the checked one. The step pictures of all nine were looked at against their lines.
+- **Published.** The nine MP4 files and the checksum list of all 41 are assets of the release
+  `demo-videos-2026-12-06` (uploaded 18:56 UTC; its notes now describe 41 videos, 118 min 04 s,
+  727 MB). The gallery <https://pacmanfan.github.io/Resonant/> was written again and pushed
+  (`gh-pages` c07911f): 41 cards, the LumaForge ones with thumbnails, subtitles, the definition's
+  link and commit 58c5cae3. Checked after publishing: the release serves the files, the checksum
+  list names 41, and the live page has the nine cards with their thumbnails and subtitles.
+- **Recorded in** `docs/demos/DEMO_VIDEOS.md` ("LumaForge": how, the nine rows, the voice check with
+  its figures, what recording them found).
 
 ## Regression impact and documentation
 
@@ -115,10 +159,14 @@ that index and publish the videos; then records and publishes them.
 - Documentation: `docs/requirements/lumaforge.md` (RES-LUMA-040), ADR-000339 with its rows in
   `docs/decisions/decisions.txt` and `DECISIONS.md`, `docs/lumaforge/DEMO_STUDIO.md` ("The videos"),
   `docs/demos/DEMO_VIDEOS.md` ("LumaForge"), `IMPLEMENTATION_STATUS.md`, `docs/release/CHANGELOG.md`.
-- Not done here: RES-DEMO-020 (`docs/requirements/automation.md`) is not amended, because that file is
-  held by REQ-AUTO-20261207-001 until its package run ends; RES-LUMA-040 states the tools' part.
-  The changelog does not yet introduce LumaForge itself; the release request (REQ-CHAT-20261207-002)
-  brings it up to date.
+- RES-DEMO-020 (`docs/requirements/automation.md`) is amended for the tools' part (the catalog and
+  the gallery include LumaForge's nine); it could be only after REQ-AUTO-20261207-001 released the file.
+- Outside this request, and part of the release request REQ-CHAT-20261207-002 (in processing):
+  the changelog's own entry for LumaForge as an application, and `README.md` naming it. This
+  request's changelog entry covers the videos.
+- The tools used to check and retake the voice (transcribe the kept clips, judge, retake) were
+  scratch scripts of this session and are not in the repository; the procedure and its figures are
+  in `docs/demos/DEMO_VIDEOS.md`.
 
 ## Traceability
 
@@ -127,3 +175,4 @@ REQ-CHAT-20261207-003 -> RES-LUMA-040, RES-DEMO-020 -> WORK-000313 -> evidence (
 ## Transitions
 
 - 2026-12-07T16:30:01.007621+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-07T19:17:53.293131+00:00 active -> completed by agent-dev-20261204224355-fd84e4

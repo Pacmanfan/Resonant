@@ -756,6 +756,16 @@ holds only the page, the thumbnails and the subtitles. `README.md` links the
 gallery and the release.
 *Verification:* `scripts/tests/test_video_gallery.py`; `docs/demos/DEMO_VIDEOS.md` ("Published copies").
 
+*Amended 2026-12-07 (REQ-CHAT-20261207-003): LumaForge's demonstrations.*
+The catalog `record_videos.py` records includes the nine demonstrations of
+LumaForge's Demo Studio (`lumaforge-a-rainbow-signature` to
+`lumaforge-i-structural-color`), which LumaForge records itself
+(`--lumaforge <program>`, RES-LUMA-040): they have rows in the same index and
+cards in the same gallery, written from their definitions
+(`examples/lumaforge-demos/<id>/demo.json`), and are published with the
+others. A run needs only the applications whose demonstrations it records.
+*Verification:* `python/tests/test_record_videos.py`, `scripts/tests/test_video_gallery.py` (the LumaForge cases); `docs/demos/DEMO_VIDEOS.md` ("LumaForge").
+
 ### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
 
 Before Demo Studio is extended into a presentation and video-production system

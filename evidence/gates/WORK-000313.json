@@ -1,0 +1,115 @@
+{
+ "work": "WORK-000313",
+ "runs": [
+  {
+   "at": "2026-12-07T19:17:32.897433+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000313",
+   "request": "2026-12-07-record-the-nine-lumaforge-demo-req-chat-20261207-003.md",
+   "request_id": "REQ-CHAT-20261207-003",
+   "request_fingerprint": "2803c04e626e06b064ab5745347acef9016b9763cb4e57e88d44d164e38b75eb",
+   "request_code_paths": [
+    "examples/lumaforge-demos/flat-lens/presentation.json",
+    "examples/lumaforge-demos/hidden-message/presentation.json",
+    "examples/lumaforge-demos/holographic-portrait/presentation.json",
+    "examples/lumaforge-demos/light-splitter/presentation.json",
+    "examples/lumaforge-demos/rainbow-signature/presentation.json",
+    "examples/lumaforge-demos/sculpted-light/presentation.json",
+    "examples/lumaforge-demos/structural-color/presentation.json",
+    "examples/lumaforge-demos/two-images-one-surface/presentation.json",
+    "examples/lumaforge-demos/vortex-beam/presentation.json",
+    "python/tests/test_record_videos.py",
+    "scripts/tests/test_video_gallery.py",
+    "src/lumaforge/app/DemoRecorder.cpp",
+    "src/lumaforge/app/DemoRecorder.h",
+    "src/lumaforge/app/DemoStudioWindow.cpp",
+    "src/lumaforge/app/DemoViewWidget.cpp",
+    "src/lumaforge/app/DemoViewWidget.h",
+    "src/lumaforge/app/DiffractiveWorkspace.cpp",
+    "src/lumaforge/app/HybridWorkspace.cpp",
+    "src/lumaforge/app/PlaygroundWindow.cpp",
+    "src/lumaforge/main/main.cpp",
+    "src/lumaforge/model/DemoPresentation.cpp",
+    "src/lumaforge/model/DemoPresentation.h",
+    "tests/lumaforge/test_lumaforge_demo_gui.cpp",
+    "tests/lumaforge/test_lumaforge_demos.cpp",
+    "tests/lumaforge/test_lumaforge_launch.cpp",
+    "tests/lumaforge/test_lumaforge_presentation.cpp",
+    "tests/lumaforge/test_lumaforge_recording_gui.cpp",
+    "tools/demo/record_videos.py",
+    "tools/demo/video_gallery.py"
+   ],
+   "test_runs": [
+    "20261207T134757-3259888",
+    "20261207T140010-3317514"
+   ],
+   "evidence": [
+    "VER-000319"
+   ],
+   "head": "58c5cae3a965e6d4744ec1b0360058302cd1c26a",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [
+    "1 open item(s) in the work record (unchecked / partial / not done, not waived): - Not done here: the changelog does not yet introduce LumaForge itself, and `REA"
+   ],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-07T19:17:44.446111+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000313",
+   "request": "2026-12-07-record-the-nine-lumaforge-demo-req-chat-20261207-003.md",
+   "request_id": "REQ-CHAT-20261207-003",
+   "request_fingerprint": "2803c04e626e06b064ab5745347acef9016b9763cb4e57e88d44d164e38b75eb",
+   "request_code_paths": [
+    "examples/lumaforge-demos/flat-lens/presentation.json",
+    "examples/lumaforge-demos/hidden-message/presentation.json",
+    "examples/lumaforge-demos/holographic-portrait/presentation.json",
+    "examples/lumaforge-demos/light-splitter/presentation.json",
+    "examples/lumaforge-demos/rainbow-signature/presentation.json",
+    "examples/lumaforge-demos/sculpted-light/presentation.json",
+    "examples/lumaforge-demos/structural-color/presentation.json",
+    "examples/lumaforge-demos/two-images-one-surface/presentation.json",
+    "examples/lumaforge-demos/vortex-beam/presentation.json",
+    "python/tests/test_record_videos.py",
+    "scripts/tests/test_video_gallery.py",
+    "src/lumaforge/app/DemoRecorder.cpp",
+    "src/lumaforge/app/DemoRecorder.h",
+    "src/lumaforge/app/DemoStudioWindow.cpp",
+    "src/lumaforge/app/DemoViewWidget.cpp",
+    "src/lumaforge/app/DemoViewWidget.h",
+    "src/lumaforge/app/DiffractiveWorkspace.cpp",
+    "src/lumaforge/app/HybridWorkspace.cpp",
+    "src/lumaforge/app/PlaygroundWindow.cpp",
+    "src/lumaforge/main/main.cpp",
+    "src/lumaforge/model/DemoPresentation.cpp",
+    "src/lumaforge/model/DemoPresentation.h",
+    "tests/lumaforge/test_lumaforge_demo_gui.cpp",
+    "tests/lumaforge/test_lumaforge_demos.cpp",
+    "tests/lumaforge/test_lumaforge_launch.cpp",
+    "tests/lumaforge/test_lumaforge_presentation.cpp",
+    "tests/lumaforge/test_lumaforge_recording_gui.cpp",
+    "tools/demo/record_videos.py",
+    "tools/demo/video_gallery.py"
+   ],
+   "test_runs": [
+    "20261207T134757-3259888",
+    "20261207T140010-3317514"
+   ],
+   "evidence": [
+    "VER-000319"
+   ],
+   "head": "58c5cae3a965e6d4744ec1b0360058302cd1c26a",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}
