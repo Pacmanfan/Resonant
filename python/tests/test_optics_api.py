@@ -152,6 +152,11 @@ class OpticsApiTests(unittest.TestCase):
         self.assertEqual(initial["shows"]["case"], "initial")
         with_data = self.call("GetOpticsView", "view", result_id=result_id, view="irradiance", datasets=True)
         self.assertTrue(any(item.get("dataset") for item in with_data["items"]), "the datasets in the visualization engine's form")
+        # Beside the irradiance, the distribution the design was made for (REQ-CHAT-20261206-009).
+        intended = [item for item in with_data["items"] if item["quantity"] == "intended relative irradiance"]
+        self.assertEqual(len(intended), 1)
+        self.assertEqual(intended[0]["unit"], "1")
+        self.assertIn("intendedHeatmap", irradiance)
         with self.assertRaises(ApiError):
             self.api.OpticsService.GetOpticsView(result_id=result_id, view="volume")  # this run traced no volume
         with self.assertRaises(ApiError):

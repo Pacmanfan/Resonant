@@ -83,6 +83,7 @@ again, shows the views and checks its numbers against stated ranges.
 | Optics F. Multiple Focal Points and Illumination Patterns | focal points with their own powers, each spot measured |
 | Optics G. Three-Dimensional Caustic Formation | light concentrated at points in space, with the energy density in the volume |
 | Optics H. Precision Beam Shaping | a Gaussian laser beam turned into a uniform rectangle, with its uniformity and efficiency |
+| Sculpting Light: Eight Optical Experiments | the eight in one presentation: each designed in the run and labelled as forward simulation or inverse design, with title cards and a closing montage |
 
 The cinematic presentation in Optics E is a tone-mapped display of the
 computed light, not a measurement, and says so.

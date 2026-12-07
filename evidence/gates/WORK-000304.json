@@ -1,0 +1,81 @@
+{
+ "work": "WORK-000304",
+ "runs": [
+  {
+   "at": "2026-12-07T08:38:55.877790+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000304",
+   "request": "2026-12-06-sculpting-light-phase-6-the-fl-req-chat-20261206-009.md",
+   "request_id": "REQ-CHAT-20261206-009",
+   "request_fingerprint": "b42f34660f878d6f663e823e185306bef14715ba5183a7c4886c8c45874945b6",
+   "request_code_paths": [
+    "demos/assets/demo-optics-f-focal-patterns/assets.json",
+    "demos/assets/demo-optics-f-focal-patterns/preview.png",
+    "demos/assets/demo-optics-f-focal-patterns/results.json",
+    "demos/assets/demo-optics-f-focal-patterns/thumbnail.png",
+    "demos/assets/demo-optics-flagship",
+    "demos/assets/demo-optics-flagship/assets.json",
+    "demos/assets/demo-optics-flagship/preview.png",
+    "demos/assets/demo-optics-flagship/results.json",
+    "demos/assets/demo-optics-flagship/thumbnail.png",
+    "demos/assets/demo-optics-g-volumetric-caustics/assets.json",
+    "demos/assets/demo-optics-g-volumetric-caustics/preview.png",
+    "demos/assets/demo-optics-g-volumetric-caustics/results.json",
+    "demos/assets/demo-optics-g-volumetric-caustics/thumbnail.png",
+    "demos/coverage.json",
+    "demos/profiles/demo-optics-a-refractive-typography.json",
+    "demos/profiles/demo-optics-b-grayscale-caustics.json",
+    "demos/profiles/demo-optics-c-reflective-caustics.json",
+    "demos/profiles/demo-optics-d-angular-multiplexing.json",
+    "demos/profiles/demo-optics-e-chromatic-caustics.json",
+    "demos/profiles/demo-optics-f-focal-patterns.json",
+    "demos/profiles/demo-optics-flagship.json",
+    "demos/profiles/demo-optics-g-volumetric-caustics.json",
+    "demos/profiles/demo-optics-h-beam-shaping.json",
+    "demos/sequences/demo-optics-a-refractive-typography.json",
+    "demos/sequences/demo-optics-b-grayscale-caustics.json",
+    "demos/sequences/demo-optics-c-reflective-caustics.json",
+    "demos/sequences/demo-optics-d-angular-multiplexing.json",
+    "demos/sequences/demo-optics-e-chromatic-caustics.json",
+    "demos/sequences/demo-optics-f-focal-patterns.json",
+    "demos/sequences/demo-optics-flagship.json",
+    "demos/sequences/demo-optics-g-volumetric-caustics.json",
+    "demos/sequences/demo-optics-h-beam-shaping.json",
+    "python/tests/test_api_reference.py",
+    "python/tests/test_optics_api.py",
+    "src/app/AnnotationOverlay.cpp",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/OpticsPanel.cpp",
+    "src/app/OpticsPanel.h",
+    "src/app/forms/OpticsPanel.ui",
+    "src/core/coupling/OpticsVisualization.cpp",
+    "src/core/coupling/OpticsVisualization.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/services/OpticsServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_optics_panel.cpp",
+    "tests/core/test_demo_timeline.cpp",
+    "tests/core/test_optics_visualization.cpp",
+    "tools/demo/video_gallery.py",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261207T023314-1543184",
+    "20261207T032520-1711044"
+   ],
+   "evidence": [
+    "VER-000311"
+   ],
+   "head": "e4f3a0fcf9e7270abf68e766eb070e3b62193365",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "70 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

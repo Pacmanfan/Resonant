@@ -2,7 +2,8 @@
 
 Every bundled demonstration is recorded as a narrated video by the
 application's own recorder (REQ-CHAT-20261205-002; `VIDEO_PRODUCTION_GUIDE.md`, RES-DEMO-020).
-23 of 23 are recorded: 73 min 15 s of video, 499 MB.
+32 of 32 are recorded: 95 min 58 s of video, 622 MB. That is A to W, and the nine Sculpting Light
+videos (the flagship presentation and Optics A to H, below).
 
 ## Where they are
 
@@ -38,6 +39,10 @@ it was committed as the branch's only content and pushed. The release was made w
 `gh release create demo-videos-2026-12-06 <the 23 MP4 files> SHA256SUMS.txt`. Pages
 publishes the branch `gh-pages` (`/`), on 2026-12-07 at 00:35 UTC. Before that, the
 repository's Pages was set to a GitHub Actions workflow that had never deployed anything.
+
+The nine Sculpting Light videos were added to the same release on 2026-12-07
+(`gh release upload`), so that one address serves every video, and the gallery was written
+again with them.
 
 ## How they were recorded
 
@@ -96,6 +101,79 @@ python3 tools/demo/record_videos.py --resonant build/debug/src/main/resonant \
 | U. A Cooperative Physical Network | 2 min 50 s | 10.2 MB | `5c93f2a643a2b11d` | 2026-12-06 20:26 |
 | V. The Living Wave Engine | 2 min 47 s | 50.4 MB | `7ffbddd3302a0555` | 2026-12-06 21:02 |
 | W. The Vibrational Matter Fabricator | 3 min 27 s | 95.1 MB | `cc994577f40202d4` | 2026-12-06 21:02 |
+
+## Sculpting Light (REQ-CHAT-20261206-009)
+
+The flagship presentation, "Sculpting Light: Eight Optical Experiments" (`demo-optics-flagship`,
+RES-COPT-035), and the eight demonstrations Optics A to H, recorded on 2026-12-07 in the same way.
+
+```bash
+python3 tools/demo/record_videos.py --resonant build/req003-debug/src/main/resonant \
+        --output dist/demo-videos --only demo-optics-flagship,demo-optics-a-refractive-typography,...
+```
+
+- **Profile** `standard`: 1920 x 1080, 30 frames a second, H.264 with AAC, as above.
+- **Voice**: the owner's synthesized voice (`steve-xtts-v2-rvc30`), every step. 187 clips; each
+  run's manifest was checked for the engine of every narrated step.
+- **Build**: a Debug build of the `track/p30-demo` worktree with this request's changes.
+- **The flagship's numbers**: its run completed with 22 of 22 checks of the eight designs.
+  Every picture in it is a view of a result designed or traced in that run.
+
+| Video | Length | Size | SHA-256 (start) | Recorded (UTC) |
+|---|---|---|---|---|
+| Sculpting Light: Eight Optical Experiments | 4 min 10 s | 51.0 MB | `b77673ce7a7b2e6d` | 2026-12-07 08:20 |
+| Optics A. Refractive Typography | 2 min 31 s | 8.8 MB | `b9d056f4ee6ea879` | 2026-12-07 05:52 |
+| Optics B. Grayscale Image Caustics | 2 min 20 s | 8.9 MB | `7c3e2d0e0eaba7f5` | 2026-12-07 06:46 |
+| Optics C. Reflective Caustic Sculpture | 2 min 10 s | 6.5 MB | `69f5ec593ce55dbf` | 2026-12-07 06:44 |
+| Optics D. Angularly Multiplexed Images | 1 min 50 s | 6.4 MB | `23fe717c0d08d492` | 2026-12-07 06:03 |
+| Optics E. Chromatic and Multispectral Caustics | 2 min 03 s | 8.4 MB | `a0b8930331dc4607` | 2026-12-07 06:16 |
+| Optics F. Multiple Focal Points and Illumination Patterns | 2 min 06 s | 7.2 MB | `5150b9312dc4a76b` | 2026-12-07 08:08 |
+| Optics G. Three-Dimensional Caustic Formation | 1 min 52 s | 7.2 MB | `92f4aba04b5df5a5` | 2026-12-07 07:17 |
+| Optics H. Precision Beam Shaping | 2 min 06 s | 6.7 MB | `713cb7acf6397119` | 2026-12-07 06:53 |
+
+What making them found, each fixed before the recordings listed:
+
+- **A mirrored word.** The engineering, ray and presentation views looked at the screen from
+  above, through its back: the word read RESONANT mirrored. Every view of a scene but the surface
+  view now looks from the side the light reaches the screen (RES-COPT-033).
+- **The montage.** The session kept only its latest six runs in full, so the montage could not
+  show the first designs again after the later ones. It now also keeps each kept scene's latest
+  design (RES-COPT-031).
+- **The title card under the panel.** A step that brings the optics panel forward raised its
+  dock above the annotations: the window-wide title was cut off at the panel. The annotations,
+  and the narration above them, are put back on top each frame.
+- **Another scene's result.** Between experiments, the next experiment was introduced over the
+  previous experiment's picture. Switching scenes now clears the other scene's result from the
+  viewport and the panel, and the flagship shows a chapter card while each experiment is designed.
+- **The wrong target.** A configuration with several named targets showed the first of them in
+  the Target tab (B showed "abstract", not the portrait its design uses). It now shows the
+  selected one. B, C, F and H were recorded again.
+- **A faint volume.** G's energy density was drawn on a scale ending at its single densest
+  voxel: a faint haze, small in a view framed on the whole layout. The volume view is now framed
+  on the volume, and its scale ends at the 99th percentile of the lit voxels. G was recorded again.
+- **Length.** The first take of the flagship ran 5 min 14 s, more than the 3 to 4 minutes asked
+  for. Its narration was cut from 483 to 309 words and four views were dropped; it now runs
+  4 min 10 s.
+- **Words.** One line said "in sunlight" over a green picture. The configurations' sun is
+  modelled at one wavelength (550 nm), so the line now says "in light of one wavelength".
+- **Intelligibility.** Every clip of the nine (187) was transcribed with Whisper (`small.en`) and
+  compared word by word with its line, counting "five" and "5", "colour" and "color" as the same.
+  Seven lines were misheard: six of the flagship's shortest ("Experiment three: a mirror." was
+  heard as "experiment three and the Earth") and one of F's. Each was reworded after candidates
+  were synthesized on their own and transcribed by two Whisper models. The flagship and F were
+  then recorded again. In the recordings listed:
+
+  | Word match | Clips |
+  |---|---|
+  | 0.95 or better | 52 % |
+  | 0.90 or better | 70 % |
+  | 0.85 or better | 78 % |
+  | 0.75 or better | 95 % |
+
+  Two short montage and chapter lines are still misheard: "placed" as "flakes" and "mirror" as
+  "year". A line that came out clean when synthesized on its own was not always clean in the run,
+  so rewording is checked in the recording itself. The words are also on screen and in the
+  subtitles.
 
 ## What recording them found
 

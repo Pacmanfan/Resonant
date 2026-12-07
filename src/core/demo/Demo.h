@@ -75,6 +75,7 @@ struct StepNotes {
 struct StepAnnotation {
     double x = 0.5, y = 0.5;        // window, viewport: a fraction of the anchor's width and height
     std::string text;
+    std::string subtitle;           // title: the line beneath the title (REQ-CHAT-20261206-009)
     std::string anchor = "window";  // window | viewport | world
     std::string kind = "callout";   // annotationKinds()
     std::optional<Vec3> point;      // world: a coordinate (m) ...
@@ -99,8 +100,9 @@ struct StepAnnotation {
 // callout (a numbered marker and its label), label (a text box), arrow, leader (a label with a line
 // to what it names), highlight (a region), box (an object's bounding box), marker (a coordinate,
 // with its coordinates), value (a number this run computed, with its unit), quantity (a physical
-// quantity's name and unit, with its computed value when it has one), equation, legend; set (an annotation
-// set of the reusable components, RES-DEMO-029).
+// quantity's name and unit, with its computed value when it has one), equation, legend, title (a title
+// card over the picture: the title large, its subtitle beneath, on a band across the anchor); set (an
+// annotation set of the reusable components, RES-DEMO-029).
 const std::vector<std::string>& annotationKinds();
 nlohmann::json toJson(const StepAnnotation& a);
 Result<StepAnnotation> annotationFromJson(const nlohmann::json& j);

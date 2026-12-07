@@ -3,23 +3,23 @@
  "demonstration": "demo-optics-g-volumetric-caustics",
  "files": [
   {
-   "bytes": 325735,
+   "bytes": 190565,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "1c7c341db8f20e1c88cae27bcbef0b50a41458176404a1a282b8fb66c9eb59b6",
+   "sha256": "d6ecbc070aeda1024bc55ea7684ced29efa80ded2ea78ffe3682fe33ffa68dd9",
    "source": "the application's main window after step view-1-volume of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 60052,
+   "bytes": 34732,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "cf21ab02c395f54dd3b474809747f3b80594767b8d7fe2f66fdeaef49ea528a9",
+   "sha256": "a6085cba506bfd53415e8924a9fe653520459b1e757cd43c416ffb934ff4c737",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
@@ -28,7 +28,7 @@
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "f26068ecae56205521b40316a039c03cafeeca150bb7ec33cecab258cf8d99d4",
+   "sha256": "400e085dd48e15d3e342a49ac43c366d773e06dbda28886d425403a26248bbc7",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-07T03:22:03Z",
+  "finishedUtc": "2026-12-07T07:10:17Z",
   "mode": "unattended",
   "profile": "demo-optics-g-volumetric-caustics",
   "profileVersion": "1",
   "project": "examples/optics/sculpting-light.resonant",
-  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "projectSha256": "210b05331de4b80b8b7a7960c7ea97d3f591d8ffd083bf758b2a270362ce5efd",
   "sequence": "demo-optics-g-volumetric-caustics",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-07T03:21:57Z",
+  "startedUtc": "2026-12-07T07:10:13Z",
   "status": "completed",
   "window": [
    1600,

@@ -93,6 +93,15 @@ How the views are drawn:
 - **The irradiance view** faces its target from the side the light arrives from (`cameraFrom`, the
   target's normal), with the target's up as the screen's up. A word designed on the target
   therefore reads as designed, not mirrored.
+- **The other views** (engineering, rays, volume, presentation) look at the scene obliquely from
+  the same side: 60° off the first target's normal and turned 30° aside, on the side that keeps
+  the target's up towards the top of the picture. The element, the light and the screen are all in
+  sight, and what forms on the screen reads as designed there too (REQ-CHAT-20261206-009). The
+  surface view keeps the general oblique view of the element.
+- **The volume view** is framed on the volumes, not the whole layout. Its colour scale ends at the
+  99th percentile of the lit voxels' energy density, which the view's notes state. Where the
+  light concentrates is drawn bright; a scale ending at the single densest voxel left the rest a
+  faint haze (REQ-CHAT-20261206-009).
 - **Narrow viewports.** In a viewport narrower than it is tall, the eye moves back until the target
   fits across as well.
 - **The heat map's cells.** The heat map is cell-centred: each value holds over its whole cell
@@ -117,7 +126,7 @@ by `DemoController`, which waits for the panel's `runFinished`.
 | `optics.design` | `scene`, `fidelity` | an inverse design as a job |
 | `optics.forward` | `of`: `scene` (before) or the design (default) | a forward validation as a job |
 | `optics.analysis` | `operation` (`analysis`, `sensitivity`), `parameter`, `values` | an analysis of the current design |
-| `optics.view` | `view`, `case`, `condition`, `variant`, `exposure`, `exaggeration` | shows a view |
+| `optics.view` | `view`, `case`, `condition`, `variant`, `exposure`, `exaggeration`, `scene` | shows a view; with `scene`, of that scene's latest design in this session (refused when it has none) |
 
 Each run kind also accepts an optional `tab`: the panel shows that tab while the step runs.
 
@@ -162,6 +171,31 @@ Every demonstration follows the same pattern:
 | Optics F. Multiple Focal Points and Illumination Patterns | 18 | correlation with the spots ≥ 0.8; share of the light in the spots ≥ 0.2 |
 | Optics G. Three-Dimensional Caustic Formation | 16 | middle focus: ≥ 0.6 of its share near it, concentration 10–1000; nearer plane's correlation ≥ 0.6 |
 | Optics H. Precision Beam Shaping | 18 | correlation with the rectangle ≥ 0.9, the unmodified beam's ≤ 0.8; uniformity ≥ 0.9 (before ≤ 0.5); efficiency ≥ 0.8 |
+
+### The flagship presentation
+
+`demo-optics-flagship`, "Sculpting Light: Eight Optical Experiments" (REQ-CHAT-20261206-009,
+RES-COPT-035), presents the eight in one sequence of 60 steps, for an audience:
+
+1. **Opening.** Configuration A is kept and designed. The engineering view fades in and turns
+   slowly, then the word on the screen appears under the title card "SCULPTING LIGHT", "Eight
+   Computational Optics Experiments".
+2. **The eight experiments** in turn. Each is headed by its number and name, and each view is
+   labelled as a forward simulation or an inverse design. Every design's irradiance is shown
+   beside the target it was made for.
+3. **Closing.** A montage of the eight designs, each shown again with `optics.view` and
+   `scene`, with a few words each and dissolves. Then the title card "RESONANT", "Engineering the Geometry
+   of Light", with the note that every result shown is a simulation of an idealized scene.
+
+The titles and labels are annotations over the computed views (RES-DEMO-025, the `title` kind).
+No word or picture is drawn onto a screen. The profile checks the eight designs with the criteria
+above (22 checks, at the steps `a-design` and `e2-design` to `e8-design`).
+
+The session keeps each kept scene's latest design in full, beside the latest six runs. Without
+that, the montage could not show the first designs again after the later ones.
+
+The video is recorded with `tools/demo/record_videos.py --only demo-optics-flagship`
+(`docs/demos/DEMO_VIDEOS.md`).
 
 Each demonstration can be run again, because each run keeps its configuration again from the
 example. It can be restored, through **Restore** or `optics.scene`, and it runs on its own.

@@ -7,15 +7,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-07T03:21:55Z",
+  "finishedUtc": "2026-12-07T07:54:00Z",
   "mode": "unattended",
   "profile": "demo-optics-f-focal-patterns",
   "profileVersion": "1",
   "project": "examples/optics/sculpting-light.resonant",
-  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "projectSha256": "210b05331de4b80b8b7a7960c7ea97d3f591d8ffd083bf758b2a270362ce5efd",
   "sequence": "demo-optics-f-focal-patterns",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-07T03:21:49Z",
+  "startedUtc": "2026-12-07T07:53:53Z",
   "status": "completed"
  },
  "screenshots": [],
@@ -33,7 +33,7 @@
    "id": "before",
    "outcome": "done",
    "provenance": "computed",
-   "text": "The forward simulation of 'Sculpting Light F' as it is finished: result R-45acd2aa-94f2-44af-b173-c2f618c088ee.",
+   "text": "The forward simulation of 'Sculpting Light F' as it is finished: result R-d83771d7-d628-4547-ab6f-d70ecf9231a4.",
    "what": ""
   },
   {
@@ -41,7 +41,7 @@
    "id": "before-view",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Irradiance heat map of R-45acd2aa-94f2-44af-b173-c2f618c088ee: forward simulation",
+   "text": "Irradiance heat map of R-d83771d7-d628-4547-ab6f-d70ecf9231a4: forward simulation",
    "what": ""
   },
   {
@@ -49,7 +49,7 @@
    "id": "design",
    "outcome": "done",
    "provenance": "computed",
-   "text": "The design of 'Sculpting Light F' finished: result R-643f3d84-b6b8-489b-b9e4-3c11264c10b0.",
+   "text": "The design of 'Sculpting Light F' finished: result R-b11402ba-a4c8-441e-a006-d7654ab2ee7d.",
    "what": ""
   },
   {
@@ -57,7 +57,7 @@
    "id": "view-1-irradiance",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Irradiance heat map of R-643f3d84-b6b8-489b-b9e4-3c11264c10b0: caustic design: the trace of the designed element",
+   "text": "Irradiance heat map of R-b11402ba-a4c8-441e-a006-d7654ab2ee7d: caustic design: the trace of the designed element",
    "what": ""
   },
   {
@@ -65,7 +65,7 @@
    "id": "view-2-rays",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Ray paths of R-643f3d84-b6b8-489b-b9e4-3c11264c10b0: caustic design: the trace of the designed element",
+   "text": "Ray paths of R-b11402ba-a4c8-441e-a006-d7654ab2ee7d: caustic design: the trace of the designed element",
    "what": ""
   },
   {
@@ -73,7 +73,7 @@
    "id": "view-3-surface",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Surface geometry of R-643f3d84-b6b8-489b-b9e4-3c11264c10b0: caustic design: the trace of the designed element",
+   "text": "Surface geometry of R-b11402ba-a4c8-441e-a006-d7654ab2ee7d: caustic design: the trace of the designed element",
    "what": ""
   },
   {
@@ -81,7 +81,7 @@
    "id": "validate",
    "outcome": "done",
    "provenance": "computed",
-   "text": "The forward validation of the design R-643f3d84-b6b8-489b-b9e4-3c11264c10b0 finished: result R-ba134b04-4f7c-4186-9cf3-3d14ed1cd4d0.",
+   "text": "The forward validation of the design R-b11402ba-a4c8-441e-a006-d7654ab2ee7d finished: result R-eb86fa8d-5aa1-46aa-b6f6-9e1d853435a7.",
    "what": ""
   },
   {
@@ -89,7 +89,7 @@
    "id": "validated-view",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Irradiance heat map of R-ba134b04-4f7c-4186-9cf3-3d14ed1cd4d0: forward simulation",
+   "text": "Irradiance heat map of R-eb86fa8d-5aa1-46aa-b6f6-9e1d853435a7: forward simulation",
    "what": ""
   },
   {
@@ -97,7 +97,7 @@
    "id": "analysis",
    "outcome": "done",
    "provenance": "computed",
-   "text": "The analysis of the design R-643f3d84-b6b8-489b-b9e4-3c11264c10b0 finished: result R-b82b873e-aca5-474e-98bf-3fe5b3d60d12.",
+   "text": "The analysis of the design R-b11402ba-a4c8-441e-a006-d7654ab2ee7d finished: result R-def8b97a-ae14-4488-a8e6-7c5b4aff4caf.",
    "what": ""
   },
   {
@@ -105,7 +105,7 @@
    "id": "presentation",
    "outcome": "done",
    "provenance": "computed",
-   "text": "Cinematic presentation of R-643f3d84-b6b8-489b-b9e4-3c11264c10b0: caustic design: the trace of the designed element",
+   "text": "Cinematic presentation of R-b11402ba-a4c8-441e-a006-d7654ab2ee7d: caustic design: the trace of the designed element",
    "what": ""
   }
  ],

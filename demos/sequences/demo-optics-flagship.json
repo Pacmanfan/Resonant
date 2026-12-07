@@ -1,0 +1,1995 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-optics-flagship",
+ "sequenceVersion": "1",
+ "name": "Sculpting Light: Eight Optical Experiments",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the Sculpting Light project: the eight configurations kept as scenes",
+   "params": {
+    "path": "examples/optics/sculpting-light.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Sculpting Light: eight optical experiments in Resonant.",
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Optical Engineering workspace",
+   "params": {
+    "panel": "optics",
+    "docks": [
+     "optics"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "a-keep",
+   "action": "run",
+   "description": "Keep configuration A as 'Sculpting Light A': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "a-refractive-typography",
+    "name": "Sculpting Light A",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A clear plate, and the word it should write.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "a-design",
+   "action": "run",
+   "description": "The inverse design of A as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Inverse design computes its surface, in the run.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "opening-plate",
+   "action": "run",
+   "description": "The plate, the sun and the screen: the engineering view of the design",
+   "params": {
+    "what": "optics.view",
+    "view": "engineering"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Sunlight, the plate, and a screen.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   }
+  },
+  {
+   "id": "opening-orbit",
+   "action": "camera",
+   "description": "A slow turn around the plate and the screen",
+   "params": {
+    "op": "orbit",
+    "degrees": 35,
+    "seconds": 5
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "opening-title",
+   "action": "run",
+   "description": "The word on the screen, and the title",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The word, written by redirected light.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "SCULPTING LIGHT",
+     "subtitle": "Eight Computational Optics Experiments",
+     "anchor": "window",
+     "x": 0.5,
+     "y": 0.36,
+     "fadeIn": 1.0
+    }
+   ],
+   "pace": {
+    "mode": "fixed",
+    "seconds": 6
+   }
+  },
+  {
+   "id": "e1-solver",
+   "action": "show",
+   "description": "The inverse design's convergence and metrics",
+   "params": {
+    "panel": "optics",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment one: a transport map sends the light to the word, and tracing corrects it.",
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design: optimal transport, then forward-validated corrections",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e1-before",
+   "action": "run",
+   "description": "The flat plate as given, traced",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "case": "initial"
+   },
+   "timeoutSeconds": 120,
+   "narration": "A flat plate lights only a square.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Forward simulation: the flat plate as given",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e1-surface",
+   "action": "run",
+   "description": "The computed surface",
+   "params": {
+    "what": "optics.view",
+    "view": "surface",
+    "case": "final"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The computed relief, exaggerated.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design: the computed surface, relief exaggerated",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e1-orbit",
+   "action": "camera",
+   "description": "A turn around the computed surface",
+   "params": {
+    "op": "orbit",
+    "degrees": 50,
+    "seconds": 4
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "e1-rays",
+   "action": "run",
+   "description": "The ray paths",
+   "params": {
+    "what": "optics.view",
+    "view": "rays",
+    "case": "final"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Each line is one traced ray.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Traced rays through the designed plate",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e1-result",
+   "action": "run",
+   "description": "The word on the screen beside its target",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "case": "final"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Beside the target, the computed result.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Calculated irradiance, beside the intended target",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e2-keep",
+   "action": "run",
+   "description": "Keep configuration B as 'Sculpting Light B': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "b-grayscale-caustics",
+    "name": "Sculpting Light B",
+    "tab": "Target",
+    "selected": "portrait"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment two: a portrait in grey.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 2",
+     "subtitle": "Grayscale image",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e2-design",
+   "action": "run",
+   "description": "The inverse design of B as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The light is spread by brightness.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 2",
+     "subtitle": "Grayscale image",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e2-surface",
+   "action": "run",
+   "description": "The portrait's computed surface",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Its surface, with the relief exaggerated.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 2 · Grayscale image",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design: the computed surface, relief exaggerated",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e2-result",
+   "action": "run",
+   "description": "The portrait on the screen beside its target",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Computed, beside the intended picture.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 2 · Grayscale image",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Calculated irradiance, beside the intended portrait",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e2-presentation",
+   "action": "run",
+   "description": "The portrait rendered for display",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Rendered for display, in light of one wavelength.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 2 · Grayscale image",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Rendered for display from the computed irradiance",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e3-keep",
+   "action": "run",
+   "description": "Keep configuration C as 'Sculpting Light C': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "c-reflective-caustics",
+    "name": "Sculpting Light C",
+    "tab": "Target",
+    "selected": "word"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment three: a curved mirror.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 3",
+     "subtitle": "Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e3-design",
+   "action": "run",
+   "description": "The inverse design of C as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Reflection doubles each change of slope.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 3",
+     "subtitle": "Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e3-rays",
+   "action": "run",
+   "description": "The rays reflected by the mirror",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The rays, reflected.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 3 · Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Traced rays, reflected by the designed mirror",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e3-surface",
+   "action": "run",
+   "description": "The mirror's computed surface",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The mirror's relief.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 3 · Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design: the mirror's computed surface",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e3-orbit",
+   "action": "camera",
+   "description": "A turn around the mirror",
+   "params": {
+    "op": "orbit",
+    "degrees": 40,
+    "seconds": 4
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "e3-result",
+   "action": "run",
+   "description": "The reflected word beside its target",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "And the reflected word.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 3 · Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Reflected irradiance, beside the intended target",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e4-keep",
+   "action": "run",
+   "description": "Keep configuration D as 'Sculpting Light D': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "d-angular-multiplexing",
+    "name": "Sculpting Light D",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment four: one mirror, three suns.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 4",
+     "subtitle": "Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e4-design",
+   "action": "run",
+   "description": "The inverse design of D as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "One surface, designed for all three.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 4",
+     "subtitle": "Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e4-earlier",
+   "action": "run",
+   "description": "Under the earlier sun",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "earlier"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The early sun: one picture.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 4 · Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "The sun in its earlier position",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e4-middle",
+   "action": "run",
+   "description": "Under the middle sun",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "middle"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Midday: a second picture, the same mirror.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 4 · Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "The sun in its middle position: the same surface",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e4-later",
+   "action": "run",
+   "description": "Under the later sun",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "later"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Later still, a third picture.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 4 · Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "The sun in its later position: the same surface",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-keep",
+   "action": "run",
+   "description": "Keep configuration E as 'Sculpting Light E': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "e-chromatic-caustics",
+    "name": "Sculpting Light E",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment five: colour.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 5",
+     "subtitle": "Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-design",
+   "action": "run",
+   "description": "The inverse design of E as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Designed at a single wavelength.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 5",
+     "subtitle": "Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-design-wavelength",
+   "action": "run",
+   "description": "At the design wavelength",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "At that wavelength, sharp.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 5 · Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Irradiance at the design wavelength",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-white",
+   "action": "run",
+   "description": "In white light through PMMA",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "In white light each colour bends differently, and the edges split.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 5 · Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "White light through PMMA: the computed spectral picture",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-silica",
+   "action": "run",
+   "description": "The same design in fused silica",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "variant": "fused-silica"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Fused silica: narrower fringes.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 5 · Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "The same design in fused silica",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e5-polycarbonate",
+   "action": "run",
+   "description": "The same design in polycarbonate",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "variant": "polycarbonate"
+   },
+   "timeoutSeconds": 120,
+   "narration": "And polycarbonate: wider fringes.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 5 · Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "The same design in polycarbonate",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e6-keep",
+   "action": "run",
+   "description": "Keep configuration F as 'Sculpting Light F': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "f-focal-patterns",
+    "name": "Sculpting Light F",
+    "tab": "Target",
+    "selected": "focal-points"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment six: focal points, each with its own power.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 6",
+     "subtitle": "Focal points and patterns",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e6-design",
+   "action": "run",
+   "description": "The inverse design of F as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The plate is divided between the spots.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 6",
+     "subtitle": "Focal points and patterns",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e6-rays",
+   "action": "run",
+   "description": "The rays gathering into spots",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The rays gather into bundles.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 6 · Focal points and patterns",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Traced rays through the designed plate",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e6-orbit",
+   "action": "camera",
+   "description": "A turn around the bundles of rays",
+   "params": {
+    "op": "orbit",
+    "degrees": 50,
+    "seconds": 4
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "e6-result",
+   "action": "run",
+   "description": "The spots beside the requested pattern",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The spots, against the requested pattern.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 6 · Focal points and patterns",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Calculated spots, beside the requested pattern",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e7-keep",
+   "action": "run",
+   "description": "Keep configuration G as 'Sculpting Light G': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "g-volumetric-caustics",
+    "name": "Sculpting Light G",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment seven: light placed in depth.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 7",
+     "subtitle": "Three-dimensional caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e7-design",
+   "action": "run",
+   "description": "The inverse design of G as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Each region aims at its own point in space.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 7",
+     "subtitle": "Three-dimensional caustics",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e7-volume",
+   "action": "run",
+   "description": "The energy density in the volume",
+   "params": {
+    "what": "optics.view",
+    "view": "volume"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The energy density, brightest where light concentrates.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 7 · Three-dimensional caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Computed energy density in the volume",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e7-orbit",
+   "action": "camera",
+   "description": "A turn around the volume",
+   "params": {
+    "op": "orbit",
+    "degrees": 60,
+    "seconds": 5
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "e7-rays",
+   "action": "run",
+   "description": "Rays converging at several depths",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Bundles converge at different depths.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 7 · Three-dimensional caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Traced rays: one bundle for each spatial target",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-keep",
+   "action": "run",
+   "description": "Keep configuration H as 'Sculpting Light H': its target",
+   "params": {
+    "what": "optics.scene",
+    "example": "h-beam-shaping",
+    "name": "Sculpting Light H",
+    "tab": "Target",
+    "selected": "uniform-rectangle"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Experiment eight: a Gaussian laser beam.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 8",
+     "subtitle": "Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-design",
+   "action": "run",
+   "description": "The inverse design of H as a job, at preview fidelity: its convergence",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The goal: an even rectangle.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "EXPERIMENT 8",
+     "subtitle": "Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.5,
+     "y": 0.45,
+     "fadeIn": 0.0
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design, computed in this run",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-before",
+   "action": "run",
+   "description": "The unmodified Gaussian beam",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "case": "initial"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Unshaped, it fades at its edges.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 8 · Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Forward simulation: the unmodified Gaussian beam",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-result",
+   "action": "run",
+   "description": "The shaped beam beside its target",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "case": "final"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Shaped, it becomes the rectangle.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 8 · Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Inverse design: the shaped beam, beside the intended rectangle",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-validate",
+   "action": "run",
+   "description": "Forward validation: the designed plate traced again on its own",
+   "params": {
+    "what": "optics.forward",
+    "fidelity": "preview"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Traced again independently, with fresh rays,",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 8 · Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Forward validation: a new trace of the designed plate",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "e8-validated",
+   "action": "run",
+   "description": "The forward validation",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "the rectangle holds.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "Experiment 8 · Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.06,
+     "fadeIn": 0.6
+    },
+    {
+     "kind": "label",
+     "text": "Forward validation: the designed plate traced again, independently",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-a",
+   "action": "run",
+   "description": "The montage: Refractive typography",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light A"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Eight experiments: typography,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "1 · Refractive typography",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-b",
+   "action": "run",
+   "description": "The montage: Grayscale image",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light B"
+   },
+   "timeoutSeconds": 120,
+   "narration": "a portrait in light,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "2 · Grayscale image",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-c",
+   "action": "run",
+   "description": "The montage: Reflective caustics",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light C"
+   },
+   "timeoutSeconds": 120,
+   "narration": "a sculpted mirror's word,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "3 · Reflective caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-d",
+   "action": "run",
+   "description": "The montage: Angularly multiplexed images",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light D"
+   },
+   "timeoutSeconds": 120,
+   "narration": "three suns, three pictures,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "4 · Angularly multiplexed images",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-e",
+   "action": "run",
+   "description": "The montage: Chromatic caustics",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light E"
+   },
+   "timeoutSeconds": 120,
+   "narration": "colour from dispersion,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "5 · Chromatic caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-f",
+   "action": "run",
+   "description": "The montage: Focal points",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light F"
+   },
+   "timeoutSeconds": 120,
+   "narration": "a pattern of focal points,",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "6 · Focal points",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-g",
+   "action": "run",
+   "description": "The montage: Three-dimensional caustics",
+   "params": {
+    "what": "optics.view",
+    "view": "volume",
+    "scene": "Sculpting Light G"
+   },
+   "timeoutSeconds": 120,
+   "narration": "light placed in depth,",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "7 · Three-dimensional caustics",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "montage-h",
+   "action": "run",
+   "description": "The montage: Precision beam shaping",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation",
+    "scene": "Sculpting Light H"
+   },
+   "timeoutSeconds": 120,
+   "narration": "and a shaped laser beam.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.8,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "label",
+     "text": "8 · Precision beam shaping",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "action": "run",
+   "description": "The closing title over the first experiment's word",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "scene": "Sculpting Light A"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Resonant: engineering the geometry of light.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   },
+   "transition": {
+    "kind": "fade",
+    "seconds": 1.2,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "annotations": [
+    {
+     "kind": "title",
+     "text": "RESONANT",
+     "subtitle": "Engineering the Geometry of Light",
+     "anchor": "window",
+     "x": 0.5,
+     "y": 0.36,
+     "fadeIn": 1.0
+    },
+    {
+     "kind": "label",
+     "text": "Every result shown is a simulation of an idealized scene: nothing was fabricated or measured",
+     "anchor": "viewport",
+     "x": 0.03,
+     "y": 0.13,
+     "fadeIn": 0.6
+    }
+   ],
+   "pace": {
+    "mode": "fixed",
+    "seconds": 7
+   }
+  }
+ ]
+}

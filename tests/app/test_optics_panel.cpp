@@ -16,6 +16,7 @@
 #include <QTabWidget>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -190,6 +191,12 @@ TEST_F(OpticsPanelTest, ADesignRunsAsAJobAndEveryViewShowsItsResult)
                     dark += shot.pixelColor(x, y).lightness() < 110 ? 1 : 0;
                 }
             EXPECT_GT(dark, sampled / 4) << "the heat map draws the irradiance (" << shot.width() << " x " << shot.height() << ")";
+            // Beside it, the target the design was made for (REQ-CHAT-20261206-009).
+            auto* intended = widget<FieldImageWidget>("intendedWidget");
+            ASSERT_NE(intended, nullptr);
+            EXPECT_TRUE(intended->isVisible()) << "a design's irradiance is shown beside its intended target";
+            EXPECT_EQ(widget<QLabel>("heatmapTitle")->text(), "Calculated irradiance");
+            EXPECT_TRUE(panel().lastView().contains("intendedHeatmap"));
         }
     }
     EXPECT_FALSE(panel().picture().isNull()) << "the cinematic presentation's picture";
@@ -208,6 +215,32 @@ TEST_F(OpticsPanelTest, ADesignRunsAsAJobAndEveryViewShowsItsResult)
     ASSERT_TRUE(waitForRun()) << panel().statusText().toStdString();
     EXPECT_EQ(panel().lastResult().value("operation", std::string()), "analysis");
     ASSERT_TRUE(panel().runDemoStep("optics.view", {{"view", "irradiance"}, {"case", "final"}}, &why)) << why.toStdString();
+    // A forward simulation's irradiance has no intended target beside it.
+    ASSERT_TRUE(panel().runDemoStep("optics.forward", {{"of", "scene"}}, &why)) << why.toStdString();
+    ASSERT_TRUE(waitForRun()) << panel().statusText().toStdString();
+    ASSERT_TRUE(panel().runDemoStep("optics.view", {{"view", "irradiance"}}, &why)) << why.toStdString();
+    EXPECT_FALSE(widget<FieldImageWidget>("intendedWidget")->isVisible()) << "nothing was asked of a forward simulation";
+
+    // optics.view "scene": a scene's latest design in this session shown again, after another scene's runs (the
+    // flagship's montage, REQ-CHAT-20261206-009); a scene not designed in this session is refused with the reason.
+    const QString designA = panel().lastDesignId();
+    EXPECT_FALSE(panel().runDemoStep("optics.view", {{"view", "irradiance"}, {"scene", "Sculpting Light B"}}, &why));
+    EXPECT_TRUE(why.contains("no design in this session")) << why.toStdString();
+    ASSERT_TRUE(panel().runDemoStep("optics.scene", {{"example", "h-beam-shaping"}, {"name", "H"}, {"selected", "uniform-rectangle"}}, &why))
+        << why.toStdString();
+    // Another scene: A's result is no longer in the viewport or beside it, and the Target tab shows the target H's
+    // design uses (its selected one, not the first of its named targets).
+    EXPECT_TRUE(window_->optics().layers().empty()) << "a scene is not shown with another scene's result";
+    EXPECT_FALSE(widget<FieldImageWidget>("intendedWidget")->isVisible());
+    EXPECT_EQ(widget<QComboBox>("targetChoiceCombo")->currentData().toString(), "targets/uniform-rectangle");
+    ASSERT_TRUE(panel().runDemoStep("optics.design", {{"fidelity", "preview"}}, &why)) << why.toStdString();
+    ASSERT_TRUE(waitForRun()) << panel().statusText().toStdString();
+    EXPECT_NE(panel().lastDesignId(), designA);
+    ASSERT_TRUE(panel().runDemoStep("optics.view", {{"view", "presentation"}, {"scene", "A"}}, &why)) << why.toStdString();
+    EXPECT_EQ(panel().currentScene(), "A");
+    EXPECT_EQ(panel().lastDesignId(), designA);
+    EXPECT_EQ(panel().lastResultId(), designA);
+    EXPECT_FALSE(panel().picture().isNull());
 }
 
 TEST_F(OpticsPanelTest, AMultiConditionDesignShowsEachConditionAndACancelledRunSaysSo)

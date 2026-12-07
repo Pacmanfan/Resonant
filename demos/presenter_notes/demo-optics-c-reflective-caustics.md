@@ -5,7 +5,7 @@ The configuration is `examples/optics/c-reflective-caustics.json`; the Configura
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - A mirror usually returns the sun as a bright patch. Can a sculpted mirror return a word instead? The application computes the relief, then checks it.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - A mirror usually returns the sun as a bright patch. Can a sculpted mirror return a word instead? The application computes the relief, then checks it.
 2. **The Optical Engineering workspace**
 3. **Keep configuration C in the project as 'Sculpting Light C'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - The scene: the sun at an angle, an aluminium mirror and a screen placed along the reflected direction.

@@ -33,6 +33,9 @@ struct Traced {
     const op::ColorImage* colour = nullptr;  // a chromatic study's spectral picture
     std::optional<op::CompiledScene> own;    // compiled here
     std::string label;                       // "the design's final trace", ...
+    // The distribution the shown design was made for, and the target it is on (REQ-CHAT-20261206-009).
+    const op::TargetDistribution* intended = nullptr;
+    std::string intendedOn;
     json shows = json::object();             // the same as ids: {"case": final | initial | forward | spatial, "condition", "variant"}
 };
 
@@ -226,6 +229,8 @@ Status traced(const OpticsRunObjects& run, const json& options, const MaterialLi
         t.trace = which == "initial" ? &d.initialTrace : &d.finalTrace;
         t.label = what + (which == "initial" ? ": the trace before the design (the element as given)" : ": the trace of the designed element");
         t.shows = {{"case", which}};
+        t.intended = &d.target;
+        t.intendedOn = d.spec.target.id;
     };
     if (run.chromatic) {
         const auto& cases = run.chromatic->cases;
@@ -264,6 +269,10 @@ Status traced(const OpticsRunObjects& run, const json& options, const MaterialLi
         t.trace = &conditions[k].trace;
         t.label = "multi-condition design under the condition '" + conditions[k].id + "'";
         t.shows = {{"case", "final"}, {"condition", conditions[k].id}};
+        if (k < run.multiCondition->spec.designs.size()) {
+            t.intended = &conditions[k].target;
+            t.intendedOn = run.multiCondition->spec.designs[k].target.id;
+        }
     } else if (run.spatial) {
         if (which == "initial")
             return R::failure("case: a spatial design is shown with the designed element");
@@ -379,6 +388,54 @@ std::shared_ptr<const vis::FieldDataset> heatmapOf(const std::string& id, const 
     md.frame = "target '" + t.id + "': x is x on the target (mm), y y on the target (mm)";
     md.interpolation = vis::Interpolation::Nearest;  // a cell-centred map: each cell's value over the whole cell
     return gridDataset(id, "irradiance on '" + t.id + "'", md, g, m.irradiance());
+}
+
+// The distribution a design was made for, on its target's grid: relative irradiance (peak 1), in the frame and cells
+// of the irradiance heat map, so that the two are shown side by side (REQ-CHAT-20261206-009).
+// The oblique view of a scene from the side the light reaches its target (REQ-CHAT-20261206-009): 60 degrees off the
+// target's normal, turned 30 degrees aside so that the element, the light and the target are all in sight, on the
+// side of the target's up that keeps that up towards the top of the picture (the viewport keeps world Z up). A
+// picture formed on the target then reads as designed, neither mirrored nor upside down. The unit vector from the
+// scene towards the eye.
+Vec3 litSideOblique(const Vec3& normal, const Vec3& up)
+{
+    const Vec3 n = normal.normalized();
+    const Vec3 u = (up - up.dot(n) * n).normalized();
+    const Vec3 side = n.cross(u);
+    const double theta = 60.0 * kPiOptics / 180.0, phi = 30.0 * kPiOptics / 180.0;
+    Vec3 best = (std::cos(theta) * n + std::sin(theta) * (std::cos(phi) * u + std::sin(phi) * side)).normalized();
+    double bestUp = -2.0;
+    for (double s : {1.0, -1.0}) {
+        const Vec3 e = (std::cos(theta) * n + std::sin(theta) * (s * std::cos(phi) * u + std::sin(phi) * side)).normalized();
+        Vec3 pictureUp = Vec3::UnitZ() - Vec3::UnitZ().dot(e) * e;  // world Z on the picture plane
+        if (pictureUp.squaredNorm() < 1e-12)
+            continue;
+        if (const double along = u.dot(pictureUp.normalized()); along > bestUp + 1e-12) {
+            bestUp = along;
+            best = e;
+        }
+    }
+    return best;
+}
+
+std::shared_ptr<const vis::FieldDataset> intendedHeatmapOf(const std::string& id, const op::OpticalTarget& t, const op::TargetDistribution& d,
+                                                           const std::string& result)
+{
+    if (d.nx < 2 || d.ny < 2 || d.values.size() != std::size_t(d.nx) * std::size_t(d.ny) || !(d.width > 0) || !(d.height > 0))
+        return nullptr;
+    const double dx = d.width / d.nx, dy = d.height / d.ny;
+    vis::StructuredGrid g;
+    g.origin = Vec3(1e3 * (-0.5 * d.width + 0.5 * dx), 1e3 * (-0.5 * d.height + 0.5 * dy), 0.0);
+    g.axisU = Vec3(1e3 * (d.width - dx), 0, 0);
+    g.axisV = Vec3(0, 1e3 * (d.height - dy), 0);
+    g.nu = d.nx;
+    g.nv = d.ny;
+    vis::Metadata md = metadataFor(result, {"relative irradiance", "intended relative irradiance", "1"},
+                                   std::to_string(d.nx) + " x " + std::to_string(d.ny) + " target cells",
+                                   {"the target distribution the design was made for (peak 1): what was asked, not a result"});
+    md.frame = "target '" + t.id + "': x is x on the target (mm), y y on the target (mm)";
+    md.interpolation = vis::Interpolation::Nearest;
+    return gridDataset(id, "the intended distribution on '" + t.id + "'", md, g, d.values);
 }
 
 const op::OpticalTarget* targetNamed(const op::CompiledScene& s, const std::string& id)
@@ -517,6 +574,13 @@ Result<OpticsView> opticsView(const OpticsRunObjects& run, const std::string& vi
     json notes = json::array(), quantities = json::array();
     const Layout layout = layoutOf(scene);
     v.bounds = layout.box;
+    // Obliquely from the side the light reaches the (first) target, as the irradiance view faces it: what forms on
+    // the screen reads as designed in every view of the scene, not mirrored (REQ-CHAT-20261206-009). The surface view
+    // keeps the general oblique view of the element.
+    if (view != "surface" && !scene.targets.empty()) {
+        v.eyeDirection = litSideOblique(scene.targets.front().surface.normal(), scene.targets.front().surface.up());
+        v.screenUp = scene.targets.front().surface.up();
+    }
     auto add = [&](std::shared_ptr<const vis::FieldDataset> d) {
         v.fields.push_back({d->id, d});
         return d->id;
@@ -674,6 +738,8 @@ Result<OpticsView> opticsView(const OpticsRunObjects& run, const std::string& vi
             quantities.push_back(quantity("mean irradiance on '" + scene.targets[i].id + "'", m.mean(), "W/m^2"));
             if (&scene.targets[i] == shown) {
                 v.heatmap = heatmapOf(prefix + "/heatmap/" + shown->id, *shown, m, result);
+                if (t.intended && t.intendedOn == shown->id)
+                    v.intendedHeatmap = intendedHeatmapOf(prefix + "/intended/" + shown->id, *shown, *t.intended, result);
                 // Seen from the side the light arrives from (the target's normal faces the element), its up as the
                 // picture's up: a picture designed on the target reads as designed, not mirrored.
                 v.camera = "facing the target";
@@ -688,10 +754,17 @@ Result<OpticsView> opticsView(const OpticsRunObjects& run, const std::string& vi
         }
         if (v.heatmap)
             v.summary["heatmap"] = v.heatmap->id;
+        if (v.intendedHeatmap) {
+            v.summary["intendedHeatmap"] = v.intendedHeatmap->id;
+            notes.push_back("beside it, the distribution the design was made for (relative, peak 1): what was asked, not a result");
+        }
         notes.push_back("irradiance: the power of the rays reaching each cell over its area (W/m^2)");
     } else if (view == "volume") {
         if (trace.volumes.empty())
             return R::failure("the trace recorded no volume (a spatial design or a scene with volumes records one)");
+        // Framed on the volumes themselves, where the light is concentrated, not on the whole layout
+        // (REQ-CHAT-20261206-009); the layout's outlines stay drawn around them.
+        v.bounds = Aabb{};
         for (std::size_t i = 0; i < trace.volumes.size(); ++i) {
             const op::FluenceGrid& g = trace.volumes[i];
             if (g.nx < 2 || g.ny < 2 || g.nz < 2)
@@ -707,12 +780,34 @@ Result<OpticsView> opticsView(const OpticsRunObjects& run, const std::string& vi
             std::vector<double> density(g.cells());
             for (std::size_t c = 0; c < g.cells(); ++c)
                 density[c] = g.energyDensity(c);
+            // The colour scale ends at the 99th percentile of the lit voxels' density, not at the single densest voxel:
+            // where the light concentrates is then drawn bright and opaque, not a faint haze (REQ-CHAT-20261206-009).
+            double top = 0.0;
+            {
+                std::vector<double> lit;
+                for (double e : density)
+                    if (e > 0.0)
+                        lit.push_back(e);
+                if (!lit.empty()) {
+                    const auto at = lit.begin() + std::ptrdiff_t(0.99 * double(lit.size() - 1));
+                    std::nth_element(lit.begin(), at, lit.end());
+                    top = *at;
+                }
+            }
             const std::string id = add(gridDataset(prefix + "/volume/" + g.volume, "energy density in '" + g.volume + "'",
                                                    metadataFor(result, {"energy_density", "energy density", "J/m^3"},
                                                                std::to_string(g.nx) + " x " + std::to_string(g.ny) + " x " + std::to_string(g.nz) + " voxels",
                                                                {"the light's energy per volume from the rays' path lengths through each voxel"}),
                                                    grid, std::move(density)));
-            v.layers.push_back(layerOf(id, "Energy density in '" + g.volume + "' (J/m^3)", vis::Technique::Volume));
+            vis::Layer layer = layerOf(id, "Energy density in '" + g.volume + "' (J/m^3)", vis::Technique::Volume);
+            if (top > 0.0) {
+                layer.scale.automaticRange = false;
+                layer.scale.minimum = 0.0;
+                layer.scale.maximum = top;
+                notes.push_back("the volume's colour scale ends at the 99th percentile of the lit voxels' energy density (" +
+                                number(top, 3) + " J/m^3): denser voxels are drawn in its top colour");
+            }
+            v.layers.push_back(std::move(layer));
             const long peak = g.peak();
             if (peak >= 0) {
                 const int k = int(peak / (long(g.nx) * g.ny)), j = int((peak / g.nx) % g.ny), ii = int(peak % g.nx);
@@ -803,6 +898,13 @@ json opticsViewJson(const OpticsView& v, bool datasets)
                   {"presentation", "heatmap"}};
         if (datasets)
             item["dataset"] = vis::toJson(*v.heatmap);
+        items.push_back(std::move(item));
+    }
+    if (v.intendedHeatmap) {
+        json item{{"id", v.intendedHeatmap->id}, {"title", v.intendedHeatmap->name}, {"quantity", "intended relative irradiance"}, {"unit", "1"},
+                  {"frame", v.intendedHeatmap->metadata.frame}, {"presentation", "heatmap (the intended distribution)"}};
+        if (datasets)
+            item["dataset"] = vis::toJson(*v.intendedHeatmap);
         items.push_back(std::move(item));
     }
     out["items"] = items;

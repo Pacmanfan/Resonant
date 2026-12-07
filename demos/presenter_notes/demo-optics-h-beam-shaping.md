@@ -5,7 +5,7 @@ The configuration is `examples/optics/h-beam-shaping.json`; the Configuration ta
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - A laser beam is brightest at its centre and fades at its edges. Can one plate make it perfectly even over a rectangle? The application designs it and measures it.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - A laser beam is brightest at its centre and fades at its edges. Can one plate make it perfectly even over a rectangle? The application designs it and measures it.
 2. **The Optical Engineering workspace**
 3. **Keep configuration H in the project as 'Sculpting Light H'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - A Gaussian laser beam, a fused-silica plate and a work plane, as an engineer would specify them.

@@ -533,7 +533,8 @@ engine's own functions; there is no demonstration-only path.
   project as it was when it started.
 - **Results.**
   - The session keeps every result. Its latest six runs it also keeps in full, so that analysis,
-    sensitivity and the engine's own outputs can follow.
+    sensitivity and the engine's own outputs can follow, and the latest design of each kept
+    scene too (REQ-CHAT-20261206-009).
   - A result document (`resonant.optics-result`) carries:
     - the engine's report;
     - the irradiance maps (power per cell, W, with the cell area);
@@ -608,7 +609,8 @@ shows, the service computed.
   - ray paths (coloured by wavelength or power);
   - surface geometry (the designed heights, exaggerated by a stated factor);
   - irradiance heat map (on each target, and in two dimensions with axes);
-  - volumetric (energy density in the run's volumes);
+  - volumetric (energy density in the run's volumes, framed on them, its colour scale ending at the
+    99th percentile of the lit voxels' density, so that concentrations show; REQ-CHAT-20261206-009);
   - cinematic presentation (the light on the screen in the colour of the source's spectrum,
     exposed and tone-mapped). The presentation is a display, not a measurement, and says so.
 
@@ -616,7 +618,11 @@ shows, the service computed.
   design is shown under one of its conditions, and a chromatic study at its base case or one of
   its variants. The view's summary says what it shows by id (`shows`). An irradiance view faces
   its target from the side the light arrives from, with the target's up as the picture's up, so
-  a picture designed on the target reads as designed and not mirrored.
+  a picture designed on the target reads as designed and not mirrored. The other views but the
+  surface view look at the scene obliquely from that side too, with the target's up towards the
+  top of the picture (REQ-CHAT-20261206-009). A design's irradiance is shown beside the
+  distribution the design was made for (the intended target: relative, peak 1, in the same frame
+  and cells, named as what was asked and not a result).
 - **Demonstrations.** Demo Studio's Optics A–H (RES-COPT-008) run through the panel's own
   buttons, so what a demonstration does can be repeated by hand.
 - **The same views through the automation interface.** `GetOpticsView` returns a view's summary,
@@ -642,3 +648,44 @@ A Resonant algorithm is never presented as a published method, and a published m
 cited where it is used.
 *Verification:* review; `scripts/doc_integrity.py`; every cited test exists
 (REQ-CHAT-20261206-008).
+
+### RES-COPT-035 — The flagship presentation: Sculpting Light, eight optical experiments
+
+Demo Studio's `demo-optics-flagship`, "Sculpting Light: Eight Optical Experiments", presents the
+eight Sculpting Light configurations in one sequence. It opens the example project
+`examples/optics/sculpting-light.resonant` and designs each configuration in the run.
+
+- **Opening.** The plate of configuration A, the sun and the screen, then the word on the
+  screen, with the title card "SCULPTING LIGHT", "Eight Computational Optics Experiments".
+- **The eight experiments** in turn, each headed by its number and name. Each view is labelled
+  as a forward simulation or an inverse design:
+  - refractive typography (the solver, the flat plate's trace, the surface, the rays, the word);
+  - the grayscale portrait;
+  - the reflective caustic (the mirror, its rays and its word);
+  - angular multiplexing (the same mirror under three positions of the sun);
+  - chromatic caustics (the design wavelength, white light, fused silica and polycarbonate);
+  - the focal points;
+  - the three-dimensional caustic (its volume and rays);
+  - beam shaping (the beam before and after, and its independent forward validation).
+- **Closing.** A montage of the eight designs shown again (`optics.view` with `scene`: that
+  scene's latest design in this session), then the title card "RESONANT", "Engineering the
+  Geometry of Light", with the statement that every result shown is a simulation of an idealized
+  scene: nothing was fabricated or measured.
+
+Every picture is a view of a result the run computed. The titles and labels are text over those
+views; no word or picture is composited onto a screen. A design's irradiance is shown beside the
+target it was designed for (RES-COPT-033). The session keeps each kept scene's latest design in
+full (RES-COPT-031), so the montage can show all eight. The profile checks the eight designs'
+numbers with the criteria of the single demonstrations.
+
+The video is made reproducibly by `tools/demo/record_videos.py --only demo-optics-flagship` (the
+standard profile): 1920 × 1080, 30 frames per second, H.264 in MP4, narrated. Its length follows the narration (about four
+minutes).
+
+*Verification:* the flagship's run and its 22 checks; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`;
+`DemoCoverage.TheBundledCoverageHasNoProblemAndItsReportIsCurrent`;
+`OpticsPanelTest.ADesignRunsAsAJobAndEveryViewShowsItsResult` (the intended target, `scene`);
+`OpticsVisualization.EveryViewOfADesignShowsTheRunsOwnNumbers` (the intended target, the lit side);
+`OpticsService.EachKeptScenesLatestDesignStaysViewableAfterManyRuns`;
+`DemoAnnotations.EveryKindIsCheckedAndKeptThroughItsFile` (the title card) (REQ-CHAT-20261206-009,
+`docs/demos/DEMO_VIDEOS.md`).

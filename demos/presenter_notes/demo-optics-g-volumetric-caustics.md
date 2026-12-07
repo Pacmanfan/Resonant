@@ -5,7 +5,7 @@ The configuration is `examples/optics/g-volumetric-caustics.json`; the Configura
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - Can one plate place light at several depths at once, not just on a screen? The application designs it and traces the energy through the volume.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - Can one plate place light at several depths at once, not just on a screen? The application designs it and traces the energy through the volume.
 2. **The Optical Engineering workspace**
 3. **Keep configuration G in the project as 'Sculpting Light G'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - A collimated beam and a PMMA plate; the targets are places in space: points, a line, a helix and two planes.

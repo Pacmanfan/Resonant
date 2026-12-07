@@ -366,9 +366,10 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     });
     annotationClock_.setInterval(33);
     connect(&annotationClock_, &QTimer::timeout, this, [this] {
-        if (running_ && index_ >= 0)
+        if (running_ && index_ >= 0) {
+            keepOverlaysOnTop();
             window_.annotationOverlay().setTime(runSeconds() - stepStartSeconds_);
-        else
+        } else
             annotationClock_.stop();
     });
     userBookmarkFile_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/camera-bookmarks.json");
@@ -2677,6 +2678,25 @@ Status DemoController::doExport(const json& p, const DemoStep& step, json& resul
 #endif
 }
 
+void DemoController::keepOverlaysOnTop()
+{
+    AnnotationOverlay& callouts = window_.annotationOverlay();
+    NarrationOverlay& narration = window_.narrationOverlay();
+    if (!callouts.isVisible() || !callouts.parentWidget())
+        return;
+    // On top already when only the narration, or nothing shown, follows it among its siblings.
+    const QObjectList& siblings = callouts.parentWidget()->children();
+    bool covered = false;
+    for (qsizetype i = siblings.indexOf(&callouts) + 1; i < siblings.size() && !covered; ++i)
+        if (siblings[i] != &narration && siblings[i]->isWidgetType() && static_cast<QWidget*>(siblings[i])->isVisible())
+            covered = true;
+    if (!covered)
+        return;
+    callouts.raise();
+    if (narration.isVisible())
+        narration.raise();
+}
+
 void DemoController::captureFrame(bool final)
 {
     // A recorded presentation moves by the time since the previous captured frame, which is how long the video
@@ -2865,6 +2885,7 @@ void DemoController::frameTick()
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
     if (index_ >= 0 && window_.annotationOverlay().timed())
         window_.annotationOverlay().setTime(frameClock_.now() + frame - stepStartSeconds_);  // the time of the frame taken now
+    keepOverlaysOnTop();
     captureFrame();
     if (limitLeft >= 0 && timeout_.isActive())
         timeout_.start(limitLeft);

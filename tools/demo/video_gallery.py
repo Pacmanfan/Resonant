@@ -27,6 +27,26 @@ video_base = opts.get("--video-base", "").rstrip("/")
 repo_url = opts.get("--repo-url", "").rstrip("/")
 VOICE = opts.get("--voice", "The voice is synthetic")
 index = json.loads((out_dir / "index.json").read_text())["videos"]
+
+
+def place(v):
+    """A to W first, then the Sculpting Light flagship, then Optics A to H (REQ-CHAT-20261206-009)."""
+    name = v["name"]
+    return (2 if name.startswith("Optics ") else 1 if ". " not in name else 0, name)
+
+
+index.sort(key=place)
+
+
+def badge(name):
+    """The card's badge and title: "K" for "K. Architected Matter", "OA" for "Optics A. ...", and the initials of
+    the part before the colon for a demonstration named in full ("SL", "Sculpting Light: Eight ...")."""
+    head, dot, title = name.partition(". ")
+    if not dot:
+        return "".join(w[0] for w in name.split(":")[0].split()).upper(), name
+    if head.startswith("Optics "):
+        return "O" + head[len("Optics "):], title
+    return head, title
 if site:
     for sub in ("thumbs", "subtitles"):
         (site / sub).mkdir(parents=True, exist_ok=True)
@@ -65,7 +85,7 @@ def length_words(s):
 DOMAINS = {
     "cross-domain": "Cross-domain", "acoustic": "Acoustics", "mechanical": "Mechanics",
     "electromagnetic": "Electromagnetics", "optimization": "Optimization", "experimental": "Experiment",
-    "automation": "Automation", "materials": "Materials",
+    "automation": "Automation", "materials": "Materials", "optical": "Optics",
 }
 
 cards = []
@@ -73,7 +93,7 @@ domains = {}
 recorded = [v for v in index if v["status"] == "recorded"]
 for v in index:
     profile = json.loads((repo / "demos" / "profiles" / f"{v['id']}.json").read_text())
-    letter, _, title = v["name"].partition(". ")
+    letter, title = badge(v["name"])
     domain = profile.get("domain", "")
     domains[domain] = domains.get(domain, 0) + 1
     run = v.get("run", "")  # a demonstration that was not recorded may have no run
@@ -183,7 +203,7 @@ main {{ max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px;
   font-size: 12px; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }}
 .body {{ padding: 14px 16px 4px; flex: 1; }}
 .meta {{ display: flex; gap: 6px; align-items: center; }}
-.letter {{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+.letter {{ display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 6px;
   background: var(--ink); color: var(--panel); font-weight: 700; font-size: 13px; }}
 .chip {{ font-size: 12px; background: var(--chip); color: var(--muted); padding: 2px 8px; border-radius: 999px; }}
 .chip.warn {{ background: var(--warn-bg); color: var(--warn); }}

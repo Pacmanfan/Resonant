@@ -27,7 +27,7 @@ nine lanes:
 | camera | camera steps and shots (RES-DEMO-024), and the camera moves of playback segments |
 | simulation | calculations (`run`, `workflow`, `python`, `wait`, a wave experiment's or a bell's or pendulum's preparation) and played segments of simulated time (also `playback`, RES-DEMO-027) |
 | visualization | changes of what is drawn (`visualization`, `layers`, results shown) |
-| annotations | labels, arrows, leader lines, highlights, boxes, markers, equations, legends |
+| annotations | labels, arrows, leader lines, highlights, boxes, markers, equations, legends, title cards |
 | graphs | panels with plots and tables shown or arranged; a `playback` step's graph |
 | callouts | numerical callouts and physical quantities |
 | narration | what each step says, with its delay and its clip or reading time |
@@ -109,6 +109,7 @@ This `transition` is the step's. A camera step's own `params.transition`
 | `quantity` | `text`, `unit` | a physical quantity's name and unit, with its computed `value` when it has one |
 | `equation` | `text` | the equation as typeset text |
 | `legend` | `legend` [[colour, label], ...] | swatches and labels, `text` as the title |
+| `title` | `text`; `subtitle` (optional) | a title card over the picture: the title large, its subtitle beneath, on a translucent band across the anchor at `y` (window or viewport only). Text only: the picture under it is the step's own (REQ-CHAT-20261206-009) |
 
 **Anchors:** `window` or `viewport` (`x`, `y` as fractions), or `world`
 (`point` [x, y, z] in metres, or `object`, a scientific object of the scene by

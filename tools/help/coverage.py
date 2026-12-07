@@ -126,9 +126,12 @@ def demo_studio_problems(demos, text=None):
         except OSError:
             return ["the Demo Studio topic (help/src/ui/demo-studio.md) is missing"]
     rows = {}
+    # A row is a lettered demonstration ("K. ...", "Optics A. ...") or one named in full (the flagship
+    # presentation, "Sculpting Light: Eight Optical Experiments", REQ-CHAT-20261206-009).
+    names = {d["name"] for d in demos.values()}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| ") else []
-        if len(cells) >= 3 and re.match(r"^(?:Optics )?[A-Z]\. ", cells[0]):
+        if len(cells) >= 3 and (re.match(r"^(?:Optics )?[A-Z]\. ", cells[0]) or cells[0].replace(" (partial)", "") in names):
             rows[cells[0].replace(" (partial)", "")] = (cells[0], cells[-1])
     for d in sorted(demos.values(), key=lambda p: p["id"]):
         row = rows.get(d["name"])

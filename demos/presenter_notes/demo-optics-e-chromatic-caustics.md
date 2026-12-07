@@ -5,7 +5,7 @@ The configuration is `examples/optics/e-chromatic-caustics.json`; the Configurat
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - Sunlight is not one colour. What happens to a caustic designed for green light when the whole spectrum passes through it? The application traces it.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - Sunlight is not one colour. What happens to a caustic designed for green light when the whole spectrum passes through it? The application traces it.
 2. **The Optical Engineering workspace**
 3. **Keep configuration E in the project as 'Sculpting Light E'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - The scene: a PMMA plate in sunlight, designed at one wavelength, then traced at several and as a white spectrum.
