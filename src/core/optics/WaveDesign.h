@@ -197,6 +197,11 @@ Result<std::vector<Amplitude>> waveDesignTransmission(const WaveDesignProblem& p
 // The phase rounded to `levels` equal steps of 2π/levels (0: unchanged), wrapped to [0, 2π).
 std::vector<double> quantizeDesignPhase(const std::vector<double>& phase, int levels);
 
+// The initial phase designPhase starts from (`kind`: "random", "quadratic", "conical", "flat" or
+// "auto", which chooses by the target's shape); `chosen` receives the kind used.
+std::vector<double> initialDesignPhase(const WaveDesignProblem& problem, const std::string& kind, unsigned seed = 1,
+                                       std::string* chosen = nullptr);
+
 Result<WaveDesignResult> designPhase(const WaveDesignProblem& problem, const WaveDesignSettings& settings = {},
                                      compute::ThreadPool* pool = nullptr, const WaveDesignProgress* progress = nullptr);
 

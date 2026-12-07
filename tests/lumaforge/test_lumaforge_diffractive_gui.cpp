@@ -10,12 +10,14 @@
 #include "DocumentationWindow.h"
 #include "ExperimentWorkspace.h"
 #include "HomeScreen.h"
+#include "HybridWorkspace.h"
 #include "LumaMainWindow.h"
 #include "LumaProjectController.h"
 #include "PlaygroundWindow.h"
 #include "ui_DiffractiveWorkspace.h"
 #include "ui_DocumentationWindow.h"
 #include "ui_HomeScreen.h"
+#include "ui_HybridWorkspace.h"
 #include "ui_PlaygroundWindow.h"
 
 #include <QAction>
@@ -67,12 +69,11 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
     for (QToolButton* b : {home->ui().newDesignButton, home->ui().diffractiveButton, home->ui().hologramButton, home->ui().hybridButton,
                            home->ui().experimentButton, home->ui().playgroundButton})
         EXPECT_TRUE(b->isVisible()) << b->objectName().toStdString();
-    // The choices of later phases are shown, disabled, with the phase that delivers them; the
-    // hologram arrived with phase 4.
+    // The hologram arrived with phase 4, the Hybrid Optical Assembly with phase 5.
     EXPECT_TRUE(home->ui().hologramButton->isEnabled());
     EXPECT_FALSE(home->ui().hologramButton->text().contains(QStringLiteral("phase 4")));
-    EXPECT_FALSE(home->ui().hybridButton->isEnabled());
-    EXPECT_TRUE(home->ui().hybridButton->text().contains(QStringLiteral("phase 5")));
+    EXPECT_TRUE(home->ui().hybridButton->isEnabled());
+    EXPECT_FALSE(home->ui().hybridButton->text().contains(QStringLiteral("phase 5")));
     // The experiment workspace studies an open design.
     EXPECT_FALSE(home->ui().experimentButton->isEnabled());
     screenshot(&window, "home-creation-choices");
@@ -85,14 +86,10 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
     DiffractiveWorkspace* w = window.diffractiveWorkspace();
     ASSERT_NE(w, nullptr);
     EXPECT_EQ(w->currentStep(), DiffractiveWorkspace::Goal);
-    // The goals of later phases are listed and cannot be chosen.
-    int later = 0;
+    // Every goal can be chosen since phase 5 (two pictures on one surface, colour from structure);
+    // a goal that does not exist cannot.
     for (int i = 0; i < w->ui().goalList->count(); ++i)
-        if (!(w->ui().goalList->item(i)->flags() & Qt::ItemIsEnabled)) {
-            ++later;
-            EXPECT_TRUE(w->ui().goalList->item(i)->text().contains(QStringLiteral("phase"))) << w->ui().goalList->item(i)->text().toStdString();
-        }
-    EXPECT_GE(later, 2);
+        EXPECT_TRUE(w->ui().goalList->item(i)->flags() & Qt::ItemIsEnabled) << w->ui().goalList->item(i)->text().toStdString();
     EXPECT_FALSE(w->setGoal(QStringLiteral("angle-dependent")));
     // The geometric simulation, the 3D setup and the studies are a refractive design's.
     EXPECT_FALSE(window.findChild<QAction*>(QStringLiteral("actionSimulate"))->isEnabled());
@@ -439,7 +436,8 @@ TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)
     EXPECT_EQ(p->result()->optics, "wave");
     EXPECT_FALSE(p->viewWidgets().empty());
     EXPECT_FALSE(p->ui().advancedBody->isVisible());
-    EXPECT_FALSE(p->ui().hybridRadio->isEnabled());
+    EXPECT_TRUE(p->ui().hybridRadio->isEnabled());
+    EXPECT_FALSE(p->ui().broadbandCombo->isVisible());
     screenshot(p, "playground-splitter");
 
     // A shorter wavelength: the first order moves to sin θ = λ/Λ, recomputed by the engine.
@@ -465,6 +463,28 @@ TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)
     EXPECT_TRUE(p->result()->values.contains("rays"));
     screenshot(p, "playground-geometric");
 
+    // Hybrid optics (REQ-CHAT-20261206-026): the grating's orders traced as the engine's rays.
+    p->ui().hybridRadio->setChecked(true);
+    ASSERT_TRUE(p->waitForResult(180000));
+    ASSERT_NE(p->result(), nullptr) << p->lastError().toStdString();
+    EXPECT_EQ(p->result()->optics, "hybrid");
+    EXPECT_TRUE(p->result()->values.contains("spots"));
+    screenshot(p, "playground-hybrid");
+    // Partially coherent light: a white LED, summed incoherently and shown in colour.
+    p->ui().waveRadio->setChecked(true);
+    p->ui().coherenceCombo->setCurrentIndex(p->ui().coherenceCombo->findData(QStringLiteral("partial")));
+    EXPECT_TRUE(p->ui().broadbandCombo->isVisible());
+    EXPECT_FALSE(p->ui().wavelengthSpin->isVisible());
+    EXPECT_EQ(p->settings().coherence, "partial");
+    ASSERT_TRUE(p->waitForResult(240000));
+    ASSERT_NE(p->result(), nullptr) << p->lastError().toStdString();
+    bool colour = false;
+    for (const DemoView& v : p->result()->views)
+        colour = colour || v.id == "screen-colour";
+    EXPECT_TRUE(colour);
+    screenshot(p, "playground-white-led");
+    p->ui().coherenceCombo->setCurrentIndex(p->ui().coherenceCombo->findData(QStringLiteral("coherent")));
+
     // A flat lens: the zone plate's focus, computed.
     ASSERT_TRUE(p->applyPreset(QStringLiteral("flat-lens")));
     ASSERT_TRUE(p->waitForResult(180000));
@@ -478,3 +498,96 @@ TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)
     window.findChild<QAction*>(QStringLiteral("actionPlayground"))->trigger();
     EXPECT_EQ(window.playground(), p);
 }
+
+// Phase 5 (REQ-CHAT-20261206-026): two pictures on one surface and colour from structure through
+// the designer's steps, and a Hybrid Optical Assembly from the home screen.
+TEST(LumaForgeDiffractiveGui, TwoPicturesColourAndAHybridAssemblyThroughTheirPages)
+{
+    LumaMainWindow window;
+    window.setInteractive(false);
+    window.resize(1360, 900);
+    window.show();
+    QApplication::processEvents();
+    QTest::mouseClick(window.home()->ui().diffractiveButton, Qt::LeftButton);
+    QApplication::processEvents();
+    DiffractiveWorkspace* w = window.diffractiveWorkspace();
+    ASSERT_NE(w, nullptr);
+    // Two pictures: the angle between the lights, its range, the second picture.
+    ASSERT_TRUE(w->setGoal(QStringLiteral("two-images")));
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    EXPECT_TRUE(w->ui().twoConditionCombo->isVisible());
+    EXPECT_TRUE(w->ui().secondPictureCombo->isVisible());
+    EXPECT_TRUE(w->ui().twoAngleSpin->isVisible());
+    EXPECT_FALSE(w->ui().colourKindCombo->isVisible());
+    EXPECT_TRUE(w->ui().conditionsIntro->text().contains(QStringLiteral("between"))) << w->ui().conditionsIntro->text().toStdString();
+    w->ui().twoAngleSpin->setValue(0.1);  // too small: the pictures overlap
+    EXPECT_TRUE(w->ui().conditionsError->isVisible());
+    w->ui().twoAngleSpin->setValue(1.2);
+    EXPECT_FALSE(w->ui().conditionsError->isVisible()) << w->ui().conditionsError->text().toStdString();
+    screenshot(&window, "two-images-conditions");
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(300000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_EQ(w->simulation()->metrics.at("conditions").size(), 2u);
+    screenshot(&window, "two-images-simulated");
+    // Colour from structure: a grating's colour from the light's angle and the viewer's.
+    ASSERT_TRUE(w->setGoal(QStringLiteral("structural-colour")));
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    EXPECT_TRUE(w->ui().colourKindCombo->isVisible());
+    EXPECT_TRUE(w->ui().illuminantCombo->isVisible());
+    EXPECT_FALSE(w->ui().twoAngleSpin->isVisible());
+    w->ui().colourKindCombo->setCurrentIndex(w->ui().colourKindCombo->findData(QStringLiteral("thin-film")));
+    EXPECT_EQ(w->ui().colourDepthLabel->text(), QStringLiteral("Film thickness"));
+    EXPECT_FALSE(w->ui().colourPeriodSpin->isVisible());
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(120000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_GT(w->simulation()->metrics.value("dominantWavelength", 0.0), 380e-9);
+    screenshot(&window, "structural-colour-film");
+
+    // The Hybrid Optical Assembly from the home screen.
+    window.controller().call("project.close");
+    window.showPage(LumaMainWindow::Page::Home);
+    QTest::mouseClick(window.home()->ui().hybridButton, Qt::LeftButton);
+    QApplication::processEvents();
+    ASSERT_TRUE(window.controller().hasProject());
+    EXPECT_EQ(window.controller().projectKind(), QStringLiteral("hybrid"));
+    EXPECT_EQ(window.page(), LumaMainWindow::Page::Hybrid);
+    HybridWorkspace* h = window.hybridWorkspace();
+    ASSERT_NE(h, nullptr);
+    EXPECT_EQ(h->ui().componentTable->rowCount(), 2);
+    EXPECT_TRUE(h->ui().routeLabel->text().contains(QStringLiteral("Wave")));
+    ASSERT_TRUE(h->simulate());
+    ASSERT_TRUE(h->waitForSimulation(180000));
+    ASSERT_NE(h->result(), nullptr) << h->lastError().toStdString();
+    EXPECT_GT(h->ui().spotsTable->rowCount(), 2);
+    EXPECT_FALSE(h->viewWidgets().empty());
+    screenshot(&window, "hybrid-laser");
+    // A white LED goes through the ray coupling; a lens before the plate is refused with the reason.
+    h->ui().lightKindCombo->setCurrentIndex(h->ui().lightKindCombo->findData(QStringLiteral("white-led")));
+    EXPECT_EQ(h->assembly().light.kind, "white-led");
+    EXPECT_TRUE(h->ui().routeLabel->text().contains(QStringLiteral("Rays")));
+    ASSERT_TRUE(h->simulate());
+    ASSERT_TRUE(h->waitForSimulation(180000));
+    ASSERT_NE(h->result(), nullptr) << h->lastError().toStdString();
+    EXPECT_EQ(h->result()->route, "rays");
+    screenshot(&window, "hybrid-white-led");
+    ASSERT_TRUE(h->selectComponent(1));
+    h->ui().positionSpin->setValue(20.0);
+    EXPECT_FALSE(h->ui().simulateButton->isEnabled());
+    EXPECT_TRUE(h->ui().routeLabel->text().contains(QStringLiteral("given rays"))) << h->ui().routeLabel->text().toStdString();
+    // The assembly is the project's: the automation API sees it.
+    const json got = window.controller().call("hybrid.get");
+    EXPECT_EQ(got["assembly"]["light"]["kind"], "white-led");
+    EXPECT_TRUE(h->addLens());
+    EXPECT_EQ(h->ui().componentTable->rowCount(), 3);
+    // The offline guide carries the assembly's page.
+    window.showGuide(QStringLiteral("HYBRID.md"));
+    ASSERT_NE(window.guideWindow(), nullptr);
+    EXPECT_EQ(window.guideWindow()->shownDocument(), QStringLiteral("HYBRID.md"));
+    EXPECT_TRUE(window.guideWindow()->ui().browser->toPlainText().contains(QStringLiteral("given rays")));
+    window.guideWindow()->close();
+}
+

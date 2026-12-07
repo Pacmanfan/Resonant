@@ -204,7 +204,7 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
     differences; each algorithm improving the independently propagated result; every shape made
     with its energy accounted for; levels; the Fresnel geometry; reproducibility.
 
-  Several conditions at once (the rest of RES-WOPT-011) follow in phase 5.
+  Several conditions at once (the rest of RES-WOPT-011) followed in phase 5.
 - Phase 4 (REQ-CHAT-20261206-025): RES-WOPT-010 for one plane.
   - `src/core/optics/Hologram`: a picture placed on the output grid as the target; Fourier and
     Fresnel holograms; the phase-only encoding by Gerchberg-Saxton (the validated algorithm),
@@ -223,3 +223,33 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
     random phase; the reconstruction computed from the element; each encoding's energy; the
     sensitivities against λ/λ_d, |⟨e^{isφ}⟩|² and f sin θ; a Fresnel hologram at its distance;
     reproducibility; the algorithms' list.
+- Phase 5 (REQ-CHAT-20261206-026): RES-WOPT-011 for several conditions, the extended and
+  broadband part of RES-WOPT-009, RES-WOPT-012 and RES-WOPT-013.
+  - `src/core/optics/WaveConditions`: one phase element for two to four conditions (the light's
+    angle, its wavelength through the relief's optical path, the observation plane), designed by
+    a joint iterative Fourier transform and a joint L-BFGS whose gradient sums each condition's
+    adjoint. Every figure comes from an independent propagation under each condition. Each
+    condition is also designed alone so that the compromise is measured, and each output is
+    correlated with every target. The physics is stated before designing (the angle's shift, the
+    depth that separates wavelengths, the depth of focus between planes); conflicts and
+    unreachable tilts are refused. Polarization is stated as not a condition a scalar thin
+    element can tell apart.
+  - `src/core/optics/BroadbandWave`: an extended broadband source as mutually incoherent plane
+    waves over its spectrum and its disc, the incoherent sum, and its coherence length and width.
+  - `src/core/optics/StructuralColour`: a grating's colour (reflective or transmissive, any
+    profile, any orientation) from its orders' scalar efficiencies, the coating's Fresnel
+    reflectance, the source's and viewer's cones, the illuminant's spectrum and the CIE 1931
+    functions; the matched pigment; the hue's change with the angle. LumaForge adds a
+    free-standing thin film through the engine's layered-media solution.
+  - `src/core/optics/HybridOptics`: coupling 1, a diffractive face met by collimated light,
+    each order at each wavelength an engine source traced by the engine's tracer, the ledger
+    closed. Coupling 2, a Gaussian by the ABCD law through an element and ideal thin lenses,
+    propagated by the wave engine, returned as a field and as rays from its local spatial
+    frequencies. Each coupling states its assumptions; neither invents phase or coherence.
+  - Tests in `tests/core/test_wave_conditions.cpp`, `test_broadband_wave.cpp`,
+    `test_structural_colour.cpp`, `test_hybrid_optics.cpp` (`docs/optics/WAVE_OPTICS.md`
+    "Validation").
+  - Not delivered: a point source, a lens before the face or a second face on coupling 1 (the
+    tracer cannot start from given rays); a thin film on a substrate (the layered-media
+    solution takes no substrate half-space); three or more conditions in LumaForge (the engine
+    takes four).

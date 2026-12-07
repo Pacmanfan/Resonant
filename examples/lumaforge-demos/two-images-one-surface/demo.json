@@ -4,8 +4,161 @@
   "title": "Two Images, One Surface",
   "phase": 5,
   "request": "REQ-CHAT-20261206-026",
-  "objective": "Angle-dependent reconstruction: one diffractive structure producing two different images under two conditions.",
-  "explanation": "Arrives with the multi-condition phase: one phase structure is optimized for two illumination conditions and simulated under each.",
-  "parameters": {},
-  "limitations": []
+  "objective": "Angle-dependent reconstruction: one diffractive structure that produces one picture under one condition and a different picture under another, the same structure simulated under both.",
+  "explanation": "LumaForge places the two pictures on the reconstruction plane and the engine's multi-condition design computes one phase relief for both conditions at once: a joint iterative Fourier transform, then a joint gradient descent on the error under both conditions. By default the conditions are two angles of the light: a thin element turns its pattern with the light, so the element's far field holds both pictures side by side and each angle brings its own picture to the centre of the lens's focal plane; the angle between the lights must be large enough to separate the pictures and small enough to keep them within the angles the cells address. The conditions can also be two wavelengths (the relief is then several waves deep, so that each colour sees its own phase) or two distances without a lens (each picture focused in its own plane). The finished relief, one structure, is then propagated independently under each condition by the engine: both outputs are measured against their own picture and against the other's, and each condition's picture is also designed alone, so that what sharing the surface costs is measured, not guessed.",
+  "parameters": {
+    "condition": {
+      "value": "angle",
+      "choices": [
+        "angle",
+        "wavelength",
+        "distance"
+      ],
+      "label": "What changes between the two conditions"
+    },
+    "pictureA": {
+      "value": "heart",
+      "choices": [
+        "heart",
+        "star",
+        "arrow",
+        "logo",
+        "text"
+      ],
+      "label": "The first picture"
+    },
+    "pictureB": {
+      "value": "arrow",
+      "choices": [
+        "heart",
+        "star",
+        "arrow",
+        "logo",
+        "text"
+      ],
+      "label": "The second picture"
+    },
+    "textA": {
+      "value": "A",
+      "maxLength": 6,
+      "label": "Text of the first picture (for the text choice)"
+    },
+    "textB": {
+      "value": "B",
+      "maxLength": 6,
+      "label": "Text of the second picture (for the text choice)"
+    },
+    "angle": {
+      "value": 1.2,
+      "unit": "°",
+      "min": 0.1,
+      "max": 10.0,
+      "label": "Angle between the two lights (the angle condition)"
+    },
+    "secondWavelength": {
+      "value": 532.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1000.0,
+      "label": "The second wavelength (the wavelength condition)"
+    },
+    "distanceA": {
+      "value": 100.0,
+      "unit": "mm",
+      "min": 30.0,
+      "max": 5000.0,
+      "label": "The first plane's distance (the distance condition)"
+    },
+    "distanceB": {
+      "value": 200.0,
+      "unit": "mm",
+      "min": 30.0,
+      "max": 5000.0,
+      "label": "The second plane's distance (the distance condition)"
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1000.0,
+      "label": "Design wavelength",
+      "advanced": true
+    },
+    "cells": {
+      "value": 64,
+      "unit": "",
+      "min": 32,
+      "max": 128,
+      "label": "Cells a side (an even number)",
+      "advanced": true
+    },
+    "levels": {
+      "value": 8,
+      "unit": "",
+      "min": 0,
+      "max": 16,
+      "label": "Phase levels (0: continuous)",
+      "advanced": true
+    },
+    "material": {
+      "value": "fused-silica",
+      "choices": [
+        "fused-silica",
+        "pmma",
+        "polycarbonate",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "same-structure",
+      "description": "One structure: the kept relief, propagated again under each condition, gives the reported outputs (to 10⁻⁹ in correlation).",
+      "file": "manifest.json",
+      "pointer": "/values/sameStructureDifference",
+      "max": 1e-09
+    },
+    {
+      "id": "picture-a",
+      "description": "Under the first condition the output shows the first picture: correlation above 0.7, by an independent propagation.",
+      "file": "manifest.json",
+      "pointer": "/values/correlationA",
+      "min": 0.7
+    },
+    {
+      "id": "picture-b",
+      "description": "Under the second condition the output shows the second picture: correlation above 0.7, by an independent propagation.",
+      "file": "manifest.json",
+      "pointer": "/values/correlationB",
+      "min": 0.7
+    },
+    {
+      "id": "told-apart",
+      "description": "Each output resembles its own picture more than the other's, by at least 0.2 in correlation.",
+      "file": "manifest.json",
+      "pointer": "/values/separation",
+      "min": 0.2
+    },
+    {
+      "id": "compromise",
+      "description": "The compromise is measured: each condition's picture is also designed alone and propagated the same way.",
+      "file": "manifest.json",
+      "pointer": "/values/aloneMeasured",
+      "min": 1
+    },
+    {
+      "id": "energy",
+      "description": "The light is accounted for under both conditions, to 10⁻⁶ of the incident light.",
+      "file": "manifest.json",
+      "pointer": "/values/energyUnaccounted",
+      "max": 1e-06
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model with an ideal thin lens (or the Fresnel transform for two planes); a 1 mm element of 64 × 64 cells lit by a plane wave.",
+    "The pictures appear in coherent (laser) light; a small picture on few cells is grainy (speckle), and sharing the element costs each picture some of its light and sharpness (measured against the lone designs).",
+    "Polarization is not a condition a scalar thin element can tell apart: it is not offered."
+  ]
 }

@@ -8,6 +8,8 @@
 #include "LumaProjectController.h"
 #include "LumaTheme.h"
 
+#include "ColourDesign.h"
+#include "ConditionDesign.h"
 #include "HologramPictures.h"
 #include "fabrication/ProcessFeasibility.h"
 #include "optics/OpticalMaterialData.h"
@@ -194,6 +196,17 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
         if (!g)
             return;
         ui_->goalExplanation->setText(QString::fromStdString(g->explanation));
+        if (g->available && g->id != design_.goal && (isTwoImagesGoal(g->id) || isColourGoal(g->id))) {
+            // Two pictures on one surface, and colour from structure, start from their own designs
+            // (REQ-CHAT-20261206-026): their conditions differ from a single-wavelength element's.
+            DiffractiveDesign fresh = isTwoImagesGoal(g->id) ? defaultTwoImagesDesign() : defaultColourDesign();
+            fresh.process = design_.process;
+            design_ = fresh;
+            store();
+            invalidate(tr("The goal changed: calculate it."));
+            showDesign();
+            return;
+        }
         if (g->available && g->id != design_.goal) {
             design_.goal = g->id;
             design_.customStructure = g->id == "custom";
@@ -243,6 +256,14 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
     for (QComboBox* c : {ui_->pictureCombo, ui_->encodingCombo, ui_->planeCombo, ui_->initialCombo})
         connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { applyControls(); });
     connect(ui_->pictureTextEdit, &QLineEdit::editingFinished, this, [this] { applyControls(); });
+    // Two pictures, one surface, and colour from structure (REQ-CHAT-20261206-026).
+    for (QDoubleSpinBox* s : {ui_->twoAngleSpin, ui_->secondWavelengthSpin, ui_->secondDistanceSpin, ui_->colourPeriodSpin,
+                              ui_->colourOrientationSpin, ui_->colourDepthSpin, ui_->lightAngleSpin, ui_->viewAngleSpin, ui_->sourceSizeSpin})
+        connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { applyControls(); });
+    for (QComboBox* c : {ui_->twoConditionCombo, ui_->secondPictureCombo, ui_->colourKindCombo, ui_->colourProfileCombo, ui_->coatingCombo,
+                         ui_->illuminantCombo})
+        connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { applyControls(); });
+    connect(ui_->secondTextEdit, &QLineEdit::editingFinished, this, [this] { applyControls(); });
     connect(ui_->pictureFileButton, &QPushButton::clicked, this, [this] {
         const QString file = QFileDialog::getOpenFileName(this, tr("Choose a picture"), QDir::homePath(),
                                                           tr("Images (*.png *.jpg *.jpeg *.bmp *.pgm *.ppm *.tif *.tiff)"));
@@ -362,6 +383,23 @@ void DiffractiveWorkspace::populate()
     ui_->encodingCombo->addItem(tr("Amplitude only: a grey mask, with a twin picture"), QStringLiteral("amplitude"));
     ui_->planeCombo->addItem(tr("In the focal plane of a lens (Fourier hologram)"), QStringLiteral("lens"));
     ui_->planeCombo->addItem(tr("At a distance, without a lens (Fresnel hologram)"), QStringLiteral("fresnel"));
+    ui_->twoConditionCombo->addItem(tr("The light's angle: one picture for each of two lights"), QStringLiteral("angle"));
+    ui_->twoConditionCombo->addItem(tr("The colour: one picture for each of two wavelengths"), QStringLiteral("wavelength"));
+    ui_->twoConditionCombo->addItem(tr("The distance: one picture in each of two planes (no lens)"), QStringLiteral("distance"));
+    ui_->secondPictureCombo->addItem(tr("Text"), QStringLiteral("text"));
+    for (const BuiltInPicture& p : builtInPictures()) {
+        ui_->secondPictureCombo->addItem(QString::fromStdString(p.name), QString::fromStdString(p.id));
+        ui_->secondPictureCombo->setItemData(ui_->secondPictureCombo->count() - 1, QString::fromStdString(p.description), Qt::ToolTipRole);
+    }
+    ui_->colourKindCombo->addItem(tr("A grating: diffraction (a hologram foil, a CD)"), QStringLiteral("grating"));
+    ui_->colourKindCombo->addItem(tr("A thin film: interference (a soap bubble)"), QStringLiteral("thin-film"));
+    ui_->colourProfileCombo->addItem(tr("Sinusoidal"), QStringLiteral("sinusoidal"));
+    ui_->colourProfileCombo->addItem(tr("Binary"), QStringLiteral("binary"));
+    ui_->colourProfileCombo->addItem(tr("Blazed (sawtooth)"), QStringLiteral("blazed"));
+    for (const ColourIlluminant& i : colourIlluminants()) {
+        ui_->illuminantCombo->addItem(QString::fromStdString(i.label), QString::fromStdString(i.id));
+        ui_->illuminantCombo->setItemData(ui_->illuminantCombo->count() - 1, QString::fromStdString(i.model), Qt::ToolTipRole);
+    }
     ui_->initialCombo->addItem(tr("Smooth (less speckle)"), QStringLiteral("quadratic"));
     ui_->initialCombo->addItem(tr("Random (a diffuse hologram)"), QStringLiteral("random"));
     for (const fab::ProcessProfile& p : fab::genericProcessProfiles()) {
@@ -404,7 +442,10 @@ void DiffractiveWorkspace::showDesign()
 {
     loading_ = true;
     const DiffractiveDesign& d = design_;
-    ui_->stepsLabel->setText(isHologramGoal(d.goal) ? tr("Computer-generated hologram") : tr("Diffractive surface"));
+    ui_->stepsLabel->setText(isHologramGoal(d.goal)   ? tr("Computer-generated hologram")
+                             : isTwoImagesGoal(d.goal) ? tr("Two pictures, one surface")
+                             : isColourGoal(d.goal)    ? tr("Colour from structure")
+                                                       : tr("Diffractive surface"));
     for (int i = 0; i < ui_->goalList->count(); ++i)
         if (ui_->goalList->item(i)->data(Qt::UserRole).toString().toStdString() == d.goal) {
             ui_->goalList->setCurrentRow(i);
@@ -471,6 +512,36 @@ void DiffractiveWorkspace::showDesign()
         ui_->distanceSpin->setValue(h.distance * 1e3);
         ui_->initialCombo->setCurrentIndex(std::max(0, ui_->initialCombo->findData(QString::fromStdString(h.initial))));
     }
+    {
+        const DiffractiveTwoImages& t = d.twoImages;
+        ui_->twoConditionCombo->setCurrentIndex(std::max(0, ui_->twoConditionCombo->findData(QString::fromStdString(t.condition))));
+        const std::string secondKind = t.picture.value("kind", std::string());
+        ui_->secondPictureCombo->setCurrentIndex(std::max(
+            0, ui_->secondPictureCombo->findData(secondKind == "text" ? QStringLiteral("text")
+                                                                      : QString::fromStdString(t.picture.value("name", std::string("star"))))));
+        if (secondKind == "text")
+            ui_->secondTextEdit->setText(QString::fromStdString(t.picture.value("text", std::string())));
+        ui_->twoAngleSpin->setValue(t.angle / kDegree);
+        ui_->secondWavelengthSpin->setValue(t.wavelength * 1e9);
+        ui_->secondDistanceSpin->setValue(t.distance * 1e3);
+        const DiffractiveColour& c = d.colour;
+        ui_->colourKindCombo->setCurrentIndex(std::max(0, ui_->colourKindCombo->findData(QString::fromStdString(c.kind))));
+        // A grating's coating is a metal; a film is a transparent layer.
+        ui_->coatingCombo->clear();
+        for (const auto& m : resonant::optics::referenceOpticalMaterials())
+            if ((c.kind == "grating" && m.category == "metal") ||
+                (c.kind == "thin-film" && (m.category == "liquid" || m.category == "polymer" || m.category == "glass")))
+                ui_->coatingCombo->addItem(QString::fromStdString(m.name), QString::fromStdString(m.id));
+        ui_->coatingCombo->setCurrentIndex(std::max(0, ui_->coatingCombo->findData(QString::fromStdString(c.coating))));
+        ui_->colourPeriodSpin->setValue(c.period * 1e6);
+        ui_->colourOrientationSpin->setValue(c.orientation / kDegree);
+        ui_->colourProfileCombo->setCurrentIndex(std::max(0, ui_->colourProfileCombo->findData(QString::fromStdString(c.profile))));
+        ui_->colourDepthSpin->setValue(c.depth * 1e9);
+        ui_->illuminantCombo->setCurrentIndex(std::max(0, ui_->illuminantCombo->findData(QString::fromStdString(c.illuminant))));
+        ui_->lightAngleSpin->setValue(c.lightAngle / kDegree);
+        ui_->viewAngleSpin->setValue(c.viewAngle / kDegree);
+        ui_->sourceSizeSpin->setValue(c.sourceSize / kDegree);
+    }
     if (d.customStructure) {
         ui_->primitiveCombo->setCurrentIndex(std::max(0, ui_->primitiveCombo->findData(QString::fromStdString(d.structure.primitive))));
         ui_->periodSpin->setValue(d.structure.period * 1e6);
@@ -487,11 +558,40 @@ void DiffractiveWorkspace::showDesign()
     const bool custom = d.customStructure || goal == "custom";
     const bool radial = custom && ui_->primitiveCombo->currentData().toString() == QStringLiteral("radial-grating");
     const bool vortex = goal == "vortex", shaper = goal == "beam-shape";
-    const bool holo = isHologramGoal(goal), cgh = goal == "hologram";
+    const bool cgh = goal == "hologram";
+    const bool two = isTwoImagesGoal(goal), colour = isColourGoal(goal), grating = colour && d.colour.kind == "grating";
+    const std::string twoKind = d.twoImages.condition;
+    // The two-images goal shares the hologram's picture controls for its first picture.
+    const bool holo = isHologramGoal(goal) || two;
     const bool phaseOnly = !holo || d.hologram.encoding == "phase";
     const bool lens = goal == "focus" || vortex || shaper || (holo && d.hologram.plane == "lens");
     const QString picture = ui_->pictureCombo->currentData().toString();
+    const bool secondText = ui_->secondPictureCombo->currentData().toString() == QStringLiteral("text");
     const std::vector<std::pair<QWidget*, bool>> shown = {
+        {ui_->twoConditionLabel, two},                         {ui_->twoConditionCombo, two},
+        {ui_->secondPictureLabel, two},                        {ui_->secondPictureCombo, two},
+        {ui_->secondTextLabel, two && secondText},             {ui_->secondTextEdit, two && secondText},
+        {ui_->twoAngleLabel, two && twoKind == "angle"},       {ui_->twoAngleSpin, two && twoKind == "angle"},
+        {ui_->secondWavelengthLabel, two && twoKind == "wavelength"},
+        {ui_->secondWavelengthSpin, two && twoKind == "wavelength"},
+        {ui_->secondDistanceLabel, two && twoKind == "distance"},
+        {ui_->secondDistanceSpin, two && twoKind == "distance"},
+        {ui_->colourKindLabel, colour},                        {ui_->colourKindCombo, colour},
+        {ui_->colourPeriodLabel, grating},                     {ui_->colourPeriodSpin, grating},
+        {ui_->colourOrientationLabel, grating},                {ui_->colourOrientationSpin, grating},
+        {ui_->colourProfileLabel, grating},                    {ui_->colourProfileCombo, grating},
+        {ui_->colourDepthLabel, colour},                       {ui_->colourDepthSpin, colour},
+        {ui_->coatingLabel, colour && (!grating || d.mode == "reflection")},
+        {ui_->coatingCombo, colour && (!grating || d.mode == "reflection")},
+        {ui_->illuminantLabel, colour},                        {ui_->illuminantCombo, colour},
+        {ui_->lightAngleLabel, colour},                        {ui_->lightAngleSpin, colour},
+        {ui_->viewAngleLabel, colour},                         {ui_->viewAngleSpin, colour},
+        {ui_->sourceSizeLabel, colour},                        {ui_->sourceSizeSpin, colour},
+        {ui_->apertureLabel, !colour},                         {ui_->apertureSpin, !colour},
+        {ui_->lightPresetLabel, !colour},                      {ui_->lightPresetCombo, !colour},
+        {ui_->wavelengthLabel, !colour},                       {ui_->wavelengthSpin, !colour},
+        {ui_->beamLabel, !colour},                             {ui_->beamCombo, !colour},
+        {ui_->incidenceLabel, !colour && !two},                {ui_->incidenceSpin, !colour && !two},
         {ui_->deflectionLabel, goal == "grating" && !custom},  {ui_->deflectionSpin, goal == "grating" && !custom},
         {ui_->focalLabel, lens},                               {ui_->focalSpin, lens},
         {ui_->chargeLabel, vortex},                            {ui_->chargeSpin, vortex},
@@ -499,7 +599,8 @@ void DiffractiveWorkspace::showDesign()
         {ui_->shapeSizeLabel, shaper},                         {ui_->shapeSizeSpin, shaper},
         {ui_->shapeWidthLabel, shaper && kind != "top-hat"},   {ui_->shapeWidthSpin, shaper && kind != "top-hat"},
         {ui_->spotCountLabel, shaper && kind == "spots"},      {ui_->spotCountSpin, shaper && kind == "spots"},
-        {ui_->algorithmLabel, shaper || (holo && phaseOnly)},  {ui_->algorithmCombo, shaper || (holo && phaseOnly)},
+        {ui_->algorithmLabel, shaper || (holo && phaseOnly && !two)},
+        {ui_->algorithmCombo, shaper || (holo && phaseOnly && !two)},
         {ui_->samplesLabel, shaper || holo},                   {ui_->samplesCombo, shaper || holo},
         {ui_->pictureLabel, holo},                             {ui_->pictureCombo, holo},
         {ui_->pictureTextLabel, holo && picture == QStringLiteral("text")},
@@ -507,24 +608,34 @@ void DiffractiveWorkspace::showDesign()
         {ui_->pictureFileLabel, holo && picture == QStringLiteral("file")},
         {ui_->pictureFileRow, holo && picture == QStringLiteral("file")},
         {ui_->pictureSizeLabel, holo},                         {ui_->pictureSizeRow, holo},
-        {ui_->picturePositionLabel, holo},                     {ui_->picturePositionRow, holo},
+        {ui_->picturePositionLabel, holo && !two},             {ui_->picturePositionRow, holo && !two},
         {ui_->encodingLabel, cgh},                             {ui_->encodingCombo, cgh},
         {ui_->planeLabel, cgh},                                {ui_->planeCombo, cgh},
-        {ui_->distanceLabel, cgh && d.hologram.plane == "fresnel"},
-        {ui_->distanceSpin, cgh && d.hologram.plane == "fresnel"},
-        {ui_->initialLabel, holo && phaseOnly},                {ui_->initialCombo, holo && phaseOnly},
+        {ui_->distanceLabel, (cgh || two) && d.hologram.plane == "fresnel"},
+        {ui_->distanceSpin, (cgh || two) && d.hologram.plane == "fresnel"},
+        {ui_->initialLabel, holo && phaseOnly && !two},        {ui_->initialCombo, holo && phaseOnly && !two},
         {ui_->beamsLabel, goal == "split"},                    {ui_->beamsSpin, goal == "split"},
         {ui_->separationLabel, goal == "split"},               {ui_->separationSpin, goal == "split"},
         {ui_->primitiveLabel, custom},                         {ui_->primitiveCombo, custom},
         {ui_->periodLabel, custom && !radial},                 {ui_->periodSpin, custom && !radial},
         {ui_->spokesLabel, radial},                            {ui_->spokesSpin, radial},
-        {ui_->waistLabel, d.beam == "gaussian"},               {ui_->waistSpin, d.beam == "gaussian"},
-        {ui_->materialLabel, d.mode == "transmission"},        {ui_->materialCombo, d.mode == "transmission"},
-        {ui_->levelsLabel, !custom && phaseOnly},              {ui_->levelsCombo, !custom && phaseOnly},
+        {ui_->waistLabel, d.beam == "gaussian" && !colour},    {ui_->waistSpin, d.beam == "gaussian" && !colour},
+        {ui_->materialLabel, d.mode == "transmission" && !(colour && !grating)},
+        {ui_->materialCombo, d.mode == "transmission" && !(colour && !grating)},
+        {ui_->levelsLabel, !custom && phaseOnly && !colour},   {ui_->levelsCombo, !custom && phaseOnly && !colour},
     };
     for (const auto& [w, on] : shown)
         w->setVisible(on);
     ui_->focalLabel->setText(goal == "focus" ? tr("Focal length") : tr("Lens focal length"));
+    ui_->pictureLabel->setText(two ? tr("First picture") : tr("Picture"));
+    ui_->distanceLabel->setText(two ? tr("First plane") : tr("Distance"));
+    ui_->colourDepthLabel->setText(grating ? tr("Relief depth") : tr("Film thickness"));
+    ui_->coatingLabel->setText(grating ? tr("Coating") : tr("Film material"));
+    if (lightIntro_.isEmpty())
+        lightIntro_ = ui_->lightIntro->text();
+    ui_->lightIntro->setText(colour ? tr("Colour comes from broadband light: the light, its angle and its size are chosen with the "
+                                         "conditions, and the colour is computed over the whole visible spectrum.")
+                                    : lightIntro_);
     ui_->samplesLabel->setText(holo ? tr("Hologram cells") : tr("Element cells"));
     ui_->shapeSizeLabel->setText(kind == "ring"        ? tr("Ring radius")
                                  : kind == "top-hat"   ? tr("Disc radius")
@@ -545,6 +656,26 @@ void DiffractiveWorkspace::showDesign()
                                                          "focal plane of a lens (or on a distant wall); its size and place are shares of "
                                                          "that window, %1 mm wide.")
                                                           .arg(hologramWindow(d) * 1e3, 0, 'g', 3)
+                                  : two && twoKind == "angle"
+                                      ? (twoImagesAngleRange(d).possible
+                                             ? tr("Which two pictures? One element shows the first with the light from one side and the "
+                                                  "second with the light from the other: the angle between the lights must lie between "
+                                                  "%1° and %2° for this element.")
+                                                   .arg(twoImagesAngleRange(d).minimum / kDegree, 0, 'f', 2)
+                                                   .arg(twoImagesAngleRange(d).maximum / kDegree, 0, 'f', 2)
+                                             : tr("Which two pictures? These pictures are too large for two angles on this element: make "
+                                                  "them smaller or use more cells."))
+                                  : two && twoKind == "wavelength"
+                                      ? tr("Which two pictures? One element shows the first in the design wavelength's light and the "
+                                           "second in the other colour: its relief is several waves deep, so that each colour sees its own "
+                                           "phase.")
+                                  : two ? tr("Which two pictures? Without a lens, one element forms the first picture in one plane and the "
+                                             "second in a farther plane: each is blurred in the other's plane.")
+                                  : colour && grating
+                                      ? tr("What colour, from where? A grating sends each colour its own way: the colour seen depends on "
+                                           "where the light comes from and where you look from.")
+                                  : colour ? tr("What colour? A thin film reflects the colours its two faces reinforce: the colour changes "
+                                                "with the film's thickness and the viewing angle.")
                                   : cgh             ? tr("What picture, and where? The hologram forms it in a lens's focal plane or at a "
                                                          "distance without a lens; its size and place are shares of that window, %1 mm "
                                                          "wide.")
@@ -642,6 +773,67 @@ void DiffractiveWorkspace::applyControls()
                 h.distance = std::min(100.0, std::ceil(nearest * 10.0 + 1e-9) / 10.0);
         }
     }
+    if (isTwoImagesGoal(d.goal)) {
+        DiffractiveHologram& h = d.hologram;
+        DiffractiveTwoImages& t = d.twoImages;
+        d.samples = ui_->samplesCombo->currentData().toInt();
+        const QString first = ui_->pictureCombo->currentData().toString();
+        if (first == QStringLiteral("text")) {
+            const QString text = ui_->pictureTextEdit->text().trimmed();
+            h.picture = {{"kind", "text"}, {"text", text.isEmpty() ? std::string("A") : text.toStdString()}, {"weight", "bold"}};
+        } else if (first != QStringLiteral("file")) {
+            h.picture = {{"kind", "builtin"}, {"name", first.toStdString()}};
+        }
+        h.width = ui_->pictureWidthSpin->value() / 100.0;
+        h.height = ui_->pictureHeightSpin->value() / 100.0;
+        const QString second = ui_->secondPictureCombo->currentData().toString();
+        if (second == QStringLiteral("text")) {
+            const QString text = ui_->secondTextEdit->text().trimmed();
+            t.picture = {{"kind", "text"}, {"text", text.isEmpty() ? std::string("B") : text.toStdString()}, {"weight", "bold"}};
+        } else {
+            t.picture = {{"kind", "builtin"}, {"name", second.toStdString()}};
+        }
+        const std::string condition = ui_->twoConditionCombo->currentData().toString().toStdString();
+        if (condition != t.condition) {
+            // Two planes have no lens; the other conditions picture in a lens's focal plane.
+            h.plane = condition == "distance" ? "fresnel" : "lens";
+            if (condition == "distance") {
+                h.distance = 0.1;
+                t.distance = 0.2;
+            }
+        } else {
+            h.distance = ui_->distanceSpin->value() * 1e-3;
+            t.distance = ui_->secondDistanceSpin->value() * 1e-3;
+        }
+        t.condition = condition;
+        t.angle = ui_->twoAngleSpin->value() * kDegree;
+        t.wavelength = ui_->secondWavelengthSpin->value() * 1e-9;
+    }
+    if (isColourGoal(d.goal)) {
+        DiffractiveColour& c = d.colour;
+        const std::string kind = ui_->colourKindCombo->currentData().toString().toStdString();
+        if (kind != c.kind) {
+            // A film starts as a soap film 350 nm thick; a grating as the default foil.
+            const DiffractiveColour base = defaultColourDesign().colour;
+            c = base;
+            c.kind = kind;
+            if (kind == "thin-film") {
+                c.coating = "water";
+                c.depth = 350e-9;
+            }
+        } else {
+            c.period = ui_->colourPeriodSpin->value() * 1e-6;
+            c.orientation = ui_->colourOrientationSpin->value() * kDegree;
+            c.profile = ui_->colourProfileCombo->currentData().toString().toStdString();
+            c.depth = ui_->colourDepthSpin->value() * 1e-9;
+            if (ui_->coatingCombo->count() > 0)
+                c.coating = ui_->coatingCombo->currentData().toString().toStdString();
+            c.illuminant = ui_->illuminantCombo->currentData().toString().toStdString();
+            c.lightAngle = ui_->lightAngleSpin->value() * kDegree;
+            c.viewAngle = ui_->viewAngleSpin->value() * kDegree;
+            c.sourceSize = ui_->sourceSizeSpin->value() * kDegree;
+        }
+    }
     d.customStructure = d.goal == "custom";
     if (d.customStructure) {
         resonant::optics::DiffractiveStructure s;
@@ -661,7 +853,8 @@ void DiffractiveWorkspace::applyControls()
     }
     // A beam shaper's phase is computed when the design is calculated (step 5), in the background:
     // until then the design keeps its last phase, marked as designed for another problem.
-    auto designed = d.goal == "beam-shape" || isHologramGoal(d.goal) ? resonant::Result<DiffractiveDesign>(d) : withRecommendedStructure(d);
+    auto designed = d.goal == "beam-shape" || isHologramGoal(d.goal) || isTwoImagesGoal(d.goal) ? resonant::Result<DiffractiveDesign>(d)
+                                                                                                 : withRecommendedStructure(d);
     if (!designed) {
         ui_->conditionsError->setText(tr("Not applied: %1.").arg(QString::fromStdString(designed.message())));
         ui_->conditionsError->setVisible(true);
@@ -762,6 +955,11 @@ void DiffractiveWorkspace::startCalculation(bool preview)
     else if (isHologramGoal(design.goal))
         ui_->simulateStatus->setText(preview ? tr("Computing a quick preview of the hologram, then reconstructing it independently...")
                                              : tr("Preview shown; computing the hologram on all its cells and its sensitivities..."));
+    else if (isTwoImagesGoal(design.goal))
+        ui_->simulateStatus->setText(preview ? tr("Designing a quick preview for both conditions, then propagating it under each...")
+                                             : tr("Preview shown; designing for both conditions, and each picture alone for comparison..."));
+    else if (isColourGoal(design.goal))
+        ui_->simulateStatus->setText(tr("Integrating the colour over the visible spectrum at each angle..."));
     else
         ui_->simulateStatus->setText(preview ? tr("Calculating a quick preview with the wave optics engine...")
                                              : tr("Preview shown; calculating on the full grid..."));
@@ -1075,8 +1273,8 @@ int DiffractiveWorkspace::currentStep() const
 
 bool DiffractiveWorkspace::setPictureFile(const QString& path)
 {
-    if (!isHologramGoal(design_.goal)) {
-        lastError_ = tr("only a picture or a hologram takes an image");
+    if (!isHologramGoal(design_.goal) && !isTwoImagesGoal(design_.goal)) {
+        lastError_ = tr("only a picture, a hologram or two pictures on one surface take an image");
         return false;
     }
     auto picture = pictureFromImageFile(path.toStdString(), 160, false);

@@ -632,6 +632,11 @@ bool LumaProjectController::diffractiveKind() const
     return kind == QStringLiteral("diffractive") || kind == QStringLiteral("hologram");
 }
 
+bool LumaProjectController::hybridKind() const
+{
+    return projectKind() == QStringLiteral("hybrid");
+}
+
 bool LumaProjectController::openProject(const QString& path)
 {
     return !call("project.open", {{"path", path.toStdString()}}).is_null();

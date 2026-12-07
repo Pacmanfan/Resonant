@@ -43,7 +43,8 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     ui_->hologramButton->setToolTip(tr("A computer-generated hologram: an element whose light draws a picture, a portrait or a message in "
                                        "a lens's focal plane or at a distance, designed by Gerchberg-Saxton and checked by an independent "
                                        "propagation."));
-    ui_->hybridButton->setToolTip(tr("Refractive and diffractive surfaces designed together arrive with phase 5 (REQ-CHAT-20261206-026)."));
+    ui_->hybridButton->setToolTip(tr("Lenses and a diffractive plate on one axis, simulated by coupling the engine's rays and waves: each "
+                                     "order traced through the real lenses, or a laser's field propagated through them."));
     setLumaRole(ui_->moreLabel, "section");
     ui_->openExampleButton->setToolTip(tr("Explore finished designs and learn from them"));
     ui_->openProjectButton->setToolTip(tr("Continue a design you saved"));
@@ -53,6 +54,7 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     connect(ui_->newDesignButton, &QToolButton::clicked, this, &HomeScreen::newDesignRequested);
     connect(ui_->diffractiveButton, &QToolButton::clicked, this, &HomeScreen::diffractiveRequested);
     connect(ui_->hologramButton, &QToolButton::clicked, this, &HomeScreen::hologramRequested);
+    connect(ui_->hybridButton, &QToolButton::clicked, this, &HomeScreen::hybridRequested);
     connect(ui_->experimentButton, &QToolButton::clicked, this, &HomeScreen::experimentRequested);
     connect(ui_->playgroundButton, &QToolButton::clicked, this, &HomeScreen::playgroundRequested);
     connect(ui_->openExampleButton, &QToolButton::clicked, this, &HomeScreen::examplesRequested);

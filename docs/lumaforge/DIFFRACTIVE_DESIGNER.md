@@ -30,14 +30,14 @@ What should the light do?
 | **Shape a beam** | A phase element found by inverse design that turns the beam into a ring, a top hat, a rectangle, a line or a grid of spots in a lens's focal plane. |
 | **Generate an image** | A phase hologram whose light draws a picture (a portrait, the moon, a symbol, your text or your image) in a lens's focal plane. |
 | **Create a hologram** | A computer-generated hologram with its type: phase only (a relief), complex (a modulator of amplitude and phase) or amplitude only (a grey mask), its picture in a lens's focal plane or at a distance without a lens. |
+| **Two pictures, one surface** | One phase relief that shows one picture under one condition and another under a second: the light at two angles, at two wavelengths, or in two planes. |
+| **Colour from structure** | The colour a microscopic grating (or a thin film) makes under sunlight, an LED or a lamp, computed from its spectral response, beside the pigment that matches it. |
 | **Define a custom optical target** | A structure of your own (a linear, blazed, crossed, concentric or radial grating) and what it does. |
-
-The goals of a later phase are listed with the phase that brings them: angle-dependent effects
-and structural colour (phase 5).
 
 ### 2 · Light
 
-A source preset (a red He-Ne or laser-pointer laser at 633 nm, green 532 nm, blue 450 nm,
+For colour from structure this step is skipped: its light (a broadband source) is chosen with
+its conditions. Otherwise a source preset (a red He-Ne or laser-pointer laser at 633 nm, green 532 nm, blue 450 nm,
 near-infrared 850 nm) or a wavelength of your own; a plane wave (an expanded, collimated beam)
 or a Gaussian beam with its radius; and the angle of incidence. A diffractive surface is
 designed for one wavelength: at another, its angles follow the grating equation and its
@@ -77,6 +77,26 @@ A complex or an amplitude hologram has no levels: it is a modulator or a mask, n
 value the design cannot take is refused with the
 reason. For example, a vortex plate of 2 levels is refused: it sends equal light into the
 charges l and −l.
+
+Two pictures, one surface:
+- **What changes**: the light's angle (one picture for each of two lights, in a lens's focal
+  plane), the colour (one picture for each of two wavelengths, at least 2 % apart) or the
+  distance (one picture in each of two planes without a lens, at least 5 % apart);
+- **Second picture** (and its text): the picture the second condition shows; the first is the
+  picture above;
+- **Angle between the lights**, **Second wavelength** or **Second plane**. The step states the
+  range of angles the element can separate: below it the two pictures overlap in the far field,
+  above it a picture would need light beyond the angles the cells can send. Both limits are
+  refused with their numbers.
+
+Colour from structure:
+- **Colour from**: a grating (diffraction, like a hologram foil or a CD) or a thin film
+  (interference, like a soap bubble);
+- a grating's **Grating period**, **Groove direction**, **Groove profile** (sinusoidal, binary,
+  blazed) and **Relief depth**; a film's **Film thickness**; the **Coating** material;
+- **Light**: sunlight, a white LED, a halogen lamp (each a spectrum from the engine);
+- **Light from**, **Seen from** and **Source size**: where the light comes from, where you look
+  from and how large the source looks (the sun 0.27°).
 
 ### 4 · Structure
 
@@ -142,6 +162,22 @@ engine:
   - the **sensitivities**: the correlation and efficiency as the wavelength changes by ±9 %, as
     the observation plane moves by ±1.5 depths of focus, and (for a relief) as its depth is 0.7
     to 1.3 of the design's;
+- **two pictures on one surface** are designed together: one phase for both conditions,
+  found by a joint iterative Fourier transform and refined by a gradient on both pictures at
+  once. The finished relief is then propagated once under each condition, independently of the
+  design, and each picture is compared with what the same surface shows under the other
+  condition. Each condition is also designed alone, so the page can show what sharing the
+  surface costs: the correlation and the share of the light under each condition, beside the
+  lone designs' figures, and how far apart the two pictures are (the correlation with the other
+  picture);
+- **colour from structure** is computed from the structure's spectral response. For a grating,
+  each wavelength's orders by the grating equation, with their efficiencies from the scalar
+  thin-element model. For a film, its reflectance from the layered-media solution (thin-film
+  interference). The response is integrated over the light's spectrum and the source's and
+  viewer's discs of directions, and turned into a colour by the CIE 1931 functions. The page
+  shows the colour seen from your angle, the colour as the surface turns, the hue's change with
+  the angle, and a pigment with the same colour at the design angles, which does not change. A
+  grating's efficiencies are checked against the wave engine's propagation of its period;
 - any **other structure** is calculated over its aperture: its far field (where the light goes)
   from the field's angular spectrum.
 
@@ -205,12 +241,16 @@ Recording what was made and measured, and comparing it with the prediction, arri
 
 ## What it does not do yet
 
-- It designs for one wavelength and one angle of incidence; broadband and several conditions
-  arrive with phase 5.
+- A design is for one wavelength and one angle of incidence, except two pictures on one
+  surface (two conditions: two angles, two wavelengths or two planes). Three or more conditions
+  are not designed. With 64 cells a side, speckle limits each picture's correlation to about
+  0.8; a lone design reaches about 0.85 to 0.9, and the simulation states the difference.
+- Colour from structure computes a grating's or a free-standing film's colour; a film on a
+  substrate is not computed (the layered-media solution takes no substrate half-space).
 - The focus, vortex and shaped-beam goals are calculated at normal incidence.
 - A shaped beam is designed for one output plane, the lens's focal plane. A hologram is designed
-  for one plane, one wavelength and one angle. Several planes (multi-plane optimization) arrive
-  with phase 5; hybrid input-output phase retrieval is listed and not implemented.
+  for one plane, one wavelength and one angle; two pictures in two planes are the two-pictures
+  goal. Hybrid input-output phase retrieval is listed and not implemented.
 - A Fresnel hologram forms its picture no nearer than N dx²/λ / (1 − 2s), where s is how far
   the picture reaches from the axis as a share of the window. Its cells must carry the
   frequencies of the light running from the element's edge to the picture's far side. The

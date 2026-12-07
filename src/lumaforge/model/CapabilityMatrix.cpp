@@ -27,16 +27,27 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Interference", "modelled", "Computed with diffraction: the grating orders, the zone plate's foci, the split beams and a "
                                      "hologram's picture are interference of the computed field. Not calculated for a freeform design's "
                                      "picture."},
-        {"Coherence effects", "future", "The wave optics assumes fully coherent light: a hologram's speckle is computed and measured. "
-                                        "Partial coherence (a broad source, a short coherence length) is not calculated; a future "
-                                        "wave-optics capability."},
+        {"Coherence effects", "modelled", "A laser's light is fully coherent: a hologram's speckle is computed and measured. Broadband "
+                                          "and extended light (an LED, a lamp, the sun) is partially coherent: the Optical Playground "
+                                          "sums plane waves over its spectrum and its disc incoherently, each propagated coherently, and "
+                                          "states its coherence length and width. Not calculated for a freeform design's picture."},
+        {"Structural colour", "modelled", "The colour of a grating or a thin film from its computed spectral response under a broadband "
+                                          "light and the CIE 1931 functions, at any light and viewing angle, beside the pigment that "
+                                          "matches it; a grating's efficiencies are checked against the wave engine."},
+        {"Hybrid optics", "modelled", "A Hybrid Optical Assembly couples rays and waves through the engine's coordinator: a grating's "
+                                      "orders become sources traced through real lenses (power and direction), or a laser's field is "
+                                      "propagated through the plate and ideal thin lenses (phase kept). One diffractive plate per "
+                                      "assembly; no coherence is invented from rays."},
         {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport, and one "
                                        "phase-only diffractive element designed by the iterative Fourier transform and the adjoint gradient "
                                        "to shape a lens's focal plane or to draw a picture (a hologram, also complex or amplitude only, in "
                                        "a lens's focal plane or at a distance); each checked by an independent forward simulation. Several surfaces "
                                        "at once are a future capability."},
         {"Multi-condition design", "modelled", "One surface designed for up to four lights at once, each showing its own picture: the "
-                                               "aperture is shared in bands and every picture is checked by its own forward simulation."},
+                                               "aperture is shared in bands and every picture is checked by its own forward simulation. "
+                                               "One diffractive element designed for two conditions (two angles of the light, two "
+                                               "wavelengths or two planes), each picture checked by its own propagation and against an "
+                                               "element designed for it alone."},
         {"Robustness analysis", "modelled", "The designed optic traced with the light turned, the optic tilted and moved, its relief scaled "
                                             "and rippled and its index changed; each change's effect on the picture."},
         {"Thermal effects", "future", "Not calculated. A future coupled-physics capability."},
@@ -48,7 +59,7 @@ std::string physicsStatement()
 {
     return "Geometric optics for freeform designs: rays with refraction, reflection, Fresnel losses and absorption; diffraction and "
            "interference are not calculated for them. Scalar wave optics for diffractive surfaces, the Optical Playground and the "
-           "Demo Studio.";
+           "Demo Studio; rays and waves coupled for a Hybrid Optical Assembly.";
 }
 
 bool designCalculationAvailable()

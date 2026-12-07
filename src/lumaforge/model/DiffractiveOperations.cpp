@@ -1,12 +1,15 @@
 #include "DiffractiveOperations.h"
 
+#include "ColourDesign.h"
 #include "DiffractiveDesign.h"
 #include "HologramPictures.h"
+#include "HybridBench.h"
 #include "Playground.h"
 #include "compute/ThreadPool.h"
 #include "fabrication/MeshExport.h"
 #include "fabrication/ProcessFeasibility.h"
 #include "fabrication/ReliefExport.h"
+#include "optics/BroadbandWave.h"
 #include "optics/DiffractiveStructure.h"
 
 #include <algorithm>
@@ -291,6 +294,112 @@ R playground(const json& args)
     return out;
 }
 
+double number(const json& args, const char* key, double fallback)
+{
+    const auto it = args.find(key);
+    if (it == args.end() || it->is_null())
+        return fallback;
+    if (!it->is_number())
+        throw std::invalid_argument(std::string("'") + key + "' must be a number");
+    return it->get<double>();
+}
+
+HybridAssembly assemblyArgument(const json& args, const json& projectAssembly)
+{
+    json given = args.value("assembly", json());
+    if (given.is_null())
+        given = projectAssembly.is_object() && !projectAssembly.empty() ? projectAssembly : defaultHybridAssembly().toJson();
+    auto a = HybridAssembly::fromJson(given);
+    if (!a)
+        throw std::invalid_argument(a.message());
+    return a.value();
+}
+
+R hybridSimulate(const json& args, const json& projectAssembly)
+{
+    const HybridAssembly a = assemblyArgument(args, projectAssembly);
+    const auto pool = makePool();
+    auto r = simulateHybrid(a, flag(args, "preview"), pool.get());
+    if (!r)
+        return R::failure(r.message());
+    json out = r.value().toJson(flag(args, "values"));
+    out["assembly"] = a.toJson();
+    return out;
+}
+
+R hybridRequirements(const json& args, const json& projectAssembly)
+{
+    const HybridAssembly a = assemblyArgument(args, projectAssembly);
+    auto route = hybridRoute(a);
+    auto req = hybridPlateRequirements(a);
+    if (!req)
+        return R::failure(req.message());
+    return json{{"plate", req.value()}, {"route", route ? json(route.value()) : json(nullptr)},
+                {"routeRefused", route ? json(nullptr) : json(route.message())}};
+}
+
+json colourJson(const optics::ColourResponse& r)
+{
+    return {{"rgb", {r.rgb[0], r.rgb[1], r.rgb[2]}},
+            {"xyz", {r.xyz[0], r.xyz[1], r.xyz[2]}},
+            {"luminance", r.luminance},
+            {"whiteLuminance", r.whiteLuminance},
+            {"dominantWavelength", r.dominantWavelength},
+            {"predictedWavelength", r.predictedWavelength}};
+}
+
+// The colour of a structural-colour design under the given angles, and of the matched pigment.
+R colourStructural(const json& args, const json& projectDesign)
+{
+    json given = args.value("design", json());
+    DiffractiveDesign d = defaultColourDesign();
+    if (!given.is_null() || (projectDesign.is_object() && projectDesign.value("goal", std::string()) == "structural-colour")) {
+        d = designArgument(args, projectDesign);
+        if (!isColourGoal(d.goal))
+            throw std::invalid_argument("the design's goal is '" + d.goal + "', not structural-colour");
+    }
+    const double light = number(args, "lightAngle", d.colour.lightAngle), view = number(args, "viewAngle", d.colour.viewAngle);
+    const double tilt = number(args, "tilt", 0.0);
+    auto r = colourAt(d, light, view, tilt);
+    if (!r)
+        return R::failure(r.message());
+    auto pigment = matchedPigmentAt(d, light, view, tilt);
+    json out = colourJson(r.value());
+    out["pigment"] = pigment ? colourJson(pigment.value()) : json(nullptr);
+    if (flag(args, "spectrum"))
+        out["spectrum"] = {{"wavelengths", r.value().wavelengths}, {"response", r.value().response}, {"illuminant", r.value().illuminant}};
+    out["design"] = d.toJson();
+    return out;
+}
+
+R colourIlluminantList()
+{
+    json list = json::array();
+    for (const ColourIlluminant& i : colourIlluminants())
+        list.push_back({{"id", i.id}, {"label", i.label}, {"model", i.model}});
+    return json{{"illuminants", list}};
+}
+
+// The coherence a light keeps: its coherence length and width.
+R coherence(const json& args)
+{
+    const std::string light = text(args, "light").empty() ? std::string("white-led") : text(args, "light");
+    auto spectrum = light == "laser" ? Result<optics::Spectrum>(optics::Spectrum::monochromatic(number(args, "wavelength", 633e-9)))
+                                     : illuminantSpectrum(light);
+    if (!spectrum)
+        return R::failure(spectrum.message());
+    const double radius = number(args, "angularRadius", 0.0);
+    if (!(radius >= 0.0 && radius < 0.5))
+        return R::failure("the source's angular radius is between 0 and 0.5 rad");
+    const optics::CoherenceEstimate c = optics::coherenceOf(spectrum.value(), radius);
+    return json{{"light", light},
+                {"meanWavelength", c.meanWavelength},
+                {"bandwidth", c.bandwidth},
+                {"coherenceLength", c.coherenceLength},
+                {"coherenceWidth", c.coherenceWidth},
+                {"statement", c.statement}};
+}
+
 }  // namespace
 
 const std::vector<OperationInfo>& diffractiveOperations()
@@ -319,7 +428,8 @@ const std::vector<OperationInfo>& diffractiveOperations()
         {"hologram.picture", "an image file read into a picture a hologram design carries {path, side? (pixels, 160), binary?}",
          false},
         {"playground.presets", "the Optical Playground's beginner presets", false},
-        {"playground.compute", "compute the Optical Playground's bench with wave or geometric optics {settings, preview?, values?}",
+        {"playground.compute", "compute the Optical Playground's bench with wave, geometric or hybrid optics, in coherent or partially "
+                               "coherent light {settings, preview?, values?}",
          false},
     };
     return list;
@@ -352,6 +462,48 @@ std::optional<Result<json>> diffractiveOperation(const std::string& op, const js
             return presets();
         if (op == "playground.compute")
             return playground(args);
+    } catch (const std::invalid_argument& e) {
+        return R::failure(e.what());
+    }
+    return std::nullopt;
+}
+
+const std::vector<OperationInfo>& hybridOperations()
+{
+    static const std::vector<OperationInfo> list = {
+        {"hybrid.simulate", "simulate a Hybrid Optical Assembly through the engine's hybrid coordinator (rays: each order a source "
+                            "traced through the real lenses; wave: the laser's field through the plate and ideal lenses): the screen, "
+                            "the orders' spots against the paraxial prediction, each component's model and the plate's fabrication "
+                            "requirements {assembly?, preview?, values?} (the open hybrid project's assembly when none)",
+         false},
+        {"hybrid.requirements", "the plate's fabrication requirements (relief depth, smallest feature, aspect ratio, levels) and the "
+                                "route the assembly takes {assembly?}",
+         false},
+        {"colour.structural", "the colour of a structural-colour design from its computed spectral response, and of the pigment "
+                              "matched to it {design?, lightAngle?, viewAngle?, tilt?, spectrum?}",
+         false},
+        {"colour.illuminants", "the broadband lights of the colour calculations and their models", false},
+        {"wave.coherence", "the coherence a light keeps: its coherence length λ²/Δλ and its coherence width 0.16 λ/ρ {light: "
+                           "laser | sunlight | white-led | halogen-lamp, wavelength?, angularRadius?}",
+         false},
+    };
+    return list;
+}
+
+std::optional<Result<json>> hybridOperation(const std::string& op, const json& args, const json& projectAssembly,
+                                            const json& projectDesign)
+{
+    try {
+        if (op == "hybrid.simulate")
+            return hybridSimulate(args, projectAssembly);
+        if (op == "hybrid.requirements")
+            return hybridRequirements(args, projectAssembly);
+        if (op == "colour.structural")
+            return colourStructural(args, projectDesign);
+        if (op == "colour.illuminants")
+            return colourIlluminantList();
+        if (op == "wave.coherence")
+            return coherence(args);
     } catch (const std::invalid_argument& e) {
         return R::failure(e.what());
     }

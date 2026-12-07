@@ -54,6 +54,7 @@ public:
     // A diffractive surface or a computer-generated hologram: both are designed in the diffractive
     // workspace (REQ-CHAT-20261206-025).
     bool diffractiveKind() const;
+    bool hybridKind() const;  // a Hybrid Optical Assembly (REQ-CHAT-20261206-026)
     bool openProject(const QString& path);
     bool openExample(const QString& id);
     // Saves as a .lumaforge package (or a folder when `folder`); an empty path saves where it was saved.

@@ -98,9 +98,12 @@ TEST(LumaForgeLaunch, TheDemoStudioRunsWithoutAWindow)
     ASSERT_TRUE(unknown.finished);
     EXPECT_EQ(unknown.exitCode, 2);
     EXPECT_TRUE(unknown.err.contains(QStringLiteral("no demonstration"))) << unknown.err.toStdString();
-    const LaunchResult later = run({QStringLiteral("--run-demo"), QStringLiteral("G")}, home);
-    ASSERT_TRUE(later.finished);
-    EXPECT_EQ(later.exitCode, 2) << "a demonstration of a later phase is not computed";
+    const LaunchResult refused = run({QStringLiteral("--run-demo"), QStringLiteral("G"), QStringLiteral("--demo-parameters"),
+                                      QStringLiteral(R"({"condition": "polarization"})")},
+                                     home);
+    ASSERT_TRUE(refused.finished);
+    EXPECT_EQ(refused.exitCode, 2) << "a demonstration with a parameter outside its choices is not computed";
+    EXPECT_TRUE(refused.err.contains(QStringLiteral("NOT COMPUTED"))) << refused.err.toStdString();
 }
 
 TEST(LumaForgeLaunch, TheExecutableDoesNotContainTheResonantApplication)

@@ -154,10 +154,14 @@ Listed as such in the application ([What LumaForge models](CAPABILITIES.md), the
 tab):
 
 - wave optics for a freeform design's picture: its diffraction, interference and laser speckle
-  (the scalar-wave model is computed by the engine for diffractive elements in the Demo Studio,
-  `docs/optics/WAVE_OPTICS.md`; designing diffractive elements and holograms follows in the
-  next phases);
-- partially coherent propagation of sunlight;
+  (the scalar-wave model is computed by the engine for diffractive elements and holograms in the
+  diffractive designer, the Demo Studio, the Optical Playground and Hybrid Optical Assemblies,
+  `docs/optics/WAVE_OPTICS.md`);
+- partially coherent propagation of sunlight through a freeform design (the Optical Playground
+  sums broadband, extended light incoherently over its spectrum and its disc for diffractive
+  structures);
+- a Hybrid Optical Assembly with a lens before its plate on the ray route, a point source or two
+  plates (the engine's tracer does not yet start from given rays);
 - polarization carried through the optic, and birefringence;
 - thermal effects;
 - designs for curved projection surfaces, optics of two shaped faces and compound assemblies

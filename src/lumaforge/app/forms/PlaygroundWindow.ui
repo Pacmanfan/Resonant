@@ -23,7 +23,7 @@
          <layout class="QVBoxLayout" name="opticsLayout">
           <item><widget class="QRadioButton" name="waveRadio"><property name="text"><string>Wave optics: interference and diffraction</string></property><property name="checked"><bool>true</bool></property></widget></item>
           <item><widget class="QRadioButton" name="geometricRadio"><property name="text"><string>Geometric optics: rays along the grating equation</string></property></widget></item>
-          <item><widget class="QRadioButton" name="hybridRadio"><property name="text"><string>Hybrid optics (arrives with phase 5)</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+          <item><widget class="QRadioButton" name="hybridRadio"><property name="text"><string>Hybrid optics (rays and waves coupled)</string></property></widget></item>
          </layout>
         </widget>
        </item>
@@ -57,6 +57,10 @@
           <item row="2" column="1"><widget class="QDoubleSpinBox" name="incidenceSpin"><property name="accessibleName"><string>Illumination angle</string></property><property name="suffix"><string>°</string></property><property name="decimals"><number>1</number></property><property name="minimum"><double>-60.0</double></property><property name="maximum"><double>60.0</double></property><property name="singleStep"><double>1.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
           <item row="3" column="0"><widget class="QLabel" name="coherenceLabel"><property name="text"><string>Coherence</string></property></widget></item>
           <item row="3" column="1"><widget class="QComboBox" name="coherenceCombo"><property name="accessibleName"><string>Source coherence</string></property></widget></item>
+          <item row="4" column="0"><widget class="QLabel" name="broadbandLabel"><property name="text"><string>The light</string></property></widget></item>
+          <item row="4" column="1"><widget class="QComboBox" name="broadbandCombo"><property name="accessibleName"><string>The broadband light</string></property></widget></item>
+          <item row="5" column="0"><widget class="QLabel" name="sourceSizeLabel"><property name="text"><string>Source size</string></property></widget></item>
+          <item row="5" column="1"><widget class="QDoubleSpinBox" name="sourceSizeSpin"><property name="accessibleName"><string>The source's angular radius</string></property><property name="toolTip"><string>How large the source looks from the structure: the sun 0.27°, an LED behind a lens a fraction of a degree</string></property><property name="suffix"><string>°</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.0</double></property><property name="maximum"><double>2.8</double></property><property name="singleStep"><double>0.1</double></property><property name="value"><double>0.5</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
          </layout>
         </widget>
        </item>

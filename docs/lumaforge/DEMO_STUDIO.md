@@ -47,9 +47,9 @@ picture it was designed for.
 | D | **Hidden Message** | A phase hologram whose light writes a message (your text, a symbol or an image) under its design condition; at another wavelength the message scales, with the light at an angle it moves, and the element itself shows nothing of it. | computed |
 | E | **Holographic Portrait** | A phase hologram designed by Gerchberg-Saxton reconstructs a grayscale picture one metre away (or in a lens's focal plane); an element without it shows no picture. | computed |
 | F | **Vortex Beam** | A spiral phase plate gives a laser beam a dark core: the light's phase winds around the axis as many times as the plate's charge. | computed |
-| G | Two Images, One Surface | One structure, two images under two conditions. | arrives with multi-condition design (REQ-CHAT-20261206-026) |
+| G | **Two Images, One Surface** | One phase relief shows one picture with the light from one side and another with the light from the other (or at two wavelengths, or in two planes); the same relief propagated under each condition. | computed |
 | H | **Sculpted Light** | An inverse-designed phase element shapes a laser beam into a ring, a top hat, a rectangle, a line or a grid of spots in a lens's focal plane. | computed |
-| I | Structural Color | Colour made by structure, not pigment. | arrives with multi-condition design (REQ-CHAT-20261206-026) |
+| I | **Structural Color** | Colour made by a microscopic grating, not a pigment: it changes as you move, where the matched pigment's does not; a soap film beside it. | computed |
 
 ### A · Rainbow Signature
 
@@ -207,6 +207,74 @@ Criteria:
 On a few phase levels some filled shapes cannot reach a correlation of 0.95. With 4 levels the
 line and the rectangle fall to about 0.93 and 0.91: the demonstration then reports that criterion
 as failed. That is the cost of the levels, stated beside the continuous phase's result.
+
+### G · Two Images, One Surface
+
+One phase element of 64 × 64 cells (1 mm, 8 levels by default) is designed for two conditions
+at once:
+- **angle**: two plane waves 1.2° apart, each picture in a lens's focal plane;
+- **wavelength**: 633 nm and a second wavelength;
+- **distance**: two planes at 100 mm and 200 mm, without a lens.
+
+The design is a joint iterative Fourier transform, refined by a gradient on both pictures. The
+kept relief (the phase on its levels) is then propagated once under each condition by the
+engine, independently of the design. Each condition's picture is also designed alone and
+propagated the same way, so the cost of sharing the surface is measured, not assumed.
+
+What the views show:
+- the two pictures asked for;
+- the element's phase and its relief: one surface for both conditions;
+- the same element's light under each condition (an independent propagation) and its
+  difference from that condition's picture;
+- the light in each picture, the shared element against one designed for that condition
+  alone;
+- the convergence of the joint error over both conditions.
+
+Criteria:
+- One structure: the kept relief, propagated again under each condition, gives the reported
+  outputs (to 10⁻⁹ in correlation).
+- Under each condition the output shows its picture: correlation above 0.7, by an independent
+  propagation.
+- Each output resembles its own picture more than the other's, by at least 0.2 in correlation.
+- The compromise is measured: each condition's picture is also designed alone.
+- The light is accounted for under both conditions, to 10⁻⁶ of the incident light.
+
+On 64 cells the pictures are grainy (speckle): the correlation reached is about 0.8 under each
+condition, the lone designs about 0.85 to 0.9. Polarization is not a condition a scalar thin
+element can tell apart, so it is not offered.
+
+### I · Structural Color
+
+A reflective grating (a sinusoidal relief 120 nm deep with a 1.2 µm period, aluminium-coated by
+default) under sunlight at 30°, seen from 0°. Its colour is computed from its spectral
+response: at each wavelength, the light the grating equation sends towards the viewer, with the
+scalar thin-element efficiencies, over the source's and viewer's discs of directions. The
+response is integrated with the light's spectrum and the CIE 1931 functions.
+
+What the views show:
+- **the surface**: twelve patches (periods 0.8, 1.0, 1.2 and 1.5 µm; grooves at 0°, 25° and
+  90°), under the design angles, seen from 6° further, with the light 15° further, and with the
+  surface turned;
+- **the main patch**: its colour against the pigment that matches it, its spectral response,
+  the light's spectrum, and its hue as the viewer moves;
+- **a transmissive sheet** (a PMMA relief lit from behind) showing the grating equation's colour
+  in transmission;
+- **a soap film**: its colour from the angles (thin-film interference by the layered-media
+  solution), with the pigment below it, and its reflectance spectrum.
+
+Criteria:
+- The colour comes from the calculated spectrum: integrated again, it gives the colour shown to
+  10⁻⁹.
+- The main patch's colour lies where the grating equation puts the first order (within 5 % of
+  the wavelength).
+- The structure's hue turns by more than 20° as the viewer moves.
+- The matched pigment's hue does not change with the viewing angle.
+- The grating's efficiencies agree with the wave engine's sampled grating at 550 nm within 0.01.
+- The transmissive sheet shows the grating equation's colour too (within 5 %).
+
+The colours are white-balanced sRGB: a screen cannot show a spectral colour's full saturation,
+nor a glint's real brightness. The film is free-standing between air half-spaces; a film on a
+substrate is not modelled.
 
 ## From a script
 

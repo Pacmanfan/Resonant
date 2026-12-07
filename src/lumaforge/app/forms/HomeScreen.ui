@@ -63,10 +63,9 @@ A picture or a message drawn by laser light</string></property>
        <item row="1" column="1">
         <widget class="QToolButton" name="hybridButton">
          <property name="text"><string>Hybrid Optical Assembly
-Arrives with phase 5</string></property>
+Lenses and a diffractive plate, rays and waves</string></property>
          <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
-         <property name="enabled"><bool>false</bool></property>
         </widget>
        </item>
        <item row="2" column="0">

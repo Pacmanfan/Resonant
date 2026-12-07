@@ -564,6 +564,10 @@ design is open); a Diffractive Surface follows steps 1 to 8 in its own workspace
 (`lumaforge/app/DiffractiveWorkspace`), step 9 listed with phase 7. The Advanced, Fabrication and
 Laboratory windows follow in phases 3, 6 and 7.
 
+*Delivered (phase 5, REQ-CHAT-20261206-026):* the Hybrid Optical Assembly choice opens its own
+workspace (`lumaforge/app/HybridWorkspace`, a project of kind `hybrid`; also **File > New Hybrid
+Optical Assembly**).
+
 ### RES-LUMA-027 — The diffractive designer
 
 The user creates, inspects, modifies, simulates and exports the engine's diffractive structures:
@@ -606,6 +610,14 @@ service.
 same workspace, and the Computer-Generated Hologram creation choice (a project of kind
 `hologram`).
 
+*Delivered (phase 5, REQ-CHAT-20261206-026):* the two-images goal (one phase relief, two
+pictures under two angles, two wavelengths or in two planes) and the structural-colour goal (a
+grating's or a free-standing film's colour from its computed spectral response, under sunlight,
+an LED or a lamp, from any light and viewing angle, beside the matched pigment)
+(`lumaforge/model/ConditionDesign`, `ColourDesign`). Every goal of the designer is now available.
+Tested in `tests/lumaforge/test_lumaforge_conditions.cpp`, `test_lumaforge_diffractive.cpp` and
+`test_lumaforge_diffractive_gui.cpp`.
+
 ### RES-LUMA-028 — The hologram designer
 
 The user loads or draws a target: a grayscale or binary image, text, a logo, spots, an
@@ -624,7 +636,7 @@ workspace with the image and hologram goals.
 - **The target.** Text, six built-in pictures (a portrait drawn from fixed numbers, the moon, a
   star, a heart, an arrow, the lens logo) or an image file, read into the design. Its size and
   centre are shares of the reconstruction window. Spots and shapes are the beam-shape goal's.
-  Several planes arrive with phase 5.
+  Two planes are the two-images goal's (phase 5).
 - **The hologram.** Its type (phase only, complex, amplitude only), its plane (a lens's focal
   plane or a distance) and its algorithm (Gerchberg-Saxton, the adjoint gradient, both; the
   direct algorithm for complex and amplitude).
@@ -648,6 +660,23 @@ The assembly is simulated by the engine's hybrid coordinator, whose couplings an
 assumptions are shown with the result.
 *Verification:* service tests of an assembly with a diffractive layer (phase 5).
 
+*Delivered (phase 5, REQ-CHAT-20261206-026):* `lumaforge/model/HybridBench` and
+`lumaforge/app/HybridWorkspace`. An assembly holds a light (a laser or a broadband source),
+one diffractive plate (a linear grating), converging lenses of the engine's glasses and a
+screen. Each component states its geometry, material, position, optical properties, its
+simulation model and, for the plate, its fabrication requirements from the designer's relief.
+It is simulated by the engine's hybrid coordinator:
+- rays: each order a source traced by the engine's tracer through the real lenses;
+- wave: a laser's field through the plate and ideal thin lenses.
+
+The route is chosen from the light or by the user, and its statements and limits are shown.
+Each order's spot is compared with the paraxial grating equation; for a laser, the ray route is
+compared with the wave route. Tested in `tests/lumaforge/test_lumaforge_conditions.cpp` (both
+routes, the plate's requirements, the refusals), `test_lumaforge_diffractive.cpp` (the service)
+and `test_lumaforge_diffractive_gui.cpp` (the workspace). Mirrors, freeform surfaces, a lens
+before the plate on the ray route and a second plate are not offered: the last two need the
+tracer to start from given rays.
+
 ### RES-LUMA-030 — Sources as profiles
 
 Light sources are reusable profiles. Each has:
@@ -661,6 +690,12 @@ solid-state lasers, several simultaneous sources and custom spectra. Every simul
 the source profile and the model it used: broadband light wavelength by wavelength, and
 partially coherent light by its stated model.
 *Verification:* service tests (phases 1, 5 and 6).
+
+*Delivered in part (phase 5, REQ-CHAT-20261206-026):* sunlight, a white LED and a halogen lamp as
+broadband, extended sources of the engine (`optics/BroadbandWave`): partially coherent light by
+its stated model (mutually incoherent plane waves over the spectrum and the disc), with its
+coherence length and width (`wave.coherence`), in the Optical Playground and the Hybrid Optical
+Assembly. Reusable, characterized profiles follow with the fabrication and laboratory phases.
 
 ### RES-LUMA-031 — The fabrication workspace
 
@@ -763,6 +798,19 @@ process template.
 The Demo Studio takes text and file parameters. Both are tested in
 `tests/lumaforge/test_lumaforge_demos.cpp` and `test_lumaforge_demos_gui.cpp`.
 
+*Delivered (phase 5, REQ-CHAT-20261206-026):* demonstrations G (Two Images, One Surface) and I
+(Structural Color), computed with their acceptance criteria; all nine are available.
+- G: one relief, two pictures under two angles, two wavelengths or in two planes. The kept relief
+  is propagated again under each condition, each picture is compared with the other's, and the
+  compromise is measured against lone designs.
+- I: twelve grating patches under sunlight from four settings of the light, the viewer and the
+  surface; the main patch against its matched pigment; a transmissive sheet; a soap film. The
+  colour comes from the integrated spectrum, follows the grating equation and turns with the
+  angle, while the pigment's does not.
+
+Both are tested in `tests/lumaforge/test_lumaforge_demos.cpp`, `test_lumaforge_demos_gui.cpp`
+and `test_lumaforge_launch.cpp`.
+
 ### RES-LUMA-035 — The Optical Playground
 
 An interactive window explores structures with the actual engine. It has:
@@ -780,9 +828,13 @@ static pictures.
 *Delivered (phase 2, REQ-CHAT-20261206-023):* `lumaforge/model/Playground` and
 `lumaforge/app/PlaygroundWindow`: five presets, every listed control, wave and geometric optics,
 the incident light, the screen at the propagation distance, the phase, the relief, the orders
-and the focus, computed in the background as a preview and then in full. Hybrid optics and
-partially coherent light follow in phase 5; the three-dimensional surface view is not part of
-this window yet.
+and the focus, computed in the background as a preview and then in full. The
+three-dimensional surface view is not part of this window yet.
+
+*Delivered (phase 5, REQ-CHAT-20261206-026):* hybrid optics (a grating's orders traced as the
+engine's rays; another structure's laser field propagated and returned as rays) and partially
+coherent light (a white LED, sunlight or a halogen lamp of a chosen size, summed incoherently
+and shown in colour, with its coherence length and width).
 
 ### RES-LUMA-036 — Project format version 2
 
@@ -801,6 +853,10 @@ unchanged. A project carries what is needed to rerun its simulation on another i
 tested migration with its design, revisions and fingerprints unchanged, and a diffractive
 project round-trips (`docs/lumaforge/PROJECT_FORMAT.md`). Phase maps, fabrication profiles,
 geometry, toolpaths and measurements join it with the phases that make them.
+
+*Delivered (phase 5, REQ-CHAT-20261206-026):* the `hybrid` kind keeps its assembly in
+`diffractive`; a diffractive design keeps the `twoImages` and `colour` goals' fields. A project
+written before them opens with their defaults.
 
 ### RES-LUMA-037 — Automation of every major operation
 
@@ -824,6 +880,11 @@ the same calculations.
 *Delivered (phase 4, REQ-CHAT-20261206-025):* `project.new {kind: "hologram"}`,
 `hologram.algorithms`, `hologram.picture`, and `diffractive.design` and `diffractive.simulate` for
 the image and hologram goals.
+
+*Delivered (phase 5, REQ-CHAT-20261206-026):* `project.new {kind: "hybrid"}`, `hybrid.get`,
+`hybrid.set`, `hybrid.simulate`, `hybrid.requirements`, `colour.structural`,
+`colour.illuminants`, `wave.coherence`, `diffractive.design` for the two-images goal, and
+`playground.compute` with hybrid optics and partially coherent light.
 
 ### RES-LUMA-038 — Technically useful visualizations
 

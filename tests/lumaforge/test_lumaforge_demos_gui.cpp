@@ -108,13 +108,13 @@ TEST(LumaForgeDemoStudioGui, AParameterChangesTheResultAndALaterDemonstrationIsO
     studio.restoreDefaults();
     EXPECT_EQ(studio.parameterValues().value("pattern", std::string()), "two");
 
-    // Demonstration G arrives with the multi-condition phase: it is described, not computed.
+    // Demonstration G (REQ-CHAT-20261206-026) offers its conditions as choices.
     ASSERT_TRUE(studio.selectDemo(QStringLiteral("G")));
-    EXPECT_FALSE(studio.ui().runButton->isEnabled());
-    EXPECT_FALSE(studio.ui().parametersGroup->isVisible());
+    EXPECT_TRUE(studio.ui().runButton->isEnabled());
+    EXPECT_TRUE(studio.ui().parametersGroup->isVisible());
     EXPECT_FALSE(studio.ui().explanationLabel->text().isEmpty());
-    EXPECT_FALSE(studio.runCurrent());
-    EXPECT_TRUE(studio.lastError().contains(QStringLiteral("phase")));
+    EXPECT_NE(studio.findChild<QComboBox*>(QStringLiteral("parameter_condition")), nullptr);
+    EXPECT_FALSE(studio.setParameter(QStringLiteral("condition"), QStringLiteral("polarization")));
 
     // Demonstration D takes a message as text and a picture as a file (REQ-CHAT-20261206-025).
     ASSERT_TRUE(studio.selectDemo(QStringLiteral("hidden-message")));

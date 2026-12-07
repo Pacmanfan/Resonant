@@ -540,10 +540,13 @@ TEST(LumaCapabilities, TheMatrixStatesWhatIsNotModelled)
         (c.status == "future" ? future : modelled).insert(c.capability);
     }
     // Diffraction and interference are computed for diffractive elements (REQ-CHAT-20261206-022);
-    // coherence effects (speckle, partial coherence) are not.
+    // partial coherence, structural colour and hybrid optics since REQ-CHAT-20261206-026.
     EXPECT_TRUE(modelled.count("Diffraction"));
     EXPECT_TRUE(modelled.count("Interference"));
-    EXPECT_TRUE(future.count("Coherence effects"));
+    EXPECT_TRUE(modelled.count("Coherence effects"));
+    EXPECT_TRUE(modelled.count("Structural colour"));
+    EXPECT_TRUE(modelled.count("Hybrid optics"));
+    EXPECT_TRUE(future.count("Thermal effects"));
     EXPECT_TRUE(modelled.count("Refraction"));
     EXPECT_NE(physicsStatement().find("not calculated"), std::string::npos);
     LumaForgeService service;

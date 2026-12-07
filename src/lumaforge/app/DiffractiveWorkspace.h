@@ -114,6 +114,7 @@ private:
     std::shared_ptr<std::optional<resonant::Result<FabricationAssessment>>> assessResult_;
     std::vector<DemoViewWidget*> views_;
     QString lastError_;
+    QString lightIntro_;  // the light step's explanation (the colour goal replaces it)
 };
 
 }  // namespace lumaforge

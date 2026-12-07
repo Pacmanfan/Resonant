@@ -3,6 +3,8 @@
 #include "WaveOperations.h"
 #include "DiffractiveDesign.h"
 #include "DiffractiveOperations.h"
+#include "ConditionDesign.h"
+#include "HybridBench.h"
 
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
@@ -293,6 +295,12 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
                      true});
         const std::vector<OperationInfo>& diffractive = diffractiveOperations();
         l.insert(l.end(), diffractive.begin(), diffractive.end());
+        // The Hybrid Optical Assembly, structural colour and coherence (REQ-CHAT-20261206-026).
+        l.push_back({"hybrid.get", "the open project's kind and hybrid assembly (the default assembly for another kind)", false});
+        l.push_back({"hybrid.set", "replace the open project's hybrid assembly {assembly}; the project becomes a Hybrid Optical Assembly",
+                     true});
+        const std::vector<OperationInfo>& hybrid = hybridOperations();
+        l.insert(l.end(), hybrid.begin(), hybrid.end());
         return l;
     }();
     return list;
@@ -303,10 +311,11 @@ std::string operationAccess(const std::string& operation)
     static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
                                                  "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
-                                                 "diffractive.set", "diffractive.design"};
+                                                 "diffractive.set", "diffractive.design", "hybrid.set"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
-                                                  "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute"};
+                                                  "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute",
+                                                  "hybrid.simulate"};
     static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export",
                                                 "hologram.picture"};
     if (modify.count(operation))
@@ -433,10 +442,8 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
 
     if (op == "project.new") {
         const std::string kind = args.contains("kind") ? stringArgument(args, "kind") : std::string("freeform");
-        if (kind == "hybrid")
-            fail("failed-precondition", "the Hybrid Optical Assembly arrives with phase 5 of the diffractive designer");
-        if (kind != "freeform" && kind != "diffractive" && kind != "hologram")
-            fail("invalid-argument", "the kind is freeform, diffractive or hologram");
+        if (kind != "freeform" && kind != "diffractive" && kind != "hologram" && kind != "hybrid")
+            fail("invalid-argument", "the kind is freeform, diffractive, hologram or hybrid");
         LumaProject p = LumaProject::create(stringArgument(args, "name", false));
         preferences_.applyTo(p);
         if (kind == "diffractive") {
@@ -448,6 +455,10 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             // computed when the design is calculated.
             p.kind = kind;
             p.diffractive = defaultHologramDesign().toJson();
+        } else if (kind == "hybrid") {
+            // A Hybrid Optical Assembly (REQ-CHAT-20261206-026): its assembly is the project's design.
+            p.kind = kind;
+            p.diffractive = defaultHybridAssembly().toJson();
         }
         project_ = std::move(p);
         path_.clear();
@@ -1300,10 +1311,39 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         auto d = diffractiveDesignFromJson(given);
         if (!d)
             fail("invalid-argument", d.message());
-        if (d.value().goal != "beam-shape" && !isHologramGoal(d.value().goal))
-            fail("invalid-argument", "only a beam-shape, image or hologram design is inverse-designed (its goal is '" + d.value().goal + "')");
+        if (d.value().goal != "beam-shape" && !isHologramGoal(d.value().goal) && !isTwoImagesGoal(d.value().goal))
+            fail("invalid-argument", "only a beam-shape, image, hologram or two-images design is inverse-designed (its goal is '" +
+                                         d.value().goal + "')");
         const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
         resonant::compute::ThreadPool pool(static_cast<int>(cores > 2 ? cores - 1 : cores));
+        if (isTwoImagesGoal(d.value().goal)) {
+            // One element for two conditions (REQ-CHAT-20261206-026): each condition's independent propagation.
+            auto two = designTwoImages(d.value(), false, &pool);
+            if (!two)
+                fail("invalid-argument", two.message());
+            const resonant::optics::WaveConditionsResult& r = two.value().result;
+            json conditions = json::array();
+            for (const resonant::optics::WaveConditionOutcome& o : r.outcomes) {
+                const resonant::optics::WaveDesignMetrics& m = o.validation.metrics;
+                json c = {{"name", o.name},
+                          {"metrics", {{"efficiency", m.efficiency}, {"correlation", m.correlation}, {"rmsError", m.rmsError},
+                                       {"uniformity", m.uniformity}, {"speckleContrast", m.speckleContrast}}},
+                          {"pictureCorrelation", o.pictureCorrelation},
+                          {"reliable", o.validation.reliable}};
+                c["alone"] = o.aloneValidated ? json{{"efficiency", o.alone.metrics.efficiency}, {"correlation", o.alone.metrics.correlation}}
+                                              : json(nullptr);
+                conditions.push_back(c);
+            }
+            json history = json::array();
+            for (const auto& it : r.history)
+                history.push_back({{"stage", it.stage}, {"iteration", it.iteration}, {"error", it.error}});
+            p.kind = "diffractive";
+            p.diffractive = two.value().design.toJson();
+            touch();
+            return {{"conditions", conditions},     {"depth", r.depth},           {"levels", r.levels},
+                    {"analysis", r.analysis},       {"compromises", r.compromises}, {"history", history},
+                    {"statements", r.statements},   {"seconds", r.seconds},       {"designKey", two.value().design.designKey}};
+        }
         if (isHologramGoal(d.value().goal)) {
             auto hologram = designHologramElement(d.value(), false, &pool);
             if (!hologram)
@@ -1367,6 +1407,31 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
     {
         const json projectDesign =
             project_ && (project_->kind == "diffractive" || project_->kind == "hologram") ? project_->diffractive : json();
+        // The Hybrid Optical Assembly (REQ-CHAT-20261206-026): the open hybrid project's assembly.
+        if (op == "hybrid.get") {
+            const LumaProject& p = requireProject();
+            return {{"kind", p.kind}, {"assembly", p.kind == "hybrid" ? p.diffractive : defaultHybridAssembly().toJson()}};
+        }
+        if (op == "hybrid.set") {
+            LumaProject& p = requireProject();
+            if (!args.contains("assembly"))
+                fail("invalid-argument", "the argument 'assembly' is required");
+            auto a = HybridAssembly::fromJson(args["assembly"]);
+            if (!a)
+                fail("invalid-argument", a.message());
+            if (Status v = validateHybrid(a.value()); !v)
+                fail("invalid-argument", v.message());
+            p.kind = "hybrid";
+            p.diffractive = a.value().toJson();
+            touch();
+            return {{"kind", p.kind}, {"assembly", p.diffractive}};
+        }
+        const json projectAssembly = project_ && project_->kind == "hybrid" ? project_->diffractive : json();
+        if (std::optional<Result<json>> h = hybridOperation(op, args, projectAssembly, projectDesign)) {
+            if (!*h)
+                fail("invalid-argument", h->message());
+            return std::move(h->value());
+        }
         if (std::optional<Result<json>> d = diffractiveOperation(op, args, projectDesign)) {
             if (!*d)
                 fail("invalid-argument", d->message());

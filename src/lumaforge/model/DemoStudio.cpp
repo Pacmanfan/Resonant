@@ -1,4 +1,6 @@
 #include "DemoStudio.h"
+#include "ColourDesign.h"
+#include "ConditionDesign.h"
 #include "DiffractiveDesign.h"
 #include "HologramPictures.h"
 
@@ -1250,6 +1252,250 @@ Result<DemoRun> holographicPortrait(const DemoInfo& info, const json& p, resonan
     return run;
 }
 
+// Demo G: one relief, two pictures, two conditions. The design is the diffractive designer's
+// two-images goal; the kept phase map is propagated again under both conditions here, so that the
+// outputs measured are those of the one structure.
+Result<DemoRun> twoImagesOneSurface(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d = defaultTwoImagesDesign();
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    d.samples = p.at("cells").get<int>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    if (d.samples % 2) return Result<DemoRun>::failure("the element's cells are an even number a side");
+    // The element's cells keep their 15.6 µm pitch: the angles the pictures need follow from it.
+    d.aperture = 1e-3 * d.samples / 64.0;
+    d.twoImages.condition = p.at("condition").get<std::string>();
+    d.twoImages.angle = p.at("angle").get<double>() * kPi / 180.0;
+    d.twoImages.wavelength = p.at("secondWavelength").get<double>() * 1e-9;
+    if (d.twoImages.condition == "distance") {
+        d.hologram.plane = "fresnel";
+        d.hologram.distance = p.at("distanceA").get<double>() * 1e-3;
+        d.twoImages.distance = p.at("distanceB").get<double>() * 1e-3;
+    }
+    double width = 0.3, height = 0.3;
+    json textA = p;
+    textA["text"] = p.at("textA");
+    auto a = demoPicture(p.at("pictureA").get<std::string>(), textA, false, width, height);
+    if (!a) return Result<DemoRun>::failure("the first picture: " + a.message());
+    json textB = p;
+    textB["text"] = p.at("textB");
+    double widthB = 0.3, heightB = 0.3;
+    auto b = demoPicture(p.at("pictureB").get<std::string>(), textB, false, widthB, heightB);
+    if (!b) return Result<DemoRun>::failure("the second picture: " + b.message());
+    d.hologram.picture = a.value();
+    d.twoImages.picture = b.value();
+    d.hologram.width = width;
+    d.hologram.height = height;
+    if (Status v = validateDiffractiveDesign(d); !v) return Result<DemoRun>::failure(v.message());
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const DiffractiveDesign& designed = *s.designed;
+    // The one structure, propagated again under each condition.
+    auto problem = twoImagesProblem(designed, static_cast<std::size_t>(designed.structure.mapNx));
+    if (!problem) return Result<DemoRun>::failure(problem.message());
+    const json& c = s.metrics.at("conditions");
+    double sameDifference = 0.0, unaccounted = 0.0;
+    for (std::size_t k = 0; k < problem.value().conditions.size(); ++k) {
+        auto again = optics::evaluateWaveCondition(problem.value().conditions[k], designed.structure.phaseMap,
+                                                   c.at(k).at("upsample").get<std::size_t>(),
+                                                   c.at(k).at("padding").get<std::size_t>(), pool, true);
+        if (!again) return Result<DemoRun>::failure(again.message());
+        sameDifference = std::max(sameDifference, std::abs(again.value().metrics.correlation -
+                                                           c.at(k).at("metrics").at("correlation").get<double>()));
+        const optics::WaveEnergyLedger& e = again.value().energy;
+        unaccounted = std::max(unaccounted, std::abs(e.unaccounted) / std::max(e.incident, 1e-300));
+    }
+    const char* letters[] = {"A", "B"};
+    double separation = 1.0;
+    bool alone = true;
+    for (std::size_t k = 0; k < 2; ++k) {
+        const json& o = c.at(k);
+        const std::vector<double> r = o.at("pictureCorrelation").get<std::vector<double>>();
+        separation = std::min(separation, r.size() == 2 ? r[k] - r[1 - k] : 0.0);
+        alone = alone && o.at("alone").is_object();
+    }
+    DemoRun run;
+    for (std::size_t k = 0; k < 2; ++k) {
+        const json& o = c.at(k);
+        const std::string L = letters[k];
+        const std::vector<double> r = o.at("pictureCorrelation").get<std::vector<double>>();
+        run.values["correlation" + L] = o.at("metrics").at("correlation");
+        run.values["efficiency" + L] = o.at("metrics").at("efficiency");
+        run.values["other" + L] = r.size() == 2 ? r[1 - k] : 0.0;
+        if (o.at("alone").is_object()) {
+            run.values["aloneCorrelation" + L] = o.at("alone").at("correlation");
+            run.values["aloneEfficiency" + L] = o.at("alone").at("efficiency");
+        }
+        const std::string name = o.at("name").get<std::string>();
+        measure(run, "correlation-" + L, "Picture " + L + " " + name + ": correlation of the output with it", o.at("metrics").at("correlation").get<double>(),
+                "", json(1.0));
+        measure(run, "other-" + L, "The same output's correlation with the other picture", r.size() == 2 ? r[1 - k] : 0.0, "", json(0.0));
+        measure(run, "efficiency-" + L, "Share of the light in picture " + L, o.at("metrics").at("efficiency").get<double>(), "");
+        if (o.at("alone").is_object())
+            measure(run, "alone-" + L, "Share of the light in picture " + L + " with an element designed for it alone",
+                    o.at("alone").at("efficiency").get<double>(), "");
+    }
+    run.values["separation"] = separation;
+    run.values["aloneMeasured"] = alone ? 1 : 0;
+    run.values["sameStructureDifference"] = sameDifference;
+    run.values["energyUnaccounted"] = unaccounted;
+    run.values["condition"] = d.twoImages.condition;
+    run.values["depthWaves"] = s.metrics.at("depthWaves");
+    measure(run, "depth", "The relief's depth in waves at the design wavelength", s.metrics.at("depthWaves").get<double>(), "waves");
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    for (const std::string& line : s.results) run.model.push_back({{"model", "Result"}, {"method", line}});
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[240];
+    std::snprintf(resolution, sizeof resolution, "one phase relief of %zu × %zu cells of %.3g µm, %s, %.2f waves deep, over %.3g mm",
+                  designed.structure.mapNx, designed.structure.mapNy, designed.aperture / designed.structure.mapNx * 1e6,
+                  levelsWords(designed.levels).c_str(), s.metrics.at("depthWaves").get<double>(), designed.aperture * 1e3);
+    assessDemo(run, designed, resolution, pool);
+    return run;
+}
+
+// Demo I: colour from structure. A surface of gratings under several conditions, its main patch's
+// response and colour, a transmissive sheet, a soap film, and the pigment beside each.
+Result<DemoRun> structuralColor(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    constexpr double deg = kPi / 180.0;
+    DiffractiveDesign d = defaultColourDesign();
+    d.colour.illuminant = p.at("light").get<std::string>();
+    d.colour.period = p.at("period").get<double>() * 1e-6;
+    d.colour.depth = p.at("depth").get<double>() * 1e-9;
+    d.colour.profile = p.at("profile").get<std::string>();
+    d.colour.coating = p.at("coating").get<std::string>();
+    d.colour.lightAngle = p.at("lightAngle").get<double>() * deg;
+    d.colour.viewAngle = p.at("viewAngle").get<double>() * deg;
+    d.colour.sourceSize = p.at("sourceSize").get<double>() * deg;
+    const double tilt = p.at("tilt").get<double>() * deg;
+    if (Status v = validateDiffractiveDesign(d); !v) return Result<DemoRun>::failure(v.message());
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    DemoRun run;
+    // The surface: four periods across, three groove orientations up.
+    std::vector<ColourPatch> patches;
+    for (double orientation : {0.0, 25.0 * deg, 90.0 * deg})
+        for (double period : {0.8e-6, 1.0e-6, 1.2e-6, 1.5e-6}) patches.push_back({period, orientation});
+    const std::string layout = " (periods 0.8, 1.0, 1.2, 1.5 µm left to right; grooves at 0°, 25° and 90° bottom to top)";
+    struct Setting {
+        std::string id, title;
+        double light, view, tilt;
+    };
+    const double L = d.colour.lightAngle, V = d.colour.viewAngle;
+    char text[200];
+    std::vector<Setting> settings;
+    std::snprintf(text, sizeof text, "The surface: light at %.0f°, seen from %.0f°", L / deg, V / deg);
+    settings.push_back({"surface", text, L, V, 0.0});
+    std::snprintf(text, sizeof text, "Seen from %.0f° instead", (V + 6.0 * deg) / deg);
+    settings.push_back({"surface-view", text, L, V + 6.0 * deg, 0.0});
+    std::snprintf(text, sizeof text, "The light at %.0f° instead", (L + 15.0 * deg) / deg);
+    settings.push_back({"surface-light", text, L + 15.0 * deg, V, 0.0});
+    std::snprintf(text, sizeof text, "The surface turned by %.0f°", tilt / deg);
+    settings.push_back({"surface-turned", text, L, V, tilt});
+    for (const Setting& st : settings) {
+        auto view = colourSurfaceView(d, patches, 4, st.light, st.view, st.tilt, st.id, st.title + layout);
+        if (!view) return Result<DemoRun>::failure(view.message());
+        run.views.push_back(view.value());
+    }
+    // The main patch: its swatches against the pigment, its response, the light, its hue.
+    for (const DemoView& v : s.views) run.views.push_back(v);
+    // The colour shown is the spectrum integrated again, here, with the CIE functions.
+    auto here = colourAt(d, L, V);
+    if (!here) return Result<DemoRun>::failure(here.message());
+    const optics::ColourResponse& r = here.value();
+    optics::Xyz again{0.0, 0.0, 0.0};
+    double y = 0.0;
+    for (std::size_t k = 0; k < r.wavelengths.size(); ++k) {
+        const optics::Xyz cmf = optics::colourMatching(r.wavelengths[k]);
+        for (int i = 0; i < 3; ++i) again[i] += r.illuminant[k] * r.response[k] * cmf[i];
+        y += r.illuminant[k] * cmf[1];
+    }
+    double consistency = 0.0;
+    for (int i = 0; i < 3; ++i) consistency = std::max(consistency, std::abs(again[i] / y - r.xyz[i]));
+    run.values["colourConsistency"] = consistency;
+    const double predicted = r.predictedWavelength, dominant = r.dominantWavelength;
+    run.values["dominantWavelength"] = dominant;
+    run.values["predictedWavelength"] = predicted;
+    run.values["gratingEquationError"] = predicted > 0.0 && dominant > 0.0 ? std::abs(dominant - predicted) / predicted : 1.0;
+    run.values["hueShiftDegrees"] = s.metrics.at("angleShift").get<double>() / deg;
+    run.values["pigmentHueShiftDegrees"] = s.metrics.at("pigmentAngleShift").get<double>() / deg;
+    run.values["luminance"] = r.luminance;
+    run.values["whiteLuminance"] = r.whiteLuminance;
+    run.values["rgb"] = {r.rgb[0], r.rgb[1], r.rgb[2]};
+    double cross = 1.0;
+    if (s.metrics.at("crossCheck").is_array() && !s.metrics.at("crossCheck").empty()) {
+        cross = 0.0;
+        for (const json& o : s.metrics.at("crossCheck"))
+            cross = std::max(cross, std::abs(o.at("wave").get<double>() - o.at("model").get<double>()));
+    }
+    run.values["crossCheckDifference"] = cross;
+    measure(run, "dominant", "The main patch's colour: the centre of its seen spectrum", dominant * 1e9, "nm",
+            predicted > 0.0 ? json(predicted * 1e9) : json(nullptr));
+    measure(run, "luminance", "Its luminance, relative to the source seen directly", r.luminance, "",
+            r.whiteLuminance > 0.0 ? json(r.whiteLuminance) : json(nullptr));
+    measure(run, "hue-shift", "Hue change of the structure over the viewing angles", s.metrics.at("angleShift").get<double>() / deg, "°");
+    measure(run, "pigment-shift", "Hue change of the matched pigment over the same angles", s.metrics.at("pigmentAngleShift").get<double>() / deg,
+            "°", json(0.0));
+    measure(run, "cross-check", "Largest difference of the colour model's efficiencies from the wave engine's (550 nm)", cross, "", json(0.0));
+    // A transmissive sheet (PMMA) lit from straight behind, seen from 25°.
+    DiffractiveDesign t = d;
+    t.mode = "transmission";
+    t.material = "pmma";
+    t.colour.depth = p.at("transmissionDepth").get<double>() * 1e-9;
+    t.colour.lightAngle = 0.0;
+    t.colour.viewAngle = 25.0 * deg;
+    t.colour.sourceSize = std::min(d.colour.sourceSize, 1.0 * deg);
+    auto through = colourAt(t, 0.0, 25.0 * deg);
+    if (!through) return Result<DemoRun>::failure(through.message());
+    const double tPredicted = t.colour.period * std::sin(25.0 * deg);
+    run.values["transmissionDominant"] = through.value().dominantWavelength;
+    run.values["transmissionError"] = tPredicted > 380e-9 && tPredicted < 780e-9 && through.value().dominantWavelength > 0.0
+                                          ? std::abs(through.value().dominantWavelength - tPredicted) / tPredicted
+                                          : 0.0;
+    measure(run, "transmission", "A transmissive PMMA sheet lit from behind, seen from 25°: the centre of its spectrum",
+            through.value().dominantWavelength * 1e9, "nm", json(tPredicted * 1e9));
+    auto sheet = simulateDiffractive(t, false, pool);
+    if (!sheet) return Result<DemoRun>::failure(sheet.message());
+    for (DemoView v : sheet.value().views)
+        if (v.id == "colour-view") {
+            v.id = "transmission-view";
+            v.title = "A transmissive sheet lit from behind, seen from different angles (structure above, pigment below)";
+            run.views.push_back(v);
+        }
+    // A soap film: colour by interference of its two faces.
+    DiffractiveDesign f = d;
+    f.colour.kind = "thin-film";
+    f.colour.coating = "water";
+    f.colour.depth = p.at("film").get<double>() * 1e-9;
+    auto film = simulateDiffractive(f, false, pool);
+    if (!film) return Result<DemoRun>::failure(film.message());
+    for (DemoView v : film.value().views)
+        if (v.id == "colour-view" || v.id == "response") {
+            v.id = "film-" + v.id;
+            v.title = (v.id == "film-colour-view" ? "A soap film seen from different angles (film above, pigment below)"
+                                                  : "The soap film's reflectance at the design angles");
+            run.views.push_back(v);
+        }
+    run.values["filmDominant"] = film.value().metrics.at("dominantWavelength");
+    modelStatements(run, s.statements);
+    modelStatements(run, {film.value().statements.size() > 1 ? film.value().statements[1] : std::string()});
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[240];
+    std::snprintf(resolution, sizeof resolution, "a %s grating of %.3g µm, %.0f nm deep (the main patch)", d.colour.profile.c_str(),
+                  d.colour.period * 1e6, d.colour.depth * 1e9);
+    auto grating = colourGratingDesign(d);
+    if (grating)
+        assessDemo(run, grating.value(), resolution, pool);
+    else
+        run.feasibility = feasibilityNote(resolution) + " Why: " + grating.message() + ".";
+    return run;
+}
+
 }  // namespace
 
 // =============================================================================================
@@ -1334,7 +1580,8 @@ Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory) {
         }
         info.directory = (root / id).string();
         info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens" || id == "vortex-beam" ||
-                         id == "sculpted-light" || id == "hidden-message" || id == "holographic-portrait";
+                         id == "sculpted-light" || id == "hidden-message" || id == "holographic-portrait" ||
+                         id == "two-images-one-surface" || id == "structural-color";
         demos.push_back(std::move(info));
     }
     return demos;
@@ -1368,6 +1615,10 @@ Result<DemoRun> runDemo(const DemoInfo& demo, const json& overrides, resonant::c
         result = hiddenMessage(demo, parameters.value(), pool);
     else if (demo.id == "holographic-portrait")
         result = holographicPortrait(demo, parameters.value(), pool);
+    else if (demo.id == "two-images-one-surface")
+        result = twoImagesOneSurface(demo, parameters.value(), pool);
+    else if (demo.id == "structural-color")
+        result = structuralColor(demo, parameters.value(), pool);
     if (!result) return result;
     DemoRun run = result.take();
     run.id = demo.id;

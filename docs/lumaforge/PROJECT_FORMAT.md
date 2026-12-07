@@ -126,8 +126,8 @@ you choose; the project keeps their record and report.
 - `kind` says what the project designs: `freeform` (a refractive or reflective optic, the
   guided workflow of the sections above), `diffractive` (a diffractive surface,
   [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)), `hologram` (a computer-generated
-  hologram, designed in the same designer, REQ-CHAT-20261206-025); `hybrid` is reserved for the
-  phase that brings it.
+  hologram, designed in the same designer, REQ-CHAT-20261206-025) and `hybrid` (a Hybrid Optical
+  Assembly, [Hybrid optical assemblies](HYBRID.md), REQ-CHAT-20261206-026).
 - `diffractive` is a diffractive project's design, in SI units and radians:
 
   ```json
@@ -191,6 +191,63 @@ you choose; the project keeps their record and report.
   A designed hologram's `structure` is a `phase-map`. A complex or an amplitude hologram adds
   `phaseMap.amplitude`, the cells' transmission amplitude in [0, 1]; such a structure is a
   modulator or a mask, never a relief.
+
+  The `two-images` goal uses `target.hologram` for the first picture (its plane, size and
+  start) and `target.twoImages` for the second condition:
+
+  ```json
+  "twoImages": {"condition": "angle", "picture": {"kind": "builtin", "name": "star"},
+                "angle": 0.02094, "wavelength": 5.32e-7, "distance": 2.0, "depth": 0.0}
+  ```
+
+  - `condition`: `angle` (lit at −angle/2, then at +angle/2, in a lens's focal plane),
+    `wavelength` (the design's wavelength, then `wavelength`) or `distance` (the hologram's
+    Fresnel distance, then `distance`);
+  - `picture`: the second picture, as `hologram.picture`;
+  - `depth`: the relief's phase depth in waves at the design wavelength (0: one wave, or four
+    for two wavelengths).
+
+  Its designed `structure` is a `phase-map`, as a hologram's.
+
+  The `structural-colour` goal uses the design's `colour`:
+
+  ```json
+  "colour": {"kind": "grating", "period": 1.2e-6, "orientation": 0.0, "profile": "sinusoidal",
+             "depth": 1.2e-7, "coating": "aluminium", "illuminant": "sunlight",
+             "lightAngle": 0.5236, "viewAngle": 0.0, "sourceSize": 0.08727}
+  ```
+
+  - `kind`: `grating` or `thin-film`; `depth` is the grating's relief depth or the film's
+    thickness;
+  - `profile`: `sinusoidal`, `binary` or `blazed`;
+  - `coating`: a reflective grating's coating, or the film's material;
+  - `illuminant`: `sunlight`, `white-led`, `halogen-lamp` or `laser-532`;
+  - `lightAngle`, `viewAngle` and `sourceSize` (the source's angular radius) in radians.
+- `diffractive` is a hybrid project's assembly, in SI units and radians:
+
+  ```json
+  "diffractive": {
+    "name": "Grating and lens",
+    "light": {"kind": "laser", "wavelength": 6.33e-7, "power": 0.001, "waist": 0.0003,
+              "diameter": 0.002, "angle": 0.0},
+    "components": [
+      {"id": "plate", "name": "Binary grating", "kind": "plate", "distance": 0.05, "diameter": 0.01,
+       "material": "pmma", "period": 4e-5, "orientation": 0.0, "profile": "binary",
+       "phaseDepth": 3.14159, "levels": 4, "designWavelength": 6.33e-7, "tilt": 0.0},
+      {"id": "lens", "name": "Lens, f = 100 mm", "kind": "lens", "distance": 0.06, "diameter": 0.006,
+       "material": "n-bk7", "focalLength": 0.1, "thickness": 0.003}
+    ],
+    "screen": {"distance": 0.16, "size": 0.008, "cells": 256},
+    "model": "auto"
+  }
+  ```
+
+  - `light.kind`: `laser`, `sunlight`, `white-led` or `halogen-lamp`. A laser uses
+    `wavelength` and `waist` (its 1/e² radius); a broadband light uses `diameter` (collimated).
+  - `components`: exactly one `plate` (a linear grating; `profile` `binary`, `sinusoidal`,
+    `blazed` or `multilevel` with `levels`) and any number of converging `lens`es, each at its
+    `distance` from the light's start.
+  - `model`: `auto` (wave for a laser, rays otherwise), `rays` or `wave`.
 - `experiments` and `calibrations` are kept, empty, for the experiment records and the
   calibration references of the laboratory phase (REQ-CHAT-20261206-028).
 

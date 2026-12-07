@@ -27,12 +27,12 @@ const std::vector<PropagationModel>& propagationModels()
          "appear in the picture.",
          "Not used for a freeform design's picture in this version: the shared optical engine's wave optics computes diffractive elements "
          "(gratings, zone plates, beam splitters, vortex plates, beam shapers, holograms with their speckle) in the diffractive designer, "
-         "the Demo Studio and the wave operations; a freeform optic's field from its relief "
-         "follows with hybrid assemblies."},
+         "the Demo Studio and the wave operations, and a diffractive plate's field through lenses in a Hybrid Optical Assembly; a "
+         "freeform optic's field from its relief is not computed."},
         {"partially-coherent", "Partially coherent propagation", false,
          "Wave propagation summed over the source's extent and spectrum (sunlight's coherence width at the optic is about 0.06 mm).",
-         "Not in this version: extended and broadband sources are summed wavelength by wavelength in the Demo Studio; partial "
-         "coherence across the source follows with the source profiles."},
+         "Not for a freeform design's picture: the Optical Playground sums broadband, extended light incoherently over its spectrum "
+         "and its disc for diffractive structures, and the colour of a structure is integrated over the light's spectrum."},
     };
     return list;
 }

@@ -22,7 +22,7 @@ const QStringList kOrder = {QStringLiteral("README.md"),      QStringLiteral("GE
                             QStringLiteral("TARGETS.md"),     QStringLiteral("LIGHTS.md"),          QStringLiteral("PROJECTION.md"),
                             QStringLiteral("MATERIALS.md"),   QStringLiteral("DESIGN.md"),          QStringLiteral("FABRICATION.md"),
                             QStringLiteral("EXAMPLES.md"),    QStringLiteral("ADVANCED.md"),        QStringLiteral("DIFFRACTIVE_DESIGNER.md"),
-                            QStringLiteral("PLAYGROUND.md"),  QStringLiteral("DEMO_STUDIO.md"),
+                            QStringLiteral("HYBRID.md"),      QStringLiteral("PLAYGROUND.md"),  QStringLiteral("DEMO_STUDIO.md"),
                             QStringLiteral("SCIENCE.md"),
                             QStringLiteral("CAPABILITIES.md"), QStringLiteral("PROJECT_FORMAT.md"), QStringLiteral("API.md")};
 

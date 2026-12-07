@@ -1,9 +1,15 @@
 #include "Playground.h"
 
+#include "ColourDesign.h"
 #include "DiffractiveDesign.h"
+#include "HybridBench.h"
 #include "compute/ThreadPool.h"
+#include "optics/BroadbandWave.h"
 #include "optics/DiffractiveStructure.h"
+#include "optics/HybridOptics.h"
 #include "optics/OpticalMaterialData.h"
+#include "optics/SpectralColour.h"
+#include "optics/VectorRaster.h"
 #include "optics/WavePropagation.h"
 #include "optics/WaveSources.h"
 
@@ -153,7 +159,103 @@ Result<PlaygroundResult> wave(const PlaygroundSettings& s, bool preview, resonan
         return R::failure(screen.message());
     DemoView screenView = intensityView("screen", format("The screen at %.0f mm", s.distance * 1e3), screen.value().field,
                                         screen.value().model.method);
-    r.views.push_back(screenView);
+    if (s.coherence == "partial") {
+        // The broadband, extended light: the incoherent sum over its spectrum and its disc, each
+        // plane wave propagated by the same method and resampled onto the coherent screen's grid.
+        auto spectrum = illuminantSpectrum(s.light);
+        if (!spectrum)
+            return R::failure(spectrum.message());
+        auto samples = optics::partiallyCoherentSamples(spectrum.value(), preview ? 5 : 9, s.sourceSize, s.sourceSize > 0.0 ? 1 : 0);
+        if (!samples)
+            return R::failure(samples.message());
+        const optics::WaveField& common = screen.value().field;
+        const std::size_t cells = common.nx * common.ny;
+        std::vector<double> wavelengths;
+        std::vector<optics::Raster> rasters;
+        std::vector<double> total(cells, 0.0);
+        for (const optics::IncoherentSample& q : samples.value()) {
+            optics::WaveGrid gq = g;
+            gq.wavelength = q.wavelength;
+            auto wave = optics::planeWave(gq, 1.0, std::sin(s.incidence) + q.alpha, q.beta);
+            if (!wave)
+                return R::failure(wave.message());
+            optics::applyAperture(wave.value(), disc);
+            const double sq = optics::reliefPhaseScale(s.designWavelength, q.wavelength, optics::GratingMode::Transmission,
+                                                       material ? material->model.index(s.designWavelength).real() : 1.5,
+                                                       material ? material->model.index(q.wavelength).real() : 1.5, 1.0);
+            auto through = optics::applyStructure(wave.value(), design.structure, sq, 2);
+            if (!through)
+                return R::failure(through.message());
+            optics::PropagationRequest rq = request;
+            rq.method = request.method;
+            auto out = optics::propagate(through.value(), rq);
+            if (!out)
+                return R::failure(out.message());
+            const optics::WaveField& f = out.value().field;
+            // Bilinear resampling of the irradiance onto the common screen.
+            std::size_t slot = 0;
+            while (slot < wavelengths.size() && std::abs(wavelengths[slot] - q.wavelength) > 1e-15)
+                ++slot;
+            if (slot == wavelengths.size()) {
+                wavelengths.push_back(q.wavelength);
+                rasters.emplace_back(static_cast<int>(common.nx), static_cast<int>(common.ny), 0.0);
+            }
+            for (std::size_t j = 0; j < common.ny; ++j)
+                for (std::size_t i = 0; i < common.nx; ++i) {
+                    const double fx = (common.x(i) - f.x(0)) / f.dx, fy = (common.y(j) - f.y(0)) / f.dy;
+                    if (fx < 0.0 || fy < 0.0 || fx > static_cast<double>(f.nx - 1) || fy > static_cast<double>(f.ny - 1))
+                        continue;
+                    const std::size_t i0 = std::min(f.nx - 2, static_cast<std::size_t>(fx)), j0 = std::min(f.ny - 2, static_cast<std::size_t>(fy));
+                    const double u = fx - static_cast<double>(i0), v = fy - static_cast<double>(j0);
+                    const double value = (1 - u) * (1 - v) * std::norm(f.at(i0, j0)) + u * (1 - v) * std::norm(f.at(i0 + 1, j0)) +
+                                         (1 - u) * v * std::norm(f.at(i0, j0 + 1)) + u * v * std::norm(f.at(i0 + 1, j0 + 1));
+                    total[j * common.nx + i] += q.weight * value;
+                    rasters[slot].at(static_cast<int>(i), static_cast<int>(j)) += q.weight * value;
+                }
+        }
+        optics::WaveField summed = common;
+        for (std::size_t k = 0; k < cells; ++k)
+            summed.u[k] = std::sqrt(total[k]);
+        screenView = intensityView("screen", format("The screen at %.0f mm in ", s.distance * 1e3) + s.light +
+                                                 format(" (%.2f° across), the irradiances summed", 2.0 * s.sourceSize * 180.0 / kPi),
+                                   summed, screen.value().model.method + ", summed incoherently over the light's spectrum and disc");
+        const optics::ColorImage picture = optics::colourPicture(rasters, wavelengths, optics::spectrumXyz(spectrum.value()));
+        DemoView colour = screenView;
+        colour.id = "screen-colour";
+        colour.title = "The colours on the screen";
+        colour.kind = "colour";
+        colour.quantity = "colour";
+        colour.unit = "sRGB";
+        colour.normalization = "white-balanced to the light; the brightest cell's largest component at 1";
+        colour.values.clear();
+        colour.rgb.clear();
+        // The intensity view may be cropped: the colour view follows its grid.
+        const std::size_t cx = (common.nx - screenView.nx) / 2, cy = (common.ny - screenView.ny) / 2;
+        auto encode = [](double v) {
+            v = std::clamp(v, 0.0, 1.0);
+            return v <= 0.0031308 ? 12.92 * v : 1.055 * std::pow(v, 1.0 / 2.4) - 0.055;
+        };
+        for (std::size_t j = 0; j < screenView.ny; ++j)
+            for (std::size_t i = 0; i < screenView.nx; ++i) {
+                const int pi = static_cast<int>(i + cx), pj = static_cast<int>(j + cy);
+                colour.rgb.push_back({encode(picture.channel(pi, pj, 0)), encode(picture.channel(pi, pj, 1)), encode(picture.channel(pi, pj, 2))});
+                colour.values.push_back(picture.luminance(pi, pj));
+            }
+        finishView(colour);
+        r.views.push_back(screenView);
+        r.views.push_back(colour);
+        const optics::CoherenceEstimate coherence = optics::coherenceOf(spectrum.value(), s.sourceSize);
+        r.statements.push_back(coherence.statement);
+        r.statements.push_back(format("The partially coherent screen: %.0f plane waves (%.0f wavelengths × the source's disc), each "
+                                      "propagated coherently, their irradiances summed with their shares of the power; no phase is kept "
+                                      "or claimed.",
+                                      static_cast<double>(samples.value().size()), static_cast<double>(wavelengths.size())));
+        r.values["coherenceLength"] = coherence.coherenceLength;
+        r.values["coherenceWidth"] = coherence.coherenceWidth;
+        r.values["samples"] = samples.value().size();
+    } else {
+        r.views.push_back(screenView);
+    }
     for (DemoView v : d.views) {
         if (v.id == "far-field" && std::abs(s.observation) > 1e-9) {
             // Centred on the observation direction, ±0.4 in sin θ around it.
@@ -163,7 +265,7 @@ Result<PlaygroundResult> wave(const PlaygroundSettings& s, bool preview, resonan
         }
         r.views.push_back(v);
     }
-    r.statements = d.statements;
+    r.statements.insert(r.statements.begin(), d.statements.begin(), d.statements.end());
     r.statements.push_back("The screen: " + screen.value().model.method + "; " + screen.value().model.validity);
     if (!screen.value().diagnostics.reliable)
         for (const optics::PropagationCheck& c : screen.value().diagnostics.checks)
@@ -175,10 +277,10 @@ Result<PlaygroundResult> wave(const PlaygroundSettings& s, bool preview, resonan
                                       lit * 1e3, s.aperture * 1e3));
     if (s.element == "zone-plate")
         r.statements.push_back("The zone plate is a binary phase plate: its depth is π at its design wavelength.");
-    r.values = {{"figure", {{"name", d.figureName}, {"value", d.figure}}},
-                {"phaseScale", scale},
-                {"screenMethod", screen.value().model.method},
-                {"screenPitch", screen.value().field.dx}};
+    r.values.update(json{{"figure", {{"name", d.figureName}, {"value", d.figure}}},
+                         {"phaseScale", scale},
+                         {"screenMethod", screen.value().model.method},
+                         {"screenPitch", screen.value().field.dx}});
     r.values["figure"]["reference"] = d.figureReference >= 0.0 ? json(d.figureReference) : json(nullptr);
     json orders = json::array();
     for (const DiffractiveOrder& o : d.orders) {
@@ -273,6 +375,123 @@ Result<PlaygroundResult> geometric(const PlaygroundSettings& s, bool preview, Pl
     return r;
 }
 
+// Rays and waves coupled by the engine's hybrid coordinator.
+Result<PlaygroundResult> hybrid(const PlaygroundSettings& s, bool preview, resonant::compute::ThreadPool* pool, PlaygroundResult r)
+{
+    using R = Result<PlaygroundResult>;
+    if (s.element == "grating" || s.element == "blazed") {
+        // Coupling 1: the grating's orders as the engine's sources, traced to the screen.
+        HybridAssembly a;
+        a.name = "Playground";
+        a.model = "rays";
+        a.light.kind = s.coherence == "partial" ? s.light : "laser";
+        a.light.wavelength = s.wavelength;
+        a.light.waist = std::max(20e-6, 0.5 * s.aperture);
+        a.light.diameter = std::max(0.1e-3, s.aperture);
+        a.light.angle = s.incidence;
+        HybridComponent plate;
+        plate.id = "plate";
+        plate.name = "The grating";
+        plate.distance = 0.01;
+        plate.diameter = std::max(0.5e-3, 4.0 * s.aperture);
+        plate.material = s.material;
+        plate.period = s.period;
+        plate.orientation = s.orientation;
+        plate.profile = s.element == "blazed" ? "blazed" : "binary";
+        plate.phaseDepth = std::max(1e-6, s.phaseDepth);
+        plate.designWavelength = s.designWavelength;
+        a.components = {plate};
+        a.screen.distance = 0.01 + s.distance;
+        // The screen holds the first orders at the design wavelength, at least.
+        const double reach = s.distance * std::tan(std::asin(std::min(0.95, s.wavelength / s.period + std::abs(std::sin(s.incidence)))));
+        a.screen.size = std::clamp(2.6 * reach + 2.0 * s.aperture, 1e-3, 0.5);
+        a.screen.cells = preview ? 128 : 256;
+        auto sim = simulateHybrid(a, preview, pool);
+        if (!sim)
+            return R::failure(sim.message());
+        r.views = sim.value().views;
+        r.statements = sim.value().statements;
+        r.statements.insert(r.statements.end(), sim.value().limitations.begin(), sim.value().limitations.end());
+        r.values = sim.value().values;
+        r.values["spots"] = sim.value().toJson().at("spots");
+        r.summary = sim.value().summary;
+        return r;
+    }
+    // Coupling 2: the laser's field through the structure, returned as a field and as rays.
+    if (s.coherence == "partial")
+        return R::failure("the coherent coupling takes a laser: for this structure choose coherent light (an LED or the sun carries no "
+                          "phase to keep), or a linear or blazed grating, whose orders the ray coupling carries in any light");
+    if (std::abs(s.incidence) > 1e-12)
+        return R::failure("the coherent coupling takes the laser along the axis: set the illumination angle to 0");
+    optics::CoherentBeamInput in;
+    in.wavelength = s.wavelength;
+    in.waist = std::max(20e-6, 0.35 * s.aperture);
+    in.before = {{"space", 0.0, 0.0, 0.0}};
+    in.element = structureOf(s);
+    in.material = s.material;
+    const optics::StructurePeriods periods = optics::structurePeriods(in.element, 0.5 * s.aperture, 0.5 * s.aperture);
+    const double pitch = periods.periodic && periods.minPeriod > 0.0 ? periods.minPeriod / 4.0 : s.aperture / 256.0;
+    std::size_t n = static_cast<std::size_t>(std::ceil(1.3 * s.aperture / pitch / 2.0)) * 2;
+    n = std::clamp<std::size_t>(n, 128, preview ? 512 : 1024);
+    in.samples = n;
+    in.pitch = std::max(pitch, 1.3 * s.aperture / static_cast<double>(n));
+    in.observation = s.distance;
+    in.rays = true;
+    in.rayStride = std::max<std::size_t>(2, n / 64);
+    auto c = optics::coherentBeamThroughElement(in, pool);
+    if (!c)
+        return R::failure(c.message());
+    const optics::CoherentCoupling& cc = c.value();
+    r.views.push_back(intensityView("incident", "The laser's beam at the structure", cc.incident, "a Gaussian beam"));
+    r.views.push_back(intensityView("screen", format("The field at %.0f mm", s.distance * 1e3), cc.observed,
+                                    cc.methods.empty() ? std::string() : cc.methods.back()));
+    // The rays drawn from the field: where each lands on a screen as far again behind.
+    DemoView rays;
+    rays.id = "rays";
+    rays.title = format("The field as rays: where they reach a screen %.0f mm further", s.distance * 1e3);
+    rays.kind = "map";
+    rays.method = "coupling 2: rays from the field's local spatial frequencies (the local plane-wave decomposition)";
+    rays.quantity = "power";
+    rays.unit = "relative";
+    rays.normalization = "relative to the brightest cell";
+    const std::size_t m = 128;
+    double half = 0.0;
+    for (const optics::FieldRay& ray : cc.rays)
+        half = std::max({half, std::abs(ray.origin.x() + s.distance * ray.direction.x() / ray.direction.z()),
+                         std::abs(ray.origin.y() + s.distance * ray.direction.y() / ray.direction.z())});
+    half = std::max(half * 1.05, 1e-4);
+    rays.nx = rays.ny = m;
+    rays.dx = rays.dy = 2.0 * half / static_cast<double>(m) * 1e3;
+    rays.x0 = rays.y0 = (-half + 0.5 * rays.dx * 1e-3) * 1e3;
+    rays.xLabel = "x [mm]";
+    rays.yLabel = "y [mm]";
+    rays.values.assign(m * m, 0.0);
+    for (const optics::FieldRay& ray : cc.rays) {
+        const double x = ray.origin.x() + s.distance * ray.direction.x() / ray.direction.z();
+        const double y = ray.origin.y() + s.distance * ray.direction.y() / ray.direction.z();
+        const long i = static_cast<long>((x + half) / (2.0 * half) * m), j = static_cast<long>((y + half) / (2.0 * half) * m);
+        if (i >= 0 && j >= 0 && i < static_cast<long>(m) && j < static_cast<long>(m))
+            rays.values[static_cast<std::size_t>(j) * m + static_cast<std::size_t>(i)] += ray.power;
+    }
+    const double top = *std::max_element(rays.values.begin(), rays.values.end());
+    for (double& v : rays.values)
+        v /= std::max(top, 1e-300);
+    finishView(rays);
+    r.views.push_back(rays);
+    r.statements = cc.statements;
+    r.statements.push_back("The rays carry power and direction only: where the field's light crosses (speckle, a focus, a dark core) "
+                           "they are left out, and they do not interfere where they meet again.");
+    r.values = {{"rays", cc.rays.size()},
+                {"raysLeftOut", cc.raysLeftOut},
+                {"incident", cc.incidentPower},
+                {"transmitted", cc.transmittedPower},
+                {"observed", cc.observedPower}};
+    r.summary = format("The laser's field through the structure, returned as %.0f rays (%.0f samples where the field varies too fast "
+                       "for a local plane wave are left out).",
+                       static_cast<double>(cc.rays.size()), static_cast<double>(cc.raysLeftOut));
+    return r;
+}
+
 }  // namespace
 
 json PlaygroundSettings::toJson() const
@@ -281,7 +500,7 @@ json PlaygroundSettings::toJson() const
             {"orientation", orientation}, {"focalLength", focalLength}, {"wavelength", wavelength},
             {"designWavelength", designWavelength}, {"incidence", incidence}, {"observation", observation},
             {"phaseDepth", phaseDepth}, {"material", material},   {"distance", distance},
-            {"aperture", aperture},  {"coherence", coherence}};
+            {"aperture", aperture},  {"coherence", coherence}, {"light", light}, {"sourceSize", sourceSize}};
 }
 
 Result<PlaygroundSettings> playgroundSettingsFromJson(const json& j, const PlaygroundSettings& base)
@@ -291,7 +510,8 @@ Result<PlaygroundSettings> playgroundSettingsFromJson(const json& j, const Playg
         return R::failure("the Playground's settings are a JSON object");
     PlaygroundSettings s = base;
     for (auto [key, target] : std::initializer_list<std::pair<const char*, std::string*>>{
-             {"element", &s.element}, {"optics", &s.optics}, {"material", &s.material}, {"coherence", &s.coherence}}) {
+             {"element", &s.element}, {"optics", &s.optics}, {"material", &s.material}, {"coherence", &s.coherence},
+             {"light", &s.light}}) {
         if (!j.contains(key))
             continue;
         if (!j[key].is_string())
@@ -308,7 +528,8 @@ Result<PlaygroundSettings> playgroundSettingsFromJson(const json& j, const Playg
              {"observation", &s.observation},
              {"phaseDepth", &s.phaseDepth},
              {"distance", &s.distance},
-             {"aperture", &s.aperture}}) {
+             {"aperture", &s.aperture},
+             {"sourceSize", &s.sourceSize}}) {
         if (!j.contains(key))
             continue;
         if (!j[key].is_number())
@@ -320,8 +541,12 @@ Result<PlaygroundSettings> playgroundSettingsFromJson(const json& j, const Playg
         return R::failure("the element is grating, blazed, crossed, radial or zone-plate");
     if (s.optics != "wave" && s.optics != "geometric" && s.optics != "hybrid")
         return R::failure("the optics are wave, geometric or hybrid");
-    if (s.coherence != "coherent")
-        return R::failure("partially coherent light arrives with phase 5 (REQ-CHAT-20261206-026); the Playground's light is coherent");
+    if (s.coherence != "coherent" && s.coherence != "partial")
+        return R::failure("the light is coherent (a laser) or partial (an LED, a lamp or the sun)");
+    if (s.coherence == "partial" && s.light != "white-led" && s.light != "sunlight" && s.light != "halogen-lamp")
+        return R::failure("partially coherent light is a white LED, sunlight or a halogen lamp");
+    if (!(s.sourceSize >= 0.0 && s.sourceSize <= 0.05))
+        return R::failure("the source's angular radius is between 0 and 0.05 rad (2.9°)");
     if (!optics::findReferenceOpticalMaterial(s.material))
         return R::failure("unknown material '" + s.material + "'");
     if (!(s.period >= 0.5e-6 && s.period <= 1e-3))
@@ -404,8 +629,8 @@ Result<PlaygroundResult> computePlayground(const PlaygroundSettings& input, bool
     r.preview = preview;
     Result<PlaygroundResult> out = R::failure("");
     if (s.optics == "hybrid")
-        return R::failure("hybrid optics (rays and waves coupled) arrive with phase 5 (REQ-CHAT-20261206-026)");
-    if (s.optics == "geometric")
+        out = hybrid(s, preview, pool, r);
+    else if (s.optics == "geometric")
         out = geometric(s, preview, r);
     else
         out = wave(s, preview, pool, r);

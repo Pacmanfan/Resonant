@@ -64,10 +64,12 @@ PlaygroundWindow::PlaygroundWindow(QWidget* parent)
         if (m.category == "glass" || m.category == "polymer" || m.category == "crystal")
             ui_->materialCombo->addItem(QString::fromStdString(m.name), QString::fromStdString(m.id));
     ui_->coherenceCombo->addItem(tr("Coherent (a laser)"), QStringLiteral("coherent"));
-    ui_->coherenceCombo->addItem(tr("Partially coherent: an LED or the sun (arrives with phase 5)"), QStringLiteral("partial"));
-    if (auto* model = qobject_cast<QStandardItemModel*>(ui_->coherenceCombo->model()))
-        model->item(1)->setEnabled(false);
-    ui_->hybridRadio->setToolTip(tr("Rays and waves coupled in one calculation arrive with phase 5 (REQ-CHAT-20261206-026)."));
+    ui_->coherenceCombo->addItem(tr("Partially coherent: an LED, a lamp or the sun"), QStringLiteral("partial"));
+    ui_->broadbandCombo->addItem(tr("A white LED"), QStringLiteral("white-led"));
+    ui_->broadbandCombo->addItem(tr("Sunlight"), QStringLiteral("sunlight"));
+    ui_->broadbandCombo->addItem(tr("A halogen lamp"), QStringLiteral("halogen-lamp"));
+    ui_->hybridRadio->setToolTip(tr("The engine's rays and waves coupled: a grating's orders traced as rays (any light), or a laser's "
+                                    "field through the structure returned as rays."));
 
     connect(ui_->presetCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (loading_ || index < 0)
@@ -77,9 +79,9 @@ PlaygroundWindow::PlaygroundWindow(QWidget* parent)
             applyPreset(id);
     });
     for (QDoubleSpinBox* s : {ui_->periodSpin, ui_->orientationSpin, ui_->focalSpin, ui_->phaseSpin, ui_->wavelengthSpin, ui_->incidenceSpin,
-                              ui_->distanceSpin, ui_->observationSpin, ui_->designWavelengthSpin, ui_->apertureSpin})
+                              ui_->distanceSpin, ui_->observationSpin, ui_->designWavelengthSpin, ui_->apertureSpin, ui_->sourceSizeSpin})
         connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { readControls(); });
-    for (QComboBox* c : {ui_->elementCombo, ui_->materialCombo, ui_->coherenceCombo})
+    for (QComboBox* c : {ui_->elementCombo, ui_->materialCombo, ui_->coherenceCombo, ui_->broadbandCombo})
         connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { readControls(); });
     for (QRadioButton* r : {ui_->waveRadio, ui_->geometricRadio, ui_->hybridRadio})
         connect(r, &QRadioButton::toggled, this, [this](bool on) {
@@ -144,6 +146,8 @@ void PlaygroundWindow::showSettings()
     ui_->incidenceSpin->setValue(s.incidence / kDegree);
     ui_->coherenceCombo->setCurrentIndex(std::max(0, ui_->coherenceCombo->findData(s.coherence == "coherent" ? QStringLiteral("coherent")
                                                                                                              : QStringLiteral("partial"))));
+    ui_->broadbandCombo->setCurrentIndex(std::max(0, ui_->broadbandCombo->findData(QString::fromStdString(s.light))));
+    ui_->sourceSizeSpin->setValue(s.sourceSize / kDegree);
     ui_->distanceSpin->setValue(s.distance * 1e3);
     ui_->observationSpin->setValue(s.observation / kDegree);
     ui_->designWavelengthSpin->setValue(s.designWavelength * 1e9);
@@ -158,6 +162,14 @@ void PlaygroundWindow::showSettings()
     for (QWidget* w : {static_cast<QWidget*>(ui_->focalLabel), static_cast<QWidget*>(ui_->focalSpin)})
         w->setVisible(lens);
     ui_->periodLabel->setText(radial ? tr("Period at the rim") : tr("Grating period"));
+    // A broadband light replaces the laser's wavelength.
+    const bool partial = s.coherence == "partial";
+    for (QWidget* w : {static_cast<QWidget*>(ui_->broadbandLabel), static_cast<QWidget*>(ui_->broadbandCombo),
+                       static_cast<QWidget*>(ui_->sourceSizeLabel), static_cast<QWidget*>(ui_->sourceSizeSpin)})
+        w->setVisible(partial);
+    for (QWidget* w : {static_cast<QWidget*>(ui_->wavelengthLabel), static_cast<QWidget*>(ui_->wavelengthSpin),
+                       static_cast<QWidget*>(ui_->wavelengthSlider)})
+        w->setVisible(!partial);
 }
 
 void PlaygroundWindow::readControls()
@@ -175,6 +187,8 @@ void PlaygroundWindow::readControls()
     s.wavelength = ui_->wavelengthSpin->value() * 1e-9;
     s.incidence = ui_->incidenceSpin->value() * kDegree;
     s.coherence = ui_->coherenceCombo->currentData().toString().toStdString();
+    s.light = ui_->broadbandCombo->currentData().toString().toStdString();
+    s.sourceSize = ui_->sourceSizeSpin->value() * kDegree;
     s.distance = ui_->distanceSpin->value() * 1e-3;
     s.observation = ui_->observationSpin->value() * kDegree;
     s.designWavelength = ui_->designWavelengthSpin->value() * 1e-9;

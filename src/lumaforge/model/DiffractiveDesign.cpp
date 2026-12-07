@@ -1,5 +1,8 @@
 #include "DiffractiveDesign.h"
 
+#include "ColourDesign.h"
+#include "ConditionDesign.h"
+
 #include "HologramPictures.h"
 
 #include "compute/ThreadPool.h"
@@ -33,6 +36,7 @@ namespace {
 
 constexpr double kPi = 3.141592653589793238462643383280;
 constexpr double kTwoPi = 2.0 * kPi;
+constexpr double kDegree = kPi / 180.0;
 
 std::string format(const char* pattern, double a, double b = 0.0, double c = 0.0, double d = 0.0)
 {
@@ -1114,9 +1118,15 @@ const std::vector<DiffractiveGoal>& diffractiveGoals()
          "A hologram of a picture reconstructed in a chosen plane: a lens's focal plane or a plane at a distance without a lens, "
          "encoded as a phase relief, a complex modulator or an amplitude mask.",
          4, true},
-        {"angle-dependent", "Change with the viewing angle", "A structure that shows different results for different conditions.",
-         5, false},
-        {"structural-colour", "Colour from structure", "Colour produced by gratings or thin films instead of pigments.", 5, false},
+        {"two-images", "Two pictures, one surface",
+         "One phase relief that shows one picture under one condition and another under a second: the light at two angles, at two "
+         "wavelengths, or two distances. The same element is propagated under each condition and both pictures are measured, "
+         "with what sharing the surface costs.",
+         5, true},
+        {"structural-colour", "Colour from structure",
+         "Colour made by a microscopic grating (or a thin film) instead of a pigment: computed from its spectral response under "
+         "sunlight, an LED or a lamp, and changing with the angles where a pigment's does not.",
+         5, true},
     };
     return list;
 }
@@ -1164,7 +1174,25 @@ json DiffractiveDesign::toJson() const
                 {"plane", hologram.plane},
                 {"distance", hologram.distance},
                 {"initial", hologram.initial},
-                {"seed", hologram.seed}}}}},
+                {"seed", hologram.seed}}},
+              {"twoImages",
+               {{"condition", twoImages.condition},
+                {"picture", twoImages.picture},
+                {"angle", twoImages.angle},
+                {"wavelength", twoImages.wavelength},
+                {"distance", twoImages.distance},
+                {"depth", twoImages.depth}}}}},
+            {"colour",
+             {{"kind", colour.kind},
+              {"period", colour.period},
+              {"orientation", colour.orientation},
+              {"profile", colour.profile},
+              {"depth", colour.depth},
+              {"coating", colour.coating},
+              {"illuminant", colour.illuminant},
+              {"lightAngle", colour.lightAngle},
+              {"viewAngle", colour.viewAngle},
+              {"sourceSize", colour.sourceSize}}},
             {"levels", levels},
             {"customStructure", customStructure},
             {"structure", optics::toJson(structure)},
@@ -1271,6 +1299,39 @@ Result<DiffractiveDesign> diffractiveDesignFromJson(const json& j, const Diffrac
         s.push_back(str(h, "initial", d.hologram.initial));
         s.push_back(integer(h, "seed", d.hologram.seed));
     }
+    if (target.contains("twoImages") && !target["twoImages"].is_null()) {
+        const json& t = target["twoImages"];
+        if (!t.is_object())
+            return R::failure("'twoImages' must be an object");
+        s.push_back(str(t, "condition", d.twoImages.condition));
+        if (t.contains("picture") && !t["picture"].is_null()) {
+            if (!t["picture"].is_object())
+                return R::failure("the second picture must be an object (its kind and what it needs)");
+            d.twoImages.picture = t["picture"];
+        }
+        for (const auto& [key, out] : std::vector<std::pair<const char*, double*>>{{"angle", &d.twoImages.angle},
+                                                                                   {"wavelength", &d.twoImages.wavelength},
+                                                                                   {"distance", &d.twoImages.distance},
+                                                                                   {"depth", &d.twoImages.depth}})
+            s.push_back(num(t, key, *out));
+    }
+    if (j.contains("colour") && !j["colour"].is_null()) {
+        const json& c = j["colour"];
+        if (!c.is_object())
+            return R::failure("'colour' must be an object");
+        for (const auto& [key, out] : std::vector<std::pair<const char*, std::string*>>{{"kind", &d.colour.kind},
+                                                                                        {"profile", &d.colour.profile},
+                                                                                        {"coating", &d.colour.coating},
+                                                                                        {"illuminant", &d.colour.illuminant}})
+            s.push_back(str(c, key, *out));
+        for (const auto& [key, out] : std::vector<std::pair<const char*, double*>>{{"period", &d.colour.period},
+                                                                                   {"orientation", &d.colour.orientation},
+                                                                                   {"depth", &d.colour.depth},
+                                                                                   {"lightAngle", &d.colour.lightAngle},
+                                                                                   {"viewAngle", &d.colour.viewAngle},
+                                                                                   {"sourceSize", &d.colour.sourceSize}})
+            s.push_back(num(c, key, *out));
+    }
     for (const Status& st : s)
         if (!st)
             return R::failure(st.message());
@@ -1289,7 +1350,8 @@ Status validateDiffractiveDesign(const DiffractiveDesign& d)
 {
     const DiffractiveGoal* goal = findDiffractiveGoal(d.goal);
     if (!goal)
-        return Status::failure("unknown goal '" + d.goal + "' (grating, focus, split, custom, ...)");
+        return Status::failure("unknown goal '" + d.goal + "' (grating, focus, split, custom, vortex, beam-shape, image, hologram, "
+                               "two-images, structural-colour)");
     if (!goal->available)
         return Status::failure("the goal '" + goal->label + "' arrives with phase " + std::to_string(goal->phase) +
                                " of the diffractive designer");
@@ -1311,6 +1373,15 @@ Status validateDiffractiveDesign(const DiffractiveDesign& d)
         return Status::failure("the aperture must be between 10 µm and 100 mm");
     if (d.levels != 0 && (d.levels < 2 || d.levels > 64))
         return Status::failure("the levels are 0 (continuous) or 2 to 64");
+    if (isColourGoal(d.goal))
+        return validateColour(d);
+    if (isTwoImagesGoal(d.goal)) {
+        if (Status t = validateTwoImages(d); !t)
+            return t;
+        if (!twoImagesDesigned(d))
+            return Status::success();
+        return optics::validateStructure(d.structure);
+    }
     if (d.goal == "grating" && !(std::abs(d.deflection) > 1e-4 && std::abs(d.deflection) < 1.4))
         return Status::failure("the deflection must be between 0.01° and 80°");
     if (d.goal == "focus") {
@@ -1944,6 +2015,74 @@ Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& d)
                                            1e6));
         rec.notes.push_back("Coherent light makes a hologram's picture grainy (speckle); its contrast is measured and reported.");
         return rec;
+    } else if (isTwoImagesGoal(d.goal)) {
+        const DiffractiveHologram& h = d.hologram;
+        const DiffractiveTwoImages& t = d.twoImages;
+        const bool designed = twoImagesDesigned(d);
+        rec.structure = d.structure;
+        rec.pending = !designed;
+        rec.expectedEfficiency = -1.0;
+        rec.title = designed ? format("One phase relief for two pictures, %.0f × %.0f cells", static_cast<double>(d.structure.mapNx),
+                                      static_cast<double>(d.structure.mapNy)) +
+                                   ", " + levelsText(levels)
+                             : std::string("One phase relief for two pictures (computed when you calculate)");
+        const std::vector<std::string> names = twoImagesConditionNames(d);
+        rec.reason = "One element that shows " + pictureDescription(h.picture) + " " + names[0] + " and " +
+                     pictureDescription(t.picture) + " " + names[1] + ". ";
+        if (t.condition == "angle") {
+            const AngleRange range = twoImagesAngleRange(d);
+            rec.reason += format("Light tilted by θ leaves a thin element with the same pattern turned by θ: in the lens's focal plane "
+                                 "each picture moves by f sin θ. The element's far field holds both pictures side by side, and each "
+                                 "light angle brings its own to the centre; the angle between the lights must separate them (%.2f° to "
+                                 "%.2f° for these pictures and cells).",
+                                 range.minimum / kDegree, range.maximum / kDegree);
+        } else if (t.condition == "wavelength") {
+            rec.reason += "A relief one wave deep gives two colours nearly the same phase pattern: their pictures would be alike. A relief "
+                          "several waves deep gives each wavelength its own phase (its optical path over the wavelength, with the "
+                          "material's dispersion), and the design uses that freedom.";
+        } else {
+            rec.reason += "The element's light reaches both planes: each picture is focused in its own plane and spread out in the other. "
+                          "Planes closer than the element's depth of focus cannot be told apart.";
+        }
+        rec.reason += " Both conditions are designed together (a joint iterative Fourier transform, then a joint gradient descent), and "
+                      "every figure LumaForge reports is an independent propagation of the one element under each condition, with "
+                      "what each would reach alone.";
+        const double cell = d.aperture / d.samples;
+        rec.notes.push_back(format("%.0f × %.0f cells of %.3g µm, %.0f wavelengths wide: the thin-element (scalar) model holds for "
+                                   "features this coarse.",
+                                   static_cast<double>(d.samples), static_cast<double>(d.samples), cell * 1e6, cell / lambda));
+        if (t.condition == "wavelength" && d.mode == "transmission")
+            rec.notes.push_back(format("The relief is about %.1f waves deep: %.3g µm in the material.",
+                                       t.depth > 0.0 ? t.depth : 4.0,
+                                       (t.depth > 0.0 ? t.depth : 4.0) *
+                                           optics::depthForPhase(kTwoPi, lambda, optics::GratingMode::Transmission, materialIndexAt(d, lambda),
+                                                                 d.environmentIndex) *
+                                           1e6));
+        rec.notes.push_back("Polarization cannot tell the conditions apart for a scalar thin element; it is not offered.");
+        return rec;
+    } else if (isColourGoal(d.goal)) {
+        const DiffractiveColour& c = d.colour;
+        rec.expectedEfficiency = -1.0;
+        if (c.kind == "grating") {
+            auto proxy = colourGratingDesign(d);
+            if (proxy)
+                rec.structure = proxy.value().structure;
+            rec.title = "A " + c.profile + format(" grating of %.3g µm, %.0f nm deep", c.period * 1e6, c.depth * 1e9) +
+                        (d.mode == "reflection" ? ", " + c.coating + "-coated" : ", in " + d.material);
+            rec.reason = format("The grating equation sends each wavelength to its own angle: λ = Λ (sin θ_V − sin θ_L)/m. Seen from one "
+                                "place, the surface shows the wavelengths its orders send there, the source's image in each: a %.3g µm "
+                                "period puts the first order's colours a few degrees from the mirror direction. The colour is integrated "
+                                "from that response, never chosen from a palette.",
+                                c.period * 1e6);
+            rec.notes.push_back(optics::scalarValidity(c.period, 550e-9).statement);
+        } else {
+            rec.title = "A free-standing film of " + c.coating + format(", %.0f nm thick", c.depth * 1e9);
+            rec.reason = "Light reflected by the film's two faces interferes: the wavelengths whose round trip through the film is a whole "
+                         "number of waves (with the reflections' phases) are reflected strongly, the others weakly, and the balance "
+                         "moves with the angle. The film's reflectance comes from the layered-media solution of Maxwell's equations.";
+        }
+        rec.notes.push_back("Structural colour changes with the angles of the light and of the viewer; a pigment's does not.");
+        return rec;
     } else {
         return R::failure("the goal '" + d.goal + "' has no recommendation in this version");
     }
@@ -1986,6 +2125,21 @@ Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& desi
         if (!designed)
             return Result<DiffractiveDesign>::failure(designed.message());
         return designed.value().design;
+    }
+    if (isTwoImagesGoal(design.goal)) {
+        if (Status v = validateDiffractiveDesign(design); !v)
+            return Result<DiffractiveDesign>::failure(v.message());
+        if (twoImagesDesigned(design))
+            return design;
+        auto designed = designTwoImages(design, false, pool);
+        if (!designed)
+            return Result<DiffractiveDesign>::failure(designed.message());
+        return designed.value().design;
+    }
+    if (isColourGoal(design.goal)) {
+        if (Status v = validateDiffractiveDesign(design); !v)
+            return Result<DiffractiveDesign>::failure(v.message());
+        return design;
     }
     if (design.customStructure || design.goal == "custom") {
         if (Status v = validateDiffractiveDesign(design); !v)
@@ -2500,6 +2654,10 @@ Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input
             return R::failure(v.message());
         return simulateBeamShaper(input, preview, pool, progress);
     }
+    if (isTwoImagesGoal(input.goal))
+        return simulateTwoImages(input, preview, pool, progress);
+    if (isColourGoal(input.goal))
+        return simulateStructuralColour(input, preview, pool);
     const auto start = std::chrono::steady_clock::now();
     auto designed = withRecommendedStructure(input, pool);
     if (!designed)
@@ -2648,6 +2806,14 @@ DemoView reliefView(const fab::MicroRelief& r, const std::string& id, const std:
 Result<fab::MicroRelief> diffractiveRelief(const DiffractiveDesign& input, bool preview)
 {
     using R = Result<fab::MicroRelief>;
+    if (isTwoImagesGoal(input.goal))
+        return twoImagesRelief(input);
+    if (isColourGoal(input.goal)) {
+        auto grating = colourGratingDesign(input);
+        if (!grating)
+            return R::failure(grating.message());
+        return diffractiveRelief(grating.value(), preview);
+    }
     auto designed = withRecommendedStructure(input);
     if (!designed)
         return R::failure(designed.message());
@@ -2680,6 +2846,25 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
                                                               resonant::compute::ThreadPool* pool)
 {
     using R = Result<std::vector<FabricationAssessment>>;
+    if (isTwoImagesGoal(input.goal)) {
+        if (Status v = validateDiffractiveDesign(input); !v)
+            return R::failure(v.message());
+        return assessTwoImages(input, processes, library, pool);
+    }
+    if (isColourGoal(input.goal)) {
+        if (Status v = validateDiffractiveDesign(input); !v)
+            return R::failure(v.message());
+        auto grating = colourGratingDesign(input);
+        if (!grating)
+            return R::failure(grating.message());
+        auto all = assessFabrications(grating.value(), processes, library, preview, pool);
+        if (!all)
+            return all;
+        for (FabricationAssessment& a : all.value())
+            a.changes.push_back("The figure is the grating's strongest order at 550 nm (its colour follows from the same relief's "
+                                "efficiencies at every wavelength).");
+        return all;
+    }
     auto designed = withRecommendedStructure(input, pool);
     if (!designed)
         return R::failure(designed.message());

@@ -1,8 +1,9 @@
 # Wave optics in the optical engine
 
 **Status:** current (REQ-CHAT-20261206-022, diffractive structures REQ-CHAT-20261206-023, vortices and
-inverse design REQ-CHAT-20261206-024, holograms REQ-CHAT-20261206-025). **Requirements:**
-`RES-WOPT-001..010`, `-011` (one condition), `-014`
+inverse design REQ-CHAT-20261206-024, holograms REQ-CHAT-20261206-025, several conditions, broadband
+and partially coherent light, structural colour and hybrid optics REQ-CHAT-20261206-026).
+**Requirements:** `RES-WOPT-001..014`
 ([wave_optics.md](../requirements/wave_optics.md)). **Decision:**
 [ADR-000338](../decisions/ADR-000338-wave-optics-and-optical-engineering-for-lumaforge.md).
 
@@ -22,6 +23,10 @@ competing tracer, material catalogue or source model.
 | `src/core/optics/WaveFieldAnalysis.{h,cpp}` | Measurements on a computed field: phase winding, radial profile, azimuthal (spiral) spectrum, centroid |
 | `src/core/optics/WaveDesign.{h,cpp}` | Inverse design of a phase-only element: the problem, the built-in target shapes, the algorithms, the projection onto levels and the independent validation |
 | `src/core/optics/Hologram.{h,cpp}` | Computer-generated holograms: a picture as a target, the phase, complex and amplitude encodings, the algorithms' list, the independent reconstruction under other conditions and the sensitivities |
+| `src/core/optics/WaveConditions.{h,cpp}` | One phase element designed for several conditions (angles, wavelengths, planes), each propagated independently and compared with a lone design |
+| `src/core/optics/BroadbandWave.{h,cpp}` | Broadband and extended sources as mutually incoherent plane waves; their coherence length and width; the incoherent sum |
+| `src/core/optics/StructuralColour.{h,cpp}` | The colour of a grating or a thin film from its spectral response under a broadband light, and of the matched pigment |
+| `src/core/optics/HybridOptics.{h,cpp}` | The hybrid coordinator: a grating's orders as the engine's sources for its tracer, and a coherent beam through an element and thin lenses as a field and as rays |
 | `src/core/optics/GratingOptics.{h,cpp}` | Linear and crossed gratings: directions and scalar efficiencies |
 | `src/core/optics/ZonePlate.{h,cpp}` | Fresnel zone plates: zones, foci and transmitted field |
 | `src/core/optics/DiffractiveStructure.{h,cpp}` | Diffractive structures: fourteen parameterized primitives and their composition, sampled as a thin element's transmission, quantized, converted to relief heights |
@@ -103,7 +108,8 @@ unreliable; LumaForge shows the mark.
 | Spectrum | `spectralSamples(spectrum, n)`: a line spectrum's lines with their shares, a continuous one by n stratified quantiles of its power |
 
 Broadband light is computed one wavelength at a time and summed in irradiance; partially
-coherent and extended sources follow in REQ-CHAT-20261206-026.
+coherent and extended sources are sums of mutually incoherent plane waves ("Broadband and
+partially coherent light" below).
 
 ## Gratings
 
@@ -312,7 +318,7 @@ diffuse hologram) is a choice.
 | `gerchberg-saxton`, `adjoint-gradient`, `auto` | available (phase) |
 | `direct` | available (complex, amplitude) |
 | `hybrid-input-output` | listed; arrives with a later increment of the holography subsystem |
-| `multi-plane` | listed; arrives with the multi-condition design (REQ-CHAT-20261206-026) |
+| `multi-plane` | listed; two planes (or two conditions) are designed jointly by `WaveConditions` (the two-pictures goal); a hologram itself forms one plane |
 
 The interface (`designHologram`) stays the same for each.
 
@@ -345,6 +351,127 @@ and the RMS error at each value.
   axis with the element filled. On a fine grid it may fail the paraxial check at any distance:
   256 cells over 6 mm fail it. LumaForge then names the lens plane.
 - The reconstruction is scalar and thin-element, like the rest of the wave optics.
+
+## Several conditions
+
+`WaveConditions` (RES-WOPT-011 for several conditions, REQ-CHAT-20261206-026) designs one phase
+element for two to four conditions at once, each asking for its own picture. The physics of a
+thin phase element (Goodman §4.2, §5.2) is stated before designing:
+- **angle**: light tilted by θ leaves with the same pattern turned by θ. In a lens's focal plane
+  the output moves by f sin θ. Two angles see two windows of one far field. The pictures can be
+  told apart only when the shift Δ = N dx (sin θ_b − sin θ_a)/λ cells separates them, and a
+  tilt that needs light beyond the cells' band is refused;
+- **wavelength**: the relief's optical path gives the phase s_k φ at λ_k, with
+  s_k = (n(λ_k) − n₀) λ_ref / ((n(λ_ref) − n₀) λ_k). A relief one wave deep gives nearly
+  proportional phases and nearly alike outputs. A relief several waves deep lets them differ
+  (the multi-order diffractive principle), at the cost of depth and of sensitivity to it;
+- **distance**: the field reaches several planes. Each picture is focused in its own plane and
+  spread out at the others, stated with the element's depth of focus λ(2z/D)².
+
+Polarization is not a degree of freedom of a scalar thin element; it is not offered.
+
+**The design.** The design phase φ (N × N cells, in [0, depth)) is shared. Under condition k the
+element imposes s_k φ, with the light arriving tilted by θ_k. The joint error is the weighted mean
+of each condition's fast-model error, minimized by limited-memory BFGS. The gradient
+Σ_k w_k s_k ∂L_k/∂φ_k takes one forward and one adjoint transform per condition. When every
+condition sees the same phase, a joint iterative Fourier transform starts it (the multi-plane
+Gerchberg-Saxton). A relief deeper than one wave is kept within its depth by
+φ = depth (1 − cos v)/2.
+
+**Every reported figure comes from an independent propagation** of the one element under each
+condition (`reconstructHologram`: flat pixels, the condition's wavelength and tilt, the engine's
+lens or Fresnel transform). The compromises are measured: each condition is also designed alone,
+and the shared element's correlation and efficiency are reported beside the lone design's. Each
+output is correlated with every condition's target, its own and the others'. Conflicting
+conditions (the same light asking for two pictures) are refused.
+
+## Broadband and partially coherent light
+
+`BroadbandWave` (RES-WOPT-009 for extended sources) treats a spatially incoherent source of
+angular radius ρ and spectrum S as a set of mutually incoherent plane waves (Born & Wolf §10.4;
+Goodman, *Statistical Optics*, §5.5):
+- one wave per wavelength (the spectrum's quantiles; a line spectrum's lines) and per direction
+  within the source's disc (its centre and rings of 6k points at radii kρ/rings, each weighing
+  its share of the disc's area);
+- each wave is propagated coherently, and the irradiances are summed with their shares of the
+  power.
+
+The sum is exact for a source whose points are mutually incoherent (an LED's die, a lamp, the
+sun), up to the sampling of its spectrum and its disc. It carries no phase and does not claim
+one.
+
+The coherence a source keeps is stated with the result:
+- its coherence length λ̄²/Δλ (Δλ the FWHM of a Gaussian of the spectrum's RMS width);
+- its transverse coherence width 0.16 λ̄/ρ, over which the degree of coherence stays above 0.88
+  (the van Cittert–Zernike theorem for a uniform disc).
+
+For the sun this is about 19 µm and about a micrometre. A structure wider than the coherence
+width has its pattern blurred by the source's angular extent; that blur is what the sum
+computes. A sum of samples is refused on the first failure, naming the sample; at most 4096
+samples.
+
+## Colour from structure
+
+`StructuralColour` (RES-WOPT-013) computes the colour a viewer sees of a patch of grating, or of
+a free-standing thin film, lit by broadband light, from its wavelength response. Nothing is
+painted.
+
+The grating sends order m to a + m(λ/Λ)K̂, the vector grating equation in the surface's
+direction cosines. A source of angular radius ρ_s is a disc of directions, carried rigidly to
+each order. The viewer's cone of half-angle ρ_v is a disc too; both are projected as discs of
+equal area. The response at λ is
+
+    R(λ) = Σ_m F(λ) η_m(λ) · area(order disc ∩ viewer disc) / area(viewer disc)
+
+Here η_m is the profile's scalar thin-element efficiency at its phase depth:
+- reflection: 4π n₀ h cos θ_L / λ;
+- transmission: 2π (n(λ) − n₀) h / λ, the material's dispersion included.
+
+F is the coating's unpolarized Fresnel reflectance from its n + ik (1 in transmission). A thin
+film's reflectance comes from the layered-media solution.
+
+The colour is XYZ = Σ S R (x̄, ȳ, z̄) / Σ S ȳ, with the CIE 1931 functions, so that the source
+seen directly has Y = 1. It is shown as linear sRGB, white-balanced to the illuminant and brought
+into gamut. A matched pigment (a Lambertian reflector with the structure's response at the
+design angles) is computed beside it. Its colour is the same from every angle, which
+`structuralColourAngleShift` measures.
+
+Limits, stated with every result:
+- scalar efficiencies (periods ≳ 2λ), unpolarized light, the evanescent orders' scalar share
+  lost, no multiple reflections;
+- a film is free-standing between half-spaces of air: a film on a substrate is not taken.
+
+## Hybrid optics
+
+`HybridOptics` (RES-WOPT-012) is the only place where the engine's ray tracer and its wave optics
+meet. Each coupling states what it transfers, the approximation it makes and when it is invalid;
+neither invents phase or coherence.
+
+1. **A grating met by rays** (incoherent; power and direction). Collimated light (a directional
+   or a sun source) meets a diffractive face. At each of its wavelengths, each propagating order
+   of the face's grating leaves as a new collimated beam:
+   - its direction from the vector grating equation;
+   - its power from the order's scalar efficiency (times the coating's Fresnel reflectance for a
+     reflective face).
+
+   These beams are the engine's own sources (`OpticalSource`), traced through the rest of the
+   scene by the engine's tracer (`traceBeyondFace`). The energy ledger closes: diffracted +
+   evanescent + absorbed = incident. Each order's anamorphic factor cos θ_m / cos θ_i is reported,
+   not applied. Light that is not collimated (a point source, an LED close by) is refused: the
+   tracer cannot yet start from given rays at the face.
+2. **A coherent beam on a diffractive element** (a complex field). A Gaussian laser beam is
+   carried by the ABCD law of its q parameter (Siegman ch. 20) through the free space and thin
+   lenses before the element. It is multiplied by the element's sampled transmission and
+   propagated by the wave engine, with its recommended method and checks. On the way it may pass
+   ideal thin lenses: their paraxial phase and clear aperture. A lens whose phase the grid cannot
+   sample (k · reach · dx / |f| > π) is refused.
+
+   The result is a field, and on request rays drawn from its local spatial frequencies
+   (direction ∝ ∇ arg U, power |U|² dA). Such rays hold where the field varies slowly; samples
+   across speckle or a phase singularity are left out and counted.
+
+LumaForge's Hybrid Optical Assembly (`docs/lumaforge/HYBRID.md`) composes the two couplings with
+the engine's lens elements.
 
 ## Microstructure geometry and feasibility
 
@@ -415,6 +542,22 @@ Each method is tested against an independent analytical result (`tests/core`):
 | Sensitivities | the picture scaled by λ/λ_d; the axis light \|⟨e^{isφ}⟩\|² at a phase scale s; the shift f sin θ; the efficiency highest at the design depth | 2 %; 15 %; 2 %; — |
 | A Fresnel hologram at 1 m; too near; off the axis | correlation > 0.8, 0.1 higher than at the distances around it; refused; refused nearer than N dx²/λ/(1 − 2s), reconstructed beyond | — |
 | The same hologram twice | identical | exact |
+| Several conditions (`test_wave_conditions.cpp`): two angles, one element | each picture's correlation > 0.9 under its own angle and 0.4 above the other's; the same element propagated again gives the same figures; each lone design is more efficient | 10⁻⁹ |
+| The joint gradient over two wavelengths and a tilt | central finite differences | 10⁻⁵ |
+| Two wavelengths | a relief several waves deep tells them apart (worst correlation > 0.9), 0.1 better than one wave deep; the relief within its depth | — |
+| Conflicts, tilts beyond the band, two planes, levels | refused; the depth of focus stated; levels exact and reproducible by the seed | exact |
+| Broadband samples (`test_broadband_wave.cpp`) | shares sum to 1; the disc's mean square radius ρ²/2 | 10⁻¹²; 8 % |
+| Coherence | 0.16 λ̄/ρ (the sun: 15 to 23 µm); a coherence length of 0.5 to 3 µm | 10⁻¹² |
+| An extended source on a 40 µm grating | the first order at λ/Λ, widened by ρ/2 RMS in quadrature | 2 × 10⁻⁴; 15 % |
+| Two wavelengths through one grating | two first orders at λ/Λ, each 4/π² of its line's half | 0.03 |
+| Structural colour (`test_structural_colour.cpp`) | the dominant wavelength at Λ(sin θ_V + sin θ_L) for the first order | 20 nm |
+| A flat aluminium mirror; a laser line | the lamp's own colour at its Fresnel reflectance; a response only at the line | 0.03, 8 % |
+| Structure and pigment | the structure's hue turns with the angle, the pigment's does not | 10⁻⁹ |
+| A transmissive grating | the dominant wavelength at Λ sin θ_V | 25 nm |
+| Hybrid coupling 1 (`test_hybrid_optics.cpp`) | each order at mλ/Λ, 4/π² in each first order of a π grating, the ledger closed; reflective orders backwards with the coating's absorption | 10⁻⁹; 2 × 10⁻³; 10⁻⁹ |
+| The engine's tracer carries the orders to a screen | the power that reaches it; the first order at 0.5 tan θ₁ | 1 %; 1.5 cells |
+| Hybrid coupling 2 | the q parameter through a lens (z_R' = f²/z_R); w(z) at the element; the power kept; the rays in the blazed order (> 85 %) | 10⁻⁹; 1 % |
+| A lens after the element | each order's focus at f tan θ_m; no light on the axis for a π grating; a lens too strong for the grid refused | 2 samples + 1 % |
 
 The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STUDIO.md`).
 
@@ -431,7 +574,13 @@ The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STU
   grid cannot carry, and the result is refused or marked when it is too much.
 - **Memory**: a grid holds at most 2²⁴ samples by default (256 MB a buffer).
 - **Inverse design** and **holograms** cover one condition (one wavelength, one incidence) and
-  one output plane. Designs for several conditions at once arrive with REQ-CHAT-20261206-026.
-  Hybrid input-output phase retrieval is listed and not implemented. The fast model has one
+  one output plane. `WaveConditions` designs one element for two to four conditions (LumaForge
+  offers two). Hybrid input-output phase retrieval is listed and not implemented.
+- **Hybrid optics**: one diffractive face per scene on coupling 1, met by collimated light; a
+  point source, a lens before the face or a second face needs the tracer to start from given
+  rays, which the engine does not offer. Coupling 2's lenses are ideal thin lenses.
+- **Partially coherent light** is a sum of mutually incoherent plane waves: a source with
+  partial spatial coherence of another form (a laser with a speckled diffuser, a multimode
+  fibre) is not modelled. The fast model has one
   sample a cell and no padding. The independent
   validation, with its pixels and padding, is the one reported.

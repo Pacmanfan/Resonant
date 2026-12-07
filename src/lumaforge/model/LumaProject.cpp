@@ -2,6 +2,7 @@
 
 #include "ChoiceCatalog.h"
 #include "DiffractiveDesign.h"
+#include "HybridBench.h"
 #include "LumaVersion.h"
 #include "TargetProcessing.h"
 
@@ -380,9 +381,14 @@ Result<LumaProject> fromDocument(const json& document, const std::map<std::strin
     LF_TRY(readObject(document, "document", "diffractive", p.diffractive));
     LF_TRY(readObject(document, "document", "experiments", p.experiments, true));
     LF_TRY(readObject(document, "document", "calibrations", p.calibrations, true));
-    if (!p.diffractive.empty())
+    // The design of the project's kind: a hybrid assembly (HybridBench.h) or a diffractive design.
+    if (!p.diffractive.empty() && p.kind == "hybrid") {
+        if (auto a = HybridAssembly::fromJson(p.diffractive); !a)
+            return fail<LumaProject>("hybrid assembly: " + a.message());
+    } else if (!p.diffractive.empty()) {
         if (auto d = diffractiveDesignFromJson(p.diffractive); !d)
             return fail<LumaProject>("diffractive: " + d.message());
+    }
 
     for (const json& r : document.value("revisions", json::array())) {
         if (!r.is_object() || !r.contains("id") || !r["id"].is_string())

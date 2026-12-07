@@ -25,12 +25,18 @@ Playground**), from **Help > Optical Playground** or from the diffractive worksp
      equation into the orders −1, 0 and +1 and drawn where it meets the screen. Rays give the
      directions only: no interference, no efficiency. Comparing the two shows what a ray model
      can and cannot say about a diffractive structure;
-   - **Hybrid optics**, rays and waves in one calculation, arrives with phase 5.
+   - **Hybrid optics**: rays and waves coupled by the engine's hybrid coordinator. A linear or
+     blazed grating's orders, each at each of the light's wavelengths, become sources that the
+     engine's tracer carries to the screen (any light, a laser or broadband; power and
+     direction, no phase). Any other structure takes a laser along the axis: its field is
+     propagated to the screen and returned as rays along the field's local direction. Each
+     spot is compared with where the grating equation puts it.
 3. Change **the structure** (the element: a linear, blazed, crossed or radial grating or a zone
    plate; the grating's period and orientation; the zone plate's focal distance; the phase depth;
    the material), **the light** (the wavelength, also on the slider; the illumination angle;
-   coherent light; partially coherent light, an LED or the sun, arrives with phase 5) and
-   **where you look** (the screen's distance, the angle the far field is centred on).
+   **Coherence**: a laser, or partially coherent light, which shows **The light** (a white LED,
+   sunlight or a halogen lamp) and its **Source size** in place of the wavelength) and **where
+   you look** (the screen's distance, the angle the far field is centred on).
    **Advanced controls** hold the wavelength the structure is designed for and the lit area's
    diameter.
 4. Every change is computed in the background: a quick preview on a coarser grid first, then the
@@ -44,8 +50,19 @@ Playground**), from **Help > Optical Playground** or from the diffractive worksp
 - **The phase** and **the relief** of the structure.
 - **The orders** with their computed share of the light beside scalar theory's, **the far
   field**, or for a zone plate **the light along the axis** and **the focal plane**.
+- With partially coherent light, **the screen in colour**. The light is summed as mutually
+  incoherent plane waves: 5 wavelengths in the preview and 9 in the full calculation, across its
+  spectrum, each over the source's disc (its centre and a ring of directions). Each wave is
+  propagated coherently, and the irradiances are added and turned into a colour by the CIE 1931
+  functions. The summary states the light's coherence length (λ̄²/Δλ) and coherence width
+  (0.16 λ̄/ρ, for a source of angular radius ρ): a structure larger than the coherence width
+  no longer interferes across itself.
+- With hybrid optics, **the orders' spots** on the screen, each with its predicted position, and
+  for coupling 2 **the rays** leaving the field.
 - The summary: the figure of merit and its reference, and under **The model and its limits**
-  every model used and its validity.
+  every model used and its validity. Hybrid optics refuses what its couplings cannot carry:
+  partially coherent light through a structure other than a grating (it has no phase to keep),
+  and a tilted laser through coupling 2.
 
 Away from the design wavelength the relief's phase is scaled by the optical path (the material's
 dispersion included): that is why a π grating's centre beam returns in blue light.

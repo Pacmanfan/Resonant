@@ -21,7 +21,8 @@
 //                      a vortex of topological charge l (the phase winds l times around the
 //                      axis, which is dark for l ≠ 0) with p + 1 rings; its brightest ring for
 //                      p = 0 lies at r = w √(|l|/2).
-// Extended and partially coherent sources follow in REQ-CHAT-20261206-026 behind the same functions.
+// Extended and partially coherent sources: optics/BroadbandWave (REQ-CHAT-20261206-026), an incoherent sum
+// of these fields over the source's wavelengths and directions.
 //
 // A spectrum is a list of wavelengths with weights (their share of the power): broadband light
 // is computed one wavelength at a time and summed in irradiance, never as one wavelength.

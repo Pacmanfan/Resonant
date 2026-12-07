@@ -21,8 +21,8 @@
 //   algorithms   gerchberg-saxton (the validated initial algorithm: the iterative Fourier
 //                transform, Fourier and Fresnel), adjoint-gradient and auto (WaveDesign's), and
 //                direct (complex and amplitude). Listed for later, behind the same interface:
-//                hybrid input-output phase retrieval, and multi-plane optimization (with the
-//                multi-condition design, REQ-CHAT-20261206-026).
+//                hybrid input-output phase retrieval, and multi-plane optimization (two planes
+//                or two conditions are designed jointly by WaveConditions, REQ-CHAT-20261206-026).
 //   validation   every hologram is propagated independently (WaveDesign's validateTransmitted:
 //                each cell a flat pixel, the window padded, the engine's own transform) and the
 //                reconstruction compared with the target: the error, correlation, uniformity,

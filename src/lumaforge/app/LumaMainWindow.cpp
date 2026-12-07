@@ -5,6 +5,7 @@
 #include "CapabilityMatrix.h"
 #include "DesignWorkspace.h"
 #include "DiffractiveWorkspace.h"
+#include "HybridWorkspace.h"
 #include "DocumentationWindow.h"
 #include "ExampleGallery.h"
 #include "HomeScreen.h"
@@ -50,10 +51,12 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     gallery_ = new ExampleGallery;
     workspace_ = new DesignWorkspace(controller_);
     diffractive_ = new DiffractiveWorkspace(controller_);
+    hybrid_ = new HybridWorkspace(controller_);
     ui_->pages->addWidget(home_);
     ui_->pages->addWidget(gallery_);
     ui_->pages->addWidget(workspace_);
     ui_->pages->addWidget(diffractive_);
+    ui_->pages->addWidget(hybrid_);
     physics_ = new QLabel(QStringLiteral("Geometric optics"));
     physics_->setToolTip(QString::fromStdString(physicsStatement()));
     setLumaRole(physics_, "caption");
@@ -90,6 +93,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionNew, &QAction::triggered, this, [this] { newDesign(); });
     connect(ui_->actionNewDiffractive, &QAction::triggered, this, [this] { newDesign(QStringLiteral("diffractive")); });
     connect(ui_->actionNewHologram, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hologram")); });
+    connect(ui_->actionNewHybrid, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hybrid")); });
     connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
@@ -161,6 +165,9 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(home_, &HomeScreen::demoStudioRequested, this, &LumaMainWindow::showDemoStudio);
     connect(home_, &HomeScreen::diffractiveRequested, this, [this] { newDesign(QStringLiteral("diffractive")); });
     connect(home_, &HomeScreen::hologramRequested, this, [this] { newDesign(QStringLiteral("hologram")); });
+    connect(home_, &HomeScreen::hybridRequested, this, [this] { newDesign(QStringLiteral("hybrid")); });
+    connect(hybrid_, &HybridWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
+    connect(hybrid_, &HybridWorkspace::saveRequested, this, [this] { save(); });
     connect(home_, &HomeScreen::experimentRequested, this, &LumaMainWindow::showExperiments);
     connect(home_, &HomeScreen::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(diffractive_, &DiffractiveWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
@@ -181,6 +188,8 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
         refreshActions();
         if (page() == Page::Diffractive && controller_->hasProject())
             diffractive_->refresh();  // a change from the automation API shows here
+        if (page() == Page::Hybrid && controller_->hasProject())
+            hybrid_->refresh();
     });
     connect(controller_, &LumaProjectController::failed, this, &LumaMainWindow::reportError);
 
@@ -198,23 +207,30 @@ LumaMainWindow::~LumaMainWindow() = default;
 LumaMainWindow::Page LumaMainWindow::page() const
 {
     QWidget* w = ui_->pages->currentWidget();
-    return w == gallery_ ? Page::Examples : w == workspace_ ? Page::Workspace : w == diffractive_ ? Page::Diffractive : Page::Home;
+    return w == gallery_       ? Page::Examples
+           : w == workspace_   ? Page::Workspace
+           : w == diffractive_ ? Page::Diffractive
+           : w == hybrid_      ? Page::Hybrid
+                               : Page::Home;
 }
 
 void LumaMainWindow::showPage(Page page)
 {
-    if ((page == Page::Workspace || page == Page::Diffractive) && !controller_->hasProject())
+    if ((page == Page::Workspace || page == Page::Diffractive || page == Page::Hybrid) && !controller_->hasProject())
         page = Page::Home;
     // A project's workspace is the one of its kind.
-    if (page == Page::Workspace || page == Page::Diffractive)
-        page = controller_->diffractiveKind() ? Page::Diffractive : Page::Workspace;
+    if (page == Page::Workspace || page == Page::Diffractive || page == Page::Hybrid)
+        page = controller_->hybridKind() ? Page::Hybrid : controller_->diffractiveKind() ? Page::Diffractive : Page::Workspace;
     if (page == Page::Home)
         refreshRecent();
     if (page == Page::Diffractive)
         diffractive_->refresh();
+    if (page == Page::Hybrid)
+        hybrid_->refresh();
     ui_->pages->setCurrentWidget(page == Page::Examples      ? static_cast<QWidget*>(gallery_)
                                  : page == Page::Workspace   ? static_cast<QWidget*>(workspace_)
                                  : page == Page::Diffractive ? static_cast<QWidget*>(diffractive_)
+                                 : page == Page::Hybrid      ? static_cast<QWidget*>(hybrid_)
                                                              : static_cast<QWidget*>(home_));
     refreshActions();
 }
@@ -242,6 +258,10 @@ bool LumaMainWindow::newDesign(const QString& kind)
         // A hologram starts at its picture: the goal (a picture) is chosen already.
         diffractive_->showStep(DiffractiveWorkspace::Conditions);
         statusBar()->showMessage(QStringLiteral("A new hologram. Choose the picture the light should draw, then calculate it."), 6000);
+        return true;
+    }
+    if (controller_->hybridKind()) {
+        statusBar()->showMessage(QStringLiteral("A new hybrid assembly: a laser, a grating and a lens. Change them, then simulate."), 6000);
         return true;
     }
     if (controller_->diffractiveKind()) {
@@ -428,7 +448,8 @@ void LumaMainWindow::refreshRecent()
 void LumaMainWindow::refreshActions()
 {
     const bool open = controller_->hasProject();
-    const bool diffractive = open && controller_->diffractiveKind();
+    const bool hybrid = open && controller_->hybridKind();
+    const bool diffractive = open && (controller_->diffractiveKind() || hybrid);
     for (QAction* a : {ui_->actionSave, ui_->actionSaveAs, ui_->actionSaveFolder, ui_->actionDuplicate, ui_->actionRecordRevision, ui_->actionClose,
                        ui_->actionRename, ui_->actionWorkspace})
         a->setEnabled(open);
@@ -439,7 +460,7 @@ void LumaMainWindow::refreshActions()
     ui_->actionSimulate->setEnabled(open && !diffractive && !controller_->simulationRunning());
     ui_->actionCancelSimulation->setEnabled(controller_->simulationRunning());
     home_->setDesignOpen(open && !diffractive);
-    physics_->setText(diffractive ? QStringLiteral("Wave optics") : QStringLiteral("Geometric optics"));
+    physics_->setText(hybrid ? QStringLiteral("Rays and waves") : diffractive ? QStringLiteral("Wave optics") : QStringLiteral("Geometric optics"));
     physics_->setToolTip(diffractive ? QStringLiteral("Scalar wave optics of the shared optical engine: diffraction, interference and phase "
                                                       "(docs/optics/WAVE_OPTICS.md).")
                                      : QString::fromStdString(physicsStatement()));
@@ -466,7 +487,7 @@ SceneWindow* LumaMainWindow::sceneWindow() const
 
 void LumaMainWindow::showExperiments()
 {
-    if (!controller_->hasProject() || controller_->diffractiveKind())
+    if (!controller_->hasProject() || controller_->diffractiveKind() || controller_->hybridKind())
         return;
     if (!experiments_) {
         experiments_ = new ExperimentWorkspace(controller_, this);

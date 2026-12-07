@@ -1,7 +1,8 @@
 // LumaForge's diffractive designer (REQ-CHAT-20261206-023; RES-LUMA-026 steps 1 to 8,
 // RES-LUMA-027, RES-LUMA-031 in part, RES-OFAB-004; ADR-000338; the vortex and the beam shaper
 // REQ-CHAT-20261206-024, RES-LUMA-034, RES-WOPT-009, RES-WOPT-011; the picture and the hologram
-// REQ-CHAT-20261206-025, RES-LUMA-038, RES-WOPT-010): a diffractive design is a goal,
+// REQ-CHAT-20261206-025, RES-LUMA-038, RES-WOPT-010; two pictures under two conditions and colour
+// from structure REQ-CHAT-20261206-026, RES-WOPT-011, RES-WOPT-013): a diffractive design is a goal,
 // a light source, the optical conditions and a structure of the shared engine
 // (optics/DiffractiveStructure). This module
 //   - recommends the structure a goal calls for, and says why (step 4);
@@ -68,8 +69,43 @@ struct DiffractiveHologram {
     int seed = 1;                       // the random start, or a complex hologram's random phase
 };
 
+// two-images (REQ-CHAT-20261206-026, RES-WOPT-011, prompt §15 and Demo G): one phase element that
+// shows one picture under one condition and another under a second (ConditionDesign.h). The first
+// picture, its size and place, the plane, the start and the seed are the hologram's; the second
+// picture takes the same size and place. The conditions differ by
+//   angle       the light's angle: lit at −angle/2, then at +angle/2, in the x-z plane;
+//   wavelength  the light's colour: the design's wavelength, then `wavelength` (a relief several
+//               waves deep tells them apart);
+//   distance    the plane: the hologram's Fresnel distance, then `distance`.
+struct DiffractiveTwoImages {
+    std::string condition = "angle";  // angle | wavelength | distance
+    nlohmann::json picture = {{"kind", "builtin"}, {"name", "star"}};
+    double angle = 0.0209439510239320;  // the angle between the two illuminations [rad] (1.2°)
+    double wavelength = 532e-9;         // the second condition's vacuum wavelength [m]
+    double distance = 2.0;              // the second condition's plane [m]
+    double depth = 0.0;                 // the relief's phase depth in waves at the design wavelength (0: 1, or 4 for two wavelengths)
+};
+
+// structural-colour (REQ-CHAT-20261206-026, RES-WOPT-013, Demo I): the colour of a patch of grating
+// (or of a free-standing thin film) under broadband light, seen from given angles (ColourDesign.h).
+// The light is on the −x side at `lightAngle`; the viewer at `viewAngle`, on the +x side when
+// positive. Reflection or transmission is the design's mode; a transmissive grating's material is
+// the design's material.
+struct DiffractiveColour {
+    std::string kind = "grating";             // grating | thin-film
+    double period = 1.2e-6;                   // grating [m]
+    double orientation = 0.0;                 // the grating vector's direction on the surface [rad]
+    std::string profile = "sinusoidal";       // sinusoidal | binary | blazed
+    double depth = 120e-9;                    // the grating's relief depth, or the film's thickness [m]
+    std::string coating = "aluminium";        // a reflective grating's coating; a thin film's material
+    std::string illuminant = "sunlight";      // sunlight | white-led | halogen-lamp | laser-532
+    double lightAngle = 0.5235987755982988;   // [rad] (30°)
+    double viewAngle = 0.0;                   // [rad]
+    double sourceSize = 0.0872664625997165;   // the source's angular radius [rad] (5°)
+};
+
 struct DiffractiveDesign {
-    std::string goal = "grating";  // grating | focus | split | custom | vortex | beam-shape | image | hologram; the others arrive later
+    std::string goal = "grating";  // grating | focus | split | custom | vortex | beam-shape | image | hologram | two-images | structural-colour
     // 2. The light source.
     double wavelength = 633e-9;    // vacuum [m]
     std::string beam = "plane";    // plane | gaussian
@@ -105,6 +141,9 @@ struct DiffractiveDesign {
     // image and hologram (the algorithm, the cells, the levels and designKey as for a beam shaper;
     // the image goal is a phase-only Fourier hologram).
     DiffractiveHologram hologram;
+    // two-images and structural-colour (REQ-CHAT-20261206-026).
+    DiffractiveTwoImages twoImages;
+    DiffractiveColour colour;
 
     nlohmann::json toJson() const;
 };

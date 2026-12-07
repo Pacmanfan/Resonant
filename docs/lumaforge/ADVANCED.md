@@ -116,8 +116,10 @@ refraction, reflection, Fresnel losses, absorption and dispersion. The **Light m
 
 Both are marked unavailable for a freeform design's picture, with the reason. The shared
 optical engine's scalar wave optics exists and computes diffractive elements in the
-[Demo Studio](DEMO_STUDIO.md); a freeform optic's field from its relief follows with hybrid
-assemblies.
+[diffractive designer](DIFFRACTIVE_DESIGNER.md), the [Demo Studio](DEMO_STUDIO.md) and the
+[Optical Playground](PLAYGROUND.md) (there also in partially coherent light), and a diffractive
+plate's field through lenses in a [Hybrid Optical Assembly](HYBRID.md). A freeform optic's field
+from its relief is not computed.
 
 The tab also gives an **estimate** of where geometric optics stops being a fair account. Each
 detail of the picture is formed by a small patch of the optic, and that patch diffracts the

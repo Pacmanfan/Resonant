@@ -1,8 +1,9 @@
 // The Optical Playground window (REQ-CHAT-20261206-023, RES-LUMA-035): an interactive bench,
 // opened from the home screen, Help > Optical Playground and the diffractive workspace. Left, the
-// controls: a beginner preset, the light model (wave or geometric; hybrid arrives with phase 5),
+// controls: a beginner preset, the light model (wave, geometric or hybrid: rays and waves coupled),
 // the structure (element, period, orientation, the zone plate's focal distance, phase depth,
-// material), the light (wavelength, illumination angle, coherence), where you look (screen
+// material), the light (a laser's wavelength, or a broadband light and its size; illumination
+// angle; coherence), where you look (screen
 // distance, observation angle) and, folded, the design wavelength and the lit area. Right, what
 // the engine computed: the views with their method and scale, the summary and the model.
 //

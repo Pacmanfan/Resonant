@@ -1,6 +1,7 @@
 #include "optics/WaveDesign.h"
 
 #include "dsp/FourierTransform.h"
+#include "optics/WaveFastModel.h"
 #include "optics/WavePropagation.h"
 
 #include <algorithm>
@@ -14,6 +15,9 @@
 namespace resonant::optics {
 
 namespace {
+
+using wavedesign_detail::FastModel;
+using wavedesign_detail::prepared;
 
 constexpr double kPi = 3.141592653589793238462643383280;
 constexpr double kTwoPi = 2.0 * kPi;
@@ -38,104 +42,6 @@ void report(const WaveDesignProgress* progress, double fraction, const std::stri
     if (progress && progress->report) progress->report(std::clamp(fraction, 0.0, 1.0), stage);
 }
 
-// The fast model: N × N cells, the element's field u = a e^{i(φ + χ)} (a the amplitude a cell
-// carries, √W; χ the incident phase and, for the Fresnel geometry, the single transform's input
-// chirp k r²/2z), and the output E = shift(F(shift(u)))/N, whose |E|² is the power in each
-// output cell (Parseval). The adjoint is N · shift(F⁻¹(shift(G))).
-class FastModel {
-public:
-    FastModel(const WaveDesignProblem& p, double outsideWeight) : n_(p.input.nx), plan_(p.input.nx, p.input.nx) {
-        const WaveField& in = p.input;
-        const double cell = std::sqrt(in.dx * in.dy);
-        amplitude_.resize(n_ * n_);
-        chi_.resize(n_ * n_);
-        const double k = in.wavenumber();
-        for (std::size_t j = 0; j < n_; ++j)
-            for (std::size_t i = 0; i < n_; ++i) {
-                const std::size_t q = i + n_ * j;
-                amplitude_[q] = std::abs(in.u[q]) * cell;
-                chi_[q] = std::arg(in.u[q]);
-                if (p.geometry == WaveDesignGeometry::Fresnel) {
-                    const double x = in.x(i), y = in.y(j);
-                    chi_[q] += k * (x * x + y * y) / (2.0 * p.distance);
-                }
-            }
-        power_ = 0.0;
-        for (double a : amplitude_) power_ += a * a;
-        // The target, zero outside the signal region, scaled to the incident power.
-        signal_ = p.signal;
-        target_.assign(p.target.begin(), p.target.end());
-        double sum = 0.0;
-        for (std::size_t q = 0; q < target_.size(); ++q) {
-            if (!signal_[q]) target_[q] = 0.0;
-            sum += target_[q];
-        }
-        for (double& t : target_) t *= power_ / sum;
-        weight_.resize(n_ * n_);
-        for (std::size_t q = 0; q < weight_.size(); ++q) weight_[q] = signal_[q] ? 1.0 : outsideWeight;
-    }
-
-    std::size_t n() const { return n_; }
-    double power() const { return power_; }
-    const std::vector<double>& amplitude() const { return amplitude_; }
-    const std::vector<double>& target() const { return target_; }
-    const std::vector<unsigned char>& signal() const { return signal_; }
-    const std::vector<double>& chi() const { return chi_; }
-
-    void field(const std::vector<double>& phase, std::vector<dsp::Complex>& u) const {
-        u.resize(n_ * n_);
-        for (std::size_t q = 0; q < u.size(); ++q) u[q] = std::polar(amplitude_[q], phase[q] + chi_[q]);
-    }
-    void forward(std::vector<dsp::Complex>& data, compute::ThreadPool* pool) const {
-        dsp::fftShift(data, n_, n_);  // N even: the same permutation both ways
-        plan_.forward(data, pool);
-        dsp::fftShift(data, n_, n_);
-        const double s = 1.0 / static_cast<double>(n_);
-        for (dsp::Complex& c : data) c *= s;
-    }
-    void adjoint(std::vector<dsp::Complex>& data, compute::ThreadPool* pool) const {
-        dsp::fftShift(data, n_, n_);
-        plan_.inverse(data, pool);
-        dsp::fftShift(data, n_, n_);
-        const double s = static_cast<double>(n_);
-        for (dsp::Complex& c : data) c *= s;
-    }
-
-    // L = Σ w (I − sT)² / P₀² with the best s; the gradient when asked.
-    double error(const std::vector<double>& phase, std::vector<double>* gradient, compute::ThreadPool* pool) const {
-        std::vector<dsp::Complex> u;
-        field(phase, u);
-        std::vector<dsp::Complex> e = u;
-        forward(e, pool);
-        double it = 0.0, tt = 0.0;
-        for (std::size_t q = 0; q < e.size(); ++q) {
-            const double i = std::norm(e[q]);
-            it += weight_[q] * i * target_[q];
-            tt += weight_[q] * target_[q] * target_[q];
-        }
-        const double s = tt > 0.0 ? it / tt : 0.0;
-        double l = 0.0;
-        const double p2 = power_ * power_;
-        for (std::size_t q = 0; q < e.size(); ++q) {
-            const double r = std::norm(e[q]) - s * target_[q];
-            l += weight_[q] * r * r;
-            if (gradient) e[q] *= 2.0 * weight_[q] * r;
-        }
-        if (gradient) {
-            adjoint(e, pool);
-            gradient->resize(u.size());
-            for (std::size_t q = 0; q < u.size(); ++q) (*gradient)[q] = -2.0 * std::imag(std::conj(e[q]) * u[q]) / p2;
-        }
-        return l / p2;
-    }
-
-private:
-    std::size_t n_;
-    dsp::FftPlan2D plan_;
-    std::vector<double> amplitude_, chi_, target_, weight_;
-    std::vector<unsigned char> signal_;
-    double power_ = 0.0;
-};
 
 std::vector<unsigned char> defaultSignal(const std::vector<double>& target, std::size_t n) {
     const double peak = *std::max_element(target.begin(), target.end());
@@ -153,13 +59,6 @@ std::vector<unsigned char> defaultSignal(const std::vector<double>& target, std:
             grown[i + n * j] = any;
         }
     return grown;
-}
-
-// The problem with its signal region filled in.
-WaveDesignProblem prepared(const WaveDesignProblem& p) {
-    WaveDesignProblem q = p;
-    if (q.signal.empty()) q.signal = defaultSignal(q.target, q.input.nx);
-    return q;
 }
 
 // One iteration of the iterative Fourier transform: the output's amplitude replaced by the
@@ -226,83 +125,11 @@ public:
                    std::vector<WaveDesignIterate>& history, compute::ThreadPool* pool, const WaveDesignProgress* progress,
                    double from, double to) const override {
         const FastModel m(problem, std::max(0.0, settings.outsideWeight));
+        std::vector<double> x = phase;
+        const auto objective = [&](const std::vector<double>& v, std::vector<double>& g) { return m.error(v, &g, pool); };
+        if (Status ok = wavedesign_detail::minimizeLbfgs(objective, x, settings.iterations, id(), history, progress, from, to); !ok)
+            return ok;
         const std::size_t n = phase.size();
-        std::vector<double> g, gNew, d(n), x = phase, xNew(n);
-        double f = m.error(x, &g, pool);
-        std::deque<std::vector<double>> sList, yList;
-        std::deque<double> rho;
-        const std::size_t memory = 7;
-        for (std::size_t k = 0; k < settings.iterations; ++k) {
-            if (cancelled(progress)) return Status::failure("the design was cancelled");
-            // The two-loop recursion: d = −H g.
-            std::vector<double> q = g;
-            std::vector<double> alpha(sList.size());
-            for (std::size_t h = sList.size(); h-- > 0;) {
-                alpha[h] = rho[h] * std::inner_product(sList[h].begin(), sList[h].end(), q.begin(), 0.0);
-                for (std::size_t i = 0; i < n; ++i) q[i] -= alpha[h] * yList[h][i];
-            }
-            double gamma = 1.0;
-            if (!sList.empty()) {
-                const double yy = std::inner_product(yList.back().begin(), yList.back().end(), yList.back().begin(), 0.0);
-                gamma = yy > 0.0 ? 1.0 / (rho.back() * yy) : 1.0;
-            } else {
-                // The first step turns the phase by at most 0.3 rad.
-                double gmax = 0.0;
-                for (double v : g) gmax = std::max(gmax, std::abs(v));
-                gamma = gmax > 0.0 ? 0.3 / gmax : 1.0;
-            }
-            for (double& v : q) v *= gamma;
-            for (std::size_t h = 0; h < sList.size(); ++h) {
-                const double beta = rho[h] * std::inner_product(yList[h].begin(), yList[h].end(), q.begin(), 0.0);
-                for (std::size_t i = 0; i < n; ++i) q[i] += sList[h][i] * (alpha[h] - beta);
-            }
-            for (std::size_t i = 0; i < n; ++i) d[i] = -q[i];
-            double slope = std::inner_product(g.begin(), g.end(), d.begin(), 0.0);
-            if (!(slope < 0.0)) {  // not a descent direction: restart from the gradient
-                sList.clear();
-                yList.clear();
-                rho.clear();
-                for (std::size_t i = 0; i < n; ++i) d[i] = -g[i];
-                slope = -std::inner_product(g.begin(), g.end(), g.begin(), 0.0);
-                if (!(slope < 0.0)) break;
-            }
-            // Backtracking to the Armijo condition.
-            double step = 1.0, fNew = f;
-            bool accepted = false;
-            for (int t = 0; t < 30; ++t) {
-                for (std::size_t i = 0; i < n; ++i) xNew[i] = x[i] + step * d[i];
-                fNew = m.error(xNew, &gNew, pool);
-                if (fNew <= f + 1e-4 * step * slope) {
-                    accepted = true;
-                    break;
-                }
-                step *= 0.5;
-            }
-            if (!accepted) break;
-            std::vector<double> s(n), y(n);
-            for (std::size_t i = 0; i < n; ++i) {
-                s[i] = xNew[i] - x[i];
-                y[i] = gNew[i] - g[i];
-            }
-            const double sy = std::inner_product(s.begin(), s.end(), y.begin(), 0.0);
-            if (sy > 1e-30) {
-                sList.push_back(std::move(s));
-                yList.push_back(std::move(y));
-                rho.push_back(1.0 / sy);
-                if (sList.size() > memory) {
-                    sList.pop_front();
-                    yList.pop_front();
-                    rho.pop_front();
-                }
-            }
-            x.swap(xNew);
-            g.swap(gNew);
-            const bool converged = f - fNew <= 1e-12 * std::max(1.0, f);
-            f = fNew;
-            history.push_back({id(), k + 1, f});
-            report(progress, from + (to - from) * static_cast<double>(k + 1) / static_cast<double>(settings.iterations), id());
-            if (converged) break;
-        }
         for (std::size_t i = 0; i < n; ++i) phase[i] = wrap(x[i]);
         return Status::success();
     }
@@ -486,6 +313,98 @@ void computeMetrics(WaveDesignValidation& v, const WaveDesignProblem& p) {
 }
 
 }  // namespace
+
+namespace wavedesign_detail {
+
+WaveDesignProblem prepared(const WaveDesignProblem& p) {
+    WaveDesignProblem q = p;
+    if (q.signal.empty()) q.signal = defaultSignal(q.target, q.input.nx);
+    return q;
+}
+
+Status minimizeLbfgs(const Objective& objective, std::vector<double>& x, std::size_t iterations, const std::string& stage,
+                     std::vector<WaveDesignIterate>& history, const WaveDesignProgress* progress, double from, double to) {
+    const std::size_t n = x.size();
+    std::vector<double> g, gNew, d(n), xNew(n);
+    double f = objective(x, g);
+    std::deque<std::vector<double>> sList, yList;
+    std::deque<double> rho;
+    const std::size_t memory = 7;
+    for (std::size_t k = 0; k < iterations; ++k) {
+        if (cancelled(progress)) return Status::failure("the design was cancelled");
+        // The two-loop recursion: d = −H g.
+        std::vector<double> q = g;
+        std::vector<double> alpha(sList.size());
+        for (std::size_t h = sList.size(); h-- > 0;) {
+            alpha[h] = rho[h] * std::inner_product(sList[h].begin(), sList[h].end(), q.begin(), 0.0);
+            for (std::size_t i = 0; i < n; ++i) q[i] -= alpha[h] * yList[h][i];
+        }
+        double gamma = 1.0;
+        if (!sList.empty()) {
+            const double yy = std::inner_product(yList.back().begin(), yList.back().end(), yList.back().begin(), 0.0);
+            gamma = yy > 0.0 ? 1.0 / (rho.back() * yy) : 1.0;
+        } else {
+            // The first step turns the phase by at most 0.3 rad.
+            double gmax = 0.0;
+            for (double v : g) gmax = std::max(gmax, std::abs(v));
+            gamma = gmax > 0.0 ? 0.3 / gmax : 1.0;
+        }
+        for (double& v : q) v *= gamma;
+        for (std::size_t h = 0; h < sList.size(); ++h) {
+            const double beta = rho[h] * std::inner_product(yList[h].begin(), yList[h].end(), q.begin(), 0.0);
+            for (std::size_t i = 0; i < n; ++i) q[i] += sList[h][i] * (alpha[h] - beta);
+        }
+        for (std::size_t i = 0; i < n; ++i) d[i] = -q[i];
+        double slope = std::inner_product(g.begin(), g.end(), d.begin(), 0.0);
+        if (!(slope < 0.0)) {  // not a descent direction: restart from the gradient
+            sList.clear();
+            yList.clear();
+            rho.clear();
+            for (std::size_t i = 0; i < n; ++i) d[i] = -g[i];
+            slope = -std::inner_product(g.begin(), g.end(), g.begin(), 0.0);
+            if (!(slope < 0.0)) break;
+        }
+        // Backtracking to the Armijo condition.
+        double step = 1.0, fNew = f;
+        bool accepted = false;
+        for (int t = 0; t < 30; ++t) {
+            for (std::size_t i = 0; i < n; ++i) xNew[i] = x[i] + step * d[i];
+            fNew = objective(xNew, gNew);
+            if (fNew <= f + 1e-4 * step * slope) {
+                accepted = true;
+                break;
+            }
+            step *= 0.5;
+        }
+        if (!accepted) break;
+        std::vector<double> s(n), y(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            s[i] = xNew[i] - x[i];
+            y[i] = gNew[i] - g[i];
+        }
+        const double sy = std::inner_product(s.begin(), s.end(), y.begin(), 0.0);
+        if (sy > 1e-30) {
+            sList.push_back(std::move(s));
+            yList.push_back(std::move(y));
+            rho.push_back(1.0 / sy);
+            if (sList.size() > memory) {
+                sList.pop_front();
+                yList.pop_front();
+                rho.pop_front();
+            }
+        }
+        x.swap(xNew);
+        g.swap(gNew);
+        const bool converged = f - fNew <= 1e-12 * std::max(1.0, f);
+        f = fNew;
+        history.push_back({stage, k + 1, f});
+        report(progress, from + (to - from) * static_cast<double>(k + 1) / static_cast<double>(iterations), stage);
+        if (converged) break;
+    }
+    return Status::success();
+}
+
+}  // namespace wavedesign_detail
 
 std::string waveDesignGeometryId(WaveDesignGeometry g) {
     return g == WaveDesignGeometry::Fresnel ? "fresnel" : "fourier-lens";
@@ -689,6 +608,13 @@ Result<double> waveDesignError(const WaveDesignProblem& problem, const std::vect
     if (phase.size() != problem.target.size()) return Result<double>::failure("the phase needs one value a cell");
     const FastModel m(prepared(problem), outsideWeight);
     return m.error(phase, gradient, pool);
+}
+
+std::vector<double> initialDesignPhase(const WaveDesignProblem& problem, const std::string& kind, unsigned seed, std::string* chosen) {
+    std::string used;
+    std::vector<double> phase = initialPhase(prepared(problem), kind, seed, used);
+    if (chosen) *chosen = used;
+    return phase;
 }
 
 std::vector<double> quantizeDesignPhase(const std::vector<double>& phase, int levels) {

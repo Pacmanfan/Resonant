@@ -31,6 +31,7 @@ signals:
     void newDesignRequested();
     void diffractiveRequested();
     void hologramRequested();
+    void hybridRequested();
     void experimentRequested();
     void playgroundRequested();
     void examplesRequested();

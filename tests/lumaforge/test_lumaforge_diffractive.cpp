@@ -87,12 +87,13 @@ TEST(LumaDiffractive, TheGoalsOfThisPhaseAreAvailableAndTheLaterOnesSayWhen)
         else
             EXPECT_GT(g.phase, 2) << g.id;
     }
-    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom", "vortex", "beam-shape", "image", "hologram"}));
+    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom", "vortex", "beam-shape", "image", "hologram",
+                                                "two-images", "structural-colour"}));
     DiffractiveDesign d;
-    d.goal = "angle-dependent";
+    d.goal = "angle-dependent";  // the placeholder of earlier phases is now the two-images goal
     const auto refused = validateDiffractiveDesign(d);
     ASSERT_FALSE(refused);
-    EXPECT_NE(refused.message().find("phase 5"), std::string::npos) << refused.message();
+    EXPECT_NE(refused.message().find("two-images"), std::string::npos) << refused.message();
 }
 
 // A 10° deflection at 633 nm: the period from the grating equation, a staircase of 8 levels of a
@@ -662,7 +663,7 @@ TEST(LumaDiffractive, ProjectsOfVersionOneMigrateAndDiffractiveOnesRoundTrip)
 
 // The Playground: the splitter preset's centre beam vanishes; a change of wavelength moves the
 // first orders by the grating equation; geometric rays land where the grating equation says;
-// hybrid optics and partially coherent light say when they arrive.
+// hybrid optics couple rays and waves, and partially coherent light is summed incoherently.
 TEST(LumaPlayground, ControlsRecomputeThroughTheEngine)
 {
     const PlaygroundPreset* splitter = nullptr;
@@ -708,11 +709,44 @@ TEST(LumaPlayground, ControlsRecomputeThroughTheEngine)
     EXPECT_NEAR(rays.value().values["firstOrderAngle"].get<double>(), std::asin(450e-9 / s.period), 1e-12);
     EXPECT_NE(rays.value().statements.front().find("no"), std::string::npos);
 
+    // Hybrid optics (REQ-CHAT-20261206-026): the grating's orders traced by the engine's tracer land
+    // where the grating equation says, ±f tan θ₁ on a screen 50 mm away.
     s.optics = "hybrid";
     auto hybrid = computePlayground(s);
-    ASSERT_FALSE(hybrid);
-    EXPECT_NE(hybrid.message().find("phase 5"), std::string::npos);
-    EXPECT_FALSE(playgroundSettingsFromJson({{"coherence", "partial"}}));
+    ASSERT_TRUE(hybrid) << hybrid.message();
+    EXPECT_NE(findView(hybrid.value().views, "screen"), nullptr);
+    int spots = 0;
+    for (const json& spot : hybrid.value().values["spots"])
+        if (std::abs(spot["order"].get<int>()) == 1 && spot["measured"].is_number()) {
+            EXPECT_NEAR(spot["measured"].get<double>(), spot["order"].get<int>() * s.distance * std::tan(std::asin(450e-9 / s.period)),
+                        2e-4);
+            ++spots;
+        }
+    EXPECT_EQ(spots, 2);
+    // A zone plate goes through the coherent coupling: its field returned as rays.
+    PlaygroundSettings lens = s;
+    lens.element = "zone-plate";
+    lens.wavelength = lens.designWavelength;
+    lens.aperture = 1.2e-3;
+    auto field = computePlayground(lens, true);
+    ASSERT_TRUE(field) << field.message();
+    EXPECT_GT(field.value().values["rays"].get<double>(), 10.0);
+    EXPECT_NE(findView(field.value().views, "rays"), nullptr);
+    // Partially coherent light: a white LED's spectrum spreads the first orders into colours, shown
+    // as the summed irradiance and in colour.
+    PlaygroundSettings white = splitter->settings;
+    white.coherence = "partial";
+    white.light = "white-led";
+    auto led = computePlayground(white, true);
+    ASSERT_TRUE(led) << led.message();
+    const DemoView* colour = findView(led.value().views, "screen-colour");
+    ASSERT_NE(colour, nullptr);
+    EXPECT_EQ(colour->rgb.size(), colour->nx * colour->ny);
+    EXPECT_GT(led.value().values["coherenceWidth"].get<double>(), 0.0);
+    EXPECT_GT(led.value().values["samples"].get<double>(), 6.0);
+    lens.coherence = "partial";
+    EXPECT_FALSE(computePlayground(lens, true));  // the coherent coupling takes a laser
+    EXPECT_FALSE(playgroundSettingsFromJson({{"coherence", "partial"}, {"light", "candle"}}));
     EXPECT_FALSE(playgroundSettingsFromJson({{"element", "prism"}}));
 }
 
@@ -734,7 +768,33 @@ TEST(LumaDiffractiveService, TheOperationsWorkOnTheOpenDiffractiveProject)
     EXPECT_EQ(operationAccess("diffractive.recommend"), "read");
     EXPECT_EQ(requiredAccess("diffractive.relief", {{"directory", "out"}}), "files");
 
-    EXPECT_NE(errorMessage(service.call("project.new", {{"kind", "hybrid"}})).find("phase 5"), std::string::npos);
+    // A Hybrid Optical Assembly project (REQ-CHAT-20261206-026): its assembly, simulated by the engine's coordinator.
+    EXPECT_EQ(operationAccess("hybrid.simulate"), "execute");
+    EXPECT_EQ(operationAccess("hybrid.set"), "modify");
+    EXPECT_EQ(operationAccess("colour.structural"), "read");
+    ok(service.call("project.new", {{"name", "Grating and lens"}, {"kind", "hybrid"}}));
+    json assembly = ok(service.call("hybrid.get"));
+    EXPECT_EQ(assembly["kind"], "hybrid");
+    EXPECT_EQ(assembly["assembly"]["components"].size(), 2u);
+    assembly["assembly"]["light"]["kind"] = "white-led";
+    assembly["assembly"]["screen"]["size"] = 0.012;
+    ok(service.call("hybrid.set", {{"assembly", assembly["assembly"]}}));
+    const json simulated = ok(service.call("hybrid.simulate", {{"preview", true}}));
+    EXPECT_EQ(simulated["route"], "rays");
+    EXPECT_FALSE(simulated["spots"].empty());
+    EXPECT_TRUE(simulated["components"][0].contains("fabrication"));
+    const json requirements = ok(service.call("hybrid.requirements"));
+    EXPECT_GT(requirements["plate"]["depth"].get<double>(), 0.0);
+    json twoPlates = assembly["assembly"];
+    twoPlates["components"].push_back(twoPlates["components"][0]);
+    twoPlates["components"].back()["distance"] = 0.08;
+    EXPECT_NE(errorMessage(service.call("hybrid.set", {{"assembly", twoPlates}})).find("one diffractive plate"), std::string::npos);
+    const json colour = ok(service.call("colour.structural", {{"viewAngle", 0.05}}));
+    EXPECT_GT(colour["dominantWavelength"].get<double>(), 380e-9);
+    EXPECT_TRUE(colour["pigment"].is_object());
+    const json coherence = ok(service.call("wave.coherence", {{"light", "sunlight"}, {"angularRadius", 4.65e-3}}));
+    EXPECT_NEAR(coherence["coherenceWidth"].get<double>(), 0.16 * coherence["meanWavelength"].get<double>() / 4.65e-3, 1e-9);
+    EXPECT_FALSE(service.call("wave.coherence", {{"light", "candle"}}).value("ok", true));
     // A hologram project (REQ-CHAT-20261206-025): its picture, its algorithms, its design.
     EXPECT_EQ(operationAccess("hologram.algorithms"), "read");
     EXPECT_EQ(requiredAccess("hologram.picture", {{"path", "moon.png"}}), "files");

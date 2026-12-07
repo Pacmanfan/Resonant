@@ -97,11 +97,10 @@ TEST(LumaDemoStudio, TheCatalogueListsTheNineDemonstrationsInOrder)
         EXPECT_FALSE(d.objective.empty());
         EXPECT_FALSE(d.explanation.empty());
         EXPECT_FALSE(d.request.empty());
-        // A, B and C (phase 1), D and E (phase 4), F and H (phase 3) run; the others name the phase
-        // that delivers them.
-        EXPECT_EQ(d.available, k < 5 || d.letter == "F" || d.letter == "H") << d.id;
+        // All nine run: A, B and C (phase 1), F and H (phase 3), D and E (phase 4), G and I (phase 5).
+        EXPECT_TRUE(d.available) << d.id;
         if (d.available) {
-            EXPECT_EQ(d.phase, k < 3 ? 1 : (k < 5 ? 4 : 3)) << d.id;
+            EXPECT_EQ(d.phase, k < 3 ? 1 : (k < 5 ? 4 : (d.letter == "G" || d.letter == "I" ? 5 : 3))) << d.id;
             EXPECT_FALSE(d.parameters.empty()) << d.id;
             EXPECT_GE(d.criteria.size(), 2u) << d.id;
             EXPECT_FALSE(d.limitations.empty()) << d.id;
@@ -310,11 +309,55 @@ TEST(LumaDemoStudio, HolographicPortraitIsReconstructedFromItsPhase)
     EXPECT_FALSE(runDemo(*e, {{"distance", 300.0}}));                          // nearer than N dx²/λ for a Fresnel hologram
 }
 
+TEST(LumaDemoStudio, TwoImagesOneSurfaceShowsEachPictureUnderItsCondition)
+{
+    // Demo G (REQ-CHAT-20261206-026): one relief, two angles of the light, two pictures.
+    const DemoRun run = runOrFail("two-images-one-surface");
+    expectPassed(run);
+    EXPECT_GT(run.values.value("correlationA", 0.0), run.values.value("otherA", 1.0) + 0.2);
+    EXPECT_GT(run.values.value("correlationB", 0.0), run.values.value("otherB", 1.0) + 0.2);
+    // The compromise is measured: designed alone, each picture keeps at least as much of the light.
+    EXPECT_GE(run.values.value("aloneEfficiencyA", 0.0), run.values.value("efficiencyA", 1.0) - 0.02);
+    EXPECT_GE(run.values.value("aloneEfficiencyB", 0.0), run.values.value("efficiencyB", 1.0) - 0.02);
+    for (const char* id : {"output-a", "output-b", "target-a", "target-b", "phase", "relief"})
+        EXPECT_NE(view(run, id), nullptr) << id;
+    EXPECT_FALSE(run.fabrication.empty());
+    EXPECT_FALSE(run.feasibility.empty());
+    // Two wavelengths: the relief is several waves deep.
+    const DemoRun colours = runOrFail("two-images-one-surface", {{"condition", "wavelength"}, {"levels", 0}});
+    EXPECT_TRUE(colours.passed) << colours.toJson().dump(1).substr(0, 3000);
+    EXPECT_GT(colours.values.value("depthWaves", 0.0), 1.5);
+    // An angle too small to tell the pictures apart is refused with the range.
+    const DemoInfo* g = findDemo(catalogue(), "G");
+    ASSERT_NE(g, nullptr);
+    auto tooSmall = runDemo(*g, {{"angle", 0.1}});
+    ASSERT_FALSE(tooSmall);
+    EXPECT_NE(tooSmall.message().find("°"), std::string::npos) << tooSmall.message();
+}
+
+TEST(LumaDemoStudio, StructuralColorComesFromTheSpectrumAndChangesWithTheAngle)
+{
+    // Demo I (REQ-CHAT-20261206-026): gratings coloured by the grating equation, not by a palette.
+    const DemoRun run = runOrFail("structural-color");
+    expectPassed(run);
+    for (const char* id : {"surface", "surface-view", "surface-light", "surface-turned", "colour-view", "response", "transmission-view",
+                           "film-colour-view"})
+        EXPECT_NE(view(run, id), nullptr) << id;
+    // A different light changes the colour's spectrum, not its place: the laser line shows one
+    // wavelength or nothing.
+    const DemoRun laser = runOrFail("structural-color", {{"light", "laser-532"}, {"viewAngle", 3.0}});
+    ASSERT_FALSE(laser.criteria.empty());
+    const double dominant = laser.values.value("dominantWavelength", 0.0);
+    if (dominant > 0.0) EXPECT_NEAR(dominant, 532e-9, 3e-9);
+    EXPECT_FALSE(runDemo(*findDemo(catalogue(), "I"), {{"period", 0.1}}));  // outside its range
+}
+
 TEST(LumaDemoStudio, LaterDemonstrationsAndBadParametersAreRefused)
 {
-    const DemoInfo* later = findDemo(catalogue(), "two-images-one-surface");
-    ASSERT_NE(later, nullptr);
-    auto refused = runDemo(*later);
+    // A demonstration not yet delivered names the request that delivers it.
+    DemoInfo later = *findDemo(catalogue(), "two-images-one-surface");
+    later.available = false;
+    auto refused = runDemo(later);
     ASSERT_FALSE(refused);
     EXPECT_NE(refused.message().find("REQ-CHAT-20261206-026"), std::string::npos) << refused.message();
     const DemoInfo* lens = findDemo(catalogue(), "flat-lens");
@@ -421,7 +464,7 @@ TEST(LumaWaveService, TheDemonstrationsAreListedAndRunThroughTheService)
     EXPECT_TRUE(run.value("passed", false)) << run.dump().substr(0, 2000);
     EXPECT_EQ(run["values"].value("beams", 0.0), 3.0);
     EXPECT_TRUE(fs::exists(dir.path / "b" / "manifest.json"));
-    const json refused = service.call("demos.run", {{"id", "two-images-one-surface"}});
+    const json refused = service.call("demos.run", {{"id", "two-images-one-surface"}, {"parameters", {{"condition", "polarization"}}}});
     EXPECT_FALSE(refused.value("ok", true));
-    EXPECT_NE(refused["error"].value("message", std::string()).find("REQ-CHAT-20261206-026"), std::string::npos);
+    EXPECT_NE(refused["error"].value("message", std::string()).find("condition"), std::string::npos) << refused.dump();
 }

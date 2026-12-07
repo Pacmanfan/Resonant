@@ -104,8 +104,9 @@ struct LumaProject {
     ProjectInfo info;
     // Schema 2 (REQ-CHAT-20261206-023, RES-LUMA-036): the kind of optic (freeform: the six-stage
     // workflow; diffractive: the diffractive designer; hologram: a computer-generated hologram,
-    // designed in the same designer (REQ-CHAT-20261206-025); hybrid arrives later), the
-    // diffractive design (DiffractiveDesign.h's JSON; empty for a freeform project), and the
+    // designed in the same designer (REQ-CHAT-20261206-025); hybrid: a Hybrid Optical Assembly,
+    // REQ-CHAT-20261206-026), the design of that kind (DiffractiveDesign.h's JSON, or for a hybrid
+    // project HybridBench.h's assembly; empty for a freeform project), and the
     // laboratory's experiments and calibration references (filled from phase 7).
     std::string kind = "freeform";
     nlohmann::json diffractive = nlohmann::json::object();

@@ -7,7 +7,15 @@
 //   geometric  rays from the lit area, bent by the structure's local grating equation into the
 //              orders −1, 0 and +1 and drawn where they meet the screen: directions only, with no
 //              interference and no efficiency (what a ray model can and cannot say);
-//   hybrid     the coupling of the two arrives with phase 5 (REQ-CHAT-20261206-026).
+//   hybrid     the engine's hybrid coordinator (optics/HybridOptics, REQ-CHAT-20261206-026): a
+//              linear or blazed grating's orders become the engine's sources, traced to the screen
+//              by its tracer (coupling 1: power and direction, any light); the other structures
+//              take the laser's field through the structure and return it as rays from the field's
+//              local spatial frequencies (coupling 2: a laser only).
+// The light is coherent (a laser) or partially coherent (an LED, a lamp or the sun of a given
+// angular size): the latter is the engine's incoherent sum (optics/BroadbandWave) of plane waves
+// over its spectrum and its disc, each propagated coherently, their irradiances resampled onto
+// one screen and summed, and shown in colour.
 // A preview (a coarser grid) comes first; the full calculation follows it.
 #pragma once
 
@@ -39,7 +47,9 @@ struct PlaygroundSettings {
     std::string material = "pmma";    // the relief's material (its dispersion scales the phase)
     double distance = 0.05;           // the screen's distance [m]
     double aperture = 0.5e-3;         // the lit area's diameter [m]
-    std::string coherence = "coherent";  // coherent; partially coherent light arrives with phase 5
+    std::string coherence = "coherent";  // coherent (a laser at `wavelength`) | partial (the broadband `light`)
+    std::string light = "white-led";     // partial: white-led | sunlight | halogen-lamp
+    double sourceSize = 0.00872664626;   // partial: the source's angular radius [rad] (0.5°)
     nlohmann::json toJson() const;
 };
 resonant::Result<PlaygroundSettings> playgroundSettingsFromJson(const nlohmann::json& j, const PlaygroundSettings& base = {});

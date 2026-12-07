@@ -30,13 +30,15 @@ class SceneWindow;
 class ExperimentWorkspace;
 class DemoStudioWindow;
 class DiffractiveWorkspace;
+class HybridWorkspace;
 class PlaygroundWindow;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
 public:
-    // Workspace: the open project's workspace (the diffractive one for a diffractive project).
-    enum class Page { Home, Examples, Workspace, Diffractive };
+    // Workspace: the open project's workspace (the diffractive one for a diffractive project, the
+    // hybrid one for a Hybrid Optical Assembly).
+    enum class Page { Home, Examples, Workspace, Diffractive, Hybrid };
 
     explicit LumaMainWindow(QWidget* parent = nullptr);
     ~LumaMainWindow() override;
@@ -46,6 +48,7 @@ public:
     ExampleGallery* gallery() const { return gallery_; }
     DesignWorkspace* workspace() const { return workspace_; }
     DiffractiveWorkspace* diffractiveWorkspace() const { return diffractive_; }
+    HybridWorkspace* hybridWorkspace() const { return hybrid_; }
     Page page() const;
     void showPage(Page page);
 
@@ -105,6 +108,7 @@ private:
     ExampleGallery* gallery_;
     DesignWorkspace* workspace_;
     DiffractiveWorkspace* diffractive_;
+    HybridWorkspace* hybrid_;
     QLabel* physics_;
     QPointer<DocumentationWindow> guide_;
     QPointer<SceneWindow> scene_;

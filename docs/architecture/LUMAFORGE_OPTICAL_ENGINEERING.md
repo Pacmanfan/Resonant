@@ -363,6 +363,21 @@ couplings come first:
 Phase and coherence are never invented for incoherent rays. A coupling outside its validity
 refuses with the reason.
 
+*As built (phase 5, REQ-CHAT-20261206-026):* `optics/HybridOptics`.
+- Coupling 1 does not replace rays inside the tracer: the engine's tracer cannot start from
+  given rays. Instead, collimated light meeting a flat diffractive face becomes, order by order
+  and wavelength by wavelength, new collimated engine sources (`OpticalSource`). The tracer
+  carries them through the scene beyond the face (`traceBeyondFace`). This is exact for
+  collimated light on a uniform grating, and it is refused for a point source or light that has
+  already crossed a lens.
+- Coupling 2 carries the Gaussian by ABCD through thin lenses before the element, and propagates
+  through ideal thin lenses after it (their paraxial phase and aperture, refused when the grid
+  cannot sample the lens).
+
+LumaForge's `HybridBench` holds one plate and the engine's real lens elements on one axis. It
+compares each order's spot with the paraxial prediction and, for a laser, the two routes with
+each other.
+
 ### 4.8 Colour from structure (RES-WOPT-013)
 
 The colour of a surface patch under an illuminant comes from summing, over the spectrum,
@@ -373,6 +388,15 @@ the power each wavelength sends towards the observer:
 The CIE 1931 functions of `SpectralColour` turn that sum into XYZ and sRGB. Pigment
 (absorption colour from a material's k) is reported separately, so that structural colour is
 distinguishable.
+
+*As built (phase 5, REQ-CHAT-20261206-026):* `optics/StructuralColour`. It sums the grating's
+orders over the source's and viewer's cones (discs in direction cosines), with the scalar
+efficiencies and the coating's Fresnel reflectance. The pigment beside it is a Lambertian
+reflector with the structure's response at the design angles, the same from every angle. The
+thin film is LumaForge's `ColourDesign`, built on the engine's layered-media solution: free-standing
+only, since that solution takes no substrate half-space. Broadband and extended light in the wave
+engine is `optics/BroadbandWave` (mutually incoherent plane waves over the spectrum and the
+disc, with the coherence length and width). Several conditions are `optics/WaveConditions`.
 
 ### 4.9 Performance
 
@@ -574,6 +598,12 @@ The home screen offers six choices.
   9. Experiment.
 - **Optical Experiment.** Opens the Laboratory window.
 - **Explore Optical Playground.** Opens the Playground.
+
+*As built (phase 5, REQ-CHAT-20261206-026):* the angle-dependent goal is the two-images goal (two
+angles, two wavelengths or two planes). The Hybrid Optical Assembly has its own page
+(`HybridWorkspace`: the light, the components along the axis, the screen and the route) rather
+than the nine steps, because an assembly is configured, not designed from a goal; its plate's
+fabrication requirements come from the designer's relief.
 
 Separate windows: the **Advanced workspace** (propagation controls, phase and frequency views,
 materials, constraints, optimization, measurement analysis), the **Fabrication workspace**
@@ -839,7 +869,10 @@ A phase that cannot complete something says precisely what and why, in its work 
   with dispersion. The wave engine takes n(λ) directly.
 - The tracer starting from given rays and reporting rays arriving on a face, for the hybrid
   coupling of §4.7. Without it, phase 5 couples through the engine's existing scene objects
-  and says so.
+  (each order a collimated source) and says so: a point source, a lens before the plate and a
+  second plate are refused.
+- A thin film on a substrate in the layered-media solution (a substrate half-space), for
+  structural colour of coated films.
 - A link to `docs/optics/WAVE_OPTICS.md` from `docs/optics/OPTICAL_ENGINE.md`.
 
 ### 10.3 Risks

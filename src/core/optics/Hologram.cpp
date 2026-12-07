@@ -167,7 +167,9 @@ const std::vector<HologramAlgorithmInfo>& hologramAlgorithms() {
          "Fienup's input-output feedback for phase retrieval, behind the same interface.", {"phase"}, false,
          "a later increment of the holography subsystem"},
         {"multi-plane", "Multi-plane optimization",
-         "Pictures in several planes, or under several conditions, from one element.", {"phase"}, false, "REQ-CHAT-20261206-026"},
+         "Pictures in several planes, or under several conditions, from one element.", {"phase"}, false,
+         "a hologram here forms one picture in one plane; two pictures in two planes (or at two angles or two wavelengths) are "
+         "designed jointly by WaveConditions (the two-pictures goal); three or more planes are not offered"},
     };
     return list;
 }
