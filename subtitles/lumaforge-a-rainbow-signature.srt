@@ -1,0 +1,69 @@
+1
+00:00:00,350 --> 00:00:14,430
+Rainbow Signature. A grating is a surface
+whose height repeats, and it splits white
+light into its colours. LumaForge computes
+where each colour goes, and checks the
+answer against the grating equation.
+
+2
+00:00:15,917 --> 00:00:29,717
+Light reflected from a grating leaves only
+in the directions where the waves from all
+its periods arrive in step. Each
+wavelength has directions of its own, so
+white light fans out into a rainbow on
+each side of the mirror reflection.
+
+3
+00:00:30,717 --> 00:00:40,217
+The settings: a grating period of 1.6
+micrometres, grooves 120 nanometres deep,
+and sunlight arriving at 30 degrees.
+
+4
+00:00:41,217 --> 00:00:52,477
+Run the demonstration. LumaForge computes
+the reflected field at each wavelength and
+takes its angular spectrum: the power
+travelling in each direction.
+
+5
+00:00:53,983 --> 00:01:08,483
+Where each colour goes. Every bright line
+is a diffraction order. The direction runs
+across the picture and the wavelength up
+it, so a line that leans is an order that
+spreads the colours apart.
+
+6
+00:01:10,017 --> 00:01:22,537
+The colour seen in each direction: the
+wavelengths arriving there, weighted by
+the light's spectrum and the eye's
+response. The mirror reflection stays
+white, and each order beside it is a
+rainbow.
+
+7
+00:01:24,083 --> 00:01:30,623
+And the surface that does it: a smooth,
+sinusoidal relief, far shallower than it
+is wide.
+
+8
+00:01:32,183 --> 00:01:50,283
+The checks. 155 orders were found in the
+computed field. Each one's direction
+agrees with the grating equation to 7
+percent of the simulation's angular
+resolution, and each one's share of the
+light agrees with scalar theory.
+
+9
+00:01:51,950 --> 00:02:05,590
+Every run states its model and its limits.
+This is scalar wave optics of a thin
+surface. It is a simulation: nothing here
+has been manufactured or measured.
+

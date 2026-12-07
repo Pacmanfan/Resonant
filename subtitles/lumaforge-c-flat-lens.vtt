@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:14.230
+Flat Lens. A Fresnel zone plate is a flat
+pattern of rings that focuses light as a
+lens does. LumaForge propagates the light
+behind the plate and finds where it comes
+to a focus.
+
+2
+00:00:15.717 --> 00:00:35.517
+A lens focuses because every path from it
+to the focus takes the same time. A zone
+plate keeps only that idea. It is divided
+into rings where the path grows by half a
+wave, and every other ring is delayed, so
+that the light from all the rings arrives
+at the focus in step.
+
+3
+00:00:36.517 --> 00:00:43.977
+The settings: a plate of 40 zones,
+designed for a focal length of 50
+millimetres at 633 nanometres.
+
+4
+00:00:44.983 --> 00:00:59.063
+Run the demonstration. LumaForge
+propagates the transmitted field along the
+axis and through the focal region. This
+calculation takes some seconds, and it is
+shown for as long as it takes.
+
+5
+00:01:00.583 --> 00:01:12.223
+The plate's phase: rings that grow
+narrower towards the edge. The outermost
+one, 14.2 micrometres wide, is the finest
+feature a maker would have to produce.
+
+6
+00:01:13.250 --> 00:01:27.510
+The irradiance along the axis. The tall
+peak is the focus, 50.0 millimetres from
+the plate. The smaller peaks nearer the
+plate are real too: a binary plate is a
+lens of several orders at once.
+
+7
+00:01:29.083 --> 00:01:41.903
+The focal plane: one small, bright spot.
+Its first dark ring lies 17.3 micrometres
+from the centre, against 17.2 for a
+perfect lens of the same aperture.
+
+8
+00:01:43.483 --> 00:01:51.163
+And a slice through the focal region, on a
+logarithmic scale: the light converges to
+the focus and spreads out again behind it.
+
+9
+00:01:52.717 --> 00:02:06.237
+The checks. The brightest point on the
+axis lies at the design focal length, and
+the focal spot has the size of the Airy
+pattern. All 2 acceptance criteria are
+met.
+
+10
+00:02:07.917 --> 00:02:18.517
+The limits are stated with the run: scalar
+wave optics of a thin plate, lit by one
+wavelength. It is a simulation: no plate
+has been made or measured.
+

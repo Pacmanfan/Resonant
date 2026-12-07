@@ -1,0 +1,84 @@
+1
+00:00:00,350 --> 00:00:16,890
+Sculpted Light. A computed phase element
+turns a round laser beam into a chosen
+shape in the focal plane of a lens.
+LumaForge searches for the phase, and then
+judges it by an independent propagation.
+
+2
+00:00:18,383 --> 00:00:37,843
+No formula gives the phase that reshapes a
+beam: it has to be searched for. LumaForge
+starts from a phase suited to the shape
+and improves it with two algorithms in
+turn. The optimizer judges itself with a
+fast model, so its verdict is not trusted,
+and the finished element is propagated
+again by the engine.
+
+3
+00:00:39,283 --> 00:00:48,383
+The settings: a ring with a radius of 0.6
+millimetres, from a laser at 633
+nanometres, through a lens of 200
+millimetres.
+
+4
+00:00:49,383 --> 00:01:02,923
+Run the demonstration. LumaForge optimizes
+the phase, then propagates the finished
+element independently. Every number that
+follows comes from that propagation.
+
+5
+00:01:05,250 --> 00:01:10,030
+The light meeting the element: a round
+Gaussian beam, brightest in the middle.
+
+6
+00:01:11,050 --> 00:01:17,950
+The designed phase: rings like those of a
+cone, with finer structure that the
+optimizer added.
+
+7
+00:01:19,517 --> 00:01:24,197
+The light that was asked for in the focal
+plane: a ring.
+
+8
+00:01:25,783 --> 00:01:40,503
+And the calculated light, by independent
+propagation. It follows the request
+closely: the error inside the shape is 1.9
+percent, and 83 percent of the incident
+light lands in the shape.
+
+9
+00:01:42,083 --> 00:01:51,163
+The optimizer's own error, falling as the
+two algorithms work in turn. This is the
+fast model's account, not the validation.
+
+10
+00:01:52,183 --> 00:02:01,903
+Where the light went: most of it into the
+shape, and 14 percent beyond the output
+window. Every watt is accounted for.
+
+11
+00:02:03,450 --> 00:02:16,930
+The checks. Enough light lands in the
+shape, the shape is followed closely, and
+the design improved on its starting phase,
+whose error was 8.4 times larger. All 4
+acceptance criteria are met.
+
+12
+00:02:18,617 --> 00:02:30,137
+The limits are stated with the run: a thin
+phase element in scalar wave optics, and
+an ideal lens. It is a simulation: no
+element has been made or measured.
+

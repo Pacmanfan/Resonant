@@ -1,0 +1,92 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:16.830
+Hidden Message. A microstructured element
+that looks like noise, until a laser
+shines through it and writes a message on
+a screen. LumaForge designs the relief,
+and then tests it by an independent
+propagation.
+
+2
+00:00:18.317 --> 00:00:33.637
+The element is a computer-generated
+hologram. The algorithm carries the light
+back and forth between the element and the
+screen, keeping the message's brightness
+on the screen and a phase-only relief at
+the element, until the relief's own light
+draws the message.
+
+3
+00:00:35.117 --> 00:00:43.637
+The settings: the text LUMA, a laser at
+633 nanometres, a lens of 300 millimetres,
+and a relief of 8 levels.
+
+4
+00:00:44.650 --> 00:00:55.910
+Run the demonstration. LumaForge designs
+the relief, then propagates the finished
+relief again, on its own, under the design
+condition and under two others.
+
+5
+00:00:59.050 --> 00:01:04.310
+The message asked for: the word, placed
+above the axis on the screen.
+
+6
+00:01:05.317 --> 00:01:15.077
+The element's phase. There is no message
+to be seen in it: the correlation of its
+pattern with the message is only 0.1
+percent.
+
+7
+00:01:16.650 --> 00:01:30.650
+The reconstruction, by independent
+propagation of the relief: the message
+appears. Its correlation with the message
+is 91 percent, and 77 percent of the
+incident light reaches it.
+
+8
+00:01:32.217 --> 00:01:47.477
+The same relief lit at 532 nanometres
+instead. The message shrinks with the
+wavelength, to 84.3 percent of its size,
+and the wrong phase depth leaves a spot of
+light on the axis.
+
+9
+00:01:48.483 --> 00:01:56.363
+And lit 0.1 degrees off the axis: the
+message moves with the light, by 0.53
+millimetres.
+
+10
+00:01:58.083 --> 00:02:07.883
+Where the light went: most of it into the
+message, the rest elsewhere on the screen
+or beyond its window. Every bit of it is
+accounted for.
+
+11
+00:02:09.583 --> 00:02:24.703
+The checks. The message appears, more than
+half the light reaches it, it scales with
+the wavelength and moves with the angle as
+theory says, and the element itself does
+not show it. All 6 acceptance criteria are
+met.
+
+12
+00:02:26.383 --> 00:02:40.643
+The limits are stated with the run. The
+message shows only in coherent light,
+under these conditions. It is a
+simulation: no element has been made or
+measured.
+

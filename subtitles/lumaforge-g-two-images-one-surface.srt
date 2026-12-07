@@ -1,0 +1,86 @@
+1
+00:00:00,350 --> 00:00:16,950
+Two Images, One Surface. One diffractive
+structure that shows one picture under one
+light, and a different picture under
+another. LumaForge designs a single relief
+for both, and simulates that same relief
+under each condition.
+
+2
+00:00:18,417 --> 00:00:34,817
+A thin element turns its pattern with the
+light that falls on it. So its far field
+can hold both pictures side by side, and
+each angle of the light brings its own
+picture to the centre. One relief is
+designed for both conditions at once.
+
+3
+00:00:36,317 --> 00:00:43,377
+The settings: two pictures, heart and
+arrow, for two lights 1.2 degrees apart,
+at 633 nanometres.
+
+4
+00:00:44,817 --> 00:00:59,617
+Run the demonstration. LumaForge designs
+one relief for both conditions, propagates
+it independently under each, and also
+designs each picture alone, to measure
+what sharing the surface costs.
+
+5
+00:01:01,150 --> 00:01:05,070
+The first picture asked for, for the light
+from one side.
+
+6
+00:01:06,083 --> 00:01:09,703
+And the second, for the light from the
+other side.
+
+7
+00:01:11,283 --> 00:01:16,043
+The element's phase: one surface, designed
+for both conditions.
+
+8
+00:01:17,617 --> 00:01:32,857
+The element lit from the first angle, by
+independent propagation. The first picture
+stands in the centre, and the other has
+moved off to the side. Its correlation
+with its own picture is 84 percent.
+
+9
+00:01:34,450 --> 00:01:44,350
+The same element lit from the second
+angle. Now the second picture is in the
+centre, with a correlation of 77 percent.
+
+10
+00:01:45,917 --> 00:02:00,517
+What sharing costs. With the shared
+element, 35 and 33 percent of the light
+reach the two pictures. An element
+designed for the first picture alone gives
+it 67 percent.
+
+11
+00:02:02,050 --> 00:02:14,830
+The checks. It is one structure, each
+condition shows its own picture, the two
+can be told apart, and the compromise is
+measured. All 6 acceptance criteria are
+met.
+
+12
+00:02:16,517 --> 00:02:30,077
+The limits are stated with the run: a thin
+element of few cells in coherent light, so
+the pictures are small and grainy, and
+sharing costs each of them light. It is a
+simulation: no element has been made or
+measured.
+

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:14.490
+Vortex Beam. A spiral phase plate gives a
+laser beam a phase that winds around its
+axis. LumaForge propagates the beam to a
+focus, and reads the winding off the
+computed light.
+
+2
+00:00:15.983 --> 00:00:35.323
+The plate's thickness climbs steadily
+around its centre, so the light leaves
+with a wavefront that turns like a helix.
+On the axis, the light from opposite sides
+arrives out of step and cancels. The beam
+keeps a dark core, and in the focal plane
+of a lens it becomes a bright ring.
+
+3
+00:00:36.350 --> 00:00:45.510
+The settings: a topological charge of 2,
+built as a staircase of 8 levels, for a
+laser at 633 nanometres and a lens of 200
+millimetres.
+
+4
+00:00:46.517 --> 00:00:55.437
+Run the demonstration. LumaForge passes a
+Gaussian beam through the plate and
+propagates it to the focal plane of the
+lens.
+
+5
+00:00:56.950 --> 00:01:05.210
+The plate's phase. It climbs around the
+centre in steps, once for every unit of
+charge.
+
+6
+00:01:06.783 --> 00:01:18.703
+The focal plane: a bright ring around a
+dark core. The ring's radius is 109
+micrometres, against 108 from an
+independent calculation.
+
+7
+00:01:19.717 --> 00:01:30.337
+The phase of the computed light in the
+focal plane. Follow it around the dark
+core: it winds 2 times, the charge the
+plate was designed for.
+
+8
+00:01:31.917 --> 00:01:37.297
+The same phase read around the bright ring
+and unwrapped: a straight ramp, 2.0 turns
+in all.
+
+9
+00:01:38.883 --> 00:01:47.743
+Where the light's charge goes. 97 percent
+of the light carries the designed charge,
+and the staircase sends the rest into
+other charges.
+
+10
+00:01:49.283 --> 00:02:02.783
+The checks. The phase winds the designed
+number of times, the core is dark, and the
+ring lies where theory puts it, with the
+profile theory gives it. All 4 acceptance
+criteria are met.
+
+11
+00:02:04.450 --> 00:02:15.110
+The limits are stated with the run: a thin
+plate in scalar wave optics, and an ideal
+lens. It is a simulation: no plate has
+been made or measured.
+

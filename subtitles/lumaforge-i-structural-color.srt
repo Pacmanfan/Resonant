@@ -1,0 +1,91 @@
+1
+00:00:00,350 --> 00:00:14,150
+Structural Color. Colour made by
+microscopic structure instead of pigment.
+LumaForge calculates the colour of a
+grating surface from its response at every
+wavelength, under several lights and
+viewing angles.
+
+2
+00:00:15,617 --> 00:00:38,937
+The surface is made of patches, each a
+grating with a period and a groove
+direction of its own, coated with metal.
+For every patch and every wavelength, the
+engine follows each diffraction order and
+finds how much light reaches the viewer.
+The colour is that spectrum weighed by the
+eye's response. It is never chosen from a
+palette.
+
+3
+00:00:40,450 --> 00:00:49,570
+The settings: sunlight arriving at 30
+degrees, a viewer at 0 degrees, and a main
+patch with a period of 1.2 micrometres,
+coated with aluminium.
+
+4
+00:00:50,583 --> 00:01:00,383
+Run the demonstration. LumaForge computes
+the spectral response of every patch, and
+the colour each one shows under each
+condition.
+
+5
+00:01:01,850 --> 00:01:15,410
+The surface as the viewer sees it. Each
+patch has a colour of its own, set by its
+period. The patches whose grooves point
+another way send their light elsewhere,
+and stay dark.
+
+6
+00:01:16,917 --> 00:01:21,517
+Seen from a few degrees to the side, the
+colours move from patch to patch.
+
+7
+00:01:23,183 --> 00:01:40,783
+The main patch seen from a sweep of
+angles, above a pigment printed to match
+it. The structure runs through the
+spectrum, goes dark, and flashes at the
+mirror angle. The pigment looks the same
+from everywhere. That is what tells
+structural colour from pigment.
+
+8
+00:01:42,417 --> 00:02:00,057
+Behind every colour is a computed
+spectrum. This is the main patch's
+response at the design angles: a band of
+wavelengths. Weighted by the light's
+spectrum, what the viewer sees is centred
+at 589 nanometres.
+
+9
+00:02:01,783 --> 00:02:12,883
+A soap film, for comparison, coloured by
+the interference of its two faces. Its
+colour drifts gently with the angle, above
+a pigment that does not change.
+
+10
+00:02:14,550 --> 00:02:31,730
+The checks. The colour comes from the
+calculated spectrum and lies where the
+grating equation puts it. Its hue turns by
+179 degrees as the viewer moves, while the
+pigment's does not change. All 6
+acceptance criteria are met.
+
+11
+00:02:33,417 --> 00:02:45,857
+The limits are stated with the run: scalar
+efficiencies of an ideal grating, and
+colours as a screen can show them. It is a
+simulation: no surface has been made or
+measured.
+

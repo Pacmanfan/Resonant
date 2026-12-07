@@ -1,0 +1,91 @@
+1
+00:00:00,350 --> 00:00:17,810
+Holographic Portrait. A phase-only
+hologram whose light, travelling to a
+distant plane with no lens, forms a
+grayscale portrait. LumaForge computes the
+hologram, and reconstructs the picture
+from it by an independent propagation.
+
+2
+00:00:19,283 --> 00:00:37,983
+The algorithm carries the light back and
+forth between the element and the picture
+plane, keeping the picture's brightness in
+the plane and only the phase at the
+element. The finished element is then
+turned into pixels and propagated again,
+independently. That reconstruction is what
+is shown and measured.
+
+3
+00:00:39,417 --> 00:00:49,857
+The settings: the portrait, reconstructed
+1000 millimetres from the element at 633
+nanometres, by an element of 128 cells a
+side.
+
+4
+00:00:50,883 --> 00:01:03,703
+Run the demonstration. LumaForge computes
+the hologram, then propagates it to the
+picture plane, to other planes, at other
+wavelengths, and with a relief deeper or
+shallower than designed.
+
+5
+00:01:05,250 --> 00:01:10,630
+The picture asked for: a portrait drawn
+from fixed numbers, in shades of gray.
+
+6
+00:01:11,650 --> 00:01:20,290
+The hologram's phase. This is what would
+be made: a pattern of delays, with no
+picture to be seen in it.
+
+7
+00:01:21,883 --> 00:01:37,863
+The reconstruction, propagated
+independently from that phase. The
+portrait is there, with the grain of
+coherent light. Its correlation with the
+picture is 92 percent, and 85 percent of
+the light reaches it.
+
+8
+00:01:39,450 --> 00:01:48,070
+Reconstruction minus picture: red where
+the light is too bright, blue where it is
+too dim. The error is speckle, scattered
+over the face.
+
+9
+00:01:49,783 --> 00:01:59,843
+The same element propagated to other
+planes. The picture is truest at its
+design distance, and fades on either side
+of it.
+
+10
+00:02:01,417 --> 00:02:11,057
+Where the light went: most of it into the
+picture, a little elsewhere in the window,
+and 11 percent beyond it. All of it is
+accounted for.
+
+11
+00:02:12,783 --> 00:02:26,143
+The checks include a control: an element
+without the hologram, propagated the same
+way, has a correlation with the picture of
+only 4 percent. All 5 acceptance criteria
+are met.
+
+12
+00:02:27,817 --> 00:02:39,517
+The limits are stated with the run: a thin
+phase element in scalar wave optics, lit
+by one wavelength. It is a simulation: no
+hologram has been made or measured.
+

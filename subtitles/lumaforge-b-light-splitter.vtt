@@ -1,0 +1,76 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:15.930
+Light Splitter. A diffractive element
+divides one laser beam into a chosen set
+of equal beams. LumaForge computes the
+beams in the focal plane of a lens, and
+measures where they land and how much
+light each one carries.
+
+2
+00:00:17.417 --> 00:00:29.677
+A binary phase grating delays every other
+strip of the beam. With a delay of half a
+wave, the light that would go straight on
+cancels itself, and the beam leaves as a
+pair of first orders.
+
+3
+00:00:30.683 --> 00:00:44.403
+The settings: two output beams from a
+laser at 633 nanometres, a grating period
+of 160 micrometres, and a lens with a
+focal length of 100 millimetres.
+
+4
+00:00:45.417 --> 00:00:55.137
+Run the demonstration. LumaForge computes
+the field just behind the element, then
+the field in the focal plane of the lens,
+where each direction becomes a spot.
+
+5
+00:00:56.683 --> 00:01:07.803
+The element's phase: stripes that
+alternate between no delay and half a
+wave. Only the centre of the element is
+drawn, so that the stripes can be seen.
+
+6
+00:01:08.817 --> 00:01:12.557
+The light that meets it: one Gaussian
+laser beam.
+
+7
+00:01:14.150 --> 00:01:27.250
+The focal plane. The single beam has
+become two bright spots, one on each side
+of the axis, 0.40 millimetres from it. The
+fainter spots beyond them are higher
+orders.
+
+8
+00:01:28.250 --> 00:01:40.390
+The power in each beam, measured in the
+computed field. The two first orders carry
+81.1 percent of the light between them,
+and the direct beam between them is gone.
+
+9
+00:01:41.950 --> 00:01:55.790
+The checks. Each beam lies where the
+grating equation puts it, each one's share
+of the light agrees with scalar theory,
+and the beams are equal. All 3 acceptance
+criteria are met.
+
+10
+00:01:57.450 --> 00:02:09.730
+The model and its limits are stated with
+the run: scalar wave optics of a thin
+element and an ideal lens. It is a
+simulation: no element has been made or
+measured.
+
