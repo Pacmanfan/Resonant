@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261206-010",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:16-05:00",
+  "created_utc": "2026-12-06T16:52:16+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 7 \u2014 VERIFICATION AND COMPLETION\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 7 \u2014 Verification and completion\n\nComplete:\n- Regression tests.\n- Numerical validation.\n- Performance testing.\n- Documentation.\n- API verification.\n- Demo verification.\n- Video verification.\n\n---\n\nTest performance and numerical convergence.\n\nInclude regression tests for existing RESONANT capabilities.\n\n---\n\nMaintain working functionality throughout implementation.\n\nDo not leave the project in a state where a later phase invalidates earlier demonstrations.\n\n---\n\n# PART XIII \u2014 COMPLETION CRITERIA\n\n## 23. Definition of done\n\nThe initiative is complete when:\n\n1. A reusable computational optics engine is integrated into RESONANT.\n2. Refractive ray tracing works.\n3. Reflective ray tracing works.\n4. Optical materials are implemented.\n5. Source models are implemented.\n6. Target irradiance calculation works.\n7. Inverse optical design works for supported target types.\n8. All eight demonstration configurations exist.\n9. All eight demonstrations are independently executable.\n10. Demonstrations A, B, and C have validated inverse-design workflows.\n11. Demonstration D evaluates one shared geometry under multiple illumination conditions.\n12. Demonstration E models wavelength-dependent optical behavior.\n13. Demonstration F calculates multiple focal and illumination distributions.\n14. Demonstration G evaluates three-dimensional spatial optical distributions.\n15. Demonstration H calculates and evaluates beam-shaping distributions.\n16. The Optical Engineering workspace is operational.\n17. Protobuf operations support the implemented capabilities.\n18. GUI and automation use the same underlying services.\n19. Quantitative analysis is available.\n20. The flagship video is generated from real simulation output.\n21. Scientific documentation is complete.\n22. Automated tests pass.\n23. Existing functionality remains intact.\n24. All applicable project audit and completion gates pass.\n\nFor any capability that cannot be implemented to the required physical standard, document the limitation explicitly. Do not substitute a fake simulation merely to satisfy a demonstration checklist.\n\nRecord architectural decisions in appropriate ADRs.\n\nCreate the appropriate work items and verification evidence.\n\nFollow existing repository conventions for commits, pushes, and completion records.\n\n---\n\n# FINAL DESIGN PRINCIPLE\n\nThe eight demonstrations are not eight unrelated graphics experiments.\n\nThey are eight different tests of one underlying engineering philosophy:\n\n**Geometry can be deliberately engineered to control the behavior and spatial distribution of energy.**\n\nRESONANT should allow us to specify what light should do, calculate the geometry that makes it happen, simulate the result, and understand the physical limitations of the design.\n\nThe result should be a reusable computational optics capability, not a collection of impressive visual effects.\n\n**RESONANT \u2014 Engineering the Geometry of Light.**",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-7-verifi-req-chat-20261206-010.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "0d82ad2bb64311100c2f75e2a2b49cd8ccb9f4d48f06c714e432173dc3ce4f6a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 7",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 7",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 7"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Include regression tests for existing RESONANT capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable computational optics engine is integrated into RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Protobuf operations support the implemented capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For any capability that cannot be implemented to the required physical standard, document the limitation explicitly."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate work items and verification evidence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT should allow us to specify what light should do, calculate the geometry that makes it happen, simulate the result, and understand the physical limitations of the design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The result should be a reusable computational optics capability, not a collection of impressive visual effects."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The result should be a reusable computational optics capability, not a collection of impressive visual effects."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 20,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000307"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T09:50:04.651026+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000307",
+        "at": "2026-12-07T09:49:52.059837+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9e6359dac4aac1738c910966faf6df095db78b4a0d0f1a6aef93bd502c50186f",
+        "test_runs": [
+          "20261207T042010-1937270"
+        ]
+      }
+    ]
+  }
+}
