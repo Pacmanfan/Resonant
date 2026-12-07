@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261206-007",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:16-05:00",
+  "created_utc": "2026-12-06T16:52:16+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 5 \u2014 OPTICAL ENGINEERING WORKSPACE AND DEMO STUDIO\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 5 \u2014 GUI and Demo Studio\n\nIntegrate all eight demonstrations.\n\nImplement interactive scene editing and reproducible configurations.\n\n---\n\n# PART V \u2014 VISUALIZATION AND GUI\n\n## 14. Optical Engineering workspace\n\nIntegrate an Optical Engineering workspace into the existing RESONANT GUI.\n\nIt must provide:\n\n### Scene editor\n\n- Optical objects.\n- Light sources.\n- Target surfaces.\n- Ray bundles.\n- Materials.\n- Scene configuration.\n\n### Target editor\n\n- Text entry.\n- Image import.\n- SVG import.\n- Geometric target generation.\n- Intensity editing.\n- Multiple target conditions.\n- Spatial target definitions.\n\n### Optical design editor\n\n- Surface geometry.\n- Optical material.\n- Source configuration.\n- Target distance.\n- Target orientation.\n- Sampling resolution.\n\n### Solver controls\n\n- Start optimization.\n- Cancel optimization.\n- Configure iterations.\n- Configure resolution.\n- Display progress.\n- Show convergence.\n- Run forward validation.\n\n### Visualization modes\n\nProvide:\n1. Engineering view.\n2. Ray-path view.\n3. Surface geometry view.\n4. Irradiance heatmap.\n5. Volumetric view.\n6. Cinematic presentation view.\n\nThe GUI must operate through the existing application service architecture.\n\nDo not put optical physics calculations directly into GUI classes.\n\n---\n\n# PART VI \u2014 DEMO STUDIO INTEGRATION\n\n## 15. Create eight independent, reproducible demonstrations\n\nEach demonstration must be available as a separate Demo Studio entry.\n\nEach entry must contain:\n\n- Demo description.\n- Scientific objective.\n- Scene configuration.\n- Initial geometry.\n- Light-source configuration.\n- Target configuration.\n- Material configuration.\n- Simulation settings.\n- Expected outputs.\n- Analysis metrics.\n- Interactive controls.\n\nEach demonstration must be independently executable.\n\nUse reproducible configurations rather than hidden state or hardcoded results.\n\nAllow the user to restore the original demonstration configuration.\n\nWhere inverse optimization is required, preserve the ability to rerun it.\n\nCache results only when the cache can be reliably invalidated by configuration changes.\n\nThe same demonstration should be runnable through the GUI and supported automation/API pathways.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-5-optica-req-chat-20261206-007.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "465a3c3165399dab5d10daca9f878ed74e3b5b71734540228d66caab26248825",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 5",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 5",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 5"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate all eight demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interactive scene editing and reproducible configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate an Optical Engineering workspace into the existing RESONANT GUI."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must provide:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Start optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Cancel optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to restore the original demonstration configuration."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where inverse optimization is required, preserve the ability to rerun it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where inverse optimization is required, preserve the ability to rerun it."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 15,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000297"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T04:33:16.081142+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000297",
+        "at": "2026-12-07T04:33:10.491389+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1843d2bb1cf3e1dc117eea99381dc3900168ca04550d754fb61622be3b2c18c7",
+        "test_runs": [
+          "20261206T231812-436035"
+        ]
+      }
+    ]
+  }
+}
