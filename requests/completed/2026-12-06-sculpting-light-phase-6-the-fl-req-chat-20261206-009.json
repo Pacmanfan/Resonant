@@ -1,0 +1,154 @@
+{
+  "request_id": "REQ-CHAT-20261206-009",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:16-05:00",
+  "created_utc": "2026-12-06T16:52:16+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 6 \u2014 THE FLAGSHIP VIDEO\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 6 \u2014 Flagship video\n\nProduce the complete eight-demonstration presentation using actual simulation outputs.\n\n---\n\n# PART VII \u2014 MULTI-DEMONSTRATION VIDEO\n\n## 16. Produce the flagship video\n\nCreate one cohesive presentation:\n\n**SCULPTING LIGHT \u2014 Eight Optical Experiments in RESONANT**\n\nTarget specifications:\n- 1920 \u00d7 1080.\n- 16:9.\n- 30 FPS.\n- Approximately 3\u20134 minutes.\n- MP4/H.264.\n\nUse the actual RESONANT simulation output.\n\nDo not create fake optical effects by compositing words or images onto screens.\n\n### Storyboard\n\n**Opening \u2014 0:00\u20130:15**\n\nShow a transparent plate illuminated by light.\n\nThe word RESONANT forms on a projection surface.\n\nTitle:\n\nSCULPTING LIGHT\n\nSubtitle:\n\nEight Computational Optics Experiments\n\n**Experiment 1 \u2014 0:15\u20130:40**\n\nRefractive typography.\n\nShow inverse optimization, surface deformation, ray paths, and projected text.\n\n**Experiment 2 \u2014 0:40\u20131:05**\n\nGrayscale image projection.\n\nShow a portrait or logo forming through redistributed light.\n\n**Experiment 3 \u2014 1:05\u20131:30**\n\nReflective caustics.\n\nShow the reflective surface and projected pattern.\n\n**Experiment 4 \u2014 1:30\u20131:55**\n\nAngularly multiplexed optical images.\n\nMove the light source and show the same optical geometry producing different results.\n\n**Experiment 5 \u2014 1:55\u20132:20**\n\nChromatic caustics.\n\nShow different wavelengths and their resulting optical distributions.\n\n**Experiment 6 \u2014 2:20\u20132:45**\n\nMultiple focal points and illumination patterns.\n\nShow the optical element creating several distinct light distributions.\n\n**Experiment 7 \u2014 2:45\u20133:10**\n\nThree-dimensional caustics.\n\nShow spatial ray concentration and volumetric visualization.\n\n**Experiment 8 \u2014 3:10\u20133:35**\n\nPrecision beam shaping.\n\nShow a beam transformed into a uniform or custom illumination distribution.\n\n**Closing \u2014 3:35\u20133:50**\n\nShow all eight phenomena in a short montage.\n\nConclude:\n\nRESONANT\n\nEngineering the Geometry of Light.\n\n### Video requirements\n\nThe video must:\n- Use actual simulation data.\n- Use actual calculated optical geometry.\n- Include camera animations.\n- Include meaningful transitions.\n- Include concise engineering labels.\n- Display the intended target alongside calculated results where useful.\n- Distinguish forward simulation from inverse design.\n- Avoid unsupported claims about physical manufacturing.\n\nFor demonstrations that are not yet fully implemented, do not substitute a conceptual animation and present it as a completed simulation.\n\nA partially implemented demonstration must be clearly identified as such.\n\nThe video-generation process must be reproducible.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-6-the-fl-req-chat-20261206-009.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "6dba91e0263a604a2d052b6eeaf03afac99e0e4dab06aa8d5f40ddc191ae9991",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 6",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 6",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 6"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce the complete eight-demonstration presentation using actual simulation outputs."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create one cohesive presentation:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "FPS",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "30 FPS."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create fake optical effects by compositing words or images onto screens."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Show inverse optimization, surface deformation, ray paths, and projected text."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Show the optical element creating several distinct light distributions."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000304"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T08:39:11.227361+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000304",
+        "at": "2026-12-07T08:38:55.877790+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b42f34660f878d6f663e823e185306bef14715ba5183a7c4886c8c45874945b6",
+        "test_runs": [
+          "20261207T023314-1543184",
+          "20261207T032520-1711044"
+        ]
+      }
+    ]
+  }
+}
