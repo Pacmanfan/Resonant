@@ -1,0 +1,106 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-f-focal-patterns",
+ "name": "Optics F. Multiple Focal Points and Illumination Patterns",
+ "description": "A PMMA plate in a collimated beam designed for distributions that are not pictures: several focal points with their own powers, a grid of spots, a ring, a rectangle, a line and regions of different intensity; here the focal points, with each spot's power, size and position measured - every number calculated.",
+ "audience": "optical engineers working on illumination, laser processing and sensing",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show the same inverse design delivering engineered spot patterns, and measure each spot.",
+ "learningObjectives": [
+  "how a pattern of spots is specified: positions, powers and sizes",
+  "why the spots' measured powers follow the requested ratios",
+  "how other patterns (grid, ring, line, regions) are selected from the same configuration"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/f-focal-patterns.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "a collimated beam at 550 nm, 1 W",
+  "target": "The target is a set of focal points, each with a position, a power and a size. Other patterns are a selection away.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a PMMA plate 100 x 100 x 5 mm, its exit face the designed height field",
+  "a matte white screen 120 x 120 mm, 500 mm behind the plate"
+ ],
+ "materials": [
+  "PMMA (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-f-focal-patterns.json",
+ "expected": [
+  "the focal points as a target",
+  "the designed surface",
+  "the spots on the screen with their powers",
+  "the forward validation and the spot metrics",
+  "a cinematic presentation picture"
+ ],
+ "story": {
+  "problem": "Not every target is a picture. Here the light must gather into several spots, each with its own power, and the application measures every one.",
+  "configure": "A PMMA plate 100 x 100 x 5 mm, its exit face the designed height field; a collimated beam at 550 nm, 1 W; The target is a set of focal points, each with a position, a power and a size. Other patterns are a selection away..",
+  "calculate": "The design gathers the beam into the requested spots: transport, surface, then corrections checked by tracing.",
+  "meaning": "Show the same inverse design delivering engineered spot patterns, and measure each spot.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-f-focal-patterns.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the designed irradiance correlates with the requested spots",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "design-mask",
+   "description": "a large share of the light reaches the spots, against almost none with the flat plate",
+   "step": "design",
+   "pointer": "/metrics/improvement.maskPower/1",
+   "unit": "",
+   "min": 0.2,
+   "max": 1.0
+  }
+ ]
+}

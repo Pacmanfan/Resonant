@@ -1,0 +1,139 @@
+{
+ "datasets": [],
+ "demonstration": "demo-optics-e-chromatic-caustics",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "Optics E. Chromatic and Multispectral Caustics",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T03:21:48Z",
+  "mode": "unattended",
+  "profile": "demo-optics-e-chromatic-caustics",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "sequence": "demo-optics-e-chromatic-caustics",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T03:21:08Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "configure",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light E' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward simulation of 'Sculpting Light E' as it is finished: result R-7152f024-a7ef-42cc-8e56-27975d743e25.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-7152f024-a7ef-42cc-8e56-27975d743e25: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light E' finished: result R-e7712a45-5855-46f5-be29-bcb1af7331ad.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-1-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-e7712a45-5855-46f5-be29-bcb1af7331ad: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-2-presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-e7712a45-5855-46f5-be29-bcb1af7331ad: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-3-presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-e7712a45-5855-46f5-be29-bcb1af7331ad: chromatic study, case 'fused-silica': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-4-presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-e7712a45-5855-46f5-be29-bcb1af7331ad: chromatic study, case 'polycarbonate': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "analysis",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The analysis of the design R-e7712a45-5855-46f5-be29-bcb1af7331ad finished: result R-8b9d2e97-9f9e-4543-9373-1342f02e1491.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-e7712a45-5855-46f5-be29-bcb1af7331ad: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the design wavelength's picture correlates with the logo",
+   "id": "design-ncc",
+   "message": "0.978231 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9782306365574311
+  },
+  {
+   "description": "the white-light picture still correlates with the logo",
+   "id": "white-ncc",
+   "message": "0.979071 within [0.7, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9790706041950108
+  },
+  {
+   "description": "fused silica, of high Abbe number, spreads the colours less than 2 mm across the screen",
+   "id": "silica-colour",
+   "message": "0.00117331 m within [0, 0.002] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.001173307110532193
+  },
+  {
+   "description": "polycarbonate, of low Abbe number, spreads them more than 2 mm",
+   "id": "polycarbonate-colour",
+   "message": "0.0029299 m within [0.002, 0.02] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.0029299018797812187
+  }
+ ],
+ "version": 1
+}

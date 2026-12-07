@@ -232,6 +232,7 @@ TOOLS: Dict[str, ToolSpec] = {
     "start_optics_job": ToolSpec("OpticsService.StartOpticsJob", "execute"),
     "get_optics_result": ToolSpec("OpticsService.GetOpticsResult", "read"),
     "export_optics_result": ToolSpec("OpticsService.ExportOpticsResult", "files"),
+    "get_optics_view": ToolSpec("OpticsService.GetOpticsView", "read"),
     "describe_adaptive_systems": ToolSpec("AdaptiveSystemsService.DescribeAdaptiveSystems", "read"),
     "run_adaptive_study": ToolSpec("AdaptiveSystemsService.RunAdaptiveStudy", "read"),
     "list_adaptive_studies": ToolSpec("AdaptiveSystemsService.ListAdaptiveStudies", "read"),

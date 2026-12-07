@@ -43,6 +43,14 @@ Demo Studio help topic (`help/src/ui/demo-studio.md`).
 | U | A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | `docs/distributed/DEMO_U.md` |
 | V | The Living Wave Engine (`demo-v-living-wave-engine`) | `docs/demos/LIVING_WAVE_ENGINE.md` |
 | W | The Vibrational Matter Fabricator (`demo-w-vibrational-matter-fabricator`) | `docs/demos/VIBRATIONAL_MATTER_FABRICATOR_DEMO.md` |
+| Optics A | Refractive Typography (`demo-optics-a-refractive-typography`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics B | Grayscale Image Caustics (`demo-optics-b-grayscale-caustics`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics C | Reflective Caustic Sculpture (`demo-optics-c-reflective-caustics`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics D | Angularly Multiplexed Images (`demo-optics-d-angular-multiplexing`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics E | Chromatic and Multispectral Caustics (`demo-optics-e-chromatic-caustics`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics F | Multiple Focal Points and Illumination Patterns (`demo-optics-f-focal-patterns`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics G | Three-Dimensional Caustic Formation (`demo-optics-g-volumetric-caustics`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics H | Precision Beam Shaping (`demo-optics-h-beam-shaping`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
 
 ## Running them
 

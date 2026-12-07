@@ -1,6 +1,6 @@
 # Computational optics — Sculpting Light
 
-**Owner of:** `RES-COPT-001..032`
+**Owner of:** `RES-COPT-001..033`
 **Source:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt: eight computational optics demonstrations). Its phases, REQ-CHAT-20261206-002..010, extend this document.
 **Decisions:** ADR-000336
 **Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2); `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (several illuminations, wavelength-dependent optics and demonstrations D–E, phase 3); `docs/optics/SPATIAL_AND_BEAM_SHAPING.md` (distributions without pictures, energy in volumes, spatial targets, beam metrics, sensitivity and demonstrations F–H, phase 4)
@@ -111,9 +111,18 @@ The existing demonstrations A–W keep their letters. Each optics demonstration:
 - runs on its own;
 - can be restored to its original configuration;
 - can be run again, including its inverse design;
-- runs through the GUI and the automation interface by the same service.
+- runs through the GUI and the automation interface by the same service;
+- checks its numbers against stated ranges (its profile's `verification`), and keeps a preview
+  of the result it shows.
 
-*Verification:* tests from REQ-CHAT-20261206-007.
+They are named "Optics A. ..." to "Optics H. ...". Their run kinds (`optics.scene`,
+`optics.design`, `optics.forward`, `optics.analysis`, `optics.view`) drive the Optical
+Engineering workspace's own buttons (RES-COPT-033). The capability `computational-optics` of
+the coverage registry counts them as evidence.
+
+*Verification:* `DemoStudioTest.*` (every bundled demonstration run end to end with its
+checks); `OpticsPanelTest.*`; `OpticsService.ASceneReplacedByAnEditedDocumentKeepsItsOrigin`
+(REQ-CHAT-20261206-007, `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md`).
 
 ### RES-COPT-009 — Manufacturing is out of scope
 
@@ -545,7 +554,7 @@ offer it at their levels:
 
 | Level | Tools |
 |---|---|
-| read | the catalog, scenes, evaluation, results |
+| read | the catalog, scenes, evaluation, results, the workspace's views (`GetOpticsView`) |
 | modify | storing and editing scenes |
 | execute | jobs |
 | files | export |
@@ -554,6 +563,82 @@ Documents and results travel as `google.protobuf.Struct` in the engine's own JSO
 member's value as `google.protobuf.Value`. Progress and cancellation go through `JobService`. A
 call without the permission it needs is refused.
 
+There are eleven RPCs and eleven MCP tools.
+
 *Verification:* `python/tests/test_optics_api.py` (against the headless host);
 `AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`; the schema and documentation
 checks (REQ-CHAT-20261206-006).
+
+### RES-COPT-033 — The Optical Engineering workspace
+
+The application's Optical Engineering workspace (a panel, `app/OpticsPanel`, with
+`app/OpticsController`) works through `OpticsService` only. It computes no optics itself; what it
+shows, the service computed.
+
+- **Configurations.**
+  - Any of the eight Sculpting Light configurations, or any document, is kept in the project as
+    a named scene.
+  - Restoring a configuration keeps the example's original document again under its name. An
+    edited document kept under a name the project already keeps keeps that scene's origin, so a
+    configuration can be restored after any edit.
+  - Every change is one undoable step of the project.
+- **Scene editor.** The document's members (sources, the element or elements, the media and
+  materials, the target, the targets, the settings) are listed. Each one is edited as the
+  engine's own JSON and kept only when the engine accepts it.
+- **Target editor.** A target distribution is made from text, an image file, an SVG file, a
+  geometric pattern or shape, or the engine's own definition. Its intensity processing is set
+  (floor, gamma, inversion). One of several named targets is selected, and a design's conditions
+  and spatial targets are listed and edited.
+- **Design editor.** The parameters of a design document are edited by name:
+  - the surface geometry (the element's size and thickness, the surface's nodes);
+  - the optical material (the element's medium or coating, from the reference catalogue and the
+    project's optical materials);
+  - the source (kind, power, wavelength and angle of incidence);
+  - the target (its distance, orientation and size);
+  - the sampling (fidelity, rays, target cells, iterations, corrections).
+- **Solver controls.**
+  - A design, a forward validation, an analysis or a sensitivity sweep runs as a job, with its
+    progress, and it can be cancelled.
+  - A design's convergence (score, correlation and efficiency per corrected iteration, and the
+    transport solver's error per iteration) is plotted from its report.
+  - The metrics of the latest result are listed.
+- **Six visualization modes** of a result, built by `coupling/OpticsVisualization` from the
+  run's own scene, trace and design, and shown in the application's viewport:
+  - engineering (the layout to scale, the targets coloured by irradiance);
+  - ray paths (coloured by wavelength or power);
+  - surface geometry (the designed heights, exaggerated by a stated factor);
+  - irradiance heat map (on each target, and in two dimensions with axes);
+  - volumetric (energy density in the run's volumes);
+  - cinematic presentation (the light on the screen in the colour of the source's spectrum,
+    exposed and tone-mapped). The presentation is a display, not a measurement, and says so.
+
+  A design run is shown at its final trace, or at its initial one when asked. A multi-condition
+  design is shown under one of its conditions, and a chromatic study at its base case or one of
+  its variants. The view's summary says what it shows by id (`shows`). An irradiance view faces
+  its target from the side the light arrives from, with the target's up as the picture's up, so
+  a picture designed on the target reads as designed and not mirrored.
+- **Demonstrations.** Demo Studio's Optics A–H (RES-COPT-008) run through the panel's own
+  buttons, so what a demonstration does can be repeated by hand.
+- **The same views through the automation interface.** `GetOpticsView` returns a view's summary,
+  its picture and its datasets in the visualization engine's JSON form (RES-COPT-032).
+
+*Verification:* `OpticsVisualization.*`; `OpticsService.ASceneReplacedByAnEditedDocumentKeepsItsOrigin`;
+`OpticsPanelTest.*`; `python/tests/test_optics_api.py` (`GetOpticsView`) (REQ-CHAT-20261206-007,
+`docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md`).
+
+### RES-COPT-034 — The scientific foundations, stated
+
+`docs/optics/SCIENTIFIC_FOUNDATIONS.md` is the scientific reference of the domain. It covers
+geometric optics, ray tracing, reflection, refraction, the Fresnel equations, caustic
+formation, computational caustics, inverse optical design, optimal transport, irradiance
+reconstruction, chromatic dispersion, multi-condition optimization, three-dimensional ray
+distributions, beam shaping, numerical accuracy and the simulation's limitations. Each topic:
+- is labelled as established physics, a published method, Resonant-specific or exploratory;
+- states its assumptions and equations;
+- cites the scientific literature it rests on (books and papers that exist, with their DOIs
+  where they have one), and names the Resonant tests that check it.
+
+A Resonant algorithm is never presented as a published method, and a published method is
+cited where it is used.
+*Verification:* review; `scripts/doc_integrity.py`; every cited test exists
+(REQ-CHAT-20261206-008).

@@ -36,7 +36,9 @@ const std::vector<RunKind>& runKinds()
         {"metamaterial.focus", "metamaterial"}, {"metamaterial.compare", "metamaterial"}, {"metamaterial.difference", "metamaterial"},
         {"fpcm.evaluate", "fpcm"},              {"distributed.evaluate", "distributed"},
         {"matter.analyze", "matter"},           {"matter.view", "matter"},            {"matter.visualize", "matter"},
-        {"matter.manufacturability", "matter"}, {"matter.compare", "matter"},         {"matter.evaluate", "matter"}};
+        {"matter.manufacturability", "matter"}, {"matter.compare", "matter"},         {"matter.evaluate", "matter"},
+        {"optics.scene", "optics"},             {"optics.design", "optics"},          {"optics.forward", "optics"},
+        {"optics.analysis", "optics"},          {"optics.view", "optics"}};
     return kinds;
 }
 

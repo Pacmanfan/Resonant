@@ -1,0 +1,155 @@
+{
+ "datasets": [],
+ "demonstration": "demo-optics-h-beam-shaping",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "Optics H. Precision Beam Shaping",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T03:22:11Z",
+  "mode": "unattended",
+  "profile": "demo-optics-h-beam-shaping",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "sequence": "demo-optics-h-beam-shaping",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T03:22:04Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "configure",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light H' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward simulation of 'Sculpting Light H' as it is finished: result R-504956ff-9a3a-4351-8451-e83d9d2cdb91.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-504956ff-9a3a-4351-8451-e83d9d2cdb91: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light H' finished: result R-7dd989b6-facd-4ce0-84c0-9bd908bcce32.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-1-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-7dd989b6-facd-4ce0-84c0-9bd908bcce32: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-2-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-7dd989b6-facd-4ce0-84c0-9bd908bcce32: caustic design: the trace before the design (the element as given)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-3-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-7dd989b6-facd-4ce0-84c0-9bd908bcce32: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward validation of the design R-7dd989b6-facd-4ce0-84c0-9bd908bcce32 finished: result R-479855d6-93e4-4af6-9a5f-5ba52d5b75f5.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validated-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-479855d6-93e4-4af6-9a5f-5ba52d5b75f5: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "analysis",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The analysis of the design R-7dd989b6-facd-4ce0-84c0-9bd908bcce32 finished: result R-ca6ca9ed-a3b8-4734-8435-3902015c3207.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-7dd989b6-facd-4ce0-84c0-9bd908bcce32: caustic design: the trace before the design (the element as given)",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the shaped beam correlates with the uniform rectangle",
+   "id": "design-ncc",
+   "message": "0.998645 within [0.9, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9986448762018516
+  },
+  {
+   "description": "the shaped beam matches the rectangle better than the unmodified beam",
+   "id": "design-gain",
+   "message": "0.49477 within [-1, 0.8]",
+   "passed": true,
+   "unit": "",
+   "value": 0.494770073284632
+  },
+  {
+   "description": "the shaped rectangle is uniform",
+   "id": "uniformity",
+   "message": "0.965694 within [0.9, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9656937119121727
+  },
+  {
+   "description": "the unmodified Gaussian beam is not",
+   "id": "uniformity-before",
+   "message": "0 within [0, 0.5]",
+   "passed": true,
+   "unit": "",
+   "value": 0.0
+  },
+  {
+   "description": "most of the beam's power lands in the rectangle",
+   "id": "efficiency",
+   "message": "0.906928 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9069278904141567
+  }
+ ],
+ "version": 1
+}

@@ -19,7 +19,7 @@ Every demonstration is narrated and follows `DEMO_STANDARD.md`: it is walked liv
 recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standard-tour`
 (`--run-tour standard-tour`).
 
-**23 demonstrations**, 23 with a preview image.
+**31 demonstrations**, 31 with a preview image.
 
 | Preview | Demonstration | Status | Domain | Minutes | Steps | Calculations |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,14 @@ recorded with `--run-demo <id> --demo-video`, and is a stop of the tour `standar
 | ![M. The Energy Ledger](../../demos/assets/demo-m-energy-ledger/thumbnail.png) | M. The Energy Ledger (`demo-m-energy-ledger`) | available | cross-domain | 5 | 26 | accounting.run, accounting.scene, accounting.flow |
 | ![N. The Resonant Pendulum](../../demos/assets/demo-n-resonant-pendulum/thumbnail.png) | N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | 4 | 22 | resonant-pendulum |
 | ![O. The Resonant Energy Harvester](../../demos/assets/demo-o-energy-harvester/thumbnail.png) | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | 5 | 42 | harvester.analysis, harvester.scene, harvester.compare, harvester.check, optimization, harvester.study |
+| ![Optics A. Refractive Typography](../../demos/assets/demo-optics-a-refractive-typography/thumbnail.png) | Optics A. Refractive Typography (`demo-optics-a-refractive-typography`) | available | optical | 4 | 19 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
+| ![Optics B. Grayscale Image Caustics](../../demos/assets/demo-optics-b-grayscale-caustics/thumbnail.png) | Optics B. Grayscale Image Caustics (`demo-optics-b-grayscale-caustics`) | available | optical | 4 | 18 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
+| ![Optics C. Reflective Caustic Sculpture](../../demos/assets/demo-optics-c-reflective-caustics/thumbnail.png) | Optics C. Reflective Caustic Sculpture (`demo-optics-c-reflective-caustics`) | available | optical | 4 | 19 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
+| ![Optics D. Angularly Multiplexed Images](../../demos/assets/demo-optics-d-angular-multiplexing/thumbnail.png) | Optics D. Angularly Multiplexed Images (`demo-optics-d-angular-multiplexing`) | available | optical | 4 | 16 | optics.scene, optics.design, optics.view, optics.forward |
+| ![Optics E. Chromatic and Multispectral Caustics](../../demos/assets/demo-optics-e-chromatic-caustics/thumbnail.png) | Optics E. Chromatic and Multispectral Caustics (`demo-optics-e-chromatic-caustics`) | available | optical | 4 | 17 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
+| ![Optics F. Multiple Focal Points and Illumination Patterns](../../demos/assets/demo-optics-f-focal-patterns/thumbnail.png) | Optics F. Multiple Focal Points and Illumination Patterns (`demo-optics-f-focal-patterns`) | available | optical | 4 | 18 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
+| ![Optics G. Three-Dimensional Caustic Formation](../../demos/assets/demo-optics-g-volumetric-caustics/thumbnail.png) | Optics G. Three-Dimensional Caustic Formation (`demo-optics-g-volumetric-caustics`) | available | optical | 4 | 16 | optics.scene, optics.design, optics.view, optics.forward |
+| ![Optics H. Precision Beam Shaping](../../demos/assets/demo-optics-h-beam-shaping/thumbnail.png) | Optics H. Precision Beam Shaping (`demo-optics-h-beam-shaping`) | available | optical | 4 | 18 | optics.scene, optics.forward, optics.view, optics.design, optics.analysis |
 | ![P. The Adaptive Resonator](../../demos/assets/demo-p-adaptive-resonator/thumbnail.png) | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | 8 | 22 | adaptive.study |
 | ![Q. Matter That Reconfigures](../../demos/assets/demo-q-matter-that-reconfigures/thumbnail.png) | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | 7 | 28 | adaptive.study, programmable.study |
 | ![R. Computing With Waves](../../demos/assets/demo-r-computing-with-waves/thumbnail.png) | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | 9 | 40 | computing.request |
@@ -480,6 +488,238 @@ From incident sound to useful electrical power: REH-1's energy source, its conve
   - Exported video: none kept in the repository; `--demo-video` writes `demo-o-energy-harvester.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
   - Scientific result summary: `demos/assets/demo-o-energy-harvester/results.json` from a run on 2026-12-06 (application 0.1.0, profile version 3); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
 - **Steps:** open → layout → source → source-shot → conventional → open-wall → open-neck → open-cavity → open-piezo → open-substrate → conventional-camera → conventional-scene → conventional-shot → engineered-camera → engineered → engineered-compare → engineered-shot → architected → architected-camera → architected-scene → architected-compare → architected-shot → mode → mode-camera → mode-scene → mode-shot → piezo → piezo-shot → load → load-shot → ledger → ledger-check → ledger-shot → keep-baseline → optimize-problem → optimize → promote → optimize-compare → optimize-shot → study → conclusion → conclusion-shot
+
+## Optics A. Refractive Typography
+
+[![Optics A. Refractive Typography: the application after step view-4-irradiance](../../demos/assets/demo-optics-a-refractive-typography/thumbnail.png)](../../demos/assets/demo-optics-a-refractive-typography/preview.png)
+
+A clear PMMA plate in sunlight whose surface is computed so that the light it refracts writes the word RESONANT on a screen half a metre away: the configuration, the inverse design (optimal transport, surface integration, forward-validated corrections), the independent forward validation and the six views - every number calculated.
+
+- **Scientific objective:** Show that a smooth refractive surface can be computed so that ordinary light forms legible text, and that the result is checked by tracing the designed element again.
+- **Duration:** about 4 minutes, 19 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-a-refractive-typography/preview.png`, captured after step `view-4-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-a-refractive-typography`; as a narrated video: `resonant --run-demo demo-optics-a-refractive-typography --demo-video --demo-output <folder>`; in the tour `standard-tour` (`resonant --run-tour standard-tour`)
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Can a clear plate of plastic write a word in sunlight? In this demonstration the application computes the shape that does it, then checks it by tracing the light again.
+- **Calculated:** Now the inverse design: an optimal-transport map from the light arriving to the word, a surface whose slopes realise it, then corrections checked by tracing.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the designed irradiance correlates with the word far better than the flat plate's; the flat plate's patch does not resemble the word
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 12 calculating steps recorded; design-ncc 0.900231 within [0.8, 1] (passed); design-flat 0.211061 within [-1, 0.5] (passed). Summary: `demos/assets/demo-optics-a-refractive-typography/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-a-refractive-typography/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-a-refractive-typography/preview.png` (960 x 1019); captured from the application's window after step `view-4-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-a-refractive-typography.json`; every run records the camera's poses in its reproduction record
+  - Narration: 18 narrated steps (computed 11, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-a-refractive-typography.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 12 captions (computed 11, idealized 1); authored in `demos/sequences/demo-optics-a-refractive-typography.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-a-refractive-typography.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-a-refractive-typography/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-engineering → view-2-rays → view-3-surface → view-4-irradiance → validate → validated-view → analysis → presentation → closing
+
+## Optics B. Grayscale Image Caustics
+
+[![Optics B. Grayscale Image Caustics: the application after step view-2-irradiance](../../demos/assets/demo-optics-b-grayscale-caustics/thumbnail.png)](../../demos/assets/demo-optics-b-grayscale-caustics/preview.png)
+
+A PMMA plate whose computed surface turns sunlight into a continuous-tone portrait on a screen: the image as a target with its tones, the inverse design, the forward validation, and how closely the light reproduces the picture's shades - every number calculated.
+
+- **Scientific objective:** Show that a refractive surface can reproduce a continuous range of tones, not only light and dark, and measure how faithfully it does.
+- **Duration:** about 4 minutes, 18 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-b-grayscale-caustics/preview.png`, captured after step `view-2-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-b-grayscale-caustics`; as a narrated video: `resonant --run-demo demo-optics-b-grayscale-caustics --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Can light alone paint a portrait in shades of grey? Here the application computes a plate whose refraction does it, then measures how faithful the picture is.
+- **Calculated:** The inverse design moves the light gently across the screen: an optimal-transport map, its surface, then corrections checked by forward tracing.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the designed irradiance correlates with the portrait's tones; the portrait's structure is reproduced better than by the flat plate
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 11 calculating steps recorded; design-ncc 0.921646 within [0.8, 1] (passed); design-ssim 0.593887 within [0.3, 1] (passed). Summary: `demos/assets/demo-optics-b-grayscale-caustics/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-b-grayscale-caustics/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-b-grayscale-caustics/preview.png` (960 x 1019); captured from the application's window after step `view-2-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-b-grayscale-caustics.json`; every run records the camera's poses in its reproduction record
+  - Narration: 17 narrated steps (computed 10, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-b-grayscale-caustics.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 11 captions (computed 10, idealized 1); authored in `demos/sequences/demo-optics-b-grayscale-caustics.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-b-grayscale-caustics.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-b-grayscale-caustics/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-surface → view-2-irradiance → view-3-rays → validate → validated-view → analysis → presentation → closing
+
+## Optics C. Reflective Caustic Sculpture
+
+[![Optics C. Reflective Caustic Sculpture: the application after step view-3-irradiance](../../demos/assets/demo-optics-c-reflective-caustics/thumbnail.png)](../../demos/assets/demo-optics-c-reflective-caustics/preview.png)
+
+A polished aluminium mirror whose computed relief reflects oblique sunlight into a word on a screen: the reflective inverse design, the mirror's surface, the reflected rays, the forward validation and the reflected energy with the coating's losses - every number calculated.
+
+- **Scientific objective:** Show the same inverse design working by reflection: a sculpted mirror, lit at an angle, forming a chosen picture.
+- **Duration:** about 4 minutes, 19 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-c-reflective-caustics/preview.png`, captured after step `view-3-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-c-reflective-caustics`; as a narrated video: `resonant --run-demo demo-optics-c-reflective-caustics --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** A mirror usually returns the sun as a bright patch. Can a sculpted mirror return a word instead? The application computes the relief, then checks it.
+- **Calculated:** The reflective design: the transport map, the mirror's slopes that realise it by reflection, and corrections checked by tracing.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the reflected irradiance correlates with the word
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 12 calculating steps recorded; design-ncc 0.936029 within [0.8, 1] (passed). Summary: `demos/assets/demo-optics-c-reflective-caustics/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-c-reflective-caustics/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-c-reflective-caustics/preview.png` (960 x 1019); captured from the application's window after step `view-3-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-c-reflective-caustics.json`; every run records the camera's poses in its reproduction record
+  - Narration: 18 narrated steps (computed 11, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-c-reflective-caustics.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 12 captions (computed 11, idealized 1); authored in `demos/sequences/demo-optics-c-reflective-caustics.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-c-reflective-caustics.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-c-reflective-caustics/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-rays → view-2-surface → view-3-irradiance → view-4-engineering → validate → validated-view → analysis → presentation → closing
+
+## Optics D. Angularly Multiplexed Images
+
+[![Optics D. Angularly Multiplexed Images: the application after step view-2-irradiance](../../demos/assets/demo-optics-d-angular-multiplexing/thumbnail.png)](../../demos/assets/demo-optics-d-angular-multiplexing/preview.png)
+
+One aluminium mirror designed for three positions of the sun an hour apart, each lighting a different picture on the same screen: the conditions, the joint design, the irradiance under each condition and the crosstalk between them - every number calculated.
+
+- **Scientific objective:** Show one surface designed for several illumination conditions at once, and measure how distinct the pictures stay.
+- **Duration:** about 4 minutes, 16 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.design, optics.view, optics.forward; declared physics optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-d-angular-multiplexing/preview.png`, captured after step `view-2-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-d-angular-multiplexing`; as a narrated video: `resonant --run-demo demo-optics-d-angular-multiplexing --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Can one mirror show different pictures as the sun moves? Here the application designs a single surface for three positions of the sun, then shows each.
+- **Calculated:** The joint design: the mirror's aperture is shared between the conditions, and each share is designed for its own sun and picture.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the middle position's picture correlates with its target; the earlier position's picture correlates with its target; the later position's picture correlates with its target
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 9 calculating steps recorded; middle-ncc 0.899153 within [0.6, 1] (passed); earlier-ncc 0.628363 within [0.4, 1] (passed); later-ncc 0.738397 within [0.4, 1] (passed). Summary: `demos/assets/demo-optics-d-angular-multiplexing/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-d-angular-multiplexing/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-d-angular-multiplexing/preview.png` (960 x 1019); captured from the application's window after step `view-2-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-d-angular-multiplexing.json`; every run records the camera's poses in its reproduction record
+  - Narration: 15 narrated steps (computed 8, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-d-angular-multiplexing.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 9 captions (computed 8, idealized 1); authored in `demos/sequences/demo-optics-d-angular-multiplexing.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-d-angular-multiplexing.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-d-angular-multiplexing/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → design → solver → view-1-irradiance → view-2-irradiance → view-3-irradiance → view-4-surface → validate → validated-view → presentation → closing
+
+## Optics E. Chromatic and Multispectral Caustics
+
+[![Optics E. Chromatic and Multispectral Caustics: the application after step view-2-presentation](../../demos/assets/demo-optics-e-chromatic-caustics/thumbnail.png)](../../demos/assets/demo-optics-e-chromatic-caustics/preview.png)
+
+A PMMA plate designed at one wavelength and traced across the visible spectrum: the colour fringes dispersion gives, the same design in other glasses, and the spectral picture computed from a blackbody sun - every number calculated.
+
+- **Scientific objective:** Show what dispersion does to a caustic: the design at one wavelength, its behaviour at others, and the colour of the result.
+- **Duration:** about 4 minutes, 17 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-e-chromatic-caustics/preview.png`, captured after step `view-2-presentation`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-e-chromatic-caustics`; as a narrated video: `resonant --run-demo demo-optics-e-chromatic-caustics --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Sunlight is not one colour. What happens to a caustic designed for green light when the whole spectrum passes through it? The application traces it.
+- **Calculated:** The design at one wavelength, then the chromatic study: the same surface traced at red, green and blue and as a white spectrum, and in other glasses.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the design wavelength's picture correlates with the logo; the white-light picture still correlates with the logo; fused silica, of high Abbe number, spreads the colours less than 2 mm across the screen; polycarbonate, of low Abbe number, spreads them more than 2 mm
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 10 calculating steps recorded; design-ncc 0.978231 within [0.8, 1] (passed); white-ncc 0.979071 within [0.7, 1] (passed); silica-colour 0.00117331 m within [0, 0.002] m (passed); polycarbonate-colour 0.0029299 m within [0.002, 0.02] m (passed). Summary: `demos/assets/demo-optics-e-chromatic-caustics/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-e-chromatic-caustics/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-e-chromatic-caustics/preview.png` (960 x 1019); captured from the application's window after step `view-2-presentation` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-e-chromatic-caustics.json`; every run records the camera's poses in its reproduction record
+  - Narration: 16 narrated steps (computed 9, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-e-chromatic-caustics.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 10 captions (computed 9, idealized 1); authored in `demos/sequences/demo-optics-e-chromatic-caustics.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-e-chromatic-caustics.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-e-chromatic-caustics/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-irradiance → view-2-presentation → view-3-presentation → view-4-presentation → analysis → presentation → closing
+
+## Optics F. Multiple Focal Points and Illumination Patterns
+
+[![Optics F. Multiple Focal Points and Illumination Patterns: the application after step view-1-irradiance](../../demos/assets/demo-optics-f-focal-patterns/thumbnail.png)](../../demos/assets/demo-optics-f-focal-patterns/preview.png)
+
+A PMMA plate in a collimated beam designed for distributions that are not pictures: several focal points with their own powers, a grid of spots, a ring, a rectangle, a line and regions of different intensity; here the focal points, with each spot's power, size and position measured - every number calculated.
+
+- **Scientific objective:** Show the same inverse design delivering engineered spot patterns, and measure each spot.
+- **Duration:** about 4 minutes, 18 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-f-focal-patterns/preview.png`, captured after step `view-1-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-f-focal-patterns`; as a narrated video: `resonant --run-demo demo-optics-f-focal-patterns --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Not every target is a picture. Here the light must gather into several spots, each with its own power, and the application measures every one.
+- **Calculated:** The design gathers the beam into the requested spots: transport, surface, then corrections checked by tracing.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the designed irradiance correlates with the requested spots; a large share of the light reaches the spots, against almost none with the flat plate
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 11 calculating steps recorded; design-ncc 0.983177 within [0.8, 1] (passed); design-mask 0.320455 within [0.2, 1] (passed). Summary: `demos/assets/demo-optics-f-focal-patterns/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-f-focal-patterns/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-f-focal-patterns/preview.png` (960 x 1019); captured from the application's window after step `view-1-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-f-focal-patterns.json`; every run records the camera's poses in its reproduction record
+  - Narration: 17 narrated steps (computed 10, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-f-focal-patterns.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 11 captions (computed 10, idealized 1); authored in `demos/sequences/demo-optics-f-focal-patterns.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-f-focal-patterns.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-f-focal-patterns/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-irradiance → view-2-rays → view-3-surface → validate → validated-view → analysis → presentation → closing
+
+## Optics G. Three-Dimensional Caustic Formation
+
+[![Optics G. Three-Dimensional Caustic Formation: the application after step view-1-volume](../../demos/assets/demo-optics-g-volumetric-caustics/thumbnail.png)](../../demos/assets/demo-optics-g-volumetric-caustics/preview.png)
+
+A PMMA plate that sends a collimated beam to places in space rather than onto one screen: focal points at three depths, a focal line along the axis, points on a helix and two planes at different depths, with the energy density in the volume and each target's concentration measured - every number calculated.
+
+- **Scientific objective:** Show light concentrated in three dimensions by one computed surface, with the energy in the volume traced.
+- **Duration:** about 4 minutes, 16 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.design, optics.view, optics.forward; declared physics optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-g-volumetric-caustics/preview.png`, captured after step `view-1-volume`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-g-volumetric-caustics`; as a narrated video: `resonant --run-demo demo-optics-g-volumetric-caustics --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** Can one plate place light at several depths at once, not just on a screen? The application designs it and traces the energy through the volume.
+- **Calculated:** The spatial design: the aperture is shared in tiles, each designed to send its light to one place in space, then traced in three dimensions.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** most of the light sent to the middle focal point arrives near it; the middle focus concentrates the light tens of times above the beam's own density; the nearer plane's distribution correlates with its target
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 9 calculating steps recorded; middle-share 0.81852 within [0.6, 1] (passed); middle-concentration 34.0891 within [10, 1000] (passed); near-plane 0.886223 within [0.6, 1] (passed). Summary: `demos/assets/demo-optics-g-volumetric-caustics/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-g-volumetric-caustics/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-g-volumetric-caustics/preview.png` (960 x 1019); captured from the application's window after step `view-1-volume` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-g-volumetric-caustics.json`; every run records the camera's poses in its reproduction record
+  - Narration: 15 narrated steps (computed 8, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-g-volumetric-caustics.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 9 captions (computed 8, idealized 1); authored in `demos/sequences/demo-optics-g-volumetric-caustics.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-g-volumetric-caustics.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-g-volumetric-caustics/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → design → solver → view-1-volume → view-2-rays → view-3-engineering → view-4-surface → validate → validated-view → presentation → closing
+
+## Optics H. Precision Beam Shaping
+
+[![Optics H. Precision Beam Shaping: the application after step view-1-irradiance](../../demos/assets/demo-optics-h-beam-shaping/thumbnail.png)](../../demos/assets/demo-optics-h-beam-shaping/preview.png)
+
+A fused-silica plate that turns a Gaussian laser beam into a uniform rectangle on a work plane: the beam before and after, the designed surface, the uniformity, edge steepness and efficiency measured against the unmodified beam - every number calculated.
+
+- **Scientific objective:** Show the inverse design as an engineering tool: a laser beam reshaped into a prescribed, uniform field, with the figures of merit that decide whether it is fit for use.
+- **Duration:** about 4 minutes, 18 steps; an unattended run is stopped after 600 s
+- **Required capabilities:** calculations optics.scene, optics.forward, optics.view, optics.design, optics.analysis; declared physics optics.analysis, optics.design, optics.forward, optics.scene, optics.view; the project `examples/optics/sculpting-light.resonant`; the optics workspace
+- **Preview image:** `demos/assets/demo-optics-h-beam-shaping/preview.png`, captured after step `view-1-irradiance`
+- **Visualization techniques:** results shown in their panels
+- **Execution:** Tools > Demo Studio, select it, **Run** (with *Presenter at the controls*, Next at each narrated step; *Run in presenter mode* for an audience); unattended: `resonant --run-demo demo-optics-h-beam-shaping`; as a narrated video: `resonant --run-demo demo-optics-h-beam-shaping --demo-video --demo-output <folder>`
+- **Limitations:** geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled; run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity; a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured; the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement
+- **Problem:** A laser beam is brightest at its centre and fades at its edges. Can one plate make it perfectly even over a rectangle? The application designs it and measures it.
+- **Calculated:** The beam-shaping design: the transport from the Gaussian profile to the rectangle, the surface, and corrections checked by tracing.
+- **Assumptions:** Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured.
+- **Checked in every run:** the shaped beam correlates with the uniform rectangle; the shaped beam matches the rectangle better than the unmodified beam; the shaped rectangle is uniform; the unmodified Gaussian beam is not; most of the beam's power lands in the rectangle
+- **Recorded run:** 2026-12-07, application 0.1.0, profile version 1: completed; 11 calculating steps recorded; design-ncc 0.998645 within [0.9, 1] (passed); design-gain 0.49477 within [-1, 0.8] (passed); uniformity 0.965694 within [0.9, 1] (passed); uniformity-before 0 within [0, 0.5] (passed); efficiency 0.906928 within [0.8, 1] (passed). Summary: `demos/assets/demo-optics-h-beam-shaping/results.json`
+- **Assets:**
+  - Thumbnail: `demos/assets/demo-optics-h-beam-shaping/thumbnail.png` (320 x 340); preview.png scaled to 320 pixels wide
+  - Preview image: `demos/assets/demo-optics-h-beam-shaping/preview.png` (960 x 1019); captured from the application's window after step `view-1-irradiance` of a run on 2026-12-07 (application 0.1.0, profile version 1)
+  - Screenshots: none; a step's `capture` writes one into the run folder
+  - Camera sequences: no camera step; authored in `demos/sequences/demo-optics-h-beam-shaping.json`; every run records the camera's poses in its reproduction record
+  - Narration: 17 narrated steps (computed 10, explanatory 6, idealized 1); authored in `demos/sequences/demo-optics-h-beam-shaping.json`; spoken by a synthesizer when one is installed (no recorded voice-over); each run manifest states the voice used
+  - Captions: 11 captions (computed 10, idealized 1); authored in `demos/sequences/demo-optics-h-beam-shaping.json`, each with the provenance of what it states; a narrated video's run writes `narration.srt` (SubRip subtitles on the video's clock)
+  - Exported video: none kept in the repository; `--demo-video` writes `demo-optics-h-beam-shaping.mp4` into the run folder (recording profile standard); computed by the recorded run: the run manifest holds the video's check, the reproduction record and the recording's diagnostics (VIDEO_PRODUCTION_GUIDE.md)
+  - Scientific result summary: `demos/assets/demo-optics-h-beam-shaping/results.json` from a run on 2026-12-07 (application 0.1.0, profile version 1); computed: the run manifest's verification results, the numbers its calculating steps recorded and its exports; every run writes `run-manifest.json`
+- **Steps:** open → layout → configure → scene → target → parameters → before → before-view → design → solver → view-1-irradiance → view-2-irradiance → view-3-surface → validate → validated-view → analysis → presentation → closing
 
 ## P. The Adaptive Resonator
 

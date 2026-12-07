@@ -1,0 +1,105 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-b-grayscale-caustics",
+ "name": "Optics B. Grayscale Image Caustics",
+ "description": "A PMMA plate whose computed surface turns sunlight into a continuous-tone portrait on a screen: the image as a target with its tones, the inverse design, the forward validation, and how closely the light reproduces the picture's shades - every number calculated.",
+ "audience": "optical engineers, artists and designers of caustic optics",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show that a refractive surface can reproduce a continuous range of tones, not only light and dark, and measure how faithfully it does.",
+ "learningObjectives": [
+  "how a grayscale picture becomes a distribution of relative irradiance with gamma and floor",
+  "why tones need the transport to move light gently rather than all at once",
+  "how correlation and structural similarity measure a reproduced picture"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/b-grayscale-caustics.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "sunlight at 550 nm, 1 W through the plate, along the plate's normal",
+  "target": "This time the target is a photograph's tones: every cell of the screen asks for its own share of the light, from dark to bright.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a PMMA plate 100 x 100 x 5 mm, its exit face the designed height field",
+  "a matte white screen 200 x 200 mm, 500 mm behind the plate"
+ ],
+ "materials": [
+  "PMMA (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-b-grayscale-caustics.json",
+ "expected": [
+  "the portrait as a target of relative irradiance",
+  "the designed surface and the portrait in light, with its correlation and structural similarity",
+  "the forward validation of the designed plate",
+  "a cinematic presentation picture of the computed portrait"
+ ],
+ "story": {
+  "problem": "Can light alone paint a portrait in shades of grey? Here the application computes a plate whose refraction does it, then measures how faithful the picture is.",
+  "configure": "A PMMA plate 100 x 100 x 5 mm, its exit face the designed height field; sunlight at 550 nm, 1 W through the plate, along the plate's normal; This time the target is a photograph's tones: every cell of the screen asks for its own share of the light, from dark to bright..",
+  "calculate": "The inverse design moves the light gently across the screen: an optimal-transport map, its surface, then corrections checked by forward tracing.",
+  "meaning": "Show that a refractive surface can reproduce a continuous range of tones, not only light and dark, and measure how faithfully it does.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-b-grayscale-caustics.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the designed irradiance correlates with the portrait's tones",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "design-ssim",
+   "description": "the portrait's structure is reproduced better than by the flat plate",
+   "step": "design",
+   "pointer": "/metrics/improvement.ssim/1",
+   "unit": "",
+   "min": 0.3,
+   "max": 1.0
+  }
+ ]
+}

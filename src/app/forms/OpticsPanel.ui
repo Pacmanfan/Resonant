@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>OpticsPanel</class>
+ <widget class="QWidget" name="OpticsPanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="topRow">
+     <item><widget class="QLabel" name="sceneLabel"><property name="text"><string>Scene</string></property></widget></item>
+     <item><widget class="QComboBox" name="sceneCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property><property name="toolTip"><string>The scenes and designs the project keeps: everything below edits and runs this one.</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="configurationTab">
+      <attribute name="title"><string>Configuration</string></attribute>
+      <layout class="QVBoxLayout" name="configurationLayout">
+       <item>
+        <layout class="QFormLayout" name="configurationForm">
+         <item row="0" column="0"><widget class="QLabel" name="exampleLabel"><property name="text"><string>Configuration</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="exampleCombo"><property name="toolTip"><string>The eight Sculpting Light configurations (examples/optics).</string></property></widget></item>
+         <item row="1" column="0"><widget class="QLabel" name="selectedLabel"><property name="text"><string>Target</string></property></widget></item>
+         <item row="1" column="1"><widget class="QComboBox" name="selectedCombo"><property name="toolTip"><string>One of the configuration's named targets, where it has several.</string></property></widget></item>
+         <item row="2" column="0"><widget class="QLabel" name="nameLabel"><property name="text"><string>Kept as</string></property></widget></item>
+         <item row="2" column="1"><widget class="QLineEdit" name="sceneNameEdit"><property name="toolTip"><string>The name the project keeps the scene under.</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="configurationButtons">
+         <item><widget class="QPushButton" name="keepButton"><property name="text"><string>Keep in the project</string></property><property name="toolTip"><string>Keeps the configuration as the engine reads it: one undoable step.</string></property></widget></item>
+         <item><widget class="QPushButton" name="restoreButton"><property name="text"><string>Restore the original</string></property><property name="toolTip"><string>Keeps the configuration's original document again under the scene's name: one undoable step.</string></property></widget></item>
+         <item><widget class="QPushButton" name="deleteButton"><property name="text"><string>Delete</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="exampleText"><property name="wordWrap"><bool>true</bool></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property></widget></item>
+       <item><spacer name="configurationSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="sceneTab">
+      <attribute name="title"><string>Scene</string></attribute>
+      <layout class="QVBoxLayout" name="sceneLayout">
+       <item>
+        <widget class="QTreeWidget" name="membersTree">
+         <property name="columnCount"><number>2</number></property>
+         <property name="toolTip"><string>The document's members: sources, element, media and materials, target, targets, settings.</string></property>
+         <column><property name="text"><string>Member</string></property></column>
+         <column><property name="text"><string>Summary</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="QPlainTextEdit" name="memberEdit"><property name="toolTip"><string>The selected member as the engine's own JSON; Apply keeps it when the engine accepts it.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="memberButtons">
+         <item><widget class="QPushButton" name="applyMemberButton"><property name="text"><string>Apply</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeMemberButton"><property name="text"><string>Remove</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTreeWidget" name="materialsTree">
+         <property name="columnCount"><number>3</number></property>
+         <property name="toolTip"><string>The optical materials a document can name: the reference catalogue and the project's materials with an optical model.</string></property>
+         <column><property name="text"><string>Material</string></property></column>
+         <column><property name="text"><string>Named as</string></property></column>
+         <column><property name="text"><string>From</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="targetTab">
+      <attribute name="title"><string>Target</string></attribute>
+      <layout class="QVBoxLayout" name="targetLayout">
+       <item>
+        <layout class="QFormLayout" name="targetForm">
+         <item row="0" column="0"><widget class="QLabel" name="targetChoiceLabel"><property name="text"><string>Edits</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="targetChoiceCombo"><property name="toolTip"><string>The distribution edited: the design's own, or one of its named targets.</string></property></widget></item>
+         <item row="1" column="0"><widget class="QLabel" name="targetKindLabel"><property name="text"><string>Made from</string></property></widget></item>
+         <item row="1" column="1"><widget class="QComboBox" name="targetKindCombo"/></item>
+         <item row="2" column="0"><widget class="QLabel" name="targetTextLabel"><property name="text"><string>Text</string></property></widget></item>
+         <item row="2" column="1"><widget class="QLineEdit" name="targetTextEdit"/></item>
+         <item row="3" column="0"><widget class="QLabel" name="targetFileLabel"><property name="text"><string>File</string></property></widget></item>
+         <item row="3" column="1">
+          <layout class="QHBoxLayout" name="targetFileRow">
+           <item><widget class="QLineEdit" name="targetFileEdit"><property name="toolTip"><string>An image (PNG, JPEG, BMP) or an SVG drawing.</string></property></widget></item>
+           <item><widget class="QPushButton" name="browseButton"><property name="text"><string>Browse...</string></property></widget></item>
+          </layout>
+         </item>
+         <item row="4" column="0"><widget class="QLabel" name="shapeLabel"><property name="text"><string>Pattern</string></property></widget></item>
+         <item row="4" column="1"><widget class="QComboBox" name="shapeCombo"><property name="toolTip"><string>A geometric target: its size is a fraction of the target.</string></property></widget></item>
+         <item row="5" column="0"><widget class="QLabel" name="shapeSizeLabel"><property name="text"><string>Pattern size</string></property></widget></item>
+         <item row="5" column="1"><widget class="QDoubleSpinBox" name="shapeSizeSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.05</double></property><property name="maximum"><double>1.0</double></property><property name="singleStep"><double>0.05</double></property><property name="value"><double>0.6</double></property></widget></item>
+         <item row="6" column="0"><widget class="QLabel" name="gridLabel"><property name="text"><string>Spots (rows x columns)</string></property></widget></item>
+         <item row="6" column="1">
+          <layout class="QHBoxLayout" name="gridRow">
+           <item><widget class="QSpinBox" name="gridRowsSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>12</number></property><property name="value"><number>3</number></property></widget></item>
+           <item><widget class="QSpinBox" name="gridColumnsSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>12</number></property><property name="value"><number>3</number></property></widget></item>
+          </layout>
+         </item>
+         <item row="7" column="0"><widget class="QLabel" name="gammaLabel"><property name="text"><string>Gamma</string></property></widget></item>
+         <item row="7" column="1"><widget class="QDoubleSpinBox" name="gammaSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>5.0</double></property><property name="singleStep"><double>0.1</double></property><property name="value"><double>1.0</double></property></widget></item>
+         <item row="8" column="0"><widget class="QLabel" name="floorLabel"><property name="text"><string>Floor (of the peak)</string></property></widget></item>
+         <item row="8" column="1"><widget class="QDoubleSpinBox" name="floorSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>0.5</double></property><property name="singleStep"><double>0.01</double></property><property name="value"><double>0.02</double></property></widget></item>
+         <item row="9" column="0"><widget class="QLabel" name="backgroundLabel"><property name="text"><string>Background (of the peak)</string></property></widget></item>
+         <item row="9" column="1"><widget class="QDoubleSpinBox" name="backgroundSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>0.5</double></property><property name="singleStep"><double>0.01</double></property></widget></item>
+         <item row="10" column="0"><widget class="QLabel" name="blurLabel"><property name="text"><string>Blur (cells)</string></property></widget></item>
+         <item row="10" column="1"><widget class="QDoubleSpinBox" name="blurSpin"><property name="decimals"><number>1</number></property><property name="maximum"><double>10.0</double></property><property name="singleStep"><double>0.5</double></property></widget></item>
+         <item row="11" column="1"><widget class="QCheckBox" name="invertCheck"><property name="text"><string>Invert (dark where the content is)</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPushButton" name="applyTargetButton"><property name="text"><string>Apply the target</string></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="partsTree">
+         <property name="columnCount"><number>2</number></property>
+         <property name="toolTip"><string>A design's conditions (the illumination and the target each one lights) and spatial targets; edited in the Scene tab.</string></property>
+         <column><property name="text"><string>Condition or spatial target</string></property></column>
+         <column><property name="text"><string>What</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="designTab">
+      <attribute name="title"><string>Design</string></attribute>
+      <layout class="QVBoxLayout" name="designLayout">
+       <item>
+        <widget class="QScrollArea" name="designScroll">
+         <property name="widgetResizable"><bool>true</bool></property>
+         <widget class="QWidget" name="designContents">
+          <layout class="QFormLayout" name="designForm">
+           <item row="0" column="0"><widget class="QLabel" name="materialLabel"><property name="text"><string>Optical material</string></property></widget></item>
+           <item row="0" column="1"><widget class="QComboBox" name="materialCombo"/></item>
+           <item row="1" column="0"><widget class="QLabel" name="elementSizeLabel"><property name="text"><string>Element (mm)</string></property></widget></item>
+           <item row="1" column="1">
+            <layout class="QHBoxLayout" name="elementSizeRow">
+             <item><widget class="QDoubleSpinBox" name="elementWidthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>2000</double></property><property name="suffix"><string> wide</string></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="elementHeightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>2000</double></property><property name="suffix"><string> high</string></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="elementThicknessSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>200</double></property><property name="suffix"><string> thick</string></property></widget></item>
+            </layout>
+           </item>
+           <item row="2" column="0"><widget class="QLabel" name="sourceKindLabel"><property name="text"><string>Source</string></property></widget></item>
+           <item row="2" column="1"><widget class="QComboBox" name="sourceKindCombo"/></item>
+           <item row="3" column="0"><widget class="QLabel" name="sourcePowerLabel"><property name="text"><string>Power (W)</string></property></widget></item>
+           <item row="3" column="1"><widget class="QDoubleSpinBox" name="sourcePowerSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>100000</double></property></widget></item>
+           <item row="4" column="0"><widget class="QLabel" name="wavelengthLabel"><property name="text"><string>Wavelength (nm)</string></property></widget></item>
+           <item row="4" column="1"><widget class="QDoubleSpinBox" name="wavelengthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>200</double></property><property name="maximum"><double>2500</double></property></widget></item>
+           <item row="5" column="0"><widget class="QLabel" name="sourceTiltLabel"><property name="text"><string>Angle of incidence (degrees)</string></property></widget></item>
+           <item row="5" column="1"><widget class="QDoubleSpinBox" name="sourceTiltSpin"><property name="decimals"><number>2</number></property><property name="maximum"><double>89.9</double></property></widget></item>
+           <item row="6" column="0"><widget class="QLabel" name="targetDistanceLabel"><property name="text"><string>Target distance (mm)</string></property></widget></item>
+           <item row="6" column="1"><widget class="QDoubleSpinBox" name="targetDistanceSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>100000</double></property></widget></item>
+           <item row="7" column="0"><widget class="QLabel" name="targetTiltLabel"><property name="text"><string>Target orientation (degrees from facing the element)</string></property></widget></item>
+           <item row="7" column="1"><widget class="QDoubleSpinBox" name="targetTiltSpin"><property name="decimals"><number>2</number></property><property name="maximum"><double>89.9</double></property></widget></item>
+           <item row="8" column="0"><widget class="QLabel" name="targetSizeLabel"><property name="text"><string>Target (mm)</string></property></widget></item>
+           <item row="8" column="1">
+            <layout class="QHBoxLayout" name="targetSizeRow">
+             <item><widget class="QDoubleSpinBox" name="targetWidthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> wide</string></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="targetHeightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> high</string></property></widget></item>
+            </layout>
+           </item>
+           <item row="9" column="0"><widget class="QLabel" name="fidelityLabel"><property name="text"><string>Fidelity</string></property></widget></item>
+           <item row="9" column="1"><widget class="QComboBox" name="fidelityCombo"/></item>
+           <item row="10" column="0"><widget class="QLabel" name="raysLabel"><property name="text"><string>Rays (0: the fidelity's)</string></property></widget></item>
+           <item row="10" column="1"><widget class="QSpinBox" name="raysSpin"><property name="maximum"><number>100000000</number></property><property name="singleStep"><number>10000</number></property></widget></item>
+           <item row="11" column="0"><widget class="QLabel" name="nodesLabel"><property name="text"><string>Surface nodes per side (0: the fidelity's)</string></property></widget></item>
+           <item row="11" column="1"><widget class="QSpinBox" name="nodesSpin"><property name="maximum"><number>2049</number></property></widget></item>
+           <item row="12" column="0"><widget class="QLabel" name="targetCellsLabel"><property name="text"><string>Target cells per side (0: the fidelity's)</string></property></widget></item>
+           <item row="12" column="1"><widget class="QSpinBox" name="targetCellsSpin"><property name="maximum"><number>2048</number></property></widget></item>
+           <item row="13" column="0"><widget class="QLabel" name="iterationsLabel"><property name="text"><string>Surface iterations</string></property></widget></item>
+           <item row="13" column="1"><widget class="QSpinBox" name="iterationsSpin"><property name="maximum"><number>200</number></property></widget></item>
+           <item row="14" column="0"><widget class="QLabel" name="correctionsLabel"><property name="text"><string>Forward-validated corrections</string></property></widget></item>
+           <item row="14" column="1"><widget class="QSpinBox" name="correctionsSpin"><property name="maximum"><number>20</number></property></widget></item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="designButtons">
+         <item><widget class="QPushButton" name="applyParametersButton"><property name="text"><string>Apply</string></property><property name="toolTip"><string>The changed parameters in the kept design: one undoable step, validated by the engine.</string></property></widget></item>
+         <item><widget class="QPushButton" name="resetParametersButton"><property name="text"><string>Read again</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="solverTab">
+      <attribute name="title"><string>Solver</string></attribute>
+      <layout class="QVBoxLayout" name="solverLayout">
+       <item>
+        <layout class="QHBoxLayout" name="runRow">
+         <item><widget class="QLabel" name="runFidelityLabel"><property name="text"><string>Run at</string></property></widget></item>
+         <item><widget class="QComboBox" name="runFidelityCombo"><property name="toolTip"><string>The fidelity of this run (the design's own, or an override).</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="operationButtons">
+         <item><widget class="QPushButton" name="designButton"><property name="text"><string>Start the design</string></property><property name="toolTip"><string>The inverse design as a job: transport, surface, forward-validated corrections.</string></property></widget></item>
+         <item><widget class="QPushButton" name="forwardButton"><property name="text"><string>Forward validation</string></property><property name="toolTip"><string>Traces the latest design's designed element again, independently; or the scene as it is.</string></property></widget></item>
+         <item><widget class="QPushButton" name="analysisButton"><property name="text"><string>Analyse</string></property><property name="toolTip"><string>Beam-shaping and spot metrics of the latest result.</string></property></widget></item>
+         <item><widget class="QPushButton" name="cancelButton"><property name="text"><string>Cancel</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="sensitivityRow">
+         <item><widget class="QComboBox" name="sensitivityParameterCombo"><property name="toolTip"><string>A parameter swept over the latest design.</string></property></widget></item>
+         <item><widget class="QLineEdit" name="sensitivityValuesEdit"><property name="toolTip"><string>The values, separated by commas, in the parameter's unit.</string></property></widget></item>
+         <item><widget class="QPushButton" name="sensitivityButton"><property name="text"><string>Sweep</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QProgressBar" name="progressBar"><property name="value"><number>0</number></property></widget></item>
+       <item><widget class="QLabel" name="phaseLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="PlotWidget" name="convergencePlot"><property name="minimumSize"><size><width>200</width><height>160</height></size></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="metricsTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>Metric</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="viewTab">
+      <attribute name="title"><string>View</string></attribute>
+      <layout class="QVBoxLayout" name="viewLayout">
+       <item>
+        <layout class="QFormLayout" name="viewForm">
+         <item row="0" column="0"><widget class="QLabel" name="viewLabel"><property name="text"><string>Mode</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="viewCombo"/></item>
+         <item row="1" column="0"><widget class="QLabel" name="caseLabel"><property name="text"><string>Trace</string></property></widget></item>
+         <item row="1" column="1"><widget class="QComboBox" name="caseCombo"/></item>
+         <item row="2" column="0"><widget class="QLabel" name="conditionLabel"><property name="text"><string>Condition or variant</string></property></widget></item>
+         <item row="2" column="1"><widget class="QComboBox" name="conditionCombo"/></item>
+         <item row="3" column="0"><widget class="QLabel" name="exaggerationLabel"><property name="text"><string>Surface exaggeration (0: automatic)</string></property></widget></item>
+         <item row="3" column="1"><widget class="QDoubleSpinBox" name="exaggerationSpin"><property name="maximum"><double>100000</double></property></widget></item>
+         <item row="4" column="0"><widget class="QLabel" name="exposureLabel"><property name="text"><string>Presentation exposure</string></property></widget></item>
+         <item row="4" column="1"><widget class="QDoubleSpinBox" name="exposureSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>20</double></property><property name="singleStep"><double>0.1</double></property><property name="value"><double>1.6</double></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="viewButtons">
+         <item><widget class="QPushButton" name="showViewButton"><property name="text"><string>Show</string></property></widget></item>
+         <item><widget class="QPushButton" name="exportButton"><property name="text"><string>Export...</string></property><property name="toolTip"><string>JSON, CSV maps and heights, the element as STL and OBJ, the engine's own outputs.</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QStackedWidget" name="imageStack">
+         <widget class="FieldImageWidget" name="heatmapWidget"/>
+         <widget class="QLabel" name="pictureLabel"><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>200</width><height>160</height></size></property></widget>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTreeWidget" name="viewSummaryTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>Quantity</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>PlotWidget</class><extends>QWidget</extends><header>PlotWidget.h</header><container>1</container></customwidget>
+  <customwidget><class>FieldImageWidget</class><extends>QWidget</extends><header>FieldImageWidget.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

@@ -9,6 +9,7 @@
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
 #include "FpcmPanel.h"
+#include "OpticsPanel.h"
 #include "DistributedPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
@@ -134,7 +135,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
         {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
-        {QStringLiteral("matter"), QStringLiteral("matterDock")},
+        {QStringLiteral("matter"), QStringLiteral("matterDock")},         {QStringLiteral("optics"), QStringLiteral("opticsDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -1790,6 +1791,11 @@ Status DemoController::doShow(const json& p)
                 return Status::failure("the architecture has no stack '" + str(p, "stack") + "'");
             if (!window_.matterPanel().showTab(tab))
                 return Status::failure("the Matter panel has no tab '" + tab.toStdString() + "' (Regions, Stack, Analyze, Manufacture, Explore, 3D View, Workspace, History, Compare)");
+        } else if (panel == QLatin1String("optics")) {
+            // The Optical Engineering workspace (REQ-CHAT-20261206-007).
+            if (!window_.opticsPanel().showTab(tab))
+                return Status::failure("the Optical Engineering workspace has no tab '" + tab.toStdString() +
+                                       "' (Configuration, Scene, Target, Design, Solver, View)");
         } else
             return Status::failure("the panel '" + panel.toStdString() + "' has no tabs to show");
     }
@@ -3977,6 +3983,29 @@ bool DemoController::beginRun(const json& p, QString& error)
     } else if (what.rfind("structure.", 0) == 0 || what.rfind("metamaterial.", 0) == 0) {
         // Engineered structures (REQ-CHAT-20261128-049): their own waits (a panel's study, a focusing experiment's job).
         return beginStructureStep(what, p, error);
+    } else if (what.rfind("optics.", 0) == 0) {
+        // Sculpting Light (REQ-CHAT-20261206-007, RES-COPT-033), through the Optical Engineering workspace as its own buttons
+        // run it: optics.scene keeps or restores a configuration and changes its parameters or a member (one undoable step
+        // each); optics.design, optics.forward and optics.analysis are OpticsService jobs, awaited with the panel's signal;
+        // optics.view shows one of the six views in the viewport. The outcome is the scene, the result's metrics or the
+        // view's quantities, every one computed by the service.
+        OpticsPanel& panel = window_.opticsPanel();
+        if (auto* dock = dockFor(window_, QStringLiteral("optics"))) {
+            dock->show();
+            dock->raise();
+        }
+        auto problem = std::make_shared<QString>();
+        awaitSignal(connect(&panel, &OpticsPanel::runFinished, this, [problem, seen](bool ok, const QString& message) {
+            if (!ok)
+                *problem = message;
+            seen();
+        }));
+        QString why;
+        started = panel.runDemoStep(what, p, &why);
+        if (!started)
+            error = QStringLiteral("the optical engineering step did not run: ") + why;
+        collect = [this, what] { return window_.opticsPanel().stepOutcome(what); };
+        failed = [problem] { return *problem; };
     } else if (what.rfind("matter.", 0) == 0) {
         // Architected matter (REQ-CHAT-20261128-050, Demo K): each operation runs within this call through the Matter panel.
         auto outcome = runMatter(what, p);

@@ -1,0 +1,106 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-a-refractive-typography",
+ "name": "Optics A. Refractive Typography",
+ "description": "A clear PMMA plate in sunlight whose surface is computed so that the light it refracts writes the word RESONANT on a screen half a metre away: the configuration, the inverse design (optimal transport, surface integration, forward-validated corrections), the independent forward validation and the six views - every number calculated.",
+ "audience": "optical engineers, designers of illumination and caustic optics",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show that a smooth refractive surface can be computed so that ordinary light forms legible text, and that the result is checked by tracing the designed element again.",
+ "learningObjectives": [
+  "why an unshaped plate gives a uniform patch and a shaped one redistributes the same light",
+  "how the target picture becomes a transport map and the map a surface",
+  "why a design is trusted only after an independent forward simulation of the designed element"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/a-refractive-typography.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "sunlight (the solar disc's angular size) at 550 nm, 1 W through the plate, along the plate's normal",
+  "target": "The target is the word RESONANT, drawn into a grid of relative irradiance: bright where the letters are, nearly dark around them.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a PMMA plate 100 x 100 x 5 mm, its exit face the designed height field",
+  "a matte white screen 300 x 300 mm, 500 mm behind the plate"
+ ],
+ "materials": [
+  "PMMA (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-a-refractive-typography.json",
+ "expected": [
+  "the unshaped plate's nearly uniform patch on the screen",
+  "the designed surface's height map and its sag",
+  "RESONANT in light on the screen, with its correlation and structural similarity to the target before and after the design",
+  "the forward validation's irradiance and the beam metrics",
+  "a cinematic presentation picture of the computed irradiance"
+ ],
+ "story": {
+  "problem": "Can a clear plate of plastic write a word in sunlight? In this demonstration the application computes the shape that does it, then checks it by tracing the light again.",
+  "configure": "A PMMA plate 100 x 100 x 5 mm, its exit face the designed height field; sunlight (the solar disc's angular size) at 550 nm, 1 W through the plate, along the plate's normal; The target is the word RESONANT, drawn into a grid of relative irradiance: bright where the letters are, nearly dark around them..",
+  "calculate": "Now the inverse design: an optimal-transport map from the light arriving to the word, a surface whose slopes realise it, then corrections checked by tracing.",
+  "meaning": "Show that a smooth refractive surface can be computed so that ordinary light forms legible text, and that the result is checked by tracing the designed element again.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-a-refractive-typography.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the designed irradiance correlates with the word far better than the flat plate's",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "design-flat",
+   "description": "the flat plate's patch does not resemble the word",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/0",
+   "unit": "",
+   "min": -1.0,
+   "max": 0.5
+  }
+ ]
+}

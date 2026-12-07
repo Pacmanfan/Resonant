@@ -995,6 +995,33 @@
    "demonstrations": [],
    "topicScreenshots": false,
    "notes": "bundled components exist in demos/components; no bundled demonstration uses one yet"
+  },
+  {
+   "id": "computational-optics",
+   "name": "Computational optics: geometric optics, inverse caustic design and the Optical Engineering workspace",
+   "domain": "optical",
+   "introduced": "new",
+   "helpTopic": "concepts.computational-optics",
+   "documentation": "docs/requirements/computational_optics.md",
+   "evidence": {
+    "runs": [
+     "optics.scene",
+     "optics.design",
+     "optics.forward",
+     "optics.analysis",
+     "optics.view"
+    ]
+   },
+   "demonstrations": [
+    "demo-optics-a-refractive-typography",
+    "demo-optics-b-grayscale-caustics",
+    "demo-optics-c-reflective-caustics",
+    "demo-optics-d-angular-multiplexing",
+    "demo-optics-e-chromatic-caustics",
+    "demo-optics-f-focal-patterns",
+    "demo-optics-g-volumetric-caustics",
+    "demo-optics-h-beam-shaping"
+   ]
   }
  ]
 }

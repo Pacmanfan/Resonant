@@ -7,9 +7,11 @@
 #include "services/Services.h"
 
 #include "coupling/OpticsOperations.h"
+#include "coupling/OpticsVisualization.h"
 #include "project/ProjectSerializer.h"
 #include "simulation/Job.h"
 
+#include <filesystem>
 #include <map>
 #include <mutex>
 #include <set>
@@ -84,6 +86,12 @@ Result<OpticsDocument> storedOf(const json& scenes, const std::string& name)
     OpticsDocument d;
     d.document = scenes[name]["document"];
     d.baseDirectory = scenes[name].value("baseDirectory", std::string());
+    // A scene kept from an example finds the example's files (its pictures, its drawings) where this installation
+    // keeps the examples: a project kept on another machine, or a bundled example project, names another folder or
+    // none (REQ-CHAT-20261206-007).
+    if (const std::string origin = scenes[name].value("origin", std::string());
+        origin.rfind("example:", 0) == 0 && (d.baseDirectory.empty() || !std::filesystem::is_directory(d.baseDirectory)))
+        d.baseDirectory = coupling::opticsExamplesDirectory();
     d.origin = "scene:" + name;
     auto kind = coupling::opticsDocumentKind(d.document);
     if (!kind)
@@ -243,7 +251,11 @@ Outcome<Mutation> OpticsService::setScene(const CallContext& c, const std::strin
         return invalid(d.message(), "document");
     if (auto v = coupling::validateOpticsDocument(d.value(), &s_.project().materials); !v)
         return invalid(v.message(), "document");
-    const OpticsDocument doc = d.take();
+    OpticsDocument doc = d.take();
+    // An inline document kept under a name the project already keeps is that scene edited (the workspace's design
+    // parameters are applied this way, as one step): the scene keeps its origin, so that its original can be restored.
+    if (const json kept = scenesOf(s_.project()); doc.origin == "document" && kept.contains(name))
+        doc.origin = kept[name].value("origin", doc.origin);
     return change(c, "OpticsService.SetOpticsScene", "Optics: keep '" + name + "'", [name, doc](Project& p) -> Outcome<bool> {
         json scenes = scenesOf(p);
         scenes[name] = {{"document", doc.document}, {"baseDirectory", doc.baseDirectory}, {"origin", doc.origin}};
@@ -378,6 +390,35 @@ Outcome<json> OpticsService::exportResult(const CallContext& c, const std::strin
     if (!files)
         return invalid(files.message(), "folder");
     return json{{"folder", folder}, {"files", files.value()}, {"engineOutputs", objects != nullptr}};
+}
+
+Outcome<std::shared_ptr<const coupling::OpticsView>> OpticsService::view(const CallContext& c, const std::string& resultId,
+                                                                         const std::string& which, const json& options)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    const ResultEntry* entry = s_.result(resultId);
+    if (!entry || entry->kind != kResultKind || !entry->document)
+        return notFound("there is no optics result '" + resultId + "'", "result", resultId);
+    const auto objects = kept(resultId);
+    if (!objects)
+        return invalid("the result '" + resultId + "' is no longer kept in full (the session keeps the latest " + std::to_string(kKeptRuns) +
+                           " runs): run it again to see it",
+                       "result_id");
+    const MaterialLibrary materials = s_.project().materials;
+    auto v = coupling::opticsView(*objects, which, options, &materials, "optics/" + resultId);
+    if (!v)
+        return invalid(v.message(), "view");
+    return std::shared_ptr<const coupling::OpticsView>(std::make_shared<coupling::OpticsView>(v.take()));
+}
+
+Outcome<json> OpticsService::viewJson(const CallContext& c, const std::string& resultId, const std::string& which, const json& options,
+                                      bool datasets)
+{
+    auto v = view(c, resultId, which, options);
+    if (!v)
+        return v.error();
+    return coupling::opticsViewJson(*v.value(), datasets);
 }
 
 }  // namespace resonant::services

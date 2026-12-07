@@ -1,0 +1,272 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-optics-a-refractive-typography",
+ "sequenceVersion": "1",
+ "name": "Optics A. Refractive Typography",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the Sculpting Light project: no optics in it yet",
+   "params": {
+    "path": "examples/optics/sculpting-light.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can a clear plate of plastic write a word in sunlight? In this demonstration the application computes the shape that does it, then checks it by tracing the light again."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Optical Engineering workspace",
+   "params": {
+    "panel": "optics",
+    "docks": [
+     "optics"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "configure",
+   "action": "run",
+   "description": "Keep configuration A in the project as 'Sculpting Light A'",
+   "params": {
+    "what": "optics.scene",
+    "example": "a-refractive-typography",
+    "name": "Sculpting Light A",
+    "tab": "Configuration"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "scene",
+   "action": "show",
+   "description": "The scene editor: the document's members as the engine reads them",
+   "params": {
+    "panel": "optics",
+    "tab": "Scene"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The scene as the engine reads it: the sun as a source, a PMMA plate, the air around it and a white screen behind it."
+  },
+  {
+   "id": "target",
+   "action": "show",
+   "description": "The target editor",
+   "params": {
+    "panel": "optics",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The target is the word RESONANT, drawn into a grid of relative irradiance: bright where the letters are, nearly dark around them."
+  },
+  {
+   "id": "parameters",
+   "action": "show",
+   "description": "The design editor: the design's parameters",
+   "params": {
+    "panel": "optics",
+    "tab": "Design"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The design's parameters: the plate's size and material, the source, the distance and orientation of the screen, and the sampling."
+  },
+  {
+   "id": "before",
+   "action": "run",
+   "description": "The element as given, traced: a forward simulation of the unshaped scene",
+   "params": {
+    "what": "optics.forward",
+    "of": "scene",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "First, the plate as it is: flat. The light passes through almost unchanged and lights a plain square on the screen, nothing more.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "before-view",
+   "action": "run",
+   "description": "The irradiance of the unshaped element",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The unshaped element's irradiance on the target: the starting point the design improves on.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "design",
+   "action": "run",
+   "description": "The inverse design as a job, at preview fidelity",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "Now the inverse design: an optimal-transport map from the light arriving to the word, a surface whose slopes realise it, then corrections checked by tracing.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "solver",
+   "action": "show",
+   "description": "The solver: progress, convergence and metrics",
+   "params": {
+    "panel": "optics",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The Solver tab follows the design: its progress, the convergence of each forward-validated correction, and the metrics of the result."
+  },
+  {
+   "id": "view-1-engineering",
+   "action": "run",
+   "description": "The engineering view",
+   "params": {
+    "what": "optics.view",
+    "view": "engineering"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The engineering view: the plate, the screen and the light that reaches it, with the energy ledger of the trace.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-2-rays",
+   "action": "run",
+   "description": "The ray paths",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The ray paths: each line is one traced ray, from the sun through the shaped plate to the screen.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-3-surface",
+   "action": "run",
+   "description": "The surface geometry",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The designed surface, exaggerated so that its relief is visible: the computed height field of the plate's exit face.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-4-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The irradiance on the screen: the word, formed by refraction alone.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validate",
+   "action": "run",
+   "description": "Forward validation: the designed element traced again on its own",
+   "params": {
+    "what": "optics.forward",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "An independent check: the designed plate is traced again on its own, with fresh rays, as any other scene would be.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validated-view",
+   "action": "run",
+   "description": "The forward validation's irradiance",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The forward validation's irradiance: the word survives an independent trace.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "analysis",
+   "action": "run",
+   "description": "The analysis of the design's beam",
+   "params": {
+    "what": "optics.analysis",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The analysis measures the beam on the screen: efficiency, uniformity of the lit letters, contrast and the light outside them.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "presentation",
+   "action": "run",
+   "description": "The cinematic presentation",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The cinematic presentation: the same computed irradiance, tone-mapped with a soft glow, as the eye would see it on a wall.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "closing",
+   "action": "show",
+   "description": "The View tab: every view of the result, and the Solver tab to run it again",
+   "params": {
+    "panel": "optics",
+    "tab": "View"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every view, every number and every picture came from this run. The configuration can be edited, designed again and restored to its original."
+  }
+ ]
+}

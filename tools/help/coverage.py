@@ -88,6 +88,12 @@ FEATURES = [
      "resonant_api (FieldProgrammableMaterialService)"),
     ("Coupled physics (the coupled energy-matter engine)", "concepts.coupled-physics", ["multiphysics/a-microwave-heated-slab.resonant"],
      ["demo-l-experiment-to-model"], "resonant_api (MultiphysicsService)"),
+    ("Computational optics (Sculpting Light)", "concepts.computational-optics",
+     ["optics/" + n + ".json" for n in ("a-refractive-typography", "b-grayscale-caustics", "c-reflective-caustics", "d-angular-multiplexing",
+                                        "e-chromatic-caustics", "f-focal-patterns", "g-volumetric-caustics", "h-beam-shaping")],
+     ["demo-optics-" + n for n in ("a-refractive-typography", "b-grayscale-caustics", "c-reflective-caustics", "d-angular-multiplexing",
+                                   "e-chromatic-caustics", "f-focal-patterns", "g-volumetric-caustics", "h-beam-shaping")],
+     "resonant_api (OpticsService)"),
     ("The Living Wave Engine", "acoustics.living-wave-engine", ["living_wave_engine/lwe-1.resonant"], ["demo-v-living-wave-engine"], "-"),
     ("The Electric Bell and energy conversion chains", "ui.electric-bell-panel", ["conversion/electric-bell.resonant"], ["demo-i-electric-bell"],
      "resonant_api (ElectricBellService)"),
@@ -96,6 +102,15 @@ FEATURES = [
     ("The visualization workspace and layers", "ui.visualization-workspace", ["visualization/linear-array-layers.vis.json"],
      ["demo-b-acoustic-focusing", "demo-j-energy-focusing-metamaterial"], "-"),
 ]
+
+
+def demo_letter(demo_id):
+    """A demonstration's short name: "B" for demo-b-acoustic-focusing, "Optics A" for
+    demo-optics-a-refractive-typography (a series: Sculpting Light)."""
+    parts = demo_id.split("-")
+    if len(parts) > 2 and parts[1] == "optics" and len(parts[2]) == 1:
+        return "Optics " + parts[2].upper()
+    return parts[1].upper()
 
 
 def demo_studio_problems(demos, text=None):
@@ -113,7 +128,7 @@ def demo_studio_problems(demos, text=None):
     rows = {}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| ") else []
-        if len(cells) >= 3 and re.match(r"^[A-Z]\. ", cells[0]):
+        if len(cells) >= 3 and re.match(r"^(?:Optics )?[A-Z]\. ", cells[0]):
             rows[cells[0].replace(" (partial)", "")] = (cells[0], cells[-1])
     for d in sorted(demos.values(), key=lambda p: p["id"]):
         row = rows.get(d["name"])
@@ -171,7 +186,7 @@ def generate(help_dir):
                 problems.append(f"{feature}: no Python module 'resonant.{module}'")
         shots = t["screenshots"] if t else []
         status = t["status"] if t else "missing"
-        demo_text = ", ".join(f"{d.split('-')[1].upper()}{' (partial)' if demos.get(d, {}).get('status') == 'partial' else ''}" for d in demo_ids) or "-"
+        demo_text = ", ".join(f"{demo_letter(d)}{' (partial)' if demos.get(d, {}).get('status') == 'partial' else ''}" for d in demo_ids) or "-"
         rows.append(f"| {feature} | `{topic_id}` | {status} | {', '.join(shots) or '-'} | {', '.join(examples) or '-'} | {demo_text} | {python} |")
         covered["topic"] += bool(t)
         covered["screenshot"] += bool(shots)

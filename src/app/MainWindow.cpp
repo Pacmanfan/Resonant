@@ -39,6 +39,8 @@
 #include "DistributedPanel.h"
 #include "FpcmController.h"
 #include "FpcmPanel.h"
+#include "OpticsController.h"
+#include "OpticsPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -218,6 +220,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectMatterFabricator();  // draws through the visualization workspace
     connectDistributed();
     connectFpcm();
+    connectOptics();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -823,6 +826,22 @@ void MainWindow::connectFpcm()
     ui_->fpcmPanel->setController(fpcm_);
     ui_->menuPanels->addAction(ui_->fpcmDock->toggleViewAction());
     tabifyDockWidget(ui_->distributedDock, ui_->fpcmDock);
+}
+
+OpticsPanel& MainWindow::opticsPanel()
+{
+    return *ui_->opticsPanel;
+}
+
+// The Optical Engineering workspace (REQ-CHAT-20261206-007, RES-COPT-033): Sculpting Light's scenes and designs
+// through OpticsService, its views drawn in the visualization workspace.
+void MainWindow::connectOptics()
+{
+    optics_ = new OpticsController(controller_, this);
+    optics_->setVisualization(visualization_);
+    ui_->opticsPanel->setController(optics_);
+    ui_->menuPanels->addAction(ui_->opticsDock->toggleViewAction());
+    tabifyDockWidget(ui_->fpcmDock, ui_->opticsDock);
 }
 
 void MainWindow::connectAccounting()

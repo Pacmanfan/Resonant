@@ -1,0 +1,123 @@
+{
+ "datasets": [],
+ "demonstration": "demo-optics-d-angular-multiplexing",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "Optics D. Angularly Multiplexed Images",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T03:21:07Z",
+  "mode": "unattended",
+  "profile": "demo-optics-d-angular-multiplexing",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "sequence": "demo-optics-d-angular-multiplexing",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T03:20:58Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "configure",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light D' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light D' finished: result R-9c7cb420-69fb-4e26-a641-8444a016c307.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-1-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-9c7cb420-69fb-4e26-a641-8444a016c307: multi-condition design under the condition 'earlier'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-2-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-9c7cb420-69fb-4e26-a641-8444a016c307: multi-condition design under the condition 'middle'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-3-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-9c7cb420-69fb-4e26-a641-8444a016c307: multi-condition design under the condition 'later'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-4-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-9c7cb420-69fb-4e26-a641-8444a016c307: multi-condition design under the condition 'later'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward validation of the design R-9c7cb420-69fb-4e26-a641-8444a016c307 under the condition 'later' finished: result R-391588ec-6ddc-469b-a36a-8a29cdd5b888.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validated-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-391588ec-6ddc-469b-a36a-8a29cdd5b888: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-391588ec-6ddc-469b-a36a-8a29cdd5b888: forward simulation",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the middle position's picture correlates with its target",
+   "id": "middle-ncc",
+   "message": "0.899153 within [0.6, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.8991529756944832
+  },
+  {
+   "description": "the earlier position's picture correlates with its target",
+   "id": "earlier-ncc",
+   "message": "0.628363 within [0.4, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.6283632962612637
+  },
+  {
+   "description": "the later position's picture correlates with its target",
+   "id": "later-ncc",
+   "message": "0.738397 within [0.4, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.7383965207237102
+  }
+ ],
+ "version": 1
+}

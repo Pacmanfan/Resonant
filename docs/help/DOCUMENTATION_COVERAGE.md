@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**49 features.** Help topic: 49/49. Illustrated with a screenshot: 32/49. Example project: 41/49. Demonstration: 36/49. Python API: 38/49.
-Help: 148 topics in 12 categories.
+**50 features.** Help topic: 50/50. Illustrated with a screenshot: 32/50. Example project: 42/50. Demonstration: 37/50. Python API: 39/50.
+Help: 150 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -55,6 +55,7 @@ Help: 148 topics in 12 categories.
 | Distributed physical systems | `concepts.distributed-systems` | available | distributed-network.png | distributed/cooperative-focusing.resonant, distributed/can-1.resonant | U | resonant_api (DistributedSystemService) |
 | Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant, fpcm/epewl-1.resonant | S | resonant_api (FieldProgrammableMaterialService) |
 | Coupled physics (the coupled energy-matter engine) | `concepts.coupled-physics` | experimental | - | multiphysics/a-microwave-heated-slab.resonant | L | resonant_api (MultiphysicsService) |
+| Computational optics (Sculpting Light) | `concepts.computational-optics` | available | - | optics/a-refractive-typography.json, optics/b-grayscale-caustics.json, optics/c-reflective-caustics.json, optics/d-angular-multiplexing.json, optics/e-chromatic-caustics.json, optics/f-focal-patterns.json, optics/g-volumetric-caustics.json, optics/h-beam-shaping.json | Optics A, Optics B, Optics C, Optics D, Optics E, Optics F, Optics G, Optics H | resonant_api (OpticsService) |
 | The Living Wave Engine | `acoustics.living-wave-engine` | available | living-wave-engine-focus.png | living_wave_engine/lwe-1.resonant | V | - |
 | The Electric Bell and energy conversion chains | `ui.electric-bell-panel` | available | - | conversion/electric-bell.resonant | I | resonant_api (ElectricBellService) |
 | The resonant energy harvester | `ui.energy-harvester-panel` | available | energy-harvester-scene.png | conversion/energy-harvester.resonant | O | resonant_api (EnergyHarvesterService) |
@@ -73,8 +74,8 @@ Their pages say what exists and what does not.
 
 ## Gaps
 
-Without a screenshot (17), documented in text and, where a demonstration exists,
-shown by it: Acoustic lenses, Acoustic waveguides and cavities, Acoustic full-wave (FDTD), Mechanical waves and transients, Transmission lines and waveguides, Electromagnetic full-wave (Yee), Functional structures, Resonance engineering, Multiscale materials and lineage, Dynamic material state, Topology optimization, Measurement correlation, Output safety, Python API, Field-programmable materials, Coupled physics (the coupled energy-matter engine), The Electric Bell and energy conversion chains.
+Without a screenshot (18), documented in text and, where a demonstration exists,
+shown by it: Acoustic lenses, Acoustic waveguides and cavities, Acoustic full-wave (FDTD), Mechanical waves and transients, Transmission lines and waveguides, Electromagnetic full-wave (Yee), Functional structures, Resonance engineering, Multiscale materials and lineage, Dynamic material state, Topology optimization, Measurement correlation, Output safety, Python API, Field-programmable materials, Coupled physics (the coupled energy-matter engine), Computational optics (Sculpting Light), The Electric Bell and energy conversion chains.
 
 Without a demonstration (13): Geometry, Acoustic full-wave (FDTD), Transmission lines and waveguides, Electromagnetic full-wave (Yee), Functional structures, Multiscale materials and lineage, Dynamic material state, Topology optimization, Experiments and acquisition, Output safety, Script editor, Workflow automation, Plugins. Live acquisition
 is never demonstrated: every bundled experiment drives outputs, which a demonstration never

@@ -1,0 +1,228 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-optics-d-angular-multiplexing",
+ "sequenceVersion": "1",
+ "name": "Optics D. Angularly Multiplexed Images",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the Sculpting Light project: no optics in it yet",
+   "params": {
+    "path": "examples/optics/sculpting-light.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can one mirror show different pictures as the sun moves? Here the application designs a single surface for three positions of the sun, then shows each."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Optical Engineering workspace",
+   "params": {
+    "panel": "optics",
+    "docks": [
+     "optics"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "configure",
+   "action": "run",
+   "description": "Keep configuration D in the project as 'Sculpting Light D'",
+   "params": {
+    "what": "optics.scene",
+    "example": "d-angular-multiplexing",
+    "name": "Sculpting Light D",
+    "tab": "Configuration"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "scene",
+   "action": "show",
+   "description": "The scene editor: the document's members as the engine reads them",
+   "params": {
+    "panel": "optics",
+    "tab": "Scene"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The document holds the mirror, the screen and three conditions: the same sun at three moments, each with its own picture."
+  },
+  {
+   "id": "target",
+   "action": "show",
+   "description": "The target editor",
+   "params": {
+    "panel": "optics",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each condition names its own target. The Target tab lists the conditions and what each one lights."
+  },
+  {
+   "id": "parameters",
+   "action": "show",
+   "description": "The design editor: the design's parameters",
+   "params": {
+    "panel": "optics",
+    "tab": "Design"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The design's parameters: the mirror, the screen, the sampling. The sources belong to the conditions, edited in the Scene tab."
+  },
+  {
+   "id": "design",
+   "action": "run",
+   "description": "The inverse design as a job, at preview fidelity",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The joint design: the mirror's aperture is shared between the conditions, and each share is designed for its own sun and picture.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "solver",
+   "action": "show",
+   "description": "The solver: progress, convergence and metrics",
+   "params": {
+    "panel": "optics",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The metrics now come per condition: each picture measured against its own target."
+  },
+  {
+   "id": "view-1-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map (condition earlier)",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "earlier"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The sun in its earlier position: the first picture appears on the screen.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-2-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map (condition middle)",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "middle"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The middle position: the same mirror, a different picture.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-3-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map (condition later)",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance",
+    "condition": "later"
+   },
+   "timeoutSeconds": 120,
+   "narration": "And the later position: the third picture, from the same unchanged surface.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-4-surface",
+   "action": "run",
+   "description": "The surface geometry",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The mirror's computed relief: three designs interleaved in one surface.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validate",
+   "action": "run",
+   "description": "Forward validation: the designed element traced again on its own",
+   "params": {
+    "what": "optics.forward",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "An independent forward trace of the designed mirror under the later sun.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validated-view",
+   "action": "run",
+   "description": "The forward validation's irradiance",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The validated picture under the later sun.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "presentation",
+   "action": "run",
+   "description": "The cinematic presentation",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The cinematic presentation of the picture under the later sun.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "closing",
+   "action": "show",
+   "description": "The View tab: every view of the result, and the Solver tab to run it again",
+   "params": {
+    "panel": "optics",
+    "tab": "View"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every view, every number and every picture came from this run. The configuration can be edited, designed again and restored to its original."
+  }
+ ]
+}

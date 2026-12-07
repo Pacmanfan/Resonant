@@ -1,0 +1,97 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-c-reflective-caustics",
+ "name": "Optics C. Reflective Caustic Sculpture",
+ "description": "A polished aluminium mirror whose computed relief reflects oblique sunlight into a word on a screen: the reflective inverse design, the mirror's surface, the reflected rays, the forward validation and the reflected energy with the coating's losses - every number calculated.",
+ "audience": "optical engineers, designers of reflective optics and architectural lighting",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show the same inverse design working by reflection: a sculpted mirror, lit at an angle, forming a chosen picture.",
+ "learningObjectives": [
+  "why a mirror needs only half the relief of a lens for the same deflection",
+  "how the angle of incidence enters the design through the plane of incidence",
+  "where the coating's reflectance loses light"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/c-reflective-caustics.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "sunlight at 550 nm, 1 W onto the mirror, 20 degrees from its normal",
+  "target": "The target is a word; the mirror must send each part of the reflected light to its place in the letters.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a polished aluminium mirror 100 x 100 mm, its face the designed height field",
+  "a matte white screen 300 x 300 mm, 500 mm along the specular direction"
+ ],
+ "materials": [
+  "aluminium coating (its reflectance from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-c-reflective-caustics.json",
+ "expected": [
+  "the flat mirror's reflected patch",
+  "the sculpted mirror's relief",
+  "the word in reflected light with its correlation and the coating's losses",
+  "the forward validation and the beam metrics",
+  "a cinematic presentation picture"
+ ],
+ "story": {
+  "problem": "A mirror usually returns the sun as a bright patch. Can a sculpted mirror return a word instead? The application computes the relief, then checks it.",
+  "configure": "A polished aluminium mirror 100 x 100 mm, its face the designed height field; sunlight at 550 nm, 1 W onto the mirror, 20 degrees from its normal; The target is a word; the mirror must send each part of the reflected light to its place in the letters..",
+  "calculate": "The reflective design: the transport map, the mirror's slopes that realise it by reflection, and corrections checked by tracing.",
+  "meaning": "Show the same inverse design working by reflection: a sculpted mirror, lit at an angle, forming a chosen picture.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-c-reflective-caustics.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the reflected irradiance correlates with the word",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-g-volumetric-caustics",
+ "name": "Optics G. Three-Dimensional Caustic Formation",
+ "description": "A PMMA plate that sends a collimated beam to places in space rather than onto one screen: focal points at three depths, a focal line along the axis, points on a helix and two planes at different depths, with the energy density in the volume and each target's concentration measured - every number calculated.",
+ "audience": "optical engineers and researchers in volumetric display and 3D light shaping",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show light concentrated in three dimensions by one computed surface, with the energy in the volume traced.",
+ "learningObjectives": [
+  "how an aperture can be shared between targets at different depths",
+  "why a focus is a region of concentrated energy density, not a point",
+  "how the volume's energy density is accumulated from the traced rays"
+ ],
+ "capabilities": [
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/g-volumetric-caustics.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "a collimated beam at 550 nm, 1 W",
+  "target": "The Target tab lists the spatial targets: each is a part of the design with its own position and share of the light.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a PMMA plate 100 x 100 x 5 mm, its exit face the designed height field",
+  "targets in space: points at 300, 450 and 600 mm, a focal line from 350 to 550 mm, five points on a helix and two planes at different depths"
+ ],
+ "materials": [
+  "PMMA (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-g-volumetric-caustics.json",
+ "expected": [
+  "the designed surface",
+  "the energy density in the volume behind the plate, with its peaks",
+  "the rays converging at several depths",
+  "each part's concentration and share of the light",
+  "a forward validation of the designed plate"
+ ],
+ "story": {
+  "problem": "Can one plate place light at several depths at once, not just on a screen? The application designs it and traces the energy through the volume.",
+  "configure": "A PMMA plate 100 x 100 x 5 mm, its exit face the designed height field; a collimated beam at 550 nm, 1 W; The Target tab lists the spatial targets: each is a part of the design with its own position and share of the light..",
+  "calculate": "The spatial design: the aperture is shared in tiles, each designed to send its light to one place in space, then traced in three dimensions.",
+  "meaning": "Show light concentrated in three dimensions by one computed surface, with the energy in the volume traced.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-g-volumetric-caustics.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "middle-share",
+   "description": "most of the light sent to the middle focal point arrives near it",
+   "step": "design",
+   "pointer": "/metrics/parts.middle.ofItsShare",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  },
+  {
+   "id": "middle-concentration",
+   "description": "the middle focus concentrates the light tens of times above the beam's own density",
+   "step": "design",
+   "pointer": "/metrics/parts.middle.peak.concentration",
+   "unit": "",
+   "min": 10.0,
+   "max": 1000.0
+  },
+  {
+   "id": "near-plane",
+   "description": "the nearer plane's distribution correlates with its target",
+   "step": "design",
+   "pointer": "/metrics/parts.near-plane.metrics.ncc",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  }
+ ]
+}

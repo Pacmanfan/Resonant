@@ -30,7 +30,11 @@ TEST(Examples, EveryExampleProjectLoads)
                    !project.extensions[extension].value("experiments", nlohmann::json::array()).empty();
         };
         const bool hasExperiments = holdsExperiments("experiments") || holdsExperiments("matterFabricator");
-        EXPECT_TRUE(project.scene.objectCount() > 0u || hasExperiments) << entry.path();
+        // Or optics scenes: examples/optics/sculpting-light.resonant keeps the eight configurations of the
+        // Optical Engineering workspace (REQ-CHAT-20261206-007).
+        const bool hasOpticsScenes = project.extensions.contains("optics") &&
+                                     !project.extensions["optics"].value("scenes", nlohmann::json::object()).empty();
+        EXPECT_TRUE(project.scene.objectCount() > 0u || hasExperiments || hasOpticsScenes) << entry.path();
         // Saving what was loaded reproduces the file's content.
         EXPECT_EQ(serializeProject(*loaded.value().project)["scene"],
                   nlohmann::json::parse(std::ifstream(entry.path()))["scene"])
