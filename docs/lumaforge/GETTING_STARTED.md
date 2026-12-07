@@ -5,7 +5,9 @@
 LumaForge opens on its home screen:
 
 - **Start a new design**: a blank design, with the defaults from Preferences.
-- **Open an example**: the example library. Opening one gives you your own copy.
+- **Open an example**: the example library. Opening one gives you your own copy, on its
+  result: the calculated design beside its target, ready to inspect and change
+  ([The example library](EXAMPLES.md)).
 - **Open a project**: a `.lumaforge` file, or a project folder.
 - **Learn how it works**: this guide.
 

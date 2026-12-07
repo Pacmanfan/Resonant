@@ -9,7 +9,7 @@
       "description": "A ready configuration to try the guided workflow: the word LUMA, sunlight, a flat screen 50 cm away and a clear PMMA plate. It holds no calculated design: it is a starting point, not a finished example.",
       "difficulty": "Beginner",
       "light": "Sunlight",
-      "opticalType": "Refractive (planned)",
+      "opticalType": "Refractive freeform",
       "learn": [
         "how the six steps fit together",
         "what each choice means",
@@ -24,7 +24,7 @@
       "id": "light-writes-a-word",
       "name": "Light Writes a Word",
       "category": "Refractive image projection",
-      "description": "A clear freeform optic that projects a bold word onto a flat screen. The flagship introduction: change the text and recalculate.",
+      "description": "A clear freeform optic that projects the bold word LUMA onto a flat screen 50 cm away in sunlight. The flagship introduction: change the text and calculate again.",
       "difficulty": "Beginner",
       "light": "Sunlight",
       "opticalType": "Refractive freeform",
@@ -34,18 +34,81 @@
         "forward simulation",
         "projection distance and image quality"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+      "thumbnail": "thumbnails/light-writes-a-word.png",
+      "folder": "light-writes-a-word",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "stage": 1,
+            "settings": {
+              "kind": "text",
+              "text": "LUMA",
+              "weight": "bold",
+              "mode": "binary",
+              "width": 0.2,
+              "height": 0.1
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "balanced",
+              "advanced": {
+                "opticHeight": 0.1
+              }
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/light-writes-a-word.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.08558583365254663,
+          "efficiency": 0.9196569855013501,
+          "ncc": 0.9362524731415861,
+          "quality": "design",
+          "ssim": 0.8486018140686257,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "a-picture-made-of-light",
       "name": "A Picture Made of Light",
       "category": "Grayscale projection",
-      "description": "An optic that reproduces a grayscale image by redistributing light, and shows the limits of passive optics.",
+      "description": "A clear optic that reproduces a grey picture of the moon by redistributing sunlight: shades of light from a passive optic, and where they reach their limits.",
       "difficulty": "Intermediate",
-      "light": "White LED",
+      "light": "Sunlight",
       "opticalType": "Refractive freeform",
       "learn": [
         "grayscale targets",
@@ -53,16 +116,75 @@
         "image similarity",
         "contrast and sharpness"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+      "thumbnail": "thumbnails/a-picture-made-of-light.png",
+      "folder": "a-picture-made-of-light",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "importImage": "sources/moon.png"
+          },
+          {
+            "stage": 1,
+            "settings": {
+              "mode": "grayscale",
+              "width": 0.2
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "best-image"
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/a-picture-made-of-light.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.34233702700995516,
+          "efficiency": 0.9198347188158988,
+          "ncc": 0.9890092538597697,
+          "quality": "design",
+          "ssim": 0.7420646199903126,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "the-solar-signature",
       "name": "The Solar Signature",
       "category": "Sunlight caustics",
-      "description": "A symbol formed by sunlight, with the sun's disc modelled as an extended source.",
+      "description": "A sun symbol drawn by sunlight 1 m away, with the sun's disc modelled as an extended source half a degree wide. Turn the sun and watch the signature move and blur.",
       "difficulty": "Intermediate",
       "light": "Sunlight",
       "opticalType": "Refractive freeform",
@@ -71,16 +193,75 @@
         "sun position",
         "blur and contrast"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+      "thumbnail": "thumbnails/the-solar-signature.png",
+      "folder": "the-solar-signature",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "importImage": "sources/sun-symbol.svg"
+          },
+          {
+            "stage": 1,
+            "settings": {
+              "mode": "binary",
+              "width": 0.3
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 1.0
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "balanced"
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/the-solar-signature.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.6203770670912889,
+          "efficiency": 0.9119063974849391,
+          "ncc": 0.9591054815759413,
+          "quality": "design",
+          "ssim": 0.8226970246559272,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "laser-light-sculptor",
       "name": "Laser Light Sculptor",
       "category": "Laser beam shaping",
-      "description": "A laser beam shaped into a ring or a rectangle. Geometric optics: diffraction and interference are not calculated.",
+      "description": "A green laser beam, brightest in its middle, shaped into an evenly lit square by one freeform surface: the classic flat-top beam shaper. Geometric optics: where the light goes is calculated; diffraction and interference are not.",
       "difficulty": "Intermediate",
       "light": "Laser",
       "opticalType": "Beam shaper",
@@ -89,16 +270,75 @@
         "divergence",
         "irradiance distribution"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+      "thumbnail": "thumbnails/laser-light-sculptor.png",
+      "folder": "laser-light-sculptor",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "stage": 1,
+            "settings": {
+              "kind": "pattern",
+              "pattern": "rectangle",
+              "mode": "binary",
+              "width": 0.15,
+              "height": 0.15
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "laser"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "balanced"
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/laser-light-sculptor.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.3829094001031938,
+          "efficiency": 0.9232587114170921,
+          "ncc": 0.9986566062652555,
+          "quality": "design",
+          "ssim": 0.78349621417669,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "the-reflective-signature",
       "name": "The Reflective Signature",
       "category": "Reflective design",
-      "description": "A shaped mirror that redistributes light into a recognizable pattern.",
+      "description": "A shaped aluminium mirror that redistributes sunlight into a star on a screen beside it: reflection instead of refraction, designed by the same inverse design.",
       "difficulty": "Intermediate",
       "light": "Sunlight",
       "opticalType": "Reflective freeform",
@@ -107,10 +347,69 @@
         "incident direction",
         "inverse design"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it needs LumaForge's inverse design and forward simulation, so it arrives with the example library (phase 6)."
+      "thumbnail": "thumbnails/the-reflective-signature.png",
+      "folder": "the-reflective-signature",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "importImage": "sources/star.svg"
+          },
+          {
+            "stage": 1,
+            "settings": {
+              "mode": "binary",
+              "width": 0.2
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "sunlight"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "reflective",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "aluminium",
+              "goal": "balanced"
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/the-reflective-signature.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": 0.7160159177912769,
+          "efficiency": 0.8989251673740033,
+          "ncc": 0.9522502051499905,
+          "quality": "design",
+          "ssim": 0.6405649350955881,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     },
     {
       "id": "one-object-two-images",
@@ -126,7 +425,7 @@
       "thumbnail": "",
       "folder": "",
       "status": "in-preparation",
-      "statusNote": "In preparation: it needs multi-condition design, so it arrives with the advanced functions (phase 7)."
+      "statusNote": "In preparation: it needs one optic designed for several lights or colours at once (the optical engine's multi-condition design and chromatic analysis), which LumaForge adds with its advanced functions (phase 7)."
     },
     {
       "id": "chromatic-light",
@@ -143,24 +442,115 @@
       "thumbnail": "",
       "folder": "",
       "status": "in-preparation",
-      "statusNote": "In preparation: it arrives with the advanced functions (phase 7)."
+      "statusNote": "In preparation: it needs one optic designed for several lights or colours at once (the optical engine's multi-condition design and chromatic analysis), which LumaForge adds with its advanced functions (phase 7)."
     },
     {
       "id": "many-places-at-once",
       "name": "Many Places at Once",
       "category": "Multiple focal regions",
-      "description": "Several separate lit regions from one optic, with the energy shared between them.",
-      "difficulty": "Advanced",
+      "description": "One laser beam sent to three separate spots on a screen, with the light shared between them 1 : 2 : 3 by one freeform surface. Spots on one surface: a pattern of light, not an image floating in space.",
+      "difficulty": "Intermediate",
       "light": "Laser",
       "opticalType": "Refractive freeform",
       "learn": [
-        "multi-target design",
-        "energy distribution"
+        "several separate regions from one optic",
+        "sharing the energy between them",
+        "the 3D view of the light's paths"
       ],
-      "thumbnail": "",
-      "folder": "",
-      "status": "in-preparation",
-      "statusNote": "In preparation: it arrives with the advanced functions (phase 7)."
+      "thumbnail": "thumbnails/many-places-at-once.png",
+      "folder": "many-places-at-once",
+      "status": "available",
+      "statusNote": "",
+      "recipe": {
+        "steps": [
+          {
+            "stage": 1,
+            "settings": {
+              "kind": "custom",
+              "mode": "grayscale",
+              "width": 0.15,
+              "height": 0.15,
+              "definition": {
+                "kind": "points",
+                "points": [
+                  {
+                    "position": [
+                      -0.045,
+                      -0.03
+                    ],
+                    "power": 1,
+                    "radius": 0.008
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      0.035
+                    ],
+                    "power": 2,
+                    "radius": 0.008
+                  },
+                  {
+                    "position": [
+                      0.045,
+                      -0.03
+                    ],
+                    "power": 3,
+                    "radius": 0.008
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "stage": 2,
+            "settings": {
+              "preset": "laser"
+            }
+          },
+          {
+            "stage": 3,
+            "settings": {
+              "preset": "flat-screen",
+              "distance": 0.5
+            }
+          },
+          {
+            "stage": 4,
+            "settings": {
+              "architecture": "recommended",
+              "material": "pmma",
+              "goal": "balanced",
+              "advanced": {
+                "floor": 0.002
+              }
+            }
+          },
+          {
+            "stage": 5,
+            "settings": {
+              "quality": "design"
+            }
+          }
+        ],
+        "design": {},
+        "notes": "sources/many-places-at-once.md"
+      },
+      "expected": {
+        "metrics": {
+          "blankNcc": -0.03382108304250213,
+          "efficiency": 0.9231228948263955,
+          "ncc": 0.9964993778194904,
+          "quality": "design",
+          "ssim": 0.9857041573310905,
+          "verdict": "good"
+        },
+        "tolerance": {
+          "efficiency": 0.02,
+          "ncc": 0.02,
+          "ssim": 0.03
+        },
+        "version": 1
+      }
     }
   ]
 }

@@ -31,7 +31,7 @@ A call returns `{"ok": true, "result": ...}` or
 | `workflow.status` | | each step's state, the current step, the next step, the recommendation and the notes |
 | `workflow.update` | `stage`, `settings` | change a step's settings (`stage` is 1 to 6 or a step id) |
 | `workflow.confirm` | `stage` | confirm steps 1 to 4 |
-| `examples.list` | | the example catalogue |
+| `examples.list` | | the example catalogue, with each finished example's expected metrics |
 | `examples.open` | `id` | an untitled copy of an example |
 | `revisions.list` | | the revisions |
 | `revisions.create` | `summary?` | record the design as a revision |

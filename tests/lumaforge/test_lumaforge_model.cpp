@@ -499,7 +499,7 @@ TEST(LumaExamples, TheInstalledLibraryLoadsAndEveryReadyExampleOpens)
         EXPECT_TRUE(copy.value().project.target.hasContent()) << e.id;
         EXPECT_GE(evaluateWorkflow(copy.value().project).current, 2) << e.id;
     }
-    EXPECT_GE(ready, 1);
+    EXPECT_GE(ready, 7) << "the starter, the five required examples and the eighth (REQ-CHAT-20261206-018)";
 }
 
 TEST(LumaPreferencesModel, InvalidValuesKeepTheDefaultsAndNewDesignsUseThem)

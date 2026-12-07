@@ -32,9 +32,11 @@
       <item row="0" column="0"><widget class="QLabel" name="architectureLabel"><property name="text"><string>Optical object</string></property></widget></item>
       <item row="0" column="1"><widget class="QComboBox" name="architectureCombo"><property name="accessibleName"><string>Optical object</string></property></widget></item>
       <item row="2" column="0"><widget class="QLabel" name="opticWidthLabel"><property name="text"><string>Optic width</string></property></widget></item>
-      <item row="2" column="1"><widget class="QDoubleSpinBox" name="opticWidthSpin"><property name="accessibleName"><string>Optic width</string></property><property name="toolTip"><string>The width of the optical object. Its height follows the target's proportions.</string></property></widget></item>
-      <item row="3" column="0"><widget class="QLabel" name="thicknessLabel"><property name="text"><string>Optic thickness</string></property></widget></item>
-      <item row="3" column="1"><widget class="QDoubleSpinBox" name="thicknessSpin"><property name="accessibleName"><string>Optic thickness</string></property><property name="toolTip"><string>The thickness of the blank between its two faces before any shaping.</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="opticWidthSpin"><property name="accessibleName"><string>Optic width</string></property><property name="toolTip"><string>The width of the optical object.</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="opticHeightLabel"><property name="text"><string>Optic height</string></property></widget></item>
+      <item row="3" column="1"><widget class="QDoubleSpinBox" name="opticHeightSpin"><property name="accessibleName"><string>Optic height</string></property><property name="toolTip"><string>The height of the optical object; "As the image" follows the target's proportions.</string></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="thicknessLabel"><property name="text"><string>Optic thickness</string></property></widget></item>
+      <item row="4" column="1"><widget class="QDoubleSpinBox" name="thicknessSpin"><property name="accessibleName"><string>Optic thickness</string></property><property name="toolTip"><string>The thickness of the blank between its two faces before any shaping.</string></property></widget></item>
       <item row="1" column="1"><widget class="QLabel" name="architectureDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
      </layout>
     </widget>

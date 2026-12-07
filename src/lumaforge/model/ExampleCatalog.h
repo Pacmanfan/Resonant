@@ -5,7 +5,8 @@
 // An example is a folder-form project beside the catalogue. Opening one gives an untitled
 // copy with a new id, so the original stays protected; saving the copy asks for a new place.
 // An entry whose status is "in-preparation" has no project yet: the gallery shows it as such
-// and it cannot be opened.
+// and it cannot be opened. A finished example's entry also holds its recipe and its expected
+// metrics (ExampleBuilder), which make it a regression test.
 #pragma once
 
 #include "LumaPackage.h"
@@ -25,6 +26,8 @@ struct ExampleEntry {
     std::string folder;     // the project folder, relative to the catalogue's folder
     std::string status = "available";  // available | in-preparation
     std::string statusNote;
+    nlohmann::json recipe;    // how the example is made (ExampleBuilder); null: none
+    nlohmann::json expected;  // the versioned expected metrics and tolerances; null: none
     bool available() const { return status == "available"; }
 };
 

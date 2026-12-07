@@ -34,7 +34,8 @@ json ExampleCatalog::toJson() const
                         {"learn", e.learn},
                         {"thumbnail", e.thumbnail},
                         {"status", e.status},
-                        {"statusNote", e.statusNote}});
+                        {"statusNote", e.statusNote},
+                        {"expected", e.expected.is_object() ? e.expected : json(nullptr)}});
     return list;
 }
 
@@ -75,6 +76,16 @@ Result<ExampleCatalog> loadExampleCatalog(const fs::path& root)
         entry.statusNote = str("statusNote");
         if (entry.status != "available" && entry.status != "in-preparation")
             return R::failure("the example '" + entry.id + "' has an unknown status '" + entry.status + "'");
+        if (e.contains("recipe")) {
+            if (!e["recipe"].is_object() || !e["recipe"].contains("steps") || !e["recipe"]["steps"].is_array())
+                return R::failure("the example '" + entry.id + "' has a recipe without steps");
+            entry.recipe = e["recipe"];
+        }
+        if (e.contains("expected")) {
+            if (!e["expected"].is_object() || !e["expected"].contains("metrics"))
+                return R::failure("the example '" + entry.id + "' has expected metrics without values");
+            entry.expected = e["expected"];
+        }
         for (const json& l : e.value("learn", json::array()))
             if (l.is_string())
                 entry.learn.push_back(l.get<std::string>());

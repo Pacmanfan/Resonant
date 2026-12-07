@@ -142,6 +142,13 @@ json DesignAnalysis::toJson() const
             {"quality", quality.toJson()},
             {"solverMetrics", solverMetrics.toJson()},
             {"blankMetrics", blankMetrics.toJson()},
+            {"inSpots", inSpots},
+            {"shares", [this] {
+                 json list = json::array();
+                 for (const Share& x : shares)
+                     list.push_back({{"asked", x.asked}, {"achieved", x.achieved}});
+                 return list;
+             }()},
             {"efficiency", efficiency},
             {"outside", outside},
             {"ledgerClosure", ledgerClosure},
@@ -150,6 +157,36 @@ json DesignAnalysis::toJson() const
             {"sensitivity", s},
             {"limitations", limitations},
             {"suggestions", sug}};
+}
+
+std::vector<double> spotShares(const optics::Raster& values, double width, double height, const json& points)
+{
+    std::vector<double> share(points.is_array() ? points.size() : 0, 0.0);
+    if (share.empty() || values.nx <= 0 || values.ny <= 0)
+        return share;
+    double total = 0;
+    for (int j = 0; j < values.ny; ++j)
+        for (int i = 0; i < values.nx; ++i) {
+            const double v = values.at(i, j);
+            total += v;
+            const double x = -0.5 * width + (i + 0.5) * width / values.nx, y = -0.5 * height + (j + 0.5) * height / values.ny;
+            int nearest = -1;
+            double best = 1e300;
+            for (std::size_t k = 0; k < points.size(); ++k) {
+                const json pos = points[k].value("position", json::array({0.0, 0.0}));
+                const double r = points[k].value("radius", 0.0);
+                const double d = std::hypot(x - pos.at(0).get<double>(), y - pos.at(1).get<double>());
+                if (d <= 3.0 * std::max(r, 0.5 * width / values.nx) && d < best) {
+                    best = d;
+                    nearest = int(k);
+                }
+            }
+            if (nearest >= 0)
+                share[std::size_t(nearest)] += v;
+        }
+    for (double& x : share)
+        x = total > 0 ? x / total : 0.0;
+    return share;  // of the whole image
 }
 
 DesignAnalysis analyseDesign(const LumaProject& project, const optics::DesignResult& design, const ScreenImage& validation,
@@ -216,6 +253,39 @@ DesignAnalysis analyseDesign(const LumaProject& project, const optics::DesignRes
                 rateBelow(r.meanAbsoluteError, 0.08, 0.16),
                 "The " + r.name + " parts of your target (" + std::to_string(r.cells) + " cells) get on average " + percent(r.meanResult) +
                     " of the brightest level where they ask for " + percent(r.meanTarget) + ".");
+    // Separate spots: how the light is shared between them.
+    if (project.target.kind == "custom" && project.target.definition.value("kind", std::string()) == "points") {
+        const json points = project.target.definition.value("points", json::array());
+        std::vector<double> asked = spotShares(T, validation.imageWidth, validation.imageHeight, points);
+        std::vector<double> achieved = spotShares(V, validation.imageWidth, validation.imageHeight, points);
+        // The shares among the spots (what the user sets with the powers), and how much of the
+        // image's light the spots hold at all.
+        double inAsked = 0, inAchieved = 0;
+        for (std::size_t k = 0; k < asked.size(); ++k) {
+            inAsked += asked[k];
+            inAchieved += achieved[k];
+        }
+        double worst = 0;
+        std::string shownAsked, shownAchieved;
+        for (std::size_t k = 0; k < asked.size(); ++k) {
+            asked[k] = inAsked > 0 ? asked[k] / inAsked : 0.0;
+            achieved[k] = inAchieved > 0 ? achieved[k] / inAchieved : 0.0;
+            a.shares.push_back({asked[k], achieved[k]});
+            worst = std::max(worst, std::abs(asked[k] - achieved[k]));
+            shownAsked += (k ? " / " : "") + fixed(100.0 * asked[k], 0);
+            shownAchieved += (k ? " / " : "") + fixed(100.0 * achieved[k], 0);
+        }
+        a.inSpots = inAchieved;
+        if (!asked.empty()) {
+            add("shares", "Light shared between the spots", worst, shownAchieved + " %", rateBelow(worst, 0.03, 0.08),
+                "How the light that reaches the spots is shared between them, in the order you defined them: " + shownAchieved +
+                    " % where you asked for " + shownAsked + " % (the light within three radii of each spot). The largest difference "
+                    "is " + percent(worst) + ".");
+            add("inSpots", "Light in the spots", inAchieved, percent(inAchieved), rate(inAchieved, 0.8, 0.6),
+                "Of the light in the image, how much lands on the spots (within three radii of each); your target asks for " +
+                    percent(inAsked) + ". The rest is a faint glow between them.");
+        }
+    }
     add("energy", "Energy accounting", a.ledgerClosure, a.ledgerClosure < 1e-9 ? std::string("closed") : percent(a.ledgerClosure), "",
         "The optical engine accounts for every ray: what reaches the optic equals what lands, is reflected, absorbed or passes by. "
         "The remainder is " + (a.ledgerClosure < 1e-9 ? std::string("zero to rounding") : percent(a.ledgerClosure)) + ".");

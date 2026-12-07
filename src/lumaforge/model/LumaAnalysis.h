@@ -64,6 +64,13 @@ struct DesignAnalysis {
     double outside = 0;          // of the power on the screen, the part outside the image
     double ledgerClosure = 0;    // |incident - every destination| / incident
     double cellWidth = 0, cellHeight = 0;  // m: the target grid's cells
+    // A target of separate spots (a custom "points" definition): each spot's share of the light
+    // in the image, asked (the target's) and achieved (the validated trace's), in the spots' order.
+    struct Share {
+        double asked = 0, achieved = 0;
+    };
+    std::vector<Share> shares;  // among the spots (summing to 1)
+    double inSpots = 0;         // of the image's light, the part on the spots
     std::vector<MetricLine> lines;
     std::vector<SensitivityCase> sensitivity;
     std::vector<std::string> limitations;
@@ -77,6 +84,11 @@ ScreenImage screenImageOf(const BuiltScene& built, const resonant::optics::Irrad
 // The intended image's part of a screen recording (the middle of the 1.5x region), resampled by
 // area onto an nx x ny grid; W/m² per cell.
 resonant::optics::Raster imageRegion(const ScreenImage& screen, int nx, int ny);
+
+// Each spot's share of the light in `values` (y up, over a width x height rectangle): every cell
+// within three radii of a spot (at least half a cell) counts for the nearest spot; the shares are
+// of the image's total.
+std::vector<double> spotShares(const resonant::optics::Raster& values, double width, double height, const nlohmann::json& points);
 
 // The analysis of a validated design. `validation` is the screen image of the independent trace,
 // `ledger` its energy ledger summary, `report` the solver's design report.

@@ -204,6 +204,11 @@ TEST(LumaScene, TheBlankOpticAndTheScreenFollowTheProject)
     SceneOptions threads;
     threads.threads = 3;
     EXPECT_EQ(buildScene(p, threads).value().configurationHash, b.configurationHash);
+    // Nor the project's identity: a copy (an example opened, a duplicate) keeps its results current.
+    LumaProject copy = p;
+    copy.info.id = "another-id";
+    copy.info.name = "Another name";
+    EXPECT_EQ(buildScene(copy).value().configurationHash, b.configurationHash);
     p.projection.distance = 0.9;
     EXPECT_NE(buildScene(p).value().configurationHash, b.configurationHash);
 }

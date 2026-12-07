@@ -87,8 +87,9 @@ surface.
   fused silica, borosilicate glass, sapphire, water) and metals for mirrors (aluminium,
   stainless steel, gold), each from the optical engine's catalogue with its source.
 - **Design goal**: balanced, best image, best brightness or simplest object.
-- Advanced: choose the optical object yourself, and set the optic's width (its height follows
-  the target's proportions) and the thickness of the blank.
+- Advanced: choose the optical object yourself, and set the optic's width, its height (**As the
+  image** follows the target's proportions; a square plate for a wide word gathers more light
+  and can spread it more evenly) and the thickness of the blank.
 
 ## 5. Calculate and preview
 
@@ -115,7 +116,7 @@ the limitations. **Refine** calculates again with two more rounds. The **Compari
 your target, the simulated image, the difference and the surface relief. Step 5 is complete
 when a design validated by forward simulation matches the current configuration. Advanced:
 the method and the objectives (the weights that choose the best round, smoothing, the slope
-limit, the rounds), which start from the goal of step 4. See
+limit, the rounds, the least light in dark parts), which start from the goal of step 4. See
 [Calculating the design](DESIGN.md).
 
 **Check the light.** *Simulate the light* (also Design > Simulate the Light, Ctrl+R) traces

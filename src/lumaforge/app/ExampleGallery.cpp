@@ -1,5 +1,7 @@
 #include "ExampleGallery.h"
 
+#include "ExampleBuilder.h"
+
 #include "ui_ExampleGallery.h"
 
 #include "LumaMark.h"
@@ -139,6 +141,20 @@ void ExampleGallery::rebuild()
             learnLabel->setWordWrap(true);
             setLumaRole(learnLabel, "caption");
             layout->addWidget(learnLabel);
+        }
+        if (e.available() && e.expected.is_object() && e.expected.contains("metrics")) {
+            // The numbers the example was calculated with (its catalogue expectation, checked
+            // against the stored project and a rebuild by the example tests).
+            const ExampleMetrics m = ExampleMetrics::fromJson(e.expected["metrics"]);
+            auto* result = new QLabel(QStringLiteral("As calculated: similarity %1, %2 % of the light in the image (%3).")
+                                          .arg(m.ncc, 0, 'f', 2)
+                                          .arg(qRound(100.0 * m.efficiency))
+                                          .arg(QString::fromStdString(m.verdict)),
+                                      card);
+            result->setObjectName(QStringLiteral("result-") + id);
+            result->setWordWrap(true);
+            setLumaRole(result, "caption");
+            layout->addWidget(result);
         }
         layout->addStretch(1);
         auto* footer = new QHBoxLayout;

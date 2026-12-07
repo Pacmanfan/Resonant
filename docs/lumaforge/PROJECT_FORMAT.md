@@ -73,7 +73,9 @@ you choose; the project keeps their record and report.
 - `history` lists the forward simulations: `{"kind": "forward-simulation", "id",
   "createdUtc", "quality", "fidelity", "seed", "rays", "configurationHash", "blank",
   "assembly", "screen", "summary", "notes", "files"}`. `summary` is the optical engine's own
-  (fidelity, seed, rays, uncertainty, energy ledger, assumptions). The newest simulation keeps
+  (fidelity, seed, rays, uncertainty, energy ledger, assumptions). `configurationHash` is the
+  SHA-256 of the traced scene without the thread count and without the scene's id and name
+  (the project's), so a copy of the project keeps its simulations current. The newest simulation keeps
   `results/<id>/irradiance.f64` (little-endian doubles, W/m²) and `results/<id>/paths.json`
   (recorded ray segments); older ones keep their record without the files.
 - `history` also lists the designs: `{"kind": "design", "id", "createdUtc", "method",
