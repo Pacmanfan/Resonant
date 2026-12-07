@@ -1020,7 +1020,8 @@
     "demo-optics-e-chromatic-caustics",
     "demo-optics-f-focal-patterns",
     "demo-optics-g-volumetric-caustics",
-    "demo-optics-h-beam-shaping"
+    "demo-optics-h-beam-shaping",
+    "demo-optics-flagship"
    ]
   }
  ]

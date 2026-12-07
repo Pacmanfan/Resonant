@@ -353,6 +353,9 @@ private:
     resonant::Status doExperimentData(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doExport(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
     void captureFrame(bool final = false);
+    // The callouts, and the narration above them, back on top of a panel a step has just brought forward, so that a
+    // window-wide title covers the docks too (REQ-CHAT-20261206-009).
+    void keepOverlaysOnTop();
     void finishFrames();
     // The frame scheduler (RES-DEMO-019): whether the frames follow the frame clock in this run, the
     // scheduler's tick, the holds it counts in frames, and what a run depends on.

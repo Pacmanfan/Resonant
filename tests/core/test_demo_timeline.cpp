@@ -211,7 +211,9 @@ TEST(DemoAnnotations, EveryKindIsCheckedAndKeptThroughItsFile)
          {{"kind", "marker"}, {"anchor", "world"}, {"point", {0.0, 0.0, 0.06}}},
          {{"kind", "quantity"}, {"text", "sound pressure p"}, {"unit", "Pa"}, {"x", 0.1}, {"y", 0.9}},
          {{"kind", "equation"}, {"text", "p(r) = A e^{ikr} / r"}, {"x", 0.5}, {"y", 0.95}},
-         {{"kind", "legend"}, {"legend", json::array({json::array({"#440154", "low"}), json::array({"#fde725", "high"})})}, {"x", 0.9}, {"y", 0.5}, {"at", 0.5}, {"seconds", 3}, {"fadeIn", 0.5}, {"fadeOut", 0.5}}});
+         {{"kind", "legend"}, {"legend", json::array({json::array({"#440154", "low"}), json::array({"#fde725", "high"})})}, {"x", 0.9}, {"y", 0.5}, {"at", 0.5}, {"seconds", 3}, {"fadeIn", 0.5}, {"fadeOut", 0.5}},
+         // A title card (REQ-CHAT-20261206-009): the title and the line beneath it, over the picture.
+         {{"kind", "title"}, {"text", "SCULPTING LIGHT"}, {"subtitle", "Eight Computational Optics Experiments"}, {"x", 0.5}, {"y", 0.4}}});
     const json steps = json::array({{{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}}},
                                     {{"id", "show"}, {"action", "presenter"}, {"annotations", kinds}},
                                     {{"id", "number"}, {"action", "presenter"},
@@ -224,6 +226,7 @@ TEST(DemoAnnotations, EveryKindIsCheckedAndKeptThroughItsFile)
         EXPECT_EQ(s.value().steps[1].annotations[k].kind, kinds[k]["kind"].get<std::string>());
     EXPECT_EQ(s.value().steps[2].annotations[0].digits, 4);
     EXPECT_TRUE(s.value().steps[1].annotations[10].timed());
+    EXPECT_EQ(s.value().steps[1].annotations[11].subtitle, "Eight Computational Optics Experiments");
     auto again = sequenceFromJson(toJson(s.value()));
     ASSERT_TRUE(again.ok()) << again.message();
     EXPECT_EQ(toJson(again.value()), toJson(s.value()));
@@ -244,6 +247,9 @@ TEST(DemoAnnotations, EveryKindIsCheckedAndKeptThroughItsFile)
     EXPECT_NE(refused({{"kind", "equation"}, {"text", "E = mc^2"}, {"anchor", "world"}, {"point", {0, 0, 0}}}).find("on the screen"), std::string::npos);
     EXPECT_NE(refused({{"kind", "label"}, {"text", "a"}, {"seconds", 1}, {"fadeIn", 0.8}, {"fadeOut", 0.8}}).find("fades fit"), std::string::npos);
     EXPECT_NE(refused({{"kind", "label"}, {"text", "a"}, {"glow", 1}}).find("unknown annotation field"), std::string::npos);
+    EXPECT_NE(refused({{"kind", "title"}, {"subtitle", "no title"}}).find("says what it shows"), std::string::npos);
+    EXPECT_NE(refused({{"kind", "title"}, {"text", "T"}, {"anchor", "world"}, {"point", {0, 0, 0}}}).find("on the screen"), std::string::npos);
+    EXPECT_NE(refused({{"kind", "label"}, {"text", "a"}, {"subtitle", "b"}}).find("only a title"), std::string::npos);
     // A number shown comes from an earlier step's result: never a later one, never typed in.
     const std::string later = refusedBecause(json::array(
         {{{"id", "show"}, {"action", "presenter"}, {"annotations", {{{"kind", "value"}, {"text", "v"}, {"unit", "Pa"}, {"value", {{"step", "field"}, {"pointer", "/p"}}}}}}},

@@ -1,0 +1,283 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-flagship",
+ "name": "Sculpting Light: Eight Optical Experiments",
+ "description": "The eight Sculpting Light experiments as one presentation for video: refractive typography, a grayscale portrait, reflective caustics, angularly multiplexed images, chromatic caustics, focal points, three-dimensional caustics and precision beam shaping - each designed and traced in the run, with title cards, labels, camera moves and transitions.",
+ "audience": "anyone meeting computational optics for the first time; optical engineers; the flagship video",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show in about four minutes what the optical engine computes: eight designs, each from what the light should do, each traced.",
+ "learningObjectives": [
+  "that a surface can be computed from the light distribution it should make",
+  "the difference between a forward simulation and an inverse design",
+  "what refraction, reflection, dispersion and spatial targets change"
+ ],
+ "capabilities": [
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the eight configurations of examples/optics kept in the project",
+  "analyses": [
+   "eight inverse designs (optimal transport, surface integration, forward-validated corrections) as jobs",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the beam shaper"
+  ],
+  "settings": "preview fidelity for every design, so that the whole presentation is calculated in about a minute",
+  "source": "the sun (A, B, C, D, E), a collimated beam (F, G) and a Gaussian laser beam (H), as each configuration states",
+  "target": "a word, a portrait, the word reflected, three pictures for three sun positions, a logo, focal points, places in space and a uniform rectangle",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "the eight configurations' elements: PMMA and fused-silica plates and aluminium mirrors, each with its designed face"
+ ],
+ "materials": [
+  "PMMA, fused silica, polycarbonate and aluminium from the optical catalogue"
+ ],
+ "sequence": "demos/sequences/demo-optics-flagship.json",
+ "expected": [
+  "the opening title over the word formed by the first plate",
+  "each experiment's views, labelled forward simulation or inverse design",
+  "the montage of the eight results",
+  "the closing title"
+ ],
+ "story": {
+  "problem": "Can light be told where to go? Eight experiments compute an optical surface from the light it should make, then trace it.",
+  "configure": "The eight configurations kept as scenes of the Sculpting Light project.",
+  "calculate": "Eight inverse designs at preview fidelity, and the traces of their results.",
+  "meaning": "A surface computed from what the light should do, checked by tracing the light again.",
+  "inspect": "The engineering, ray, surface, irradiance, volume and presentation views of each result.",
+  "value": "One engine and one service behind every picture: the workspace, the API and automation see the same results.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-flagship.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 900
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement",
+  "the titles and labels are text over the computed pictures; no picture is composited or drawn by hand"
+ ],
+ "verification": [
+  {
+   "id": "a-design-ncc",
+   "description": "A: the designed irradiance correlates with the word far better than the flat plate's",
+   "step": "a-design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "a-design-flat",
+   "description": "A: the flat plate's patch does not resemble the word",
+   "step": "a-design",
+   "pointer": "/metrics/improvement.ncc/0",
+   "unit": "",
+   "min": -1.0,
+   "max": 0.5
+  },
+  {
+   "id": "b-design-ncc",
+   "description": "B: the designed irradiance correlates with the portrait's tones",
+   "step": "e2-design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "b-design-ssim",
+   "description": "B: the portrait's structure is reproduced better than by the flat plate",
+   "step": "e2-design",
+   "pointer": "/metrics/improvement.ssim/1",
+   "unit": "",
+   "min": 0.3,
+   "max": 1.0
+  },
+  {
+   "id": "c-design-ncc",
+   "description": "C: the reflected irradiance correlates with the word",
+   "step": "e3-design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "d-middle-ncc",
+   "description": "D: the middle position's picture correlates with its target",
+   "step": "e4-design",
+   "pointer": "/metrics/conditions.middle.metrics.ncc",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  },
+  {
+   "id": "d-earlier-ncc",
+   "description": "D: the earlier position's picture correlates with its target",
+   "step": "e4-design",
+   "pointer": "/metrics/conditions.earlier.metrics.ncc",
+   "unit": "",
+   "min": 0.4,
+   "max": 1.0
+  },
+  {
+   "id": "d-later-ncc",
+   "description": "D: the later position's picture correlates with its target",
+   "step": "e4-design",
+   "pointer": "/metrics/conditions.later.metrics.ncc",
+   "unit": "",
+   "min": 0.4,
+   "max": 1.0
+  },
+  {
+   "id": "e-design-ncc",
+   "description": "E: the design wavelength's picture correlates with the logo",
+   "step": "e5-design",
+   "pointer": "/metrics/cases.base.designNcc",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "e-white-ncc",
+   "description": "E: the white-light picture still correlates with the logo",
+   "step": "e5-design",
+   "pointer": "/metrics/cases.base.whiteNcc",
+   "unit": "",
+   "min": 0.7,
+   "max": 1.0
+  },
+  {
+   "id": "e-silica-colour",
+   "description": "E: fused silica, of high Abbe number, spreads the colours less than 2 mm across the screen",
+   "step": "e5-design",
+   "pointer": "/metrics/cases.fused-silica.lateralColour",
+   "unit": "m",
+   "min": 0.0,
+   "max": 0.002
+  },
+  {
+   "id": "e-polycarbonate-colour",
+   "description": "E: polycarbonate, of low Abbe number, spreads them more than 2 mm",
+   "step": "e5-design",
+   "pointer": "/metrics/cases.polycarbonate.lateralColour",
+   "unit": "m",
+   "min": 0.002,
+   "max": 0.02
+  },
+  {
+   "id": "f-design-ncc",
+   "description": "F: the designed irradiance correlates with the requested spots",
+   "step": "e6-design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "f-design-mask",
+   "description": "F: a large share of the light reaches the spots, against almost none with the flat plate",
+   "step": "e6-design",
+   "pointer": "/metrics/improvement.maskPower/1",
+   "unit": "",
+   "min": 0.2,
+   "max": 1.0
+  },
+  {
+   "id": "g-middle-share",
+   "description": "G: most of the light sent to the middle focal point arrives near it",
+   "step": "e7-design",
+   "pointer": "/metrics/parts.middle.ofItsShare",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  },
+  {
+   "id": "g-middle-concentration",
+   "description": "G: the middle focus concentrates the light tens of times above the beam's own density",
+   "step": "e7-design",
+   "pointer": "/metrics/parts.middle.peak.concentration",
+   "unit": "",
+   "min": 10.0,
+   "max": 1000.0
+  },
+  {
+   "id": "g-near-plane",
+   "description": "G: the nearer plane's distribution correlates with its target",
+   "step": "e7-design",
+   "pointer": "/metrics/parts.near-plane.metrics.ncc",
+   "unit": "",
+   "min": 0.6,
+   "max": 1.0
+  },
+  {
+   "id": "h-design-ncc",
+   "description": "H: the shaped beam correlates with the uniform rectangle",
+   "step": "e8-design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.9,
+   "max": 1.0
+  },
+  {
+   "id": "h-design-gain",
+   "description": "H: the shaped beam matches the rectangle better than the unmodified beam",
+   "step": "e8-design",
+   "pointer": "/metrics/improvement.ncc/0",
+   "unit": "",
+   "min": -1.0,
+   "max": 0.8
+  },
+  {
+   "id": "h-uniformity",
+   "description": "H: the shaped rectangle is uniform",
+   "step": "e8-design",
+   "pointer": "/metrics/analysis.beam.uniformity",
+   "unit": "",
+   "min": 0.9,
+   "max": 1.0
+  },
+  {
+   "id": "h-uniformity-before",
+   "description": "H: the unmodified Gaussian beam is not",
+   "step": "e8-design",
+   "pointer": "/metrics/analysis.before.uniformity",
+   "unit": "",
+   "min": 0.0,
+   "max": 0.5
+  },
+  {
+   "id": "h-efficiency",
+   "description": "H: most of the beam's power lands in the rectangle",
+   "step": "e8-design",
+   "pointer": "/metrics/analysis.beam.efficiency",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  }
+ ]
+}

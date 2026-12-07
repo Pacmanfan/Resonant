@@ -152,14 +152,19 @@ std::shared_ptr<const OpticsRunObjects> OpticsService::kept(const std::string& r
     for (const auto& [id, objects] : kept_)
         if (id == resultId)
             return objects;
+    for (const auto& [scene, design] : sceneDesigns_)
+        if (design.first == resultId)
+            return design.second;
     return nullptr;
 }
 
-void OpticsService::keep(const std::string& resultId, std::shared_ptr<const OpticsRunObjects> objects)
+void OpticsService::keep(const std::string& resultId, std::shared_ptr<const OpticsRunObjects> objects, const std::string& scene)
 {
     if (!objects)
         return;
     std::lock_guard lock(mutex_);
+    if (!scene.empty())
+        sceneDesigns_[scene] = {resultId, objects};
     kept_.emplace_back(resultId, std::move(objects));
     while (kept_.size() > kKeptRuns)
         kept_.pop_front();
@@ -179,7 +184,12 @@ std::string OpticsService::addRun(const coupling::OpticsRun& run, const std::str
     entry.projectRevision = revision;
     entry.document = std::make_shared<const json>(std::move(document));
     const std::string id = s_.addResult(std::move(entry));
-    keep(id, run.objects);
+    // A design of a kept scene ("input": {"origin": "scene:<name>"}) stays in full as that scene's latest design.
+    std::string scene;
+    if (run.document.value("operation", std::string()) == "design" && run.document.contains("input") && run.document["input"].is_object())
+        if (const std::string origin = run.document["input"].value("origin", std::string()); origin.rfind("scene:", 0) == 0)
+            scene = origin.substr(6);
+    keep(id, run.objects, scene);
     return id;
 }
 
@@ -403,7 +413,7 @@ Outcome<std::shared_ptr<const coupling::OpticsView>> OpticsService::view(const C
     const auto objects = kept(resultId);
     if (!objects)
         return invalid("the result '" + resultId + "' is no longer kept in full (the session keeps the latest " + std::to_string(kKeptRuns) +
-                           " runs): run it again to see it",
+                           " runs and each kept scene's latest design): run it again to see it",
                        "result_id");
     const MaterialLibrary materials = s_.project().materials;
     auto v = coupling::opticsView(*objects, which, options, &materials, "optics/" + resultId);

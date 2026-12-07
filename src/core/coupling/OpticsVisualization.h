@@ -71,10 +71,15 @@ struct OpticsView {
     std::vector<visualization::Layer> layers;  // drawing order
     // The irradiance view's map in the target's own frame (x and y in mm), for a heat map with axes.
     std::shared_ptr<const visualization::FieldDataset> heatmap;
+    // irradiance of a design: the distribution it was designed for on the same target, in the same frame and cells
+    // as `heatmap` (relative, peak 1), to be shown beside it (REQ-CHAT-20261206-009); null for a forward simulation.
+    std::shared_ptr<const visualization::FieldDataset> intendedHeatmap;
     Aabb bounds;
     std::string camera;  // "top", "front", "right", "oblique" or "facing the target"
     // For "facing the target": the unit vector from the target towards the eye (the side the light arrives from,
-    // where the target's picture reads as designed) and the target's up, to be the picture's up.
+    // where the target's picture reads as designed) and the target's up, to be the picture's up. For "oblique"
+    // (every view of a scene with a target but the surface view): the eye's direction from the scene, obliquely on
+    // the side the light reaches the first target, so that its picture reads as designed (REQ-CHAT-20261206-009).
     Vec3 eyeDirection = Vec3::Zero(), screenUp = Vec3::Zero();
     OpticsPicture picture;  // presentation
 };

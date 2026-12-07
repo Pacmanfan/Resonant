@@ -36,16 +36,17 @@ class ApiReference(unittest.TestCase):
             with open(os.path.join(ROOT, "demos", "profiles", name), encoding="utf-8") as f:
                 profile = json.load(f)
                 demos[profile["id"]] = profile
-        self.assertEqual(len(demos), 31)
+        self.assertEqual(len(demos), 32)
         self.assertEqual(coverage.demo_studio_problems(demos), [])
         with open(coverage.DEMO_STUDIO_PAGE, encoding="utf-8") as f:
             page = f.read()
-        changed = "\n".join(l for l in page.splitlines() if not l.startswith("| W. "))
+        changed = "\n".join(l for l in page.splitlines() if not l.startswith("| W. ") and not l.startswith("| Sculpting Light: "))
         changed = changed.replace("(../acoustics/reflectors.md)", "(../acoustics/no-such-page.md)")
         changed = changed.replace("| G. Experimental correlation (partial) |", "| G. Experimental correlation |")
         self.assertEqual(coverage.demo_studio_problems(demos, changed), [
             "demo-c-passive-focusing: its row in the Demo Studio topic links to no existing page",
             "demo-g-experimental-correlation: the Demo Studio topic's list does not say whether it is partial as its profile does",
+            "demo-optics-flagship: not listed in the Demo Studio topic's list of demonstrations",
             "demo-w-vibrational-matter-fabricator: not listed in the Demo Studio topic's list of demonstrations",
         ])
         self.assertEqual(coverage.registry_problems({"ui.demo-studio"}, [

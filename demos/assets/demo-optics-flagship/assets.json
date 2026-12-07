@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-optics-flagship --demo-assets demos/assets --demo-preview-step opening-title",
+ "demonstration": "demo-optics-flagship",
+ "files": [
+  {
+   "bytes": 170390,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "5622b4ad1077121c62177454bdfea8bf2e6190cdcb613fdae2e752cee979a3f7",
+   "source": "the application's main window after step opening-title of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 33023,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "4c021efac801636612a42e060675a9e73cc5716ced1f39c1b017d4e109126455",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 18013,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "9ae5c4912923ec48254f7b120d4de3336b30e738286b4c4c04945f834570ae2e",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "opening-title"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T07:53:52Z",
+  "mode": "unattended",
+  "profile": "demo-optics-flagship",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "210b05331de4b80b8b7a7960c7ea97d3f591d8ffd083bf758b2a270362ce5efd",
+  "sequence": "demo-optics-flagship",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T07:52:02Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

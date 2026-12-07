@@ -1,0 +1,619 @@
+{
+ "datasets": [],
+ "demonstration": "demo-optics-flagship",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "Sculpting Light: Eight Optical Experiments",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T07:53:52Z",
+  "mode": "unattended",
+  "profile": "demo-optics-flagship",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "210b05331de4b80b8b7a7960c7ea97d3f591d8ffd083bf758b2a270362ce5efd",
+  "sequence": "demo-optics-flagship",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T07:52:02Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "a-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light A' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "a-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light A' finished: result R-fa3139e4-88fa-48d3-9d54-309c794da2b4.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "opening-plate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Engineering view of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "opening-title",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e1-before",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace before the design (the element as given)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e1-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e1-rays",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ray paths of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e1-result",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e2-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light B' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e2-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light B' finished: result R-727f22e7-c158-4fb8-a9d5-a1249a5b17c3.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e2-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-727f22e7-c158-4fb8-a9d5-a1249a5b17c3: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e2-result",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-727f22e7-c158-4fb8-a9d5-a1249a5b17c3: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e2-presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-727f22e7-c158-4fb8-a9d5-a1249a5b17c3: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e3-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light C' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e3-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light C' finished: result R-ce454101-d6df-4746-950e-421ccb5c7f3b.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e3-rays",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ray paths of R-ce454101-d6df-4746-950e-421ccb5c7f3b: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e3-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-ce454101-d6df-4746-950e-421ccb5c7f3b: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e3-result",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-ce454101-d6df-4746-950e-421ccb5c7f3b: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e4-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light D' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e4-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light D' finished: result R-cb47eaf5-a9b5-4f2a-87a6-3e943dd5303b.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e4-earlier",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-cb47eaf5-a9b5-4f2a-87a6-3e943dd5303b: multi-condition design under the condition 'earlier'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e4-middle",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-cb47eaf5-a9b5-4f2a-87a6-3e943dd5303b: multi-condition design under the condition 'middle'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e4-later",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-cb47eaf5-a9b5-4f2a-87a6-3e943dd5303b: multi-condition design under the condition 'later'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light E' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light E' finished: result R-f473c2ec-f87e-4664-b04a-d7c96acbf462.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-design-wavelength",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-f473c2ec-f87e-4664-b04a-d7c96acbf462: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-white",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-f473c2ec-f87e-4664-b04a-d7c96acbf462: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-silica",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-f473c2ec-f87e-4664-b04a-d7c96acbf462: chromatic study, case 'fused-silica': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e5-polycarbonate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-f473c2ec-f87e-4664-b04a-d7c96acbf462: chromatic study, case 'polycarbonate': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e6-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light F' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e6-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light F' finished: result R-551173df-7b69-41ab-8916-da77ed15b171.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e6-rays",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ray paths of R-551173df-7b69-41ab-8916-da77ed15b171: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e6-result",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-551173df-7b69-41ab-8916-da77ed15b171: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e7-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light G' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e7-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light G' finished: result R-b650d167-e0c1-4105-a51b-255ea3e49e89.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e7-volume",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Volumetric view of R-b650d167-e0c1-4105-a51b-255ea3e49e89: spatial design: the trace in three dimensions",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e7-rays",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ray paths of R-b650d167-e0c1-4105-a51b-255ea3e49e89: spatial design: the trace in three dimensions",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-keep",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light H' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light H' finished: result R-8f0fc692-8b77-4c37-a3e9-1d960c29684e.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-before",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-8f0fc692-8b77-4c37-a3e9-1d960c29684e: caustic design: the trace before the design (the element as given)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-result",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-8f0fc692-8b77-4c37-a3e9-1d960c29684e: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-validate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward validation of the design R-8f0fc692-8b77-4c37-a3e9-1d960c29684e finished: result R-01ac29ad-b7b6-41dd-884b-7c2639ee3813.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "e8-validated",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-01ac29ad-b7b6-41dd-884b-7c2639ee3813: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-a",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-b",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-727f22e7-c158-4fb8-a9d5-a1249a5b17c3: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-c",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-ce454101-d6df-4746-950e-421ccb5c7f3b: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-d",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-cb47eaf5-a9b5-4f2a-87a6-3e943dd5303b: multi-condition design under the condition 'earlier'",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-e",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-f473c2ec-f87e-4664-b04a-d7c96acbf462: chromatic study, case 'base': the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-f",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-551173df-7b69-41ab-8916-da77ed15b171: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-g",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Volumetric view of R-b650d167-e0c1-4105-a51b-255ea3e49e89: spatial design: the trace in three dimensions",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "montage-h",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-8f0fc692-8b77-4c37-a3e9-1d960c29684e: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "closing",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-fa3139e4-88fa-48d3-9d54-309c794da2b4: caustic design: the trace of the designed element",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "A: the designed irradiance correlates with the word far better than the flat plate's",
+   "id": "a-design-ncc",
+   "message": "0.900231 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9002313163088339
+  },
+  {
+   "description": "A: the flat plate's patch does not resemble the word",
+   "id": "a-design-flat",
+   "message": "0.211061 within [-1, 0.5]",
+   "passed": true,
+   "unit": "",
+   "value": 0.21106079091432403
+  },
+  {
+   "description": "B: the designed irradiance correlates with the portrait's tones",
+   "id": "b-design-ncc",
+   "message": "0.921646 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9216464603695951
+  },
+  {
+   "description": "B: the portrait's structure is reproduced better than by the flat plate",
+   "id": "b-design-ssim",
+   "message": "0.593887 within [0.3, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.5938868606271707
+  },
+  {
+   "description": "C: the reflected irradiance correlates with the word",
+   "id": "c-design-ncc",
+   "message": "0.936029 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9360293077362932
+  },
+  {
+   "description": "D: the middle position's picture correlates with its target",
+   "id": "d-middle-ncc",
+   "message": "0.899153 within [0.6, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.8991529756944832
+  },
+  {
+   "description": "D: the earlier position's picture correlates with its target",
+   "id": "d-earlier-ncc",
+   "message": "0.628363 within [0.4, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.6283632962612637
+  },
+  {
+   "description": "D: the later position's picture correlates with its target",
+   "id": "d-later-ncc",
+   "message": "0.738397 within [0.4, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.7383965207237102
+  },
+  {
+   "description": "E: the design wavelength's picture correlates with the logo",
+   "id": "e-design-ncc",
+   "message": "0.978231 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9782306365574311
+  },
+  {
+   "description": "E: the white-light picture still correlates with the logo",
+   "id": "e-white-ncc",
+   "message": "0.979071 within [0.7, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9790706041950108
+  },
+  {
+   "description": "E: fused silica, of high Abbe number, spreads the colours less than 2 mm across the screen",
+   "id": "e-silica-colour",
+   "message": "0.00117331 m within [0, 0.002] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.001173307110532193
+  },
+  {
+   "description": "E: polycarbonate, of low Abbe number, spreads them more than 2 mm",
+   "id": "e-polycarbonate-colour",
+   "message": "0.0029299 m within [0.002, 0.02] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.0029299018797812187
+  },
+  {
+   "description": "F: the designed irradiance correlates with the requested spots",
+   "id": "f-design-ncc",
+   "message": "0.983177 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9831771081826725
+  },
+  {
+   "description": "F: a large share of the light reaches the spots, against almost none with the flat plate",
+   "id": "f-design-mask",
+   "message": "0.320455 within [0.2, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.32045464745093205
+  },
+  {
+   "description": "G: most of the light sent to the middle focal point arrives near it",
+   "id": "g-middle-share",
+   "message": "0.81852 within [0.6, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.8185195768520586
+  },
+  {
+   "description": "G: the middle focus concentrates the light tens of times above the beam's own density",
+   "id": "g-middle-concentration",
+   "message": "34.0891 within [10, 1000]",
+   "passed": true,
+   "unit": "",
+   "value": 34.08908858125096
+  },
+  {
+   "description": "G: the nearer plane's distribution correlates with its target",
+   "id": "g-near-plane",
+   "message": "0.886223 within [0.6, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.8862231974479208
+  },
+  {
+   "description": "H: the shaped beam correlates with the uniform rectangle",
+   "id": "h-design-ncc",
+   "message": "0.998645 within [0.9, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9986448762018516
+  },
+  {
+   "description": "H: the shaped beam matches the rectangle better than the unmodified beam",
+   "id": "h-design-gain",
+   "message": "0.49477 within [-1, 0.8]",
+   "passed": true,
+   "unit": "",
+   "value": 0.494770073284632
+  },
+  {
+   "description": "H: the shaped rectangle is uniform",
+   "id": "h-uniformity",
+   "message": "0.965694 within [0.9, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9656937119121727
+  },
+  {
+   "description": "H: the unmodified Gaussian beam is not",
+   "id": "h-uniformity-before",
+   "message": "0 within [0, 0.5]",
+   "passed": true,
+   "unit": "",
+   "value": 0.0
+  },
+  {
+   "description": "H: most of the beam's power lands in the rectangle",
+   "id": "h-efficiency",
+   "message": "0.906928 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9069278904141567
+  }
+ ],
+ "version": 1
+}

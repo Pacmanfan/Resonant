@@ -238,7 +238,26 @@
        </item>
        <item>
         <widget class="QStackedWidget" name="imageStack">
-         <widget class="FieldImageWidget" name="heatmapWidget"/>
+         <widget class="QWidget" name="heatmapPage">
+          <layout class="QHBoxLayout" name="heatmapPageLayout">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <layout class="QVBoxLayout" name="intendedColumn">
+             <item><widget class="QLabel" name="intendedTitle"><property name="text"><string>Intended target</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="toolTip"><string>The distribution the design was made for (relative, peak 1): what was asked, not a result.</string></property></widget></item>
+             <item><widget class="FieldImageWidget" name="intendedWidget"/></item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="heatmapColumn">
+             <item><widget class="QLabel" name="heatmapTitle"><property name="text"><string>Irradiance</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+             <item><widget class="FieldImageWidget" name="heatmapWidget"/></item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
          <widget class="QLabel" name="pictureLabel"><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>200</width><height>160</height></size></property></widget>
         </widget>
        </item>

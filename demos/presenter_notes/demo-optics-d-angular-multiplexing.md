@@ -5,7 +5,7 @@ The configuration is `examples/optics/d-angular-multiplexing.json`; the Configur
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - Can one mirror show different pictures as the sun moves? Here the application designs a single surface for three positions of the sun, then shows each.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - Can one mirror show different pictures as the sun moves? Here the application designs a single surface for three positions of the sun, then shows each.
 2. **The Optical Engineering workspace**
 3. **Keep configuration D in the project as 'Sculpting Light D'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - The document holds the mirror, the screen and three conditions: the same sun at three moments, each with its own picture.

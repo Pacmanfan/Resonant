@@ -51,6 +51,7 @@ Demo Studio help topic (`help/src/ui/demo-studio.md`).
 | Optics F | Multiple Focal Points and Illumination Patterns (`demo-optics-f-focal-patterns`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
 | Optics G | Three-Dimensional Caustic Formation (`demo-optics-g-volumetric-caustics`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
 | Optics H | Precision Beam Shaping (`demo-optics-h-beam-shaping`) | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
+| Optics | Sculpting Light: Eight Optical Experiments (`demo-optics-flagship`), the flagship presentation | `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md` |
 
 ## Running them
 

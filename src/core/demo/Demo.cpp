@@ -116,7 +116,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizati
 
 const std::vector<std::string>& annotationKinds()
 {
-    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend", "set"};
+    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend", "title", "set"};
     return kinds;
 }
 
@@ -166,7 +166,7 @@ std::string annotationProblem(const StepAnnotation& a)
     if (a.anchor == "world") {
         if (a.point.has_value() == !a.object.empty())
             return "an annotation in the world is at a coordinate (point) or on a scientific object (object), one of them";
-        if (a.kind == "legend" || a.kind == "equation")
+        if (a.kind == "legend" || a.kind == "equation" || a.kind == "title")
             return "a " + a.kind + " is placed on the screen (window or viewport), not in the world";
     } else {
         if (!(a.x >= 0.0 && a.x <= 1.0 && a.y >= 0.0 && a.y <= 1.0))
@@ -178,8 +178,10 @@ std::string annotationProblem(const StepAnnotation& a)
         return "a bounding box is an object's (object, anchor world)";
     if (a.kind == "callout" && a.text.empty())
         return "an annotation says what it points at (text)";
-    if ((a.kind == "label" || a.kind == "leader" || a.kind == "equation" || a.kind == "quantity") && a.text.empty())
+    if ((a.kind == "label" || a.kind == "leader" || a.kind == "equation" || a.kind == "quantity" || a.kind == "title") && a.text.empty())
         return "a " + a.kind + " says what it shows (text)";
+    if (!a.subtitle.empty() && a.kind != "title")
+        return "only a title has a subtitle";
     if (a.kind == "arrow" || a.kind == "leader") {
         const bool screen = isPointJson(a.to, 2) && a.to[0].get<double>() >= 0.0 && a.to[0].get<double>() <= 1.0 && a.to[1].get<double>() >= 0.0 &&
                             a.to[1].get<double>() <= 1.0;
@@ -235,6 +237,8 @@ json toJson(const StepAnnotation& a)
     }
     if (a.kind != "callout")
         j["kind"] = a.kind;
+    if (!a.subtitle.empty())
+        j["subtitle"] = a.subtitle;
     if (a.point)
         j["point"] = json::array({a.point->x(), a.point->y(), a.point->z()});
     if (!a.object.empty())
@@ -275,7 +279,7 @@ Result<StepAnnotation> annotationFromJson(const json& j)
     if (!j.is_object())
         return R::failure("an annotation is an object");
     static const std::set<std::string> keys = {"x", "y", "text", "anchor", "kind", "point", "object", "to", "width", "height", "value",
-                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut", "set", "with"};
+                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut", "set", "with", "subtitle"};
     for (const auto& [key, value] : j.items())
         if (!keys.count(key))
             return R::failure("unknown annotation field '" + key + "'");
@@ -284,6 +288,7 @@ Result<StepAnnotation> annotationFromJson(const json& j)
         a.x = j.value("x", 0.5);
         a.y = j.value("y", 0.5);
         a.text = j.value("text", std::string());
+        a.subtitle = j.value("subtitle", std::string());
         a.anchor = j.value("anchor", std::string("window"));
         a.kind = j.value("kind", std::string("callout"));
         if (j.contains("point")) {

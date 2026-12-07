@@ -1003,7 +1003,12 @@ calculated by the run.
   - numerical callout (`value`: a number an earlier step of the run recorded,
     at a JSON pointer, with its unit and significant digits, never typed in);
   - physical quantity (its name and unit, with its computed value when it
-    has one), equation, legend (colour swatches and labels).
+    has one), equation, legend (colour swatches and labels);
+  - title (a title card: the title, large and spaced, and its `subtitle`
+    beneath, on a translucent band across the window or the viewport, each
+    line fitted to its width; never in the world, and only a title has a
+    subtitle). It is text over the live picture: nothing under it is drawn
+    or changed (REQ-CHAT-20261206-009).
 
   Each is placed on the screen (a fraction of the window or of the viewport)
   or in the world (a coordinate, or a scientific object of the scene). A

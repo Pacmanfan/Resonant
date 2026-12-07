@@ -4,6 +4,7 @@
 #include "render/Camera.h"
 
 #include <QEvent>
+#include <QFontMetricsF>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -232,6 +233,43 @@ void AnnotationOverlay::paintEvent(QPaintEvent*)
             painter.drawText(QRectF(at.x() - 14, at.y() - 14, 28, 28), Qt::AlignCenter, QString::number(number));
             if (!item.text.isEmpty())
                 drawLabel(painter, labelBox(painter, at + QPointF(18, 0), item.text, bounds), item.text, colourOf(a, kBox));
+        } else if (a.kind == "title") {
+            // A title card over the live picture (REQ-CHAT-20261206-009): the title large and spaced, its subtitle
+            // beneath, centred on a translucent band across the anchor at the annotation's height. Only text:
+            // nothing of the picture under it is drawn or changed.
+            const QRect anchor = anchorRect(item);
+            QFont big = font;
+            big.setPixelSize(std::max(28, anchor.height() / 12));
+            big.setLetterSpacing(QFont::PercentageSpacing, 115);
+            QFont small = font;
+            small.setBold(false);
+            small.setPixelSize(std::max(16, anchor.height() / 34));
+            const QString subtitle = QString::fromStdString(a.subtitle);
+            // Each line fits across the anchor (nine tenths of it): a long title in a narrow viewport is made smaller.
+            auto fit = [&](QFont& f, const QString& text, int least) {
+                const double wide = QFontMetricsF(f).horizontalAdvance(text), room = 0.9 * anchor.width();
+                if (wide > room && wide > 0)
+                    f.setPixelSize(std::max(least, int(f.pixelSize() * room / wide)));
+            };
+            fit(big, item.text, 14);
+            if (!subtitle.isEmpty())
+                fit(small, subtitle, 10);
+            const QFontMetricsF bm(big), sm(small);
+            const double pad = 0.6 * sm.height();
+            const double h = bm.height() + (subtitle.isEmpty() ? 0.0 : 1.3 * sm.height()) + 2 * pad;
+            const QRectF band(anchor.left(), at.y() - 0.5 * h, anchor.width(), h);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(0, 0, 0, 150));
+            painter.drawRect(band);
+            painter.setFont(big);
+            painter.setPen(colourOf(a, QColor(255, 255, 255)));
+            painter.drawText(QRectF(band.left(), band.top() + pad, band.width(), bm.height()), Qt::AlignCenter, item.text);
+            if (!subtitle.isEmpty()) {
+                painter.setFont(small);
+                painter.setPen(QColor(225, 225, 225));
+                painter.drawText(QRectF(band.left(), band.top() + pad + bm.height() + 0.3 * sm.height(), band.width(), sm.height()), Qt::AlignCenter,
+                                 subtitle);
+            }
         } else if (a.kind == "label" || a.kind == "value" || a.kind == "quantity" || a.kind == "equation") {
             const QRectF box = labelBox(painter, at, item.text, bounds, a.kind == "equation");
             drawLabel(painter, box, item.text, a.kind == "equation" ? QColor(0x20, 0x20, 0x20, 225) : colourOf(a, kBox));

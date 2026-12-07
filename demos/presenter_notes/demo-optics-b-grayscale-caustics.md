@@ -5,7 +5,7 @@ The configuration is `examples/optics/b-grayscale-caustics.json`; the Configurat
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - Can light alone paint a portrait in shades of grey? Here the application computes a plate whose refraction does it, then measures how faithful the picture is.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - Can light alone paint a portrait in shades of grey? Here the application computes a plate whose refraction does it, then measures how faithful the picture is.
 2. **The Optical Engineering workspace**
 3. **Keep configuration B in the project as 'Sculpting Light B'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - The same kind of scene as before: the sun, a PMMA plate and a screen, all stated in the document the engine reads.

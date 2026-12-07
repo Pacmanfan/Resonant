@@ -8,7 +8,7 @@
   {
    "id": "open",
    "action": "open-project",
-   "description": "Open the Sculpting Light project: no optics in it yet",
+   "description": "Open the Sculpting Light project: the eight configurations kept as scenes",
    "params": {
     "path": "examples/optics/sculpting-light.resonant"
    },

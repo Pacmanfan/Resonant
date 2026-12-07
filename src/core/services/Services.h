@@ -970,7 +970,8 @@ private:
 // read from), stored, edited member by member and deleted as undoable changes; every operation of the engine
 // (validate, forward, design, analysis, sensitivity, compare) through the one funnel coupling/OpticsOperations,
 // now or as a job with progress and cancellation; the results the session keeps (the latest kKeptRuns also in
-// full, for analysis, sensitivity and the engine's own outputs); and their export.
+// full, for analysis, sensitivity and the engine's own outputs, and so is the latest design of each kept scene);
+// and their export.
 class OpticsService {
 public:
     explicit OpticsService(Session& s) : s_(s) {}
@@ -1015,12 +1016,15 @@ public:
 private:
     coupling::OpticsInputs inputs(const nlohmann::json& request);
     std::shared_ptr<const coupling::OpticsRunObjects> kept(const std::string& resultId) const;
-    void keep(const std::string& resultId, std::shared_ptr<const coupling::OpticsRunObjects> objects);
+    // `scene`: the kept scene a design was made of ("" otherwise), whose latest design is kept in full beyond the
+    // latest kKeptRuns, so that it can still be viewed and analysed (REQ-CHAT-20261206-009).
+    void keep(const std::string& resultId, std::shared_ptr<const coupling::OpticsRunObjects> objects, const std::string& scene);
     Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
                              const std::function<Outcome<bool>(Project&)>& apply);
     Session& s_;
     mutable std::mutex mutex_;
     std::deque<std::pair<std::string, std::shared_ptr<const coupling::OpticsRunObjects>>> kept_;
+    std::map<std::string, std::pair<std::string, std::shared_ptr<const coupling::OpticsRunObjects>>> sceneDesigns_;  // scene -> its latest design
 };
 
 // Every service of one session.

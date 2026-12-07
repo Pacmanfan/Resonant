@@ -5,7 +5,7 @@ The configuration is `examples/optics/a-refractive-typography.json`; the Configu
 
 ## Steps
 
-1. **Open the Sculpting Light project: no optics in it yet** - Can a clear plate of plastic write a word in sunlight? In this demonstration the application computes the shape that does it, then checks it by tracing the light again.
+1. **Open the Sculpting Light project: the eight configurations kept as scenes** - Can a clear plate of plastic write a word in sunlight? In this demonstration the application computes the shape that does it, then checks it by tracing the light again.
 2. **The Optical Engineering workspace**
 3. **Keep configuration A in the project as 'Sculpting Light A'** - The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.
 4. **The scene editor: the document's members as the engine reads them** - The scene as the engine reads it: the sun as a source, a PMMA plate, the air around it and a white screen behind it.

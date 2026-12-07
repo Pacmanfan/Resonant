@@ -17,6 +17,7 @@
 
 #include "foundation/Result.h"
 
+#include <QHash>
 #include <QImage>
 #include <QWidget>
 
@@ -116,7 +117,15 @@ private:
     QTimer* poll_ = nullptr;
     QString job_, jobWhat_;
     std::string jobOperation_;
+    QString jobScene_;  // the scene the running job was started on
     QString resultId_, designId_;
+    // The latest design of each kept scene in this session, so that an earlier design can be shown again
+    // (optics.view "scene": the flagship's montage, REQ-CHAT-20261206-009).
+    QHash<QString, QString> designsByScene_;
+    // The scene whose result the viewport and the view's images show: switching to another scene clears them, so a
+    // scene is never seen with another scene's result (REQ-CHAT-20261206-009).
+    QString shownScene_;
+    void clearShown();
     nlohmann::json catalog_ = nlohmann::json::object();
     nlohmann::json scene_ = nlohmann::json::object();   // {"name", "document", "baseDirectory", "origin"}
     nlohmann::json result_ = nlohmann::json::object();  // the latest result's summary

@@ -51,7 +51,7 @@ with the box above the contents.
 - Arrange particles with vibration and sound: [The Matter Fabricator Studio](ui/matter-fabricator-studio.md).
 - Compute a surface whose light writes a word or a picture: [The Optical Engineering workspace](ui/optical-engineering.md).
 - Script and automate a study: [The Python console](python/console.md), [Workflow automation](python/workflows.md).
-- Watch a capability demonstrated, or present one: [Demo Studio and presenter mode](ui/demo-studio.md) lists all 31 demonstrations.
+- Watch a capability demonstrated, or present one: [Demo Studio and presenter mode](ui/demo-studio.md) lists all 32 demonstrations.
 
 ## Reference
 

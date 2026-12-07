@@ -85,6 +85,16 @@ TEST(OpticsVisualization, EveryViewOfADesignShowsTheRunsOwnNumbers)
     EXPECT_GE(e.bounds.size().z(), 0.4) << "the plate at z = 0 and the screen at 0.5 m are both inside";
     EXPECT_NEAR(quantityNamed(e.summary, "emitted power"), design->finalTrace.ledger.incident, 1e-12);
     EXPECT_NEAR(quantityNamed(e.summary, "power on the targets"), design->finalTrace.maps[0].total(), 1e-9);
+    // Seen obliquely from the side the light reaches the screen (REQ-CHAT-20261206-009): the screen above the plate
+    // faces down, so the eye is below it, on the side of the screen's up (+y) that keeps that up towards the top of
+    // the picture (world Z up) - the word reads as designed, not mirrored or upside down.
+    EXPECT_EQ(e.camera, "oblique");
+    ASSERT_NEAR(e.eyeDirection.norm(), 1.0, 1e-12);
+    EXPECT_NEAR(e.eyeDirection.dot(Vec3(0, 0, -1)), 0.5, 1e-9) << "60 degrees off the screen's normal, on its lit side";
+    EXPECT_GT(e.eyeDirection.y(), 0.0);
+    const Vec3 pictureUp = (Vec3::UnitZ() - e.eyeDirection.z() * e.eyeDirection).normalized();
+    EXPECT_GT(Vec3(0, 1, 0).dot(pictureUp), 0.0) << "the screen's up towards the top of the picture";
+    EXPECT_NE(e.eyeDirection.x(), 0.0) << "turned aside, so the element, the light and the screen are all in sight";
 
     // The rays: whole recorded rays as coloured lines, no more than asked.
     auto rays = coupling::opticsView(objects, "rays", {{"rays", 500}}, nullptr, "t");
@@ -142,6 +152,22 @@ TEST(OpticsVisualization, EveryViewOfADesignShowsTheRunsOwnNumbers)
     EXPECT_NEAR(irradiance.value().screenUp.dot(irradiance.value().eyeDirection), 0.0, 1e-9);
     EXPECT_TRUE(irradiance.value().summary.contains("cameraFrom"));
     EXPECT_NEAR(quantityNamed(irradiance.value().summary, "power on 'screen'"), map.total(), 1e-12);
+    // Beside it, the distribution the design was made for (REQ-CHAT-20261206-009): the design's own target, in the
+    // same frame and cells as the irradiance, relative (peak 1), and named as what was asked, not a result.
+    const auto intended = irradiance.value().intendedHeatmap;
+    ASSERT_TRUE(intended);
+    ASSERT_EQ(intended->tupleCount(), std::size_t(design->target.nx) * design->target.ny);
+    EXPECT_EQ(intended->tupleCount(), heat->tupleCount()) << "the target's grid is the irradiance's";
+    double highest = 0;
+    for (std::size_t i = 0; i < intended->tupleCount(); ++i) {
+        EXPECT_EQ(intended->real(0, i), design->target.values[i]);
+        highest = std::max(highest, intended->real(0, i));
+    }
+    EXPECT_NEAR(highest, 1.0, 1e-12);
+    EXPECT_EQ(intended->metadata.frame, heat->metadata.frame);
+    EXPECT_NE(intended->metadata.assumptions.front().find("not a result"), std::string::npos);
+    EXPECT_TRUE(irradiance.value().summary.contains("intendedHeatmap"));
+    EXPECT_EQ(coupling::opticsViewJson(irradiance.value(), false)["items"].back()["quantity"], "intended relative irradiance");
 
     // The trace before the design differs from the designed one.
     auto before = coupling::opticsView(objects, "irradiance", {{"case", "initial"}}, nullptr, "t");
@@ -205,6 +231,15 @@ TEST(OpticsVisualization, ASpatialDesignShowsItsVolumeAndAMultiConditionDesignEa
     const auto density = field(v, rendered->dataset);
     ASSERT_TRUE(density);
     EXPECT_TRUE(vis::volumeSource(*density)) << "a scalar on a three-dimensional grid: the volume layer draws it";
+    // Its colour scale ends below the densest voxel (the 99th percentile of the lit ones), so the concentrations are
+    // drawn bright, and the view says so (REQ-CHAT-20261206-009).
+    EXPECT_FALSE(rendered->scale.automaticRange);
+    double densest = 0;
+    for (std::size_t c = 0; c < density->tupleCount(); ++c)
+        densest = std::max(densest, density->real(0, c));
+    EXPECT_GT(rendered->scale.maximum, 0.0);
+    EXPECT_LT(rendered->scale.maximum, densest);
+    EXPECT_NE(v.summary.dump().find("99th percentile"), std::string::npos);
     ASSERT_TRUE(v.summary.contains("peaks"));
     const auto& trace = g.objects->spatial->trace;
     ASSERT_FALSE(trace.volumes.empty());
@@ -225,6 +260,9 @@ TEST(OpticsVisualization, ASpatialDesignShowsItsVolumeAndAMultiConditionDesignEa
         auto view = coupling::opticsView(*d.objects, "irradiance", {{"condition", c.id}}, nullptr, "d");
         ASSERT_TRUE(view) << view.message();
         EXPECT_NE(view.value().summary["case"].get<std::string>().find(c.id), std::string::npos);
+        // Each condition beside its own picture (REQ-CHAT-20261206-009).
+        ASSERT_TRUE(view.value().intendedHeatmap) << c.id;
+        EXPECT_EQ(view.value().intendedHeatmap->real(0, 0), c.target.values[0]) << c.id;
         peaks.insert(quantityNamed(view.value().summary, "peak irradiance on 'screen'"));
     }
     EXPECT_EQ(peaks.size(), d.objects->multiCondition->conditions.size()) << "each condition its own picture";
@@ -305,6 +343,7 @@ TEST(OpticsService, AViewOfAKeptResultAndItsAutomationForm)
         EXPECT_FALSE(v.value()->fields.empty());
     }
     EXPECT_FALSE(svc.view(c, id, "surface", json::object())) << "a flat plate has no designed surface";
+    EXPECT_FALSE(svc.view(c, id, "irradiance", json::object()).value()->intendedHeatmap) << "a forward simulation was asked for nothing";
     EXPECT_FALSE(svc.view(c, "no-such-result", "rays", json::object()));
     auto j = svc.viewJson(c, id, "irradiance", json::object(), true);
     ASSERT_TRUE(j) << j.error().message;
@@ -313,6 +352,31 @@ TEST(OpticsService, AViewOfAKeptResultAndItsAutomationForm)
     services::CallContext none;
     none.permissions = 0;
     EXPECT_FALSE(svc.view(none, id, "rays", json::object())) << "reading needs the read permission";
+}
+
+TEST(OpticsService, EachKeptScenesLatestDesignStaysViewableAfterManyRuns)
+{
+    // The session keeps its latest kKeptRuns runs in full, and each kept scene's latest design however many runs
+    // followed (REQ-CHAT-20261206-009: the flagship shows its eight designs again at its end).
+    services::OwnedProjectHost host(Project::createNew("optics"));
+    services::Session session(host);
+    auto& svc = session.services().optics;
+    const services::CallContext c;
+    ASSERT_TRUE(svc.setScene(c, "A", {{"example", "a-refractive-typography"}}));
+    auto design = svc.evaluate(c, {{"operation", "design"}, {"scene", "A"}, {"fidelity", "preview"}});
+    ASSERT_TRUE(design) << design.error().message;
+    const std::string kept = design.value()["resultId"];
+    std::string forward;
+    for (std::size_t k = 0; k <= services::OpticsService::kKeptRuns; ++k) {
+        auto r = svc.evaluate(c, {{"operation", "forward"}, {"example", "h-beam-shaping"}, {"fidelity", "preview"}, {"rays", 2000}});
+        ASSERT_TRUE(r) << r.error().message;
+        if (k == 0)
+            forward = r.value()["resultId"];
+    }
+    EXPECT_TRUE(svc.view(c, kept, "irradiance", json::object())) << "the scene's latest design is still kept in full";
+    auto older = svc.view(c, forward, "irradiance", json::object());
+    ASSERT_FALSE(older) << "a run older than the latest ones, of no scene, keeps its document only";
+    EXPECT_NE(older.error().message.find("each kept scene's latest design"), std::string::npos) << older.error().message;
 }
 
 TEST(OpticsService, ASceneReplacedByAnEditedDocumentKeepsItsOrigin)

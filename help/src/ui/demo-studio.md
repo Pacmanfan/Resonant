@@ -19,8 +19,9 @@ pre-recorded: every number is calculated when it runs.
 
 ## The demonstrations
 
-Thirty-one demonstrations come with Resonant: A to W, and the eight Sculpting
-Light demonstrations, Optics A to H, which compute surfaces that shape light.
+Thirty-two demonstrations come with Resonant: A to W; the eight Sculpting Light
+demonstrations, Optics A to H, which compute surfaces that shape light; and the
+flagship presentation of the eight in one sequence.
 The last column names the page that explains what each one shows.
 
 | Demonstration | Shows | Read more |
@@ -56,6 +57,7 @@ The last column names the page that explains what each one shows.
 | Optics F. Multiple Focal Points and Illumination Patterns | focal points with their own powers, each spot's power, size and position measured | [Computational optics](../core-concepts/computational-optics.md) |
 | Optics G. Three-Dimensional Caustic Formation | light concentrated at points, a line and planes in space, with the energy density in the volume | [Computational optics](../core-concepts/computational-optics.md) |
 | Optics H. Precision Beam Shaping | a Gaussian laser beam turned into a uniform rectangle, with its uniformity, edges and efficiency | [Computational optics](../core-concepts/computational-optics.md) |
+| Sculpting Light: Eight Optical Experiments | the eight, each designed in the run, with title cards, labels and a closing montage: the flagship presentation | [Computational optics](../core-concepts/computational-optics.md) |
 
 The panel shows each one's story (the problem, what you configure, what Resonant
 calculates, what the result means, how to inspect it, why it matters, the
@@ -184,7 +186,8 @@ black; the data are never blended), and when each of its annotations
 appears. **Save Sequence As...** keeps your version. Annotations can be
 labels, arrows, leader lines, highlighted regions, an object's box,
 coordinate markers, numbers the run computed with their units, quantities,
-equations and legends, on the screen or attached to objects in the 3D view.
+equations and legends, on the screen or attached to objects in the 3D view,
+and title cards (a title and its subtitle across the window), on the screen only.
 
 ## Animations of simulation data
 

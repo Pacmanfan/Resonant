@@ -77,9 +77,12 @@ A result document (`resonant.optics-result`, version 1) has:
 `GetOpticsResult` returns the summary: without the maps' values, the heights and the scene,
 unless `include` asks for `maps`, `geometry`, `scene` or `all`.
 
-The session keeps the latest six runs in full: traces, ray paths and the design objects. Analysis
-and sensitivity of a kept result, and the engine's own outputs at export, need a run that is still
-kept. An older result keeps its document only.
+The session keeps the latest six runs in full: traces, ray paths and the design objects. It also
+keeps the latest design of each kept scene in full, however many runs followed it, so that each
+scene's design can still be viewed and analysed (the flagship presentation shows all eight again at
+its end; REQ-CHAT-20261206-009). Analysis and sensitivity of a kept result, the views, and the
+engine's own outputs at export need a run that is still kept. An older result keeps its document
+only.
 
 ## Views
 

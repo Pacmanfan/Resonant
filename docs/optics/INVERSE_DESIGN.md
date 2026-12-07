@@ -255,6 +255,9 @@ The Demo Studio demonstrations, their views and interaction are phase 5
 | `OpticsDemonstrations.TheSameWordByRefractionAndByReflection` | the plate against the mirror |
 | `OpticsDemonstrations.SlopeAndSagLimitsAreAppliedAndReportedAndADesignCanBeCancelled` | the slope limit applied, the sag checked, both reported; progress to 1; cancellation |
 | `OpticsDemonstrations.DesignSpecificationsRoundTripAndBadOnesAreRefused` | the format, and refused specifications |
+| `OpticsConvergence.ThePoissonSolverIsSecondOrderInTheGridSpacing` | the solve of a known field: error ∝ h^2.00 from 16 to 128 cells a side |
+| `OpticsConvergence.TheTransportMapConvergesInItsIterationsAndUnderRefinement` | the residual falls from 0.36 to about 0.03 (the push-forward's floor), the dual rises, the map converges as cells^-1.04 |
+| `OpticsConvergence.ADesignDoesNotGetWorseWithMoreCorrectionsOrAFinerGrid` | A's NCC with 0 and 2 correction rounds, and on a 24-cell grid (`docs/optics/VERIFICATION.md`) |
 
 The tests run at preview fidelity. Set `RESONANT_OPTICS_OUTPUT` to a folder to keep every
 design's pictures and report.

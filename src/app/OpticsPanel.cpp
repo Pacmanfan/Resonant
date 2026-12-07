@@ -402,8 +402,26 @@ json OpticsPanel::document() const
     return scene_.value("document", json::object());
 }
 
+void OpticsPanel::clearShown()
+{
+    if (controller_ && controller_->visualization())
+        controller_->clearViewport();
+    picture_ = QImage();
+    ui_->heatmapWidget->clear();
+    ui_->intendedWidget->clear();
+    ui_->pictureLabel->clear();
+    for (QWidget* w : {static_cast<QWidget*>(ui_->intendedWidget), static_cast<QWidget*>(ui_->intendedTitle),
+                       static_cast<QWidget*>(ui_->heatmapTitle)})
+        w->setVisible(false);
+    ui_->imageStack->setCurrentWidget(ui_->heatmapPage);
+    ui_->viewSummaryTree->clear();
+    shownScene_.clear();
+}
+
 void OpticsPanel::sceneChanged()
 {
+    if (!shownScene_.isEmpty() && shownScene_ != currentScene())
+        clearShown();
     scene_ = json::object();
     if (controller_ && !currentScene().isEmpty()) {
         auto s = controller_->scene(currentScene());
@@ -517,6 +535,8 @@ void OpticsPanel::fillTarget()
         ui_->targetChoiceCombo->addItem(tr("Named target '%1'%2").arg(qs(k), doc.value("selected", std::string()) == k ? tr(" (selected)") : QString()),
                                         QStringLiteral("targets/") + qs(k));
     int i = ui_->targetChoiceCombo->findData(chosen);
+    if (i < 0)  // another scene: the target its design uses (the selected one) first
+        i = ui_->targetChoiceCombo->findData(QStringLiteral("targets/") + qs(doc.value("selected", std::string())));
     ui_->targetChoiceCombo->setCurrentIndex(i >= 0 ? i : 0);
     filling_ = wasFilling;
     // The distribution shown, read into the editor's fields.
@@ -775,6 +795,7 @@ bool OpticsPanel::startJob(const json& request, const QString& what, QString* wh
     job_ = j.value();
     jobWhat_ = what;
     jobOperation_ = request.value("operation", std::string());
+    jobScene_ = currentScene();
     ui_->progressBar->setValue(0);
     ui_->phaseLabel->setText(tr("%1: started").arg(what));
     ui_->cancelButton->setEnabled(true);
@@ -886,8 +907,11 @@ void OpticsPanel::pollJob()
         ui_->phaseLabel->setText(tr("%1: %2").arg(jobWhat_, qs(phase)));
     if (state == "completed" && !j.value("resultIds", json::array()).empty()) {
         resultId_ = qs(j["resultIds"].back().get<std::string>());
-        if (jobOperation_ == "design")
+        if (jobOperation_ == "design") {
             designId_ = resultId_;
+            if (!jobScene_.isEmpty())
+                designsByScene_.insert(jobScene_, designId_);
+        }
         jobEnded(true, tr("%1 finished: result %2.").arg(jobWhat_, resultId_));
     } else if (state == "failed" || state == "cancelled" || state == "unknown") {
         jobEnded(false, state == "cancelled" ? tr("%1 was cancelled.").arg(jobWhat_)
@@ -1047,12 +1071,14 @@ bool OpticsPanel::showView(const QString& which, QString* why)
         if (!shown)
             return fail(tr("The %1 view could not be drawn: %2").arg(which, qs(shown.message())));
     }
+    shownScene_ = currentScene();
     const int i = ui_->viewCombo->findData(which);
     if (i >= 0 && ui_->viewCombo->currentIndex() != i)
         ui_->viewCombo->setCurrentIndex(i);
     // The heat map or the picture beside the viewport.
     picture_ = QImage();
     ui_->heatmapWidget->clear();
+    ui_->intendedWidget->clear();
     ui_->pictureLabel->clear();
     if (!view.picture.empty()) {
         picture_ = QImage(view.picture.rgb.data(), view.picture.width, view.picture.height, 3 * view.picture.width, QImage::Format_RGB888).copy();
@@ -1069,9 +1095,27 @@ bool OpticsPanel::showView(const QString& which, QString* why)
         scale.automaticRange = false;
         scale.minimum = lo;
         scale.maximum = hi > 0 ? hi : 1.0;
-        if (const vis::ColorMap* map = vis::findColorMap("viridis"))
+        if (const vis::ColorMap* map = vis::findColorMap("viridis")) {
             (void)ui_->heatmapWidget->setDataset(view.heatmap, 0, scale, *map);
-        ui_->imageStack->setCurrentWidget(ui_->heatmapWidget);
+            // A design's irradiance beside the distribution it was designed for (relative, peak 1).
+            if (view.intendedHeatmap) {
+                vis::ColorScale relative = scale;
+                relative.minimum = 0.0;
+                relative.maximum = 1.0;
+                (void)ui_->intendedWidget->setDataset(view.intendedHeatmap, 0, relative, *map);
+            }
+        }
+        for (QWidget* w : {static_cast<QWidget*>(ui_->intendedWidget), static_cast<QWidget*>(ui_->intendedTitle)})
+            w->setVisible(view.intendedHeatmap != nullptr);
+        ui_->heatmapTitle->setText(view.intendedHeatmap ? tr("Calculated irradiance") : tr("Irradiance"));
+        ui_->heatmapTitle->setVisible(true);
+        ui_->imageStack->setCurrentWidget(ui_->heatmapPage);
+    } else {
+        // Nothing beside the viewport: no captions over empty maps.
+        for (QWidget* w : {static_cast<QWidget*>(ui_->intendedWidget), static_cast<QWidget*>(ui_->intendedTitle),
+                           static_cast<QWidget*>(ui_->heatmapTitle)})
+            w->setVisible(false);
+        ui_->imageStack->setCurrentWidget(ui_->heatmapPage);
     }
     ui_->viewSummaryTree->clear();
     for (const json& q : view_.value("quantities", json::array()))
@@ -1175,6 +1219,17 @@ bool OpticsPanel::runDemoStep(const std::string& what, const json& p, QString* w
     }
     if (what == "optics.view") {
         const QString which = qs(p.value("view", std::string("engineering")));
+        // Another scene's latest design in this session, shown again (the flagship's montage).
+        if (p.contains("scene")) {
+            const QString name = qs(p["scene"].get<std::string>());
+            const auto design = designsByScene_.constFind(name);
+            if (design == designsByScene_.constEnd())
+                return fail(tr("The scene '%1' has no design in this session: design it first.").arg(name));
+            if (!selectScene(name))
+                return fail(tr("The project keeps no scene '%1'.").arg(name));
+            resultId_ = designId_ = design.value();
+            showResult();
+        }
         if (p.contains("case"))
             ui_->caseCombo->setCurrentIndex(std::max(0, ui_->caseCombo->findData(qs(p["case"].get<std::string>()))));
         if (p.contains("exposure"))
