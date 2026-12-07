@@ -83,3 +83,31 @@ The copyright line is `Copyright (c) 2026 the Resonant authors`. The
 third-party obligations of decision 2 are unchanged: LGPL sources,
 replaceable shared libraries, notices. Point 2's "until then" no longer
 applies.
+
+## Addendum 2026-12-07: the licence is the GNU LGPL, version 3
+
+The owner changed Resonant's own licence: **the GNU Lesser General Public
+License** ("we're going to make this LGPL license", REQ-CHAT-20261207-001). It
+replaces the MIT License of the addendum above, which stays the licence of the
+versions published before 2026-12-07.
+
+Recorded with it:
+- **Version 3, and version 3 only** (`LGPL-3.0-only`). The owner named the
+  licence, not its version. Version 3 is the current one and Qt's own. "Only"
+  is the narrower grant: it can be widened to "or any later version" at any
+  time, and the wider grant could not be taken back.
+- **Where it is stated:** `NOTICE` (the notice that applies it), `LICENSE` (the
+  LGPL's text), `licenses/GPL-3.0.txt` (the GPL's text, which the LGPL
+  incorporates); the release template `tools/release/LICENSE.txt` (the notice
+  and the whole text, copied to the package's `LICENSE` and
+  `licenses/application/LICENSE`); the About dialogs of both programs; the
+  licence a demonstration package states for Resonant's own files.
+- **The source of a release** has to be available with its binaries: a release
+  is made from a tag of the public repository.
+- **Open point:** the statically linked CUDA runtime is NVIDIA's. The owner may
+  publish the combination; someone who passes the package on is bound by the
+  LGPL's conditions for it. `docs/release/LICENSING_DECISION.md` states the
+  point and the ways to close it; it is the owner's to decide.
+
+The third-party obligations of decision 2 are unchanged: LGPL sources,
+replaceable shared libraries, notices.

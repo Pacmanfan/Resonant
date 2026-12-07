@@ -19,6 +19,7 @@ sys.path.insert(0, RELEASE)
 
 import package  # noqa: E402
 import validate_help  # noqa: E402
+import validate_licenses  # noqa: E402
 
 POLICY = package.load_json(package.POLICY_FILE)
 
@@ -128,6 +129,65 @@ class ReleaseTools(unittest.TestCase):
         self.assertEqual(package.find_component(table["components"], python="grpcio"), "grpcio")
         self.assertEqual(package.find_component(table["components"], file_name="libSoapySDR.so.0.8-3"), "soapysdr")
         self.assertIsNone(package.find_component(table["components"], deb_source="no-such-source"))
+
+    # --- Resonant's own license (RES-REL-002: the GNU LGPL, version 3) -----------
+
+    def read(self, *rel):
+        with open(os.path.join(ROOT, *rel), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_repository_states_the_lgpl_with_both_gnu_texts(self):
+        lgpl, gpl, notice = self.read("LICENSE"), self.read("licenses", "GPL-3.0.txt"), self.read("NOTICE")
+        # LICENSE is the license's text alone (so that it is recognized as what it is), whole.
+        self.assertTrue(lgpl.lstrip().startswith("GNU LESSER GENERAL PUBLIC LICENSE\n"), lgpl[:80])
+        self.assertIn("Version 3, 29 June 2007", lgpl[:200])
+        self.assertIn("6. Revised Versions of the GNU Lesser General Public License.", lgpl)
+        self.assertNotIn("MIT License", lgpl)
+        # The GPL, which it incorporates, is whole too: from its title to its last section.
+        self.assertTrue(gpl.lstrip().startswith("GNU GENERAL PUBLIC LICENSE\n"), gpl[:80])
+        self.assertIn("Version 3, 29 June 2007", gpl[:200])
+        self.assertIn("17. Interpretation of Sections 15 and 16.", gpl)
+        # The notice applies the license: who, which version, where the two texts are.
+        for passage in ("Copyright (C) 2026 the Resonant authors", "GNU Lesser General Public License, version 3",
+                        "LGPL-3.0-only", "WITHOUT ANY\nWARRANTY", "file LICENSE", "licenses/GPL-3.0.txt", "third_party/",
+                        "MIT License"):
+            self.assertIn(passage, notice)
+        # The package's license is the notice followed by the very same text.
+        template = self.read("tools", "release", "LICENSE.txt")
+        self.assertTrue(template.endswith(lgpl), "tools/release/LICENSE.txt does not end with the text of LICENSE")
+        self.assertIn("licenses/common/GPL-3", template)
+        self.assertIn("GPL-3", package.load_json(package.COMPONENTS_FILE)["commonLicenses"])
+
+    def stage_licenses(self, application=None, second=None, gpl=True):
+        pkg = os.path.join(self.tmp, "licensed package")
+        shutil.rmtree(pkg, ignore_errors=True)
+        os.makedirs(os.path.join(pkg, "licenses", "application"))
+        os.makedirs(os.path.join(pkg, "licenses", "common"))
+        text = self.read("tools", "release", "LICENSE.txt") if application is None else application
+        for rel, content in (("LICENSE", text), ("licenses/application/LICENSE", text if second is None else second)):
+            with open(os.path.join(pkg, rel), "w", encoding="utf-8") as f:
+                f.write(content)
+        if gpl:
+            shutil.copyfile(os.path.join(ROOT, "licenses", "GPL-3.0.txt"), os.path.join(pkg, "licenses", "common", "GPL-3"))
+        return pkg
+
+    def test_a_package_must_carry_the_whole_lgpl_and_the_gpl_it_incorporates(self):
+        check = validate_licenses.application_license_errors
+        template = self.read("tools", "release", "LICENSE.txt")
+        self.assertEqual(check(self.stage_licenses()), [])
+        # Without the GPL's text the LGPL's own conditions are not met (its section 4 b).
+        self.assertTrue(any("licenses/common/GPL-3" in e for e in check(self.stage_licenses(gpl=False))))
+        # A notice without the text, and a text cut short, are refused, naming what is missing.
+        notice_only = template[:template.index("-" * 70)]
+        self.assertTrue(any("GNU LESSER GENERAL PUBLIC LICENSE" in e for e in check(self.stage_licenses(application=notice_only))))
+        cut = template[:template.index("6. Revised Versions")]
+        self.assertTrue(any("6. Revised Versions" in e for e in check(self.stage_licenses(application=cut))))
+        # The text without its copyright line is refused: the license has to be applied by someone.
+        self.assertTrue(any("Copyright" in e for e in check(self.stage_licenses(application=self.read("LICENSE")))))
+        # The license this one replaced, and two copies that differ.
+        mit = "MIT License\n\nCopyright (c) 2026 the Resonant authors\n\nPermission is hereby granted, free of charge ...\n"
+        self.assertTrue(any("MIT License" in e for e in check(self.stage_licenses(application=mit))))
+        self.assertIn("LICENSE and licenses/application/LICENSE differ", check(self.stage_licenses(second=template + "\n")))
 
     # --- the launcher, with a stand-in for bin/resonant ------------------------
 

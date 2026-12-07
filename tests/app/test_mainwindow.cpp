@@ -1,4 +1,5 @@
 // Drives the real main window: actions, panels, viewport, files.
+#include "AboutDialog.h"
 #include "AnalysisPanel.h"
 #include "DisplayUnits.h"
 #include "DocumentController.h"
@@ -17,6 +18,7 @@
 #include <QDoubleSpinBox>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QTest>
 #include <QTreeWidgetItem>
@@ -549,4 +551,22 @@ TEST_F(MainWindowTest, WorkspaceLayoutPersistsBetweenSessions)
     EXPECT_TRUE(second.findChild<QDockWidget*>(QStringLiteral("propertiesDock"))->isVisible());
     second.close();
     QSettings().clear();
+}
+
+// The About dialog names Resonant's own licence (RES-REL-002: the GNU LGPL, version 3, since 2026-12-07):
+// whose the program is, that there is no warranty, and where the licence's text and the GPL's are.
+TEST(AboutDialogTest, NamesTheLicenceItsHolderAndWhereTheTextsAre)
+{
+    AboutDialog about(QStringLiteral("test graphics"));
+    const auto* details = about.findChild<QPlainTextEdit*>(QStringLiteral("detailsText"));
+    ASSERT_NE(details, nullptr);
+    const QString text = details->toPlainText();
+    EXPECT_TRUE(text.contains(QStringLiteral("GNU Lesser General Public License, version 3"))) << text.toStdString();
+    EXPECT_TRUE(text.contains(QStringLiteral("Copyright (C) 2026 the Resonant authors"))) << text.toStdString();
+    EXPECT_TRUE(text.contains(QStringLiteral("no warranty"))) << text.toStdString();
+    EXPECT_TRUE(text.contains(QStringLiteral("LICENSE"))) << text.toStdString();
+    EXPECT_TRUE(text.contains(QStringLiteral("GNU General Public License"))) << text.toStdString();
+    EXPECT_FALSE(text.contains(QStringLiteral("MIT License"))) << text.toStdString();
+    // The third-party list is still there, after it.
+    EXPECT_GT(text.indexOf(QStringLiteral("Third-party software")), text.indexOf(QStringLiteral("GNU Lesser General Public License")));
 }

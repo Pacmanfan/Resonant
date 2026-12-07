@@ -47,8 +47,7 @@ select a picture below to play one; the MP4 files are on the [release page](http
 
 ## Get started
 
-On Linux, extract the release ZIP and start `resonant` in it — nothing to install.
-To build it yourself (C++20, Qt 6, Eigen 3.4, OpenGL 4.5; see `BUILDING.md`):
+On Linux, extract the release ZIP and start `resonant` in it — nothing to install. To build it yourself (C++20, Qt 6, Eigen 3.4, OpenGL 4.5; see `BUILDING.md`):
 
 ```sh
 git clone https://github.com/Pacmanfan/Resonant.git && cd Resonant
@@ -78,3 +77,4 @@ python3 scripts/msg.py panels         # where the panels are right now
 
 * `docs/README.md` — the map; `docs/vision/SHAPE_FUNCTION_ENERGY.md` (where it is heading), `DECISIONS.md`.
 * `AGENTS.md` — the rules every agent follows; `docs/process/agent-coordination.md` — roster, messages and panels.
+* `NOTICE` — Resonant is free software under the GNU Lesser General Public License, version 3 (`LICENSE`, `licenses/GPL-3.0.txt`).

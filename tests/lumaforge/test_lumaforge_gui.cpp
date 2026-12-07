@@ -318,6 +318,11 @@ TEST_F(LumaForgeGui, TheGuideAndTheAboutDialogShowWhatLumaForgeIs)
     LumaAboutDialog about;
     EXPECT_EQ(about.ui().capabilityTable->rowCount(), int(physicsCapabilities().size()));
     EXPECT_TRUE(about.ui().versionLabel->text().contains(QStringLiteral("0.1.0")));
+    // The licence is named where the program shows its notices (RES-REL-002), with whose it is and where its text is.
+    const QString details = about.ui().detailsLabel->text();
+    EXPECT_TRUE(details.contains(QStringLiteral("GNU Lesser General Public License, version 3"))) << details.toStdString();
+    EXPECT_TRUE(details.contains(QStringLiteral("Copyright (C) 2026 the Resonant authors"))) << details.toStdString();
+    EXPECT_TRUE(details.contains(QStringLiteral("LICENSE"))) << details.toStdString();
 }
 
 TEST_F(LumaForgeGui, TheTargetPreviewShowsTheProcessedTargetAndSaysItIsNotASimulation)

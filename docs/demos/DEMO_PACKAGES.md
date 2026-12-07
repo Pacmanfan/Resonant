@@ -59,7 +59,8 @@ Python scripts and workflow files a step names are included the same way.
 ## Licensing and provenance
 
 - Files from Resonant's resources are passed on under Resonant's licence, the
-  MIT License.
+  GNU Lesser General Public License, version 3 (the MIT License in packages
+  written before 2026-12-07; a package states the licence it was written under).
 - A dataset keeps what its profile states: origin, source, licence. A data file
   the profile does not declare keeps the origin its own header states
   (`# provenance: synthetic`), else `unstated`. Synthetic data is never

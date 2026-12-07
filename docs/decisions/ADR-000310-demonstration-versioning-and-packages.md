@@ -52,7 +52,8 @@ provenance and never including the user's private data without authorization.
    licence, size and SHA-256. No archive format is added: Resonant has no
    archive library, and a folder is what the presentation package already is.
 4. **Licensing and provenance by origin.** Files from the resources are passed
-   on under Resonant's licence (MIT). The user's own files and datasets marked
+   on under Resonant's licence (the MIT License when this was decided; the GNU
+   LGPL, version 3, since 2026-12-07, REQ-CHAT-20261207-001). The user's own files and datasets marked
    not redistributable need an explicit authorization (who, on which terms),
    which is recorded; without it they are listed under `excluded` by package
    path, role and reason, never by their location on the machine.

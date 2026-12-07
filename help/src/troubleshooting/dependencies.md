@@ -92,6 +92,10 @@ same kind as the one that recorded it ([Data formats](../reference/data-formats.
 
 ## Licences
 
+Resonant itself is free software under the GNU Lesser General Public License,
+version 3: **Help > About Resonant** names it, and its text is the file `LICENSE` of the
+installation and of the sources.
+
 Qt (LGPL-3.0), VOLK (LGPL-3.0), HDF5 (BSD-style), ALSA (LGPL-2.1) and
 SoapySDR (BSL-1.0) are linked dynamically; the CUDA runtime is linked
 statically. A distribution that includes them ships their libraries and

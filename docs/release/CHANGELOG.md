@@ -5,6 +5,12 @@
 Everything below was added after the 0.1.0 ZIP (built from `642f1cf`) and is
 on `master`; it is in the next ZIP.
 
+- **License:** Resonant is now under the GNU Lesser General Public License,
+  version 3 (the owner's decision of 2026-12-07; `NOTICE`, `LICENSE`,
+  `docs/release/LICENSING_DECISION.md`). What was published before that day
+  was under the MIT License and stays under it for whoever received it. The
+  package carries the license's whole text and the GNU General Public License
+  it incorporates, and both About dialogs name it.
 - **Demonstrations:** fifteen new ones, I to W (23 in all; `docs/demos/DEMO_CATALOG.md`).
   A to H moved to the presentation system with numbers checked against independent
   references, and G now imports a Touchstone file. Demo Studio gained a cinematic

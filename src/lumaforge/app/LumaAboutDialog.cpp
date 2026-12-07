@@ -45,7 +45,11 @@ LumaAboutDialog::LumaAboutDialog(QWidget* parent) : QDialog(parent), ui_(std::ma
     ui_->capabilityTable->setWordWrap(true);
 
     ui_->detailsLabel->setText(QStringLiteral("Built on the RESONANT core %1 and its shared optical engine (src/core/optics). "
-                                              "Qt %2 on %3. Compute: %4.%5\n\n%6")
+                                              "Qt %2 on %3. Compute: %4.%5\n\n"
+                                              // The licence (RES-REL-002): LumaForge is part of Resonant's sources.
+                                              "Copyright (C) 2026 the Resonant authors. Free software under the GNU Lesser "
+                                              "General Public License, version 3 (the file LICENSE, with the GNU General Public "
+                                              "License it incorporates in licenses/); no warranty.\n\n%6")
                                    .arg(QString::fromLatin1(resonant::kApplicationVersion), QString::fromLatin1(qVersion()),
                                         QSysInfo::prettyProductName(), QString::fromStdString(resonant::compute::detectCompute().summary()),
                                         lumaLogFile().isEmpty() ? QString() : QStringLiteral(" Log: ") + lumaLogFile(),

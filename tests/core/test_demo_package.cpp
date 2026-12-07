@@ -135,7 +135,10 @@ TEST(DemoPackage, ABundledDemonstrationIsExportedWithWhatItNeedsAndTheManifestSa
     for (const json& a : manifest["assets"]) {
         SCOPED_TRACE(a["path"].get<std::string>());
         EXPECT_EQ(a["origin"], "resources");
-        EXPECT_NE(a["licence"].get<std::string>().find("MIT"), std::string::npos);
+        // Resonant's licence as it is now (the LGPL, version 3, since 2026-12-07), not the one it replaced.
+        const std::string licence = a["licence"].get<std::string>();
+        EXPECT_NE(licence.find("GNU Lesser General Public License, version 3"), std::string::npos) << licence;
+        EXPECT_EQ(licence.find("MIT"), std::string::npos) << licence;
         EXPECT_EQ(a["sha256"], sha256OfFile(folder / a["path"].get<std::string>()));
         EXPECT_EQ(a["bytes"], fs::file_size(folder / a["path"].get<std::string>()));
     }

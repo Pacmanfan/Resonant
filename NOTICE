@@ -1,0 +1,33 @@
+Resonant - Wave Field Engineering Studio
+Copyright (C) 2026 the Resonant authors
+
+Resonant is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License, version 3, as published by the
+Free Software Foundation (SPDX: LGPL-3.0-only).
+
+Resonant is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+
+The GNU Lesser General Public License is the file LICENSE. It incorporates the
+GNU General Public License, version 3, which is the file licenses/GPL-3.0.txt.
+If either is missing, see <https://www.gnu.org/licenses/>.
+
+What this notice covers
+-----------------------
+Every file in this repository: the source code (the Resonant application, its
+core, the LumaForge application in src/lumaforge, the Python package, the
+tools and scripts), the documentation, the examples and the demonstrations.
+Two exceptions:
+- third_party/: each component there keeps its own license (the LICENSE file
+  in its folder);
+- a file that states another license or origin for itself, such as a dataset
+  whose profile names its source and license.
+
+The files carry no notice of their own: this one applies to them.
+
+Earlier versions
+----------------
+Versions published before 7 December 2026 were released under the MIT License.
+Whoever received such a version keeps it under that license. The change is
+recorded in docs/release/LICENSING_DECISION.md.

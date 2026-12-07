@@ -740,7 +740,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Capability | State | Notes |
 |---|---|---|
 | Baseline gap analysis and the phase plan (REQ-CHAT-20261128-001..011) | Tested | the status classes V, L, P, X, N per capability |
-| Licensing decision document | Done | the owner's decision recorded: the MIT License (`docs/release/LICENSING_DECISION.md`, `LICENSE`, `tools/release/LICENSE.txt`) |
+| Licensing decision document | Done | the owner's decision recorded: the GNU Lesser General Public License, version 3, since 2026-12-07 (the MIT License before); `docs/release/LICENSING_DECISION.md`, `NOTICE`, `LICENSE`, `licenses/GPL-3.0.txt`, `tools/release/LICENSE.txt` |
 | Decision-number integrity (ADR-000217 recorded as unused) | Tested | numbers are never reused |
 | The deployment process and a concrete package lane (validate, clean-machine) | Tested | the process change approved by the owner (ADR-000230); both groups passed on the ZIP of commit `642f1cf` (REQ-CHAT-20261128-010, ADR-000239); publishing the LGPL sources beside a release is the owner's release step |
 | Demonstration readiness audit (electric bell, energy-focusing metamaterial, resonant pendulum) | Tested | the audit; the scenarios depend on phases 3-10 (`docs/demos/DEMONSTRATION_READINESS.md`) |

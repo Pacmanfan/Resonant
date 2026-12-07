@@ -9,13 +9,17 @@ is not accepted. `tools/release/validate_licenses.py` checks the package.
 
 ## Resonant itself
 
-Resonant's own code is under the **MIT License**, the owner's decision of
-2026-11-28 (`LICENSING_DECISION.md`). It ships in the package as `LICENSE`
-and `licenses/application/LICENSE`, from `tools/release/LICENSE.txt`.
+Resonant's own code is under the **GNU Lesser General Public License,
+version 3** (`LGPL-3.0-only`), the owner's decision of 2026-12-07
+(`LICENSING_DECISION.md`; the MIT License before it). It ships in the package
+as `LICENSE` and `licenses/application/LICENSE`, the notice followed by the
+whole text, from `tools/release/LICENSE.txt`. The GNU General Public License,
+which it incorporates, is `licenses/common/GPL-3`.
 
 The third-party obligations below do not depend on that choice. No component
 requires Resonant to be under a particular license: there is no GPL-only
-component.
+component. One component needs attention under Resonant's license: the
+statically linked CUDA runtime (`LICENSING_DECISION.md`, "Open point").
 
 ## How components are included
 

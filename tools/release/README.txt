@@ -65,5 +65,6 @@ Check the download
     sha256sum -c diagnostics/FILES.sha256                 (inside this folder)
 
 More: docs/release/LINUX_ZIP_DISTRIBUTION.md in the source repository, or
-the help topic "Installing the Linux ZIP". License: LICENSE; third-party
-components: THIRD_PARTY_NOTICES.txt and licenses/.
+the help topic "Installing the Linux ZIP". License: the GNU Lesser General
+Public License, version 3 (LICENSE; the source of this version is named
+there); third-party components: THIRD_PARTY_NOTICES.txt and licenses/.

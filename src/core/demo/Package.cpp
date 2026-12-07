@@ -21,7 +21,9 @@ using json = nlohmann::json;
 
 namespace {
 
-constexpr const char* kResourcesLicence = "the MIT License (Resonant's licence, LICENSE in its sources and installation)";
+// Resonant's own licence (RES-REL-002, the owner's decision of 2026-12-07; the MIT License before it).
+constexpr const char* kResourcesLicence =
+    "the GNU Lesser General Public License, version 3 (Resonant's licence, LICENSE in its sources and installation)";
 constexpr const char* kUserTerms = "the user's own file: its terms are the user's (not stated)";
 
 bool inside(const fs::path& file, const fs::path& folder)

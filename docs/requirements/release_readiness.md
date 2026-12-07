@@ -36,10 +36,36 @@ document lists:
 The owner's decision is recorded in the document and in its ADR before a public
 release. The release tooling keeps the LGPL obligations whatever the choice is.
 
-**Decided 2026-11-28: the MIT License** (REQ-CHAT-20261128-181, ADR-000229
-addendum). It is the repository's `LICENSE`, and the package's `LICENSE`
-comes from `tools/release/LICENSE.txt`.
-*Verification:* `docs/release/LICENSING_DECISION.md`; `tools/release/validate_licenses.py` (the package lane).
+**Decided 2026-12-07: the GNU Lesser General Public License, version 3**
+(`LGPL-3.0-only`; REQ-CHAT-20261207-001, ADR-000229 second addendum). It
+replaces the MIT License, decided 2026-11-28 (REQ-CHAT-20261128-181), which
+stays the licence of the versions published before.
+
+The licence is stated wherever Resonant is passed on:
+- **The repository:** `NOTICE` applies it (copyright line, version, no
+  warranty, what it covers); `LICENSE` is the LGPL's text and
+  `licenses/GPL-3.0.txt` the text of the GPL, which it incorporates.
+- **The package:** `LICENSE` and `licenses/application/LICENSE` are the notice
+  followed by the whole text (from `tools/release/LICENSE.txt`), with the GPL
+  in `licenses/common/GPL-3`. A package whose licence is incomplete, differs
+  between the two places, is still the MIT text, or lacks the GPL is refused.
+- **The programs:** the About dialogs of Resonant and LumaForge name the
+  licence, the copyright holder and where the texts are.
+- **Demonstration packages:** files from Resonant's resources are passed on
+  under it (RES-DEMO-023's `licence` of each asset).
+
+The source of a published version is available where its binaries are: a
+release is made from a tag of the public repository, and the package names
+the commit it was built from.
+
+*Verification:* `docs/release/LICENSING_DECISION.md`;
+`python/tests/test_release_tools.py`
+(`test_the_repository_states_the_lgpl_with_both_gnu_texts`,
+`test_a_package_must_carry_the_whole_lgpl_and_the_gpl_it_incorporates`);
+`tools/release/validate_licenses.py` (the package lane);
+`AboutDialogTest.NamesTheLicenceItsHolderAndWhereTheTextsAre`,
+`LumaForgeGui.TheGuideAndTheAboutDialogShowWhatLumaForgeIs`;
+`DemoPackage` in `tests/core/test_demo_package.cpp`.
 
 ### RES-REL-003 — Decision-number integrity
 

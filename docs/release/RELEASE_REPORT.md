@@ -184,7 +184,7 @@ exercise GPU drivers, compositors or Wayland.
 | PKG-020 | Runs from a path with spaces | PASS | every validation run |
 | PKG-021 | Sanitized environment test | PASS | all runtime checks run under `env -i` |
 | PKG-022 | Clean Linux environment test | PASS (containers) | three distributions offline; a clean machine with a real GPU desktop was not available |
-| PKG-023 | Licensing and notices included | PASS | 60 components; Resonant's own license: the MIT License, the owner's decision of 2026-11-28 (`LICENSING_DECISION.md`) |
+| PKG-023 | Licensing and notices included | PASS | 60 components; Resonant's own license when this was recorded: the MIT License, the owner's decision of 2026-11-28; since 2026-12-07 the GNU LGPL, version 3 (`LICENSING_DECISION.md`) |
 | PKG-024 | SHA-256 generated and verified | PASS | `.sha256`, `sha256sum -c` |
 | PKG-025 | Release documentation complete | PASS | `docs/release/*`, `README.txt` |
 | PKG-026 | Packaging pipeline automated | PASS | `build_linux_zip.sh`, `package_linux_zip` |
@@ -193,7 +193,9 @@ exercise GPU drivers, compositors or Wayland.
 
 ## Known limitations and open items
 
-1. **Application license**: decided 2026-11-28, the MIT License (`LICENSING_DECISION.md`).
+1. **Application license**: the GNU Lesser General Public License, version 3,
+   decided 2026-12-07 (`LICENSING_DECISION.md`); the MIT License from
+   2026-11-28 until then. Open under it: the statically linked CUDA runtime.
 2. **LGPL sources**: publish the corresponding source packages of the LGPL
    components next to the ZIP for a public release ([license audit](LICENSE_AUDIT.md)).
 3. **Baseline**: glibc 2.38+ only; older distributions need a build on an older baseline.

@@ -9,13 +9,57 @@ a license, a source and how it is linked, and its license files exist and are
 not empty; every shared library in lib/, every Qt plugin and every Python
 distribution in python/site-packages belongs to a component; no component is
 under a license that tools/release/third_party.json does not accept (no plain
-GPL); the GNU license texts are present when GNU-licensed components are.
+GPL); the GNU license texts are present when GNU-licensed components are;
+Resonant's own license (RES-REL-002: the GNU LGPL, version 3) is stated with
+its copyright line and its whole text in LICENSE and licenses/application/LICENSE,
+and the GNU GPL, version 3, which it incorporates, is in licenses/common/GPL-3.
 """
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+# What Resonant's own license must say in a package (RES-REL-002, the owner's decision of
+# 2026-12-07): the name and version, the copyright line, and passages of the license's own
+# text (its title, the clause that incorporates the GPL, and its last section), so that a
+# notice without the text, or a truncated text, is refused.
+APPLICATION_LICENSE_TEXT = (
+    "Copyright (C) 2026 the Resonant authors",
+    "GNU Lesser General Public License, version 3",
+    "GNU LESSER GENERAL PUBLIC LICENSE",
+    "Version 3, 29 June 2007",
+    "incorporates\nthe terms and conditions of version 3 of the GNU General Public\nLicense",
+    "6. Revised Versions of the GNU Lesser General Public License.",
+)
+
+
+def application_license_errors(pkg):
+    """Resonant's own license in the package: the same text in both places, complete, with
+    the GNU GPL it incorporates beside it. An LGPL package without the GPL's text does not
+    meet the license's own conditions (section 4 b)."""
+    errors = []
+    texts = []
+    for rel in ("LICENSE", "licenses/application/LICENSE"):
+        with open(os.path.join(pkg, rel), encoding="utf-8") as f:
+            text = f.read()
+        texts.append(text)
+        for passage in APPLICATION_LICENSE_TEXT:
+            if passage not in text:
+                errors.append(f"{rel}: Resonant's license is incomplete, missing: {passage.splitlines()[0]}")
+        if "MIT License" in text:
+            errors.append(f"{rel}: still states the MIT License (replaced on 2026-12-07)")
+    if texts[0] != texts[1]:
+        errors.append("LICENSE and licenses/application/LICENSE differ")
+    gpl = os.path.join(pkg, "licenses", "common", "GPL-3")
+    gpl_text = ""
+    if os.path.isfile(gpl):
+        with open(gpl, encoding="utf-8") as f:
+            gpl_text = f.read()
+    if "GNU GENERAL PUBLIC LICENSE" not in gpl_text:
+        errors.append("licenses/common/GPL-3 (the GNU GPL, which Resonant's license incorporates) is missing")
+    return errors
 
 
 def validate(pkg):
@@ -25,6 +69,7 @@ def validate(pkg):
             errors.append(f"{required} is missing")
     if errors:
         return errors, 0
+    errors += application_license_errors(pkg)
     components = json.load(open(os.path.join(pkg, "licenses", "third_party", "components.json"), encoding="utf-8"))["components"]
     table = json.load(open(os.path.join(HERE, "third_party.json"), encoding="utf-8"))
     accepted = set(table["accepted"])
