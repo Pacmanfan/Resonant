@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000295",
+ "runs": [
+  {
+   "at": "2026-12-07T01:01:04.650551+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000295",
+   "request": "2026-12-06-sculpting-light-part-viii-api--req-chat-20261206-006.md",
+   "request_id": "REQ-CHAT-20261206-006",
+   "request_fingerprint": "0a8d34ca6d4ab79c9df89bff1126dc14a4f74e703c3e084d8089683d6c092748",
+   "request_code_paths": [
+    "proto/resonant/v1/optics/optics_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_optics_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/OpticsOperations.cpp",
+    "src/core/coupling/OpticsOperations.h",
+    "src/core/services/OpticsServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_optics_service.cpp"
+   ],
+   "test_runs": [
+    "20261206T194124-3330732"
+   ],
+   "evidence": [
+    "VER-000300"
+   ],
+   "head": "6b90a99720c6e1aff475e0315a1eb0bb821a8184",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "38 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

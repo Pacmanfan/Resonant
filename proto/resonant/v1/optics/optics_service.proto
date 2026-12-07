@@ -1,0 +1,103 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/jobs.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetOpticsCatalogRequest { RequestHeader header = 1; }
+// {"operations", "documents", "fidelities", "sources", "elements", "surfaces", "targets", "distributions",
+// "spatialParts", "materials" (reference materials, {"reference": id}), "projectMaterials" ({"material": id}),
+// "sensitivityParameters", "exportFormats", "examples" (the eight Sculpting Light configurations:
+// {"id", "name", "kind", "description", "targets", "selected"}), "examplesDirectory", "statement"}
+message GetOpticsCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message ListOpticsScenesRequest { RequestHeader header = 1; }
+// {"scenes": [{"name", "kind", "title", "origin"}]}
+message ListOpticsScenesResponse { ResponseHeader header = 1; google.protobuf.Struct scenes = 2; }
+
+message GetOpticsSceneRequest { RequestHeader header = 1; string name = 2; }
+// {"name", "kind", "document", "baseDirectory", "origin"}
+message GetOpticsSceneResponse { ResponseHeader header = 1; google.protobuf.Struct scene = 2; }
+
+// `source` names the document to keep: {"document": {...}, "baseDirectory"}, {"example": id, "selected"},
+// {"scene": another kept name} or {"file": path} (the files permission). A document is an optical scene
+// (resonant.optical-scene) or a design (resonant.caustic-design, with "chromatic" a chromatic study;
+// resonant.multi-condition-design; resonant.spatial-design).
+message SetOpticsSceneRequest { RequestHeader header = 1; string name = 2; google.protobuf.Struct source = 3; }
+message SetOpticsSceneResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// `part` is a member of the document: "source", "sources", "element", "elements", "media", "ambient",
+// "target", "targets", "distribution", "selected", "settings", "volumes", "probes", "parts", "conditions",
+// "chromatic", "name", ...; `value` its new value (null removes it).
+message SetOpticsScenePartRequest {
+  RequestHeader header = 1;
+  string name = 2;
+  string part = 3;
+  google.protobuf.Value value = 4;
+}
+message SetOpticsScenePartResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteOpticsSceneRequest { RequestHeader header = 1; string name = 2; }
+message DeleteOpticsSceneResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// {"operation": "validate" | "forward" | "design" | "analysis" | "sensitivity" | "compare",
+//  the document: "document" (with "baseDirectory") | "example" (with "selected") | "scene" | "file",
+//  "fidelity": "preview" | "standard" | "high", "rays", "include": ["maps", "geometry", "scene"] | "all",
+//  analysis: "result" (an earlier result's id, instead of a document), "map", "inset", "spots", "radius";
+//  sensitivity: "result", "parameter", "values", "sweepRays"; compare: "results", "map", "target"}
+message EvaluateOpticsRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+// A result document (resonant.optics-result) with its "resultId"; "validate" answers {"valid", "error", "kind"}.
+message EvaluateOpticsResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// The same evaluation as EvaluateOptics; every operation but "validate".
+message StartOpticsJobRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+message StartOpticsJobResponse { ResponseHeader header = 1; Job job = 2; }
+
+// `include`: ["maps", "geometry", "scene"] or ["all"]; empty: the summary (the report, the analysis, each
+// map's and the geometry's size without their values).
+message GetOpticsResultRequest { RequestHeader header = 1; string result_id = 2; repeated string include = 3; }
+// {"format": "resonant.optics-result", "operation", "kind", "input", "report", "maps": [{"id", "nx", "ny",
+// "width", "height", "quantity", "unit", "cellArea", "values"}], "geometry": {"nx", "ny", "width", "height",
+// "heights", "sag", ...}, "scene", "analysis", "sensitivity", "comparison", "resultId", "kept"}
+message GetOpticsResultResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// `formats`: "json", "csv", "stl", "obj", "engine" (empty: all).
+message ExportOpticsResultRequest {
+  RequestHeader header = 1;
+  string result_id = 2;
+  string folder = 3;
+  repeated string formats = 4;
+}
+// {"folder", "files": [relative paths], "engineOutputs": bool}
+message ExportOpticsResultResponse { ResponseHeader header = 1; google.protobuf.Struct exported = 2; }
+
+// The optical engine of Sculpting Light: geometric optics of incoherent light - sources, materials, refractive
+// and reflective elements, targets, volumes and probes - traced forward, and caustic surfaces designed inversely
+// for a target distribution, several illumination conditions, several wavelengths or places in three dimensions,
+// each design validated by forward simulation. Scenes and designs are kept in the project by name; operations
+// run now or as jobs (progress and cancellation through JobService); their results are kept by the session. The
+// eight Sculpting Light configurations are examples run by the same operations.
+service OpticsService {
+  // What the engine offers: operations, document kinds, fidelities, sources, elements, surfaces, distributions, materials, sensitivity parameters, export formats and the eight example configurations.
+  rpc GetOpticsCatalog(GetOpticsCatalogRequest) returns (GetOpticsCatalogResponse);
+  // The optical scenes and designs the project keeps.
+  rpc ListOpticsScenes(ListOpticsScenesRequest) returns (ListOpticsScenesResponse);
+  // One kept scene or design: its document and the folder its relative files are read from.
+  rpc GetOpticsScene(GetOpticsSceneRequest) returns (GetOpticsSceneResponse);
+  // Keeps a scene or design under a name (an inline document, an example, a copy of a kept one or a file), validated by the engine, as an undoable change.
+  rpc SetOpticsScene(SetOpticsSceneRequest) returns (SetOpticsSceneResponse);
+  // Sets one member of a kept document - its sources, materials, elements and surfaces, targets, target distribution or settings - validated again, as an undoable change.
+  rpc SetOpticsScenePart(SetOpticsScenePartRequest) returns (SetOpticsScenePartResponse);
+  // Removes a kept scene or design, as an undoable change.
+  rpc DeleteOpticsScene(DeleteOpticsSceneRequest) returns (DeleteOpticsSceneResponse);
+  // Runs one operation now - validate, forward simulation, inverse design, analysis, sensitivity or comparison - and keeps its result. Nothing of the project is changed.
+  rpc EvaluateOptics(EvaluateOpticsRequest) returns (EvaluateOpticsResponse);
+  // Starts the same operation as a job; its progress and cancellation go through JobService, and its result is kept when it ends.
+  rpc StartOpticsJob(StartOpticsJobRequest) returns (StartOpticsJobResponse);
+  // A kept result: the report and analysis, and on request the irradiance maps, the designed geometry and the designed scene.
+  rpc GetOpticsResult(GetOpticsResultRequest) returns (GetOpticsResultResponse);
+  // Writes a kept result into a folder: JSON, the maps and heights as CSV, the element as STL and OBJ, and the engine's own outputs. Needs the files permission.
+  rpc ExportOpticsResult(ExportOpticsResultRequest) returns (ExportOpticsResultResponse);
+}

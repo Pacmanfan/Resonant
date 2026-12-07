@@ -222,6 +222,16 @@ TOOLS: Dict[str, ToolSpec] = {
     "delete_matter_experiment": ToolSpec("MatterFabricatorService.DeleteMatterExperiment", "modify"),
     "set_matter_target": ToolSpec("MatterFabricatorService.SetMatterTarget", "modify"),
     "delete_matter_target": ToolSpec("MatterFabricatorService.DeleteMatterTarget", "modify"),
+    "get_optics_catalog": ToolSpec("OpticsService.GetOpticsCatalog", "read"),
+    "list_optics_scenes": ToolSpec("OpticsService.ListOpticsScenes", "read"),
+    "get_optics_scene": ToolSpec("OpticsService.GetOpticsScene", "read"),
+    "set_optics_scene": ToolSpec("OpticsService.SetOpticsScene", "modify"),
+    "set_optics_scene_part": ToolSpec("OpticsService.SetOpticsScenePart", "modify"),
+    "delete_optics_scene": ToolSpec("OpticsService.DeleteOpticsScene", "modify"),
+    "evaluate_optics": ToolSpec("OpticsService.EvaluateOptics", "read"),
+    "start_optics_job": ToolSpec("OpticsService.StartOpticsJob", "execute"),
+    "get_optics_result": ToolSpec("OpticsService.GetOpticsResult", "read"),
+    "export_optics_result": ToolSpec("OpticsService.ExportOpticsResult", "files"),
     "describe_adaptive_systems": ToolSpec("AdaptiveSystemsService.DescribeAdaptiveSystems", "read"),
     "run_adaptive_study": ToolSpec("AdaptiveSystemsService.RunAdaptiveStudy", "read"),
     "list_adaptive_studies": ToolSpec("AdaptiveSystemsService.ListAdaptiveStudies", "read"),
@@ -315,6 +325,10 @@ class McpAdapter:
     def _schema_of(self, desc, depth: int = 0) -> Dict[str, Any]:
         if desc.full_name == "google.protobuf.Struct":
             return {"type": "object"}
+        if desc.full_name == "google.protobuf.Value":
+            return {}  # any JSON value
+        if desc.full_name == "google.protobuf.ListValue":
+            return {"type": "array"}
         if desc.full_name == "google.protobuf.Timestamp":
             return {"type": "string", "format": "date-time"}
         if depth > 6:

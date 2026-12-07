@@ -1,6 +1,6 @@
 # Computational optics — Sculpting Light
 
-**Owner of:** `RES-COPT-001..030`
+**Owner of:** `RES-COPT-001..032`
 **Source:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt: eight computational optics demonstrations). Its phases, REQ-CHAT-20261206-002..010, extend this document.
 **Decisions:** ADR-000336
 **Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2); `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (several illuminations, wavelength-dependent optics and demonstrations D–E, phase 3); `docs/optics/SPATIAL_AND_BEAM_SHAPING.md` (distributions without pictures, energy in volumes, spatial targets, beam metrics, sensitivity and demonstrations F–H, phase 4)
@@ -487,3 +487,73 @@ The computations of Sculpting Light F, G and H are example specifications in
 
 Their Demo Studio demonstrations are phase 5 (REQ-CHAT-20261206-007).
 *Verification:* `OpticsSpatial.*`, `OpticsBeam.*` (REQ-CHAT-20261206-005).
+
+### RES-COPT-031 — One service, one funnel
+
+`OpticsService` (`src/core/services/OpticsServices.cpp`) is the only way above the core to the
+optical engine. Every client calls it: the automation API, the Python client, the MCP tools, and
+the Optical Engineering workspace and Demo Studio of phase 5. It runs every operation through one
+funnel, `coupling/OpticsOperations`, which takes the engine's own JSON documents and runs the
+engine's own functions; there is no demonstration-only path.
+
+- **Documents.**
+  - The kinds are:
+    - an optical scene (`resonant.optical-scene`);
+    - a caustic design;
+    - a chromatic study (a caustic design with `chromatic`);
+    - a multi-condition design;
+    - a spatial design.
+  - A request names its document inline (with the folder its relative files are read from), as
+    an example configuration, as a scene the project keeps, or as a file. Naming a file needs the
+    files permission.
+  - The request may override the document's fidelity and ray count.
+- **The project keeps scenes and designs** by name, in the project extension `optics`, each with
+  the folder its files are read from. Storing a document, setting one of its members (a source,
+  a material, an element or surface, a target, a target distribution, the settings) and
+  deleting one are undoable changes. Each is validated by the engine before it is kept; a
+  document the engine refuses is not kept.
+- **Operations.**
+  - `validate`;
+  - `forward`, a forward simulation: irradiance maps, the energy ledger, probes and volumes;
+  - `design`, the inverse design of each design kind, validated by forward simulation;
+  - `analysis`, beam-shaping and spot metrics;
+  - `sensitivity`, a sweep of one of the eight parameters;
+  - `compare`, several results on one scale and against a target.
+
+  Each runs now or as a job. A job reports its progress, can be cancelled and works on the
+  project as it was when it started.
+- **Results.**
+  - The session keeps every result. Its latest six runs it also keeps in full, so that analysis,
+    sensitivity and the engine's own outputs can follow.
+  - A result document (`resonant.optics-result`) carries:
+    - the engine's report;
+    - the irradiance maps (power per cell, W, with the cell area);
+    - the designed geometry (heights in metres on the node grid);
+    - the designed scene, a scene document that traces the designed element.
+  - Export writes JSON, the maps and heights as CSV, the element as a closed solid (STL and OBJ)
+    and the engine's own outputs. Export needs the files permission.
+- **The eight Sculpting Light configurations** are examples in `examples/optics`. The catalog
+  lists them, and the same operations run them by id.
+
+*Verification:* `OpticsOperations.*`, `OpticsService.*` (REQ-CHAT-20261206-006).
+
+### RES-COPT-032 — The automation interface
+
+`OpticsService` in `proto/resonant/v1/optics/optics_service.proto` exposes every operation of
+RES-COPT-031. Its handlers are in `src/automation_api`, and the Python client and the MCP tools
+offer it at their levels:
+
+| Level | Tools |
+|---|---|
+| read | the catalog, scenes, evaluation, results |
+| modify | storing and editing scenes |
+| execute | jobs |
+| files | export |
+
+Documents and results travel as `google.protobuf.Struct` in the engine's own JSON form, and a
+member's value as `google.protobuf.Value`. Progress and cancellation go through `JobService`. A
+call without the permission it needs is refused.
+
+*Verification:* `python/tests/test_optics_api.py` (against the headless host);
+`AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`; the schema and documentation
+checks (REQ-CHAT-20261206-006).

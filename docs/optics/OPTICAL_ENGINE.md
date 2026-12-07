@@ -12,7 +12,9 @@ The engine traces light from stated sources through refracting and reflecting
 surfaces onto targets, and accounts for every watt. It is the domain `src/core/optics`:
 no Qt, no OpenGL and no other physics domain (`tools/check_layering.py`). In this phase
 it is a library with its tests. The application, Demo Studio and the automation
-interface reach it through `OpticsService` from a later phase (REQ-CHAT-20261206-006).
+interface reach it through `OpticsService` (REQ-CHAT-20261206-006,
+`docs/optics/API_AND_AUTOMATION.md`): a scene document like those below runs there as a
+`forward` operation.
 
 ## The model
 

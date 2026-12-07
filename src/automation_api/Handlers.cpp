@@ -30,6 +30,7 @@
 #include "resonant/v1/programmable/programmable_service.pb.h"
 #include "resonant/v1/distributed/distributed_service.pb.h"
 #include "resonant/v1/fabricator/matter_fabricator_service.pb.h"
+#include "resonant/v1/optics/optics_service.pb.h"
 #include "resonant/v1/fpcm/fpcm_service.pb.h"
 #include "resonant/v1/harvester/energy_harvester_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
@@ -3137,6 +3138,103 @@ void Dispatcher::registerAutomation()
                 return m.error();
             fabricatorChanged(out.mutable_header(), out.mutable_changes(), m.value());
             return std::nullopt;
+        });
+
+    // The optical engine (REQ-CHAT-20261206-006, RES-COPT-031, RES-COPT-032).
+    const auto opticsChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    const auto strings = [](const google::protobuf::RepeatedPtrField<std::string>& r) { return std::vector<std::string>(r.begin(), r.end()); };
+    unary<v1::GetOpticsCatalogRequest, v1::GetOpticsCatalogResponse>(
+        "OpticsService", "GetOpticsCatalog", Permission::Read, false, true,
+        [this](const v1::GetOpticsCatalogRequest&, v1::GetOpticsCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListOpticsScenesRequest, v1::ListOpticsScenesResponse>(
+        "OpticsService", "ListOpticsScenes", Permission::Read, false, true,
+        [this](const v1::ListOpticsScenesRequest&, v1::ListOpticsScenesResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.scenes(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_scenes());
+        });
+    unary<v1::GetOpticsSceneRequest, v1::GetOpticsSceneResponse>(
+        "OpticsService", "GetOpticsScene", Permission::Read, false, true,
+        [this](const v1::GetOpticsSceneRequest& in, v1::GetOpticsSceneResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.scene(c, in.name());
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_scene());
+        });
+    unary<v1::SetOpticsSceneRequest, v1::SetOpticsSceneResponse>(
+        "OpticsService", "SetOpticsScene", Permission::Modify, true, false,
+        [this, opticsChanged](const v1::SetOpticsSceneRequest& in, v1::SetOpticsSceneResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().optics.setScene(c, in.name(), jsonOf(in.source()));
+            if (!m)
+                return m.error();
+            opticsChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::SetOpticsScenePartRequest, v1::SetOpticsScenePartResponse>(
+        "OpticsService", "SetOpticsScenePart", Permission::Modify, true, false,
+        [this, opticsChanged](const v1::SetOpticsScenePartRequest& in, v1::SetOpticsScenePartResponse& out, const CallContext& c) -> Failure {
+            std::string text;
+            if (!google::protobuf::util::MessageToJsonString(in.value(), &text).ok())
+                return services::invalid("the value could not be read", "value");
+            const nlohmann::json value = nlohmann::json::parse(text, nullptr, false);
+            if (value.is_discarded())
+                return services::invalid("the value could not be read", "value");
+            auto m = session_.services().optics.setScenePart(c, in.name(), in.part(), value);
+            if (!m)
+                return m.error();
+            opticsChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteOpticsSceneRequest, v1::DeleteOpticsSceneResponse>(
+        "OpticsService", "DeleteOpticsScene", Permission::Modify, true, false,
+        [this, opticsChanged](const v1::DeleteOpticsSceneRequest& in, v1::DeleteOpticsSceneResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().optics.deleteScene(c, in.name());
+            if (!m)
+                return m.error();
+            opticsChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::EvaluateOpticsRequest, v1::EvaluateOpticsResponse>(
+        "OpticsService", "EvaluateOptics", Permission::Read, false, false,
+        [this](const v1::EvaluateOpticsRequest& in, v1::EvaluateOpticsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::StartOpticsJobRequest, v1::StartOpticsJobResponse>(
+        "OpticsService", "StartOpticsJob", Permission::Execute, false, false,
+        [this](const v1::StartOpticsJobRequest& in, v1::StartOpticsJobResponse& out, const CallContext& c) -> Failure {
+            auto job = session_.services().optics.start(c, jsonOf(in.evaluation()));
+            if (!job)
+                return job.error();
+            toProto(job.value(), out.mutable_job());
+            return std::nullopt;
+        });
+    unary<v1::GetOpticsResultRequest, v1::GetOpticsResultResponse>(
+        "OpticsService", "GetOpticsResult", Permission::Read, false, true,
+        [this, strings](const v1::GetOpticsResultRequest& in, v1::GetOpticsResultResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.result(c, in.result_id(), nlohmann::json(strings(in.include())));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::ExportOpticsResultRequest, v1::ExportOpticsResultResponse>(
+        "OpticsService", "ExportOpticsResult", Permission::Files, false, false,
+        [this, strings](const v1::ExportOpticsResultRequest& in, v1::ExportOpticsResultResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().optics.exportResult(c, in.result_id(), in.folder(), strings(in.formats()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_exported());
         });
 
     // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).

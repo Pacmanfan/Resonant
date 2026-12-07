@@ -33,6 +33,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MatterService](#matterservice) (23 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
+- [OpticsService](#opticsservice) (10 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
 - [PhysicalComputingService](#physicalcomputingservice) (14 methods)
 - [ProgrammableStructureService](#programmablestructureservice) (8 methods)
@@ -374,6 +375,23 @@ Multiscale material modeling: representations of materials at their scales, deri
 | `ListMultiscaleCouplings` | `ListMultiscaleCouplingsRequest` | `ListMultiscaleCouplingsResponse` | The coupling strategies' contracts, implemented or planned. |
 | `ListRepresentations` | `ListRepresentationsRequest` | `ListRepresentationsResponse` | Every representation with its scale, kind, provenance, validation, revision and constituents. |
 | `SetRepresentation` | `SetRepresentationRequest` | `SetRepresentationResponse` | Adds a representation, or replaces the one with its id, after validation; one undo step. |
+
+## OpticsService
+
+The optical engine of Sculpting Light: geometric optics of incoherent light - sources, materials, refractive and reflective elements, targets, volumes and probes - traced forward, and caustic surfaces designed inversely for a target distribution, several illumination conditions, several wavelengths or places in three dimensions, each design validated by forward simulation. Scenes and designs are kept in the project by name; operations run now or as jobs (progress and cancellation through JobService); their results are kept by the session. The eight Sculpting Light configurations are examples run by the same operations.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DeleteOpticsScene` | `DeleteOpticsSceneRequest` | `DeleteOpticsSceneResponse` | Removes a kept scene or design, as an undoable change. |
+| `EvaluateOptics` | `EvaluateOpticsRequest` | `EvaluateOpticsResponse` | Runs one operation now - validate, forward simulation, inverse design, analysis, sensitivity or comparison - and keeps its result. Nothing of the project is changed. |
+| `ExportOpticsResult` | `ExportOpticsResultRequest` | `ExportOpticsResultResponse` | Writes a kept result into a folder: JSON, the maps and heights as CSV, the element as STL and OBJ, and the engine's own outputs. Needs the files permission. |
+| `GetOpticsCatalog` | `GetOpticsCatalogRequest` | `GetOpticsCatalogResponse` | What the engine offers: operations, document kinds, fidelities, sources, elements, surfaces, distributions, materials, sensitivity parameters, export formats and the eight example configurations. |
+| `GetOpticsResult` | `GetOpticsResultRequest` | `GetOpticsResultResponse` | A kept result: the report and analysis, and on request the irradiance maps, the designed geometry and the designed scene. |
+| `GetOpticsScene` | `GetOpticsSceneRequest` | `GetOpticsSceneResponse` | One kept scene or design: its document and the folder its relative files are read from. |
+| `ListOpticsScenes` | `ListOpticsScenesRequest` | `ListOpticsScenesResponse` | The optical scenes and designs the project keeps. |
+| `SetOpticsScene` | `SetOpticsSceneRequest` | `SetOpticsSceneResponse` | Keeps a scene or design under a name (an inline document, an example, a copy of a kept one or a file), validated by the engine, as an undoable change. |
+| `SetOpticsScenePart` | `SetOpticsScenePartRequest` | `SetOpticsScenePartResponse` | Sets one member of a kept document - its sources, materials, elements and surfaces, targets, target distribution or settings - validated again, as an undoable change. |
+| `StartOpticsJob` | `StartOpticsJobRequest` | `StartOpticsJobResponse` | Starts the same operation as a job; its progress and cancellation go through JobService, and its result is kept when it ends. |
 
 ## OptimizationService
 
@@ -1555,6 +1573,20 @@ Deletes objects with their children, in one undoable step.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteOpticsSceneRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `name` | `string` |  |
+
+### DeleteOpticsSceneResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeletePhysicalComputingDesignRequest
 
 | Field | Type | Description |
@@ -2001,6 +2033,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `header` | `ResponseHeader` |  |
 | `result` | `google.protobuf.Struct` |  |
 
+### EvaluateOpticsRequest
+
+{"operation": "validate" | "forward" | "design" | "analysis" | "sensitivity" | "compare", the document: "document" (with "baseDirectory") | "example" (with "selected") | "scene" | "file", "fidelity": "preview" | "standard" | "high", "rays", "include": ["maps", "geometry", "scene"] | "all", analysis: "result" (an earlier result's id, instead of a document), "map", "inset", "spots", "radius"; sensitivity: "result", "parameter", "values", "sweepRays"; compare: "results", "map", "target"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateOpticsResponse
+
+A result document (resonant.optics-result) with its "resultId"; "validate" answers {"valid", "error", "kind"}.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
 ### EvaluatePathwayRequest
 
 | Field | Type | Description |
@@ -2237,6 +2287,26 @@ format: step or stl.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `text` | `string` |  |
+
+### ExportOpticsResultRequest
+
+`formats`: "json", "csv", "stl", "obj", "engine" (empty: all).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result_id` | `string` |  |
+| `folder` | `string` |  |
+| `formats` | repeated `string` |  |
+
+### ExportOpticsResultResponse
+
+{"folder", "files": [relative paths], "engineOutputs": bool}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `exported` | `google.protobuf.Struct` |  |
 
 ### ExportPhysicalComputingResultRequest
 
@@ -3043,6 +3113,56 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 | `header` | `ResponseHeader` |  |
 | `object` | `SceneObject` |  |
 
+### GetOpticsCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetOpticsCatalogResponse
+
+{"operations", "documents", "fidelities", "sources", "elements", "surfaces", "targets", "distributions", "spatialParts", "materials" (reference materials, {"reference": id}), "projectMaterials" ({"material": id}), "sensitivityParameters", "exportFormats", "examples" (the eight Sculpting Light configurations: {"id", "name", "kind", "description", "targets", "selected"}), "examplesDirectory", "statement"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
+### GetOpticsResultRequest
+
+`include`: ["maps", "geometry", "scene"] or ["all"]; empty: the summary (the report, the analysis, each map's and the geometry's size without their values).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result_id` | `string` |  |
+| `include` | repeated `string` |  |
+
+### GetOpticsResultResponse
+
+{"format": "resonant.optics-result", "operation", "kind", "input", "report", "maps": [{"id", "nx", "ny", "width", "height", "quantity", "unit", "cellArea", "values"}], "geometry": {"nx", "ny", "width", "height", "heights", "sag", ...}, "scene", "analysis", "sensitivity", "comparison", "resultId", "kept"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### GetOpticsSceneRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `name` | `string` |  |
+
+### GetOpticsSceneResponse
+
+{"name", "kind", "document", "baseDirectory", "origin"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `scene` | `google.protobuf.Struct` |  |
+
 ### GetPhysicalComputingExperimentRequest
 
 | Field | Type | Description |
@@ -3763,6 +3883,21 @@ Requests and responses of the laboratory (REQ-CHAT-20261126-023, RES-LAB-017). T
 | `header` | `ResponseHeader` |  |
 | `objects` | repeated `SceneObject` |  |
 | `page` | `PageResponse` |  |
+
+### ListOpticsScenesRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListOpticsScenesResponse
+
+{"scenes": [{"name", "kind", "title", "origin"}]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `scenes` | `google.protobuf.Struct` |  |
 
 ### ListOptimizationProblemsRequest
 
@@ -4787,6 +4922,41 @@ A target design {"id", "name", "kind" (line, ring, square-lattice, grid, object)
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### SetOpticsScenePartRequest
+
+`part` is a member of the document: "source", "sources", "element", "elements", "media", "ambient", "target", "targets", "distribution", "selected", "settings", "volumes", "probes", "parts", "conditions", "chromatic", "name", ...; `value` its new value (null removes it).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `name` | `string` |  |
+| `part` | `string` |  |
+| `value` | `google.protobuf.Value` |  |
+
+### SetOpticsScenePartResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetOpticsSceneRequest
+
+`source` names the document to keep: {"document": {...}, "baseDirectory"}, {"example": id, "selected"}, {"scene": another kept name} or {"file": path} (the files permission). A document is an optical scene (resonant.optical-scene) or a design (resonant.caustic-design, with "chromatic" a chromatic study; resonant.multi-condition-design; resonant.spatial-design).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `name` | `string` |  |
+| `source` | `google.protobuf.Struct` |  |
+
+### SetOpticsSceneResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### SetPhysicalComputingDesignRequest
 
 A valid design (it is validated as ValidatePhysicalComputingDesign validates it); its id names it.
@@ -4990,6 +5160,22 @@ An evaluation that runs as a job (simulate, sweep, compare, wave, sensitivity, i
 | `evaluation` | `google.protobuf.Struct` |  |
 
 ### StartFpcmJobResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `job` | `Job` |  |
+
+### StartOpticsJobRequest
+
+The same evaluation as EvaluateOptics; every operation but "validate".
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### StartOpticsJobResponse
 
 | Field | Type | Description |
 |---|---|---|

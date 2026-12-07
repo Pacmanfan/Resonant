@@ -207,16 +207,28 @@ concentration is not presented as a three-dimensional image (RES-COPT-003).
 
 ## 5. Layers above the engine
 
-- **Service** `OpticsService` (`services/OpticsServices.cpp`):
-  - `catalog` (materials, sources, surfaces, targets, operations, fidelities);
-  - `scenes` and `setScene` / `deleteScene` (undoable);
-  - `evaluate` (forward, analysis, sensitivity, compare; read-only);
-  - `startDesign` (a job with progress and cancellation; the design and its report are
-    kept in the project when it ends);
-  - `design` and `export` (CSV and JSON data; STL/OBJ geometry).
-- **Automation** `OpticsService` in `proto/resonant/v1/optics/optics_service.proto` with
-  `Struct` payloads, handlers in `automation_api`, the Python client and MCP tools. The
-  GUI and Demo Studio call the same service operations.
+- **Service** `OpticsService` (`services/OpticsServices.cpp`, done in
+  REQ-CHAT-20261206-006, RES-COPT-031; `docs/optics/API_AND_AUTOMATION.md`):
+  - `catalog` (operations, document kinds, fidelities, sources, elements, surfaces,
+    distributions, materials, sensitivity parameters, export formats, the eight
+    configurations);
+  - `scenes`, `scene`, `setScene`, `setScenePart` and `deleteScene`: the scenes and designs
+    a project keeps by name (extension `optics`), each change validated by the engine and
+    undoable;
+  - `evaluate` (now) and `start` (a job with progress and cancellation): validate,
+    forward, design, analysis, sensitivity, compare;
+  - `result` and `exportResult` (JSON, CSV maps and heights, STL/OBJ solids, the engine's
+    own outputs).
+
+  A run's result is kept by the session, like every job result, not in the project. The
+  latest six runs are also kept in full, for analysis, sensitivity and the engine's
+  outputs. A design is kept in the project by storing its result's designed scene or its
+  document. Every operation goes through one funnel, `coupling/OpticsOperations`, which
+  runs the engine's own functions on its own JSON documents.
+- **Automation** `OpticsService` in `proto/resonant/v1/optics/optics_service.proto` (ten
+  RPCs, `Struct` payloads, a member's value as `Value`), handlers in `automation_api`, the
+  Python client and ten MCP tools (RES-COPT-032). The GUI and Demo Studio (phase 5) call
+  the same service operations.
 - **Application** `app/OpticsController` and `app/OpticsPanel` (`forms/OpticsPanel.ui`),
   the Optical Engineering workspace:
   - a scene editor, target editor and design editor;
@@ -241,7 +253,7 @@ concentration is not presented as a three-dimensional image (RES-COPT-003).
 | REQ-CHAT-20261206-003 | 2 inverse design; A, B, C | target distributions (text, images, SVG), transport maps, surface construction, refractive and reflective designs, design reports | a readable RESONANT, a grayscale target with measured improvement, a reflective pattern, all by forward validation (done: RES-COPT-016..020, `docs/optics/INVERSE_DESIGN.md`) |
 | REQ-CHAT-20261206-004 | 3; D, E | multi-condition design, spectral tracing and weighting | one surface, several directions, distinguishable outputs with their separation measured; chromatic displacement consistent with the dispersion model (done: RES-COPT-021..024, `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md`; one surface is realized as aperture bands, one per condition, corrected jointly, because a smooth surface moves its picture under tilted light rather than replacing it) |
 | REQ-CHAT-20261206-005 | 4; F, G, H | point and region targets, volumetric fluence, beam shaping and uniformity metrics, sensitivity and comparison | three distributions each for F and H; a non-planar target evaluated in 3D (done: RES-COPT-025..030, `docs/optics/SPATIAL_AND_BEAM_SHAPING.md`; seven F targets, six H fields and G's points at three depths, a focal line, a helix and two planes, all by forward simulation; spatial targets share the aperture in tiles) |
-| REQ-CHAT-20261206-006 | PART VIII | the protobuf service, Python client, MCP tools | every operation through the automation interface |
+| REQ-CHAT-20261206-006 | PART VIII | the protobuf service, Python client, MCP tools | every operation through the automation interface (done: RES-COPT-031..032, `docs/optics/API_AND_AUTOMATION.md`; `OpticsService` over one funnel `coupling/OpticsOperations`; the eight configurations designed through it; results kept by the session) |
 | REQ-CHAT-20261206-007 | 5 | the Optical Engineering workspace, the eight Demo Studio entries | each demonstration independently executable and restorable |
 | REQ-CHAT-20261206-008 | PART IX | `docs/optics/` scientific documentation with references | review, doc integrity |
 | REQ-CHAT-20261206-009 | 6 | the flagship video | recorded, checked by the recorder, watched against its narration |

@@ -18,8 +18,10 @@
 #include <nlohmann/json.hpp>
 
 #include <complex>
+#include <deque>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -30,6 +32,9 @@ class SceneObject;
 namespace resonant::coupling {
 class NetworkOperation;  // distributed physical systems: a network operation session (DistributedSession.h)
 struct MatterFabricatorWorkspace;  // the Matter Fabricator Studio's experiments and target designs (MatterFabricator.h)
+struct OpticsInputs;      // the optical engine's funnel (OpticsOperations.h)
+struct OpticsRun;
+struct OpticsRunObjects;
 }
 
 namespace resonant::services {
@@ -959,6 +964,57 @@ private:
     Session& s_;
 };
 
+// The optical engine (REQ-CHAT-20261206-006, RES-COPT-031, ADR-000336): the catalog; the scenes and designs a
+// project keeps by name (extension "optics": any optics document, kept with the folder its relative files are
+// read from), stored, edited member by member and deleted as undoable changes; every operation of the engine
+// (validate, forward, design, analysis, sensitivity, compare) through the one funnel coupling/OpticsOperations,
+// now or as a job with progress and cancellation; the results the session keeps (the latest kKeptRuns also in
+// full, for analysis, sensitivity and the engine's own outputs); and their export.
+class OpticsService {
+public:
+    explicit OpticsService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"scenes": [{"name", "kind", "title", "origin"}]}
+    Outcome<nlohmann::json> scenes(const CallContext& c);
+    // {"name", "kind", "document", "baseDirectory", "origin"}
+    Outcome<nlohmann::json> scene(const CallContext& c, const std::string& name);
+    // Keeps the document `source` names ({"document", "baseDirectory"}, {"example", "selected"}, {"scene"}
+    // or {"file"}, which needs the files permission) under `name`, validated by the engine.
+    Outcome<Mutation> setScene(const CallContext& c, const std::string& name, const nlohmann::json& source);
+    // Sets (null: removes) one member of a kept document - its source, element, target, distribution,
+    // media, settings, ... - and validates the whole again.
+    Outcome<Mutation> setScenePart(const CallContext& c, const std::string& name, const std::string& part,
+                                   const nlohmann::json& value);
+    Outcome<Mutation> deleteScene(const CallContext& c, const std::string& name);
+    // One operation now (coupling/OpticsOperations.h). The result is kept like a job's; the answer is
+    // reduced to the request's "include" and carries its "resultId". Nothing in the project changes.
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    // The same as a job: progress and cancellation through JobService; its result is kept by the session.
+    Outcome<JobView> start(const CallContext& c, const nlohmann::json& request);
+    // A kept result, reduced to `include` ("maps", "geometry", "scene", "all").
+    Outcome<nlohmann::json> result(const CallContext& c, const std::string& resultId, const nlohmann::json& include);
+    // Writes a kept result into `folder` (the files permission): {"folder", "files", "engineOutputs"}.
+    Outcome<nlohmann::json> exportResult(const CallContext& c, const std::string& resultId, const std::string& folder,
+                                         const std::vector<std::string>& formats);
+
+    // Keeps a run's result (and its objects); the result's id. On the owner thread.
+    std::string addRun(const coupling::OpticsRun& run, const std::string& name, const std::string& jobId, std::uint64_t revision);
+
+    static constexpr const char* kResultKind = "optics";
+    static constexpr const char* kExtension = "optics";
+    static constexpr std::size_t kKeptRuns = 6;
+
+private:
+    coupling::OpticsInputs inputs(const nlohmann::json& request);
+    std::shared_ptr<const coupling::OpticsRunObjects> kept(const std::string& resultId) const;
+    void keep(const std::string& resultId, std::shared_ptr<const coupling::OpticsRunObjects> objects);
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+    mutable std::mutex mutex_;
+    std::deque<std::pair<std::string, std::shared_ptr<const coupling::OpticsRunObjects>>> kept_;
+};
+
 // Every service of one session.
 class Services {
 public:
@@ -993,6 +1049,7 @@ public:
     DistributedSystemService distributed;
     FieldProgrammableMaterialService fpcm;
     MatterFabricatorService matterFabricator;
+    OpticsService optics;
 
 private:
     Session& session_;
