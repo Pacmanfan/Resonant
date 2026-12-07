@@ -43,7 +43,7 @@ struct DemoCriterion {
 // A computed picture or plot: a grid of numbers with what they are. Row 0 is at the bottom.
 struct DemoView {
     std::string id, title;
-    std::string kind;           // "intensity", "phase", "relief", "map", "colour", "plot", "bars"
+    std::string kind;           // "intensity", "phase", "relief", "map", "colour", "plot", "bars", "difference" (signed, about 0)
     std::string method;         // the calculation that produced it
     std::string quantity, unit; // "irradiance", "relative"; "phase", "rad"; ...
     std::string normalization;  // "relative to the peak", "W/m²", "−π..π at 633 nm"

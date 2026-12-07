@@ -1,11 +1,15 @@
 // LumaForge's diffractive designer (REQ-CHAT-20261206-023; RES-LUMA-026 steps 1 to 8,
-// RES-LUMA-027, RES-LUMA-031 in part, RES-OFAB-004; ADR-000338): a diffractive design is a goal,
+// RES-LUMA-027, RES-LUMA-031 in part, RES-OFAB-004; ADR-000338; the vortex and the beam shaper
+// REQ-CHAT-20261206-024, RES-LUMA-034, RES-WOPT-009, RES-WOPT-011): a diffractive design is a goal,
 // a light source, the optical conditions and a structure of the shared engine
 // (optics/DiffractiveStructure). This module
 //   - recommends the structure a goal calls for, and says why (step 4);
 //   - simulates it with the engine's wave optics (step 5): the orders of a periodic structure from
 //     the Fourier coefficients of its sampled transmission, the focus of a lens-like one by
-//     propagating its field, the far field of any other from its angular spectrum;
+//     propagating its field, a vortex in a lens's focal plane (its winding, dark core and ring
+//     against the Hankel transform), the far field of any other from its angular spectrum;
+//   - for a beam shaper, computes the phase by inverse design (optics/WaveDesign) and judges it
+//     by an independent forward propagation, never by the optimizer's own estimate;
 //   - turns it into a relief (fabrication/MicroRelief) at the design wavelength (step 8);
 //   - assesses that relief against a process (fabrication/ProcessFeasibility, step 7), the optical
 //     side computed: the relief as the process would make it is simulated with the same model and
@@ -20,8 +24,11 @@
 #include "foundation/Result.h"
 #include "optics/DiffractiveStructure.h"
 
+#include "optics/WaveDesign.h"
+
 #include <nlohmann/json.hpp>
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,7 +48,7 @@ const std::vector<DiffractiveGoal>& diffractiveGoals();
 const DiffractiveGoal* findDiffractiveGoal(const std::string& id);
 
 struct DiffractiveDesign {
-    std::string goal = "grating";  // grating | focus | split | custom (available); the others arrive later
+    std::string goal = "grating";  // grating | focus | split | custom | vortex | beam-shape; the others arrive later
     // 2. The light source.
     double wavelength = 633e-9;    // vacuum [m]
     std::string beam = "plane";    // plane | gaussian
@@ -63,6 +70,17 @@ struct DiffractiveDesign {
     resonant::optics::DiffractiveStructure structure;
     // 6. The fabrication process (a profile id of the library; empty: none chosen yet).
     std::string process;
+    // vortex: a spiral phase plate of topological charge `charge` (the phase winds `charge` times
+    // around the axis; negative: the other way), seen in the focal plane of a lens of focalLength.
+    int charge = 2;
+    // beam-shape: the profile to make in the focal plane of a lens of focalLength (its sizes in that
+    // plane), computed by `algorithm` on samples × samples cells over the aperture. designKey: the
+    // problem the structure's phase map was designed for (beamShapeKey); another problem needs a new
+    // design.
+    resonant::optics::BeamShape shape;
+    std::string algorithm = "auto";
+    int samples = 128;
+    std::string designKey;
 
     nlohmann::json toJson() const;
 };
@@ -72,6 +90,32 @@ resonant::Status validateDiffractiveDesign(const DiffractiveDesign& design);
 // The material's index at the wavelength (transmission), from the engine's reference catalogue.
 double diffractiveMaterialIndex(const DiffractiveDesign& design, double wavelength);
 
+// beam-shape: the fingerprint of the problem a phase is designed for (the light, the element, the
+// lens, the shape, the levels, the cells and the algorithm), and whether the design's structure is
+// the phase map designed for its present problem.
+std::string beamShapeKey(const DiffractiveDesign& design);
+bool beamShapeDesigned(const DiffractiveDesign& design);
+// The side of the lens's focal plane a beam shaper's output is computed on: samples · λf/D, λ in
+// the surrounding medium [m]; a shape of the kind sized to it (a ring of radius 0.22 of it and
+// width 0.04, a top hat of radius 0.2, a 0.4 × 0.25 rectangle, a line 0.6 long, spots 0.2 apart;
+// two significant figures), at the design's own centre and spot count.
+double beamShapeWindow(const DiffractiveDesign& design);
+resonant::optics::BeamShape fittedBeamShape(const DiffractiveDesign& design, const std::string& kind);
+// The beam shaper's problem for the engine's inverse design: the incident light on cells × cells
+// cells over the aperture, the lens's focal plane, the shape as the target.
+resonant::Result<resonant::optics::WaveDesignProblem> beamShapeProblem(const DiffractiveDesign& design, std::size_t cells);
+// The inverse design of a beam shaper: the problem, the result with its independent validations,
+// and the design with the phase map as its structure (designKey set; on a preview's coarser cells
+// it stays empty: a preview's phase is never kept).
+struct BeamShapeDesign {
+    resonant::optics::WaveDesignProblem problem;
+    resonant::optics::WaveDesignResult result;
+    DiffractiveDesign design;
+};
+resonant::Result<BeamShapeDesign> designBeamShaper(const DiffractiveDesign& design, bool preview = false,
+                                                   resonant::compute::ThreadPool* pool = nullptr,
+                                                   const resonant::optics::WaveDesignProgress* progress = nullptr);
+
 // 4. The structure the goal calls for (or the user's own) and why.
 struct StructureRecommendation {
     resonant::optics::DiffractiveStructure structure;
@@ -79,11 +123,14 @@ struct StructureRecommendation {
     std::string reason;               // why this structure, with its numbers
     double expectedEfficiency = 0.0;  // scalar theory's share of the light in the goal's orders
     std::vector<std::string> notes;   // validity and what to watch
+    bool pending = false;             // beam-shape: the structure is computed when the design is calculated
     nlohmann::json toJson() const;
 };
 resonant::Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& design);
 // The design with its structure set to the recommendation (unless the structure is the user's own).
-resonant::Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& design);
+// A beam shaper whose phase map is not the one designed for its problem is designed here.
+resonant::Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& design,
+                                                             resonant::compute::ThreadPool* pool = nullptr);
 
 // 5. Calculate and simulate.
 struct DiffractiveOrder {
@@ -110,12 +157,17 @@ struct DiffractiveSimulation {
     std::vector<std::string> statements;  // the models used and their validity
     std::vector<std::string> limitations;
     std::string summary;
+    nlohmann::json metrics = nlohmann::json::object();  // vortex and beam-shape: the computed numbers
+    std::vector<std::string> results;                   // those numbers in words
+    std::optional<DiffractiveDesign> designed;          // beam-shape (not a preview): the design with its phase map
     double seconds = 0.0;
     nlohmann::json toJson(bool withValues = false) const;
 };
 // preview: a coarser grid (a quarter of the samples) for interactive use; the full result follows.
+// A beam shaper is designed first (with `progress`), then validated independently.
 resonant::Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& design, bool preview = false,
-                                                            resonant::compute::ThreadPool* pool = nullptr);
+                                                            resonant::compute::ThreadPool* pool = nullptr,
+                                                            const resonant::optics::WaveDesignProgress* progress = nullptr);
 
 // 8. The relief: heights for the design phase at the design wavelength on the simulation's grid
 // (a tile of a periodic structure: whole periods; otherwise the whole aperture), with its levels

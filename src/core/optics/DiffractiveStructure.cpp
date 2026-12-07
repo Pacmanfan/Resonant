@@ -269,8 +269,8 @@ Status validateNode(const DiffractiveStructure& s, int depth)
         return bad("a rectangle region needs regionWidth and regionHeight > 0");
     if (carrierPrimitive(s.primitive)) {
         if (s.primitive == "radial-grating") {
-            if (s.spokes < 1 || s.spokes > 100000)
-                return bad("spokes must be 1 to 100000");
+            if (s.spokes == 0 || std::abs(s.spokes) > 100000)
+                return bad("spokes must be 1 to 100000 (negative: turning the other way)");
         } else if (!(s.period > 0.0) || s.period > 1.0) {
             return bad("the period must be positive (metres, at most 1 m)");
         }
@@ -344,7 +344,8 @@ std::string structurePrimitiveSummary(const std::string& p)
     if (p == "linear-grating")
         return "straight fringes: period, orientation, profile, duty cycle, phase depth";
     if (p == "radial-grating")
-        return "spokes around a centre: the number of periods around it, profile, phase depth";
+        return "spokes around a centre: the number of periods around it (negative: turning the other way), profile, phase depth; "
+               "blazed to a depth of 2π it is a spiral phase plate whose spoke count is the vortex's topological charge";
     if (p == "concentric-grating")
         return "rings of constant period around a centre: period, profile, phase depth";
     if (p == "crossed-grating")

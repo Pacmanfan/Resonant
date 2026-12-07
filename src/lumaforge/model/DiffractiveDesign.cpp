@@ -4,6 +4,7 @@
 #include "dsp/FourierTransform.h"
 #include "optics/GratingOptics.h"
 #include "optics/OpticalMaterialData.h"
+#include "optics/WaveFieldAnalysis.h"
 #include "optics/WavePropagation.h"
 #include "optics/WaveSources.h"
 #include "optics/ZonePlate.h"
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -215,6 +217,9 @@ struct Plan {
     double phaseScale = 1.0;
     int levels = 0;  // the design's discrete levels (0: continuous)
     bool focus = false;
+    bool vortex = false;   // a spiral phase plate seen in a lens's focal plane
+    bool shaper = false;   // an inverse-designed phase map: cells of upsample × upsample samples
+    std::size_t upsample = 1;
     bool preview = false;  // a coarse grid: its sampling checks are relaxed and said to be
     std::size_t padding = 4;
 };
@@ -238,6 +243,31 @@ Result<Plan> planGrid(const DiffractiveDesign& d, bool preview)
                                                    d.environmentIndex);
     plan.period = periodicity(d.structure);
     plan.levels = designLevels(d.structure);
+    plan.vortex = d.goal == "vortex";
+    plan.shaper = d.goal == "beam-shape";
+    if (plan.shaper) {
+        // Each of the phase map's cells a flat pixel of 7 × 7 samples (5 × 5 above 160 cells; odd:
+        // the independent validation's convention, optics/WaveDesign.h): the pixels' sharp edges
+        // send light towards the grid's Nyquist angle, and the engine's sampling check needs this
+        // many samples a cell to accept a continuous design's relief. The levels are the design's.
+        const std::size_t cells = d.structure.primitive == "phase-map" && d.structure.mapNx > 0 ? d.structure.mapNx
+                                                                                               : static_cast<std::size_t>(d.samples);
+        plan.upsample = cells > 160 ? 5 : 7;
+        plan.levels = d.levels;
+        plan.nx = plan.ny = cells * plan.upsample;
+        plan.dx = plan.dy = d.aperture / static_cast<double>(plan.nx);
+        plan.padding = 3;
+        return plan;
+    }
+    if (plan.vortex) {
+        // The plate's sectors narrow towards the centre (local period 2πr/|l|): the grid carries
+        // them down to a radius of |l| pitches/π, a few millionths of the beam's power.
+        const std::size_t n = preview ? 128 : 256;
+        plan.nx = plan.ny = n;
+        plan.dx = plan.dy = d.aperture / static_cast<double>(n);
+        plan.padding = 2;
+        return plan;
+    }
     if (plan.period.periodic() && !plan.focus) {
         plan.periodic = true;
         const int base = preview ? 16 : 32;
@@ -339,6 +369,8 @@ struct Figure {
     double focalLength = 0.0, spotRadius = 0.0, airyRadius = 0.0, transmittance = 1.0;
     std::vector<DemoView> views;
     std::vector<std::string> statements;
+    json metrics = json::object();
+    std::vector<std::string> results;
 };
 
 std::string orderLabel(int mx, int my, bool twoD)
@@ -674,8 +706,296 @@ Result<Figure> apertureFigure(const DiffractiveDesign& d, const optics::WaveFiel
     return f;
 }
 
+// The irradiance of a Gaussian beam of waist w through a spiral plate of charge l (clipped at
+// radius R) in the focal plane of a lens f, up to a constant: |∫₀^R e^{−r²/w²} J_|l|(kρr/f) r dr|²
+// (the Hankel transform of order |l|; the e^{ilθ} integrates to 2π i^{−l} J_l), by Simpson's rule
+// over 600 intervals (the integrand turns a few times at most): independent of the FFT that
+// computes the field.
+double hankelVortex(double rho, int l, double w, double R, double k, double f)
+{
+    const int m = 600;
+    const double h = R / m;
+    double sum = 0.0;
+    for (int i = 0; i <= m; ++i) {
+        const double r = i * h;
+        const double v = std::exp(-r * r / (w * w)) * std::cyl_bessel_j(static_cast<double>(std::abs(l)), k * rho * r / f) * r;
+        sum += (i == 0 || i == m ? 1.0 : (i % 2 ? 4.0 : 2.0)) * v;
+    }
+    return std::pow(sum * h / 3.0, 2);
+}
+
+// The ring's profile (the irradiance averaged around the axis) of an ideal plate: a continuous one
+// carries the charge l alone; a sharp-stepped staircase of L levels carries the charges
+// l (1 + qL) with the shares sinc²(q + 1/L), and around the axis their rings add without
+// interfering: Σ_q sinc²(q + 1/L) |H_{l(1+qL)}(ρ)|², q = −3..3.
+double vortexProfile(double rho, int l, int levels, double w, double R, double k, double f)
+{
+    if (levels < 2)
+        return hankelVortex(rho, l, w, R, k, f);
+    double sum = 0.0;
+    for (int q = -3; q <= 3; ++q) {
+        const double x = q + 1.0 / levels;
+        const double sinc = std::sin(kPi * x) / (kPi * x);
+        sum += sinc * sinc * hankelVortex(rho, l * (1 + q * levels), w, R, k, f);
+    }
+    return sum;
+}
+
+// A plot of values against x (the reference beside them).
+DemoView plotView(const std::string& id, const std::string& title, const std::string& method, const std::string& quantity,
+                  double x0, double dx, const std::vector<double>& values, const std::string& xLabel, const std::string& yLabel)
+{
+    DemoView v;
+    v.id = id;
+    v.title = title;
+    v.kind = "plot";
+    v.method = method;
+    v.quantity = quantity;
+    v.unit = "relative";
+    v.nx = values.size();
+    v.ny = 1;
+    v.x0 = x0;
+    v.dx = dx;
+    v.xLabel = xLabel;
+    v.yLabel = yLabel;
+    v.values = values;
+    finishView(v);
+    return v;
+}
+
+// The spiral plate's figure: the share of the transmitted light in the charge l (the azimuthal
+// spectrum of the field behind the plate, which propagation keeps); with views, the light in the
+// focal plane of the lens: its phase winding, its dark core and its ring against the Hankel
+// transform of the incident Gaussian.
+Result<Figure> vortexFigure(const DiffractiveDesign& d, const Plan& plan, const optics::WaveField& field, bool views,
+                            resonant::compute::ThreadPool* pool)
+{
+    using R = Result<Figure>;
+    Figure f;
+    const int l = d.charge;
+    const bool gaussian = d.beam == "gaussian";
+    const double half = 0.5 * d.aperture;
+    const double reach = gaussian ? std::min(half, 3.0 * d.beamWaist) : half;
+    auto spectrum = optics::azimuthalSpectrum(field, 0.0, 0.0, reach, 64, 256);
+    if (!spectrum)
+        return R::failure(spectrum.message());
+    const int levels = plan.levels;
+    f.figure = spectrum.value().share(l);
+    f.reference = optics::quantizationEfficiency(levels);
+    f.name = "share of the light in charge " + std::to_string(l) + " (the azimuthal spectrum of the light behind the plate)";
+    f.metrics["charge"] = l;
+    f.metrics["purity"] = f.figure;
+    f.metrics["purityReference"] = f.reference;
+    if (!views)
+        return f;
+    // The focal plane: the window padded so that the focused beam's radius λf/(πw) spans at least
+    // six of the lens transform's cells λf/(P N dx).
+    const double lambda = d.wavelength / d.environmentIndex;
+    const double focal = d.focalLength;
+    const double scale = gaussian ? lambda * focal / (kPi * d.beamWaist) : lambda * focal / d.aperture;
+    const std::size_t n = field.nx;
+    std::size_t padding = gaussian ? static_cast<std::size_t>(std::ceil(6.0 * kPi * d.beamWaist / d.aperture)) : 6;
+    padding = std::clamp<std::size_t>(padding, 2, std::max<std::size_t>(2, 4096 / n));
+    auto padded = field.padded(n * padding, n * padding);
+    if (!padded)
+        return R::failure(padded.message());
+    auto lens = optics::lensFourierTransform(padded.value(), focal, pool);
+    if (!lens)
+        return R::failure("the focal plane: " + lens.message());
+    const optics::WaveField& out = lens.value().field;
+    const double extent = scale * (3.0 + 1.5 * std::sqrt(static_cast<double>(std::abs(l))));
+    // Rings about as wide as the focal plane's cells (each holds samples of the computed light).
+    const std::size_t bins = std::clamp<std::size_t>(static_cast<std::size_t>(extent / out.dx), 24, 160);
+    auto profile = optics::radialProfile(out, 0.0, 0.0, extent, bins);
+    if (!profile)
+        return R::failure(profile.message());
+    const optics::RadialProfile& rp = profile.value();
+    auto winding = optics::phaseWinding(out, 0.0, 0.0, rp.peakRadius);
+    if (!winding)
+        return R::failure(winding.message());
+    const optics::PhaseWinding& wind = winding.value();
+    const double core = rp.peakIrradiance > 0.0 ? rp.centreIrradiance / rp.peakIrradiance : 1.0;
+    f.metrics["measuredCharge"] = wind.charge;
+    f.metrics["winding"] = wind.winding;
+    f.metrics["windingError"] = std::abs(wind.winding - l);
+    f.metrics["coreRatio"] = core;
+    f.metrics["ringRadius"] = rp.peakRadius;
+    f.metrics["focalPitch"] = out.dx;
+    f.metrics["padding"] = padding;
+    // The Hankel transform's ring, where the window holds the beam (its edge beyond 2 w).
+    std::vector<double> theory;
+    double ringReference = -1.0, profileError = -1.0;
+    const double k = kTwoPi / lambda;
+    if (gaussian && half >= 2.0 * d.beamWaist) {
+        double best = 0.0, bestRho = 0.0;
+        const int steps = 240;
+        std::vector<double> scan(steps + 1);
+        for (int i = 0; i <= steps; ++i) {
+            scan[static_cast<std::size_t>(i)] = vortexProfile(extent * i / steps, l, levels, d.beamWaist, half, k, focal);
+            if (scan[static_cast<std::size_t>(i)] > best) {
+                best = scan[static_cast<std::size_t>(i)];
+                bestRho = extent * i / steps;
+            }
+        }
+        const int b = static_cast<int>(std::lround(bestRho / extent * steps));
+        if (b > 0 && b < steps) {
+            const double a0 = scan[static_cast<std::size_t>(b - 1)], b0 = scan[static_cast<std::size_t>(b)], c0 = scan[static_cast<std::size_t>(b + 1)];
+            const double den = a0 - 2.0 * b0 + c0;
+            if (den < 0.0)
+                bestRho += 0.5 * (a0 - c0) / den * extent / steps;
+        }
+        ringReference = bestRho;
+        profileError = 0.0;
+        for (std::size_t q = 0; q < rp.radius.size(); ++q) {
+            const double t = vortexProfile(rp.radius[q], l, levels, d.beamWaist, half, k, focal) / std::max(best, 1e-300);
+            theory.push_back(t);
+            if (t > 0.2)
+                profileError = std::max(profileError, std::abs(rp.irradiance[q] / std::max(rp.peakIrradiance, 1e-300) - t));
+        }
+        f.metrics["ringReference"] = ringReference;
+        f.metrics["ringRadiusError"] = std::abs(rp.peakRadius - ringReference) / ringReference;
+        f.metrics["profileError"] = profileError;
+    } else {
+        f.metrics["ringReference"] = nullptr;
+        f.metrics["ringRadiusError"] = nullptr;
+        f.statements.push_back(gaussian ? "The beam is clipped by the element's edge (within two waists of the centre): the Hankel transform of "
+                                          "the free Gaussian is no reference, and none is given."
+                                        : "A plane wave over a square element has no closed-form vortex profile: no reference is given.");
+    }
+    f.focalLength = focal;
+    f.statements.push_back(lens.value().model.method + format("; the window padded %.0f times (cells of %.3g µm in the focal plane).",
+                                                              static_cast<double>(padding), out.dx * 1e6));
+    f.statements.push_back(format("The winding is read off the computed phase on the brightest ring (radius %.4g µm), each step "
+                                  "wrapped to (−π, π]: %.4f turns.",
+                                  rp.peakRadius * 1e6, wind.winding));
+    f.results.push_back(format("Topological charge read from the computed light: %.0f (the phase winds %.4f times around the axis; "
+                               "designed %.0f).",
+                               static_cast<double>(wind.charge), wind.winding, static_cast<double>(l)));
+    f.results.push_back(format("Dark core: the irradiance on the axis is %.2g of the ring's.", core));
+    if (ringReference > 0.0)
+        f.results.push_back(format("Ring radius %.4g µm; the Hankel transform of the Gaussian through the ideal plate gives %.4g µm "
+                                   "(%.2f %% apart).",
+                                   rp.peakRadius * 1e6, ringReference * 1e6, 100.0 * std::abs(rp.peakRadius - ringReference) / ringReference));
+    else
+        f.results.push_back(format("Ring radius %.4g µm.", rp.peakRadius * 1e6));
+    f.results.push_back(format("%.1f %% of the light carries charge %.0f", 100.0 * f.figure, static_cast<double>(l)) +
+                        (levels >= 2 ? format("; a staircase of %.0f levels with sharp steps keeps sinc²(1/L) = %.1f %%.", levels,
+                                              100.0 * f.reference)
+                                     : std::string(" (a continuous plate: all of it, ideally).")));
+    // The views: the focal plane's irradiance and phase, the profile, the phase around the ring and
+    // the azimuthal spectrum.
+    const std::size_t crop = std::min<std::size_t>(out.nx, static_cast<std::size_t>(std::ceil(2.0 * extent / out.dx)) + 2);
+    f.views.push_back(intensityView("focal-plane", "The focal plane: the vortex's ring", out, lens.value().model.method, crop, 1e6, "µm"));
+    {
+        DemoView ph = phaseView("focal-phase", "The phase in the focal plane (winding around the dark core)", out, crop);
+        ph.method = lens.value().model.method;
+        ph.x0 *= 1e3;
+        ph.dx *= 1e3;
+        ph.y0 *= 1e3;
+        ph.dy *= 1e3;
+        ph.xLabel = "x [µm]";
+        ph.yLabel = "y [µm]";
+        // Where there is (almost) no light the phase means nothing: shown as zero.
+        const double peak = out.peakIrradiance();
+        const std::size_t ox = out.nx / 2 - ph.nx / 2, oy = out.ny / 2 - ph.ny / 2;
+        for (std::size_t j = 0; j < ph.ny; ++j)
+            for (std::size_t i = 0; i < ph.nx; ++i)
+                if (std::norm(out.at(i + ox, j + oy)) < 1e-3 * peak)
+                    ph.values[j * ph.nx + i] = 0.0;
+        ph.normalization += "; zero where the irradiance is below 10⁻³ of its peak";
+        f.views.push_back(ph);
+    }
+    {
+        std::vector<double> rel;
+        for (double v : rp.irradiance)
+            rel.push_back(v / std::max(rp.peakIrradiance, 1e-300));
+        DemoView prof = plotView("radial-profile", "The ring: irradiance against the distance from the axis", lens.value().model.method,
+                                 "irradiance", rp.radius.front() * 1e6, (rp.radius[1] - rp.radius[0]) * 1e6, rel,
+                                 "distance from the axis [µm]", "irradiance (relative to the ring)");
+        if (!theory.empty()) {
+            prof.reference = theory;
+            prof.referenceLabel = levels >= 2 ? "Hankel transforms of the staircase's charges, weighted sinc²(q + 1/L) (independent quadrature)"
+                                              : "Hankel transform of the Gaussian (independent quadrature)";
+        }
+        f.views.push_back(prof);
+    }
+    {
+        std::vector<double> phase, ideal;
+        const std::size_t step = std::max<std::size_t>(1, wind.phase.size() / 360);
+        for (std::size_t q = 0; q < wind.phase.size(); q += step) {
+            phase.push_back(wind.phase[q]);
+            ideal.push_back(static_cast<double>(l) * wind.angle[q]);
+        }
+        DemoView around = plotView("winding", "The phase around the ring (unwrapped)", "the computed field on the brightest ring", "phase",
+                                   0.0, wind.angle[step] * 180.0 / kPi, phase, "angle around the axis [°]", "phase [rad]");
+        around.unit = "rad";
+        around.reference = ideal;
+        around.referenceLabel = "l θ";
+        f.views.push_back(around);
+    }
+    {
+        DemoView bars;
+        bars.id = "azimuthal-spectrum";
+        bars.title = "Where the light's charge goes (the azimuthal spectrum)";
+        bars.kind = "bars";
+        bars.method = "the light behind the plate decomposed into the harmonics e^{imθ} on rings";
+        bars.quantity = "share of the light";
+        std::vector<int> charges = {l};
+        if (levels >= 2) {
+            charges.push_back(l * (1 - levels));
+            charges.push_back(l * (1 + levels));
+        }
+        double shown = 0.0;
+        for (int m : charges) {
+            bars.labels.push_back("m = " + std::to_string(m));
+            bars.values.push_back(spectrum.value().share(m));
+            shown += bars.values.back();
+            const double x = levels >= 2 ? (static_cast<double>(m) / l - 1.0) / levels + 1.0 / levels : 1.0;
+            const double sinc = std::abs(x) < 1e-12 ? 1.0 : std::sin(kPi * x) / (kPi * x);
+            bars.reference.push_back(levels >= 2 ? sinc * sinc : (m == l ? 1.0 : 0.0));
+        }
+        bars.labels.push_back("other");
+        bars.values.push_back(std::max(0.0, 1.0 - shown));
+        double refShown = 0.0;
+        for (double r : bars.reference)
+            refShown += r;
+        bars.reference.push_back(std::max(0.0, 1.0 - refShown));
+        bars.referenceLabel = levels >= 2 ? "the sharp-stepped staircase: sinc²(k + 1/L)" : "a perfect vortex";
+        finishView(bars);
+        f.views.push_back(bars);
+    }
+    return f;
+}
+
+// The beam shaper's figure: the share of the incident light in the target shape, by the engine's
+// independent propagation of the element's transmitted field (optics/WaveDesign
+// validateTransmitted) - the same for the ideal and the as-made relief.
+Result<Figure> shaperFigure(const DiffractiveDesign& d, const Plan& plan, const optics::WaveField& field,
+                            resonant::compute::ThreadPool* pool, bool tolerant)
+{
+    using R = Result<Figure>;
+    auto problem = beamShapeProblem(d, plan.nx / plan.upsample);
+    if (!problem)
+        return R::failure(problem.message());
+    auto v = optics::validateTransmitted(problem.value(), field, 3, pool, tolerant);
+    if (!v)
+        return R::failure(v.message());
+    Figure f;
+    f.metrics["reliable"] = v.value().reliable;
+    if (!v.value().reliable && !v.value().checks.empty())
+        f.statements.push_back("The propagation flagged a check: " + v.value().checks.front());
+    f.figure = v.value().metrics.efficiency;
+    f.name = "share of the incident light in the target shape (independently propagated)";
+    f.metrics["efficiency"] = v.value().metrics.efficiency;
+    f.metrics["rmsError"] = v.value().metrics.rmsError;
+    f.metrics["correlation"] = v.value().metrics.correlation;
+    return f;
+}
+
+// tolerant: a failed sampling check marks the figure approximate instead of refusing it (the
+// relief as a process would make it can carry steps the grid cannot follow).
 Result<Figure> figureOf(const DiffractiveDesign& d, const Plan& plan, const optics::WaveField& transmission, bool views,
-                        resonant::compute::ThreadPool* pool)
+                        resonant::compute::ThreadPool* pool, bool tolerant = false)
 {
     if (plan.periodic)
         return periodicFigure(d, plan, transmission, views, pool);
@@ -685,6 +1005,10 @@ Result<Figure> figureOf(const DiffractiveDesign& d, const Plan& plan, const opti
     optics::WaveField field = light.value();
     for (std::size_t k = 0; k < field.u.size(); ++k)
         field.u[k] *= transmission.u[k];
+    if (plan.vortex)
+        return vortexFigure(d, plan, field, views, pool);
+    if (plan.shaper)
+        return shaperFigure(d, plan, field, pool, tolerant);
     if (plan.focus)
         return focusFigure(d, plan, field, views, pool, !views || plan.preview);
     return apertureFigure(d, field, views, pool);
@@ -767,8 +1091,14 @@ const std::vector<DiffractiveGoal>& diffractiveGoals()
          2, true},
         {"custom", "My own structure",
          "Any structure of the engine, built from its primitives (gratings, reliefs, zone plates, phase maps, composites).", 2, true},
-        {"beam-shape", "Shape a beam", "A phase element that turns the beam into a chosen profile (a top hat, a ring, a vortex).", 3,
-         false},
+        {"vortex", "Make a vortex beam",
+         "A spiral phase plate: its thickness winds around the centre, so the light leaves with a phase that turns around the axis "
+         "the number of times you choose (its topological charge), a dark core and a bright ring.",
+         3, true},
+        {"beam-shape", "Shape a beam",
+         "Inverse design computes a phase element that turns the beam into a ring, a top hat, a line, a rectangle or a grid of spots "
+         "in a lens's focal plane; an independent propagation checks the result.",
+         3, true},
         {"image", "Project an image", "A phase hologram whose far field is a picture.", 4, false},
         {"hologram", "Computer-generated hologram", "A hologram reconstructing a target in a chosen plane.", 4, false},
         {"angle-dependent", "Change with the viewing angle", "A structure that shows different results for different conditions.",
@@ -793,10 +1123,28 @@ json DiffractiveDesign::toJson() const
     return {{"goal", goal},
             {"source", {{"wavelength", wavelength}, {"beam", beam}, {"beamWaist", beamWaist}, {"incidence", incidence}}},
             {"conditions", {{"mode", mode}, {"material", material}, {"environmentIndex", environmentIndex}, {"aperture", aperture}}},
-            {"target", {{"deflection", deflection}, {"focalLength", focalLength}, {"beams", beams}, {"separation", separation}}},
+            {"target",
+             {{"deflection", deflection},
+              {"focalLength", focalLength},
+              {"beams", beams},
+              {"separation", separation},
+              {"charge", charge},
+              {"shape",
+               {{"kind", shape.kind},
+                {"radius", shape.radius},
+                {"width", shape.width},
+                {"height", shape.height},
+                {"length", shape.length},
+                {"thickness", shape.thickness},
+                {"angle", shape.angle},
+                {"count", shape.count},
+                {"spacing", shape.spacing}}},
+              {"algorithm", algorithm},
+              {"samples", samples}}},
             {"levels", levels},
             {"customStructure", customStructure},
             {"structure", optics::toJson(structure)},
+            {"designKey", designKey},
             {"process", process}};
 }
 
@@ -856,6 +1204,29 @@ Result<DiffractiveDesign> diffractiveDesignFromJson(const json& j, const Diffrac
     s.push_back(num(target, "focalLength", d.focalLength));
     s.push_back(integer(target, "beams", d.beams));
     s.push_back(num(target, "separation", d.separation));
+    s.push_back(integer(target, "charge", d.charge));
+    s.push_back(str(target, "algorithm", d.algorithm));
+    s.push_back(integer(target, "samples", d.samples));
+    s.push_back(str(j, "designKey", d.designKey));
+    if (target.contains("shape") && !target["shape"].is_null()) {
+        const json& shape = target["shape"];
+        if (!shape.is_object())
+            return R::failure("'shape' must be an object");
+        s.push_back(str(shape, "kind", d.shape.kind));
+        for (const auto& [key, out] : std::vector<std::pair<const char*, double*>>{{"radius", &d.shape.radius},
+                                                                                   {"width", &d.shape.width},
+                                                                                   {"height", &d.shape.height},
+                                                                                   {"length", &d.shape.length},
+                                                                                   {"thickness", &d.shape.thickness},
+                                                                                   {"angle", &d.shape.angle},
+                                                                                   {"spacing", &d.shape.spacing}})
+            s.push_back(num(shape, key, *out));
+        int count = static_cast<int>(d.shape.count);
+        s.push_back(integer(shape, "count", count));
+        if (count < 1 || count > 64)
+            return R::failure("the shape's spots number 1 to 64");
+        d.shape.count = static_cast<std::size_t>(count);
+    }
     for (const Status& st : s)
         if (!st)
             return R::failure(st.message());
@@ -910,6 +1281,36 @@ Status validateDiffractiveDesign(const DiffractiveDesign& d)
         if (!(d.separation > 1e-4 && d.separation < 1.0))
             return Status::failure("the beams' separation must be between 0.01° and 57°");
     }
+    if (d.goal == "vortex" || d.goal == "beam-shape") {
+        if (!(d.focalLength >= 1e-3 && d.focalLength <= 10.0))
+            return Status::failure("the lens's focal length must be between 1 mm and 10 m");
+        if (std::abs(d.incidence) > 1e-12)
+            return Status::failure("the " + d.goal + " goal is computed at normal incidence in this version");
+    }
+    if (d.goal == "vortex" && (d.charge == 0 || std::abs(d.charge) > 20))
+        return Status::failure("the topological charge is a whole number from −20 to 20, not 0");
+    if (d.goal == "vortex" && d.levels == 2)
+        return Status::failure("a binary spiral plate sends equal light into the charges l and −l and makes no single vortex: use 3 "
+                               "or more levels, or a continuous plate");
+    if (d.goal == "beam-shape") {
+        if (d.samples < 32 || d.samples > 256 || d.samples % 2)
+            return Status::failure("the element's cells number 32 to 256 a side, an even number");
+        if (d.algorithm != "auto" && !optics::findWaveDesignAlgorithm(d.algorithm))
+            return Status::failure("unknown algorithm '" + d.algorithm + "' (auto, gerchberg-saxton, adjoint-gradient)");
+        if (std::find(optics::beamShapeKinds().begin(), optics::beamShapeKinds().end(), d.shape.kind) == optics::beamShapeKinds().end())
+            return Status::failure("unknown shape '" + d.shape.kind + "' (ring, rectangle, line, spots, top-hat)");
+        optics::WaveDesignProblem probe;
+        probe.input.nx = probe.input.ny = static_cast<std::size_t>(d.samples);
+        probe.input.dx = probe.input.dy = d.aperture / d.samples;
+        probe.input.wavelength = d.wavelength;
+        probe.input.index = d.environmentIndex;
+        probe.distance = d.focalLength;
+        if (auto t = optics::beamShapeTarget(d.shape, optics::waveOutputGrid(probe)); !t)
+            return Status::failure("the shape: " + t.message());
+        // The structure is the phase map once it is designed; until then it is not used.
+        if (!beamShapeDesigned(d))
+            return Status::success();
+    }
     return optics::validateStructure(d.structure);
 }
 
@@ -919,7 +1320,143 @@ json StructureRecommendation::toJson() const
             {"title", title},
             {"reason", reason},
             {"expectedEfficiency", expectedEfficiency},
-            {"notes", notes}};
+            {"notes", notes},
+            {"pending", pending}};
+}
+
+// ---------------------------------------------------------------------------------------------
+// The beam shaper (REQ-CHAT-20261206-024).
+
+double beamShapeWindow(const DiffractiveDesign& d)
+{
+    if (!(d.aperture > 0.0) || !(d.environmentIndex > 0.0))
+        return 0.0;
+    return static_cast<double>(d.samples) * (d.wavelength / d.environmentIndex) * d.focalLength / d.aperture;
+}
+
+optics::BeamShape fittedBeamShape(const DiffractiveDesign& d, const std::string& kind)
+{
+    const double w = beamShapeWindow(d);
+    auto round2 = [](double v) {
+        if (!(v > 0.0))
+            return v;
+        const double unit = std::pow(10.0, std::floor(std::log10(v)) - 1.0);
+        return std::round(v / unit) * unit;
+    };
+    optics::BeamShape s;
+    s.kind = kind;
+    s.radius = round2((kind == "top-hat" ? 0.2 : 0.22) * w);
+    s.thickness = round2(0.04 * w);
+    s.width = round2(0.4 * w);
+    s.height = round2(0.25 * w);
+    s.length = round2(0.6 * w);
+    s.spacing = round2(0.2 * w);
+    s.count = d.shape.count > 0 ? d.shape.count : 9;
+    s.centreX = d.shape.centreX;
+    s.centreY = d.shape.centreY;
+    return s;
+}
+
+std::string beamShapeKey(const DiffractiveDesign& d)
+{
+    const json problem = {{"wavelength", d.wavelength}, {"beam", d.beam},
+                          {"beamWaist", d.beam == "gaussian" ? d.beamWaist : 0.0},
+                          {"aperture", d.aperture}, {"environmentIndex", d.environmentIndex},
+                          {"focalLength", d.focalLength}, {"shape", d.toJson()["target"]["shape"]},
+                          {"levels", d.levels}, {"samples", d.samples}, {"algorithm", d.algorithm}};
+    // FNV-1a over the problem's text: stable across runs and machines.
+    std::uint64_t h = 1469598103934665603ULL;
+    for (unsigned char c : problem.dump()) {
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    char text[17];
+    std::snprintf(text, sizeof text, "%016llx", static_cast<unsigned long long>(h));
+    return text;
+}
+
+bool beamShapeDesigned(const DiffractiveDesign& d)
+{
+    return d.goal == "beam-shape" && !d.designKey.empty() && d.structure.primitive == "phase-map" && d.structure.mapNx > 0 &&
+           d.designKey == beamShapeKey(d);
+}
+
+Result<optics::WaveDesignProblem> beamShapeProblem(const DiffractiveDesign& d, std::size_t cells)
+{
+    using R = Result<optics::WaveDesignProblem>;
+    optics::WaveGrid g;
+    g.nx = g.ny = cells;
+    g.dx = g.dy = d.aperture / static_cast<double>(cells);
+    g.wavelength = d.wavelength;
+    g.index = d.environmentIndex;
+    optics::WaveDesignProblem p;
+    if (d.beam == "gaussian") {
+        optics::GaussianBeam b;
+        b.waist = d.beamWaist;
+        b.power = 0.5 * kPi * d.beamWaist * d.beamWaist;  // peak irradiance 1, as on the simulation's grids
+        auto field = optics::gaussianBeam(g, b);
+        if (!field)
+            return R::failure(field.message());
+        p.input = field.take();
+    } else {
+        auto field = optics::planeWave(g, 1.0, 0.0, 0.0);
+        if (!field)
+            return R::failure(field.message());
+        p.input = field.take();
+    }
+    p.geometry = optics::WaveDesignGeometry::FourierLens;
+    p.distance = d.focalLength;
+    p.levels = d.levels;
+    auto target = optics::beamShapeTarget(d.shape, optics::waveOutputGrid(p));
+    if (!target)
+        return R::failure("the shape: " + target.message());
+    p.target = target.take();
+    return p;
+}
+
+Result<BeamShapeDesign> designBeamShaper(const DiffractiveDesign& d, bool preview, resonant::compute::ThreadPool* pool,
+                                         const optics::WaveDesignProgress* progress)
+{
+    using R = Result<BeamShapeDesign>;
+    if (d.goal != "beam-shape")
+        return R::failure("only a beam-shape design is inverse-designed");
+    if (Status v = validateDiffractiveDesign(d); !v)
+        return R::failure(v.message());
+    const std::size_t cells = preview ? std::min<std::size_t>(64, static_cast<std::size_t>(d.samples))
+                                      : static_cast<std::size_t>(d.samples);
+    auto problem = beamShapeProblem(d, cells);
+    if (!problem)
+        return R::failure(problem.message());
+    optics::WaveDesignSettings settings;
+    settings.algorithm = d.algorithm;
+    settings.iterations = preview ? 40 : 80;
+    settings.levelIterations = preview ? 15 : 30;
+    auto result = optics::designPhase(problem.value(), settings, pool, progress);
+    if (!result)
+        return R::failure(result.message());
+    BeamShapeDesign out;
+    out.problem = problem.take();
+    out.result = result.take();
+    out.design = d;
+    optics::DiffractiveStructure& s = out.design.structure;
+    s = optics::DiffractiveStructure{};
+    s.primitive = "phase-map";
+    s.modulation = "phase";
+    s.designWavelength = d.wavelength;
+    s.mapNx = s.mapNy = cells;
+    s.mapDx = s.mapDy = d.aperture / static_cast<double>(cells);
+    // The map's cell i spans [i, i + 1) pitches from its corner; shifted half a cell, each cell is
+    // centred on the design's sample (WaveField's convention: sample n/2 at the centre).
+    s.centreX = s.centreY = -0.5 * s.mapDx;
+    s.phaseMap = out.result.phase;
+    for (double& v : s.phaseMap) {
+        v = std::fmod(v, kTwoPi);
+        if (v < 0.0)
+            v += kTwoPi;
+    }
+    out.design.customStructure = false;
+    out.design.designKey = preview ? std::string() : beamShapeKey(out.design);
+    return out;
 }
 
 Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& d)
@@ -1014,11 +1551,73 @@ Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& d)
                             "zones over the %.3g mm aperture, the outermost %.3g µm wide. ",
                             d.focalLength * 1e3, optics::zoneCount(zp), d.aperture * 1e3, optics::outermostZoneWidth(zp) * 1e6) +
                      format("Scalar theory focuses %.1f %% of the light into the first-order focus.", 100.0 * first);
+    } else if (d.goal == "vortex") {
+        const int l = d.charge, turns = std::abs(l);
+        s.primitive = "radial-grating";
+        s.spokes = l;
+        s.profile = levels == 0 ? "blazed" : "multilevel";
+        s.levels = std::max(levels, 2);
+        s.phaseDepth = kTwoPi;
+        s.designWavelength = lambda;
+        rec.expectedEfficiency = optics::quantizationEfficiency(levels);
+        rec.title = "Spiral phase plate, charge " + std::to_string(l) + ", " + levelsText(levels);
+        const std::string times = turns == 1 ? std::string("once") : std::to_string(turns) + " times";
+        rec.reason = "A spiral phase plate: its thickness climbs by one wave and drops back " + times +
+                     " around the centre, so the light leaves with the phase l θ = " + std::to_string(l) +
+                     " θ, a wavefront that winds around the axis like a helix. On the axis the light from opposite sides arrives out "
+                     "of step and cancels: the beam keeps a dark core, and in the focal plane of the " +
+                     format("%.4g mm lens it becomes a bright ring. ", d.focalLength * 1e3);
+        rec.reason += levels == 0 ? std::string("Continuous, all of the light carries the charge.")
+                                  : format("As a staircase of %.0f levels around each turn it keeps sinc²(1/L) = %.1f %% of the light in "
+                                           "that charge; the rest goes into the charges l (1 ± L) and beyond.",
+                                           levels, 100.0 * rec.expectedEfficiency);
+        // The sectors narrow to nothing at the centre: finer than a wavelength within |l| λ/π.
+        const double r0 = turns * lambda / kPi;
+        const double w = d.beam == "gaussian" ? d.beamWaist : 0.5 * d.aperture;
+        const double share = d.beam == "gaussian" ? 1.0 - std::exp(-2.0 * r0 * r0 / (w * w)) : kPi * r0 * r0 / (d.aperture * d.aperture);
+        rec.notes.push_back(format("The sectors narrow towards the centre (local period 2πr/|l|): within %.2g µm of it they are finer "
+                                   "than the wavelength and scalar theory does not describe them; that disc receives %.1e of the "
+                                   "light.",
+                                   r0 * 1e6, share));
+    } else if (d.goal == "beam-shape") {
+        const bool designed = beamShapeDesigned(d);
+        rec.structure = d.structure;
+        rec.pending = !designed;
+        rec.expectedEfficiency = -1.0;
+        const std::string kind = d.shape.kind == "top-hat" ? "top hat" : d.shape.kind == "spots" ? "grid of spots" : d.shape.kind;
+        rec.title = designed ? format("Inverse-designed phase element, %.0f × %.0f cells", static_cast<double>(d.structure.mapNx),
+                                      static_cast<double>(d.structure.mapNy)) +
+                                   ", " + levelsText(levels)
+                             : "Inverse-designed phase element (computed when you calculate)";
+        rec.reason = "No closed form gives the phase that makes a " + kind +
+                     ": an optimizer searches for it. It starts from a phase suited to the shape (a cone for a ring, a lens-like "
+                     "curvature for a filled shape), then improves it by the iterative Fourier transform (Gerchberg-Saxton) and the "
+                     "adjoint gradient, judging each step by the light its fast model predicts in the lens's focal plane. " +
+                     (levels == 0 ? std::string("The phase is continuous.")
+                                  : format("The phase is then put onto %.0f levels and refined there; the cost of the levels is stated.",
+                                           levels)) +
+                     " Every figure LumaForge reports comes from an independent propagation of the finished element, never from the "
+                     "optimizer.";
+        const double cell = d.aperture / d.samples;
+        rec.notes.push_back(format("%.0f × %.0f cells of %.3g µm, %.0f wavelengths wide: the thin-element (scalar) model holds for "
+                                   "features this coarse.",
+                                   static_cast<double>(d.samples), static_cast<double>(d.samples), cell * 1e6, cell / lambda));
+        rec.notes.push_back(format("In the focal plane each cell of the output is λf/D = %.3g µm: the finest detail of the shape "
+                                   "the element can make.",
+                                   lambda * d.focalLength / d.aperture * 1e6));
+        if (d.mode == "transmission")
+            rec.notes.push_back(format("A 2π phase needs a relief %.3g µm deep in the material.",
+                                       optics::depthForPhase(kTwoPi, lambda, optics::GratingMode::Transmission, materialIndexAt(d, lambda),
+                                                             d.environmentIndex) *
+                                           1e6));
+        return rec;
     } else {
         return R::failure("the goal '" + d.goal + "' has no recommendation in this version");
     }
-    const optics::ScalarValidity validity = optics::structureValidity(s, 0.5 * d.aperture, 0.5 * d.aperture, lambda);
-    rec.notes.push_back(validity.statement);
+    if (d.goal != "vortex") {
+        const optics::ScalarValidity validity = optics::structureValidity(s, 0.5 * d.aperture, 0.5 * d.aperture, lambda);
+        rec.notes.push_back(validity.statement);
+    }
     if (d.mode == "transmission" && s.modulation == "phase") {
         const double n = materialIndexAt(d, lambda);
         rec.notes.push_back(format("A 2π phase needs a relief %.3g µm deep in the material (n = %.4f at %.0f nm).",
@@ -1033,8 +1632,18 @@ Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& d)
     return rec;
 }
 
-Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& design)
+Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& design, resonant::compute::ThreadPool* pool)
 {
+    if (design.goal == "beam-shape") {
+        if (Status v = validateDiffractiveDesign(design); !v)
+            return Result<DiffractiveDesign>::failure(v.message());
+        if (beamShapeDesigned(design))
+            return design;
+        auto designed = designBeamShaper(design, false, pool);
+        if (!designed)
+            return Result<DiffractiveDesign>::failure(designed.message());
+        return designed.value().design;
+    }
     if (design.customStructure || design.goal == "custom") {
         if (Status v = validateDiffractiveDesign(design); !v)
             return Result<DiffractiveDesign>::failure(v.message());
@@ -1073,14 +1682,213 @@ json DiffractiveSimulation::toJson(bool withValues) const
         j["uniformity"] = uniformity;
     if (goal == "focus")
         j["focus"] = {{"focalLength", focalLength}, {"spotRadius", spotRadius}, {"airyRadius", airyRadius}};
+    j["metrics"] = metrics;
+    j["results"] = results;
+    j["designed"] = designed.has_value();
     return j;
 }
 
-Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool)
+namespace {
+
+// A grid of values on the beam shaper's output plane (N × N cells of `pitch`) as a view.
+DemoView outputView(const std::string& id, const std::string& title, const std::string& kind, const std::string& method,
+                    const std::vector<double>& values, std::size_t n, double pitch, double top, const std::string& normalization)
+{
+    DemoView v;
+    v.id = id;
+    v.title = title;
+    v.kind = kind;
+    v.method = method;
+    v.quantity = kind == "difference" ? "irradiance difference" : "irradiance";
+    v.unit = "relative";
+    v.normalization = normalization;
+    const bool micro = static_cast<double>(n) * pitch < 3e-3;
+    const double scale = micro ? 1e6 : 1e3;
+    v.nx = v.ny = n;
+    v.dx = v.dy = pitch * scale;
+    v.x0 = v.y0 = -static_cast<double>(n / 2) * pitch * scale;
+    v.xLabel = micro ? "x [µm]" : "x [mm]";
+    v.yLabel = micro ? "y [µm]" : "y [mm]";
+    v.values.resize(values.size());
+    for (std::size_t k = 0; k < values.size(); ++k)
+        v.values[k] = values[k] / std::max(top, 1e-300);
+    finishView(v);
+    if (kind == "difference") {
+        const double range = std::max(std::abs(v.minimum), std::abs(v.maximum));
+        v.minimum = -range;
+        v.maximum = range;
+    }
+    return v;
+}
+
+Result<DiffractiveSimulation> simulateBeamShaper(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool,
+                                                 const optics::WaveDesignProgress* progress)
 {
     using R = Result<DiffractiveSimulation>;
     const auto start = std::chrono::steady_clock::now();
-    auto designed = withRecommendedStructure(input);
+    auto designed = designBeamShaper(input, preview, pool, progress);
+    if (!designed)
+        return R::failure(designed.message());
+    const BeamShapeDesign& b = designed.value();
+    const optics::WaveDesignResult& r = b.result;
+    const optics::WaveDesignValidation& v = r.validation;
+    const optics::WaveDesignMetrics& m = v.metrics;
+    const DiffractiveDesign& d = b.design;
+    const std::size_t n = b.problem.input.nx;
+    DiffractiveSimulation sim;
+    sim.goal = d.goal;
+    sim.layout = "inverse-design";
+    sim.preview = preview;
+    sim.nx = sim.ny = n;
+    sim.pitch = b.problem.input.dx;
+    sim.figure = m.efficiency;
+    sim.figureName = "share of the incident light in the target shape (independently propagated)";
+    sim.figureReference = -1.0;
+    sim.focalLength = d.focalLength;
+    const optics::WaveEnergyLedger& e = v.energy;
+    const double incident = std::max(e.incident, 1e-300);
+    sim.metrics = {{"efficiency", m.efficiency},
+                   {"windowShare", m.windowShare},
+                   {"rmsError", m.rmsError},
+                   {"correlation", m.correlation},
+                   {"uniformity", m.uniformity},
+                   {"speckleContrast", m.speckleContrast},
+                   {"outsideShare", m.outsideShare},
+                   {"algorithm", r.algorithm},
+                   {"initial", r.initial},
+                   {"iterations", r.history.size()},
+                   {"designSeconds", r.seconds},
+                   {"cells", n},
+                   {"outputPitch", v.grid.dx},
+                   {"upsample", v.upsample},
+                   {"padding", v.padding},
+                   {"validationGrid", v.gridNx},
+                   {"method", v.method},
+                   {"reliable", v.reliable},
+                   {"energy",
+                    {{"incident", e.incident},
+                     {"transmitted", e.transmitted},
+                     {"window", e.window},
+                     {"signal", e.signal},
+                     {"outsideWindow", e.outsideWindow},
+                     {"unaccounted", e.unaccounted},
+                     {"unaccountedShare", std::abs(e.unaccounted) / incident}}}};
+    if (r.initialValidated) {
+        const optics::WaveDesignMetrics& a = r.initialValidation.metrics;
+        sim.metrics["initialMetrics"] = {{"efficiency", a.efficiency}, {"rmsError", a.rmsError}, {"correlation", a.correlation}};
+        sim.metrics["improvement"] = m.rmsError > 0.0 ? a.rmsError / m.rmsError : 0.0;
+    } else {
+        sim.metrics["initialMetrics"] = nullptr;
+        sim.metrics["improvement"] = nullptr;
+    }
+    if (d.levels >= 2) {
+        const optics::WaveDesignMetrics& c = r.continuousValidation.metrics;
+        sim.metrics["continuousMetrics"] = {{"efficiency", c.efficiency}, {"rmsError", c.rmsError}, {"correlation", c.correlation}};
+    }
+    // The views: the light in, the designed phase and its relief; the requested and the computed
+    // light in the focal plane on one scale, their difference; the convergence; the energy.
+    sim.views.push_back(intensityView("input", "The light meeting the element", b.problem.input, "the incident beam", 0, 1e3, "mm"));
+    {
+        optics::WaveField phase = b.problem.input;
+        for (std::size_t k = 0; k < phase.u.size(); ++k)
+            phase.u[k] = std::polar(1.0, d.structure.phaseMap[k]);
+        DemoView ph = phaseView("phase", "The designed phase", phase, 0);
+        ph.method = "inverse design (" + r.algorithm + ")";
+        sim.views.push_back(ph);
+    }
+    if (!isMask(d.structure)) {
+        auto plan = planGrid(d, preview);
+        if (plan) {
+            auto heights = heightsOf(d, plan.value());
+            if (heights)
+                sim.views.push_back(reliefView(reliefFrom(plan.value(), heights.value(), "relief"), "relief",
+                                               "The relief that makes this phase"));
+        }
+    }
+    double top = 0.0;
+    for (double t : v.target)
+        top = std::max(top, t);
+    const std::string scaleText = "relative to the peak of the requested light (the target scaled to the computed light)";
+    sim.views.push_back(outputView("target", "The requested light", "intensity", "the target, scaled to the light", v.target, n, v.grid.dx,
+                                   top, scaleText));
+    sim.views.push_back(outputView("output", "The calculated light (independent propagation)", "intensity", v.method, v.intensity, n,
+                                   v.grid.dx, top, scaleText));
+    sim.views.push_back(outputView("error", "Calculated minus requested", "difference", v.method, v.error, n, v.grid.dx, top, scaleText));
+    if (!r.history.empty()) {
+        std::vector<double> values;
+        const double first = std::max(r.history.front().error, 1e-300);
+        for (const optics::WaveDesignIterate& it : r.history)
+            values.push_back(std::log10(std::max(it.error, 1e-300) / first));
+        DemoView conv = plotView("convergence", "Convergence: the optimizer's own error", "the optimizer's fast model (not the validation)",
+                                 "error", 0.0, 1.0, values, "iteration (all stages in turn)", "log₁₀ of the error, relative to the start");
+        conv.unit = "log10";
+        sim.views.push_back(conv);
+    }
+    {
+        DemoView bars;
+        bars.id = "energy";
+        bars.title = "Where the light went";
+        bars.kind = "bars";
+        bars.method = v.method;
+        bars.quantity = "share of the incident light";
+        bars.labels = {"in the shape", "rest of window", "beyond window", "unaccounted"};
+        bars.values = {e.signal / incident, (e.window - e.signal) / incident, e.outsideWindow / incident, std::abs(e.unaccounted) / incident};
+        finishView(bars);
+        sim.views.push_back(bars);
+    }
+    sim.statements = r.statements;
+    for (const std::string& c : v.checks)
+        sim.statements.push_back("Check " + c);
+    sim.limitations.push_back("Scalar thin-element model: the element multiplies the light by e^{iφ} in one plane; each cell is a flat "
+                              "pixel, polarization and the walls between cells are not included.");
+    sim.limitations.push_back("The lens is an ideal thin lens: the focal plane is the Fourier transform of the element's light "
+                              "(paraxial); a real lens's aberrations are not included.");
+    sim.limitations.push_back("A phase-only element made of coherent light carries speckle: the irradiance inside the shape fluctuates "
+                              "(the speckle contrast is reported).");
+    if (preview)
+        sim.limitations.push_back(format("A preview: designed on %.0f × %.0f cells with fewer iterations; the full design follows and is "
+                                         "the one kept.",
+                                         static_cast<double>(n), static_cast<double>(n)));
+    if (!v.reliable)
+        sim.limitations.push_back("The independent propagation flagged a check (see the model): its numbers are approximate.");
+    sim.results.push_back(format("%.1f %% of the incident light lands in the shape; the light there follows the requested shape with an "
+                                 "RMS error of %.3f and a correlation of %.4f.",
+                                 100.0 * m.efficiency, m.rmsError, m.correlation));
+    if (r.initialValidated)
+        sim.results.push_back(format("The starting phase gave an RMS error of %.3f: the design improved it %.1f times.",
+                                     r.initialValidation.metrics.rmsError,
+                                     m.rmsError > 0.0 ? r.initialValidation.metrics.rmsError / m.rmsError : 0.0));
+    sim.results.push_back(format("Uniformity inside the shape %.3f, speckle contrast %.3f.", m.uniformity, m.speckleContrast));
+    sim.results.push_back(format("Energy: %.2f %% in the shape, %.2f %% elsewhere in the window, %.2f %% beyond it; unaccounted %.1e of the "
+                                 "incident light.",
+                                 100.0 * e.signal / incident, 100.0 * (e.window - e.signal) / incident, 100.0 * e.outsideWindow / incident,
+                                 std::abs(e.unaccounted) / incident));
+    if (d.levels >= 2)
+        sim.results.push_back(format("On %.0f levels: %.1f %% in the shape, against %.1f %% for the continuous phase.", d.levels,
+                                     100.0 * m.efficiency, 100.0 * r.continuousValidation.metrics.efficiency));
+    sim.results.push_back("Designed by " + r.algorithm + " from a " + r.initial + format(" start in %.2f s.", r.seconds));
+    sim.summary = format("%.1f %% of the light in the shape; RMS error %.3f, correlation %.4f (an independent propagation of the designed "
+                         "element).",
+                         100.0 * m.efficiency, m.rmsError, m.correlation);
+    if (!preview)
+        sim.designed = d;
+    sim.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    return sim;
+}
+
+}  // namespace
+
+Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool,
+                                                 const optics::WaveDesignProgress* progress)
+{
+    using R = Result<DiffractiveSimulation>;
+    if (input.goal == "beam-shape") {
+        if (Status v = validateDiffractiveDesign(input); !v)
+            return R::failure(v.message());
+        return simulateBeamShaper(input, preview, pool, progress);
+    }
+    const auto start = std::chrono::steady_clock::now();
+    auto designed = withRecommendedStructure(input, pool);
     if (!designed)
         return R::failure(designed.message());
     const DiffractiveDesign& d = designed.value();
@@ -1115,6 +1923,8 @@ Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input
     sim.spotRadius = f.spotRadius;
     sim.airyRadius = f.airyRadius;
     sim.transmittance = f.transmittance;
+    sim.metrics = f.metrics;
+    sim.results = f.results;
     const std::size_t crop = p.periodic ? 0 : 0;
     DemoView phase = phaseView("phase", p.periodic ? "The phase: a tile of whole periods" : "The structure's phase",
                                t, crop);
@@ -1139,8 +1949,10 @@ Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input
         sim.views.push_back(v);
     sim.statements = f.statements;
     sim.statements.push_back(sampled.value().statement);
-    const optics::ScalarValidity validity = optics::structureValidity(d.structure, 0.5 * d.aperture, 0.5 * d.aperture, d.wavelength);
-    sim.statements.push_back(validity.statement);
+    const optics::ScalarValidity validity = p.vortex ? optics::ScalarValidity{}
+                                                     : optics::structureValidity(d.structure, 0.5 * d.aperture, 0.5 * d.aperture, d.wavelength);
+    if (!p.vortex)
+        sim.statements.push_back(validity.statement);
     sim.limitations.push_back("Scalar thin-element model: the structure acts in one plane; polarization, shadowing by the relief's "
                               "walls and Fresnel reflection losses are not included.");
     if (validity.unreliable)
@@ -1156,8 +1968,21 @@ Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input
     if (preview)
         sim.limitations.push_back("A preview on a coarser grid: its sampling checks are relaxed and its numbers approximate; the full "
                                   "calculation is the one to trust.");
+    if (p.vortex) {
+        sim.limitations.push_back("The lens is an ideal thin lens: the focal plane is the Fourier transform of the light behind the plate "
+                                  "(paraxial).");
+        if (d.levels >= 2)
+            sim.limitations.push_back("The plate is sampled on the simulation's grid, each sample the mean over its area: its steps are "
+                                      "softened over one sample, which puts a little more light into the charge than the sharp-stepped "
+                                      "staircase's sinc²(1/L).");
+    }
     char text[400];
-    if (d.goal == "focus")
+    if (p.vortex)
+        std::snprintf(text, sizeof text, "Charge %d read from the computed light (winding %.3f); the core is dark to %.1e of the ring; "
+                                         "%.1f %% of the light carries the charge.",
+                      sim.metrics.value("measuredCharge", 0), sim.metrics.value("winding", 0.0), sim.metrics.value("coreRatio", 1.0),
+                      100.0 * f.figure);
+    else if (d.goal == "focus")
         std::snprintf(text, sizeof text, "Focus found at %.4g mm (design %.4g mm); %.1f %% of the transmitted light in the spot%s.",
                       f.focalLength * 1e3, d.focalLength * 1e3, 100.0 * f.figure,
                       f.reference >= 0.0 ? (", scalar theory " + format("%.1f %%", 100.0 * f.reference)).c_str() : "");
@@ -1169,6 +1994,10 @@ Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input
         sim.summary[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(sim.summary[0])));
     if (sim.uniformity >= 0.0)
         sim.summary += format(" The weakest beam carries %.0f %% of the strongest.", 100.0 * sim.uniformity);
+    if (p.vortex) {
+        sim.layout = "vortex";
+        sim.focalLength = d.focalLength;
+    }
     sim.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     return sim;
 }
@@ -1238,25 +2067,51 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
                                                               resonant::compute::ThreadPool* pool)
 {
     using R = Result<std::vector<FabricationAssessment>>;
-    auto designed = withRecommendedStructure(input);
+    auto designed = withRecommendedStructure(input, pool);
     if (!designed)
         return R::failure(designed.message());
     const DiffractiveDesign& d = designed.value();
     if (isMask(d.structure))
         return R::failure("an amplitude structure is a mask, not a relief: its feasibility arrives with the fabrication phase");
-    auto plan = planGrid(d, preview);
-    if (!plan)
-        return R::failure(plan.message());
-    const Plan& p = plan.value();
-    auto heights = heightsOf(d, p);
-    if (!heights)
-        return R::failure(heights.message());
-    auto sampled = optics::sampleStructure(p.structure, gridOf(p, d), p.phaseScale, 1);
-    if (!sampled)
-        return R::failure(sampled.message());
-    const optics::WaveField& t = sampled.value().transmission;
-
-    const fab::MicroRelief ideal = reliefFrom(p, heights.value(), d.goal + "-relief");
+    auto planned = planGrid(d, preview);
+    if (!planned)
+        return R::failure(planned.message());
+    Plan p = planned.take();
+    // The ideal relief on the plan's grid; a beam shaper's pixels on the finest of 7, 5 and 3
+    // samples a cell whose light the engine's sampling check accepts (the share of the light near
+    // the grid's Nyquist angle does not fall steadily with the samples: each odd count puts the
+    // pixels' own diffraction elsewhere). The ideal relief is simulated once; an as-made relief
+    // equal to one already simulated is not simulated again.
+    std::vector<std::size_t> pixels = {p.upsample};
+    if (p.shaper)
+        pixels = p.upsample == 7 ? std::vector<std::size_t>{7, 5, 3} : std::vector<std::size_t>{5, 3};
+    const std::size_t cells = p.nx / p.upsample;
+    std::optional<optics::WaveField> sampledField;
+    std::optional<fab::MicroRelief> idealRelief;
+    Result<Figure> idealFigure = Result<Figure>::failure("no grid");
+    for (std::size_t u : pixels) {
+        if (p.shaper) {
+            p.upsample = u;
+            p.nx = p.ny = cells * u;
+            p.dx = p.dy = d.aperture / static_cast<double>(p.nx);
+        }
+        auto heights = heightsOf(d, p);
+        if (!heights)
+            return R::failure(heights.message());
+        auto sampled = optics::sampleStructure(p.structure, gridOf(p, d), p.phaseScale, 1);
+        if (!sampled)
+            return R::failure(sampled.message());
+        fab::MicroRelief relief = reliefFrom(p, heights.value(), d.goal + "-relief");
+        idealFigure = figureOf(d, p, reliefTransmission(d, sampled.value().transmission, relief.height), false, pool);
+        sampledField = sampled.value().transmission;
+        idealRelief = std::move(relief);
+        if (idealFigure || idealFigure.message().find("Nyquist") == std::string::npos)
+            break;
+    }
+    if (!idealFigure)
+        return R::failure(idealFigure.message());
+    const optics::WaveField& t = *sampledField;
+    const fab::MicroRelief& ideal = *idealRelief;
     fab::ReliefInspection inspection = fab::inspectRelief(ideal);
     std::string tile;
     if (p.periodic) {
@@ -1268,10 +2123,6 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         tile = "The inspected relief is the whole element; the ideal and the as-made relief are simulated on the same grid by "
                "the same model.";
     }
-    // The ideal relief once; an as-made relief equal to one already simulated is not simulated again.
-    auto idealFigure = figureOf(d, p, reliefTransmission(d, t, ideal.height), false, pool);
-    if (!idealFigure)
-        return R::failure(idealFigure.message());
     std::vector<std::pair<std::vector<double>, double>> simulated = {{ideal.height, idealFigure.value().figure}};
     const DemoView idealView = reliefView(ideal, "ideal-relief", "The relief as designed");
     std::vector<FabricationAssessment> out;
@@ -1288,10 +2139,15 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
             if (h == made.relief.height)
                 a.made = figure;
         if (a.made < 0.0) {
-            auto madeFigure = figureOf(d, p, reliefTransmission(d, t, made.relief.height), false, pool);
+            auto madeFigure = figureOf(d, p, reliefTransmission(d, t, made.relief.height), false, pool, true);
             if (!madeFigure)
                 return R::failure(madeFigure.message());
             a.made = madeFigure.value().figure;
+            if (!madeFigure.value().metrics.value("reliable", true))
+                a.changes.push_back("The as-made relief's steps carry light to the limit of the simulation's grid: its figure of merit "
+                                    "is approximate" +
+                                    (madeFigure.value().statements.empty() ? std::string(".")
+                                                                           : " (" + madeFigure.value().statements.front() + ")."));
             simulated.emplace_back(made.relief.height, a.made);
         }
         const double loss = a.ideal > 0.0 ? std::max(0.0, 1.0 - a.made / a.ideal) : -1.0;

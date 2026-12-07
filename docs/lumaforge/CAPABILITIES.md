@@ -1,8 +1,9 @@
 # What LumaForge models
 
 LumaForge designs freeform optics with geometric optics: light is traced as rays by RESONANT's
-shared optical engine. Its Demo Studio computes diffractive elements (gratings, zone plates, beam
-splitters) with the same engine's scalar wave optics.
+shared optical engine. Its diffractive surface designer and Demo Studio compute diffractive
+elements (gratings, zone plates, beam splitters, vortex plates, inverse-designed beam shapers) with
+the same engine's scalar wave optics.
 This page lists what is calculated, what is only recorded and what is not modelled. The same
 table is in **Help > About LumaForge**. How each effect is calculated, which numbers are
 approximations or assumptions, and the scientific references are in
@@ -25,7 +26,7 @@ approximations or assumptions, and the scientific references are in
 | Robustness analysis | Modelled | The optic traced with its light, placement, manufacture and material a little off |
 | Polarization | Recorded only | Kept with a source; not transported through the system |
 | Diffraction | Modelled for diffractive elements | Scalar wave optics (angular spectrum, Fresnel, Fraunhofer) in the diffractive surface designer, the Optical Playground and the Demo Studio; a freeform design's picture is traced with rays and its diffraction blur estimated |
-| Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci and split beams come from the computed field; not for a freeform design's picture |
+| Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci, split beams, a vortex's ring and a shaped beam come from the computed field; not for a freeform design's picture |
 | Coherence effects | Not modelled | No speckle or laser coherence |
 | Thermal effects | Not modelled | A future coupled-physics capability |
 

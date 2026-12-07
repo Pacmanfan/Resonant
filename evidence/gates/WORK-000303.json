@@ -1,0 +1,69 @@
+{
+ "work": "WORK-000303",
+ "runs": [
+  {
+   "at": "2026-12-07T06:35:50.104358+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000303",
+   "request": "2026-12-06-lumaforge-prompt-2-phase-3-pha-req-chat-20261206-024.md",
+   "request_id": "REQ-CHAT-20261206-024",
+   "request_fingerprint": "362afa0e2197e0f8c6f0d94d31b077dcb30ab9b5f2eb2d3c45f05ece886d3445",
+   "request_code_paths": [
+    "examples/lumaforge-demos/catalog.json",
+    "examples/lumaforge-demos/sculpted-light/demo.json",
+    "examples/lumaforge-demos/sculpted-light/picture.png",
+    "examples/lumaforge-demos/vortex-beam/demo.json",
+    "scripts/test_manifest.json",
+    "src/core/optics/DiffractiveStructure.cpp",
+    "src/core/optics/DiffractiveStructure.h",
+    "src/core/optics/WaveAnalysis.cpp",
+    "src/core/optics/WaveAnalysis.h",
+    "src/core/optics/WaveDesign.cpp",
+    "src/core/optics/WaveDesign.h",
+    "src/core/optics/WaveFieldAnalysis.cpp",
+    "src/core/optics/WaveFieldAnalysis.h",
+    "src/core/optics/WavePropagation.cpp",
+    "src/core/optics/WavePropagation.h",
+    "src/core/optics/WaveSources.cpp",
+    "src/core/optics/WaveSources.h",
+    "src/lumaforge/app/DemoStudioWindow.cpp",
+    "src/lumaforge/app/DemoStudioWindow.h",
+    "src/lumaforge/app/DemoViewWidget.cpp",
+    "src/lumaforge/app/DemoViewWidget.h",
+    "src/lumaforge/app/DiffractiveWorkspace.cpp",
+    "src/lumaforge/app/DiffractiveWorkspace.h",
+    "src/lumaforge/app/forms/DiffractiveWorkspace.ui",
+    "src/lumaforge/model/CapabilityMatrix.cpp",
+    "src/lumaforge/model/DemoStudio.cpp",
+    "src/lumaforge/model/DemoStudio.h",
+    "src/lumaforge/model/DiffractiveDesign.cpp",
+    "src/lumaforge/model/DiffractiveDesign.h",
+    "src/lumaforge/model/DiffractiveOperations.cpp",
+    "src/lumaforge/model/DiffractiveOperations.h",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/Playground.cpp",
+    "src/lumaforge/model/Playground.h",
+    "tests/core/test_diffractive_structures.cpp",
+    "tests/core/test_wave_design.cpp",
+    "tests/core/test_wave_vortex.cpp",
+    "tests/lumaforge/test_lumaforge_demos.cpp",
+    "tests/lumaforge/test_lumaforge_diffractive.cpp",
+    "tests/lumaforge/test_lumaforge_diffractive_gui.cpp"
+   ],
+   "test_runs": [
+    "20261207T011725-1301561"
+   ],
+   "evidence": [
+    "VER-000309"
+   ],
+   "head": "43502a5da2c55324c009b6ee436b018d1bcee4a4",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "45 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

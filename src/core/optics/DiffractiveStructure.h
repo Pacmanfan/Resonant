@@ -4,7 +4,10 @@
 // transmission t(x, y) = a(x, y) e^{iφ(x, y)} at any point of its plane.
 //
 // The primitives (docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md section 5):
-//   linear-grating, radial-grating, concentric-grating       carriers with a profile (1-3)
+//   linear-grating, radial-grating, concentric-grating       carriers with a profile (1-3); a radial
+//                                                             grating of l spokes blazed to 2π is a
+//                                                             spiral phase plate of charge l (φ = l θ;
+//                                                             l < 0 turns the other way)
 //   crossed-grating, periodic-2d                              two grating vectors (4-5)
 //   variable-period-grating, variable-orientation-grating     a chirped or curved carrier (6-7)
 //   blazed-grating                                            a sawtooth of a given order (8)
@@ -53,7 +56,7 @@ struct DiffractiveStructure {
     // (u = (s + bend t²/2)/d, t across the grating vector).
     double chirp = 0.0;
     double bend = 0.0;
-    int spokes = 0;  // radial-grating: the number of periods around the centre
+    int spokes = 0;  // radial-grating: the number of periods around the centre (negative: the other way)
     // The profile within one period.
     std::string profile = "binary";    // binary | sinusoidal | blazed | multilevel
     std::string modulation = "phase";  // phase | amplitude

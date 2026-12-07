@@ -21,6 +21,7 @@
 #include "TargetAssessment.h"
 #include "TargetPipeline.h"
 
+#include "compute/ThreadPool.h"
 #include "foundation/Id.h"
 #include "foundation/Time.h"
 #include "optics/ImageFile.h"
@@ -31,6 +32,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <thread>
 
 namespace lumaforge {
 
@@ -283,6 +285,10 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         l.push_back({"diffractive.get", "the open project's kind and diffractive design (the default design for a freeform project)",
                      false});
         l.push_back({"diffractive.set", "replace the open project's diffractive design {design}; the project becomes diffractive", true});
+        l.push_back({"diffractive.design", "design a beam shaper by inverse design and keep its phase in the open project's design "
+                                           "(REQ-CHAT-20261206-024): the metrics of the independent validation, the convergence, "
+                                           "the statements {design?}",
+                     true});
         const std::vector<OperationInfo>& diffractive = diffractiveOperations();
         l.insert(l.end(), diffractive.begin(), diffractive.end());
         return l;
@@ -295,7 +301,7 @@ std::string operationAccess(const std::string& operation)
     static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
                                                  "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
-                                                 "diffractive.set"};
+                                                 "diffractive.set", "diffractive.design"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
                                                   "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute"};
@@ -1277,6 +1283,50 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         p.diffractive = d.value().toJson();
         touch();
         return {{"kind", p.kind}, {"design", p.diffractive}};
+    }
+    if (op == "diffractive.design") {
+        LumaProject& p = requireProject();
+        json given = args.value("design", json());
+        if (given.is_null())
+            given = p.kind == "diffractive" ? p.diffractive : json();
+        if (!given.is_object() || given.empty())
+            fail("invalid-argument", "'design' is required (the open project has no diffractive design)");
+        auto d = diffractiveDesignFromJson(given);
+        if (!d)
+            fail("invalid-argument", d.message());
+        if (d.value().goal != "beam-shape")
+            fail("invalid-argument", "only a beam-shape design is inverse-designed (its goal is '" + d.value().goal + "')");
+        const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
+        resonant::compute::ThreadPool pool(static_cast<int>(cores > 2 ? cores - 1 : cores));
+        auto designed = designBeamShaper(d.value(), false, &pool);
+        if (!designed)
+            fail("invalid-argument", designed.message());
+        const resonant::optics::WaveDesignResult& r = designed.value().result;
+        auto metrics = [](const resonant::optics::WaveDesignMetrics& m) {
+            return json{{"efficiency", m.efficiency}, {"windowShare", m.windowShare}, {"rmsError", m.rmsError},
+                        {"correlation", m.correlation}, {"uniformity", m.uniformity}, {"speckleContrast", m.speckleContrast},
+                        {"outsideShare", m.outsideShare}};
+        };
+        json history = json::array();
+        for (const auto& it : r.history)
+            history.push_back({{"stage", it.stage}, {"iteration", it.iteration}, {"error", it.error}});
+        const auto& e = r.validation.energy;
+        p.kind = "diffractive";
+        p.diffractive = designed.value().design.toJson();
+        touch();
+        return {{"algorithm", r.algorithm},
+                {"initial", r.initial},
+                {"metrics", metrics(r.validation.metrics)},
+                {"initialMetrics", r.initialValidated ? metrics(r.initialValidation.metrics) : json(nullptr)},
+                {"continuousMetrics", metrics(r.continuousValidation.metrics)},
+                {"energy", {{"incident", e.incident}, {"window", e.window}, {"signal", e.signal}, {"outsideWindow", e.outsideWindow},
+                            {"unaccounted", e.unaccounted}}},
+                {"validation", {{"method", r.validation.method}, {"upsample", r.validation.upsample}, {"padding", r.validation.padding},
+                                {"grid", r.validation.gridNx}, {"reliable", r.validation.reliable}}},
+                {"history", history},
+                {"statements", r.statements},
+                {"seconds", r.seconds},
+                {"designKey", designed.value().design.designKey}};
     }
     // The diffractive designer, fabrication feasibility and Playground (DiffractiveOperations.h),
     // with the open diffractive project's design when none is given.

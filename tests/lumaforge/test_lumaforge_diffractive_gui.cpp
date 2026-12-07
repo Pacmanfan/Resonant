@@ -1,5 +1,6 @@
 // LumaForge's diffractive surface workspace and Optical Playground (REQ-CHAT-20261206-023,
-// RES-LUMA-026, RES-LUMA-027, RES-LUMA-035, RES-OFAB-004): the home screen's six creation
+// RES-LUMA-026, RES-LUMA-027, RES-LUMA-035, RES-OFAB-004; the vortex and the beam shaper
+// REQ-CHAT-20261206-024, RES-LUMA-034): the home screen's six creation
 // choices; a diffractive surface designed through the guided steps, calculated by the engine's
 // wave optics, assessed against a process and written as fabrication geometry, saved and
 // reopened; the Playground recomputing as its controls change, in wave and geometric optics.
@@ -223,6 +224,85 @@ TEST(LumaForgeDiffractiveGui, TheGuidedStepsDesignSimulateAssessAndExportASurfac
     EXPECT_EQ(w->design().goal, "split");
     EXPECT_EQ(w->design().beams, 3);
     EXPECT_EQ(w->design().process, "photolithography");
+}
+
+// Phase 3 (REQ-CHAT-20261206-024): a vortex and a beam shaper through the same guided steps. The
+// conditions show each goal's own controls; the vortex's charge is read back from the computed
+// light; the beam shaper's phase is computed by the calculation, shown with the requested and the
+// calculated light, and kept in the project for the relief and the feasibility.
+TEST(LumaForgeDiffractiveGui, AVortexAndABeamShaperAreDesignedThroughTheSteps)
+{
+    LumaMainWindow window;
+    window.setInteractive(false);
+    window.resize(1360, 980);
+    window.show();
+    ASSERT_TRUE(window.newDesign(QStringLiteral("diffractive")));
+    DiffractiveWorkspace* w = window.diffractiveWorkspace();
+    ASSERT_NE(w, nullptr);
+
+    ASSERT_TRUE(w->setGoal(QStringLiteral("vortex"))) << w->lastError().toStdString();
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    EXPECT_TRUE(w->ui().chargeSpin->isVisible());
+    EXPECT_TRUE(w->ui().focalSpin->isVisible());
+    EXPECT_FALSE(w->ui().shapeCombo->isVisible());
+    w->ui().beamCombo->setCurrentIndex(w->ui().beamCombo->findData(QStringLiteral("gaussian")));
+    w->ui().waistSpin->setValue(0.4);
+    w->ui().apertureSpin->setValue(3.2);
+    w->ui().chargeSpin->setValue(-3);
+    EXPECT_EQ(w->design().charge, -3);
+    w->showStep(DiffractiveWorkspace::Structure);
+    EXPECT_TRUE(w->ui().structureTitle->text().contains(QStringLiteral("Spiral"))) << w->ui().structureTitle->text().toStdString();
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(180000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_EQ(w->simulation()->metrics.value("measuredCharge", 0), -3);
+    EXPECT_TRUE(w->ui().simulateSummary->text().contains(QStringLiteral("Topological charge"))) << w->ui().simulateSummary->text().toStdString();
+    EXPECT_FALSE(w->ui().ordersTable->isVisible());
+    for (DemoViewWidget* v : w->viewWidgets())
+        EXPECT_TRUE(v->hasView());
+    screenshot(&window, "diffractive-vortex");
+
+    ASSERT_TRUE(w->setGoal(QStringLiteral("beam-shape"))) << w->lastError().toStdString();
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    EXPECT_FALSE(w->ui().chargeSpin->isVisible());
+    EXPECT_TRUE(w->ui().shapeCombo->isVisible());
+    EXPECT_TRUE(w->ui().shapeSizeSpin->isVisible());
+    w->ui().samplesCombo->setCurrentIndex(w->ui().samplesCombo->findData(64));
+    w->ui().focalSpin->setValue(200.0);
+    w->ui().shapeCombo->setCurrentIndex(w->ui().shapeCombo->findData(QStringLiteral("top-hat")));
+    EXPECT_FALSE(w->ui().shapeWidthSpin->isVisible());
+    EXPECT_EQ(w->ui().shapeSizeLabel->text(), QStringLiteral("Disc radius"));
+    w->ui().shapeSizeSpin->setValue(0.4);
+    EXPECT_EQ(w->design().shape.kind, "top-hat");
+    EXPECT_NEAR(w->design().shape.radius, 0.4e-3, 1e-12);
+    EXPECT_EQ(w->design().samples, 64);
+    EXPECT_FALSE(beamShapeDesigned(w->design()));
+    w->showStep(DiffractiveWorkspace::Structure);
+    EXPECT_TRUE(w->ui().structureTitle->text().contains(QStringLiteral("when you calculate")));
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(180000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_GT(w->simulation()->figure, 0.6);
+    // The designed phase is the project's now.
+    EXPECT_TRUE(beamShapeDesigned(w->design()));
+    const json stored = window.controller().call("diffractive.get");
+    EXPECT_EQ(stored["design"]["designKey"], w->design().designKey);
+    bool difference = false;
+    for (DemoViewWidget* v : w->viewWidgets()) {
+        EXPECT_TRUE(v->hasView());
+        difference = difference || v->view().kind == "difference";
+    }
+    EXPECT_TRUE(difference);
+    EXPECT_TRUE(w->ui().structureTitle->text().contains(QStringLiteral("64 × 64"))) << w->ui().structureTitle->text().toStdString();
+    screenshot(&window, "diffractive-beam-shaper");
+    w->showStep(DiffractiveWorkspace::Process);
+    ASSERT_TRUE(w->selectProcess(QStringLiteral("greyscale-lithography")));
+    ASSERT_TRUE(w->assess()) << w->lastError().toStdString();
+    ASSERT_TRUE(w->waitForAssessment(180000));
+    ASSERT_NE(w->assessment(), nullptr) << w->lastError().toStdString();
+    EXPECT_NEAR(w->assessment()->ideal, w->simulation()->figure, 0.05);
 }
 
 TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)

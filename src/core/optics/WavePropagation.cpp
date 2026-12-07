@@ -557,7 +557,8 @@ Result<PropagationResult> propagate(const WaveField& input, const PropagationReq
     return refuseOrMark(std::move(done), request);
 }
 
-Result<PropagationResult> lensFourierTransform(const WaveField& input, double focalLength, compute::ThreadPool* pool) {
+Result<PropagationResult> lensFourierTransform(const WaveField& input, double focalLength, compute::ThreadPool* pool,
+                                               bool acceptUnreliable) {
     if (input.nx == 0 || input.ny == 0 || input.u.size() != input.nx * input.ny)
         return Result<PropagationResult>::failure("the field's samples do not match its grid");
     if (!(focalLength > 0.0)) return Result<PropagationResult>::failure("the lens needs a positive focal length");
@@ -589,6 +590,7 @@ Result<PropagationResult> lensFourierTransform(const WaveField& input, double fo
     done.diagnostics.outputPitchY = done.field.dy;
     done.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     PropagationRequest strict;
+    strict.acceptUnreliable = acceptUnreliable;
     return refuseOrMark(std::move(done), strict);
 }
 

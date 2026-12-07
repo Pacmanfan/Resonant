@@ -589,6 +589,19 @@ primitive is accepted through the service (`diffractive.set`); the workspace's c
 offers linear, blazed, crossed, concentric and radial gratings with their period, orientation,
 spokes and aperture. Holograms follow in phase 4.
 
+*Delivered (phase 3, REQ-CHAT-20261206-024):* two more goals in the diffractive workspace and the
+service.
+- **A vortex beam.** A spiral phase plate of charge −20..20, with 2 levels refused. Its focal
+  plane is computed through an ideal lens; the charge is read off the light, and the ring is
+  compared with the Hankel transform including the staircase's other charges.
+- **A shaped beam.** A ring, top hat, rectangle, line or grid of spots in a lens's focal plane,
+  inverse-designed by the engine's `WaveDesign` when the design is calculated. The design is kept
+  in the project as a phase map with the fingerprint of its problem. Its metrics come from the
+  independent propagation; the requested and computed light and their difference are shown, and
+  the energy is accounted for.
+- Both are assessed against the process templates like the other goals. The service adds
+  `diffractive.algorithms` and `diffractive.design`.
+
 ### RES-LUMA-028 — The hologram designer
 
 The user loads or draws a target: a grayscale or binary image, text, a logo, spots, an
@@ -705,6 +718,16 @@ a recorded experiment.
 and 8).
 
 *Delivered (phase 1, REQ-CHAT-20261206-022):* LumaForge's Demo Studio window (the home screen and **Help > Demo Studio**), `lumaforge --run-demo` and `demos.list`/`demos.run`; demonstrations A (Rainbow Signature), B (Light Splitter) and C (Flat Lens) computed by the engine's wave optics with their acceptance criteria, views, measurements, model, limitations, feasibility note and run manifest; D-I described with the phase that delivers them (`examples/lumaforge-demos`, `docs/lumaforge/DEMO_STUDIO.md`).
+
+*Delivered (phase 3, REQ-CHAT-20261206-024):* demonstrations F (Vortex Beam) and H (Sculpted
+Light), computed with their acceptance criteria and feasibility against every process template.
+- F: the phase winding, the dark core, and the ring's radius and profile against the Hankel
+  transform.
+- H: the share of the light in the shape, the correlation with it, the improvement over the
+  starting phase, and every watt accounted for.
+
+Both are tested in `tests/lumaforge/test_lumaforge_demos.cpp` (several charges, levels, shapes
+and algorithms, and the refusals).
 
 ### RES-LUMA-035 — The Optical Playground
 

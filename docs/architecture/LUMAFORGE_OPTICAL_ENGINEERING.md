@@ -295,6 +295,19 @@ The pipeline, as an interface `WaveDesignProblem`:
 propagated with a finer grid and its own sampling check. The reported metrics come from this
 propagation, never from the optimizer's last iterate.
 
+*As delivered for one condition (phase 3):*
+- `optics/WaveDesign` has the problem (the incident field, the target on the output grid, the
+  signal region, the levels) in the Fourier-lens and Fresnel geometries, and the built-in shapes.
+- The algorithms are Gerchberg-Saxton with amplitude freedom and the adjoint-gradient L-BFGS
+  behind `WaveDesignAlgorithm`, and both in turn.
+- The projection onto levels is refined there, with the continuous result reported beside it.
+- The independent validation makes each cell a flat pixel of 3, 5 or 7 samples, pads the window
+  an odd number of times, propagates by the engine's own transform with its checks, and keeps
+  the energy ledger.
+- The few-parameter route through the core optimization engine, maximum depth and minimum
+  feature as optimization constraints, and several conditions are not part of phase 3.
+  Feasibility judges the finished relief instead (§6.4).
+
 ### 4.6 Holograms (RES-WOPT-010)
 
 - **`HologramTarget`**: an image (grayscale, binary, text or logo through the engine's readers),
@@ -652,7 +665,8 @@ specifications and measured results, and gives references:
 | 29.2 zone plates | `tests/core/test_wave_zone_plates.cpp` | core unit |
 | 29.3 propagation | `tests/core/test_fourier_transform.cpp`, `test_wave_propagation.cpp` | core unit |
 | 29.4 holograms | `tests/core/test_wave_holograms.cpp` | core unit |
-| 29.5 vortex, 29.6 beam shaping | `tests/core/test_wave_design.cpp` | core unit |
+| 29.5 vortex | `tests/core/test_wave_vortex.cpp`; the demo F run | core unit, LumaForge |
+| 29.6 beam shaping | `tests/core/test_wave_design.cpp`; the demo H run | core unit, LumaForge |
 | 29.7 multi-condition | `tests/core/test_wave_design.cpp`, the demo G run | core unit, LumaForge |
 | Diffractive structures | `tests/core/test_diffractive_structures.cpp`; `tests/lumaforge/test_lumaforge_diffractive.cpp` (designs, playground, service) | core unit, LumaForge |
 | 29.8 fabrication | `tests/core/test_process_feasibility.cpp`, `test_micro_relief.cpp` (phase 2), `test_process_calibration.cpp` | core unit |
@@ -728,6 +742,32 @@ A phase that cannot complete something says precisely what and why, in its work 
   reference only for plates of five zones or more (fewer zones are not in its regime, and the
   statement says so); the as-made relief is compared under the same sampling, with the
   engine's sampling checks relaxed (and said to be) only for previews and comparisons.
+- **Phase 3 (REQ-CHAT-20261206-024).** As planned, for one condition.
+  - In the engine:
+    - Laguerre-Gaussian beams in `WaveSources`;
+    - the spiral phase plate as the existing radial-grating primitive (l blazed 2π sectors, a
+      negative l allowed) rather than a new primitive;
+    - `optics/WaveFieldAnalysis` (named so because `visualization/WaveAnalysis.cpp` exists and
+      qmake needs unique basenames in one library): winding, radial profile with empty rings
+      interpolated, azimuthal spectrum, centroid;
+    - `optics/WaveDesign` (§4.5);
+    - `lensFourierTransform` and `validateTransmitted` with `acceptUnreliable`, to mark rather
+      than refuse an as-made relief whose steps reach the grid's limit.
+  - In LumaForge:
+    - the vortex and beam-shape goals (charge, shape, algorithm and cells in the conditions);
+    - the beam shaper designed when the design is calculated and kept as a `phase-map` with
+      `designKey`, the fingerprint of its problem;
+    - demonstrations F and H;
+    - `diffractive.algorithms`, `diffractive.design`;
+    - signed `difference` views.
+  - Decisions recorded in WORK-000303:
+    - A spiral plate of 2 levels is refused: it sends equal light into l and −l.
+    - The vortex's reference profile is the sum over the staircase's charges l(1 + qL), weighted
+      sinc²(q + 1/L), not the ideal plate's Hankel transform alone.
+    - The focal plane is padded until the focused beam spans enough samples.
+    - The beam shaper's cells are flat pixels of 7 × 7 samples, or 5 × 5 above 160 cells. Its
+      feasibility tries 7, 5 then 3 when the engine's sampling check refuses one: the light near
+      the Nyquist angle does not fall steadily with the samples.
 
 ## 10. Left for later, and risks
 

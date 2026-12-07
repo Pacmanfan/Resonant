@@ -1,6 +1,7 @@
 # Wave optics in the optical engine
 
-**Status:** current (REQ-CHAT-20261206-022, diffractive structures REQ-CHAT-20261206-023). **Requirements:** `RES-WOPT-001..009`, `-014`
+**Status:** current (REQ-CHAT-20261206-022, diffractive structures REQ-CHAT-20261206-023, vortices and
+inverse design REQ-CHAT-20261206-024). **Requirements:** `RES-WOPT-001..009`, `-011` (one condition), `-014`
 ([wave_optics.md](../requirements/wave_optics.md)). **Decision:**
 [ADR-000338](../decisions/ADR-000338-wave-optics-and-optical-engineering-for-lumaforge.md).
 
@@ -16,7 +17,9 @@ competing tracer, material catalogue or source model.
 | `src/core/dsp/FourierTransform.{h,cpp}` | Fast Fourier transforms of any length, one and two dimensions |
 | `src/core/optics/WaveField.{h,cpp}` | The sampled complex field, its grid and its model statement |
 | `src/core/optics/WavePropagation.{h,cpp}` | Propagation between planes, the recommendation, the checks, the axial scan, the cross-section and the direction spectrum |
-| `src/core/optics/WaveSources.{h,cpp}` | Plane waves, Gaussian beams, apertures and spectra as wavelengths |
+| `src/core/optics/WaveSources.{h,cpp}` | Plane waves, Gaussian and Laguerre-Gaussian beams, apertures and spectra as wavelengths |
+| `src/core/optics/WaveFieldAnalysis.{h,cpp}` | Measurements on a computed field: phase winding, radial profile, azimuthal (spiral) spectrum, centroid |
+| `src/core/optics/WaveDesign.{h,cpp}` | Inverse design of a phase-only element: the problem, the built-in target shapes, the algorithms, the projection onto levels and the independent validation |
 | `src/core/optics/GratingOptics.{h,cpp}` | Linear and crossed gratings: directions and scalar efficiencies |
 | `src/core/optics/ZonePlate.{h,cpp}` | Fresnel zone plates: zones, foci and transmitted field |
 | `src/core/optics/DiffractiveStructure.{h,cpp}` | Diffractive structures: fourteen parameterized primitives and their composition, sampled as a thin element's transmission, quantized, converted to relief heights |
@@ -93,11 +96,12 @@ unreliable; LumaForge shows the mark.
 |---|---|
 | Plane wave | √I exp(ik(αx + βy)) |
 | Gaussian beam | √(2P/π)/w(z) exp(−r²/w²) exp(i(k r²/2R − ψ)), waist w₀ at a stated distance, Gouy phase ψ; M² > 1 as the embedded Gaussian of the same divergence (stated) |
+| Laguerre-Gaussian beam LG_p^l | √P √(2 p!/(π (p+\|l\|)!))/w (√2 r/w)^\|l\| L_p^\|l\|(2r²/w²) exp(−r²/w²) exp(i(lθ + k r²/2R − (2p+\|l\|+1)ψ)) (Siegman ch. 16; Allen et al. 1992): a vortex of charge l with p + 1 rings, its brightest ring for p = 0 at w√(\|l\|/2); p ≤ 20, \|l\| ≤ 50 |
 | Aperture | disc, rectangle or slit: a sample the edge crosses takes the fraction of its area inside as its amplitude |
 | Spectrum | `spectralSamples(spectrum, n)`: a line spectrum's lines with their shares, a continuous one by n stratified quantiles of its power |
 
 Broadband light is computed one wavelength at a time and summed in irradiance; partially
-coherent and extended sources follow in REQ-CHAT-20261206-024 and -026.
+coherent and extended sources follow in REQ-CHAT-20261206-026.
 
 ## Gratings
 
@@ -154,8 +158,110 @@ conversion of the gratings above, in transmission or reflection. Every primitive
 through JSON (`toJson`, `structureFromJson`). A computer-generated hologram arrives as a phase
 map with the holography phase (REQ-CHAT-20261206-025).
 
+A **spiral phase plate** of charge l is the `radial-grating` primitive with l spokes, a `blazed`
+profile and a 2π phase depth: φ = lθ mod 2π. A negative count of spokes turns the other way. On
+L levels it is a staircase of L steps a turn.
+
 `DirectionSpectrum::powerNear(α, β, r)` sums the far field's power within a radius of a
 direction (an order's power without locating its cell).
+
+## Vortices
+
+`WaveFieldAnalysis` measures a computed field. A demonstration or a test reads these values off
+the light the engine propagated, never off a formula (RES-WOPT-009):
+
+| Function | Measures |
+|---|---|
+| `sampleField(field, x, y)` | the complex amplitude by bilinear interpolation |
+| `phaseWinding(field, x₀, y₀, r)` | the wrapped phase steps around a circle, summed and divided by 2π: the topological charge enclosed (an integer wherever the field does not vanish on the circle), with the unwrapped phase along it and its weakest point |
+| `radialProfile(field, x₀, y₀, R, bins)` | the irradiance averaged over rings: the dark core, the brightest ring and its radius. A ring narrower than the grid, holding no sample, takes the field interpolated at 32 points on its circle |
+| `azimuthalSpectrum(field, x₀, y₀, R)` | the field on rings decomposed into harmonics e^{imθ} (the spiral spectrum, Molina-Terriza et al. 2002): P_m = Σ 2πrΔr \|c_m(r)\|², and the share of the power each charge carries. Free propagation and an ideal lens do not change it |
+| `irradianceCentroid(field)` | the irradiance-weighted centre |
+
+**A vortex through a lens.** A Gaussian beam of radius w through a spiral plate of charge l, in
+the back focal plane of a lens f, has the radial profile |∫₀^R e^{−r²/w²} J_|l|(kρr/f) r dr|²
+(the Hankel transform of order |l|). A staircase of L levels with sharp steps carries the charges
+l(1 + qL) with shares sinc²(q + 1/L). Averaged around the axis, its profile is
+Σ_q sinc²(q + 1/L) |H_{l(1+qL)}(ρ)|². LumaForge's vortex compares the computed profile with this
+sum, not with the ideal plate's.
+
+A sampled plate is the mean of the phasor over each sample's area. Its share in m = l is slightly
+above sinc²(1/L): 0.972 for L = 8, against 0.950. A binary plate (L = 2) puts equal light into
+l and −l and makes no single vortex, so LumaForge refuses it.
+
+## Inverse design
+
+`WaveDesign` finds the phase of a phase-only element that turns the light meeting it into a
+target intensity in an output plane (RES-WOPT-011 for one condition; the prompt's §14). The
+algorithm is replaceable. The result is judged by an independent forward propagation.
+
+**The geometry** (Goodman §4.2, §5.2):
+- `fourier-lens`: the element just before a thin lens of focal length f. The output is the
+  lens's back focal plane, on a grid of pitch λf/(N dx).
+- `fresnel`: the element alone, with the output at distance z, on a grid of pitch λz/(N dx).
+  It needs z ≥ N dx²/λ (the single transform's sampling).
+
+**The problem** (`WaveDesignProblem`):
+- the incident field on N × N cells (N even, 16..1024);
+- the target intensity on the output grid (`waveOutputGrid`), at any scale;
+- the signal region, where the target is defined. When it is not given, it is where the target
+  exceeds 10⁻³ of its maximum, grown by one cell;
+- the phase levels (0 is continuous, or 2..256).
+
+**The built-in targets** (`beamShapeTarget`), each with a soft erfc edge two output cells wide
+and averaged over each cell's area:
+- a ring (radius, thickness);
+- a rectangle (width, height);
+- a line (length, thickness, angle);
+- a square grid of spots (count, spacing, diameter);
+- a top hat (a uniformly lit disc).
+
+A shape beyond the window is refused.
+
+**The algorithms** (`WaveDesignAlgorithm`; `waveDesignAlgorithms()` lists them):
+- `gerchberg-saxton`: the iterative Fourier transform (Gerchberg & Saxton 1972; Fienup 1982),
+  with optional mixed-region amplitude freedom (Pasienski & DeMarco 2008).
+- `adjoint-gradient`: limited-memory BFGS (Nocedal & Wright alg. 7.4) on
+  L = Σ w (I − sT)²/P₀², where s is the best scale. The gradient comes from one forward and one
+  adjoint transform: ∂L/∂φ = −2 Im(g* u)/P₀².
+- `auto`: the first, then the second from its result.
+
+The initial phase is random, quadratic (a lens-like curvature, for a filled shape), conical (for
+a ring) or flat. `auto` chooses from the target's extent. On L levels, the continuous phase is
+projected onto the levels and refined there; the continuous and the constrained results are both
+reported. Each step is judged by the algorithm's own fast model: the discrete Fourier transform
+of the element sampled one sample per cell.
+
+**The independent validation** (`validatePhase`, `validateTransmitted`). Every reported metric
+comes from this validation, never from the optimizer's estimate:
+- Each cell becomes a flat pixel of U × U samples, U odd. With U = 0, the validation takes 3, 5
+  or 7: the coarsest whose field passes the engine's sampling check.
+- The incident field is interpolated onto the samples.
+- The window is padded P times (P odd), so that P × P computed cells make one target cell.
+- The light is propagated by the engine's own lens transform or Fresnel single transform, with
+  its checks.
+- The power is gathered into the target's cells.
+
+The validation reports these metrics:
+- the efficiency (the power in the signal region over the incident power);
+- the RMS error against the best-scaled target;
+- Pearson's correlation;
+- the uniformity and the speckle contrast where the target is above 0.9 of its maximum;
+- the share outside the signal region.
+
+**The energy ledger** accounts for all the incident power:
+- what the window holds;
+- what was computed beyond it (the pixels' higher orders);
+- what is unaccounted for: below 10⁻⁹ of the incident power in the tests, and about 10⁻¹³ in the
+  demonstrations.
+
+`validateTransmitted` takes a field the element already transmitted, such as a relief as a
+process would make it. With `acceptUnreliable` it marks a failed sampling check
+(`reliable = false`, with the check stated) instead of refusing the propagation. Such a relief
+can carry steps the grid cannot follow. `lensFourierTransform` takes the same flag.
+
+A design is deterministic: the same problem and settings give the same phase, whatever the
+thread pool.
 
 ## Microstructure geometry and feasibility
 
@@ -210,6 +316,15 @@ Each method is tested against an independent analytical result (`tests/core`):
 | Every primitive's JSON round trip; undersampling refused | identical evaluation; the 1 % rule | exact |
 | Relief inspection, PNG, CSV, masks, solid (`test_micro_relief.cpp`) | known runs; the decoded PNG against the heights; a closed solid with the relief's volume | one pitch; one grey step; 10⁻⁹ |
 | Feasibility (`test_process_feasibility.cpp`) | each classification from constructed reliefs; the as-made relief's closed runs, flanks, averaging, rounding and clipping | exact |
+| Laguerre polynomials; LG_p^l beams of l = 1, 2, −3 and p = 0, 1 (`test_wave_vortex.cpp`) | the recurrence; power, winding l, dark axis, ring at w√(\|l\|/2), the spiral spectrum all in m = l | 10⁻¹³; 10⁻⁶; exact; 2 %; 0.999 |
+| LG_0^2 propagated one Rayleigh range | the closed form with the Gouy phase (\|l\|+1) atan(z/z_R) | 10⁻³ of the peak |
+| Gaussian beam through spiral plates of l = 1, 3, −2, lens focal plane | charge read off the field; the Hankel transform by Simpson quadrature (radius of the ring, profile where it is bright) | exact; 3 %, 0.05 |
+| Spiral plate on 8 levels; a fine staircase | charge kept, dark axis; shares sinc²(q + 1/L) of the charges l(1 + qL); the spectrum unchanged by the lens | exact, 10⁻³ of the peak; 0.01 |
+| Inverse design (`test_wave_design.cpp`): output grid and targets | λf/(N dx); each shape's peak, edges, refusals | 10⁻¹⁵; exact |
+| The adjoint gradient | central finite differences | 10⁻⁵ of the largest component |
+| Each algorithm and `auto`, independently propagated | RMS error below half the initial phase's, correlation > 0.99, efficiency > 0.75 | — |
+| Every built-in shape | correlation > 0.95, efficiency > 0.6; incident = window + beyond, unaccounted < 10⁻⁹ | 10⁻⁹ |
+| Four phase levels; the Fresnel geometry; the same problem twice | levels exact, cost stated; correlation > 0.95 by the Fresnel transform; identical phases | 10⁻⁹; —; exact |
 
 The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STUDIO.md`).
 
@@ -225,3 +340,7 @@ The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STU
 - **Sampling**: hard-edged structures are not band-limited; the checks state how much power the
   grid cannot carry, and the result is refused or marked when it is too much.
 - **Memory**: a grid holds at most 2²⁴ samples by default (256 MB a buffer).
+- **Inverse design** covers one condition (one wavelength, one incidence) and one output plane.
+  Designs for several conditions at once arrive with REQ-CHAT-20261206-026, and holograms with
+  REQ-CHAT-20261206-025. The fast model has one sample a cell and no padding. The independent
+  validation, with its pixels and padding, is the one reported.

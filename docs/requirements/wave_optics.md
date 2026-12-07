@@ -185,3 +185,24 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
   (the sampled gratings' exact Fourier coefficients, quantization, crossed gratings, composites,
   relief and phase, validity, every primitive's JSON round trip). Holograms as phase maps
   follow in phase 4.
+- Phase 3 (REQ-CHAT-20261206-024): the Laguerre-Gaussian and vortex part of RES-WOPT-009, and
+  RES-WOPT-011 for one condition.
+  - `WaveSources`: Laguerre-Gaussian beams LG_p^l.
+  - Spiral phase plates as the radial grating of l blazed 2π sectors, a negative l allowed.
+  - `src/core/optics/WaveFieldAnalysis`: phase winding, radial profile, azimuthal (spiral)
+    spectrum and centroid, read off the computed field.
+  - `src/core/optics/WaveDesign`: the problem in the Fourier-lens and Fresnel geometries; the
+    built-in targets (ring, rectangle, line, spots, top hat); Gerchberg-Saxton and the
+    adjoint-gradient L-BFGS behind `WaveDesignAlgorithm`, and both in turn; the projection onto
+    phase levels with its cost stated; and the independent validation by the engine's own lens
+    or Fresnel transform, with the energy ledger. Every reported metric comes from that
+    validation.
+  - Tests in `tests/core/test_wave_vortex.cpp`: LG beams against the closed form, propagated
+    with the Gouy phase; a spiral plate's focal plane against a Hankel-transform quadrature; a
+    staircase's spiral spectrum against sinc²(q + 1/L).
+  - Tests in `tests/core/test_wave_design.cpp`: the adjoint gradient against finite
+    differences; each algorithm improving the independently propagated result; every shape made
+    with its energy accounted for; levels; the Fresnel geometry; reproducibility.
+
+  Several conditions at once (the rest of RES-WOPT-011) follow in phase 5, and holograms
+  (RES-WOPT-010) in phase 4.

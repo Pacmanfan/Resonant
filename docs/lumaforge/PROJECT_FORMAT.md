@@ -134,9 +134,13 @@ you choose; the project keeps their record and report.
     "goal": "split",
     "source": {"wavelength": 6.33e-7, "beam": "plane", "beamWaist": 0.0004, "incidence": 0.0},
     "conditions": {"mode": "transmission", "material": "pmma", "environmentIndex": 1.0, "aperture": 0.001},
-    "target": {"deflection": 0.1745, "focalLength": 0.05, "beams": 3, "separation": 0.0698},
+    "target": {"deflection": 0.1745, "focalLength": 0.05, "beams": 3, "separation": 0.0698, "charge": 2,
+               "shape": {"kind": "ring", "radius": 0.0006, "width": 0.0012, "height": 0.0006, "length": 0.0012,
+                         "thickness": 0.0001, "angle": 0.0, "count": 9, "spacing": 0.0006},
+               "algorithm": "auto", "samples": 128},
     "levels": 8, "customStructure": false,
     "structure": {"primitive": "binary-relief", "period": 9.07e-6, "...": "..."},
+    "designKey": "",
     "process": "photolithography"
   }
   ```
@@ -144,6 +148,19 @@ you choose; the project keeps their record and report.
   `structure` is the engine's diffractive structure (`optics/DiffractiveStructure`): a
   primitive with its parameters, children for the reliefs and composites. A value that is out of
   range is refused when the project opens, naming the field.
+
+  The vortex goal uses `target.charge`: the topological charge, −20..20 and not 0. The
+  beam-shape goal uses these fields:
+  - `target.shape`: the shape in the lens's focal plane, in metres and radians. Its kind is
+    `ring`, `top-hat`, `rectangle`, `line` or `spots`;
+  - `target.algorithm`: `auto`, `gerchberg-saxton` or `adjoint-gradient`;
+  - `target.samples`: the element's cells a side, even, 32..256.
+
+  A designed beam shaper's `structure` is a `phase-map` of those cells. `designKey` is the
+  fingerprint of the problem that phase was designed for. When the light, the lens, the shape,
+  the levels, the cells or the algorithm change, the key no longer matches and the next
+  calculation designs the phase again. Fields a version-2 project written before these goals
+  does not have take their defaults.
 - `experiments` and `calibrations` are kept, empty, for the experiment records and the
   calibration references of the laboratory phase (REQ-CHAT-20261206-028).
 

@@ -86,7 +86,7 @@ TEST(LumaDiffractive, TheGoalsOfThisPhaseAreAvailableAndTheLaterOnesSayWhen)
         else
             EXPECT_GT(g.phase, 2) << g.id;
     }
-    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom"}));
+    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom", "vortex", "beam-shape"}));
     DiffractiveDesign d;
     d.goal = "hologram";
     const auto refused = validateDiffractiveDesign(d);
@@ -285,6 +285,147 @@ TEST(LumaDiffractive, TheFeasibilitySimulatesTheReliefAsTheProcessWouldMakeIt)
         << loss << " " << grey.value().assessment.toJson().dump();
 }
 
+// A vortex (REQ-CHAT-20261206-024): the spiral phase plate the goal calls for, its light in the
+// lens's focal plane - the charge read off the computed phase, the dark core, the ring against
+// the Hankel transform - and its relief assessed as a process would make it.
+TEST(LumaDiffractive, AVortexPlateMakesALightThatWindsAroundItsAxis)
+{
+    DiffractiveDesign d;
+    d.goal = "vortex";
+    d.charge = 3;
+    d.levels = 0;
+    d.beam = "gaussian";
+    d.beamWaist = 0.4e-3;
+    d.aperture = 3.2e-3;
+    d.focalLength = 0.1;
+    auto rec = recommendStructure(d);
+    ASSERT_TRUE(rec) << rec.message();
+    EXPECT_EQ(rec.value().structure.primitive, "radial-grating");
+    EXPECT_EQ(rec.value().structure.spokes, 3);
+    EXPECT_EQ(rec.value().structure.profile, "blazed");
+    EXPECT_NEAR(rec.value().structure.phaseDepth, 2.0 * kPi, 1e-12);
+    EXPECT_NE(rec.value().reason.find("3 times"), std::string::npos) << rec.value().reason;
+    auto sim = simulateDiffractive(d);
+    ASSERT_TRUE(sim) << sim.message();
+    const DiffractiveSimulation& s = sim.value();
+    EXPECT_EQ(s.layout, "vortex");
+    EXPECT_EQ(s.metrics.value("measuredCharge", 0), 3);
+    EXPECT_NEAR(s.metrics.value("winding", 0.0), 3.0, 0.05);
+    EXPECT_LT(s.metrics.value("coreRatio", 1.0), 0.01);
+    ASSERT_TRUE(s.metrics["ringRadiusError"].is_number()) << s.metrics.dump();
+    EXPECT_LT(s.metrics["ringRadiusError"].get<double>(), 0.03);
+    EXPECT_GT(s.figure, 0.97);  // a continuous plate: (nearly) all the light in charge 3
+    EXPECT_NEAR(s.figureReference, 1.0, 1e-12);
+    EXPECT_FALSE(s.results.empty());
+    for (const char* id : {"phase", "relief", "focal-plane", "focal-phase", "radial-profile", "winding", "azimuthal-spectrum"})
+        EXPECT_NE(findView(s.views, id), nullptr) << id;
+    // The other way round, as a staircase.
+    d.charge = -2;
+    d.levels = 8;
+    auto other = simulateDiffractive(d, true);
+    ASSERT_TRUE(other) << other.message();
+    EXPECT_EQ(other.value().metrics.value("measuredCharge", 0), -2);
+    EXPECT_NEAR(other.value().figureReference, sinc2(1.0 / 8.0), 1e-12);
+    // The relief against a process: the ideal and the as-made purity by the same calculation.
+    const auto& library = fab::genericProcessProfiles();
+    auto laser = assessFabrication(d, *fab::findProcessProfile(library, "fiber-laser"), library, true);
+    ASSERT_TRUE(laser) << laser.message();
+    EXPECT_GT(laser.value().ideal, 0.9);
+    EXPECT_LT(laser.value().made, laser.value().ideal);
+    // Refusals: no charge, too many turns.
+    d.charge = 0;
+    EXPECT_FALSE(validateDiffractiveDesign(d));
+    d.charge = 21;
+    EXPECT_FALSE(validateDiffractiveDesign(d));
+}
+
+// A beam shaper (REQ-CHAT-20261206-024): the phase is computed when the design is calculated,
+// judged by an independent propagation, kept with its problem's fingerprint, the same each time,
+// and used by the relief and the feasibility without designing again.
+TEST(LumaDiffractive, ABeamShaperIsDesignedValidatedAndKept)
+{
+    DiffractiveDesign d;
+    d.goal = "beam-shape";
+    d.beam = "gaussian";
+    d.beamWaist = 0.5e-3;
+    d.aperture = 3e-3;
+    d.focalLength = 0.2;
+    d.samples = 64;
+    d.levels = 0;
+    d.shape.kind = "ring";
+    d.shape.radius = 0.6e-3;
+    d.shape.thickness = 0.12e-3;
+    ASSERT_TRUE(validateDiffractiveDesign(d));  // the structure is not used before it is designed
+    EXPECT_FALSE(beamShapeDesigned(d));
+    auto rec = recommendStructure(d);
+    ASSERT_TRUE(rec) << rec.message();
+    EXPECT_TRUE(rec.value().pending);
+    auto sim = simulateDiffractive(d);
+    ASSERT_TRUE(sim) << sim.message();
+    const DiffractiveSimulation& s = sim.value();
+    EXPECT_EQ(s.layout, "inverse-design");
+    EXPECT_GT(s.figure, 0.6);
+    EXPECT_GT(s.metrics.value("correlation", 0.0), 0.95);
+    EXPECT_GT(s.metrics.value("improvement", 0.0), 2.0);
+    EXPECT_LT(s.metrics["energy"].value("unaccountedShare", 1.0), 1e-6);
+    for (const char* id : {"input", "phase", "relief", "target", "output", "error", "convergence", "energy"})
+        EXPECT_NE(findView(s.views, id), nullptr) << id;
+    ASSERT_TRUE(s.designed.has_value());
+    const DiffractiveDesign& kept = *s.designed;
+    EXPECT_TRUE(beamShapeDesigned(kept));
+    EXPECT_EQ(kept.designKey, beamShapeKey(kept));
+    EXPECT_EQ(kept.structure.primitive, "phase-map");
+    EXPECT_EQ(kept.structure.mapNx, 64u);
+    for (double v : kept.structure.phaseMap) {
+        EXPECT_GE(v, 0.0);
+        EXPECT_LT(v, 2.0 * kPi);
+    }
+    // The same problem gives the same phase; a recommendation of the kept design keeps it.
+    auto again = simulateDiffractive(d);
+    ASSERT_TRUE(again);
+    EXPECT_EQ(again.value().designed->structure.phaseMap, kept.structure.phaseMap);
+    auto same = withRecommendedStructure(kept);
+    ASSERT_TRUE(same);
+    EXPECT_EQ(same.value().structure.phaseMap, kept.structure.phaseMap);
+    // The fingerprint survives a round trip; another shape makes the kept phase stale.
+    auto round = diffractiveDesignFromJson(kept.toJson());
+    ASSERT_TRUE(round) << round.message();
+    EXPECT_TRUE(beamShapeDesigned(round.value()));
+    EXPECT_EQ(round.value().shape.radius, d.shape.radius);
+    DiffractiveDesign changed = kept;
+    changed.shape.kind = "top-hat";
+    EXPECT_FALSE(beamShapeDesigned(changed));
+    // The relief is the kept phase, each cell a flat pixel of 7 × 7 samples; the feasibility
+    // simulates the ideal relief to the efficiency the design reported.
+    auto relief = diffractiveRelief(kept);
+    ASSERT_TRUE(relief) << relief.message();
+    EXPECT_EQ(relief.value().nx, 64u * 7u);
+    const auto& library = fab::genericProcessProfiles();
+    auto litho = assessFabrication(kept, *fab::findProcessProfile(library, "greyscale-lithography"), library);
+    ASSERT_TRUE(litho) << litho.message();
+    EXPECT_NEAR(litho.value().ideal, s.figure, 0.03);
+    EXPECT_LE(litho.value().made, litho.value().ideal + 0.01);
+    // On 4 levels the phase takes only those, and the cost is stated.
+    d.levels = 4;
+    auto four = simulateDiffractive(d, true);
+    ASSERT_TRUE(four) << four.message();
+    EXPECT_FALSE(four.value().designed.has_value());  // a preview's phase is never kept
+    bool stated = false;
+    for (const std::string& r : four.value().results)
+        stated = stated || r.find("On 4 levels") != std::string::npos;
+    EXPECT_TRUE(stated);
+    // Refusals: a shape beyond the output window, an unknown algorithm, odd cells.
+    DiffractiveDesign bad = d;
+    bad.shape.radius = 5e-3;
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.algorithm = "annealing";
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.samples = 63;
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+}
+
 // Version 2: the new sections; a version-1 document migrates to a freeform design unchanged; a
 // diffractive project round-trips; every shipped example opens.
 TEST(LumaDiffractive, ProjectsOfVersionOneMigrateAndDiffractiveOnesRoundTrip)
@@ -471,6 +612,32 @@ TEST(LumaDiffractiveService, TheOperationsWorkOnTheOpenDiffractiveProject)
     EXPECT_FALSE(bench["views"].empty());
     EXPECT_EQ(ok(service.call("diffractive.goals"))["goals"].size(), diffractiveGoals().size());
     EXPECT_EQ(ok(service.call("diffractive.structures"))["primitives"].size(), 14u);
+
+    // The beam shaper through the service: the algorithms, then a design kept in the project.
+    const json algorithms = ok(service.call("diffractive.algorithms"));
+    EXPECT_EQ(algorithms["algorithms"].size(), 3u);
+    EXPECT_EQ(algorithms["shapes"].size(), 5u);
+    EXPECT_EQ(operationAccess("diffractive.design"), "modify");
+    EXPECT_NE(errorMessage(service.call("diffractive.design")).find("beam-shape"), std::string::npos);
+    json shaper = ok(service.call("diffractive.get"))["design"];
+    shaper["goal"] = "beam-shape";
+    shaper["source"]["beam"] = "gaussian";
+    shaper["source"]["beamWaist"] = 0.5e-3;
+    shaper["conditions"]["aperture"] = 3e-3;
+    shaper["target"]["focalLength"] = 0.2;
+    shaper["target"]["samples"] = 64;
+    shaper["target"]["shape"] = {{"kind", "top-hat"}, {"radius", 0.5e-3}};
+    shaper["levels"] = 0;
+    ok(service.call("diffractive.set", {{"design", shaper}}));
+    const json designed = ok(service.call("diffractive.design"));
+    EXPECT_GT(designed["metrics"].value("efficiency", 0.0), 0.6);
+    EXPECT_FALSE(designed["history"].empty());
+    const json stored = ok(service.call("diffractive.get"))["design"];
+    EXPECT_EQ(stored["designKey"], designed["designKey"]);
+    EXPECT_EQ(stored["structure"]["primitive"], "phase-map");
+    const json shaped = ok(service.call("diffractive.simulate", {{"preview", true}}));
+    EXPECT_EQ(shaped["layout"], "inverse-design");
+    EXPECT_TRUE(shaped["metrics"].contains("energy"));
 }
 
 // Demonstrations A to C state their feasibility against the process profiles.

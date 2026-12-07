@@ -195,7 +195,15 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
         if (g->available && g->id != design_.goal) {
             design_.goal = g->id;
             design_.customStructure = g->id == "custom";
+            if (g->id == "beam-shape") {
+                // A shape the lens's focal plane cannot hold is sized to it; the controls show it.
+                if (const resonant::Status ok = validateDiffractiveDesign(design_); !ok && ok.message().rfind("the shape", 0) == 0)
+                    design_.shape = fittedBeamShape(design_, design_.shape.kind);
+                showDesign();
+            }
             applyControls();
+            // The goal's own controls, even when its conditions are not yet valid.
+            showDesign();
         }
     });
     connect(ui_->lightPresetCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
@@ -210,11 +218,12 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
         applyControls();
     });
     for (QDoubleSpinBox* s : {ui_->wavelengthSpin, ui_->waistSpin, ui_->incidenceSpin, ui_->deflectionSpin, ui_->focalSpin, ui_->separationSpin,
-                              ui_->periodSpin, ui_->apertureSpin, ui_->environmentSpin})
+                              ui_->periodSpin, ui_->apertureSpin, ui_->environmentSpin, ui_->shapeSizeSpin, ui_->shapeWidthSpin})
         connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { applyControls(); });
-    for (QSpinBox* s : {ui_->beamsSpin, ui_->spokesSpin})
+    for (QSpinBox* s : {ui_->beamsSpin, ui_->spokesSpin, ui_->chargeSpin, ui_->spotCountSpin})
         connect(s, qOverload<int>(&QSpinBox::valueChanged), this, [this] { applyControls(); });
-    for (QComboBox* c : {ui_->beamCombo, ui_->primitiveCombo, ui_->modeCombo, ui_->materialCombo, ui_->levelsCombo})
+    for (QComboBox* c : {ui_->beamCombo, ui_->primitiveCombo, ui_->modeCombo, ui_->materialCombo, ui_->levelsCombo, ui_->shapeCombo,
+                         ui_->algorithmCombo, ui_->samplesCombo})
         connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { applyControls(); });
     connect(ui_->calculateButton, &QPushButton::clicked, this, [this] { calculate(); });
     connect(ui_->processList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
@@ -228,6 +237,12 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
         const bool wasPreview = fullPending_;
         if (ok && simulateResult_ && *simulateResult_ && **simulateResult_) {
             simulation_ = (*simulateResult_)->value();
+            // A beam shaper's phase, computed by the full calculation, is kept with the design.
+            if (simulation_->designed && simulation_->designed->toJson() != design_.toJson()) {
+                design_ = *simulation_->designed;
+                store();
+                showStructure();
+            }
             showSimulation();
         } else {
             fullPending_ = false;
@@ -300,6 +315,16 @@ void DiffractiveWorkspace::populate()
     ui_->levelsCombo->addItem(tr("8 levels"), 8);
     ui_->levelsCombo->addItem(tr("16 levels"), 16);
     ui_->levelsCombo->addItem(tr("Continuous (kinoform)"), 0);
+    ui_->shapeCombo->addItem(tr("Ring"), QStringLiteral("ring"));
+    ui_->shapeCombo->addItem(tr("Top hat (a uniformly lit disc)"), QStringLiteral("top-hat"));
+    ui_->shapeCombo->addItem(tr("Rectangle"), QStringLiteral("rectangle"));
+    ui_->shapeCombo->addItem(tr("Line"), QStringLiteral("line"));
+    ui_->shapeCombo->addItem(tr("Grid of spots"), QStringLiteral("spots"));
+    ui_->algorithmCombo->addItem(tr("Both in turn (recommended)"), QStringLiteral("auto"));
+    ui_->algorithmCombo->addItem(tr("Iterative Fourier transform (Gerchberg-Saxton)"), QStringLiteral("gerchberg-saxton"));
+    ui_->algorithmCombo->addItem(tr("Adjoint gradient (L-BFGS)"), QStringLiteral("adjoint-gradient"));
+    for (int cells : {64, 128, 256})
+        ui_->samplesCombo->addItem(tr("%1 × %1").arg(cells), cells);
     for (const fab::ProcessProfile& p : fab::genericProcessProfiles()) {
         auto* item = new QListWidgetItem(QString::fromStdString(p.name), ui_->processList);
         item->setData(Qt::UserRole, QString::fromStdString(p.id));
@@ -370,6 +395,22 @@ void DiffractiveWorkspace::showDesign()
     }
     ui_->levelsCombo->setCurrentIndex(levels);
     ui_->environmentSpin->setValue(d.environmentIndex);
+    ui_->chargeSpin->setValue(d.charge);
+    ui_->shapeCombo->setCurrentIndex(std::max(0, ui_->shapeCombo->findData(QString::fromStdString(d.shape.kind))));
+    const std::string& kind = d.shape.kind;
+    ui_->shapeSizeSpin->setValue(1e3 * (kind == "rectangle" ? d.shape.width
+                                        : kind == "line"    ? d.shape.length
+                                        : kind == "spots"   ? d.shape.spacing
+                                                            : d.shape.radius));
+    ui_->shapeWidthSpin->setValue(1e3 * (kind == "rectangle" ? d.shape.height : d.shape.thickness));
+    ui_->spotCountSpin->setValue(static_cast<int>(d.shape.count));
+    ui_->algorithmCombo->setCurrentIndex(std::max(0, ui_->algorithmCombo->findData(QString::fromStdString(d.algorithm))));
+    int cells = ui_->samplesCombo->findData(d.samples);
+    if (cells < 0) {
+        ui_->samplesCombo->addItem(tr("%1 × %1").arg(d.samples), d.samples);
+        cells = ui_->samplesCombo->count() - 1;
+    }
+    ui_->samplesCombo->setCurrentIndex(cells);
     if (d.customStructure) {
         ui_->primitiveCombo->setCurrentIndex(std::max(0, ui_->primitiveCombo->findData(QString::fromStdString(d.structure.primitive))));
         ui_->periodSpin->setValue(d.structure.period * 1e6);
@@ -385,9 +426,18 @@ void DiffractiveWorkspace::showDesign()
     const std::string& goal = d.goal;
     const bool custom = d.customStructure || goal == "custom";
     const bool radial = custom && ui_->primitiveCombo->currentData().toString() == QStringLiteral("radial-grating");
+    const bool vortex = goal == "vortex", shaper = goal == "beam-shape";
+    const bool lens = goal == "focus" || vortex || shaper;
     const std::vector<std::pair<QWidget*, bool>> shown = {
         {ui_->deflectionLabel, goal == "grating" && !custom},  {ui_->deflectionSpin, goal == "grating" && !custom},
-        {ui_->focalLabel, goal == "focus"},                    {ui_->focalSpin, goal == "focus"},
+        {ui_->focalLabel, lens},                               {ui_->focalSpin, lens},
+        {ui_->chargeLabel, vortex},                            {ui_->chargeSpin, vortex},
+        {ui_->shapeLabel, shaper},                             {ui_->shapeCombo, shaper},
+        {ui_->shapeSizeLabel, shaper},                         {ui_->shapeSizeSpin, shaper},
+        {ui_->shapeWidthLabel, shaper && kind != "top-hat"},   {ui_->shapeWidthSpin, shaper && kind != "top-hat"},
+        {ui_->spotCountLabel, shaper && kind == "spots"},      {ui_->spotCountSpin, shaper && kind == "spots"},
+        {ui_->algorithmLabel, shaper},                         {ui_->algorithmCombo, shaper},
+        {ui_->samplesLabel, shaper},                           {ui_->samplesCombo, shaper},
         {ui_->beamsLabel, goal == "split"},                    {ui_->beamsSpin, goal == "split"},
         {ui_->separationLabel, goal == "split"},               {ui_->separationSpin, goal == "split"},
         {ui_->primitiveLabel, custom},                         {ui_->primitiveCombo, custom},
@@ -399,9 +449,22 @@ void DiffractiveWorkspace::showDesign()
     };
     for (const auto& [w, on] : shown)
         w->setVisible(on);
+    ui_->focalLabel->setText(goal == "focus" ? tr("Focal length") : tr("Lens focal length"));
+    ui_->shapeSizeLabel->setText(kind == "ring"        ? tr("Ring radius")
+                                 : kind == "top-hat"   ? tr("Disc radius")
+                                 : kind == "rectangle" ? tr("Width")
+                                 : kind == "line"      ? tr("Length")
+                                                       : tr("Spacing of the spots"));
+    ui_->shapeWidthLabel->setText(kind == "rectangle" ? tr("Height") : kind == "spots" ? tr("Spot diameter") : tr("Width of the line"));
+    if (kind == "ring")
+        ui_->shapeWidthLabel->setText(tr("Width of the ring"));
     ui_->conditionsIntro->setText(goal == "grating"  ? tr("Where should the light go? The grating sends it into its first order at this angle.")
                                   : goal == "focus" ? tr("Where should the light focus? A flat lens of rings brings it to a point at this distance.")
                                   : goal == "split" ? tr("Into how many beams, and how far apart? The beams come out with equal power.")
+                                  : vortex          ? tr("How many turns should the light's phase make around the axis? A lens after the "
+                                                         "plate shows the vortex as a ring with a dark core.")
+                                  : shaper          ? tr("What shape should the light take? It is made in the focal plane of a lens after "
+                                                         "the element; the sizes are measured there.")
                                                     : tr("Choose a structure and its period; LumaForge calculates what it does."));
     showStructure();
     refreshStepList();
@@ -425,6 +488,27 @@ void DiffractiveWorkspace::applyControls()
     d.material = ui_->materialCombo->currentData().toString().toStdString();
     d.levels = ui_->levelsCombo->currentData().toInt();
     d.environmentIndex = ui_->environmentSpin->value();
+    d.charge = ui_->chargeSpin->value();
+    if (d.goal == "beam-shape") {
+        d.algorithm = ui_->algorithmCombo->currentData().toString().toStdString();
+        d.samples = ui_->samplesCombo->currentData().toInt();
+        const std::string kind = ui_->shapeCombo->currentData().toString().toStdString();
+        if (kind != d.shape.kind) {
+            // Another shape starts at a size the focal plane holds.
+            d.shape = fittedBeamShape(d, kind);
+        } else {
+            // The two sizes mean what the shape makes of them (the others keep their values).
+            const double size = ui_->shapeSizeSpin->value() * 1e-3, width = ui_->shapeWidthSpin->value() * 1e-3;
+            if (d.shape.kind == "rectangle") {
+                d.shape.width = size;
+                d.shape.height = width;
+            } else {
+                (d.shape.kind == "line" ? d.shape.length : d.shape.kind == "spots" ? d.shape.spacing : d.shape.radius) = size;
+                d.shape.thickness = width;
+            }
+            d.shape.count = static_cast<std::size_t>(ui_->spotCountSpin->value());
+        }
+    }
     d.customStructure = d.goal == "custom";
     if (d.customStructure) {
         resonant::optics::DiffractiveStructure s;
@@ -442,7 +526,9 @@ void DiffractiveWorkspace::applyControls()
         ui_->conditionsError->setVisible(true);
         return;
     }
-    auto designed = withRecommendedStructure(d);
+    // A beam shaper's phase is computed when the design is calculated (step 5), in the background:
+    // until then the design keeps its last phase, marked as designed for another problem.
+    auto designed = d.goal == "beam-shape" ? resonant::Result<DiffractiveDesign>(d) : withRecommendedStructure(d);
     if (!designed) {
         ui_->conditionsError->setText(tr("Not applied: %1.").arg(QString::fromStdString(designed.message())));
         ui_->conditionsError->setVisible(true);
@@ -537,8 +623,12 @@ void DiffractiveWorkspace::startCalculation(bool preview)
     const DiffractiveDesign design = design_;
     ui_->calculateButton->setEnabled(false);
     ui_->simulateProgress->setVisible(true);
-    ui_->simulateStatus->setText(preview ? tr("Calculating a quick preview with the wave optics engine...")
-                                         : tr("Preview shown; calculating on the full grid..."));
+    if (design.goal == "beam-shape")
+        ui_->simulateStatus->setText(preview ? tr("Designing a quick preview of the phase, then propagating it independently...")
+                                             : tr("Preview shown; designing the element on all its cells..."));
+    else
+        ui_->simulateStatus->setText(preview ? tr("Calculating a quick preview with the wave optics engine...")
+                                             : tr("Preview shown; calculating on the full grid..."));
     simulateTask_->start(tr("Diffractive simulation"), [result, design, preview](resonant::compute::ThreadPool* pool) {
         *result = simulateDiffractive(design, preview, pool);
         return **result ? std::string() : (*result)->message();
@@ -583,6 +673,8 @@ void DiffractiveWorkspace::showSimulation()
                                .arg(s.ny)
                                .arg(s.pitch * 1e6, 0, 'g', 3)
                                .arg(s.seconds, 0, 'f', 2);
+    if (!s.results.empty())
+        summary += bullets(s.results);
     ui_->simulateSummary->setText(summary);
     ui_->simulateStatus->setText(s.preview ? tr("Preview shown; calculating on the full grid...") : tr("Calculated."));
     int row = 0, column = 0;

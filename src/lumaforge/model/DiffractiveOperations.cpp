@@ -103,6 +103,19 @@ R structures()
     return json{{"primitives", list}, {"hologram", "a computer-generated hologram arrives as a phase map from the holography phase"}};
 }
 
+R algorithms()
+{
+    json list = json::array();
+    for (const optics::WaveDesignAlgorithm* a : optics::waveDesignAlgorithms())
+        list.push_back({{"id", a->id()}, {"name", a->name()}, {"description", a->description()}});
+    list.push_back({{"id", "auto"}, {"name", "Both in turn"}, {"description", "gerchberg-saxton, then adjoint-gradient from its result"}});
+    return json{{"algorithms", list},
+                {"initialPhases", {"auto", "random", "quadratic", "conical", "flat"}},
+                {"shapes", optics::beamShapeKinds()},
+                {"geometry", "the element before an ideal thin lens; the shape is made in the lens's focal plane"},
+                {"validation", "every reported figure comes from an independent forward propagation of the finished element"}};
+}
+
 R recommend(const json& args, const json& projectDesign)
 {
     const DiffractiveDesign d = designArgument(args, projectDesign);
@@ -249,8 +262,10 @@ const std::vector<OperationInfo>& diffractiveOperations()
         {"diffractive.structures", "the engine's diffractive structure primitives and what each is", false},
         {"diffractive.recommend", "the structure a design's goal calls for and why {design?} (the open project's design when none)",
          false},
-        {"diffractive.simulate", "calculate a diffractive design with the engine's wave optics: the orders or the focus, the figure "
-                                 "of merit against scalar theory, the views {design?, preview?, values?}",
+        {"diffractive.algorithms", "the inverse-design algorithms, initial phases and beam shapes of the beam shaper", false},
+        {"diffractive.simulate", "calculate a diffractive design with the engine's wave optics: the orders, the focus, the vortex or "
+                                 "the inverse-designed beam shaper, the figure of merit against its reference, the metrics, the "
+                                 "views {design?, preview?, values?}",
          false},
         {"diffractive.relief", "the design's relief and its inspection; with directory, its export {design?, preview?, directory?, "
                                "formats? (png, csv, masks, stl-binary, stl-ascii, obj, ply, 3mf, step), base?}",
@@ -276,6 +291,8 @@ std::optional<Result<json>> diffractiveOperation(const std::string& op, const js
             return structures();
         if (op == "diffractive.recommend")
             return recommend(args, projectDesign);
+        if (op == "diffractive.algorithms")
+            return algorithms();
         if (op == "diffractive.simulate")
             return simulate(args, projectDesign);
         if (op == "diffractive.relief")

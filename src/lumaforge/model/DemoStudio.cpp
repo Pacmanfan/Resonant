@@ -866,6 +866,136 @@ Result<DemoRun> flatLens(const DemoInfo& info, const json& p, resonant::compute:
 }  // namespace
 
 // =============================================================================================
+// F — Vortex Beam and H — Sculpted Light (REQ-CHAT-20261206-024): both are designs of the
+// diffractive designer (DiffractiveDesign.h), computed and judged by its model.
+
+namespace {
+
+void modelStatements(DemoRun& run, const std::vector<std::string>& statements) {
+    for (std::string s : statements) {
+        if (!s.empty() && s.back() == '.') s.pop_back();
+        run.model.push_back({{"model", "Calculation"}, {"method", s}});
+    }
+}
+
+std::string levelsWords(int levels) { return levels >= 2 ? std::to_string(levels) + " levels" : "continuous"; }
+
+Result<DemoRun> vortexBeam(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d;
+    d.goal = "vortex";
+    d.charge = p.at("charge").get<int>();
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.beam = "gaussian";
+    d.beamWaist = p.at("beamWaist").get<double>() * 1e-3;
+    d.aperture = 8.0 * d.beamWaist;  // the element spans ±4 beam radii: the beam passes whole
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    auto designed = withRecommendedStructure(d, pool);
+    if (!designed) return Result<DemoRun>::failure(designed.message());
+    auto sim = simulateDiffractive(designed.value(), false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const json& m = s.metrics;
+    DemoRun run;
+    run.values["charge"] = d.charge;
+    run.values["measuredCharge"] = m.at("measuredCharge");
+    run.values["winding"] = m.at("winding");
+    run.values["windingError"] = m.at("windingError");
+    run.values["coreRatio"] = m.at("coreRatio");
+    run.values["ringRadius"] = m.at("ringRadius").get<double>() * 1e6;
+    run.values["ringReference"] = m.at("ringReference").is_number() ? json(m.at("ringReference").get<double>() * 1e6) : json(nullptr);
+    run.values["ringRadiusError"] = m.at("ringRadiusError");
+    run.values["profileError"] = m.value("profileError", json(nullptr));
+    run.values["purity"] = m.at("purity");
+    run.values["purityReference"] = m.at("purityReference");
+    measure(run, "charge", "Topological charge read from the computed phase", m.at("measuredCharge").get<int>(), "",
+            json(d.charge));
+    measure(run, "winding", "Phase turns around the axis (on the brightest ring)", m.at("winding").get<double>(), "turns",
+            json(d.charge));
+    measure(run, "core", "Irradiance on the axis over the ring's", m.at("coreRatio").get<double>(), "", json(0.0));
+    measure(run, "ring", "Radius of the bright ring", m.at("ringRadius").get<double>() * 1e6, "µm", run.values["ringReference"]);
+    measure(run, "purity", "Share of the light carrying the charge", m.at("purity").get<double>(), "", m.at("purityReference"));
+    const double n = materialIndex(d.material, d.wavelength).real();
+    measure(run, "depth", "Relief depth for one wave (2π) in the material", optics::depthForPhase(kTwoPi, d.wavelength,
+                                                                                                    optics::GratingMode::Transmission, n, 1.0) * 1e6,
+            "µm");
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[200];
+    std::snprintf(resolution, sizeof resolution, "a spiral plate of charge %d, %s, over a %.3g mm element on %zu × %zu samples", d.charge,
+                  levelsWords(d.levels).c_str(), d.aperture * 1e3, s.nx, s.ny);
+    assessDemo(run, designed.value(), resolution, pool);
+    return run;
+}
+
+Result<DemoRun> sculptedLight(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d;
+    d.goal = "beam-shape";
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.beam = "gaussian";
+    d.beamWaist = p.at("beamWaist").get<double>() * 1e-3;
+    d.aperture = 6.0 * d.beamWaist;  // ±3 beam radii: the window holds the beam to 10⁻⁸
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    d.algorithm = p.at("algorithm").get<std::string>();
+    d.samples = p.at("samples").get<int>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    if (d.samples % 2) return Result<DemoRun>::failure("the element's cells are an even number a side");
+    const double size = p.at("size").get<double>() * 1e-3, thickness = p.at("thickness").get<double>() * 1e-3;
+    d.shape.kind = p.at("shape").get<std::string>();
+    d.shape.radius = size;
+    d.shape.width = 2.0 * size;
+    d.shape.height = size;
+    d.shape.length = 2.0 * size;
+    d.shape.thickness = thickness;
+    d.shape.count = 9;
+    d.shape.spacing = size;
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const json& m = s.metrics;
+    DemoRun run;
+    for (const char* key : {"efficiency", "rmsError", "correlation", "uniformity", "speckleContrast", "improvement"})
+        run.values[key] = m.at(key);
+    run.values["energyUnaccounted"] = m.at("energy").at("unaccountedShare");
+    run.values["energy"] = m.at("energy");
+    if (m.contains("continuousMetrics")) run.values["continuousEfficiency"] = m["continuousMetrics"]["efficiency"];
+    measure(run, "efficiency", "Share of the incident light in the shape", m.at("efficiency").get<double>(), "");
+    measure(run, "rms", "RMS error of the light in the shape (relative)", m.at("rmsError").get<double>(), "", json(0.0));
+    measure(run, "correlation", "Correlation with the requested shape", m.at("correlation").get<double>(), "", json(1.0));
+    if (m.at("initialMetrics").is_object())
+        measure(run, "initial-rms", "RMS error of the starting phase", m["initialMetrics"]["rmsError"].get<double>(), "");
+    measure(run, "uniformity", "Uniformity inside the shape", m.at("uniformity").get<double>(), "", json(1.0));
+    measure(run, "speckle", "Speckle contrast inside the shape", m.at("speckleContrast").get<double>(), "", json(0.0));
+    if (m.contains("continuousMetrics"))
+        measure(run, "continuous-efficiency", "Share in the shape with a continuous phase (before the levels)",
+                m["continuousMetrics"]["efficiency"].get<double>(), "");
+    const json& e = m.at("energy");
+    const double incident = std::max(e.at("incident").get<double>(), 1e-300);
+    measure(run, "beyond-window", "Share of the light beyond the output window", e.at("outsideWindow").get<double>() / incident, "");
+    measure(run, "unaccounted", "Energy not accounted for (share of the incident light)", e.at("unaccountedShare").get<double>(), "",
+            json(0.0));
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    if (s.designed) {
+        char resolution[240];
+        std::snprintf(resolution, sizeof resolution, "an inverse-designed phase element of %d × %d cells of %.3g µm, %s, over %.3g mm",
+                      d.samples, d.samples, d.aperture / d.samples * 1e6, levelsWords(d.levels).c_str(), d.aperture * 1e3);
+        assessDemo(run, *s.designed, resolution, pool);
+    }
+    return run;
+}
+
+}  // namespace
+
+// =============================================================================================
 
 json DemoCriterion::toJson() const {
     json j = resonant::demo::toJson(criterion);
@@ -946,7 +1076,8 @@ Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory) {
             info.criteria.push_back(criterion.take());
         }
         info.directory = (root / id).string();
-        info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens";
+        info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens" || id == "vortex-beam" ||
+                         id == "sculpted-light";
         demos.push_back(std::move(info));
     }
     return demos;
@@ -972,6 +1103,10 @@ Result<DemoRun> runDemo(const DemoInfo& demo, const json& overrides, resonant::c
         result = lightSplitter(demo, parameters.value(), pool);
     else if (demo.id == "flat-lens")
         result = flatLens(demo, parameters.value(), pool);
+    else if (demo.id == "vortex-beam")
+        result = vortexBeam(demo, parameters.value(), pool);
+    else if (demo.id == "sculpted-light")
+        result = sculptedLight(demo, parameters.value(), pool);
     if (!result) return result;
     DemoRun run = result.take();
     run.id = demo.id;
@@ -1009,10 +1144,11 @@ Status writeDemoRun(const DemoRun& run, const std::string& directory) {
     for (const DemoView& v : run.views) {
         if (v.ny < 2 || v.kind == "bars" || v.kind == "plot") continue;
         const std::string path = (fs::path(directory) / (v.id + ".png")).string();
-        if (v.kind == "phase") {
+        if (v.kind == "phase" || v.kind == "difference") {
             optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
             for (std::size_t k = 0; k < v.values.size(); ++k) r.v[k] = v.values[k];
-            if (Status s = optics::writeDivergingPng(path, r, kPi); !s) return s;
+            const double range = v.kind == "phase" ? kPi : std::max(std::max(std::abs(v.minimum), std::abs(v.maximum)), 1e-300);
+            if (Status s = optics::writeDivergingPng(path, r, range); !s) return s;
         } else if (v.logDecades > 0) {
             optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
             const double top = std::max(v.maximum, 1e-300), floor = top * std::pow(10.0, -v.logDecades);
