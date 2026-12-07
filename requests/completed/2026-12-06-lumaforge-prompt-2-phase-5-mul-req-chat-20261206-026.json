@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261206-026",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:24:18-05:00",
+  "created_utc": "2026-12-06T22:24:18+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge Prompt 2 phase 5 - multi-condition and broadband design: multiple target conditions, angle-dependent optimization, broadband spectral simulation, structural color, multi-condition validation; demonstrations G Two Images One Surface and I Structural Color.\n\nIt is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - comes first). Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers. LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model; Phase 0 decides where the wave-optics engine lives. Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and passes its own completion gate with tests, evidence and documentation (section 32).\n\nThe prompt's text for this phase and the sections it implements:\n\nPhase 5 - Multi-Condition and Broadband Design: multiple target conditions; angle-dependent optimization; broadband spectral simulation; structural color; multi-condition validation. Deliver G and I. Sections: 15 (angle-, wavelength- and polarization-dependent design, compromises reported), 10 (broadband and partially coherent sources, the source model's provenance), 18 (Demos G and I and their acceptance), 29.7 (the same structure evaluated under every condition). The shared engine's multi-condition design, chromatic analysis and CIE colour (REQ-CHAT-20261206-004) are reused, not duplicated.",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-5-mul-req-chat-20261206-026.md",
+  "attachments": [],
+  "context": "Phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021), split as LumaForge Prompt 1 was.",
+  "text_sha256": "d655e5e4726c88a2f33ebe9012ad00ce8a78e0e630cfb9c862fcd3685ee068ee",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: phase 5",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 5",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 5 - multi-condition and broadband design: multiple target conditions, angle-dependent optimization, broadband spectral simulation, structural color, multi-condition validation"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - come"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model;"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 0 decides where the wave-optics engine lives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 5",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 5 - Multi-Condition and Broadband Design: multiple target conditions; angle-dependent optimization; broadband spectral simulation; structural color; multi-condition validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Deliver",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Deliver G and I."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000306"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T10:06:41.047063+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000306",
+        "at": "2026-12-07T10:06:33.272626+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c6ee7b4264d208b5fd0e098e18e0a7ff76376785cc31b0355c45dcfa7ff4afa7",
+        "test_runs": [
+          "20261207T045312-2040335"
+        ]
+      }
+    ]
+  }
+}
