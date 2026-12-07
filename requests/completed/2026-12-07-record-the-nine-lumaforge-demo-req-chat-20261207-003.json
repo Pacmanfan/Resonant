@@ -1,0 +1,158 @@
+{
+  "request_id": "REQ-CHAT-20261207-003",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-07T11:12:08-05:00",
+  "created_utc": "2026-12-07T16:12:08+00:00",
+  "id_date": "2026-12-07",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Record the nine LumaForge demonstrations of \"Computational Optical Design, Diffractive Engineering & Microfabrication\" (LumaForge Prompt 2: Rainbow Signature, Light Splitter, Flat Lens, Hidden Message, Holographic Portrait, Vortex Beam, Two Images One Surface, Sculpted Light, Structural Color) as narrated videos and post them with the other demonstration videos: the owner asked \"are the demo videos for COMPUTATIONAL OPTICAL DESIGN, DIFFRACTIVE ENGINEERING & MICROFABRICATION posted?\" (2026-12-07). They are not: the GitHub release demo-videos-2026-12-06 and the gallery hold 32 videos (Resonant A to W and the nine Sculpting Light videos); LumaForge's Demo Studio has no video recorder and none of its nine demonstrations has been recorded.",
+  "file": "requests/inbox/2026-12-07-record-the-nine-lumaforge-demo-req-chat-20261207-003.md",
+  "attachments": [],
+  "context": "Asked by the owner in chat while the LGPL licence and Ubuntu release tickets were queued. LumaForge Prompt 2 (REQ-CHAT-20261206-021..029) did not ask for videos; the nine demonstrations live in examples/lumaforge-demos and run in LumaForge's own Demo Studio window, outside Resonant's recorder (tools/demo/record_videos.py, resonant --run-demo --demo-video).",
+  "text_sha256": "14f691bde444ca50da32042949126caf64e4946f3b26e92d18ac2d4d6df9a0c6",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: request statement is framed as bug: are not)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "are not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "They are not: the GitHub release demo-videos-2026-12-06 and the gallery hold 32 videos (Resonant A to W and the nine Sculpting Light videos);"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "follow_ups": [
+    {
+      "timestamp": "2026-12-07T16:12:31.851118+00:00",
+      "text": "Owner instruction in chat, 2026-12-07 (after being told they are not posted): complete the \"COMPUTATIONAL OPTICAL DESIGN, DIFFRACTIVE ENGINEERING & MICROFABRICATION\" videos and post them.",
+      "attachments": []
+    }
+  ],
+  "links": {
+    "work": [
+      "WORK-000313"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "58c5cae3a965e6d4744ec1b0360058302cd1c26a",
+      "at": "2026-12-07T18:51:50.553475+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/decisions/ADR-000339-lumaforge-records-its-demonstrations-with-its-own-recorder.md",
+        "docs/decisions/decisions.txt",
+        "docs/lumaforge/DEMO_STUDIO.md",
+        "docs/release/CHANGELOG.md",
+        "docs/requirements/lumaforge.md",
+        "docs/requirements/requirements.txt",
+        "examples/lumaforge-demos/flat-lens/presentation.json",
+        "examples/lumaforge-demos/hidden-message/presentation.json",
+        "examples/lumaforge-demos/holographic-portrait/presentation.json",
+        "examples/lumaforge-demos/light-splitter/presentation.json",
+        "examples/lumaforge-demos/rainbow-signature/presentation.json",
+        "examples/lumaforge-demos/sculpted-light/presentation.json",
+        "examples/lumaforge-demos/structural-color/presentation.json",
+        "examples/lumaforge-demos/two-images-one-surface/presentation.json",
+        "examples/lumaforge-demos/vortex-beam/presentation.json",
+        "python/tests/test_record_videos.py",
+        "scripts/tests/test_video_gallery.py",
+        "src/lumaforge/app/DemoRecorder.cpp",
+        "src/lumaforge/app/DemoRecorder.h",
+        "src/lumaforge/app/DemoStudioWindow.cpp",
+        "src/lumaforge/app/DemoViewWidget.cpp",
+        "src/lumaforge/app/DemoViewWidget.h",
+        "src/lumaforge/app/DiffractiveWorkspace.cpp",
+        "src/lumaforge/app/HybridWorkspace.cpp",
+        "src/lumaforge/app/PlaygroundWindow.cpp",
+        "src/lumaforge/main/main.cpp",
+        "src/lumaforge/model/DemoPresentation.cpp",
+        "src/lumaforge/model/DemoPresentation.h",
+        "tests/lumaforge/test_lumaforge_demos.cpp",
+        "tests/lumaforge/test_lumaforge_launch.cpp",
+        "tests/lumaforge/test_lumaforge_presentation.cpp",
+        "tests/lumaforge/test_lumaforge_recording_gui.cpp",
+        "tools/demo/record_videos.py",
+        "tools/demo/video_gallery.py",
+        "work/active/WORK-000313-lumaforge-records-its-nine-demonstration.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T19:17:53.368523+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000313",
+        "at": "2026-12-07T19:17:44.446111+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "2803c04e626e06b064ab5745347acef9016b9763cb4e57e88d44d164e38b75eb",
+        "test_runs": [
+          "20261207T134757-3259888",
+          "20261207T140010-3317514"
+        ]
+      }
+    ]
+  }
+}
