@@ -1,0 +1,233 @@
+{
+  "request_id": "REQ-CHAT-20261206-029",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:24:19-05:00",
+  "created_utc": "2026-12-06T22:24:19+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge Prompt 2 phase 8 - integration and release: the Optical Playground, the creation choices and guided workflow, full regression, performance review, documentation, demonstration verification, packaging, the final acceptance audit.\n\nIt is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - comes first). Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers. LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model; Phase 0 decides where the wave-optics engine lives. Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and passes its own completion gate with tests, evidence and documentation (section 32).\n\nThe prompt's text for this phase and the sections it implements:\n\nPhase 8 - Integration and Release: full regression; performance review; documentation; demo verification; packaging; final acceptance audit. Sections: 20 (the Optical Playground on the actual engines), 25 (the six creation choices, the nine-step guided workflow, the advanced workspace), 27 (every operation in the automation API, documented and tested), 28 (versioned, migrated, portable projects), 30 (the documentation list), 34 (the final acceptance criteria, each with its evidence or its stated limitation), 35.",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-8-int-req-chat-20261206-029.md",
+  "attachments": [],
+  "context": "Phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021), split as LumaForge Prompt 1 was.",
+  "text_sha256": "50c11af6c1f3d043a9a8cea40efdd0a8d5afba59935687f2b9618324f3ed2752",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: integration, phase 8",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 8",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 8 - integration and release: the Optical Playground, the creation choices and guided workflow, full regression, performance review, documentation, demonstration verification, "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 8 - integration and release: the Optical Playground, the creation choices and guided workflow, full regression, performance review, documentation, demonstration verification, "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - come"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model;"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 0 decides where the wave-optics engine lives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 8",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 8 - Integration and Release: full regression; performance review; documentation; demo verification; packaging; final acceptance audit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 8 - Integration and Release: full regression; performance review; documentation; demo verification; packaging; final acceptance audit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "acceptance criteria",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Sections: 20 (the Optical Playground on the actual engines), 25 (the six creation choices, the nine-step guided workflow, the advanced workspace), 27 (every operation in the automation API, documented"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 23,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000310"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "408503bda126705276416a2986e23b539d594329",
+      "at": "2026-12-07T13:22:29.259321+00:00",
+      "paths": [
+        "docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md",
+        "docs/audits/lumaforge-optical-engineering-acceptance.md",
+        "docs/lumaforge/ADVANCED_WORKSPACE.md",
+        "docs/lumaforge/API.md",
+        "docs/lumaforge/DIFFRACTIVE_DESIGNER.md",
+        "docs/lumaforge/PLAYGROUND.md",
+        "docs/lumaforge/PROJECT_FORMAT.md",
+        "docs/lumaforge/README.md",
+        "docs/requirements/lumaforge.md",
+        "src/lumaforge/app/AdvancedWorkspace.cpp",
+        "src/lumaforge/app/AdvancedWorkspace.h",
+        "src/lumaforge/app/DiffractiveWorkspace.cpp",
+        "src/lumaforge/app/DiffractiveWorkspace.h",
+        "src/lumaforge/app/DocumentationWindow.cpp",
+        "src/lumaforge/app/FabricationWorkspace.cpp",
+        "src/lumaforge/app/FabricationWorkspace.h",
+        "src/lumaforge/app/LumaMainWindow.cpp",
+        "src/lumaforge/app/LumaMainWindow.h",
+        "src/lumaforge/app/OpticalSceneView.cpp",
+        "src/lumaforge/app/OpticalSceneView.h",
+        "src/lumaforge/app/PlaygroundWindow.cpp",
+        "src/lumaforge/app/PlaygroundWindow.h",
+        "src/lumaforge/app/forms/AdvancedWorkspace.ui",
+        "src/lumaforge/app/forms/DiffractiveWorkspace.ui",
+        "src/lumaforge/app/forms/LumaMainWindow.ui",
+        "src/lumaforge/main/main.cpp",
+        "src/lumaforge/model/ConditionDesign.cpp",
+        "src/lumaforge/model/DemoStudio.cpp",
+        "src/lumaforge/model/DemoStudio.h",
+        "src/lumaforge/model/DiffractiveAnalysis.cpp",
+        "src/lumaforge/model/DiffractiveAnalysis.h",
+        "src/lumaforge/model/DiffractiveDesign.cpp",
+        "src/lumaforge/model/DiffractiveDesign.h",
+        "src/lumaforge/model/LumaForgeService.cpp",
+        "tests/lumaforge/test_lumaforge_advanced_workspace.cpp",
+        "tests/lumaforge/test_lumaforge_advanced_workspace_gui.cpp",
+        "tests/lumaforge/test_lumaforge_diffractive_gui.cpp",
+        "tests/lumaforge/test_lumaforge_fabrication_engineering.cpp",
+        "tests/lumaforge/test_lumaforge_fabrication_engineering_gui.cpp",
+        "work/active/WORK-000310-lumaforge-prompt-2-phase-8-integration-a.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T14:28:24.360236+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000310",
+        "at": "2026-12-07T14:28:16.476906+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "3893b8b91d0f8d18aca65ed5a806b00839b415b2036a8ab3e8bbe23e386cea24",
+        "test_runs": [
+          "20261207T082255-2497099"
+        ]
+      }
+    ]
+  }
+}
