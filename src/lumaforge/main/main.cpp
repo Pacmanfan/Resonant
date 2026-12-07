@@ -15,6 +15,12 @@
 //                            each acceptance criterion and DEMO <id> PASSED|FAILED, write each run
 //                            (manifest.json, views.json, pictures); exit 0 when all passed, 1 when
 //                            one failed, 2 when one could not be computed
+//   lumaforge --record-demo <id|letter> --demo-output FOLDER [--recording-profile ID] [--demo-voice auto|off]
+//                            record a demonstration as a narrated video (DemoRecorder.h,
+//                            RES-LUMA-040): the Demo Studio window on a stage of the profile's
+//                            size, driven through the demonstration's presentation; prints
+//                            "video checked: ..." and the run folder; exit 0 when the video was
+//                            written and checked, 1 when not
 //   lumaforge --serve [--socket PATH | --no-socket] [--tcp ADDRESS] [--token-file PATH]
 //                     [--discovery-dir FOLDER | --no-discovery] [--allow-files FOLDER] [--open PROJECT]
 //                            no window: serve LumaForgeService through the automation server
@@ -22,6 +28,7 @@
 //   lumaforge --automation [...the same options] [project]
 //                            the window, with its project served through the automation server
 // The automation options exist when this build has the automation API (Protocol Buffers).
+#include "DemoRecorder.h"
 #include "DemoStudio.h"
 #include "ExampleBuilder.h"
 #include "LumaApplication.h"
@@ -32,6 +39,7 @@
 #include "LumaVersion.h"
 
 #include "compute/ThreadPool.h"
+#include "demo/Recording.h"
 #include "foundation/Version.h"
 
 #ifdef RESONANT_HAVE_AUTOMATION_API
@@ -193,6 +201,22 @@ int main(int argc, char** argv)
         headless = headless || std::strcmp(argv[i], "--serve") == 0 || std::strcmp(argv[i], "--version") == 0 ||
                    std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0 ||
                    std::strncmp(argv[i], "--run-demo", 10) == 0;
+    // A recording draws the window at the scale that gives the profile's pixels on a stage 720
+    // points high, so the text of a 1080p video is as large as on a small screen. A scale of the
+    // session's own (QT_SCALE_FACTOR) is kept.
+    for (int i = 1; i < argc; ++i)
+        if (std::strncmp(argv[i], "--record-demo", 13) == 0 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR")) {
+            std::string profileId = "standard";
+            for (int k = 1; k < argc; ++k) {
+                if (std::strcmp(argv[k], "--recording-profile") == 0 && k + 1 < argc)
+                    profileId = argv[k + 1];
+                else if (std::strncmp(argv[k], "--recording-profile=", 20) == 0)
+                    profileId = argv[k] + 20;
+            }
+            if (const auto* profile = resonant::demo::findRecordingProfile(profileId))
+                qputenv("QT_SCALE_FACTOR", QByteArray::number(profile->height / 720.0, 'g', 6));
+            break;
+        }
     std::unique_ptr<QCoreApplication> app = headless ? std::make_unique<QCoreApplication>(argc, argv) : std::make_unique<QApplication>(argc, argv);
     QCoreApplication& application = *app;
 
@@ -214,8 +238,20 @@ int main(int argc, char** argv)
                                         QStringLiteral("folder"));
     const QCommandLineOption demoParameters(QStringLiteral("demo-parameters"), QStringLiteral("With --run-demo: the parameters as a JSON object."),
                                             QStringLiteral("json"));
+    const QCommandLineOption recordDemo(QStringLiteral("record-demo"),
+                                        QStringLiteral("Record a Demo Studio demonstration (an id or a letter) as a narrated video."),
+                                        QStringLiteral("id"));
+    const QCommandLineOption recordingProfile(QStringLiteral("recording-profile"),
+                                              QStringLiteral("With --record-demo: the recording profile (preview, standard, high-quality, ...)."),
+                                              QStringLiteral("id"), QStringLiteral("standard"));
+    const QCommandLineOption demoVoice(QStringLiteral("demo-voice"),
+                                       QStringLiteral("With --record-demo: auto (the configured voice, else espeak-ng) or off (shown only)."),
+                                       QStringLiteral("auto|off"), QStringLiteral("auto"));
     parser.addOption(version);
     parser.addOption(smoke);
+    parser.addOption(recordDemo);
+    parser.addOption(recordingProfile);
+    parser.addOption(demoVoice);
     parser.addOption(runDemo);
     parser.addOption(demoOutput);
     parser.addOption(demoParameters);
@@ -285,7 +321,38 @@ int main(int argc, char** argv)
     QApplication& gui = static_cast<QApplication&>(application);
     const lumaforge::LumaPreferences preferences = lumaforge::loadLumaPreferences();
     lumaforge::initializeLumaForge(gui, QString::fromStdString(preferences.theme), QString::fromStdString(preferences.logLevel),
-                                   preferences.logToFile && !parser.isSet(smoke));
+                                   preferences.logToFile && !parser.isSet(smoke) && !parser.isSet(recordDemo));
+
+    if (parser.isSet(recordDemo)) {
+        // The window on a stage, recorded: no main window, no preferences of the session.
+        const QString voice = parser.value(demoVoice);
+        if (voice != QStringLiteral("auto") && voice != QStringLiteral("off")) {
+            std::fprintf(stderr, "lumaforge: --demo-voice is auto or off\n");
+            return 2;
+        }
+        if (!parser.isSet(demoOutput)) {
+            std::fprintf(stderr, "lumaforge: --record-demo needs --demo-output <folder>\n");
+            return 2;
+        }
+        lumaforge::DemoRecorder recorder(lumaforge::demosDirectory());
+        lumaforge::DemoRecordingOptions options;
+        options.demo = parser.value(recordDemo);
+        options.outputDirectory = parser.value(demoOutput);
+        options.profile = parser.value(recordingProfile);
+        options.voice = voice == QStringLiteral("auto");
+        const lumaforge::DemoRecording recording = recorder.record(options);
+        if (!recording.runDirectory.isEmpty())
+            std::printf("run folder: %s\n", qPrintable(recording.runDirectory));
+        if (recording.manifest.contains("narration"))
+            std::printf("voice: %s\n", recording.manifest["narration"].value("statement", std::string()).c_str());
+        if (!recording.ok) {
+            std::fprintf(stderr, "LUMAFORGE RECORDING FAILED: %s\n", qPrintable(recording.message));
+            return 1;
+        }
+        std::printf("video: %s\nvideo checked: %s\n", qPrintable(recording.video), qPrintable(recording.check));
+        std::fflush(stdout);
+        return 0;
+    }
 
     lumaforge::LumaMainWindow window;
     window.show();

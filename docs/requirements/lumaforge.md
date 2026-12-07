@@ -1046,3 +1046,78 @@ criterion by criterion, with the evidence for each or the limitation, and covers
 - the performance review, through the automation transport;
 - the nine demonstrations run from the command line (all passed, 38 criteria met);
 - the t2 run and the package lane.
+
+### RES-LUMA-040 — The demonstrations as narrated videos
+
+Each of the nine Demo Studio demonstrations can be recorded as a narrated video, by LumaForge
+itself and from the window a user sees:
+
+```
+lumaforge --record-demo <id|letter> --demo-output <folder> [--recording-profile <id>] [--demo-voice auto|off]
+```
+
+**What a video shows.** The Demo Studio window with the demonstration chosen, at the recording
+profile's size, with the narration in a bar under it:
+- a title card with the demonstration's letter, title and objective;
+- how it works, and the settings;
+- the run: *Run the demonstration* is pressed and the calculation is shown for as long as it
+  really takes;
+- the computed views one by one, the acceptance criteria with the measured values, and the
+  model, limitations and manufacturing status.
+
+Nothing is drawn for the video: every picture in it is the window's own. The window is small at
+a video's size, so a bar chart whose labels do not fit under their bars writes them on two
+alternating lines instead of letting them run into each other. The line under a view names
+how it was computed and, only when the view states one, its scale: a chart whose axes carry the
+units has no empty "Scale" clause.
+
+**What is said.** Each demonstration has a presentation beside its definition
+(`presentation.json`): its steps, and one narration line per step, which is spoken and shown.
+- No number in a narration is typed. A line holds placeholders, filled from the run: a computed
+  value, a measurement, a criterion's measured value, a setting, the count of criteria.
+- A line with a digit outside a placeholder is refused, and so is a line before the run that
+  names a result.
+- The lines are filled from a calculation made before the recording, because the voice has to
+  be made first. The recorded run is then compared with it: if a line filled from the recorded
+  run differs from what was spoken, the recording fails.
+
+**The voice** is the one Resonant's recordings use (RES-DEMO-014): the configured voice command,
+else espeak-ng, else none, with the engine of every step named in the run manifest. A line the
+voice command has spoken is kept, per engine and line, where Resonant's recordings keep theirs
+(`RESONANT_NARRATION_CACHE`), and is not synthesized again; the manifest says which clips were
+kept. A synthesized voice misreads some lines, and differently each time it speaks one: a kept
+clip is what makes a line that was checked the line the video carries. The bundled narrations
+hold no number with a zero right after the decimal point, which a synthesized voice was heard to
+drop: such a value is given as a percentage.
+
+**What a recording writes**, in `<folder>/<video id>-<UTC time>/`:
+- `<video id>.mp4` (H.264 picture, AAC sound) and `narration.srt`;
+- `run-manifest.json`: the steps with their narration as spoken, the voice, the demonstration's
+  run (values, criteria, settings), the video with its SHA-256 and its check;
+- `package/thumbnail.png`, and the demonstration's own run (`demo-run/`).
+
+The video is checked with ffprobe against what was asked for: codec, size, rate, length, frame
+count, and the sound's length against the picture's. A recording succeeds only when the
+demonstration passed its acceptance criteria, the narration is the recorded run's, and the video
+passed its check; the command then prints `video checked: ...` and exits 0.
+
+The video's id is `lumaforge-<letter>-<demonstration>` and its name `LumaForge <letter>. <title>`.
+`tools/demo/record_videos.py` records them with Resonant's (`--lumaforge <program>`) and lists
+them in the same index. `tools/demo/video_gallery.py` gives each a card in the gallery, written
+from its definition (the objective, the limitations), after Resonant's demonstrations.
+
+LumaForge does not link Resonant's application (RES-LUMA-002): the recorder is LumaForge's own,
+on the shared recording and narration planning of the core (`demo/Recording.h`,
+`demo/Narration.h`).
+
+*Verification:* `tests/lumaforge/test_lumaforge_presentation.cpp` (the format's rules; every
+bundled presentation reads; no typed number); `tests/lumaforge/test_lumaforge_demos.cpp` (every
+bundled presentation told from a real run of its demonstration; no number a voice misreads in
+the runs the videos are recorded with);
+`tests/lumaforge/test_lumaforge_recording_gui.cpp` (a recording from the window: frames, voice,
+video, check, manifest, a kept clip used again; a run that does not match its narration fails;
+the bar labels);
+`tests/lumaforge/test_lumaforge_launch.cpp` (the command line);
+`python/tests/test_record_videos.py`, `scripts/tests/test_video_gallery.py`;
+`docs/lumaforge/DEMO_STUDIO.md` ("The videos"), `docs/demos/DEMO_VIDEOS.md` ("LumaForge").
+

@@ -1,0 +1,30 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Hidden Message. A microstructured element that looks like noise, until a laser shines through it and writes a message on a screen. LumaForge designs the relief, and then tests it by an independent propagation."},
+  {"id": "how", "show": "explanation",
+   "narration": "The element is a computer-generated hologram. The algorithm carries the light back and forth between the element and the screen, keeping the message's brightness on the screen and a phase-only relief at the element, until the relief's own light draws the message."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: the text {parameter:text}, a laser at {parameter:wavelength|integer} nanometres, a lens of {parameter:focalLength|integer} millimetres, and a relief of {parameter:levels|integer} levels."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge designs the relief, then propagates the finished relief again, on its own, under the design condition and under two others."},
+  {"id": "target", "show": "view", "view": "target",
+   "narration": "The message asked for: the word, placed above the axis on the screen."},
+  {"id": "phase", "show": "view", "view": "phase",
+   "narration": "The element's phase. There is no message to be seen in it: the correlation of its pattern with the message is only {measurement:hidden|percent1} percent."},
+  {"id": "output", "show": "view", "view": "output", "thumbnail": true,
+   "narration": "The reconstruction, by independent propagation of the relief: the message appears. Its correlation with the message is {measurement:correlation|percent} percent, and {measurement:efficiency|percent} percent of the incident light reaches it."},
+  {"id": "wavelength", "show": "view", "view": "alternate-wavelength",
+   "narration": "The same relief lit at {parameter:alternateWavelength|integer} nanometres instead. The message shrinks with the wavelength, to {measurement:scale|percent1} percent of its size, and the wrong phase depth leaves a spot of light on the axis."},
+  {"id": "angle", "show": "view", "view": "alternate-angle",
+   "narration": "And lit {parameter:alternateAngle} degrees off the axis: the message moves with the light, by {measurement:shift|fixed2} millimetres."},
+  {"id": "energy", "show": "view", "view": "energy",
+   "narration": "Where the light went: most of it into the message, the rest elsewhere on the screen or beyond its window. Every bit of it is accounted for."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. The message appears, more than half the light reaches it, it scales with the wavelength and moves with the angle as theory says, and the element itself does not show it. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run. The message shows only in coherent light, under these conditions. It is a simulation: no element has been made or measured."}
+ ]
+}

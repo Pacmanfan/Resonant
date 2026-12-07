@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <gtest/gtest.h>
@@ -104,6 +105,48 @@ TEST(LumaForgeLaunch, TheDemoStudioRunsWithoutAWindow)
     ASSERT_TRUE(refused.finished);
     EXPECT_EQ(refused.exitCode, 2) << "a demonstration with a parameter outside its choices is not computed";
     EXPECT_TRUE(refused.err.contains(QStringLiteral("NOT COMPUTED"))) << refused.err.toStdString();
+}
+
+// REQ-CHAT-20261207-003, RES-LUMA-040: `lumaforge --record-demo` records a demonstration as a video
+// of the Demo Studio window, at the recording profile's size whatever the display's.
+TEST(LumaForgeLaunch, ADemonstrationIsRecordedFromTheCommandLine)
+{
+    ASSERT_FALSE(executable().isEmpty());
+    QTemporaryDir home;
+    QTemporaryDir output;
+    // What cannot be recorded: said, with the exit code of a wrong command (2) or of a failure (1).
+    LaunchResult r = run({QStringLiteral("--record-demo"), QStringLiteral("A")}, home);
+    ASSERT_TRUE(r.finished);
+    EXPECT_EQ(r.exitCode, 2) << r.err.toStdString();
+    EXPECT_TRUE(r.err.contains(QStringLiteral("--demo-output"))) << r.err.toStdString();
+    r = run({QStringLiteral("--record-demo"), QStringLiteral("A"), QStringLiteral("--demo-output"), output.path(), QStringLiteral("--demo-voice"),
+             QStringLiteral("loud")},
+            home);
+    ASSERT_TRUE(r.finished);
+    EXPECT_EQ(r.exitCode, 2) << r.err.toStdString();
+    r = run({QStringLiteral("--record-demo"), QStringLiteral("Z"), QStringLiteral("--demo-output"), output.path()}, home);
+    ASSERT_TRUE(r.finished);
+    EXPECT_EQ(r.exitCode, 1) << r.err.toStdString();
+    EXPECT_TRUE(r.err.contains(QStringLiteral("LUMAFORGE RECORDING FAILED: there is no demonstration 'Z'"))) << r.err.toStdString();
+    EXPECT_TRUE(QDir(output.path()).isEmpty());
+
+    if (QStandardPaths::findExecutable(QStringLiteral("ffmpeg")).isEmpty() || QStandardPaths::findExecutable(QStringLiteral("ffprobe")).isEmpty())
+        GTEST_SKIP() << "ffmpeg and ffprobe are needed to make and to check a video";
+    // The preview profile, no voice: the picture has the profile's size and rate, and the check is printed.
+    r = run({QStringLiteral("--record-demo"), QStringLiteral("rainbow-signature"), QStringLiteral("--demo-output"), output.path(),
+             QStringLiteral("--recording-profile"), QStringLiteral("preview"), QStringLiteral("--demo-voice"), QStringLiteral("off")},
+            home);
+    ASSERT_TRUE(r.finished) << "the recording did not finish in 120 s";
+    EXPECT_EQ(r.exitCode, 0) << r.out.toStdString() << r.err.toStdString();
+    EXPECT_TRUE(r.out.contains(QStringLiteral("video checked: h264 1280 x 720, 15 fps, "))) << r.out.toStdString();
+    EXPECT_TRUE(r.out.contains(QStringLiteral("sound none"))) << r.out.toStdString();
+    const QStringList runs = QDir(output.path()).entryList({QStringLiteral("lumaforge-a-rainbow-signature-*")}, QDir::Dirs);
+    ASSERT_EQ(runs.size(), 1);
+    const QDir folder(QDir(output.path()).filePath(runs.first()));
+    EXPECT_TRUE(folder.exists(QStringLiteral("lumaforge-a-rainbow-signature.mp4")));
+    EXPECT_TRUE(folder.exists(QStringLiteral("run-manifest.json")));
+    EXPECT_TRUE(folder.exists(QStringLiteral("narration.srt")));
+    EXPECT_TRUE(folder.exists(QStringLiteral("package/thumbnail.png")));
 }
 
 TEST(LumaForgeLaunch, TheExecutableDoesNotContainTheResonantApplication)

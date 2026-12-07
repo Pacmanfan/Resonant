@@ -481,7 +481,7 @@ void DemoStudioWindow::showRun()
         auto* view = new DemoViewWidget;
         view->setView(v);
         layout->addWidget(view, 1);
-        auto* caption = new QLabel(tr("%1. Scale: %2.").arg(QString::fromStdString(v.method), QString::fromStdString(v.normalization)));
+        auto* caption = new QLabel(DemoViewWidget::caption(v));
         caption->setWordWrap(true);
         setLumaRole(caption, "caption");
         layout->addWidget(caption);

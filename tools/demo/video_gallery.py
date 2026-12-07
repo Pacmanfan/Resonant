@@ -2,7 +2,9 @@
 
 Writes dist/demo-videos/index.html: a page that plays every recorded demonstration video
 (from dist/demo-videos/index.json, which tools/demo/record_videos.py writes), with its
-description from demos/profiles/<id>.json, its thumbnail and its subtitles.
+description from demos/profiles/<id>.json, its thumbnail and its subtitles. A LumaForge
+Demo Studio demonstration (lumaforge-<letter>-<id>; REQ-CHAT-20261207-003, RES-LUMA-040) has
+no profile: its card is written from examples/lumaforge-demos/<id>/demo.json.
 
 usage: python3 tools/demo/video_gallery.py <repository> <dist/demo-videos> [--voice <text>]
        python3 tools/demo/video_gallery.py <repository> <dist/demo-videos> --site <folder> --video-base <url> --repo-url <url>
@@ -30,23 +32,40 @@ index = json.loads((out_dir / "index.json").read_text())["videos"]
 
 
 def place(v):
-    """A to W first, then the Sculpting Light flagship, then Optics A to H (REQ-CHAT-20261206-009)."""
+    """A to W first, then the Sculpting Light flagship, then Optics A to H (REQ-CHAT-20261206-009),
+    then LumaForge A to I (REQ-CHAT-20261207-003)."""
     name = v["name"]
-    return (2 if name.startswith("Optics ") else 1 if ". " not in name else 0, name)
+    return (3 if name.startswith("LumaForge ") else 2 if name.startswith("Optics ") else 1 if ". " not in name else 0, name)
 
 
 index.sort(key=place)
 
 
 def badge(name):
-    """The card's badge and title: "K" for "K. Architected Matter", "OA" for "Optics A. ...", and the initials of
-    the part before the colon for a demonstration named in full ("SL", "Sculpting Light: Eight ...")."""
+    """The card's badge and title: "K" for "K. Architected Matter", "OA" for "Optics A. ...", "LA" for
+    "LumaForge A. ...", and the initials of the part before the colon for a demonstration named in full
+    ("SL", "Sculpting Light: Eight ...")."""
     head, dot, title = name.partition(". ")
     if not dot:
         return "".join(w[0] for w in name.split(":")[0].split()).upper(), name
-    if head.startswith("Optics "):
-        return "O" + head[len("Optics "):], title
+    for family in ("Optics ", "LumaForge "):
+        if head.startswith(family):
+            return family[0] + head[len(family):], title
     return head, title
+
+
+def definition(v):
+    """What the page says about a demonstration, and the file that defines it (from the repository's
+    root): a Resonant demonstration's profile, or a LumaForge Demo Studio demonstration's definition
+    (its objective as the description, its stated limitations)."""
+    profile = repo / "demos" / "profiles" / f"{v['id']}.json"
+    luma = re.fullmatch(r"lumaforge-[a-z]-(.+)", v["id"])
+    if profile.is_file() or not luma:
+        return json.loads(profile.read_text()), f"demos/profiles/{v['id']}.json"
+    file = f"examples/lumaforge-demos/{luma.group(1)}/demo.json"
+    demo = json.loads((repo / file).read_text())
+    return {"domain": "diffractive", "description": demo.get("objective", ""), "objective": demo.get("explanation", ""),
+            "audience": "", "limitations": demo.get("limitations") or []}, file
 if site:
     for sub in ("thumbs", "subtitles"):
         (site / sub).mkdir(parents=True, exist_ok=True)
@@ -85,14 +104,14 @@ def length_words(s):
 DOMAINS = {
     "cross-domain": "Cross-domain", "acoustic": "Acoustics", "mechanical": "Mechanics",
     "electromagnetic": "Electromagnetics", "optimization": "Optimization", "experimental": "Experiment",
-    "automation": "Automation", "materials": "Materials", "optical": "Optics",
+    "automation": "Automation", "materials": "Materials", "optical": "Optics", "diffractive": "Diffractive optics",
 }
 
 cards = []
 domains = {}
 recorded = [v for v in index if v["status"] == "recorded"]
 for v in index:
-    profile = json.loads((repo / "demos" / "profiles" / f"{v['id']}.json").read_text())
+    profile, defined_in = definition(v)
     letter, title = badge(v["name"])
     domain = profile.get("domain", "")
     domains[domain] = domains.get(domain, 0) + 1
@@ -114,6 +133,9 @@ for v in index:
         video, poster, srt = f"{video_base}/{v['id']}.mp4", f"thumbs/{v['id']}.png", f"subtitles/{v['id']}.srt"
         track = f"subtitles/{v['id']}.vtt"
     limit_items = "".join(f"<li>{escape(x)}</li>" for x in limits)
+    # The package files a Resonant recording has; a LumaForge recording has its run's record instead.
+    packaged = (out_dir / pkg / "results.md").is_file()
+    audience = profile.get("audience", "")
     cards.append(f"""
 <article class="card" id="{escape(v['id'])}" data-domain="{escape(domain)}" data-search="{escape(search)}"
          data-video="{escape(video)}" data-poster="{escape(poster)}" data-track="{escape(track)}"
@@ -129,17 +151,18 @@ for v in index:
       {'<span class="chip warn" title="This demonstration is partial">Partial</span>' if partial else ''}</div>
     <h2><a href="{escape(video)}">{escape(title)}</a></h2>
     <p class="desc">{escape(profile.get('description', ''))}</p>
-    <p class="aud"><span>For</span> {escape(profile.get('audience', ''))}</p>
+    {f'<p class="aud"><span>For</span> {escape(audience)}</p>' if audience else ''}
     {f'<details><summary>Limits</summary><ul>{limit_items}</ul></details>' if limits else ''}
   </div>
   <footer>
     <a class="primary" href="{escape(video)}" data-play>Play</a>
     <a href="{escape(video)}" download>MP4 · {int(v['bytes']) / 1e6:.1f} MB</a>
     <a href="{escape(srt)}">Subtitles</a>
-    {'' if site else f'<a href="{escape(pkg)}/results.md">Results</a>'}
-    {'' if site else f'<a href="{escape(pkg)}/presenter-notes.md">Notes</a>'}
-    {'' if site else f'<a href="{escape(pkg)}/REPRODUCE.md">Reproduce</a>'}
-    {f'<a href="{repo_url}/blob/master/demos/profiles/{escape(v["id"])}.json">Definition</a>' if site and repo_url else ''}
+    {f'<a href="{escape(pkg)}/results.md">Results</a>' if packaged and not site else ''}
+    {f'<a href="{escape(pkg)}/presenter-notes.md">Notes</a>' if packaged and not site else ''}
+    {f'<a href="{escape(pkg)}/REPRODUCE.md">Reproduce</a>' if packaged and not site else ''}
+    {'' if packaged or site else f'<a href="{escape(run)}/run-manifest.json">Run record</a>'}
+    {f'<a href="{repo_url}/blob/master/{escape(defined_in)}">Definition</a>' if site and repo_url else ''}
     <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">{recorded_at} UTC · <code>{commit_at(run)}</code> · <code>{v['sha256'][:12]}</code></span>
   </footer>
 </article>""")
@@ -150,6 +173,9 @@ filters = '<button type="button" class="f on" data-f="">All <b>{}</b></button>'.
     f'<button type="button" class="f" data-f="{escape(d)}">{escape(DOMAINS.get(d, d))} <b>{n}</b></button>'
     for d, n in sorted(domains.items(), key=lambda x: -x[1]))
 generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+lumaforge = (" The LumaForge demonstrations (computational optical design, diffractive engineering and microfabrication)"
+             " are recorded by LumaForge from its Demo Studio: each one computes its result in the recording and checks it"
+             " against an independent reference.") if "diffractive" in domains else ""
 
 page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -244,7 +270,7 @@ dialog .nav button {{ border: 1px solid var(--line); background: var(--panel); c
 <header class="top">
   <h1>Resonant demonstration videos</h1>
   <p class="lede">Every bundled demonstration, recorded as a narrated video by the application's own recorder.
-  Each one opens a real project, runs its calculations in the recording and says what it shows. Select a picture to play it here,
+  Each one opens a real project, runs its calculations in the recording and says what it shows.{lumaforge} Select a picture to play it here,
   or {'download the MP4 and its subtitles' if site else 'open the MP4 and its package files'}.</p>
   <ul class="stats">
     <li><b>{len(recorded)} of {len(index)}</b>demonstrations recorded</li>

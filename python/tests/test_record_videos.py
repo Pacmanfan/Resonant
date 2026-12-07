@@ -1,5 +1,6 @@
 """tools/demo/record_videos.py: every demonstration recorded, the application's check required, an index
-written (REQ-CHAT-20261205-002, RES-DEMO-020)."""
+written (REQ-CHAT-20261205-002, RES-DEMO-020). LumaForge's Demo Studio demonstrations are in the
+catalog too and are recorded by LumaForge (REQ-CHAT-20261207-003, RES-LUMA-040)."""
 import importlib.util
 import json
 import os
@@ -43,16 +44,131 @@ manifest("completed", {"file": demo + ".mp4", "validated": {"ok": True, "by": "f
 print("video checked: h264 1920 x 1080, 30 fps, 49.60 s, sound aac")
 '''
 
+# A stand-in for LumaForge: what `lumaforge --record-demo` writes and prints (the run folder named by
+# the video's id, the manifest with the check, "video checked: ..."), or its failure line.
+FAKE_LUMAFORGE = r'''#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+demo = args[args.index("--record-demo") + 1]
+out = args[args.index("--demo-output") + 1]
+assert args[args.index("--demo-voice") + 1] == "auto", args
+profile = args[args.index("--recording-profile") + 1]
+video = {"rainbow-signature": "lumaforge-a-rainbow-signature", "flat-lens": "lumaforge-c-flat-lens"}[demo]
+run = os.path.join(out, video + "-20261207T000000Z")
+os.makedirs(os.path.join(run, "frames"), exist_ok=True)
+os.makedirs(os.path.join(run, "package"), exist_ok=True)
+open(os.path.join(run, "frames", "f-000000.png"), "wb").write(b"frame")
+print("run folder: " + run)
+if demo in os.environ.get("LUMAFORGE_FAKE_FAIL", "").split(","):
+    json.dump({"status": "failed", "finishedUtc": "2026-12-07T00:01:00Z", "video": {"status": "not written"},
+               "message": "the recorded run does not match its narration at step 'checks'"},
+              open(os.path.join(run, "run-manifest.json"), "w"))
+    print("LUMAFORGE RECORDING FAILED: the recorded run does not match its narration at step 'checks'")
+    sys.exit(1)
+open(os.path.join(run, video + ".mp4"), "wb").write(b"video of " + video.encode())
+json.dump({"status": "completed", "finishedUtc": "2026-12-07T00:02:00Z", "applicationVersion": "0.1.0", "recordingProfile": profile,
+           "video": {"file": video + ".mp4", "validated": {"ok": True, "by": "ffprobe", "codec": "h264", "size": [1920, 1080],
+                                                           "fps": 30.0, "seconds": 121.5, "audio": "aac"}}},
+          open(os.path.join(run, "run-manifest.json"), "w"))
+print("video: " + os.path.join(run, video + ".mp4"))
+print("video checked: h264 1920 x 1080, 30 fps, 121.50 s, sound aac")
+'''
+
 
 class RecordVideos(unittest.TestCase):
     def test_the_catalog_is_every_bundled_demonstration(self):
         demos = rv.catalog()
         ids = [d["id"] for d in demos]
-        self.assertEqual(len(ids), len(list((ROOT / "demos" / "profiles").glob("*.json"))))
+        luma = rv.lumaforge_catalog()
+        self.assertEqual(len(ids), len(list((ROOT / "demos" / "profiles").glob("*.json"))) + len(luma))
         self.assertGreaterEqual(len(ids), 23)
         self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(ids), len(set(ids)))
         self.assertIn("demo-i-electric-bell", ids)
         self.assertTrue(all(d["name"] for d in demos))
+        # Resonant's alone, as before, when no LumaForge folder is given.
+        self.assertEqual(len(rv.catalog(lumaforge=None)), len(ids) - len(luma))
+
+    def test_lumaforges_demonstrations_follow_resonants_under_the_ids_lumaforge_gives_its_videos(self):
+        luma = rv.lumaforge_catalog()
+        listed = json.loads((ROOT / "examples" / "lumaforge-demos" / "catalog.json").read_text(encoding="utf-8"))["demos"]
+        self.assertEqual([d["demo"] for d in luma], [d["id"] for d in listed])
+        self.assertEqual(len(luma), 9)
+        self.assertEqual(luma[0], {"id": "lumaforge-a-rainbow-signature", "name": "LumaForge A. Rainbow Signature",
+                                   "application": "lumaforge", "demo": "rainbow-signature"})
+        self.assertEqual(luma[-1]["id"], "lumaforge-i-structural-color")
+        self.assertEqual(luma[6]["name"], "LumaForge G. Two Images, One Surface")
+        self.assertEqual(rv.catalog()[-len(luma):], luma)
+        # Every one of them has the presentation its video is told from.
+        for d in luma:
+            self.assertTrue((ROOT / "examples" / "lumaforge-demos" / d["demo"] / "presentation.json").is_file(), d["demo"])
+        with tempfile.TemporaryDirectory(prefix="record videos ") as tmp:
+            self.assertEqual(rv.lumaforge_catalog(Path(tmp)), [])  # a checkout without LumaForge
+
+    def test_a_lumaforge_demonstration_is_recorded_by_lumaforge(self):
+        luma = rv.lumaforge_catalog()[0]
+        cmd = rv.command_for("/x/lumaforge", luma, Path("/out"), "standard", 311, nice=10)
+        self.assertEqual(cmd[:3], ["xvfb-run", "-n", "311"])
+        self.assertEqual(cmd[5:9], ["nice", "-n", "10", "/x/lumaforge"])
+        for part in (["--record-demo", "rainbow-signature"], ["--recording-profile", "standard"], ["--demo-voice", "auto"],
+                     ["--demo-output", "/out/runs"]):
+            i = cmd.index(part[0])
+            self.assertEqual(cmd[i:i + 2], part)
+        self.assertNotIn("--run-demo", cmd)
+        # A Resonant demonstration keeps its command.
+        resonant = {"id": "demo-c-passive-focusing", "name": "C. Passive acoustic focusing"}
+        self.assertEqual(rv.command_for("/x/resonant", resonant, Path("/out"), "preview", None),
+                         rv.command("/x/resonant", "demo-c-passive-focusing", Path("/out"), "preview", None))
+        failed = rv.outcome("run folder: /out/runs/x\nLUMAFORGE RECORDING FAILED: ffmpeg was not found\n")
+        self.assertEqual(failed["status"], "failed")
+        self.assertIn("ffmpeg was not found", failed["reason"])
+
+    def test_a_run_records_lumaforges_with_lumaforge_and_indexes_them_with_the_others(self):
+        with tempfile.TemporaryDirectory(prefix="record videos ") as tmp:
+            fake, luma = Path(tmp) / "resonant", Path(tmp) / "lumaforge"
+            fake.write_text(FAKE)
+            luma.write_text(FAKE_LUMAFORGE)
+            for f in (fake, luma):
+                f.chmod(f.stat().st_mode | stat.S_IXUSR)
+            out = Path(tmp) / "videos"
+            only = "demo-c-passive-focusing,lumaforge-a-rainbow-signature,lumaforge-c-flat-lens"
+            env = dict(os.environ, LUMAFORGE_FAKE_FAIL="flat-lens")
+            r = subprocess.run([sys.executable, str(TOOL), "--resonant", str(fake), "--lumaforge", str(luma), "--output", str(out),
+                                "--only", only, "--display", "current", "--nice", "0"], capture_output=True, text=True, env=env, timeout=120)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)  # one failed
+            rows = {row["id"]: row for row in json.loads((out / "index.json").read_text())["videos"]}
+            self.assertEqual(len(rows), len(rv.catalog()))
+            a = rows["lumaforge-a-rainbow-signature"]
+            self.assertEqual(a["status"], "recorded")
+            self.assertEqual(a["name"], "LumaForge A. Rainbow Signature")
+            self.assertEqual(a["seconds"], 121.5)
+            self.assertEqual(a["video"], a["run"] + "/lumaforge-a-rainbow-signature.mp4")
+            self.assertEqual(a["sha256"], rv.sha256(out / a["video"]))
+            self.assertFalse((out / a["run"] / "frames").exists(), "the frames of a checked recording are removed")
+            c = rows["lumaforge-c-flat-lens"]
+            self.assertEqual(c["status"], "failed")
+            self.assertIn("does not match its narration", c["reason"])
+            self.assertEqual(rows["demo-c-passive-focusing"]["status"], "recorded")
+            self.assertEqual(rows["lumaforge-i-structural-color"]["status"], "not recorded")
+            self.assertIn("| LumaForge A. Rainbow Signature | recorded | 121.5 s |", (out / "INDEX.md").read_text())
+            # The index again from the run folders alone gives the same rows.
+            (out / "index.json").unlink()
+            r = subprocess.run([sys.executable, str(TOOL), "--reindex", "--output", str(out)], capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            again = {row["id"]: row for row in json.loads((out / "index.json").read_text())["videos"]}
+            self.assertEqual(again["lumaforge-a-rainbow-signature"]["sha256"], a["sha256"])
+            self.assertEqual(again["lumaforge-a-rainbow-signature"]["profile"], "standard")
+            self.assertEqual(again["lumaforge-c-flat-lens"]["status"], "failed")
+            self.assertIn("does not match its narration", again["lumaforge-c-flat-lens"]["reason"])
+            # Only the application a run needs has to be built.
+            r = subprocess.run([sys.executable, str(TOOL), "--resonant", "/no/such/resonant", "--lumaforge", str(luma), "--output", str(out),
+                                "--only", "lumaforge-a-rainbow-signature", "--display", "current", "--nice", "0"],
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = subprocess.run([sys.executable, str(TOOL), "--lumaforge", "/no/such/lumaforge", "--only", "lumaforge-a-rainbow-signature",
+                                "--display", "current"], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("/no/such/lumaforge is not a built application", r.stderr)
 
     def test_displays_another_server_holds_are_skipped(self):
         held = {300, 301, 303}

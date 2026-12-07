@@ -1,0 +1,28 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Vortex Beam. A spiral phase plate gives a laser beam a phase that winds around its axis. LumaForge propagates the beam to a focus, and reads the winding off the computed light."},
+  {"id": "how", "show": "explanation",
+   "narration": "The plate's thickness climbs steadily around its centre, so the light leaves with a wavefront that turns like a helix. On the axis, the light from opposite sides arrives out of step and cancels. The beam keeps a dark core, and in the focal plane of a lens it becomes a bright ring."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: a topological charge of {parameter:charge|integer}, built as a staircase of {parameter:levels|integer} levels, for a laser at {parameter:wavelength|integer} nanometres and a lens of {parameter:focalLength|integer} millimetres."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge passes a Gaussian beam through the plate and propagates it to the focal plane of the lens."},
+  {"id": "phase", "show": "view", "view": "phase",
+   "narration": "The plate's phase. It climbs around the centre in steps, once for every unit of charge."},
+  {"id": "ring", "show": "view", "view": "focal-plane", "thumbnail": true,
+   "narration": "The focal plane: a bright ring around a dark core. The ring's radius is {measurement:ring|integer} micrometres, against {value:ringReference|integer} from an independent calculation."},
+  {"id": "focal-phase", "show": "view", "view": "focal-phase",
+   "narration": "The phase of the computed light in the focal plane. Follow it around the dark core: it winds {measurement:charge|integer} times, the charge the plate was designed for."},
+  {"id": "winding", "show": "view", "view": "winding",
+   "narration": "The same phase read around the bright ring and unwrapped: a straight ramp, {measurement:winding|fixed1} turns in all."},
+  {"id": "spectrum", "show": "view", "view": "azimuthal-spectrum",
+   "narration": "Where the light's charge goes. {measurement:purity|percent} percent of the light carries the designed charge, and the staircase sends the rest into other charges."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. The phase winds the designed number of times, the core is dark, and the ring lies where theory puts it, with the profile theory gives it. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run: a thin plate in scalar wave optics, and an ideal lens. It is a simulation: no plate has been made or measured."}
+ ]
+}

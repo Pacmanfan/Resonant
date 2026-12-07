@@ -1,0 +1,26 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Flat Lens. A Fresnel zone plate is a flat pattern of rings that focuses light as a lens does. LumaForge propagates the light behind the plate and finds where it comes to a focus."},
+  {"id": "how", "show": "explanation",
+   "narration": "A lens focuses because every path from it to the focus takes the same time. A zone plate keeps only that idea. It is divided into rings where the path grows by half a wave, and every other ring is delayed, so that the light from all the rings arrives at the focus in step."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: a plate of {parameter:zones|integer} zones, designed for a focal length of {parameter:focalLength|integer} millimetres at {parameter:wavelength|integer} nanometres."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge propagates the transmitted field along the axis and through the focal region. This calculation takes some seconds, and it is shown for as long as it takes."},
+  {"id": "structure", "show": "view", "view": "structure",
+   "narration": "The plate's phase: rings that grow narrower towards the edge. The outermost one, {measurement:outermost-zone|fixed1} micrometres wide, is the finest feature a maker would have to produce."},
+  {"id": "axial", "show": "view", "view": "axial",
+   "narration": "The irradiance along the axis. The tall peak is the focus, {value:focalLength|fixed1} millimetres from the plate. The smaller peaks nearer the plate are real too: a binary plate is a lens of several orders at once."},
+  {"id": "focus", "show": "view", "view": "focus",
+   "narration": "The focal plane: one small, bright spot. Its first dark ring lies {value:spotRadius|fixed1} micrometres from the centre, against {value:airyRadius|fixed1} for a perfect lens of the same aperture."},
+  {"id": "region", "show": "view", "view": "focal-region", "thumbnail": true,
+   "narration": "And a slice through the focal region, on a logarithmic scale: the light converges to the focus and spreads out again behind it."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. The brightest point on the axis lies at the design focal length, and the focal spot has the size of the Airy pattern. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run: scalar wave optics of a thin plate, lit by one wavelength. It is a simulation: no plate has been made or measured."}
+ ]
+}

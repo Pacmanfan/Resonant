@@ -291,3 +291,72 @@ lumaforge --run-demo all
 folder (default `lumaforge-demo-runs/<id>`), and exits with 0 when every run passed, 1 when one
 failed and 2 when one could not be computed. Through automation, `demos.list` lists the
 demonstrations and `demos.run` computes one ([Automation](API.md)).
+
+## The videos
+
+Each demonstration is also a narrated video (RES-LUMA-040, ADR-000339). The nine are published
+with Resonant's: the gallery at <https://pacmanfan.github.io/Resonant/> plays them, and
+[`docs/demos/DEMO_VIDEOS.md`](../demos/DEMO_VIDEOS.md) lists them.
+
+LumaForge records a video itself:
+
+```sh
+lumaforge --record-demo flat-lens --demo-output videos
+lumaforge --record-demo C --demo-output videos --recording-profile preview --demo-voice off
+```
+
+`--record-demo` takes a demonstration's id or letter. It needs `ffmpeg` and `ffprobe`, and a
+display (a virtual one will do: `xvfb-run -a lumaforge --record-demo ...`). It prints the run
+folder, what voice spoke, the video's file and `video checked: h264 1920 x 1080, 30 fps, ... s,
+sound aac`; it exits with 0 when the video was written and checked, 1 when the recording failed
+(`LUMAFORGE RECORDING FAILED: <why>`) and 2 for a bad command line.
+
+**What the video shows.** The Demo Studio window itself, on a stage of the video's size, with the
+narration under it. The recorder chooses the demonstration, presses **Run the demonstration**
+and scrolls to each part in turn, with a frame around the part being described. It adds a title
+card and that frame; everything else is the window, and the calculation in the video is the one
+whose results the video then shows. The calculation is shown for as long as it takes.
+
+**What is said.** Each demonstration has a `presentation.json` beside its `demo.json`: the steps
+of its video (the title, **How it works**, the settings, the run, views, the acceptance criteria,
+the model and limitations) and one narration line for each. No number in a line is typed. A line
+holds placeholders (`{measurement:efficiency|percent}`, `{value:focalLength|fixed1}`,
+`{parameter:wavelength|integer}`, `{criteria}`), which are filled from the run, and a step before
+the run may only name settings. LumaForge refuses a presentation that types a digit or states a
+result before the run.
+
+The voice has to exist before the recording starts. So the demonstration is calculated once
+beforehand, with the window's settings, and the lines are filled from that calculation. The run
+in the video is then compared with it: if any line would read differently, the recording fails
+and names the step, and no video is written.
+
+**The voice.** `--demo-voice auto` (the default) speaks each line with the configured voice
+command (`RESONANT_NARRATION_COMMAND`, named by `RESONANT_NARRATION_ENGINE`, as for Resonant's
+recordings), or with `espeak-ng` when none is configured; without either, or with `off`, the
+video has no sound and the narration is shown only. The run manifest says which voice spoke each
+step. It is generated speech in every case.
+
+A line the voice command has spoken is kept (in `RESONANT_NARRATION_CACHE`, or LumaForge's cache
+folder; one clip per engine and line) and used again by the next recording that says the same
+line, so a recording made again sounds the same and only new or changed lines are synthesized
+(the manifest marks the kept clips; a clip's file name is the SHA-256 of the engine's name, a
+line break and the line). A synthesized voice can misread a line, and the neural voice speaks a
+line differently each time: check the kept clips (the videos' were transcribed and compared with
+their lines), put a better take of a misread line in the clip's place, and reword a line that no
+take gets right. A number with a zero right after the decimal point is avoided in the narrations
+(a voice was heard to say "0.7" for "0.07"): such a value is written as a percentage.
+
+**What a recording writes**, in `<output>/lumaforge-<letter>-<id>-<UTC time>/`:
+
+| File | Content |
+|---|---|
+| `lumaforge-<letter>-<id>.mp4` | the video (`standard`: H.264 1920 x 1080 at 30 frames a second, AAC sound) |
+| `narration.srt` | the narration as subtitles on the video's clock |
+| `run-manifest.json` | each step with its line as spoken, its start and its voice; the run's settings, values and criteria; the video with its check (`video.validated`) and SHA-256 |
+| `demo-run/` | the run that was recorded, as **Export the run...** writes it |
+| `package/thumbnail.png` | the still picture: a computed view of the run |
+| `narration/`, `frames/` | the speech clips and the captured pictures |
+
+`tools/demo/record_videos.py` records the nine with Resonant's demonstrations
+(`--lumaforge <application>`, ids `lumaforge-a-rainbow-signature` to
+`lumaforge-i-structural-color`) and lists them in the same index.

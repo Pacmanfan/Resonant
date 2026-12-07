@@ -10,6 +10,10 @@ run manifest. The frames are removed once the application has checked the video 
         --output dist/demo-videos [--jobs 3] [--only demo-a-overview,demo-i-electric-bell] \\
         [--profile standard] [--keep-frames] [--plan]
 
+The catalog is Resonant's demonstrations (demos/profiles) followed by LumaForge's Demo Studio
+demonstrations (examples/lumaforge-demos; REQ-CHAT-20261207-003, RES-LUMA-040), which LumaForge
+records itself (--lumaforge <application>, `lumaforge --record-demo`): ids lumaforge-<letter>-<id>.
+
 A demonstration counts as recorded only when its run log has the application's own check of the
 video ("video checked: ..."); anything else is listed as failed with the log's last error. The
 index (index.json and INDEX.md) lists every demonstration of the catalog: recorded, failed, or
@@ -35,17 +39,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ROOT / "demos" / "profiles"
+LUMAFORGE_DEMOS = ROOT / "examples" / "lumaforge-demos"
 CHECKED = re.compile(r"^video checked: (.*)$", re.MULTILINE)
 DURATION = re.compile(r"([0-9.]+) s\b")
 
 
-def catalog(profiles: Path = PROFILES) -> list[dict]:
-    """The bundled demonstrations, in the catalog's order: id and name."""
+def lumaforge_catalog(demos: Path = LUMAFORGE_DEMOS) -> list[dict]:
+    """LumaForge's Demo Studio demonstrations, in their catalogue's order. A video's id and name are
+    the ones LumaForge gives it (demoVideoId, demoVideoName): "lumaforge-a-rainbow-signature",
+    "LumaForge A. Rainbow Signature"; `demo` is the id LumaForge records it by."""
+    listing = demos / "catalog.json"
+    if not listing.is_file():
+        return []
+    out = []
+    for entry in json.loads(listing.read_text(encoding="utf-8")).get("demos", []):
+        d = json.loads((demos / entry["id"] / "demo.json").read_text(encoding="utf-8"))
+        out.append({"id": f"lumaforge-{d['letter'].lower()}-{d['id']}", "name": f"LumaForge {d['letter']}. {d['title']}",
+                    "application": "lumaforge", "demo": d["id"]})
+    return out
+
+
+def catalog(profiles: Path = PROFILES, lumaforge: Path | None = LUMAFORGE_DEMOS) -> list[dict]:
+    """The bundled demonstrations, in the catalog's order: id and name. Resonant's first, then
+    LumaForge's (each of those with the application that records it)."""
     out = []
     for f in sorted(profiles.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         out.append({"id": d["id"], "name": d["name"]})
-    return out
+    return out + (lumaforge_catalog(lumaforge) if lumaforge is not None else [])
 
 
 def display_taken(n: int) -> bool:
@@ -79,6 +100,25 @@ def command(resonant: str, demo: str, output: Path, profile: str, display: int |
     return ["xvfb-run", "-n", str(display), "-s", "-screen 0 1920x1200x24", *run]
 
 
+def lumaforge_command(lumaforge: str, demo: str, output: Path, profile: str, display: int | None, nice: int = 0) -> list[str]:
+    """The command that records one LumaForge demonstration (`demo` is its Demo Studio id). The voice
+    is the configured one, as for Resonant's recordings (RESONANT_NARRATION_COMMAND)."""
+    run = [lumaforge, "--record-demo", demo, "--recording-profile", profile, "--demo-voice", "auto",
+           "--demo-output", str(output / "runs")]
+    if nice:
+        run = ["nice", "-n", str(nice), *run]
+    if display is None:
+        return run
+    return ["xvfb-run", "-n", str(display), "-s", "-screen 0 1920x1200x24", *run]
+
+
+def command_for(application: str, demo: dict, output: Path, profile: str, display: int | None, nice: int = 0) -> list[str]:
+    """The recording command of a catalog entry, by the application that records it."""
+    if demo.get("application") == "lumaforge":
+        return lumaforge_command(application, demo["demo"], output, profile, display, nice)
+    return command(application, demo["id"], output, profile, display, nice)
+
+
 def outcome(log: str) -> dict:
     """What a run's log says: recorded (with the application's check of the video) or failed (and why)."""
     checked = CHECKED.findall(log)
@@ -86,7 +126,8 @@ def outcome(log: str) -> dict:
         line = checked[-1].strip()
         seconds = DURATION.search(line)
         return {"status": "recorded", "check": line, "seconds": float(seconds.group(1)) if seconds else None}
-    reasons = [l for l in log.splitlines() if l.startswith(("demo: failed", "video: not written")) or "[error]" in l]
+    reasons = [l for l in log.splitlines()
+               if l.startswith(("demo: failed", "video: not written", "LUMAFORGE RECORDING FAILED")) or "[error]" in l]
     return {"status": "failed", "reason": reasons[-1].strip() if reasons else "no video was checked (see the log)"}
 
 
@@ -104,12 +145,14 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def record(resonant: str, demo: dict, output: Path, profile: str, display: int | None, keep_frames: bool, nice: int = 0) -> dict:
+def record(application: str, demo: dict, output: Path, profile: str, display: int | None, keep_frames: bool, nice: int = 0) -> dict:
+    """Records one demonstration with the application that records it (Resonant, or LumaForge for a
+    Demo Studio demonstration) and returns its row of the index."""
     logs = output / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     started = time.time()
     with open(logs / f"{demo['id']}.log", "w", encoding="utf-8") as log:
-        rc = subprocess.run(command(resonant, demo["id"], output, profile, display, nice), stdout=log, stderr=subprocess.STDOUT,
+        rc = subprocess.run(command_for(application, demo, output, profile, display, nice), stdout=log, stderr=subprocess.STDOUT,
                             cwd=ROOT).returncode
     text = (logs / f"{demo['id']}.log").read_text(encoding="utf-8", errors="replace")
     row = {"id": demo["id"], "name": demo["name"], "profile": profile, "exitCode": rc,
@@ -180,6 +223,8 @@ def write_index(output: Path, rows: dict[str, dict], demos: list[dict]) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--resonant", default=str(ROOT / "build" / "debug" / "src" / "main" / "resonant"))
+    ap.add_argument("--lumaforge", default=str(ROOT / "build" / "debug" / "src" / "lumaforge" / "main" / "lumaforge"),
+                    help="the LumaForge application, which records the lumaforge-* demonstrations")
     ap.add_argument("--output", default=str(ROOT / "dist" / "demo-videos"))
     ap.add_argument("--profile", default="standard", help="the recording profile (resonant --recording-profile list)")
     ap.add_argument("--jobs", type=int, default=3, help="demonstrations recorded at once")
@@ -208,13 +253,18 @@ def main(argv=None) -> int:
         return 0
     jobs = 1 if args.display == "current" else max(1, args.jobs)
     displays = [None] * jobs if args.display == "current" else free_displays(jobs)
+    def application(demo: dict) -> str:
+        return args.lumaforge if demo.get("application") == "lumaforge" else args.resonant
+
     if args.plan:
         for k, d in enumerate(wanted):
-            print(shlex.join(command(args.resonant, d["id"], output, args.profile, displays[k % jobs], args.nice)))
+            print(shlex.join(command_for(application(d), d, output, args.profile, displays[k % jobs], args.nice)))
         return 0
-    if not Path(args.resonant).is_file():
-        print(f"record_videos: {args.resonant} is not a built application", file=sys.stderr)
-        return 2
+    # Only the applications this run needs have to be built.
+    for needed in dict.fromkeys(application(d) for d in wanted):
+        if not Path(needed).is_file():
+            print(f"record_videos: {needed} is not a built application", file=sys.stderr)
+            return 2
     output.mkdir(parents=True, exist_ok=True)
     previous = {}
     if (output / "index.json").is_file():
@@ -235,7 +285,7 @@ def main(argv=None) -> int:
                 if display is not None:
                     in_use.add(display)
             try:
-                row = record(args.resonant, demo, output, args.profile, display, args.keep_frames, args.nice)
+                row = record(application(demo), demo, output, args.profile, display, args.keep_frames, args.nice)
             finally:
                 with lock:
                     in_use.discard(display)

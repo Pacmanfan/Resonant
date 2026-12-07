@@ -79,13 +79,23 @@ QSize DemoViewWidget::minimumSizeHint() const
     return {260, view_.kind == "colour" ? 120 : 220};
 }
 
+QString DemoViewWidget::caption(const DemoView& view)
+{
+    const QString method = QString::fromStdString(view.method);
+    if (view.normalization.empty())
+        return method.isEmpty() ? QString() : tr("%1.").arg(method);
+    return tr("%1. Scale: %2.").arg(method, QString::fromStdString(view.normalization));
+}
+
 void DemoViewWidget::setView(const DemoView& view)
 {
     view_ = view;
     image_ = render(view_);
     setAccessibleName(QString::fromStdString(view_.title));
-    setToolTip(QStringLiteral("%1\nComputed by: %2\nScale: %3")
-                   .arg(QString::fromStdString(view_.title), QString::fromStdString(view_.method), QString::fromStdString(view_.normalization)));
+    QString tip = QStringLiteral("%1\nComputed by: %2").arg(QString::fromStdString(view_.title), QString::fromStdString(view_.method));
+    if (!view_.normalization.empty())
+        tip += QStringLiteral("\nScale: %1").arg(QString::fromStdString(view_.normalization));
+    setToolTip(tip);
     message_.clear();
     updateGeometry();
     update();
@@ -138,6 +148,14 @@ QImage DemoViewWidget::render(const DemoView& v)
     return image;
 }
 
+int DemoViewWidget::barLabelLines(const QFontMetrics& metrics, const std::vector<std::string>& labels, double slot)
+{
+    for (const std::string& label : labels)
+        if (metrics.horizontalAdvance(QString::fromStdString(label)) > slot - 4.0)
+            return 2;
+    return 1;
+}
+
 void DemoViewWidget::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
@@ -154,7 +172,11 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     const bool colourBar = image && v.kind != "colour";
     const int left = fm.horizontalAdvance(QStringLiteral("−0.000")) + fm.height() + 10;
     const int right = colourBar ? fm.horizontalAdvance(QStringLiteral("1e-04")) + 34 : 14;
-    const int top = fm.height() + 10, bottom = 2 * fm.height() + 12;
+    // A bar chart's labels take a second line when they do not fit under their bars.
+    const int labelLines = v.kind == "bars" && !v.values.empty()
+                               ? barLabelLines(fm, v.labels, std::max(40, width() - left - right) / static_cast<double>(v.values.size()))
+                               : 1;
+    const int top = fm.height() + 10, bottom = (1 + labelLines) * fm.height() + 12;
     QRectF plot(left, top, std::max(40, width() - left - right), std::max(30, height() - top - bottom));
 
     // The title.
@@ -238,8 +260,11 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
                 p.drawLine(QPointF(x + 0.1 * slot, py(v.reference[i])), QPointF(x + 0.9 * slot, py(v.reference[i])));
             }
             if (i < v.labels.size()) {
+                // On two lines the labels alternate, and each may be as wide as two bars.
+                const double line = labelLines > 1 ? static_cast<double>(i % 2) * fm.height() : 0.0;
+                const double reach = labelLines > 1 ? 0.5 * slot : 0.0;
                 p.setPen(palette().color(QPalette::Text));
-                p.drawText(QRectF(x, plot.bottom() + 2, slot, fm.height() + 2), Qt::AlignHCenter | Qt::AlignTop,
+                p.drawText(QRectF(x - reach, plot.bottom() + 2 + line, slot + 2 * reach, fm.height() + 2), Qt::AlignHCenter | Qt::AlignTop,
                            QString::fromStdString(v.labels[i]));
             }
         }
@@ -263,7 +288,7 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
             p.drawText(QRectF(0, y - fm.height() / 2.0, plot.left() - 6, fm.height()), Qt::AlignRight | Qt::AlignVCenter, number(t));
         }
     const QString xLabel = QString::fromStdString(v.xLabel);
-    p.drawText(QRectF(plot.left(), plot.bottom() + fm.height() + 6, plot.width(), fm.height() + 2), Qt::AlignHCenter | Qt::AlignTop,
+    p.drawText(QRectF(plot.left(), plot.bottom() + labelLines * fm.height() + 6, plot.width(), fm.height() + 2), Qt::AlignHCenter | Qt::AlignTop,
                v.kind == "bars" ? QString::fromStdString(v.quantity) + (v.unit.empty() ? QString() : QStringLiteral(" [%1]").arg(QString::fromStdString(v.unit)))
                                 : xLabel);
     if (v.kind != "colour" && v.kind != "bars") {

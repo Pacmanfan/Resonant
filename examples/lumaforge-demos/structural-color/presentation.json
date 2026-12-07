@@ -1,0 +1,28 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Structural Color. Colour made by microscopic structure instead of pigment. LumaForge calculates the colour of a grating surface from its response at every wavelength, under several lights and viewing angles."},
+  {"id": "how", "show": "explanation",
+   "narration": "The surface is made of patches, each a grating with a period and a groove direction of its own, coated with metal. For every patch and every wavelength, the engine follows each diffraction order and finds how much light reaches the viewer. The colour is that spectrum weighed by the eye's response. It is never chosen from a palette."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: {parameter:light} arriving at {parameter:lightAngle|integer} degrees, a viewer at {parameter:viewAngle|integer} degrees, and a main patch with a period of {parameter:period} micrometres, coated with {parameter:coating}."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge computes the spectral response of every patch, and the colour each one shows under each condition."},
+  {"id": "surface", "show": "view", "view": "surface", "thumbnail": true,
+   "narration": "The surface as the viewer sees it. Each patch has a colour of its own, set by its period. The patches whose grooves point another way send their light elsewhere, and stay dark."},
+  {"id": "moved", "show": "view", "view": "surface-view",
+   "narration": "Seen from a few degrees to the side, the colours move from patch to patch."},
+  {"id": "angles", "show": "view", "view": "colour-view",
+   "narration": "The main patch seen from a sweep of angles, above a pigment printed to match it. The structure runs through the spectrum, goes dark, and flashes at the mirror angle. The pigment looks the same from everywhere. That is what tells structural colour from pigment."},
+  {"id": "response", "show": "view", "view": "response",
+   "narration": "Behind every colour is a computed spectrum. This is the main patch's response at the design angles: a band of wavelengths. Weighted by the light's spectrum, what the viewer sees is centred at {measurement:dominant|integer} nanometres."},
+  {"id": "film", "show": "view", "view": "film-colour-view",
+   "narration": "A soap film, for comparison, coloured by the interference of its two faces. Its colour drifts gently with the angle, above a pigment that does not change."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. The colour comes from the calculated spectrum and lies where the grating equation puts it. Its hue turns by {measurement:hue-shift|integer} degrees as the viewer moves, while the pigment's does not change. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run: scalar efficiencies of an ideal grating, and colours as a screen can show them. It is a simulation: no surface has been made or measured."}
+ ]
+}

@@ -24,6 +24,13 @@ on `master`; it is in the next ZIP.
   (`docs/demos/DEMO_VIDEOS.md`); recording no longer counts against a
   demonstration's time budget, and the narration lies over the 3D view, never
   under a panel.
+- **LumaForge videos:** LumaForge, the computational optical design application,
+  records its nine Demo Studio demonstrations as narrated videos
+  (`lumaforge --record-demo`, `docs/lumaforge/DEMO_STUDIO.md`). A
+  video is the Demo Studio window itself, running the calculation it then shows.
+  No number in the narration is typed: each is filled from the run, and a recording
+  whose run does not match what was spoken fails. The nine are published with
+  Resonant's videos.
 - **Scientific visualization:** the visualization workspace and dock with a layer
   stack: scalar fields, vectors, volumes, particles, flow lines and LIC,
   isosurfaces and cross-sections, tensors, waves and phase, structures and

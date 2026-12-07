@@ -1,0 +1,30 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Two Images, One Surface. One diffractive structure that shows one picture under one light, and a different picture under another. LumaForge designs a single relief for both, and simulates that same relief under each condition."},
+  {"id": "how", "show": "explanation",
+   "narration": "A thin element turns its pattern with the light that falls on it. So its far field can hold both pictures side by side, and each angle of the light brings its own picture to the centre. One relief is designed for both conditions at once."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: two pictures, {parameter:pictureA} and {parameter:pictureB}, for two lights {parameter:angle} degrees apart, at {parameter:wavelength|integer} nanometres."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge designs one relief for both conditions, propagates it independently under each, and also designs each picture alone, to measure what sharing the surface costs."},
+  {"id": "first", "show": "view", "view": "target-a",
+   "narration": "The first picture asked for, for the light from one side."},
+  {"id": "second", "show": "view", "view": "target-b",
+   "narration": "And the second, for the light from the other side."},
+  {"id": "phase", "show": "view", "view": "phase",
+   "narration": "The element's phase: one surface, designed for both conditions."},
+  {"id": "output-a", "show": "view", "view": "output-a", "thumbnail": true,
+   "narration": "The element lit from the first angle, by independent propagation. The first picture stands in the centre, and the other has moved off to the side. Its correlation with its own picture is {measurement:correlation-A|percent} percent."},
+  {"id": "output-b", "show": "view", "view": "output-b",
+   "narration": "The same element lit from the second angle. Now the second picture is in the centre, with a correlation of {measurement:correlation-B|percent} percent."},
+  {"id": "cost", "show": "view", "view": "compromise",
+   "narration": "What sharing costs. With the shared element, {measurement:efficiency-A|percent} and {measurement:efficiency-B|percent} percent of the light reach the two pictures. An element designed for the first picture alone gives it {measurement:alone-A|percent} percent."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. It is one structure, each condition shows its own picture, the two can be told apart, and the compromise is measured. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run: a thin element of few cells in coherent light, so the pictures are small and grainy, and sharing costs each of them light. It is a simulation: no element has been made or measured."}
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "format": "lumaforge.demo-presentation",
+ "version": 1,
+ "steps": [
+  {"id": "title", "show": "title",
+   "narration": "Sculpted Light. A computed phase element turns a round laser beam into a chosen shape in the focal plane of a lens. LumaForge searches for the phase, and then judges it by an independent propagation."},
+  {"id": "how", "show": "explanation",
+   "narration": "No formula gives the phase that reshapes a beam: it has to be searched for. LumaForge starts from a phase suited to the shape and improves it with two algorithms in turn. The optimizer judges itself with a fast model, so its verdict is not trusted, and the finished element is propagated again by the engine."},
+  {"id": "settings", "show": "settings",
+   "narration": "The settings: a {parameter:shape} with a radius of {parameter:size} millimetres, from a laser at {parameter:wavelength|integer} nanometres, through a lens of {parameter:focalLength|integer} millimetres."},
+  {"id": "run", "show": "run",
+   "narration": "Run the demonstration. LumaForge optimizes the phase, then propagates the finished element independently. Every number that follows comes from that propagation."},
+  {"id": "input", "show": "view", "view": "input",
+   "narration": "The light meeting the element: a round Gaussian beam, brightest in the middle."},
+  {"id": "phase", "show": "view", "view": "phase",
+   "narration": "The designed phase: rings like those of a cone, with finer structure that the optimizer added."},
+  {"id": "target", "show": "view", "view": "target",
+   "narration": "The light that was asked for in the focal plane: a {parameter:shape}."},
+  {"id": "output", "show": "view", "view": "output", "thumbnail": true,
+   "narration": "And the calculated light, by independent propagation. It follows the request closely: the error inside the shape is {measurement:rms|percent1} percent, and {measurement:efficiency|percent} percent of the incident light lands in the shape."},
+  {"id": "convergence", "show": "view", "view": "convergence",
+   "narration": "The optimizer's own error, falling as the two algorithms work in turn. This is the fast model's account, not the validation."},
+  {"id": "energy", "show": "view", "view": "energy",
+   "narration": "Where the light went: most of it into the shape, and {measurement:beyond-window|percent} percent beyond the output window. Every watt is accounted for."},
+  {"id": "checks", "show": "criteria",
+   "narration": "The checks. Enough light lands in the shape, the shape is followed closely, and the design improved on its starting phase, whose error was {value:improvement|fixed1} times larger. All {criteria} acceptance criteria are met."},
+  {"id": "limits", "show": "details",
+   "narration": "The limits are stated with the run: a thin phase element in scalar wave optics, and an ideal lens. It is a simulation: no element has been made or measured."}
+ ]
+}

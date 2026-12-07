@@ -1,7 +1,9 @@
 // LumaForge's Demo Studio and its wave optics operations (REQ-CHAT-20261206-022, RES-LUMA-034,
 // RES-LUMA-037, RES-WOPT-004..009): the nine demonstrations' catalogue, demonstrations A, B and
 // C computed by the shared engine's wave optics with their acceptance criteria met, the refusals,
-// the written run, and the service operations wave.*, diffractive.* and demos.*.
+// the written run, and the service operations wave.*, diffractive.* and demos.*. Each
+// demonstration's run is also told through its presentation (REQ-CHAT-20261207-003, RES-LUMA-040).
+#include "DemoPresentation.h"
 #include "DemoStudio.h"
 #include "LumaForgeService.h"
 #include "WaveOperations.h"
@@ -12,6 +14,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <regex>
 
 using namespace lumaforge;
 using nlohmann::json;
@@ -55,6 +58,29 @@ void expectPassed(const DemoRun& run)
     EXPECT_FALSE(run.criteria.empty());
     for (const DemoCriterion& c : run.criteria)
         EXPECT_TRUE(c.result.passed) << c.criterion.id << ": " << c.result.message;
+}
+
+// REQ-CHAT-20261207-003, RES-LUMA-040: the demonstration's presentation can be told from this run:
+// every placeholder filled, every view it shows computed, no number written with an exponent. With
+// the settings the video is recorded with (`recorded`), no number has a zero right after the
+// decimal point either: a synthesized voice was heard to drop it ("0.07" spoken as "0.7"), so such
+// a value is written as a percentage instead.
+void expectPresented(const DemoRun& run, bool recorded = false)
+{
+    const DemoInfo* d = findDemo(catalogue(), run.id);
+    ASSERT_NE(d, nullptr) << run.id;
+    const auto presentation = loadDemoPresentation(*d);
+    ASSERT_TRUE(presentation) << presentation.message();
+    const auto lines = narrateAll(presentation.value(), run);
+    ASSERT_TRUE(lines) << run.id << ": " << lines.message();
+    static const std::regex exponent("[0-9]e[-+][0-9]"), unfilled("[{}]"), zeroAfterThePoint("[0-9]\\.0[0-9]");
+    for (const std::string& line : lines.value()) {
+        EXPECT_FALSE(std::regex_search(line, exponent)) << run.id << ": " << line;
+        if (recorded) {
+            EXPECT_FALSE(std::regex_search(line, zeroAfterThePoint)) << run.id << ": " << line;
+        }
+        EXPECT_FALSE(std::regex_search(line, unfilled)) << run.id << ": " << line;
+    }
 }
 
 const DemoView* view(const DemoRun& run, const std::string& id)
@@ -120,6 +146,7 @@ TEST(LumaDemoStudio, RainbowSignatureSendsEachColourWhereTheGratingEquationSays)
 {
     const DemoRun run = runOrFail("rainbow-signature");
     expectPassed(run);
+    expectPresented(run, true);  // the settings its video is recorded with
     EXPECT_GT(run.values.value("ordersChecked", 0.0), 100.0);
     const DemoView* map = view(run, "orders");
     ASSERT_NE(map, nullptr);
@@ -155,6 +182,7 @@ TEST(LumaDemoStudio, LightSplitterMakesTwoThreeAndFourEqualBeams)
           std::tuple<std::string, double, double>{"four", 4.0, 64.0 / std::pow(kPi, 4.0)}}) {
         const DemoRun run = runOrFail("light-splitter", {{"pattern", pattern}});
         expectPassed(run);
+        expectPresented(run);
         EXPECT_EQ(run.values.value("beams", 0.0), beams) << pattern;
         // The share in the intended beams: binary scalar theory, less what the sampled edges
         // and the window's border take.
@@ -170,6 +198,7 @@ TEST(LumaDemoStudio, FlatLensFocusesWhereTheDesignPutsIt)
     for (const std::string type : {"binary-phase", "kinoform"}) {
         const DemoRun run = runOrFail("flat-lens", {{"type", type}, {"zones", 15}, {"focalLength", 40.0}});
         expectPassed(run);
+        expectPresented(run);
         EXPECT_NEAR(run.values.value("focalLength", 0.0), 40.0, 0.4) << type;
         EXPECT_NEAR(run.values.value("spotRadius", 0.0), run.values.value("airyRadius", 1.0), 0.05 * run.values.value("airyRadius", 1.0));
         const DemoView* axial = view(run, "axial");
@@ -195,6 +224,7 @@ TEST(LumaDemoStudio, VortexBeamWindsTheChargeItWasGiven)
     for (const json& p : {json::object(), json{{"charge", -3}, {"levels", 0}}, json{{"charge", 1}, {"levels", 4}}}) {
         const DemoRun run = runOrFail("vortex-beam", p);
         expectPassed(run);
+        expectPresented(run);
         const int charge = p.value("charge", 2);
         EXPECT_EQ(run.values.value("measuredCharge", 0), charge) << p.dump();
         EXPECT_NEAR(run.values.value("winding", 0.0), charge, 0.05);
@@ -227,6 +257,7 @@ TEST(LumaDemoStudio, SculptedLightMakesTheRequestedShapes)
     for (const json& p : {json::object(), json{{"shape", "top-hat"}, {"levels", 8}}, json{{"shape", "spots"}, {"algorithm", "gerchberg-saxton"}}}) {
         const DemoRun run = runOrFail("sculpted-light", p);
         expectPassed(run);
+        expectPresented(run);
         EXPECT_GT(run.values.value("efficiency", 0.0), 0.6) << p.dump();
         EXPECT_GT(run.values.value("correlation", 0.0), 0.95) << p.dump();
         EXPECT_LT(run.values.value("energyUnaccounted", 1.0), 1e-6);
@@ -256,6 +287,7 @@ TEST(LumaDemoStudio, HiddenMessageShowsItsMessageOnlyUnderItsConditions)
     for (const json& p : {json::object(), json{{"content", "star"}, {"alternateWavelength", 700.0}, {"alternateAngle", -0.15}}}) {
         const DemoRun run = runOrFail("hidden-message", p);
         expectPassed(run);
+        expectPresented(run);
         EXPECT_GT(run.values.value("correlation", 0.0), 0.85) << p.dump();
         EXPECT_NEAR(run.values.value("scale", 0.0), run.values.value("expectedScale", 1.0), 0.02 * run.values.value("expectedScale", 1.0));
         EXPECT_LT(run.values.value("elementCorrelation", 1.0), 0.1);
@@ -283,6 +315,7 @@ TEST(LumaDemoStudio, HolographicPortraitIsReconstructedFromItsPhase)
 {
     const DemoRun run = runOrFail("holographic-portrait");
     expectPassed(run);
+    expectPresented(run, true);  // the settings its video is recorded with
     EXPECT_GT(run.values.value("correlation", 0.0), 0.85);
     EXPECT_LT(run.values.value("flatCorrelation", 1.0), 0.3);
     EXPECT_DOUBLE_EQ(run.values.value("distance", 0.0), 1.0);
@@ -315,6 +348,7 @@ TEST(LumaDemoStudio, TwoImagesOneSurfaceShowsEachPictureUnderItsCondition)
     // Demo G (REQ-CHAT-20261206-026): one relief, two angles of the light, two pictures.
     const DemoRun run = runOrFail("two-images-one-surface");
     expectPassed(run);
+    expectPresented(run, true);  // the settings its video is recorded with
     EXPECT_GT(run.values.value("correlationA", 0.0), run.values.value("otherA", 1.0) + 0.2);
     EXPECT_GT(run.values.value("correlationB", 0.0), run.values.value("otherB", 1.0) + 0.2);
     // The compromise is measured: designed alone, each picture keeps at least as much of the light.
@@ -341,6 +375,7 @@ TEST(LumaDemoStudio, StructuralColorComesFromTheSpectrumAndChangesWithTheAngle)
     // Demo I (REQ-CHAT-20261206-026): gratings coloured by the grating equation, not by a palette.
     const DemoRun run = runOrFail("structural-color");
     expectPassed(run);
+    expectPresented(run, true);  // the settings its video is recorded with
     for (const char* id : {"surface", "surface-view", "surface-light", "surface-turned", "colour-view", "response", "transmission-view",
                            "film-colour-view"})
         EXPECT_NE(view(run, id), nullptr) << id;
@@ -351,6 +386,17 @@ TEST(LumaDemoStudio, StructuralColorComesFromTheSpectrumAndChangesWithTheAngle)
     const double dominant = laser.values.value("dominantWavelength", 0.0);
     if (dominant > 0.0) EXPECT_NEAR(dominant, 532e-9, 3e-9);
     EXPECT_FALSE(runDemo(*findDemo(catalogue(), "I"), {{"period", 0.1}}));  // outside its range
+}
+
+// The demonstrations whose tests above vary the settings, with the settings their videos are
+// recorded with (A, E, G and I are run with them above).
+TEST(LumaDemoStudio, TheRecordedRunsAreToldWithoutANumberAVoiceMisreads)
+{
+    for (const char* id : {"light-splitter", "flat-lens", "hidden-message", "vortex-beam", "sculpted-light"}) {
+        const DemoRun run = runOrFail(id);
+        expectPassed(run);
+        expectPresented(run, true);
+    }
 }
 
 TEST(LumaDemoStudio, LaterDemonstrationsAndBadParametersAreRefused)
