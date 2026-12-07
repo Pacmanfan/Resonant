@@ -260,8 +260,8 @@
      "tiers": [
       "t1"
      ],
-     "shards": 3,
-     "expected_seconds": 200,
+     "shards": 6,
+     "expected_seconds": 450,
      "timeout_seconds": 900
     },
    "benchmark": {

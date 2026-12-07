@@ -128,6 +128,35 @@ class OpticsApiTests(unittest.TestCase):
         self.assertIn("element.stl", exported["files"])
         self.assertGreater((folder / "element.stl").stat().st_size, 84)
 
+    def test_the_workspace_views_of_a_design_come_from_its_run(self):
+        from resonant_api import ApiError
+
+        result = self.call("EvaluateOptics", "result", evaluation={"operation": "design", "example": "a-refractive-typography",
+                                                                  "fidelity": "preview"})
+        result_id = result["resultId"]
+        views = {}
+        for view in ("engineering", "rays", "surface", "irradiance", "presentation"):
+            views[view] = self.call("GetOpticsView", "view", result_id=result_id, view=view)
+            self.assertEqual(views[view]["view"], view)
+            self.assertTrue(views[view]["quantities"], f"the {view} view states its numbers")
+        irradiance = views["irradiance"]
+        self.assertEqual(irradiance["camera"], "facing the target", "seen from where the light arrives, not mirrored")
+        self.assertEqual(len(irradiance["cameraFrom"]), 3)
+        screen = {q["name"]: q["value"] for q in irradiance["quantities"]}
+        self.assertGreater(screen["power on 'screen'"], 0.0)
+        picture = views["presentation"]["picture"]
+        self.assertGreater(picture["width"], 0)
+        self.assertGreater(picture["height"], 0)
+        self.assertTrue(picture["data"])
+        initial = self.call("GetOpticsView", "view", result_id=result_id, view="irradiance", options={"case": "initial"})
+        self.assertEqual(initial["shows"]["case"], "initial")
+        with_data = self.call("GetOpticsView", "view", result_id=result_id, view="irradiance", datasets=True)
+        self.assertTrue(any(item.get("dataset") for item in with_data["items"]), "the datasets in the visualization engine's form")
+        with self.assertRaises(ApiError):
+            self.api.OpticsService.GetOpticsView(result_id=result_id, view="volume")  # this run traced no volume
+        with self.assertRaises(ApiError):
+            self.api.OpticsService.GetOpticsView(result_id=result_id, view="hologram")
+
     def test_requests_the_engine_cannot_answer_are_refused(self):
         from resonant_api import ApiError
 
@@ -148,7 +177,7 @@ class OpticsApiTests(unittest.TestCase):
                             ("set_optics_scene", "modify"), ("set_optics_scene_part", "modify"),
                             ("delete_optics_scene", "modify"), ("evaluate_optics", "read"),
                             ("start_optics_job", "execute"), ("get_optics_result", "read"),
-                            ("export_optics_result", "files")):
+                            ("export_optics_result", "files"), ("get_optics_view", "read")):
             self.assertEqual(TOOLS[tool].level, level)
             self.contract.method(TOOLS[tool].method)
 

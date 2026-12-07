@@ -78,6 +78,11 @@
    "narration": "Then: the resonant pendulum, two pendulums that share their energy through a twisting rod."
   },
   {
+   "demo": "demo-optics-a-refractive-typography",
+   "optional": true,
+   "narration": "Then: sculpting light, a clear plate whose computed surface writes a word in sunlight."
+  },
+  {
    "demo": "demo-w-vibrational-matter-fabricator",
    "optional": true,
    "narration": "Last: the vibrational matter fabricator, where vibration first reveals the geometry of a plate's modes and sound then gathers beads into a cube."

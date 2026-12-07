@@ -37,11 +37,15 @@ std::string join(const std::vector<std::string>& items, const char* separator = 
     return out;
 }
 
-// A demonstration's short name: its letter ("B") from "demo-b-acoustic-focusing".
+// A demonstration's short name: its letter ("B") from "demo-b-acoustic-focusing"; a series' letter with the series'
+// name ("Optics A") from "demo-optics-a-refractive-typography" (Sculpting Light, REQ-CHAT-20261206-007).
 std::string letterOf(const std::string& id)
 {
+    const auto upper = [](char c) { return static_cast<char>(std::toupper(static_cast<unsigned char>(c))); };
     if (id.rfind("demo-", 0) == 0 && id.size() > 6 && id[6] == '-')
-        return std::string(1, static_cast<char>(std::toupper(static_cast<unsigned char>(id[5]))));
+        return std::string(1, upper(id[5]));
+    if (const std::string series = "demo-optics-"; id.rfind(series, 0) == 0 && id.size() > series.size() + 1 && id[series.size() + 1] == '-')
+        return "Optics " + std::string(1, upper(id[series.size()]));
     return id;
 }
 

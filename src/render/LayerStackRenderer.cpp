@@ -207,6 +207,38 @@ Status LayerStackRenderer::build(const vis::Layer& layer, Built& b)
         if (!s)
             return Status::failure(s.message());
         vis::ColorScale scale = s.value();
+        if (const vis::Geometry& g = *d->geometry; g.kind == vis::GeometryKind::Mesh && g.mesh.cellCount() > 0 &&
+                                                   std::all_of(g.mesh.types.begin(), g.mesh.types.end(), [](vis::CellType t) { return t == vis::CellType::Line; })) {
+            // Lines (ray paths, REQ-CHAT-20261206-007) coloured through the scale: a line by its cell's value, or by the mean of its
+            // ends' values; a value the scale does not draw (a threshold) or a masked one leaves its line out.
+            std::vector<LineItem> lines;
+            lines.reserve(g.mesh.cellCount());
+            const float alpha = static_cast<float>(std::clamp(layer.opacity, 0.0, 1.0));
+            for (std::size_t c = 0; c < g.mesh.cellCount(); ++c) {
+                const std::uint32_t a = g.mesh.node(c, 0), e = g.mesh.node(c, 1);
+                double value = 0.0;
+                if (d->association == vis::Association::Cell) {
+                    if (!d->valid(c))
+                        continue;
+                    value = d->real(frame, c);
+                } else {
+                    if (!d->valid(a) || !d->valid(e))
+                        continue;
+                    value = 0.5 * (d->real(frame, a) + d->real(frame, e));
+                }
+                const auto colour = vis::colorOf(scale, map, value);
+                if (!colour)
+                    continue;
+                lines.push_back({(*g.mesh.points)[a], (*g.mesh.points)[e],
+                                 Eigen::Vector4f(static_cast<float>((*colour)[0]), static_cast<float>((*colour)[1]), static_cast<float>((*colour)[2]),
+                                                 static_cast<float>((*colour)[3]) * alpha)});
+            }
+            auto l = std::make_unique<LineLayer>();
+            l->setLines(std::move(lines));
+            b.notes = vis::makeLegend(scale, map, *d).notes;
+            b.layer = std::move(l);
+            return Status::success();
+        }
         if (layer.technique == vis::Technique::FilledContours && scale.bands < 2)
             scale.bands = layer.levels.empty() ? 10 : static_cast<int>(layer.levels.size()) + 1;
         auto f = std::make_unique<ScalarFieldLayer>();

@@ -81,6 +81,41 @@ The session keeps the latest six runs in full: traces, ray paths and the design 
 and sensitivity of a kept result, and the engine's own outputs at export, need a run that is still
 kept. An older result keeps its document only.
 
+## Views
+
+`GetOpticsView(result_id, view, options, datasets)` returns one of the Optical Engineering
+workspace's six views of a result whose run is still kept (REQ-CHAT-20261206-007, RES-COPT-033).
+`coupling/OpticsVisualization` builds it from the run's own scene, trace and design, so the GUI
+and the automation interface show the same numbers.
+
+| `view` | Shows |
+|---|---|
+| `engineering` | the layout to scale (elements, targets, sources, volumes), the targets coloured by irradiance, the ledger |
+| `rays` | a sample of the traced rays, coloured by wavelength (several) or power (one) |
+| `surface` | the designed face's heights, exaggerated by a stated factor (`exaggeration`, 0 = automatic) |
+| `irradiance` | the irradiance on each target, and on one (`target`) as a two-dimensional heat map in the target's own frame (mm) |
+| `volume` | the energy density in the run's volumes; refused when the run traced none |
+| `presentation` | the light on the screen in the colour of the source's spectrum, exposed (`exposure`, `bloom`) and tone-mapped: a display, not a measurement |
+
+`options`:
+
+- `case`: `final` (default) or `initial`, for a design;
+- `condition`: one condition of a multi-condition design;
+- `variant`: one case of a chromatic study.
+
+The answer is the view's summary:
+
+- `view`, `title`, `notes` and `quantities`.
+- `case`: a label; `shows`: what is shown, by id (`case`, `condition`, `variant`).
+- `camera` and `bounds`. An irradiance view faces its target from the side the light arrives
+  from (`cameraFrom`), with the target's up as the picture's up, so a picture designed on the
+  target reads as designed.
+- `items`: each layer's dataset with its quantity, unit and frame.
+- `picture`: for the presentation, its `width`, `height` and pixels (`data`: 8-bit RGB, rows from
+  the top, base64).
+
+With `datasets`, each dataset also travels in the visualization engine's JSON form.
+
 ## Export
 
 `ExportOpticsResult(result_id, folder, formats)` needs the files permission. `formats` selects
@@ -134,7 +169,7 @@ api.OpticsService.ExportOpticsResult(result_id=rid, folder="/tmp/beam", formats=
 
 | Tool | Level |
 |---|---|
-| `get_optics_catalog`, `list_optics_scenes`, `get_optics_scene`, `evaluate_optics`, `get_optics_result` | read |
+| `get_optics_catalog`, `list_optics_scenes`, `get_optics_scene`, `evaluate_optics`, `get_optics_result`, `get_optics_view` | read |
 | `set_optics_scene`, `set_optics_scene_part`, `delete_optics_scene` | modify |
 | `start_optics_job` | execute (with `wait_for_job`, `cancel_job`) |
 | `export_optics_result` | files |
@@ -165,6 +200,8 @@ The catalog names the folder it found (`examplesDirectory`), or none.
       (STL and OBJ solids, CSV, the engine's outputs);
     - a cancelled job;
     - a read-only caller refused every change, job and file.
+- `tests/core/test_optics_visualization.cpp` (`OpticsVisualization.*`): the six views of each
+  kind of run against the run's own numbers.
 - `python/tests/test_optics_api.py`: the same against the headless host over the automation
-  socket, and the MCP tools' levels.
+  socket, including the views of a design (`GetOpticsView`), and the MCP tools' levels.
 - `AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`: every RPC has a handler.

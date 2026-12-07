@@ -1,0 +1,273 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-optics-c-reflective-caustics",
+ "sequenceVersion": "1",
+ "name": "Optics C. Reflective Caustic Sculpture",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the Sculpting Light project: no optics in it yet",
+   "params": {
+    "path": "examples/optics/sculpting-light.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A mirror usually returns the sun as a bright patch. Can a sculpted mirror return a word instead? The application computes the relief, then checks it."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Optical Engineering workspace",
+   "params": {
+    "panel": "optics",
+    "docks": [
+     "optics"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "configure",
+   "action": "run",
+   "description": "Keep configuration C in the project as 'Sculpting Light C'",
+   "params": {
+    "what": "optics.scene",
+    "example": "c-reflective-caustics",
+    "name": "Sculpting Light C",
+    "tab": "Configuration",
+    "selected": "word"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "scene",
+   "action": "show",
+   "description": "The scene editor: the document's members as the engine reads them",
+   "params": {
+    "panel": "optics",
+    "tab": "Scene"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The scene: the sun at an angle, an aluminium mirror and a screen placed along the reflected direction."
+  },
+  {
+   "id": "target",
+   "action": "show",
+   "description": "The target editor",
+   "params": {
+    "panel": "optics",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The target is a word; the mirror must send each part of the reflected light to its place in the letters."
+  },
+  {
+   "id": "parameters",
+   "action": "show",
+   "description": "The design editor: the design's parameters",
+   "params": {
+    "panel": "optics",
+    "tab": "Design"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The angle of incidence is a design parameter: change it here and the mirror is designed again for the new geometry."
+  },
+  {
+   "id": "before",
+   "action": "run",
+   "description": "The element as given, traced: a forward simulation of the unshaped scene",
+   "params": {
+    "what": "optics.forward",
+    "of": "scene",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The flat mirror first: the reflected sunlight is a plain patch on the screen.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "before-view",
+   "action": "run",
+   "description": "The irradiance of the unshaped element",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The unshaped element's irradiance on the target: the starting point the design improves on.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "design",
+   "action": "run",
+   "description": "The inverse design as a job, at preview fidelity",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The reflective design: the transport map, the mirror's slopes that realise it by reflection, and corrections checked by tracing.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "solver",
+   "action": "show",
+   "description": "The solver: progress, convergence and metrics",
+   "params": {
+    "panel": "optics",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The convergence and the metrics of the reflected picture."
+  },
+  {
+   "id": "view-1-rays",
+   "action": "run",
+   "description": "The ray paths",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The rays arrive at an angle, strike the sculpted mirror and leave towards the screen, each one traced.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-2-surface",
+   "action": "run",
+   "description": "The surface geometry",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The mirror's computed relief, exaggerated to be seen: reflection doubles every slope, so it is shallow.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-3-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The word in reflected light on the screen.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-4-engineering",
+   "action": "run",
+   "description": "The engineering view",
+   "params": {
+    "what": "optics.view",
+    "view": "engineering"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The engineering view with the energy ledger: what the coating absorbs and what reaches the screen.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validate",
+   "action": "run",
+   "description": "Forward validation: the designed element traced again on its own",
+   "params": {
+    "what": "optics.forward",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The sculpted mirror traced again on its own: an independent forward validation.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validated-view",
+   "action": "run",
+   "description": "The forward validation's irradiance",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The validated reflection: the word holds in an independent trace.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "analysis",
+   "action": "run",
+   "description": "The analysis of the design's beam",
+   "params": {
+    "what": "optics.analysis",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The analysis of the reflected beam: efficiency, contrast and the light outside the letters.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "presentation",
+   "action": "run",
+   "description": "The cinematic presentation",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The cinematic presentation of the reflected word.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "closing",
+   "action": "show",
+   "description": "The View tab: every view of the result, and the Solver tab to run it again",
+   "params": {
+    "panel": "optics",
+    "tab": "View"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every view, every number and every picture came from this run. The configuration can be edited, designed again and restored to its original."
+  }
+ ]
+}

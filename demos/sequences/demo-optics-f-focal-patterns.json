@@ -1,0 +1,258 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-optics-f-focal-patterns",
+ "sequenceVersion": "1",
+ "name": "Optics F. Multiple Focal Points and Illumination Patterns",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the Sculpting Light project: no optics in it yet",
+   "params": {
+    "path": "examples/optics/sculpting-light.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Not every target is a picture. Here the light must gather into several spots, each with its own power, and the application measures every one."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Optical Engineering workspace",
+   "params": {
+    "panel": "optics",
+    "docks": [
+     "optics"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "configure",
+   "action": "run",
+   "description": "Keep configuration F in the project as 'Sculpting Light F'",
+   "params": {
+    "what": "optics.scene",
+    "example": "f-focal-patterns",
+    "name": "Sculpting Light F",
+    "tab": "Configuration",
+    "selected": "focal-points"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The configuration is kept in the project as the engine reads it: one undoable step, restorable to its original at any time.",
+   "caption": {
+    "text": "Configuration: an idealized optical scene kept in the project as the engine reads it; nothing is computed yet.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "scene",
+   "action": "show",
+   "description": "The scene editor: the document's members as the engine reads them",
+   "params": {
+    "panel": "optics",
+    "tab": "Scene"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A collimated beam, a PMMA plate and a screen: the same kind of scene, a different kind of target."
+  },
+  {
+   "id": "target",
+   "action": "show",
+   "description": "The target editor",
+   "params": {
+    "panel": "optics",
+    "tab": "Target"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The target is a set of focal points, each with a position, a power and a size. Other patterns are a selection away."
+  },
+  {
+   "id": "parameters",
+   "action": "show",
+   "description": "The design editor: the design's parameters",
+   "params": {
+    "panel": "optics",
+    "tab": "Design"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The design's parameters, as before; the pattern is chosen in the Target tab or as the configuration's selected target."
+  },
+  {
+   "id": "before",
+   "action": "run",
+   "description": "The element as given, traced: a forward simulation of the unshaped scene",
+   "params": {
+    "what": "optics.forward",
+    "of": "scene",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The flat plate: the beam passes straight through and lights an even square.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "before-view",
+   "action": "run",
+   "description": "The irradiance of the unshaped element",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The unshaped element's irradiance on the target: the starting point the design improves on.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "design",
+   "action": "run",
+   "description": "The inverse design as a job, at preview fidelity",
+   "params": {
+    "what": "optics.design",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The design gathers the beam into the requested spots: transport, surface, then corrections checked by tracing.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "solver",
+   "action": "show",
+   "description": "The solver: progress, convergence and metrics",
+   "params": {
+    "panel": "optics",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The metrics: how much of the light reaches the spots, and how the pattern compares with what was asked."
+  },
+  {
+   "id": "view-1-irradiance",
+   "action": "run",
+   "description": "The irradiance heat map",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The spots on the screen, each formed by refraction through its part of the plate.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-2-rays",
+   "action": "run",
+   "description": "The ray paths",
+   "params": {
+    "what": "optics.view",
+    "view": "rays"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The rays converge in bundles, one bundle for each spot.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "view-3-surface",
+   "action": "run",
+   "description": "The surface geometry",
+   "params": {
+    "what": "optics.view",
+    "view": "surface"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The computed surface: a mosaic of lens-like facets, one for each focal point.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validate",
+   "action": "run",
+   "description": "Forward validation: the designed element traced again on its own",
+   "params": {
+    "what": "optics.forward",
+    "fidelity": "preview",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The designed plate traced again on its own, independently.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validated-view",
+   "action": "run",
+   "description": "The forward validation's irradiance",
+   "params": {
+    "what": "optics.view",
+    "view": "irradiance"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The validated spots: the pattern holds in an independent trace.",
+   "caption": {
+    "text": "Simulated: a view of the result traced in this run; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "analysis",
+   "action": "run",
+   "description": "The analysis of the design's beam",
+   "params": {
+    "what": "optics.analysis",
+    "tab": "Solver"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The spot analysis: each spot's power, its size and where its centre lies against the request.",
+   "caption": {
+    "text": "Simulated: geometric optics traced by the application in this run (preview fidelity); nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "presentation",
+   "action": "run",
+   "description": "The cinematic presentation",
+   "params": {
+    "what": "optics.view",
+    "view": "presentation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The cinematic presentation of the focal points.",
+   "caption": {
+    "text": "Rendered from the computed irradiance: a tone-mapped picture for display, not a measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "closing",
+   "action": "show",
+   "description": "The View tab: every view of the result, and the Solver tab to run it again",
+   "params": {
+    "panel": "optics",
+    "tab": "View"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every view, every number and every picture came from this run. The configuration can be edited, designed again and restored to its original."
+  }
+ ]
+}

@@ -19,8 +19,9 @@ pre-recorded: every number is calculated when it runs.
 
 ## The demonstrations
 
-Twenty-three demonstrations come with Resonant. The last column names the page
-that explains what each one shows.
+Thirty-one demonstrations come with Resonant: A to W, and the eight Sculpting
+Light demonstrations, Optics A to H, which compute surfaces that shape light.
+The last column names the page that explains what each one shows.
 
 | Demonstration | Shows | Read more |
 |---|---|---|
@@ -47,11 +48,19 @@ that explains what each one shows.
 | U. A Cooperative Physical Network | CAN-1: acoustic nodes from independent operation to centralized and decentralized cooperation | [Distributed physical systems](../core-concepts/distributed-systems.md) |
 | V. The Living Wave Engine | a computed ultrasonic burst crossing a graded sphere and a uniform one, animated in 3D and measured | [The Living Wave Engine](../acoustics/living-wave-engine.md) |
 | W. The Vibrational Matter Fabricator | sand on vibrating plates, water in a singing bowl, and particles assembled by sound | [The Matter Fabricator Studio](matter-fabricator-studio.md) |
+| Optics A. Refractive Typography | a PMMA plate whose computed surface writes the word RESONANT in sunlight | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics B. Grayscale Image Caustics | a continuous-tone portrait in light, and how faithfully its shades are reproduced | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics C. Reflective Caustic Sculpture | a sculpted aluminium mirror reflecting oblique sunlight into a word | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics D. Angularly Multiplexed Images | one mirror and three positions of the sun lighting three different pictures, with their crosstalk | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics E. Chromatic and Multispectral Caustics | a design at one wavelength traced across the spectrum, in other glasses, and in colour | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics F. Multiple Focal Points and Illumination Patterns | focal points with their own powers, each spot's power, size and position measured | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics G. Three-Dimensional Caustic Formation | light concentrated at points, a line and planes in space, with the energy density in the volume | [Computational optics](../core-concepts/computational-optics.md) |
+| Optics H. Precision Beam Shaping | a Gaussian laser beam turned into a uniform rectangle, with its uniformity, edges and efficiency | [Computational optics](../core-concepts/computational-optics.md) |
 
 The panel shows each one's story (the problem, what you configure, what Resonant
 calculates, what the result means, how to inspect it, why it matters, the
 assumptions), its status, duration and steps. Where a demonstration gives its
-full definition (A to H, J, L, M, N and W do), the panel also shows its scientific objective, what
+full definition (A to H, J, L, M, N, W and Optics A to H do), the panel also shows its scientific objective, what
 you will learn, the physics it needs, its geometry and materials, the numbers
 it checks with their ranges, and its time limit when it runs unattended.
 

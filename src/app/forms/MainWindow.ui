@@ -370,6 +370,11 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="FpcmPanel" name="fpcmPanel"/>
   </widget>
+  <widget class="QDockWidget" name="opticsDock">
+   <property name="windowTitle"><string>Optical Engineering</string></property>
+   <attribute name="dockWidgetArea"><number>2</number></attribute>
+   <widget class="OpticsPanel" name="opticsPanel"/>
+  </widget>
   <widget class="QDockWidget" name="adaptiveDock">
    <property name="windowTitle"><string>Adaptive Systems</string></property>
    <attribute name="dockWidgetArea"><number>2</number></attribute>
@@ -1046,6 +1051,7 @@
   <customwidget><class>ProgrammablePanel</class><extends>QWidget</extends><header>ProgrammablePanel.h</header><container>1</container></customwidget>
   <customwidget><class>DistributedPanel</class><extends>QWidget</extends><header>DistributedPanel.h</header><container>1</container></customwidget>
   <customwidget><class>FpcmPanel</class><extends>QWidget</extends><header>FpcmPanel.h</header><container>1</container></customwidget>
+  <customwidget><class>OpticsPanel</class><extends>QWidget</extends><header>OpticsPanel.h</header><container>1</container></customwidget>
   <customwidget><class>PhysicalComputingPanel</class><extends>QWidget</extends><header>PhysicalComputingPanel.h</header><container>1</container></customwidget>
   <customwidget><class>AccountingPanel</class><extends>QWidget</extends><header>AccountingPanel.h</header><container>1</container></customwidget>
   <customwidget><class>ElectricBellPanel</class><extends>QWidget</extends><header>ElectricBellPanel.h</header><container>1</container></customwidget>

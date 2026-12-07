@@ -410,6 +410,140 @@
    ],
    "screenshots": [],
    "steps": 32
+  },
+  {
+   "id": "demo-optics-a-refractive-typography",
+   "name": "Optics A. Refractive Typography",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the unshaped plate's nearly uniform patch on the screen",
+    "the designed surface's height map and its sag",
+    "RESONANT in light on the screen, with its correlation and structural similarity to the target before and after the design",
+    "the forward validation's irradiance and the beam metrics",
+    "a cinematic presentation picture of the computed irradiance"
+   ],
+   "screenshots": [],
+   "steps": 19
+  },
+  {
+   "id": "demo-optics-b-grayscale-caustics",
+   "name": "Optics B. Grayscale Image Caustics",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the portrait as a target of relative irradiance",
+    "the designed surface and the portrait in light, with its correlation and structural similarity",
+    "the forward validation of the designed plate",
+    "a cinematic presentation picture of the computed portrait"
+   ],
+   "screenshots": [],
+   "steps": 18
+  },
+  {
+   "id": "demo-optics-c-reflective-caustics",
+   "name": "Optics C. Reflective Caustic Sculpture",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the flat mirror's reflected patch",
+    "the sculpted mirror's relief",
+    "the word in reflected light with its correlation and the coating's losses",
+    "the forward validation and the beam metrics",
+    "a cinematic presentation picture"
+   ],
+   "screenshots": [],
+   "steps": 19
+  },
+  {
+   "id": "demo-optics-d-angular-multiplexing",
+   "name": "Optics D. Angularly Multiplexed Images",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the three conditions and their targets",
+    "the jointly designed mirror",
+    "the irradiance under each condition, with its correlation to its own picture",
+    "a forward validation under one condition",
+    "a cinematic presentation picture"
+   ],
+   "screenshots": [],
+   "steps": 16
+  },
+  {
+   "id": "demo-optics-e-chromatic-caustics",
+   "name": "Optics E. Chromatic and Multispectral Caustics",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the design at 550 nm",
+    "the picture at each wavelength and the colour fringes",
+    "the same design in other materials (variants)",
+    "a colour presentation picture of the spectral trace"
+   ],
+   "screenshots": [],
+   "steps": 17
+  },
+  {
+   "id": "demo-optics-f-focal-patterns",
+   "name": "Optics F. Multiple Focal Points and Illumination Patterns",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the focal points as a target",
+    "the designed surface",
+    "the spots on the screen with their powers",
+    "the forward validation and the spot metrics",
+    "a cinematic presentation picture"
+   ],
+   "screenshots": [],
+   "steps": 18
+  },
+  {
+   "id": "demo-optics-g-volumetric-caustics",
+   "name": "Optics G. Three-Dimensional Caustic Formation",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the designed surface",
+    "the energy density in the volume behind the plate, with its peaks",
+    "the rays converging at several depths",
+    "each part's concentration and share of the light",
+    "a forward validation of the designed plate"
+   ],
+   "screenshots": [],
+   "steps": 16
+  },
+  {
+   "id": "demo-optics-h-beam-shaping",
+   "name": "Optics H. Precision Beam Shaping",
+   "status": "available",
+   "project": "examples/optics/sculpting-light.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the unmodified Gaussian beam on the work plane",
+    "the shaper's surface",
+    "the uniform rectangle with its uniformity, edge width and efficiency",
+    "the forward validation",
+    "a cinematic presentation picture"
+   ],
+   "screenshots": [],
+   "steps": 18
   }
  ]
 }

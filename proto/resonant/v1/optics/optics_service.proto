@@ -73,6 +73,23 @@ message ExportOpticsResultRequest {
 // {"folder", "files": [relative paths], "engineOutputs": bool}
 message ExportOpticsResultResponse { ResponseHeader header = 1; google.protobuf.Struct exported = 2; }
 
+// `view`: "engineering", "rays", "surface", "irradiance", "volume" or "presentation". `options`: {"case":
+// "final" | "initial", "condition", "variant", "target", "rays", "exaggeration", "exposure", "bloom"}.
+// `datasets`: also each dataset in the visualization engine's JSON form (large).
+message GetOpticsViewRequest {
+  RequestHeader header = 1;
+  string result_id = 2;
+  string view = 3;
+  google.protobuf.Struct options = 4;
+  bool datasets = 5;
+}
+// {"view", "title", "case" (a label), "shows" ({"case", "condition", "variant"}: what is shown, by id), "notes",
+// "quantities": [{"name", "value", "unit"}], "camera", "cameraFrom" (facing a target: the unit vector from it towards
+// the eye, the side the light arrives from), "bounds",
+// "picture": {"width", "height", "encoding", "data"} (presentation), "items": [{"id", "title", "quantity",
+// "unit", "frame", "presentation", "layer", "dataset"}]}
+message GetOpticsViewResponse { ResponseHeader header = 1; google.protobuf.Struct view = 2; }
+
 // The optical engine of Sculpting Light: geometric optics of incoherent light - sources, materials, refractive
 // and reflective elements, targets, volumes and probes - traced forward, and caustic surfaces designed inversely
 // for a target distribution, several illumination conditions, several wavelengths or places in three dimensions,
@@ -100,4 +117,6 @@ service OpticsService {
   rpc GetOpticsResult(GetOpticsResultRequest) returns (GetOpticsResultResponse);
   // Writes a kept result into a folder: JSON, the maps and heights as CSV, the element as STL and OBJ, and the engine's own outputs. Needs the files permission.
   rpc ExportOpticsResult(ExportOpticsResultRequest) returns (ExportOpticsResultResponse);
+  // One of the Optical Engineering workspace's six views of a result whose run is still kept: the layout, the ray paths, the designed surface, the irradiance, the volumes' energy density or the presentation picture.
+  rpc GetOpticsView(GetOpticsViewRequest) returns (GetOpticsViewResponse);
 }

@@ -225,22 +225,32 @@ concentration is not presented as a three-dimensional image (RES-COPT-003).
   outputs. A design is kept in the project by storing its result's designed scene or its
   document. Every operation goes through one funnel, `coupling/OpticsOperations`, which
   runs the engine's own functions on its own JSON documents.
-- **Automation** `OpticsService` in `proto/resonant/v1/optics/optics_service.proto` (ten
-  RPCs, `Struct` payloads, a member's value as `Value`), handlers in `automation_api`, the
-  Python client and ten MCP tools (RES-COPT-032). The GUI and Demo Studio (phase 5) call
-  the same service operations.
+- **Views** `coupling/OpticsVisualization` (REQ-CHAT-20261206-007, RES-COPT-033): the six
+  views of a kept run (engineering, ray paths, surface, irradiance, volume, presentation) as
+  visualization-engine datasets, layers and a summary, built from the run's own scene,
+  trace and design. The service offers them as `view`; nothing in the application
+  computes a view itself.
+- **Automation** `OpticsService` in `proto/resonant/v1/optics/optics_service.proto` (eleven
+  RPCs with `GetOpticsView`, `Struct` payloads, a member's value as `Value`), handlers in
+  `automation_api`, the Python client and eleven MCP tools (RES-COPT-032). The GUI and Demo
+  Studio call the same service operations.
 - **Application** `app/OpticsController` and `app/OpticsPanel` (`forms/OpticsPanel.ui`),
-  the Optical Engineering workspace:
-  - a scene editor, target editor and design editor;
-  - solver controls with progress and convergence;
-  - six views: engineering, ray paths, surface, irradiance, volume and presentation.
+  the Optical Engineering workspace (done in REQ-CHAT-20261206-007, RES-COPT-033,
+  `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md`), a dock of the main window:
+  - configuration, scene, target and design editors;
+  - solver controls (design, forward validation, analysis, sensitivity) as jobs with
+    progress, cancel and convergence;
+  - six views, shown in the application's viewport with a heat map or picture beside it.
 
-  The physics stays in the core.
+  The controller asks the service and puts the view's layers into the viewport; the
+  physics stays in the core.
 - **Demonstrations** `demo-optics-a-refractive-typography`, `-b-grayscale-caustics`,
   `-c-reflective-caustics`, `-d-angular-multiplexing`, `-e-chromatic-caustics`,
-  `-f-focal-patterns`, `-g-volumetric-caustics` and `-h-beam-shaping`, named "Sculpting
-  Light A–H". The existing demonstrations A–W keep their letters. Each runs through run
-  kinds `optics.design`, `optics.forward`, `optics.analysis` and `optics.view`. The
+  `-f-focal-patterns`, `-g-volumetric-caustics` and `-h-beam-shaping`, named "Optics A.
+  ..." to "Optics H. ..." (the series "Sculpting Light A–H"). The existing demonstrations
+  A–W keep their letters. Each runs through the run kinds `optics.scene`, `optics.design`,
+  `optics.forward`, `optics.analysis` and `optics.view`, which drive the workspace's own
+  buttons (`OpticsPanel::runDemoStep`). The
   flagship "Sculpting Light — Eight Optical Experiments in Resonant" is a ninth sequence
   of the same steps, recorded by `tools/demo/record_videos.py`.
 
@@ -254,7 +264,7 @@ concentration is not presented as a three-dimensional image (RES-COPT-003).
 | REQ-CHAT-20261206-004 | 3; D, E | multi-condition design, spectral tracing and weighting | one surface, several directions, distinguishable outputs with their separation measured; chromatic displacement consistent with the dispersion model (done: RES-COPT-021..024, `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md`; one surface is realized as aperture bands, one per condition, corrected jointly, because a smooth surface moves its picture under tilted light rather than replacing it) |
 | REQ-CHAT-20261206-005 | 4; F, G, H | point and region targets, volumetric fluence, beam shaping and uniformity metrics, sensitivity and comparison | three distributions each for F and H; a non-planar target evaluated in 3D (done: RES-COPT-025..030, `docs/optics/SPATIAL_AND_BEAM_SHAPING.md`; seven F targets, six H fields and G's points at three depths, a focal line, a helix and two planes, all by forward simulation; spatial targets share the aperture in tiles) |
 | REQ-CHAT-20261206-006 | PART VIII | the protobuf service, Python client, MCP tools | every operation through the automation interface (done: RES-COPT-031..032, `docs/optics/API_AND_AUTOMATION.md`; `OpticsService` over one funnel `coupling/OpticsOperations`; the eight configurations designed through it; results kept by the session) |
-| REQ-CHAT-20261206-007 | 5 | the Optical Engineering workspace, the eight Demo Studio entries | each demonstration independently executable and restorable |
+| REQ-CHAT-20261206-007 | 5 | the Optical Engineering workspace, the eight Demo Studio entries | each demonstration independently executable and restorable (done: RES-COPT-033, RES-COPT-008, `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md`; the views built in the core by `coupling/OpticsVisualization` and offered by `GetOpticsView`; each demonstration checks its numbers against stated ranges) |
 | REQ-CHAT-20261206-008 | PART IX | `docs/optics/` scientific documentation with references | review, doc integrity |
 | REQ-CHAT-20261206-009 | 6 | the flagship video | recorded, checked by the recorder, watched against its narration |
 | REQ-CHAT-20261206-010 | 7 | verification against the definition of done (PART XIII) | every criterion with its evidence, or the limitation stated |

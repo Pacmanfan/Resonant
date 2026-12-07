@@ -1,0 +1,133 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-h-beam-shaping",
+ "name": "Optics H. Precision Beam Shaping",
+ "description": "A fused-silica plate that turns a Gaussian laser beam into a uniform rectangle on a work plane: the beam before and after, the designed surface, the uniformity, edge steepness and efficiency measured against the unmodified beam - every number calculated.",
+ "audience": "laser and optical engineers, manufacturing and metrology engineers",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show the inverse design as an engineering tool: a laser beam reshaped into a prescribed, uniform field, with the figures of merit that decide whether it is fit for use.",
+ "learningObjectives": [
+  "why a Gaussian beam is a poor illuminator and how a shaper redistributes it",
+  "how uniformity, edge width and efficiency are measured",
+  "why the result is checked against the unmodified beam"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/h-beam-shaping.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "an independent forward simulation of the designed element",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "a Gaussian laser beam at 532 nm, 1 W, 1/e^2 radius 15 mm, M^2 = 1",
+  "target": "The target is a uniform rectangle: the same irradiance everywhere inside it, nothing outside.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a fused-silica plate 50 x 50 x 4 mm, its exit face the designed height field",
+  "a work plane 100 x 100 mm at 400 mm"
+ ],
+ "materials": [
+  "fused silica (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-h-beam-shaping.json",
+ "expected": [
+  "the unmodified Gaussian beam on the work plane",
+  "the shaper's surface",
+  "the uniform rectangle with its uniformity, edge width and efficiency",
+  "the forward validation",
+  "a cinematic presentation picture"
+ ],
+ "story": {
+  "problem": "A laser beam is brightest at its centre and fades at its edges. Can one plate make it perfectly even over a rectangle? The application designs it and measures it.",
+  "configure": "A fused-silica plate 50 x 50 x 4 mm, its exit face the designed height field; a Gaussian laser beam at 532 nm, 1 W, 1/e^2 radius 15 mm, M^2 = 1; The target is a uniform rectangle: the same irradiance everywhere inside it, nothing outside..",
+  "calculate": "The beam-shaping design: the transport from the Gaussian profile to the rectangle, the surface, and corrections checked by tracing.",
+  "meaning": "Show the inverse design as an engineering tool: a laser beam reshaped into a prescribed, uniform field, with the figures of merit that decide whether it is fit for use.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-h-beam-shaping.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the shaped beam correlates with the uniform rectangle",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/1",
+   "unit": "",
+   "min": 0.9,
+   "max": 1.0
+  },
+  {
+   "id": "design-gain",
+   "description": "the shaped beam matches the rectangle better than the unmodified beam",
+   "step": "design",
+   "pointer": "/metrics/improvement.ncc/0",
+   "unit": "",
+   "min": -1.0,
+   "max": 0.8
+  },
+  {
+   "id": "uniformity",
+   "description": "the shaped rectangle is uniform",
+   "step": "design",
+   "pointer": "/metrics/analysis.beam.uniformity",
+   "unit": "",
+   "min": 0.9,
+   "max": 1.0
+  },
+  {
+   "id": "uniformity-before",
+   "description": "the unmodified Gaussian beam is not",
+   "step": "design",
+   "pointer": "/metrics/analysis.before.uniformity",
+   "unit": "",
+   "min": 0.0,
+   "max": 0.5
+  },
+  {
+   "id": "efficiency",
+   "description": "most of the beam's power lands in the rectangle",
+   "step": "design",
+   "pointer": "/metrics/analysis.beam.efficiency",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  }
+ ]
+}

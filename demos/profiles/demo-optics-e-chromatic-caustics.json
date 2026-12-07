@@ -1,0 +1,122 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-optics-e-chromatic-caustics",
+ "name": "Optics E. Chromatic and Multispectral Caustics",
+ "description": "A PMMA plate designed at one wavelength and traced across the visible spectrum: the colour fringes dispersion gives, the same design in other glasses, and the spectral picture computed from a blackbody sun - every number calculated.",
+ "audience": "optical engineers, physicists and designers working with white light",
+ "domain": "optical",
+ "status": "available",
+ "project": "examples/optics/sculpting-light.resonant",
+ "workspace": "optics",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show what dispersion does to a caustic: the design at one wavelength, its behaviour at others, and the colour of the result.",
+ "learningObjectives": [
+  "why a refractive design is exact at one wavelength only",
+  "how dispersion spreads the picture into colour fringes, more in polycarbonate than in fused silica",
+  "how a spectral trace becomes a colour picture"
+ ],
+ "capabilities": [
+  "optics.analysis",
+  "optics.design",
+  "optics.forward",
+  "optics.scene",
+  "optics.view"
+ ],
+ "simulation": {
+  "model": "the shared geometric-optics engine through OpticsService (src/core/optics, coupling/OpticsOperations): the configuration examples/optics/e-chromatic-caustics.json kept in the project",
+  "analyses": [
+   "the inverse design (optimal transport, surface integration, forward-validated corrections) as a job",
+   "Monte Carlo ray tracing with refraction, reflection, Fresnel losses and dispersion",
+   "beam-shaping and spot metrics of the result"
+  ],
+  "settings": "preview fidelity for the run (the configuration keeps its own; the Solver tab runs standard or high)",
+  "source": "sunlight designed at 550 nm, then traced at 630, 532 and 450 nm and as a 5778 K blackbody spectrum in 16 bands",
+  "target": "The target is a drawing, the Resonant logo, read from its SVG file.",
+  "controls": [
+   "Configuration tab: keep this configuration in the project, restore its original, delete it",
+   "Scene tab: every member of the document as the engine's JSON (sources, element, materials, target, settings), applied as one undoable step",
+   "Target tab: the target from text, an image, an SVG drawing, a geometric pattern or a grid of spots, with gamma, floor, background, blur and inversion",
+   "Design tab: element size and material, source kind, power, wavelength and angle, target distance, orientation and size, fidelity, rays, surface nodes, target cells, iterations and corrections",
+   "Solver tab: start and cancel the design, forward validation, analysis and sensitivity sweeps, with progress, convergence and metrics",
+   "View tab: the six views (engineering, ray paths, surface geometry, irradiance heat map, volumetric, cinematic presentation)"
+  ]
+ },
+ "geometry": [
+  "a PMMA plate 100 x 100 x 5 mm, its exit face the designed height field",
+  "a matte white screen 300 x 300 mm, 0.5 m behind the plate"
+ ],
+ "materials": [
+  "PMMA, fused silica, N-BK7 and polycarbonate (Sellmeier dispersion from the optical catalogue)"
+ ],
+ "sequence": "demos/sequences/demo-optics-e-chromatic-caustics.json",
+ "expected": [
+  "the design at 550 nm",
+  "the picture at each wavelength and the colour fringes",
+  "the same design in other materials (variants)",
+  "a colour presentation picture of the spectral trace"
+ ],
+ "story": {
+  "problem": "Sunlight is not one colour. What happens to a caustic designed for green light when the whole spectrum passes through it? The application traces it.",
+  "configure": "A PMMA plate 100 x 100 x 5 mm, its exit face the designed height field; sunlight designed at 550 nm, then traced at 630, 532 and 450 nm and as a 5778 K blackbody spectrum in 16 bands; The target is a drawing, the Resonant logo, read from its SVG file..",
+  "calculate": "The design at one wavelength, then the chromatic study: the same surface traced at red, green and blue and as a white spectrum, and in other glasses.",
+  "meaning": "Show what dispersion does to a caustic: the design at one wavelength, its behaviour at others, and the colour of the result.",
+  "inspect": "The six views of the Optical Engineering workspace, the convergence of the design and its metrics.",
+  "value": "An optical element computed from what the light should do, then verified by tracing it, through the same service the API and automation use.",
+  "assumptions": "Geometric optics with Fresnel losses and dispersion; ideal surfaces; stated sources and materials; simulated, not measured."
+ },
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-optics-e-chromatic-caustics.md",
+ "durationMinutes": 4,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "limitations": [
+  "geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled",
+  "run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity",
+  "a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured",
+  "the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement"
+ ],
+ "verification": [
+  {
+   "id": "design-ncc",
+   "description": "the design wavelength's picture correlates with the logo",
+   "step": "design",
+   "pointer": "/metrics/cases.base.designNcc",
+   "unit": "",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "white-ncc",
+   "description": "the white-light picture still correlates with the logo",
+   "step": "design",
+   "pointer": "/metrics/cases.base.whiteNcc",
+   "unit": "",
+   "min": 0.7,
+   "max": 1.0
+  },
+  {
+   "id": "silica-colour",
+   "description": "fused silica, of high Abbe number, spreads the colours less than 2 mm across the screen",
+   "step": "design",
+   "pointer": "/metrics/cases.fused-silica.lateralColour",
+   "unit": "m",
+   "min": 0.0,
+   "max": 0.002
+  },
+  {
+   "id": "polycarbonate-colour",
+   "description": "polycarbonate, of low Abbe number, spreads them more than 2 mm",
+   "step": "design",
+   "pointer": "/metrics/cases.polycarbonate.lateralColour",
+   "unit": "m",
+   "min": 0.002,
+   "max": 0.02
+  }
+ ]
+}

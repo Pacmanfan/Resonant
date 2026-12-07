@@ -35,6 +35,7 @@ with the box above the contents.
 | Energy | [Energy accounting](core-concepts/energy-accounting.md) | [Coupled physics](core-concepts/coupled-physics.md), [The Electric Bell panel](ui/electric-bell-panel.md), [The energy harvester workspace](ui/energy-harvester-panel.md) |
 | Adaptive and programmable systems | [Adaptive resonant systems](core-concepts/adaptive-systems.md) | [Programmable structures](core-concepts/programmable-structures.md), [Physical computing](core-concepts/physical-computing.md), [Distributed physical systems](core-concepts/distributed-systems.md) |
 | Measurement | [The Laboratory](experiments/laboratory.md) | [Acquisition](experiments/acquisition.md), [Simulation correlation](experiments/correlation.md) |
+| Light | [Computational optics](core-concepts/computational-optics.md) | [The Optical Engineering workspace](ui/optical-engineering.md) |
 | Waves made visible | [The Living Wave Engine](acoustics/living-wave-engine.md) | [The visualization workspace](ui/visualization-workspace.md), [The Matter Fabricator Studio](ui/matter-fabricator-studio.md) |
 
 ## Common workflows
@@ -48,8 +49,9 @@ with the box above the contents.
 - See where every joule goes: [Energy accounting](core-concepts/energy-accounting.md).
 - Watch a wave cross an engineered material: [The Living Wave Engine](acoustics/living-wave-engine.md).
 - Arrange particles with vibration and sound: [The Matter Fabricator Studio](ui/matter-fabricator-studio.md).
+- Compute a surface whose light writes a word or a picture: [The Optical Engineering workspace](ui/optical-engineering.md).
 - Script and automate a study: [The Python console](python/console.md), [Workflow automation](python/workflows.md).
-- Watch a capability demonstrated, or present one: [Demo Studio and presenter mode](ui/demo-studio.md) lists all 23 demonstrations.
+- Watch a capability demonstrated, or present one: [Demo Studio and presenter mode](ui/demo-studio.md) lists all 31 demonstrations.
 
 ## Reference
 

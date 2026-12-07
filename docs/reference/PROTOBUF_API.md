@@ -33,7 +33,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MatterService](#matterservice) (23 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
-- [OpticsService](#opticsservice) (10 methods)
+- [OpticsService](#opticsservice) (11 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
 - [PhysicalComputingService](#physicalcomputingservice) (14 methods)
 - [ProgrammableStructureService](#programmablestructureservice) (8 methods)
@@ -388,6 +388,7 @@ The optical engine of Sculpting Light: geometric optics of incoherent light - so
 | `GetOpticsCatalog` | `GetOpticsCatalogRequest` | `GetOpticsCatalogResponse` | What the engine offers: operations, document kinds, fidelities, sources, elements, surfaces, distributions, materials, sensitivity parameters, export formats and the eight example configurations. |
 | `GetOpticsResult` | `GetOpticsResultRequest` | `GetOpticsResultResponse` | A kept result: the report and analysis, and on request the irradiance maps, the designed geometry and the designed scene. |
 | `GetOpticsScene` | `GetOpticsSceneRequest` | `GetOpticsSceneResponse` | One kept scene or design: its document and the folder its relative files are read from. |
+| `GetOpticsView` | `GetOpticsViewRequest` | `GetOpticsViewResponse` | One of the Optical Engineering workspace's six views of a result whose run is still kept: the layout, the ray paths, the designed surface, the irradiance, the volumes' energy density or the presentation picture. |
 | `ListOpticsScenes` | `ListOpticsScenesRequest` | `ListOpticsScenesResponse` | The optical scenes and designs the project keeps. |
 | `SetOpticsScene` | `SetOpticsSceneRequest` | `SetOpticsSceneResponse` | Keeps a scene or design under a name (an inline document, an example, a copy of a kept one or a file), validated by the engine, as an undoable change. |
 | `SetOpticsScenePart` | `SetOpticsScenePartRequest` | `SetOpticsScenePartResponse` | Sets one member of a kept document - its sources, materials, elements and surfaces, targets, target distribution or settings - validated again, as an undoable change. |
@@ -3162,6 +3163,27 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `scene` | `google.protobuf.Struct` |  |
+
+### GetOpticsViewRequest
+
+`view`: "engineering", "rays", "surface", "irradiance", "volume" or "presentation". `options`: {"case": "final" | "initial", "condition", "variant", "target", "rays", "exaggeration", "exposure", "bloom"}. `datasets`: also each dataset in the visualization engine's JSON form (large).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result_id` | `string` |  |
+| `view` | `string` |  |
+| `options` | `google.protobuf.Struct` |  |
+| `datasets` | `bool` |  |
+
+### GetOpticsViewResponse
+
+{"view", "title", "case" (a label), "shows" ({"case", "condition", "variant"}: what is shown, by id), "notes", "quantities": [{"name", "value", "unit"}], "camera", "cameraFrom" (facing a target: the unit vector from it towards the eye, the side the light arrives from), "bounds", "picture": {"width", "height", "encoding", "data"} (presentation), "items": [{"id", "title", "quantity", "unit", "frame", "presentation", "layer", "dataset"}]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `view` | `google.protobuf.Struct` |  |
 
 ### GetPhysicalComputingExperimentRequest
 

@@ -1,0 +1,131 @@
+{
+ "datasets": [],
+ "demonstration": "demo-optics-b-grayscale-caustics",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "Optics B. Grayscale Image Caustics",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T03:20:48Z",
+  "mode": "unattended",
+  "profile": "demo-optics-b-grayscale-caustics",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "sequence": "demo-optics-b-grayscale-caustics",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T03:20:36Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "configure",
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "'Sculpting Light B' is kept in the project as the engine reads it.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward simulation of 'Sculpting Light B' as it is finished: result R-a47a29f4-9ad5-4db6-9ce0-7db5830629f2.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "before-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-a47a29f4-9ad5-4db6-9ce0-7db5830629f2: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "design",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The design of 'Sculpting Light B' finished: result R-871244e1-9c6a-4324-9471-46ddbfb1100c.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-1-surface",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Surface geometry of R-871244e1-9c6a-4324-9471-46ddbfb1100c: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-2-irradiance",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-871244e1-9c6a-4324-9471-46ddbfb1100c: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "view-3-rays",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Ray paths of R-871244e1-9c6a-4324-9471-46ddbfb1100c: caustic design: the trace of the designed element",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validate",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The forward validation of the design R-871244e1-9c6a-4324-9471-46ddbfb1100c finished: result R-1db299aa-f567-42f1-a935-ff5b95d603a1.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validated-view",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Irradiance heat map of R-1db299aa-f567-42f1-a935-ff5b95d603a1: forward simulation",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "analysis",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "The analysis of the design R-871244e1-9c6a-4324-9471-46ddbfb1100c finished: result R-7a9434ec-8457-4fd9-94ca-fe8b99b7a876.",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "presentation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Cinematic presentation of R-871244e1-9c6a-4324-9471-46ddbfb1100c: caustic design: the trace of the designed element",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the designed irradiance correlates with the portrait's tones",
+   "id": "design-ncc",
+   "message": "0.921646 within [0.8, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.9216464603695951
+  },
+  {
+   "description": "the portrait's structure is reproduced better than by the flat plate",
+   "id": "design-ssim",
+   "message": "0.593887 within [0.3, 1]",
+   "passed": true,
+   "unit": "",
+   "value": 0.5938868606271707
+  }
+ ],
+ "version": 1
+}

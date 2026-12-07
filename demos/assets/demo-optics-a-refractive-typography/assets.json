@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-optics-a-refractive-typography --demo-assets demos/assets --demo-preview-step view-4-irradiance",
+ "demonstration": "demo-optics-a-refractive-typography",
+ "files": [
+  {
+   "bytes": 155526,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "6d85a53ed95f9a7e26242a1ed4e868ef51930e5cb3047f8d1101aecd764d1c5b",
+   "source": "the application's main window after step view-4-irradiance of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 39103,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "18079ca0b525e3eb84b8ac50dc56b81d050eb6d7977bffb52b20062d2ba0abbc",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 4132,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "8e98f05f500963aa5c5e8590a759a1e2852c09fc2641cc42a1d61cd8b5fd0686",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "view-4-irradiance"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-07T03:20:35Z",
+  "mode": "unattended",
+  "profile": "demo-optics-a-refractive-typography",
+  "profileVersion": "1",
+  "project": "examples/optics/sculpting-light.resonant",
+  "projectSha256": "fff4c82f9637a309d0000ca1a017aa949c88808769e86b04fb9cd388196b72ea",
+  "sequence": "demo-optics-a-refractive-typography",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-07T03:20:27Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

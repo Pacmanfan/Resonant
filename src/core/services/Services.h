@@ -35,6 +35,7 @@ struct MatterFabricatorWorkspace;  // the Matter Fabricator Studio's experiments
 struct OpticsInputs;      // the optical engine's funnel (OpticsOperations.h)
 struct OpticsRun;
 struct OpticsRunObjects;
+struct OpticsView;        // the workspace's views of a run (OpticsVisualization.h)
 }
 
 namespace resonant::services {
@@ -996,6 +997,13 @@ public:
     // Writes a kept result into `folder` (the files permission): {"folder", "files", "engineOutputs"}.
     Outcome<nlohmann::json> exportResult(const CallContext& c, const std::string& resultId, const std::string& folder,
                                          const std::vector<std::string>& formats);
+    // One of the workspace's six views of a result whose run is still kept (RES-COPT-033): engineering, rays,
+    // surface, irradiance, volume or presentation (coupling/OpticsVisualization.h; `options` there).
+    Outcome<std::shared_ptr<const coupling::OpticsView>> view(const CallContext& c, const std::string& resultId, const std::string& which,
+                                                              const nlohmann::json& options);
+    // The same as JSON (coupling::opticsViewJson): the summary, the picture and, with `datasets`, the datasets.
+    Outcome<nlohmann::json> viewJson(const CallContext& c, const std::string& resultId, const std::string& which, const nlohmann::json& options,
+                                     bool datasets);
 
     // Keeps a run's result (and its objects); the result's id. On the owner thread.
     std::string addRun(const coupling::OpticsRun& run, const std::string& name, const std::string& jobId, std::uint64_t revision);

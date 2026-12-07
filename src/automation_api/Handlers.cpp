@@ -3236,6 +3236,14 @@ void Dispatcher::registerAutomation()
                 return r.error();
             return structOf(r.value(), out.mutable_exported());
         });
+    unary<v1::GetOpticsViewRequest, v1::GetOpticsViewResponse>(
+        "OpticsService", "GetOpticsView", Permission::Read, false, true,
+        [this](const v1::GetOpticsViewRequest& in, v1::GetOpticsViewResponse& out, const CallContext& c) -> Failure {
+            auto v = session_.services().optics.viewJson(c, in.result_id(), in.view(), jsonOf(in.options()), in.datasets());
+            if (!v)
+                return v.error();
+            return structOf(v.value(), out.mutable_view());
+        });
 
     // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).
     unary<v1::DescribeAdaptiveSystemsRequest, v1::DescribeAdaptiveSystemsResponse>(

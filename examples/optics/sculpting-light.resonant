@@ -1,0 +1,2610 @@
+{
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "extensions": {
+  "optics": {
+   "format": "resonant.optics-workspace",
+   "scenes": {
+    "Sculpting Light A": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "distribution": {
+       "font": "builtin",
+       "kind": "text",
+       "margin": 0.08,
+       "processing": {
+        "floor": 0.02
+       },
+       "text": "RESONANT",
+       "weight": "bold"
+      },
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.1,
+       "id": "lens",
+       "medium": "pmma",
+       "name": "PMMA plate, 100 x 100 x 5 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.005,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.caustic-design",
+      "id": "sculpting-light-a-refractive-typography",
+      "kind": "refractive",
+      "name": "Sculpting Light A: refractive typography",
+      "settings": {
+       "corrections": 2,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "sun",
+       "kind": "sun",
+       "name": "Sunlight, 550 nm",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "target": {
+       "absorbs": true,
+       "id": "screen",
+       "name": "Matte white screen, 300 x 300 mm at 500 mm",
+       "surface": {
+        "center": [
+         0,
+         0,
+         0.5
+        ],
+        "height": 0.3,
+        "normal": [
+         0,
+         0,
+         -1
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         1,
+         0
+        ],
+        "width": 0.3
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:a-refractive-typography"
+    },
+    "Sculpting Light B": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.1,
+       "id": "lens",
+       "medium": "pmma",
+       "name": "PMMA plate, 100 x 100 x 5 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.005,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.caustic-design",
+      "id": "sculpting-light-b-grayscale-caustics",
+      "kind": "refractive",
+      "name": "Sculpting Light B: grayscale image caustics",
+      "selected": "portrait",
+      "settings": {
+       "corrections": 3,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "sun",
+       "kind": "sun",
+       "name": "Sunlight, 550 nm",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "target": {
+       "absorbs": true,
+       "id": "screen",
+       "name": "Matte white screen, 200 x 200 mm at 500 mm",
+       "surface": {
+        "center": [
+         0,
+         0,
+         0.5
+        ],
+        "height": 0.2,
+        "normal": [
+         0,
+         0,
+         -1
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         1,
+         0
+        ],
+        "width": 0.2
+       }
+      },
+      "targets": {
+       "abstract": {
+        "kind": "shapes",
+        "processing": {
+         "blur": 0.5,
+         "floor": 0.03
+        },
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "fromValue": 0.5,
+          "radius": 0.1,
+          "toValue": 0.1,
+          "type": "radial-gradient"
+         },
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.085,
+          "type": "ring",
+          "value": 1.0,
+          "width": 0.008
+         },
+         {
+          "points": [
+           [
+            -0.06,
+            -0.045
+           ],
+           [
+            0.06,
+            -0.045
+           ],
+           [
+            0.0,
+            0.06
+           ]
+          ],
+          "type": "polygon",
+          "value": 0.8
+         },
+         {
+          "center": [
+           0,
+           0.0
+          ],
+          "radius": 0.018,
+          "type": "disc",
+          "value": 0.3
+         },
+         {
+          "center": [
+           -0.07,
+           0.07
+          ],
+          "rotation": 45,
+          "size": [
+           0.03,
+           0.03
+          ],
+          "type": "rectangle",
+          "value": 0.65
+         },
+         {
+          "center": [
+           0.07,
+           0.07
+          ],
+          "rotation": 45,
+          "size": [
+           0.03,
+           0.03
+          ],
+          "type": "rectangle",
+          "value": 0.65
+         },
+         {
+          "points": [
+           [
+            -0.09,
+            -0.075
+           ],
+           [
+            0.09,
+            -0.075
+           ]
+          ],
+          "type": "line",
+          "value": 0.9,
+          "width": 0.004
+         }
+        ]
+       },
+       "logo": {
+        "kind": "svg",
+        "margin": 0.04,
+        "path": "assets/resonant-logo.svg",
+        "processing": {
+         "blur": 0.5,
+         "floor": 0.03
+        }
+       },
+       "portrait": {
+        "channel": "luminance",
+        "kind": "image",
+        "linear": true,
+        "margin": 0.0,
+        "path": "assets/fresnel-portrait.png",
+        "processing": {
+         "floor": 0.03
+        }
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:b-grayscale-caustics"
+    },
+    "Sculpting Light C": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "coating": "aluminium",
+       "height": 0.1,
+       "id": "mirror",
+       "name": "Polished aluminium mirror, 100 x 100 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "type": "mirror",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.caustic-design",
+      "id": "sculpting-light-c-reflective-caustics",
+      "kind": "reflective",
+      "name": "Sculpting Light C: reflective caustic sculpture",
+      "selected": "word",
+      "settings": {
+       "corrections": 2,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        -0.3420201433,
+        -0.9396926208
+       ],
+       "id": "sun",
+       "kind": "sun",
+       "name": "Sunlight, 550 nm, 20 degrees from the mirror's normal",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "target": {
+       "absorbs": true,
+       "bands": [
+        [
+         4e-07,
+         5e-07
+        ],
+        [
+         5e-07,
+         6e-07
+        ],
+        [
+         6e-07,
+         7e-07
+        ]
+       ],
+       "id": "screen",
+       "name": "Matte white screen, 300 x 300 mm, 500 mm along the specular direction",
+       "surface": {
+        "center": [
+         0,
+         -0.1710100717,
+         0.4698463104
+        ],
+        "height": 0.3,
+        "normal": [
+         0,
+         0.3420201433,
+         -0.9396926208
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         0.9396926208,
+         0.3420201433
+        ],
+        "width": 0.3
+       }
+      },
+      "targets": {
+       "pattern": {
+        "kind": "shapes",
+        "processing": {
+         "blur": 0.5,
+         "floor": 0.03
+        },
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "fromValue": 1.0,
+          "radius": 0.14,
+          "toValue": 0.15,
+          "type": "radial-gradient"
+         },
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.1,
+          "type": "ring",
+          "value": 0.35,
+          "width": 0.012
+         },
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.06,
+          "type": "ring",
+          "value": 0.35,
+          "width": 0.012
+         },
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.02,
+          "type": "disc",
+          "value": 0.6
+         }
+        ]
+       },
+       "symbol": {
+        "kind": "shapes",
+        "processing": {
+         "floor": 0.02
+        },
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.11,
+          "type": "ring",
+          "width": 0.014
+         },
+         {
+          "points": [
+           [
+            0,
+            0.085
+           ],
+           [
+            0.0736,
+            -0.0425
+           ],
+           [
+            -0.0736,
+            -0.0425
+           ]
+          ],
+          "type": "polygon"
+         },
+         {
+          "points": [
+           [
+            0,
+            0.05
+           ],
+           [
+            0.0433,
+            -0.025
+           ],
+           [
+            -0.0433,
+            -0.025
+           ]
+          ],
+          "type": "polygon",
+          "value": 0.0
+         }
+        ]
+       },
+       "word": {
+        "kind": "text",
+        "margin": 0.1,
+        "processing": {
+         "floor": 0.02
+        },
+        "text": "LIGHT",
+        "weight": "bold"
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:c-reflective-caustics"
+    },
+    "Sculpting Light D": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "conditions": [
+       {
+        "id": "earlier",
+        "name": "The sun 15 degrees (one hour) before the middle position",
+        "source": {
+         "direction": [
+          0.2432103468,
+          -0.3420201433,
+          -0.9076733712
+         ],
+         "id": "sun",
+         "kind": "sun",
+         "name": "Sunlight, 550 nm, turned 15 degrees one way",
+         "power": 1.0,
+         "spectrum": {
+          "kind": "monochromatic",
+          "wavelength": 5.5e-07
+         },
+         "up": [
+          0,
+          1,
+          0
+         ]
+        },
+        "target": "word"
+       },
+       {
+        "id": "middle",
+        "name": "The sun 20 degrees from the mirror's normal",
+        "source": {
+         "direction": [
+          0.0,
+          -0.3420201433,
+          -0.9396926208
+         ],
+         "id": "sun",
+         "kind": "sun",
+         "name": "Sunlight, 550 nm, 20 degrees from the mirror's normal",
+         "power": 1.0,
+         "spectrum": {
+          "kind": "monochromatic",
+          "wavelength": 5.5e-07
+         },
+         "up": [
+          0,
+          1,
+          0
+         ]
+        },
+        "target": "symbol"
+       },
+       {
+        "id": "later",
+        "name": "The sun 15 degrees (one hour) after the middle position",
+        "source": {
+         "direction": [
+          -0.2432103468,
+          -0.3420201433,
+          -0.9076733712
+         ],
+         "id": "sun",
+         "kind": "sun",
+         "name": "Sunlight, 550 nm, turned 15 degrees the other way",
+         "power": 1.0,
+         "spectrum": {
+          "kind": "monochromatic",
+          "wavelength": 5.5e-07
+         },
+         "up": [
+          0,
+          1,
+          0
+         ]
+        },
+        "target": "light"
+       }
+      ],
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "coating": "aluminium",
+       "height": 0.1,
+       "id": "mirror",
+       "name": "Polished aluminium mirror, 100 x 100 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "type": "mirror",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.multi-condition-design",
+      "id": "d-angular-multiplexing",
+      "joint": true,
+      "kind": "reflective",
+      "name": "Sculpting Light D: one mirror, three pictures an hour apart",
+      "partition": {
+       "axis": "auto"
+      },
+      "settings": {
+       "corrections": 2,
+       "fidelity": "standard"
+      },
+      "sweep": {
+       "steps": 13,
+       "wide": 3
+      },
+      "target": {
+       "absorbs": true,
+       "id": "screen",
+       "name": "Matte white screen, 160 x 160 mm, 700 mm along the middle position's specular direction",
+       "surface": {
+        "center": [
+         0.0,
+         -0.2394141003,
+         0.6577848346
+        ],
+        "height": 0.16,
+        "normal": [
+         0,
+         0.3420201433,
+         -0.9396926208
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         0.9396926208,
+         0.3420201433
+        ],
+        "width": 0.16
+       }
+      },
+      "targets": {
+       "light": {
+        "kind": "text",
+        "processing": {
+         "floor": 0.02
+        },
+        "text": "LIGHT",
+        "weight": "bold"
+       },
+       "symbol": {
+        "kind": "shapes",
+        "processing": {
+         "floor": 0.02
+        },
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.056,
+          "type": "ring",
+          "width": 0.01
+         },
+         {
+          "points": [
+           [
+            0,
+            0.044
+           ],
+           [
+            0.038,
+            -0.022
+           ],
+           [
+            -0.038,
+            -0.022
+           ]
+          ],
+          "type": "polygon"
+         }
+        ]
+       },
+       "word": {
+        "kind": "text",
+        "processing": {
+         "floor": 0.02
+        },
+        "text": "RESONANT",
+        "weight": "bold"
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:d-angular-multiplexing"
+    },
+    "Sculpting Light E": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "chromatic": {
+       "bands": 16,
+       "variants": [
+        {
+         "id": "fused-silica",
+         "name": "Fused silica: weak dispersion",
+         "patch": {
+          "element": {
+           "medium": "fused-silica",
+           "name": "Fused silica plate, 100 x 100 x 5 mm"
+          }
+         }
+        },
+        {
+         "id": "n-bk7",
+         "name": "N-BK7 crown glass: weak dispersion",
+         "patch": {
+          "element": {
+           "medium": "n-bk7",
+           "name": "N-BK7 plate, 100 x 100 x 5 mm"
+          }
+         }
+        },
+        {
+         "id": "polycarbonate",
+         "name": "Polycarbonate: strong dispersion",
+         "patch": {
+          "element": {
+           "medium": "polycarbonate",
+           "name": "Polycarbonate plate, 100 x 100 x 5 mm"
+          }
+         }
+        },
+        {
+         "id": "unit-magnification",
+         "name": "PMMA, a 100 mm screen: the picture the plate's own size",
+         "patch": {
+          "target": {
+           "name": "Matte white screen, 100 x 100 mm, 0.5 m behind the plate",
+           "surface": {
+            "height": 0.1,
+            "width": 0.1
+           }
+          }
+         }
+        },
+        {
+         "id": "deflected-polycarbonate",
+         "name": "Polycarbonate, the picture moved 150 mm sideways: dispersion spreads the colours apart",
+         "patch": {
+          "element": {
+           "medium": "polycarbonate",
+           "name": "Polycarbonate plate, 100 x 100 x 5 mm"
+          },
+          "target": {
+           "name": "Matte white screen, 100 x 100 mm, 0.5 m behind and 150 mm beside the plate",
+           "surface": {
+            "center": [
+             0.15,
+             0,
+             0.5
+            ],
+            "height": 0.1,
+            "width": 0.1
+           }
+          }
+         }
+        }
+       ],
+       "wavelengths": [
+        6.3e-07,
+        5.32e-07,
+        4.5e-07
+       ],
+       "whiteSpectrum": {
+        "kind": "blackbody",
+        "maxWavelength": 7.8e-07,
+        "minWavelength": 3.8e-07,
+        "temperature": 5778.0
+       }
+      },
+      "distribution": {
+       "kind": "svg",
+       "margin": 0.04,
+       "path": "assets/resonant-logo.svg",
+       "processing": {
+        "blur": 0.5,
+        "floor": 0.03
+       }
+      },
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.1,
+       "id": "lens",
+       "medium": "pmma",
+       "name": "PMMA plate, 100 x 100 x 5 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.005,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.caustic-design",
+      "id": "e-chromatic-caustics",
+      "kind": "refractive",
+      "name": "Sculpting Light E: chromatic and multispectral caustics",
+      "settings": {
+       "corrections": 2,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "sun",
+       "kind": "sun",
+       "name": "Sunlight, designed at 550 nm",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "target": {
+       "absorbs": true,
+       "id": "screen",
+       "name": "Matte white screen, 300 x 300 mm, 0.5 m behind the plate",
+       "surface": {
+        "center": [
+         0,
+         0,
+         0.5
+        ],
+        "height": 0.3,
+        "normal": [
+         0,
+         0,
+         -1
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         1,
+         0
+        ],
+        "width": 0.3
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:e-chromatic-caustics"
+    },
+    "Sculpting Light F": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "description": "One PMMA plate in a collimated beam, designed for distributions that are not pictures: focal points with their own powers and sizes, a grid of points, a ring, a rectangle, a line and separated regions of different intensity (RES-COPT-025). Select one with \"selected\".",
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.1,
+       "id": "lens",
+       "medium": "pmma",
+       "name": "PMMA plate, 100 x 100 x 5 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.005,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.caustic-design",
+      "id": "sculpting-light-f-focal-patterns",
+      "kind": "refractive",
+      "name": "Sculpting Light F: focal points and illumination patterns",
+      "selected": "focal-points",
+      "settings": {
+       "corrections": 2,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "beam",
+       "kind": "directional",
+       "name": "Collimated beam, 550 nm",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "target": {
+       "absorbs": true,
+       "id": "screen",
+       "name": "Matte white screen, 120 x 120 mm at 500 mm",
+       "surface": {
+        "center": [
+         0,
+         0,
+         0.5
+        ],
+        "height": 0.12,
+        "normal": [
+         0,
+         0,
+         -1
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         1,
+         0
+        ],
+        "width": 0.12
+       }
+      },
+      "targets": {
+       "focal-points": {
+        "kind": "points",
+        "points": [
+         {
+          "id": "upper-left",
+          "position": [
+           -0.03,
+           0.03
+          ],
+          "power": 1.0,
+          "radius": 0.004
+         },
+         {
+          "id": "upper-right",
+          "position": [
+           0.03,
+           0.03
+          ],
+          "power": 0.5,
+          "radius": 0.004
+         },
+         {
+          "id": "lower-left",
+          "position": [
+           -0.03,
+           -0.03
+          ],
+          "power": 0.75,
+          "radius": 0.006
+         },
+         {
+          "id": "lower-right",
+          "position": [
+           0.025,
+           -0.025
+          ],
+          "power": 1.0,
+          "radius": 0.004
+         }
+        ]
+       },
+       "grid": {
+        "center": [
+         0,
+         0
+        ],
+        "columns": 3,
+        "kind": "grid",
+        "pitch": [
+         0.03,
+         0.03
+        ],
+        "power": 1,
+        "radius": 0.004,
+        "rows": 3
+       },
+       "line": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "points": [
+           [
+            -0.045,
+            0
+           ],
+           [
+            0.045,
+            0
+           ]
+          ],
+          "type": "line",
+          "width": 0.006
+         }
+        ]
+       },
+       "rectangle": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "size": [
+           0.07,
+           0.045
+          ],
+          "type": "rectangle"
+         }
+        ]
+       },
+       "regions": {
+        "kind": "shapes",
+        "mask": {
+         "shapes": [
+          {
+           "center": [
+            -0.03,
+            0.025
+           ],
+           "size": [
+            0.035,
+            0.03
+           ],
+           "type": "rectangle"
+          },
+          {
+           "center": [
+            0.03,
+            0.025
+           ],
+           "radius": 0.016,
+           "type": "disc"
+          },
+          {
+           "center": [
+            0,
+            -0.03
+           ],
+           "size": [
+            0.07,
+            0.02
+           ],
+           "type": "rectangle"
+          }
+         ]
+        },
+        "shapes": [
+         {
+          "center": [
+           -0.03,
+           0.025
+          ],
+          "size": [
+           0.035,
+           0.03
+          ],
+          "type": "rectangle",
+          "value": 1.0
+         },
+         {
+          "center": [
+           0.03,
+           0.025
+          ],
+          "radius": 0.016,
+          "type": "disc",
+          "value": 0.6
+         },
+         {
+          "center": [
+           0,
+           -0.03
+          ],
+          "size": [
+           0.07,
+           0.02
+          ],
+          "type": "rectangle",
+          "value": 0.3
+         }
+        ]
+       },
+       "ring": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.04,
+          "type": "ring",
+          "width": 0.008
+         }
+        ]
+       },
+       "single-focus": {
+        "kind": "points",
+        "points": [
+         {
+          "id": "focus",
+          "position": [
+           0,
+           0
+          ],
+          "power": 1,
+          "radius": 0.004
+         }
+        ]
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:f-focal-patterns"
+    },
+    "Sculpting Light G": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "description": "One PMMA plate in a collimated beam sends its light to places in space: three focal points at 300, 450 and 600 mm, a focal line along the axis from 350 to 550 mm, five points on a helix, and two planes at different depths with their own distributions. The aperture is shared in tiles; the result is evaluated in three dimensions (probes, the volume's energy density, the planes' irradiance). These are concentrations of rays, not a three-dimensional image (RES-COPT-003, RES-COPT-027).",
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.1,
+       "id": "lens",
+       "medium": "pmma",
+       "name": "PMMA plate, 100 x 100 x 5 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.005,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.1
+      },
+      "format": "resonant.spatial-design",
+      "id": "sculpting-light-g-volumetric-caustics",
+      "kind": "refractive",
+      "name": "Sculpting Light G: light concentrated in three dimensions",
+      "parts": [
+       {
+        "id": "near",
+        "kind": "point",
+        "position": [
+         -0.03,
+         0.03,
+         0.3
+        ]
+       },
+       {
+        "id": "middle",
+        "kind": "point",
+        "position": [
+         0.0,
+         0.03,
+         0.45
+        ]
+       },
+       {
+        "id": "far",
+        "kind": "point",
+        "position": [
+         0.03,
+         0.03,
+         0.6
+        ]
+       },
+       {
+        "from": [
+         0.03,
+         0.0,
+         0.35
+        ],
+        "id": "focal-line",
+        "kind": "line",
+        "to": [
+         0.03,
+         0.0,
+         0.55
+        ],
+        "weight": 1.5
+       },
+       {
+        "axis": [
+         0,
+         0,
+         1
+        ],
+        "center": [
+         -0.02,
+         0.0,
+         0.45
+        ],
+        "count": 5,
+        "curve": "helix",
+        "id": "helix",
+        "kind": "curve",
+        "pitch": 0.12,
+        "radius": 0.01,
+        "turns": 1,
+        "weight": 2
+       },
+       {
+        "distribution": {
+         "kind": "shapes",
+         "shapes": [
+          {
+           "center": [
+            0,
+            0
+           ],
+           "radius": 0.012,
+           "type": "ring",
+           "width": 0.004
+          }
+         ]
+        },
+        "id": "near-plane",
+        "kind": "plane",
+        "target": {
+         "name": "Detector plane, 40 x 40 mm at 350 mm",
+         "surface": {
+          "center": [
+           -0.03,
+           -0.045,
+           0.35
+          ],
+          "height": 0.04,
+          "normal": [
+           0,
+           0,
+           -1
+          ],
+          "shape": "plane",
+          "up": [
+           0,
+           1,
+           0
+          ],
+          "width": 0.04
+         }
+        },
+        "weight": 2.5
+       },
+       {
+        "distribution": {
+         "kind": "shapes",
+         "shapes": [
+          {
+           "center": [
+            0,
+            0
+           ],
+           "size": [
+            0.028,
+            0.006
+           ],
+           "type": "rectangle"
+          },
+          {
+           "center": [
+            0,
+            0
+           ],
+           "size": [
+            0.006,
+            0.028
+           ],
+           "type": "rectangle"
+          }
+         ]
+        },
+        "id": "far-plane",
+        "kind": "plane",
+        "target": {
+         "name": "Detector plane, 40 x 40 mm at 600 mm",
+         "surface": {
+          "center": [
+           0.03,
+           -0.045,
+           0.6
+          ],
+          "height": 0.04,
+          "normal": [
+           0,
+           0,
+           -1
+          ],
+          "shape": "plane",
+          "up": [
+           0,
+           1,
+           0
+          ],
+          "width": 0.04
+         }
+        },
+        "weight": 2.5
+       }
+      ],
+      "probeRadius": 0.002,
+      "settings": {
+       "corrections": 1,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "beam",
+       "kind": "directional",
+       "name": "Collimated beam, 550 nm",
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.5e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ]
+      },
+      "version": 1
+     },
+     "origin": "example:g-volumetric-caustics"
+    },
+    "Sculpting Light H": {
+     "baseDirectory": "",
+     "document": {
+      "ambient": "air",
+      "description": "A fused-silica plate shapes a Gaussian laser beam into a prescribed illumination field: a uniform rectangle, a uniform disc, a ring, a line, several uniform regions or a custom distribution (a ramp from 30 % to full irradiance across a 60 mm square). Each result is measured against the unmodified beam (the flat plate) with the beam metrics of RES-COPT-028. Select one with \"selected\".",
+      "element": {
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "height": 0.05,
+       "id": "shaper",
+       "medium": "fused-silica",
+       "name": "Fused-silica plate, 50 x 50 x 4 mm",
+       "normal": [
+        0,
+        0,
+        1
+       ],
+       "thickness": 0.004,
+       "type": "plate",
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "width": 0.05
+      },
+      "format": "resonant.caustic-design",
+      "id": "sculpting-light-h-beam-shaping",
+      "kind": "refractive",
+      "name": "Sculpting Light H: precision beam shaping",
+      "selected": "uniform-rectangle",
+      "settings": {
+       "corrections": 3,
+       "fidelity": "standard"
+      },
+      "source": {
+       "direction": [
+        0,
+        0,
+        1
+       ],
+       "id": "laser",
+       "kind": "laser",
+       "m2": 1.0,
+       "name": "Gaussian laser beam, 532 nm, 1/e^2 radius 15 mm",
+       "position": [
+        0,
+        0,
+        -0.05
+       ],
+       "power": 1.0,
+       "spectrum": {
+        "kind": "monochromatic",
+        "wavelength": 5.32e-07
+       },
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "waist": 0.015
+      },
+      "target": {
+       "absorbs": true,
+       "id": "work-plane",
+       "name": "Work plane, 100 x 100 mm at 400 mm",
+       "surface": {
+        "center": [
+         0,
+         0,
+         0.4
+        ],
+        "height": 0.1,
+        "normal": [
+         0,
+         0,
+         -1
+        ],
+        "shape": "plane",
+        "up": [
+         0,
+         1,
+         0
+        ],
+        "width": 0.1
+       }
+      },
+      "targets": {
+       "custom": {
+        "kind": "shapes",
+        "mask": {
+         "shapes": [
+          {
+           "center": [
+            0,
+            0
+           ],
+           "size": [
+            0.06,
+            0.06
+           ],
+           "type": "rectangle"
+          }
+         ]
+        },
+        "shapes": [
+         {
+          "from": [
+           -0.03,
+           0
+          ],
+          "fromValue": 0.3,
+          "to": [
+           0.03,
+           0
+          ],
+          "toValue": 1.0,
+          "type": "linear-gradient"
+         },
+         {
+          "center": [
+           -0.04,
+           0
+          ],
+          "size": [
+           0.02,
+           0.1
+          ],
+          "type": "rectangle",
+          "value": 0.0
+         },
+         {
+          "center": [
+           0.04,
+           0
+          ],
+          "size": [
+           0.02,
+           0.1
+          ],
+          "type": "rectangle",
+          "value": 0.0
+         },
+         {
+          "center": [
+           0,
+           0.04
+          ],
+          "size": [
+           0.1,
+           0.02
+          ],
+          "type": "rectangle",
+          "value": 0.0
+         },
+         {
+          "center": [
+           0,
+           -0.04
+          ],
+          "size": [
+           0.1,
+           0.02
+          ],
+          "type": "rectangle",
+          "value": 0.0
+         }
+        ]
+       },
+       "line": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "points": [
+           [
+            -0.04,
+            0
+           ],
+           [
+            0.04,
+            0
+           ]
+          ],
+          "type": "line",
+          "width": 0.006
+         }
+        ]
+       },
+       "regions": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           -0.025,
+           0.02
+          ],
+          "size": [
+           0.03,
+           0.025
+          ],
+          "type": "rectangle"
+         },
+         {
+          "center": [
+           0.025,
+           0.02
+          ],
+          "size": [
+           0.03,
+           0.025
+          ],
+          "type": "rectangle"
+         },
+         {
+          "center": [
+           0,
+           -0.02
+          ],
+          "size": [
+           0.08,
+           0.02
+          ],
+          "type": "rectangle"
+         }
+        ]
+       },
+       "ring": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.035,
+          "type": "ring",
+          "width": 0.01
+         }
+        ]
+       },
+       "uniform-disc": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "radius": 0.03,
+          "type": "disc"
+         }
+        ]
+       },
+       "uniform-rectangle": {
+        "kind": "shapes",
+        "shapes": [
+         {
+          "center": [
+           0,
+           0
+          ],
+          "size": [
+           0.06,
+           0.04
+          ],
+          "type": "rectangle"
+         }
+        ]
+       }
+      },
+      "version": 1
+     },
+     "origin": "example:h-beam-shaping"
+    }
+   },
+   "version": 1
+  }
+ },
+ "format": "resonant-project",
+ "materials": [
+  {
+   "description": "Dry air near 20 degrees C at sea-level pressure (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+      "value": 1.204
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+      "value": 343.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 1.0006
+     }
+    }
+   },
+   "id": "mat-air",
+   "name": "Air"
+  },
+  {
+   "description": "Fresh water near 20 degrees C (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Sound speed depends on temperature, salinity and pressure.",
+      "value": 998.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Sound speed depends on temperature, salinity and pressure.",
+      "value": 1482.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+      "value": 0.005
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+      "value": 80.0
+     }
+    }
+   },
+   "id": "mat-water",
+   "name": "Water"
+  },
+  {
+   "description": "Generic aluminum (example); alloys differ.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2700.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 6320.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 35000000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 2700.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.33
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 69000000000.0
+     }
+    }
+   },
+   "id": "mat-aluminum",
+   "name": "Aluminum"
+  },
+  {
+   "description": "Generic carbon steel (example); grades differ widely.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 7850.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 5900.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+      "value": 6000000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+      "value": 100.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 7850.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.29
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 200000000000.0
+     }
+    }
+   },
+   "id": "mat-steel",
+   "name": "Steel"
+  },
+  {
+   "description": "Generic copper (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 8960.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 4760.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 58000000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 8960.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.34
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 117000000000.0
+     }
+    }
+   },
+   "id": "mat-copper",
+   "name": "Copper"
+  },
+  {
+   "description": "Generic soda-lime glass (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2500.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 5600.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+      "value": 1e-12
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+      "value": 6.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 2500.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.22
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 70000000000.0
+     }
+    }
+   },
+   "id": "mat-glass",
+   "name": "Glass"
+  },
+  {
+   "description": "Generic cast acrylic, PMMA (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 1180.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2730.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 1e-14
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 3.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 1180.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 0.37
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 3200000000.0
+     }
+    }
+   },
+   "id": "mat-acrylic",
+   "name": "Acrylic"
+  },
+  {
+   "description": "Generic structural concrete (example); mixes differ widely.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2400.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 3700.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 2400.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.2
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 30000000000.0
+     }
+    }
+   },
+   "id": "mat-concrete",
+   "name": "Concrete"
+  },
+  {
+   "description": "Generic soft rubber (example); compounds differ by orders of magnitude.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Longitudinal bulk-wave speed; rubber is strongly lossy and frequency dependent.",
+      "value": 1100.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Longitudinal bulk-wave speed; rubber is strongly lossy and frequency dependent.",
+      "value": 1600.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+      "value": 1100.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+      "value": 0.49
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+      "value": 5000000.0
+     }
+    }
+   },
+   "id": "mat-rubber",
+   "name": "Rubber"
+  },
+  {
+   "description": "Generic softwood along the grain (example); wood is anisotropic.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; across the grain the speed is several times lower.",
+      "value": 500.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; across the grain the speed is several times lower.",
+      "value": 3300.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+      "value": 500.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+      "value": 0.3
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+      "value": 10000000000.0
+     }
+    }
+   },
+   "id": "mat-wood",
+   "name": "Wood"
+  },
+  {
+   "description": "Generic austenitic stainless steel, 304 type (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 8000.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 5790.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+      "value": 1400000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+      "value": 8000.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+      "value": 0.29
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+      "value": 193000000000.0
+     }
+    }
+   },
+   "id": "mat-stainless-steel",
+   "name": "Stainless steel"
+  },
+  {
+   "description": "Generic yellow brass (example); compositions differ.",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 8500.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 4700.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 15000000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+      "value": 8500.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+      "value": 0.34
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+      "value": 100000000000.0
+     }
+    }
+   },
+   "id": "mat-brass",
+   "name": "Brass"
+  },
+  {
+   "description": "Generic Ti-6Al-4V titanium alloy (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 4430.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 6100.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+      "value": 580000.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+      "value": 1.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+      "value": 4430.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+      "value": 0.34
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+      "value": 114000000000.0
+     }
+    }
+   },
+   "id": "mat-titanium",
+   "name": "Titanium alloy"
+  },
+  {
+   "description": "Generic acrylonitrile butadiene styrene, moulded (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 1050.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2250.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+      "value": 1050.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+      "value": 0.35
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+      "value": 2200000000.0
+     }
+    }
+   },
+   "id": "mat-abs",
+   "name": "ABS"
+  },
+  {
+   "description": "Generic polylactic acid, bulk (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 1240.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2200.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+      "value": 1240.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+      "value": 0.36
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+      "value": 3500000000.0
+     }
+    }
+   },
+   "id": "mat-pla",
+   "name": "PLA"
+  },
+  {
+   "description": "Generic polyamide 6, dry as moulded (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 1140.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2600.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+      "value": 1140.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+      "value": 0.39
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+      "value": 2700000000.0
+     }
+    }
+   },
+   "id": "mat-nylon",
+   "name": "Nylon"
+  },
+  {
+   "description": "Generic polycarbonate (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 1200.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 2270.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 1e-14
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+      "value": 2.9
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 1200.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 0.37
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+      "value": 2400000000.0
+     }
+    }
+   },
+   "id": "mat-polycarbonate",
+   "name": "Polycarbonate"
+  },
+  {
+   "description": "Generic 96 % alumina ceramic (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 3720.0
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+      "value": 9800.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+      "value": 1e-12
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+      "value": 9.0
+     }
+    },
+    "mechanical": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+      "value": 3720.0
+     },
+     "poissonsRatio": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+      "value": 0.21
+     },
+     "youngsModulus": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+      "value": 300000000000.0
+     }
+    }
+   },
+   "id": "mat-alumina",
+   "name": "Alumina ceramic"
+  }
+ ],
+ "project": {
+  "createdUtc": "2026-12-06T00:00:00Z",
+  "id": "ex-sculpting-light",
+  "modifiedUtc": "2026-12-06T00:00:00Z",
+  "name": "Sculpting Light"
+ },
+ "scene": {
+  "objects": []
+ },
+ "schemaVersion": 1,
+ "simulations": [],
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ }
+}

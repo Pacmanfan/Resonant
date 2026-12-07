@@ -36,7 +36,7 @@ class ApiReference(unittest.TestCase):
             with open(os.path.join(ROOT, "demos", "profiles", name), encoding="utf-8") as f:
                 profile = json.load(f)
                 demos[profile["id"]] = profile
-        self.assertEqual(len(demos), 23)
+        self.assertEqual(len(demos), 31)
         self.assertEqual(coverage.demo_studio_problems(demos), [])
         with open(coverage.DEMO_STUDIO_PAGE, encoding="utf-8") as f:
             page = f.read()
