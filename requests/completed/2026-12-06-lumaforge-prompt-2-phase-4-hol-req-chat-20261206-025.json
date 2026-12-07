@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261206-025",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:24:18-05:00",
+  "created_utc": "2026-12-06T22:24:18+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge Prompt 2 phase 4 - holography and image reconstruction: the CGH framework, an initial Gerchberg-Saxton implementation, image reconstruction, hidden-message design, reconstruction metrics; demonstrations D Hidden Message and E Holographic Portrait.\n\nIt is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - comes first). Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers. LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model; Phase 0 decides where the wave-optics engine lives. Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and passes its own completion gate with tests, evidence and documentation (section 32).\n\nThe prompt's text for this phase and the sections it implements:\n\nPhase 4 - Holography and Image Reconstruction: CGH framework; initial Gerchberg-Saxton implementation; image reconstruction; hidden-message design; reconstruction metrics. Deliver D and E. Sections: 8 (the CGH subsystem: target types, algorithm interfaces, a validated initial algorithm, hologram validation and its reported metrics), 18 (Demos D and E and their acceptance), 29.4 (hologram tests).",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+  "attachments": [],
+  "context": "Phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021), split as LumaForge Prompt 1 was.",
+  "text_sha256": "4b574778ef7b15b1ec5311c13ef001698d7adb298c3ca783e3caef85a590e246",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: framework, phase 4",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 4",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 4 - holography and image reconstruction: the CGH framework, an initial Gerchberg-Saxton implementation, image reconstruction, hidden-message design, reconstruction metrics; de"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 4 - holography and image reconstruction: the CGH framework, an initial Gerchberg-Saxton implementation, image reconstruction, hidden-message design, reconstruction metrics; de"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - come"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model;"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 0 decides where the wave-optics engine lives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 4",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 4 - Holography and Image Reconstruction: CGH framework; initial Gerchberg-Saxton implementation; image reconstruction; hidden-message design; reconstruction metrics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 4 - Holography and Image Reconstruction: CGH framework; initial Gerchberg-Saxton implementation; image reconstruction; hidden-message design; reconstruction metrics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Deliver",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Deliver D and E."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 15,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000305"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T08:13:44.942704+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000305",
+        "at": "2026-12-07T08:13:28.602870+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "afab003472c65fdbbae72b7c4df0ea2239733dc329184415b72a443c77410abf",
+        "test_runs": [
+          "20261207T031018-1674610"
+        ]
+      }
+    ]
+  }
+}

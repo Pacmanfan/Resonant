@@ -613,9 +613,23 @@ json LumaProjectController::reply(const std::string& operation, const json& argu
     return r;
 }
 
-bool LumaProjectController::newProject(const QString& name)
+bool LumaProjectController::newProject(const QString& name, const QString& kind)
 {
-    return !call("project.new", {{"name", name.toStdString()}}).is_null();
+    json args = {{"name", name.toStdString()}};
+    if (!kind.isEmpty())
+        args["kind"] = kind.toStdString();
+    return !call("project.new", args).is_null();
+}
+
+QString LumaProjectController::projectKind() const
+{
+    return hasProject() ? QString::fromStdString(project().kind) : QStringLiteral("freeform");
+}
+
+bool LumaProjectController::diffractiveKind() const
+{
+    const QString kind = projectKind();
+    return kind == QStringLiteral("diffractive") || kind == QStringLiteral("hologram");
 }
 
 bool LumaProjectController::openProject(const QString& path)

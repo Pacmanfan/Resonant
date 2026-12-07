@@ -557,7 +557,8 @@ Result<PropagationResult> propagate(const WaveField& input, const PropagationReq
     return refuseOrMark(std::move(done), request);
 }
 
-Result<PropagationResult> lensFourierTransform(const WaveField& input, double focalLength, compute::ThreadPool* pool) {
+Result<PropagationResult> lensFourierTransform(const WaveField& input, double focalLength, compute::ThreadPool* pool,
+                                               bool acceptUnreliable) {
     if (input.nx == 0 || input.ny == 0 || input.u.size() != input.nx * input.ny)
         return Result<PropagationResult>::failure("the field's samples do not match its grid");
     if (!(focalLength > 0.0)) return Result<PropagationResult>::failure("the lens needs a positive focal length");
@@ -589,7 +590,16 @@ Result<PropagationResult> lensFourierTransform(const WaveField& input, double fo
     done.diagnostics.outputPitchY = done.field.dy;
     done.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     PropagationRequest strict;
+    strict.acceptUnreliable = acceptUnreliable;
     return refuseOrMark(std::move(done), strict);
+}
+
+double DirectionSpectrum::powerNear(double a, double b, double radius) const {
+    double sum = 0.0;
+    for (std::size_t j = 0; j < ny; ++j)
+        for (std::size_t i = 0; i < nx; ++i)
+            if (std::hypot(alpha(i) - a, beta(j) - b) <= radius) sum += power[i + nx * j];
+    return sum;
 }
 
 Result<DirectionSpectrum> directionSpectrum(const WaveField& field, std::size_t padding, compute::ThreadPool* pool) {

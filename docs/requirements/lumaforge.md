@@ -558,6 +558,12 @@ Separate windows give the advanced user:
 The default workflow shows none of their detail.
 *Verification:* GUI tests of the choices and of each step (phases 2–7).
 
+*Delivered (phase 2, REQ-CHAT-20261206-023):* the home screen offers the six choices (the hologram
+and the hybrid assembly shown with the phase that brings them, the experiment enabled when a
+design is open); a Diffractive Surface follows steps 1 to 8 in its own workspace
+(`lumaforge/app/DiffractiveWorkspace`), step 9 listed with phase 7. The Advanced, Fabrication and
+Laboratory windows follow in phases 3, 6 and 7.
+
 ### RES-LUMA-027 — The diffractive designer
 
 The user creates, inspects, modifies, simulates and exports the engine's diffractive structures:
@@ -574,6 +580,32 @@ duty cycle, phase depth, material, wavelength, extent, local frequency and phase
 the calculated orders and efficiencies.
 *Verification:* GUI and service tests (phases 1–2).
 
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `lumaforge/model/DiffractiveDesign`: the goals
+(a grating, focusing, splitting into two or three beams, a structure of the user's own), the
+recommended structure with its reason and scalar efficiency, the simulation by the engine's wave
+optics (the orders' powers from the sampled transmission's Fourier coefficients, or the field
+propagated to its focus or far field) beside scalar theory, and the relief. Every engine
+primitive is accepted through the service (`diffractive.set`); the workspace's custom goal
+offers linear, blazed, crossed, concentric and radial gratings with their period, orientation,
+spokes and aperture. Holograms followed in phase 4 (below).
+
+*Delivered (phase 3, REQ-CHAT-20261206-024):* two more goals in the diffractive workspace and the
+service.
+- **A vortex beam.** A spiral phase plate of charge −20..20, with 2 levels refused. Its focal
+  plane is computed through an ideal lens; the charge is read off the light, and the ring is
+  compared with the Hankel transform including the staircase's other charges.
+- **A shaped beam.** A ring, top hat, rectangle, line or grid of spots in a lens's focal plane,
+  inverse-designed by the engine's `WaveDesign` when the design is calculated. The design is kept
+  in the project as a phase map with the fingerprint of its problem. Its metrics come from the
+  independent propagation; the requested and computed light and their difference are shown, and
+  the energy is accounted for.
+- Both are assessed against the process templates like the other goals. The service adds
+  `diffractive.algorithms` and `diffractive.design`.
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* the image and hologram goals (RES-LUMA-028) in the
+same workspace, and the Computer-Generated Hologram creation choice (a project of kind
+`hologram`).
+
 ### RES-LUMA-028 — The hologram designer
 
 The user loads or draws a target: a grayscale or binary image, text, a logo, spots, an
@@ -586,6 +618,23 @@ hologram's type and algorithm, and sees:
 - the error map and the metrics with their sensitivities.
 
 *Verification:* tests that the reconstruction is computed from the phase (phase 4).
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* the hologram designer is the diffractive
+workspace with the image and hologram goals.
+- **The target.** Text, six built-in pictures (a portrait drawn from fixed numbers, the moon, a
+  star, a heart, an arrow, the lens logo) or an image file, read into the design. Its size and
+  centre are shares of the reconstruction window. Spots and shapes are the beam-shape goal's.
+  Several planes arrive with phase 5.
+- **The hologram.** Its type (phase only, complex, amplitude only), its plane (a lens's focal
+  plane or a distance) and its algorithm (Gerchberg-Saxton, the adjoint gradient, both; the
+  direct algorithm for complex and amplitude).
+- **What is shown.** The picture, the phase, the relief (or the element's amplitude), the
+  reconstruction propagated by the engine, the error map, the convergence, the energy and the
+  sensitivities to the wavelength, distance and depth.
+- **Tests.** `tests/lumaforge/test_lumaforge_diffractive.cpp` checks that the reconstruction is
+  the propagated light (it differs from the picture), and covers each type, the kept design and
+  the refusals. `test_lumaforge_diffractive_gui.cpp` goes through the steps from the home
+  screen.
 
 ### RES-LUMA-029 — Hybrid optical assemblies
 
@@ -627,6 +676,13 @@ workspace shows:
 Theoretical, simulated, specified and measured capabilities are labelled as such everywhere.
 Nothing executes a job.
 *Verification:* GUI and service tests (phases 2 and 6).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023), in the diffractive workspace's steps 6 to 8:* the
+process from the generic templates (or a profile of the user's own through
+`fabrication.feasibility`); the classification with its reasons, the three resolutions, every
+check with its basis, and the alternatives; the ideal and the as-made figure of merit and reliefs
+side by side, both simulated; the geometry's inspection and its export. Devices, materials as
+profiles, jobs and their preflight follow in phase 6 (REQ-CHAT-20261206-027).
 
 ### RES-LUMA-032 — Physical experiments
 
@@ -684,6 +740,29 @@ and 8).
 
 *Delivered (phase 1, REQ-CHAT-20261206-022):* LumaForge's Demo Studio window (the home screen and **Help > Demo Studio**), `lumaforge --run-demo` and `demos.list`/`demos.run`; demonstrations A (Rainbow Signature), B (Light Splitter) and C (Flat Lens) computed by the engine's wave optics with their acceptance criteria, views, measurements, model, limitations, feasibility note and run manifest; D-I described with the phase that delivers them (`examples/lumaforge-demos`, `docs/lumaforge/DEMO_STUDIO.md`).
 
+*Delivered (phase 3, REQ-CHAT-20261206-024):* demonstrations F (Vortex Beam) and H (Sculpted
+Light), computed with their acceptance criteria and feasibility against every process template.
+- F: the phase winding, the dark core, and the ring's radius and profile against the Hankel
+  transform.
+- H: the share of the light in the shape, the correlation with it, the improvement over the
+  starting phase, and every watt accounted for.
+
+Both are tested in `tests/lumaforge/test_lumaforge_demos.cpp` (several charges, levels, shapes
+and algorithms, and the refusals).
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* demonstrations D (Hidden Message) and E
+(Holographic Portrait), computed with their acceptance criteria and feasibility against every
+process template.
+- D: the message (text, a symbol or an image file) written by a phase hologram. At another
+  wavelength it scales by λ/λ_d; with the light at another angle it moves by f sin θ. The
+  element's own pattern does not show it.
+- E: a grayscale picture (the built-in portrait, the moon, or a file) reconstructed at 1 m by a
+  Fresnel propagation, or in a lens's focal plane. A control without the hologram shows no
+  picture, and the picture is sharpest at its distance.
+
+The Demo Studio takes text and file parameters. Both are tested in
+`tests/lumaforge/test_lumaforge_demos.cpp` and `test_lumaforge_demos_gui.cpp`.
+
 ### RES-LUMA-035 — The Optical Playground
 
 An interactive window explores structures with the actual engine. It has:
@@ -698,6 +777,13 @@ focal distributions. Results are computed progressively (a preview grid first), 
 static pictures.
 *Verification:* GUI tests that a control change recomputes through the engine (phases 2 and 5).
 
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `lumaforge/model/Playground` and
+`lumaforge/app/PlaygroundWindow`: five presets, every listed control, wave and geometric optics,
+the incident light, the screen at the propagation distance, the phase, the relief, the orders
+and the focus, computed in the background as a preview and then in full. Hybrid optics and
+partially coherent light follow in phase 5; the three-dimensional surface view is not part of
+this window yet.
+
 ### RES-LUMA-036 — Project format version 2
 
 The project package keeps:
@@ -709,6 +795,12 @@ The project package keeps:
 The format is versioned. A tested migration opens every version-1 project and example
 unchanged. A project carries what is needed to rerun its simulation on another installation.
 *Verification:* migration and round-trip tests (phase 2 and every later phase).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* schema version 2 adds `kind`, `diffractive`,
+`experiments` and `calibrations`; every version-1 project and every example opens through the
+tested migration with its design, revisions and fingerprints unchanged, and a diffractive
+project round-trips (`docs/lumaforge/PROJECT_FORMAT.md`). Phase maps, fabrication profiles,
+geometry, toolpaths and measurements join it with the phases that make them.
 
 ### RES-LUMA-037 — Automation of every major operation
 
@@ -722,6 +814,16 @@ unchanged. A project carries what is needed to rerun its simulation on another i
 They travel over the existing transport. The GUI uses the same operations, and no optical
 calculation exists only in the GUI. Every operation is documented and tested.
 *Verification:* service and transport tests (every phase).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `project.new {kind}`, `diffractive.get`, `.set`,
+`.goals`, `.structures`, `.recommend`, `.simulate`, `.relief`, `fabrication.processes`,
+`fabrication.feasibility`, `playground.presets` and `playground.compute`, documented in
+`docs/lumaforge/API.md` and tested through the service; the workspace and the Playground call
+the same calculations.
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* `project.new {kind: "hologram"}`,
+`hologram.algorithms`, `hologram.picture`, and `diffractive.design` and `diffractive.simulate` for
+the image and hologram goals.
 
 ### RES-LUMA-038 — Technically useful visualizations
 
@@ -740,6 +842,11 @@ Each has colour scales and numerical legends:
 
 Incompatible representations are not mixed without the approximation explained.
 *Verification:* GUI tests (phases 1–7).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* the microscopic relief (heights with their scale),
+the incident light, the propagated intensity, the phase (its range and wavelength), the orders
+(computed beside scalar theory), the far field and the focal region (axial and focal-plane), and
+the ideal against the as-made relief; each view states its normalization and method.
 
 ### RES-LUMA-039 — Documentation, verification and release of the second milestone
 

@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261206-024",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:24:18-05:00",
+  "created_utc": "2026-12-06T22:24:18+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge Prompt 2 phase 3 - phase engineering and beam shaping: phase-only structures, the vortex beam, basic inverse design, beam-shaping optimization, forward validation; demonstrations F Vortex Beam and H Sculpted Light.\n\nIt is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - comes first). Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers. LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model; Phase 0 decides where the wave-optics engine lives. Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and passes its own completion gate with tests, evidence and documentation (section 32).\n\nThe prompt's text for this phase and the sections it implements:\n\nPhase 3 - Phase Engineering and Beam Shaping: phase-only structures; vortex beam; basic inverse design; beam-shaping optimization; forward validation. Deliver F and H. Sections: 14 (the inverse design pipeline with independent forward validation), 18 (Demos F and H and their acceptance), 29.5 (vortex tests), 29.6 (beam-shaping tests and energy accounting).",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-3-pha-req-chat-20261206-024.md",
+  "attachments": [],
+  "context": "Phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021), split as LumaForge Prompt 1 was.",
+  "text_sha256": "8d15125a69a3c1ec0575b56d7979671478344e6b0eecbfec77e8adddde44b5bc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "LumaForge Prompt 2 phase 3 - phase engineering and beam shaping: phase-only structures, the vortex beam, basic inverse design, beam-shaping optimization, forward validation; demonstrations F Vortex Be"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 3",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 3 - phase engineering and beam shaping: phase-only structures, the vortex beam, basic inverse design, beam-shaping optimization, forward validation; demonstrations F Vortex Be"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - come"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model;"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 0 decides where the wave-optics engine lives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Phase 3 - Phase Engineering and Beam Shaping: phase-only structures; vortex beam; basic inverse design; beam-shaping optimization; forward validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 3",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 3 - Phase Engineering and Beam Shaping: phase-only structures; vortex beam; basic inverse design; beam-shaping optimization; forward validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Deliver",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Deliver F and H."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 15,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000303"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "43502a5da2c55324c009b6ee436b018d1bcee4a4",
+      "at": "2026-12-07T05:31:40.553317+00:00",
+      "paths": [
+        "docs/requirements/requirements.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T06:35:55.232968+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000303",
+        "at": "2026-12-07T06:35:50.104358+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "362afa0e2197e0f8c6f0d94d31b077dcb30ab9b5f2eb2d3c45f05ece886d3445",
+        "test_runs": [
+          "20261207T011725-1301561"
+        ]
+      }
+    ]
+  }
+}

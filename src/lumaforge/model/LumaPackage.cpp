@@ -71,7 +71,19 @@ Result<LoadedLumaProject> fromEntries(const std::map<std::string, std::string>& 
 
 const resonant::MigrationSteps& lumaMigrationSteps()
 {
-    static const resonant::MigrationSteps steps;
+    // 1 -> 2 (REQ-CHAT-20261206-023, RES-LUMA-036): every version-1 project is a freeform design;
+    // it keeps its fields where they are and gains the empty sections of version 2.
+    static const resonant::MigrationSteps steps = {
+        {1, [](json& document) {
+             if (!document.is_object())
+                 return resonant::Status::failure("the document is not an object");
+             document["kind"] = "freeform";
+             document["diffractive"] = json::object();
+             document["experiments"] = json::array();
+             document["calibrations"] = json::array();
+             return resonant::Status::success();
+         }},
+    };
     return steps;
 }
 

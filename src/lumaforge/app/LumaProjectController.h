@@ -47,7 +47,13 @@ public:
     nlohmann::json reply(const std::string& operation, const nlohmann::json& arguments = nlohmann::json::object());
     QString lastError() const { return lastError_; }
 
-    bool newProject(const QString& name = {});
+    // kind: freeform (a refractive or reflective optic) or diffractive (REQ-CHAT-20261206-023).
+    bool newProject(const QString& name = {}, const QString& kind = {});
+    // The open project's kind ("freeform" when none is open).
+    QString projectKind() const;
+    // A diffractive surface or a computer-generated hologram: both are designed in the diffractive
+    // workspace (REQ-CHAT-20261206-025).
+    bool diffractiveKind() const;
     bool openProject(const QString& path);
     bool openExample(const QString& id);
     // Saves as a .lumaforge package (or a folder when `folder`); an empty path saves where it was saved.

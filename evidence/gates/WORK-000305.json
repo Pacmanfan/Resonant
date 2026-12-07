@@ -1,0 +1,78 @@
+{
+ "work": "WORK-000305",
+ "runs": [
+  {
+   "at": "2026-12-07T08:13:28.602870+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000305",
+   "request": "2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+   "request_id": "REQ-CHAT-20261206-025",
+   "request_fingerprint": "afab003472c65fdbbae72b7c4df0ea2239733dc329184415b72a443c77410abf",
+   "request_code_paths": [
+    "examples/lumaforge-demos/catalog.json",
+    "examples/lumaforge-demos/hidden-message/demo.json",
+    "examples/lumaforge-demos/holographic-portrait/demo.json",
+    "examples/lumaforge-demos/holographic-portrait/moon.png",
+    "examples/lumaforge-demos/holographic-portrait/portrait.png",
+    "scripts/test_manifest.json",
+    "src/core/optics/DiffractiveStructure.cpp",
+    "src/core/optics/DiffractiveStructure.h",
+    "src/core/optics/Hologram.cpp",
+    "src/core/optics/Hologram.h",
+    "src/core/optics/WaveDesign.cpp",
+    "src/core/optics/WaveDesign.h",
+    "src/core/optics/WaveFieldAnalysis.cpp",
+    "src/core/optics/WaveFieldAnalysis.h",
+    "src/lumaforge/app/DemoStudioWindow.cpp",
+    "src/lumaforge/app/DemoStudioWindow.h",
+    "src/lumaforge/app/DemoViewWidget.cpp",
+    "src/lumaforge/app/DiffractiveWorkspace.cpp",
+    "src/lumaforge/app/DiffractiveWorkspace.h",
+    "src/lumaforge/app/HomeScreen.cpp",
+    "src/lumaforge/app/HomeScreen.h",
+    "src/lumaforge/app/LumaMainWindow.cpp",
+    "src/lumaforge/app/LumaMainWindow.h",
+    "src/lumaforge/app/LumaProjectController.cpp",
+    "src/lumaforge/app/LumaProjectController.h",
+    "src/lumaforge/app/forms/DiffractiveWorkspace.ui",
+    "src/lumaforge/app/forms/HomeScreen.ui",
+    "src/lumaforge/app/forms/LumaMainWindow.ui",
+    "src/lumaforge/model/CapabilityMatrix.cpp",
+    "src/lumaforge/model/DemoStudio.cpp",
+    "src/lumaforge/model/DemoStudio.h",
+    "src/lumaforge/model/DiffractiveDesign.cpp",
+    "src/lumaforge/model/DiffractiveDesign.h",
+    "src/lumaforge/model/DiffractiveOperations.cpp",
+    "src/lumaforge/model/DiffractiveOperations.h",
+    "src/lumaforge/model/HologramPictures.cpp",
+    "src/lumaforge/model/HologramPictures.h",
+    "src/lumaforge/model/LumaForgeService.cpp",
+    "src/lumaforge/model/LumaProject.cpp",
+    "src/lumaforge/model/LumaProject.h",
+    "src/lumaforge/model/PropagationModels.cpp",
+    "tests/core/test_wave_design.cpp",
+    "tests/core/test_wave_holograms.cpp",
+    "tests/lumaforge/test_lumaforge_demos.cpp",
+    "tests/lumaforge/test_lumaforge_demos_gui.cpp",
+    "tests/lumaforge/test_lumaforge_diffractive.cpp",
+    "tests/lumaforge/test_lumaforge_diffractive_gui.cpp",
+    "tests/lumaforge/test_lumaforge_gui.cpp",
+    "tests/lumaforge/test_lumaforge_launch.cpp"
+   ],
+   "test_runs": [
+    "20261207T031018-1674610"
+   ],
+   "evidence": [
+    "VER-000310"
+   ],
+   "head": "3649e5e8282d32a63d226570a7e6ed6f5ff7bb82",
+   "agent_id": "agent-dev-20261206131719-ff86ad",
+   "fails": [],
+   "warns": [
+    "59 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

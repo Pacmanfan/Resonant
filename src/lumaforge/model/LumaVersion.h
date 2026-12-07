@@ -9,9 +9,11 @@ inline constexpr const char* kLumaForgeFullName = "LumaForge — Computational O
 inline constexpr const char* kLumaForgeTagline = "Shape Light. Create Form.";
 inline constexpr const char* kLumaForgeVersion = "0.1.0";
 
-// The project document (lumaforge.json in a .lumaforge package).
+// The project document (lumaforge.json in a .lumaforge package). Version 2 (REQ-CHAT-20261206-023)
+// adds the project's kind, its diffractive design, experiments and calibration references;
+// version-1 projects are migrated on opening (LumaPackage.cpp, lumaMigrationSteps).
 inline constexpr const char* kProjectFormat = "lumaforge-project";
-inline constexpr int kProjectSchemaVersion = 1;
+inline constexpr int kProjectSchemaVersion = 2;
 inline constexpr const char* kPackageExtension = "lumaforge";
 inline constexpr const char* kProjectDocumentName = "lumaforge.json";
 

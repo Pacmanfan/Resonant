@@ -137,3 +137,28 @@ reconstruction correlation and error maps, and compares the measurement with the
 it is meant to test.
 *Verification:* tests on synthetic measurements with known answers, each labelled synthetic
 (phase 7).
+
+## Delivered
+
+- Phase 2 (REQ-CHAT-20261206-023): the foundation of RES-OFAB-004 and -005 and RES-OFAB-006 for
+  flat reliefs - `src/core/fabrication/{MicroRelief, ReliefExport, ProcessFeasibility}`.
+  - RES-OFAB-004: feature width and spacing, depth (maximum and resolution), wall slope, working
+    area and levels judged against a process profile whose limits each carry a nominal and a
+    demonstrated value with its basis; the design, process and demonstrated resolutions kept
+    apart; the five classifications with their reasons, failing features and alternatives from
+    the library; the optical degradation from simulating the relief as the process would make it
+    (`asMadeRelief`: narrow runs closed, continuous reliefs averaged and rounded, walls limited
+    to the process's slope, the depth clipped; the optical model is the caller's, LumaForge's
+    diffractive designer simulates both reliefs). Material compatibility, positioning accuracy,
+    roughness, thermal effects and replication fidelity are not yet judged; the eight generic
+    family templates carry nominal orders of magnitude only (machine and material profiles:
+    phase 6, REQ-CHAT-20261206-027).
+  - RES-OFAB-005: the as-made relief is simulated again and its optical cost shown beside the
+    ideal; nothing is substituted silently. Optimizing a design against the process's
+    constraints follows in phase 6.
+  - RES-OFAB-006: a relief from a structure's phase (binary, multilevel or continuous), its
+    inspection (smallest feature and gap, maximum depth, slope, steps, pitch), a 16-bit height
+    map with its physical scale, a CSV grid, one bitmap per level, and a closed solid for the
+    shared mesh writers (STL, OBJ, PLY, 3MF, STEP). Hybrid geometry on a macroscopic surface,
+    masters, molds and replicas follow in phases 5 and 6.
+  - Tested in `tests/core/test_micro_relief.cpp` and `tests/core/test_process_feasibility.cpp`.

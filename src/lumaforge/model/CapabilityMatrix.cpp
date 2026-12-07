@@ -20,13 +20,21 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Chromatic analysis", "modelled", "The designed optic traced at red, green and blue wavelengths and under white light: the colour "
                                            "fringes from the material's dispersion."},
         {"Diffraction", "modelled", "Computed by the engine's scalar wave optics for diffractive elements (gratings, zone plates, beam "
-                                    "splitters) in the Demo Studio. A freeform design's picture is traced with rays; the experiment "
-                                    "workspace estimates its diffraction blur."},
-        {"Interference", "modelled", "Computed with diffraction: the grating orders, the zone plate's foci and the split beams are "
-                                     "interference of the computed field. Not calculated for a freeform design's picture."},
-        {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
-        {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport and checked by "
-                                       "independent forward simulation; several surfaces at once are a future capability."},
+                                    "splitters, spiral phase plates, inverse-designed beam shapers, computer-generated holograms, "
+                                    "structures of your own) in the "
+                                    "diffractive surface designer, the Optical Playground and the Demo Studio. A freeform design's picture is traced with rays; the experiment workspace "
+                                    "estimates its diffraction blur."},
+        {"Interference", "modelled", "Computed with diffraction: the grating orders, the zone plate's foci, the split beams and a "
+                                     "hologram's picture are interference of the computed field. Not calculated for a freeform design's "
+                                     "picture."},
+        {"Coherence effects", "future", "The wave optics assumes fully coherent light: a hologram's speckle is computed and measured. "
+                                        "Partial coherence (a broad source, a short coherence length) is not calculated; a future "
+                                        "wave-optics capability."},
+        {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport, and one "
+                                       "phase-only diffractive element designed by the iterative Fourier transform and the adjoint gradient "
+                                       "to shape a lens's focal plane or to draw a picture (a hologram, also complex or amplitude only, in "
+                                       "a lens's focal plane or at a distance); each checked by an independent forward simulation. Several surfaces "
+                                       "at once are a future capability."},
         {"Multi-condition design", "modelled", "One surface designed for up to four lights at once, each showing its own picture: the "
                                                "aperture is shared in bands and every picture is checked by its own forward simulation."},
         {"Robustness analysis", "modelled", "The designed optic traced with the light turned, the optic tilted and moved, its relief scaled "
@@ -39,7 +47,8 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
 std::string physicsStatement()
 {
     return "Geometric optics for freeform designs: rays with refraction, reflection, Fresnel losses and absorption; diffraction and "
-           "interference are not calculated for them. Scalar wave optics for diffractive elements in the Demo Studio.";
+           "interference are not calculated for them. Scalar wave optics for diffractive surfaces, the Optical Playground and the "
+           "Demo Studio.";
 }
 
 bool designCalculationAvailable()

@@ -29,48 +29,98 @@
      </item>
      <item><spacer name="introSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint"><size><width>10</width><height>18</height></size></property></spacer></item>
      <item>
+      <layout class="QVBoxLayout" name="actionColumn">
+       <property name="spacing"><number>10</number></property>
+       <item><widget class="QLabel" name="createLabel"><property name="text"><string>What would you like to create?</string></property></widget></item>
+       <item>
       <layout class="QGridLayout" name="actionGrid">
-       <property name="horizontalSpacing"><number>14</number></property>
-       <property name="verticalSpacing"><number>14</number></property>
+       <property name="horizontalSpacing"><number>12</number></property>
+       <property name="verticalSpacing"><number>12</number></property>
        <item row="0" column="0">
         <widget class="QToolButton" name="newDesignButton">
-         <property name="text"><string>Start a new design
-Describe what the light should create</string></property>
-         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="text"><string>Refractive / Reflective Optic
+A surface that bends or mirrors light into a picture</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
        </item>
        <item row="0" column="1">
-        <widget class="QToolButton" name="openExampleButton">
-         <property name="text"><string>Open an example
-Explore finished designs and learn from them</string></property>
-         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+        <widget class="QToolButton" name="diffractiveButton">
+         <property name="text"><string>Diffractive Surface
+Microstructures that split, bend and focus light</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
        </item>
        <item row="1" column="0">
-        <widget class="QToolButton" name="openProjectButton">
-         <property name="text"><string>Open a project
-Continue a design you saved</string></property>
-         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+        <widget class="QToolButton" name="hologramButton">
+         <property name="text"><string>Computer-Generated Hologram
+A picture or a message drawn by laser light</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
        </item>
        <item row="1" column="1">
-        <widget class="QToolButton" name="learnButton">
-         <property name="text"><string>Learn how it works
-The guide, the physics and what LumaForge models</string></property>
-         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+        <widget class="QToolButton" name="hybridButton">
+         <property name="text"><string>Hybrid Optical Assembly
+Arrives with phase 5</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="enabled"><bool>false</bool></property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QToolButton" name="experimentButton">
+         <property name="text"><string>Optical Experiment
+Sweeps, robustness and colour of a design</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
        </item>
-       <item row="2" column="0" colspan="2">
-        <widget class="QToolButton" name="demoStudioButton">
-         <property name="text"><string>Explore the Demo Studio
-Light split, bent into colours and focused by flat structures, computed by wave optics</string></property>
-         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+       <item row="2" column="1">
+        <widget class="QToolButton" name="playgroundButton">
+         <property name="text"><string>Explore Optical Playground
+Change a structure and the light, see the result</string></property>
+         <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
+       </item>
+      </layout>
+       </item>
+       <item><widget class="QLabel" name="moreLabel"><property name="text"><string>Or continue</string></property></widget></item>
+       <item>
+      <layout class="QGridLayout" name="moreGrid">
+       <property name="horizontalSpacing"><number>12</number></property>
+       <property name="verticalSpacing"><number>12</number></property>
+       <item row="0" column="0">
+        <widget class="QToolButton" name="openExampleButton">
+         <property name="text"><string>Open an example</string></property>
+         <property name="minimumSize"><size><width>150</width><height>46</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QToolButton" name="openProjectButton">
+         <property name="text"><string>Open a project</string></property>
+         <property name="minimumSize"><size><width>150</width><height>46</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="0" column="2">
+        <widget class="QToolButton" name="learnButton">
+         <property name="text"><string>Learn how it works</string></property>
+         <property name="minimumSize"><size><width>150</width><height>46</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+       <item row="0" column="3">
+        <widget class="QToolButton" name="demoStudioButton">
+         <property name="text"><string>Demo Studio</string></property>
+         <property name="minimumSize"><size><width>150</width><height>46</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
+      </layout>
        </item>
       </layout>
      </item>

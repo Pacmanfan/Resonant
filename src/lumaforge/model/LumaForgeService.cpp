@@ -1,6 +1,8 @@
 #include "LumaForgeService.h"
 
 #include "WaveOperations.h"
+#include "DiffractiveDesign.h"
+#include "DiffractiveOperations.h"
 
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
@@ -19,6 +21,7 @@
 #include "TargetAssessment.h"
 #include "TargetPipeline.h"
 
+#include "compute/ThreadPool.h"
 #include "foundation/Id.h"
 #include "foundation/Time.h"
 #include "optics/ImageFile.h"
@@ -29,6 +32,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <thread>
 
 namespace lumaforge {
 
@@ -206,7 +210,7 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"service.describe", "the service's name, version, API version and operations", false},
         {"choices.list", "the guided workflow's choices: light, projection, architecture, goal, quality, pattern, fabrication, material", false},
         {"capabilities.get", "the physics capability matrix and what this version can calculate", false},
-        {"project.new", "start a new design from the preferences' defaults {name?}", true},
+        {"project.new", "start a new design from the preferences' defaults {name?, kind? (freeform | diffractive)}", true},
         {"project.open", "open a .lumaforge package or a project folder {path}", true},
         {"project.save", "save the project {path?, folder?}; without a path, where it was last saved", true},
         {"project.duplicate", "make an untitled copy of the open project with a new id {name?}", true},
@@ -277,6 +281,18 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         // The wave optics, diffractive and Demo Studio operations (REQ-CHAT-20261206-022).
         const std::vector<OperationInfo>& wave = waveOperations();
         l.insert(l.end(), wave.begin(), wave.end());
+        // The diffractive designer, the fabrication feasibility and the Playground (REQ-CHAT-20261206-023).
+        l.push_back({"diffractive.get", "the open project's kind and diffractive design (the default design for a freeform project)",
+                     false});
+        l.push_back({"diffractive.set", "replace the open project's diffractive design {design}; the project becomes diffractive (a "
+                                        "hologram project for the image and hologram goals)",
+                     true});
+        l.push_back({"diffractive.design", "design a beam shaper (REQ-CHAT-20261206-024) or a hologram (image and hologram goals, "
+                                           "REQ-CHAT-20261206-025) and keep its phase in the open project's design: the metrics of "
+                                           "the independent validation, the convergence, the statements {design?}",
+                     true});
+        const std::vector<OperationInfo>& diffractive = diffractiveOperations();
+        l.insert(l.end(), diffractive.begin(), diffractive.end());
         return l;
     }();
     return list;
@@ -286,11 +302,13 @@ std::string operationAccess(const std::string& operation)
 {
     static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
-                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set"};
+                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
+                                                 "diffractive.set", "diffractive.design"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
-                                                  "demos.run"};
-    static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export"};
+                                                  "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute"};
+    static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export",
+                                                "hologram.picture"};
     if (modify.count(operation))
         return "modify";
     if (execute.count(operation))
@@ -414,8 +432,23 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         return capabilitiesJson();
 
     if (op == "project.new") {
+        const std::string kind = args.contains("kind") ? stringArgument(args, "kind") : std::string("freeform");
+        if (kind == "hybrid")
+            fail("failed-precondition", "the Hybrid Optical Assembly arrives with phase 5 of the diffractive designer");
+        if (kind != "freeform" && kind != "diffractive" && kind != "hologram")
+            fail("invalid-argument", "the kind is freeform, diffractive or hologram");
         LumaProject p = LumaProject::create(stringArgument(args, "name", false));
         preferences_.applyTo(p);
+        if (kind == "diffractive") {
+            p.kind = kind;
+            auto designed = withRecommendedStructure(DiffractiveDesign{});
+            p.diffractive = designed ? designed.value().toJson() : DiffractiveDesign{}.toJson();
+        } else if (kind == "hologram") {
+            // A picture projected by a phase hologram (REQ-CHAT-20261206-025): its phase is
+            // computed when the design is calculated.
+            p.kind = kind;
+            p.diffractive = defaultHologramDesign().toJson();
+        }
         project_ = std::move(p);
         path_.clear();
         loadNotes_.clear();
@@ -1235,6 +1268,110 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         const std::string from = stringArgument(args, "from");
         const std::string to = stringArgument(args, "to", false);
         return {{"from", from}, {"to", to.empty() ? "current" : to}, {"differences", compareSnapshots(snapshotOf(from), snapshotOf(to))}};
+    }
+    if (op == "diffractive.get") {
+        const LumaProject& p = requireProject();
+        json design = p.diffractive;
+        if (design.empty()) {
+            auto designed = withRecommendedStructure(DiffractiveDesign{});
+            design = designed ? designed.value().toJson() : DiffractiveDesign{}.toJson();
+        }
+        return {{"kind", p.kind}, {"design", design}};
+    }
+    if (op == "diffractive.set") {
+        LumaProject& p = requireProject();
+        if (!args.contains("design"))
+            fail("invalid-argument", "the argument 'design' is required");
+        auto d = diffractiveDesignFromJson(args["design"]);
+        if (!d)
+            fail("invalid-argument", d.message());
+        p.kind = isHologramGoal(d.value().goal) ? "hologram" : "diffractive";
+        p.diffractive = d.value().toJson();
+        touch();
+        return {{"kind", p.kind}, {"design", p.diffractive}};
+    }
+    if (op == "diffractive.design") {
+        LumaProject& p = requireProject();
+        json given = args.value("design", json());
+        if (given.is_null())
+            given = p.kind == "diffractive" || p.kind == "hologram" ? p.diffractive : json();
+        if (!given.is_object() || given.empty())
+            fail("invalid-argument", "'design' is required (the open project has no diffractive design)");
+        auto d = diffractiveDesignFromJson(given);
+        if (!d)
+            fail("invalid-argument", d.message());
+        if (d.value().goal != "beam-shape" && !isHologramGoal(d.value().goal))
+            fail("invalid-argument", "only a beam-shape, image or hologram design is inverse-designed (its goal is '" + d.value().goal + "')");
+        const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
+        resonant::compute::ThreadPool pool(static_cast<int>(cores > 2 ? cores - 1 : cores));
+        if (isHologramGoal(d.value().goal)) {
+            auto hologram = designHologramElement(d.value(), false, &pool);
+            if (!hologram)
+                fail("invalid-argument", hologram.message());
+            const resonant::optics::HologramResult& r = hologram.value().result;
+            const resonant::optics::WaveDesignMetrics& m = r.reconstruction.metrics;
+            const auto& e = r.reconstruction.energy;
+            json history = json::array();
+            for (const auto& it : r.design.history)
+                history.push_back({{"stage", it.stage}, {"iteration", it.iteration}, {"error", it.error}});
+            p.kind = "hologram";
+            p.diffractive = hologram.value().design.toJson();
+            touch();
+            return {{"encoding", resonant::optics::hologramEncodingId(r.encoding)},
+                    {"algorithm", r.algorithm},
+                    {"metrics", {{"efficiency", m.efficiency}, {"windowShare", m.windowShare}, {"rmsError", m.rmsError},
+                                 {"correlation", m.correlation}, {"uniformity", m.uniformity}, {"speckleContrast", m.speckleContrast},
+                                 {"outsideShare", m.outsideShare}}},
+                    {"energy", {{"incident", e.incident}, {"absorbed", e.absorbed}, {"window", e.window}, {"signal", e.signal},
+                                {"outsideWindow", e.outsideWindow}, {"unaccounted", e.unaccounted}}},
+                    {"validation", {{"method", r.reconstruction.method}, {"upsample", r.reconstruction.upsample},
+                                    {"padding", r.reconstruction.padding}, {"grid", r.reconstruction.gridNx},
+                                    {"reliable", r.reconstruction.reliable}}},
+                    {"history", history},
+                    {"statements", r.statements},
+                    {"seconds", r.seconds},
+                    {"designKey", hologram.value().design.designKey}};
+        }
+        auto designed = designBeamShaper(d.value(), false, &pool);
+        if (!designed)
+            fail("invalid-argument", designed.message());
+        const resonant::optics::WaveDesignResult& r = designed.value().result;
+        auto metrics = [](const resonant::optics::WaveDesignMetrics& m) {
+            return json{{"efficiency", m.efficiency}, {"windowShare", m.windowShare}, {"rmsError", m.rmsError},
+                        {"correlation", m.correlation}, {"uniformity", m.uniformity}, {"speckleContrast", m.speckleContrast},
+                        {"outsideShare", m.outsideShare}};
+        };
+        json history = json::array();
+        for (const auto& it : r.history)
+            history.push_back({{"stage", it.stage}, {"iteration", it.iteration}, {"error", it.error}});
+        const auto& e = r.validation.energy;
+        p.kind = "diffractive";
+        p.diffractive = designed.value().design.toJson();
+        touch();
+        return {{"algorithm", r.algorithm},
+                {"initial", r.initial},
+                {"metrics", metrics(r.validation.metrics)},
+                {"initialMetrics", r.initialValidated ? metrics(r.initialValidation.metrics) : json(nullptr)},
+                {"continuousMetrics", metrics(r.continuousValidation.metrics)},
+                {"energy", {{"incident", e.incident}, {"window", e.window}, {"signal", e.signal}, {"outsideWindow", e.outsideWindow},
+                            {"unaccounted", e.unaccounted}}},
+                {"validation", {{"method", r.validation.method}, {"upsample", r.validation.upsample}, {"padding", r.validation.padding},
+                                {"grid", r.validation.gridNx}, {"reliable", r.validation.reliable}}},
+                {"history", history},
+                {"statements", r.statements},
+                {"seconds", r.seconds},
+                {"designKey", designed.value().design.designKey}};
+    }
+    // The diffractive designer, fabrication feasibility and Playground (DiffractiveOperations.h),
+    // with the open diffractive project's design when none is given.
+    {
+        const json projectDesign =
+            project_ && (project_->kind == "diffractive" || project_->kind == "hologram") ? project_->diffractive : json();
+        if (std::optional<Result<json>> d = diffractiveOperation(op, args, projectDesign)) {
+            if (!*d)
+                fail("invalid-argument", d->message());
+            return std::move(d->value());
+        }
     }
     // The wave optics, diffractive and Demo Studio operations (WaveOperations.h).
     if (std::optional<Result<json>> wave = waveOperation(op, args, demosRoot())) {

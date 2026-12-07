@@ -11,6 +11,8 @@
 #include <QMessageBox>
 #include <QPointer>
 
+class QLabel;
+
 #include <functional>
 #include <memory>
 
@@ -27,11 +29,14 @@ class LumaProjectController;
 class SceneWindow;
 class ExperimentWorkspace;
 class DemoStudioWindow;
+class DiffractiveWorkspace;
+class PlaygroundWindow;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
 public:
-    enum class Page { Home, Examples, Workspace };
+    // Workspace: the open project's workspace (the diffractive one for a diffractive project).
+    enum class Page { Home, Examples, Workspace, Diffractive };
 
     explicit LumaMainWindow(QWidget* parent = nullptr);
     ~LumaMainWindow() override;
@@ -40,11 +45,13 @@ public:
     HomeScreen* home() const { return home_; }
     ExampleGallery* gallery() const { return gallery_; }
     DesignWorkspace* workspace() const { return workspace_; }
+    DiffractiveWorkspace* diffractiveWorkspace() const { return diffractive_; }
     Page page() const;
     void showPage(Page page);
 
     // The user actions, also reachable from the menus and the pages.
-    bool newDesign();
+    // kind: freeform (a refractive or reflective optic) or diffractive (a diffractive surface).
+    bool newDesign(const QString& kind = {});
     bool openProject(const QString& path);   // asks to save the open project's changes first
     bool openExample(const QString& id);
     bool save();
@@ -67,6 +74,10 @@ public:
     // optical design (REQ-CHAT-20261206-022).
     void showDemoStudio();
     DemoStudioWindow* demoStudio() const;
+    // The Optical Playground (Help > Optical Playground, the home screen, the diffractive
+    // workspace): REQ-CHAT-20261206-023.
+    void showPlayground();
+    PlaygroundWindow* playground() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -93,10 +104,13 @@ private:
     HomeScreen* home_;
     ExampleGallery* gallery_;
     DesignWorkspace* workspace_;
+    DiffractiveWorkspace* diffractive_;
+    QLabel* physics_;
     QPointer<DocumentationWindow> guide_;
     QPointer<SceneWindow> scene_;
     QPointer<ExperimentWorkspace> experiments_;
     QPointer<DemoStudioWindow> demoStudio_;
+    QPointer<PlaygroundWindow> playground_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

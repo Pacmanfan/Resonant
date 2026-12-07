@@ -20,6 +20,8 @@ namespace {
 
 constexpr double kPi = 3.141592653589793238462643383280;
 
+double sinc2Of(double x) { return std::pow(std::sin(kPi * x) / (kPi * x), 2.0); }
+
 fs::path demosRoot()
 {
     return fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge-demos";
@@ -95,10 +97,11 @@ TEST(LumaDemoStudio, TheCatalogueListsTheNineDemonstrationsInOrder)
         EXPECT_FALSE(d.objective.empty());
         EXPECT_FALSE(d.explanation.empty());
         EXPECT_FALSE(d.request.empty());
-        // A, B and C run in this phase; the others name the phase that delivers them.
-        EXPECT_EQ(d.available, k < 3) << d.id;
+        // A, B and C (phase 1), D and E (phase 4), F and H (phase 3) run; the others name the phase
+        // that delivers them.
+        EXPECT_EQ(d.available, k < 5 || d.letter == "F" || d.letter == "H") << d.id;
         if (d.available) {
-            EXPECT_EQ(d.phase, 1);
+            EXPECT_EQ(d.phase, k < 3 ? 1 : (k < 5 ? 4 : 3)) << d.id;
             EXPECT_FALSE(d.parameters.empty()) << d.id;
             EXPECT_GE(d.criteria.size(), 2u) << d.id;
             EXPECT_FALSE(d.limitations.empty()) << d.id;
@@ -184,13 +187,136 @@ TEST(LumaDemoStudio, FlatLensFocusesWhereTheDesignPutsIt)
     }
 }
 
+// F: a Gaussian beam through a spiral phase plate, in the focal plane of a lens: the charge read
+// off the computed phase, the dark core, the ring where the Hankel transform puts it; both turning
+// directions, a staircase and a continuous plate.
+TEST(LumaDemoStudio, VortexBeamWindsTheChargeItWasGiven)
+{
+    for (const json& p : {json::object(), json{{"charge", -3}, {"levels", 0}}, json{{"charge", 1}, {"levels", 4}}}) {
+        const DemoRun run = runOrFail("vortex-beam", p);
+        expectPassed(run);
+        const int charge = p.value("charge", 2);
+        EXPECT_EQ(run.values.value("measuredCharge", 0), charge) << p.dump();
+        EXPECT_NEAR(run.values.value("winding", 0.0), charge, 0.05);
+        EXPECT_LT(run.values.value("coreRatio", 1.0), 0.01);
+        // The share of the light in the charge: the staircase's sinc²(1/L) at least (its steps
+        // softened by the sampling raise it a little), a continuous plate nearly all.
+        const int levels = p.value("levels", 8);
+        const double reference = run.values.value("purityReference", 0.0);
+        EXPECT_NEAR(reference, levels >= 2 ? sinc2Of(1.0 / levels) : 1.0, 1e-12);
+        EXPECT_GT(run.values.value("purity", 0.0), reference - 0.01) << p.dump();
+        EXPECT_LT(run.values.value("purity", 0.0), levels >= 2 ? reference + 0.05 : 1.0 + 1e-9);
+        for (const char* id : {"focal-plane", "focal-phase", "radial-profile", "winding", "azimuthal-spectrum", "phase", "relief"})
+            EXPECT_NE(view(run, id), nullptr) << id;
+        const DemoView* profile = view(run, "radial-profile");
+        ASSERT_NE(profile, nullptr);
+        EXPECT_EQ(profile->reference.size(), profile->values.size());
+        EXPECT_FALSE(run.fabrication.empty());
+    }
+    const DemoInfo* f = findDemo(catalogue(), "F");
+    ASSERT_NE(f, nullptr);
+    const auto none = runDemo(*f, {{"charge", 0}});
+    ASSERT_FALSE(none);
+    EXPECT_NE(none.message().find("not 0"), std::string::npos) << none.message();
+}
+
+// H: inverse design judged by an independent propagation: the shape made, the light in it, the
+// improvement over the starting phase, every watt accounted for; levels cost light and say so.
+TEST(LumaDemoStudio, SculptedLightMakesTheRequestedShapes)
+{
+    for (const json& p : {json::object(), json{{"shape", "top-hat"}, {"levels", 8}}, json{{"shape", "spots"}, {"algorithm", "gerchberg-saxton"}}}) {
+        const DemoRun run = runOrFail("sculpted-light", p);
+        expectPassed(run);
+        EXPECT_GT(run.values.value("efficiency", 0.0), 0.6) << p.dump();
+        EXPECT_GT(run.values.value("correlation", 0.0), 0.95) << p.dump();
+        EXPECT_LT(run.values.value("energyUnaccounted", 1.0), 1e-6);
+        const json& e = run.values["energy"];
+        EXPECT_NEAR(e.value("window", 0.0) + e.value("outsideWindow", 0.0), e.value("incident", 1.0), 1e-6 * e.value("incident", 1.0));
+        for (const char* id : {"input", "phase", "relief", "target", "output", "error", "convergence", "energy"})
+            EXPECT_NE(view(run, id), nullptr) << id;
+        const DemoView* error = view(run, "error");
+        ASSERT_NE(error, nullptr);
+        EXPECT_EQ(error->kind, "difference");
+        EXPECT_NEAR(error->minimum, -error->maximum, 1e-12);
+        if (p.value("levels", 0) >= 2)
+            EXPECT_LE(run.values.value("efficiency", 1.0), run.values.value("continuousEfficiency", 0.0) + 0.02);
+        EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+    }
+    const DemoInfo* h = findDemo(catalogue(), "H");
+    ASSERT_NE(h, nullptr);
+    EXPECT_FALSE(runDemo(*h, {{"shape", "star"}}));       // not a choice
+    EXPECT_FALSE(runDemo(*h, {{"samples", 127}}));        // not even
+}
+
+// D (REQ-CHAT-20261206-025): a phase hologram of the message, reconstructed by an independent
+// propagation; at another wavelength the message is scaled by the ratio of the wavelengths, with
+// the light tilted it moves by f sin θ; the element's own pattern does not show it.
+TEST(LumaDemoStudio, HiddenMessageShowsItsMessageOnlyUnderItsConditions)
+{
+    for (const json& p : {json::object(), json{{"content", "star"}, {"alternateWavelength", 700.0}, {"alternateAngle", -0.15}}}) {
+        const DemoRun run = runOrFail("hidden-message", p);
+        expectPassed(run);
+        EXPECT_GT(run.values.value("correlation", 0.0), 0.85) << p.dump();
+        EXPECT_NEAR(run.values.value("scale", 0.0), run.values.value("expectedScale", 1.0), 0.02 * run.values.value("expectedScale", 1.0));
+        EXPECT_LT(run.values.value("elementCorrelation", 1.0), 0.1);
+        EXPECT_LT(run.values.value("alternateEfficiency", 1.0), run.values.value("efficiency", 0.0));  // a wrong phase depth
+        for (const char* id : {"target", "phase", "relief", "output", "alternate-wavelength", "alternate-angle", "error", "energy",
+                               "sensitivity-wavelength", "sensitivity-distance", "sensitivity-depth"})
+            EXPECT_NE(view(run, id), nullptr) << id;
+        EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+        EXPECT_FALSE(run.model.empty());
+    }
+    const DemoInfo* d = findDemo(catalogue(), "D");
+    ASSERT_NE(d, nullptr);
+    EXPECT_FALSE(runDemo(*d, {{"text", "A MESSAGE FAR TOO LONG"}}));  // more than 12 characters
+    EXPECT_FALSE(runDemo(*d, {{"text", 4}}));                         // not text
+    EXPECT_FALSE(runDemo(*d, {{"text", "  "}}));                      // no message
+    auto noFile = runDemo(*d, {{"content", "image"}});
+    ASSERT_FALSE(noFile);
+    EXPECT_NE(noFile.message().find("file"), std::string::npos) << noFile.message();
+}
+
+// E (REQ-CHAT-20261206-025): Gerchberg-Saxton's phase hologram of a grey picture, reconstructed
+// one metre away by an independent Fresnel propagation; an element without the hologram makes
+// no picture; the picture is sharpest at its distance; a picture file is read into the design.
+TEST(LumaDemoStudio, HolographicPortraitIsReconstructedFromItsPhase)
+{
+    const DemoRun run = runOrFail("holographic-portrait");
+    expectPassed(run);
+    EXPECT_GT(run.values.value("correlation", 0.0), 0.85);
+    EXPECT_LT(run.values.value("flatCorrelation", 1.0), 0.3);
+    EXPECT_DOUBLE_EQ(run.values.value("distance", 0.0), 1.0);
+    for (const char* id : {"target", "phase", "relief", "output", "error", "convergence", "energy", "sensitivity-wavelength",
+                           "sensitivity-distance", "sensitivity-depth"})
+        EXPECT_NE(view(run, id), nullptr) << id;
+    // The reconstruction is the propagated light, not the picture: they differ (speckle, the pixels).
+    const DemoView* target = view(run, "target");
+    const DemoView* output = view(run, "output");
+    ASSERT_TRUE(target && output);
+    ASSERT_EQ(target->values.size(), output->values.size());
+    double differs = 0.0;
+    for (std::size_t k = 0; k < target->values.size(); ++k)
+        differs = std::max(differs, std::abs(target->values[k] - output->values[k]));
+    EXPECT_GT(differs, 0.1);
+    EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+    // Its own picture, from a file, in a lens's focal plane.
+    const fs::path moon = fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge" / "sources" / "moon.png";
+    const DemoRun own = runOrFail("holographic-portrait", {{"picture", "file"}, {"file", moon.string()}, {"plane", "lens"}, {"distance", 300.0}});
+    expectPassed(own);
+    const DemoInfo* e = findDemo(catalogue(), "E");
+    ASSERT_NE(e, nullptr);
+    EXPECT_FALSE(runDemo(*e, {{"picture", "file"}}));                          // no file chosen
+    EXPECT_FALSE(runDemo(*e, {{"picture", "file"}, {"file", "/no/such/picture.png"}}));
+    EXPECT_FALSE(runDemo(*e, {{"distance", 300.0}}));                          // nearer than N dx²/λ for a Fresnel hologram
+}
+
 TEST(LumaDemoStudio, LaterDemonstrationsAndBadParametersAreRefused)
 {
-    const DemoInfo* hologram = findDemo(catalogue(), "holographic-portrait");
-    ASSERT_NE(hologram, nullptr);
-    auto refused = runDemo(*hologram);
+    const DemoInfo* later = findDemo(catalogue(), "two-images-one-surface");
+    ASSERT_NE(later, nullptr);
+    auto refused = runDemo(*later);
     ASSERT_FALSE(refused);
-    EXPECT_NE(refused.message().find("REQ-CHAT-20261206-025"), std::string::npos) << refused.message();
+    EXPECT_NE(refused.message().find("REQ-CHAT-20261206-026"), std::string::npos) << refused.message();
     const DemoInfo* lens = findDemo(catalogue(), "flat-lens");
     ASSERT_NE(lens, nullptr);
     EXPECT_FALSE(runDemo(*lens, {{"colour", 1.0}}));            // no such parameter
@@ -295,7 +421,7 @@ TEST(LumaWaveService, TheDemonstrationsAreListedAndRunThroughTheService)
     EXPECT_TRUE(run.value("passed", false)) << run.dump().substr(0, 2000);
     EXPECT_EQ(run["values"].value("beams", 0.0), 3.0);
     EXPECT_TRUE(fs::exists(dir.path / "b" / "manifest.json"));
-    const json refused = service.call("demos.run", {{"id", "vortex-beam"}});
+    const json refused = service.call("demos.run", {{"id", "two-images-one-surface"}});
     EXPECT_FALSE(refused.value("ok", true));
-    EXPECT_NE(refused["error"].value("message", std::string()).find("REQ-CHAT-20261206-024"), std::string::npos);
+    EXPECT_NE(refused["error"].value("message", std::string()).find("REQ-CHAT-20261206-026"), std::string::npos);
 }

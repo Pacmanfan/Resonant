@@ -102,6 +102,15 @@ struct ProjectInfo {
 
 struct LumaProject {
     ProjectInfo info;
+    // Schema 2 (REQ-CHAT-20261206-023, RES-LUMA-036): the kind of optic (freeform: the six-stage
+    // workflow; diffractive: the diffractive designer; hologram: a computer-generated hologram,
+    // designed in the same designer (REQ-CHAT-20261206-025); hybrid arrives later), the
+    // diffractive design (DiffractiveDesign.h's JSON; empty for a freeform project), and the
+    // laboratory's experiments and calibration references (filled from phase 7).
+    std::string kind = "freeform";
+    nlohmann::json diffractive = nlohmann::json::object();
+    nlohmann::json experiments = nlohmann::json::array();
+    nlohmann::json calibrations = nlohmann::json::array();
     TargetSettings target;
     LightSettings light;
     ProjectionSettings projection;
@@ -119,7 +128,8 @@ struct LumaProject {
     // A new design with a fresh id and the current time.
     static LumaProject create(std::string name = {});
 
-    // The design sections (target, light, projection, design, fabrication, assembly): what a
+    // The design sections (target, light, projection, design, fabrication, assembly, and the kind
+    // and the diffractive design): what a
     // revision snapshots and what Compare revisions compares.
     nlohmann::json designSnapshot() const;
     Status restoreSnapshot(const nlohmann::json& snapshot);
@@ -131,6 +141,7 @@ const std::vector<std::string>& targetModes();
 const std::vector<std::string>& qualityLevels();
 const std::vector<std::string>& designGoals();
 const std::vector<std::string>& fabricationWorkflows();
+const std::vector<std::string>& projectKinds();  // freeform, diffractive, hologram, hybrid
 
 nlohmann::json toJson(const TargetSettings& v);
 nlohmann::json toJson(const LightSettings& v);

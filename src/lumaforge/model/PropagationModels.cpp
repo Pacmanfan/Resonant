@@ -26,7 +26,8 @@ const std::vector<PropagationModel>& propagationModels()
          "Propagates the complex field leaving the optic to the projection surface, so diffraction and interference (speckle with a laser) "
          "appear in the picture.",
          "Not used for a freeform design's picture in this version: the shared optical engine's wave optics computes diffractive elements "
-         "(gratings, zone plates, beam splitters) in the Demo Studio and the wave operations; a freeform optic's field from its relief "
+         "(gratings, zone plates, beam splitters, vortex plates, beam shapers, holograms with their speckle) in the diffractive designer, "
+         "the Demo Studio and the wave operations; a freeform optic's field from its relief "
          "follows with hybrid assemblies."},
         {"partially-coherent", "Partially coherent propagation", false,
          "Wave propagation summed over the source's extent and spectrum (sunlight's coherence width at the optic is about 0.06 mm).",

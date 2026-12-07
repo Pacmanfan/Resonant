@@ -22,10 +22,11 @@ you choose; the project keeps their record and report.
 ```json
 {
   "format": "lumaforge-project",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "application": {"name": "LumaForge", "version": "0.1.0"},
   "software": {"resonantCore": "0.1.0", "opticalEngine": "...", "opticalSceneFormat": "resonant.optical-scene v1", "serviceApi": 1},
   "project": {"id": "...", "name": "...", "createdUtc": "...", "modifiedUtc": "...", "origin": ""},
+  "kind": "freeform",
   "workflow": {"confirmed": [1, 2]},
   "target": {"kind": "text", "mode": "binary", "text": "LUMA", "weight": "bold", "pattern": "", "image": "", "imageName": "", "fit": "contain",
              "definition": {}, "width": 0.2, "height": 0.2, "processing": []},
@@ -34,6 +35,7 @@ you choose; the project keeps their record and report.
   "design": {"architecture": "recommended", "material": "pmma", "goal": "balanced", "quality": "design", "advanced": {}},
   "fabrication": {"workflow": "none", "advanced": {}},
   "assembly": {}, "history": [], "exports": [],
+  "diffractive": {}, "experiments": [], "calibrations": [],
   "revisions": [],
   "files": [{"path": "target/original.png", "bytes": 1234, "sha256": "..."}],
   "extensions": {}
@@ -119,8 +121,87 @@ you choose; the project keeps their record and report.
   `resonant.fabrication-report`); `designHash` is the SHA-256 of the optic's description, so an
   export stays traceable to the design it came from.
 
+## The diffractive kinds (schema version 2)
+
+- `kind` says what the project designs: `freeform` (a refractive or reflective optic, the
+  guided workflow of the sections above), `diffractive` (a diffractive surface,
+  [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)), `hologram` (a computer-generated
+  hologram, designed in the same designer, REQ-CHAT-20261206-025); `hybrid` is reserved for the
+  phase that brings it.
+- `diffractive` is a diffractive project's design, in SI units and radians:
+
+  ```json
+  "diffractive": {
+    "goal": "split",
+    "source": {"wavelength": 6.33e-7, "beam": "plane", "beamWaist": 0.0004, "incidence": 0.0},
+    "conditions": {"mode": "transmission", "material": "pmma", "environmentIndex": 1.0, "aperture": 0.001},
+    "target": {"deflection": 0.1745, "focalLength": 0.05, "beams": 3, "separation": 0.0698, "charge": 2,
+               "shape": {"kind": "ring", "radius": 0.0006, "width": 0.0012, "height": 0.0006, "length": 0.0012,
+                         "thickness": 0.0001, "angle": 0.0, "count": 9, "spacing": 0.0006},
+               "algorithm": "auto", "samples": 128},
+    "levels": 8, "customStructure": false,
+    "structure": {"primitive": "binary-relief", "period": 9.07e-6, "...": "..."},
+    "designKey": "",
+    "process": "photolithography"
+  }
+  ```
+
+  `structure` is the engine's diffractive structure (`optics/DiffractiveStructure`): a
+  primitive with its parameters, children for the reliefs and composites. A value that is out of
+  range is refused when the project opens, naming the field.
+
+  The vortex goal uses `target.charge`: the topological charge, −20..20 and not 0. The
+  beam-shape goal uses these fields:
+  - `target.shape`: the shape in the lens's focal plane, in metres and radians. Its kind is
+    `ring`, `top-hat`, `rectangle`, `line` or `spots`;
+  - `target.algorithm`: `auto`, `gerchberg-saxton` or `adjoint-gradient`;
+  - `target.samples`: the element's cells a side, even, 32..256.
+
+  A designed beam shaper's `structure` is a `phase-map` of those cells. `designKey` is the
+  fingerprint of the problem that phase was designed for. When the light, the lens, the shape,
+  the levels, the cells or the algorithm change, the key no longer matches and the next
+  calculation designs the phase again. Fields a version-2 project written before these goals
+  does not have take their defaults.
+
+  The `image` and `hologram` goals use `target.algorithm` and `target.samples` as above, and
+  `target.hologram`:
+
+  ```json
+  "hologram": {"picture": {"kind": "builtin", "name": "portrait"}, "width": 0.45, "height": 0.45,
+               "centreX": 0.0, "centreY": 0.0, "encoding": "phase", "plane": "lens", "distance": 1.0,
+               "initial": "quadratic", "seed": 1}
+  ```
+
+  - `picture`: what the light draws. It is `{"kind": "builtin", "name": "portrait" | "moon" |
+    "star" | "heart" | "arrow" | "logo"}`, or any target of the shared target pipeline:
+    `text`, `image` (a file), `svg` or `shapes`. It may also be `{"kind": "values", "nx",
+    "ny", "values", "name"}`: a picture carried in the design itself, as an image file read
+    by the designer becomes, so the project does not depend on the file.
+  - `width`, `height`, `centreX` and `centreY` are shares of the reconstruction window's side
+    (the picture inside it, in (0, 1]).
+  - `encoding`: `phase`, `complex` or `amplitude`. The `image` goal is always `phase`. An
+    amplitude hologram's picture lies in one quadrant, at least 1.5 times its size from the
+    axes.
+  - `plane`: `lens` (the lens's focal plane; `target.focalLength`) or `fresnel` (at
+    `distance` metres, no nearer than N dx²/λ / (1 − 2s), with s the picture's reach from the
+    axis as a share of the window). The `image` goal is always `lens`.
+  - `initial` (`quadratic` or `random`) and `seed` (≥ 1): the starting phase, and the random
+    start's or a complex hologram's seed.
+
+  A designed hologram's `structure` is a `phase-map`. A complex or an amplitude hologram adds
+  `phaseMap.amplitude`, the cells' transmission amplitude in [0, 1]; such a structure is a
+  modulator or a mask, never a relief.
+- `experiments` and `calibrations` are kept, empty, for the experiment records and the
+  calibration references of the laboratory phase (REQ-CHAT-20261206-028).
+
+A diffractive design's revisions record its kind and design; a freeform design's revisions are
+unchanged by version 2.
+
 ## Versions
 
 `schemaVersion` is the document's version. A newer document than this LumaForge reads is
 refused with a clear message. Older documents are migrated step by step through RESONANT's
-project migration (`migrateDocument`); version 1 is the first.
+project migration (`migrateDocument`). Version 2 (REQ-CHAT-20261206-023) adds `kind`,
+`diffractive`, `experiments` and `calibrations`; a version 1 document opens as a `freeform`
+project with the other three empty, its design, revisions and fingerprints unchanged (every
+example of the library is opened this way by the tests). Saving writes version 2.

@@ -15,8 +15,13 @@
 //                      edge crosses takes the fraction of its area inside the opening as its
 //                      amplitude (the field averaged over the sample), so it passes that fraction
 //                      squared of its power.
-// Laguerre-Gaussian modes and vortices, extended and partially coherent sources follow in
-// REQ-CHAT-20261206-024 and -026 behind the same functions.
+//   Laguerre-Gaussian  the mode LG_p^l of the same beam (Siegman ch. 16; Allen et al., Phys. Rev. A
+//                      45, 8185 (1992)): U = √P √(2 p!/(π (p+|l|)!)) / w · (√2 r/w)^|l| ·
+//                      L_p^|l|(2r²/w²) · exp(−r²/w²) · exp(i(l θ + k r²/2R − (2p+|l|+1) ψ)):
+//                      a vortex of topological charge l (the phase winds l times around the
+//                      axis, which is dark for l ≠ 0) with p + 1 rings; its brightest ring for
+//                      p = 0 lies at r = w √(|l|/2).
+// Extended and partially coherent sources follow in REQ-CHAT-20261206-026 behind the same functions.
 //
 // A spectrum is a list of wavelengths with weights (their share of the power): broadband light
 // is computed one wavelength at a time and summed in irradiance, never as one wavelength.
@@ -47,6 +52,18 @@ struct GaussianBeam {
 Result<WaveField> gaussianBeam(const WaveGrid& grid, const GaussianBeam& beam);
 // The 1/e² radius a Gaussian beam has at distance z from its waist.
 double gaussianRadius(const GaussianBeam& beam, double wavelengthInMedium, double z);
+
+struct LaguerreGaussBeam {
+    double power = 1e-3;         // [W]
+    double waist = 0.5e-3;       // w₀ of the fundamental Gaussian [m]
+    int radialIndex = 0;         // p ≥ 0
+    int azimuthalIndex = 1;      // l: the topological charge
+    double waistDistance = 0.0;  // where the waist lies, measured from the plane along +z [m]
+    double centreX = 0.0, centreY = 0.0;
+};
+Result<WaveField> laguerreGaussBeam(const WaveGrid& grid, const LaguerreGaussBeam& beam);
+// The generalized Laguerre polynomial L_p^a(x) (the three-term recurrence).
+double laguerrePolynomial(int p, double a, double x);
 
 enum class ApertureShape { Disc, Rectangle, Slit };
 struct Aperture {

@@ -295,6 +295,19 @@ The pipeline, as an interface `WaveDesignProblem`:
 propagated with a finer grid and its own sampling check. The reported metrics come from this
 propagation, never from the optimizer's last iterate.
 
+*As delivered for one condition (phase 3):*
+- `optics/WaveDesign` has the problem (the incident field, the target on the output grid, the
+  signal region, the levels) in the Fourier-lens and Fresnel geometries, and the built-in shapes.
+- The algorithms are Gerchberg-Saxton with amplitude freedom and the adjoint-gradient L-BFGS
+  behind `WaveDesignAlgorithm`, and both in turn.
+- The projection onto levels is refined there, with the continuous result reported beside it.
+- The independent validation makes each cell a flat pixel of 3, 5 or 7 samples, pads the window
+  an odd number of times, propagates by the engine's own transform with its checks, and keeps
+  the energy ledger.
+- The few-parameter route through the core optimization engine, maximum depth and minimum
+  feature as optimization constraints, and several conditions are not part of phase 3.
+  Feasibility judges the finished relief instead (§6.4).
+
 ### 4.6 Holograms (RES-WOPT-010)
 
 - **`HologramTarget`**: an image (grayscale, binary, text or logo through the engine's readers),
@@ -310,6 +323,22 @@ propagation, never from the optimizer's last iterate.
   - diffraction efficiency into the signal window and energy outside it;
   - speckle contrast σ/⟨I⟩ in flat regions;
   - sensitivities: the reconstruction at λ ± Δλ, z ± Δz, and a depth error ε of the relief.
+
+*As delivered (phase 4):*
+- `optics/Hologram` is the inverse-design problem of `WaveDesign` with a picture as its target.
+  `HologramPicture` and `hologramTarget` place the picture on the output grid; the caller reads
+  or draws the picture (LumaForge's `model/HologramPictures`, through the shared target
+  pipeline). There is no separate `HologramTarget` or `HologramSpec` type: the problem is
+  `WaveDesignProblem`, and the encoding and settings are `HologramSettings`.
+- The encodings are phase (an algorithm of `WaveDesign`), complex and amplitude (the `direct`
+  algorithm: the complex hologram carried back once, scaled to |t| ≤ 1; an amplitude
+  hologram's picture off axis, clear of its twin). Hybrid input-output and multi-plane are
+  listed in `hologramAlgorithms()` as not available.
+- The reconstruction report is `WaveDesignValidation`, from an independent propagation with
+  flat pixels and the energy ledger (now with what an absorbing element absorbs): the
+  efficiency, RMS error, correlation, uniformity, share outside and speckle contrast. SSIM is
+  not reported. `reconstructHologram` takes another wavelength, distance, depth and incidence;
+  `hologramSensitivity` sweeps one of them.
 
 ### 4.7 Hybrid optics (RES-WOPT-012, prompt §9)
 
@@ -651,10 +680,12 @@ specifications and measured results, and gives references:
 | 29.1 gratings | `tests/core/test_wave_gratings.cpp` | core unit |
 | 29.2 zone plates | `tests/core/test_wave_zone_plates.cpp` | core unit |
 | 29.3 propagation | `tests/core/test_fourier_transform.cpp`, `test_wave_propagation.cpp` | core unit |
-| 29.4 holograms | `tests/core/test_wave_holograms.cpp` | core unit |
-| 29.5 vortex, 29.6 beam shaping | `tests/core/test_wave_design.cpp` | core unit |
+| 29.4 holograms | `tests/core/test_wave_holograms.cpp`; `tests/lumaforge/test_lumaforge_diffractive.cpp`, `test_lumaforge_diffractive_gui.cpp`; the demo D and E runs | core unit, LumaForge |
+| 29.5 vortex | `tests/core/test_wave_vortex.cpp`; the demo F run | core unit, LumaForge |
+| 29.6 beam shaping | `tests/core/test_wave_design.cpp`; the demo H run | core unit, LumaForge |
 | 29.7 multi-condition | `tests/core/test_wave_design.cpp`, the demo G run | core unit, LumaForge |
-| 29.8 fabrication | `tests/core/test_fabrication_processes.cpp`, `test_micro_relief.cpp`, `test_process_calibration.cpp` | core unit |
+| Diffractive structures | `tests/core/test_diffractive_structures.cpp`; `tests/lumaforge/test_lumaforge_diffractive.cpp` (designs, playground, service) | core unit, LumaForge |
+| 29.8 fabrication | `tests/core/test_process_feasibility.cpp`, `test_micro_relief.cpp` (phase 2), `test_process_calibration.cpp` | core unit |
 | Demos | `tests/lumaforge/test_lumaforge_demos.cpp` (every demo's run manifest) | LumaForge |
 | GUI | `tests/lumaforge/test_lumaforge_*_gui.cpp` under xvfb | LumaForge GUI |
 | 29.9 regression | The existing LumaForge, optics, fabrication and automation suites; `examples.check`; the package lane in phase 8 | t2, package |
@@ -703,14 +734,97 @@ A phase that cannot complete something says precisely what and why, in its work 
   is used; the capability matrix states diffraction and interference as modelled for diffractive
   elements. The shortcut clashes of the main window (Ctrl+E, Ctrl+3) are resolved: the
   experiment workspace is Ctrl+Shift+E and the 3D setup Ctrl+Shift+D.
+- **Phase 2 (REQ-CHAT-20261206-023).** `optics/DiffractiveStructure` with fourteen primitives
+  (§5's 1–15 with the two zone plates as one primitive of four kinds; the hologram, 16, is a
+  phase map from phase 4). The variable-period and variable-orientation gratings take a linear
+  chirp and a bend rather than arbitrary fields or expressions; a spatially varying design is a
+  phase map. `fabrication/MicroRelief`, `ReliefExport` and `ProcessFeasibility` with the eight
+  generic family templates (nominal values only) and the as-made relief. LumaForge:
+  `model/DiffractiveDesign` (goals, recommendation, simulation, relief, feasibility with the
+  ideal and the as-made relief simulated by the same model), `model/Playground`, project schema
+  2 and its migration, the operations `diffractive.*`, `fabrication.processes`,
+  `fabrication.feasibility`, `playground.*`; the six creation choices on the home screen, the
+  Diffractive Surface workspace (`app/DiffractiveWorkspace`) with steps 1 to 8 rather than the
+  planned 1 to 5 (the process, feasibility and geometry steps use the generic templates; the
+  machines' own profiles arrive with phase 6), the Optical Playground window (wave and
+  geometric), and the feasibility of demonstrations A–C against every template. The tests are
+  `tests/core/test_diffractive_structures.cpp`, `test_micro_relief.cpp`,
+  `test_process_feasibility.cpp` (rather than `test_fabrication_processes.cpp`),
+  `tests/lumaforge/test_lumaforge_diffractive.cpp` and `test_lumaforge_diffractive_gui.cpp`.
+  Decisions recorded in WORK-000301: the propagation padding is sized from the field's own
+  direction spectrum (the light that leaves the window within the propagated distance) rather
+  than fixed; a focus is sampled at eight samples a finest zone and each sample is the mean of
+  the transmission over its area; scalar theory's zone-plate efficiency is quoted as the
+  reference only for plates of five zones or more (fewer zones are not in its regime, and the
+  statement says so); the as-made relief is compared under the same sampling, with the
+  engine's sampling checks relaxed (and said to be) only for previews and comparisons.
+- **Phase 3 (REQ-CHAT-20261206-024).** As planned, for one condition.
+  - In the engine:
+    - Laguerre-Gaussian beams in `WaveSources`;
+    - the spiral phase plate as the existing radial-grating primitive (l blazed 2π sectors, a
+      negative l allowed) rather than a new primitive;
+    - `optics/WaveFieldAnalysis` (named so because `visualization/WaveAnalysis.cpp` exists and
+      qmake needs unique basenames in one library): winding, radial profile with empty rings
+      interpolated, azimuthal spectrum, centroid;
+    - `optics/WaveDesign` (§4.5);
+    - `lensFourierTransform` and `validateTransmitted` with `acceptUnreliable`, to mark rather
+      than refuse an as-made relief whose steps reach the grid's limit.
+  - In LumaForge:
+    - the vortex and beam-shape goals (charge, shape, algorithm and cells in the conditions);
+    - the beam shaper designed when the design is calculated and kept as a `phase-map` with
+      `designKey`, the fingerprint of its problem;
+    - demonstrations F and H;
+    - `diffractive.algorithms`, `diffractive.design`;
+    - signed `difference` views.
+  - Decisions recorded in WORK-000303:
+    - A spiral plate of 2 levels is refused: it sends equal light into l and −l.
+    - The vortex's reference profile is the sum over the staircase's charges l(1 + qL), weighted
+      sinc²(q + 1/L), not the ideal plate's Hankel transform alone.
+    - The focal plane is padded until the focused beam spans enough samples.
+    - The beam shaper's cells are flat pixels of 7 × 7 samples, or 5 × 5 above 160 cells. Its
+      feasibility tries 7, 5 then 3 when the engine's sampling check refuses one: the light near
+      the Nyquist angle does not fall steadily with the samples.
+- **Phase 4 (REQ-CHAT-20261206-025).** As planned, with one plane a design.
+  - In the engine: `optics/Hologram` (§4.6), `amplitudeMap` on the `phase-map` primitive for
+    complex and amplitude holograms (refused as a relief), and `absorbed` in the energy ledger.
+  - In LumaForge:
+    - `model/HologramPictures`: six built-in pictures drawn from fixed numbers, a portrait
+      among them, and image files read into the design as `values`;
+    - the image and hologram goals in the diffractive workspace: picture, size, centre, type,
+      plane, distance and starting phase in the conditions;
+    - the Computer-Generated Hologram creation choice and `File > New Computer-Generated
+      Hologram`, opening the workspace at the picture (project kind `hologram`);
+    - the reconstruction, error map, convergence, energy and the sensitivities to the
+      wavelength, distance and depth;
+    - demonstrations D (Hidden Message) and E (Holographic Portrait), with text and file
+      parameters in the Demo Studio;
+    - `hologram.algorithms`, `hologram.picture`, and `diffractive.design` for holograms.
+  - Decisions recorded in WORK-000305:
+    - A hologram starts from a smooth quadratic phase rather than a random one: less speckle,
+      no phase vortices, and pixels the engine's sampling check accepts. A random start is a
+      choice.
+    - The picture's size and place are shares of the reconstruction window. They stay valid
+      when the light, lens or distance changes.
+    - The built-in portrait is drawn procedurally, so nothing third-party is shipped.
+    - Complex and amplitude holograms are masks. Their relief and feasibility are refused until
+      the fabrication phase (REQ-CHAT-20261206-027).
+    - A Fresnel hologram of more than 128 cells over 6 mm fails the paraxial check at every
+      distance. The design says so and names the lens plane.
+    - The Fresnel geometry (`WaveDesign`) refuses a distance at which the element's cells cannot
+      carry the light's local spatial frequencies (the chirp and the target's reach together):
+      z ≥ 2 dx ξ / (λ (1 − 2x/W)) per axis. Below it the design aliased: an off-axis message at
+      1.2 m on 64 cells was designed and reconstructed with a correlation of −0.16.
+    - The independent validation tries 9 samples a pixel after 3, 5 and 7: light near the
+      cells' own Nyquist frequency leaves a sidelobe of about sinc²(U/2) at the grid's.
 
 ## 10. Left for later, and risks
 
 ### 10.1 Deliberately left as interfaces
 
 - **GPU FFT and propagation.** The CPU reference comes first.
-- **Hologram algorithms.** Phase retrieval with support constraints and multi-plane or 3D
-  targets follow after Gerchberg–Saxton and the gradient method.
+- **Hologram algorithms.** Phase retrieval with support constraints (hybrid input-output) and
+  multi-plane or 3D targets follow after Gerchberg–Saxton and the gradient method. Both are
+  listed by `hologramAlgorithms()` as not available.
 - **Vector electromagnetics (RCWA, full-wave).** Rigorous checks of selected cases go through
   the existing FDTD where useful.
 - **Partially coherent propagation of extended sources at large grids.** Phase 5 provides it

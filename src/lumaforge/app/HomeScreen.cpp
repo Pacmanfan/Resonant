@@ -27,7 +27,9 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     setLumaRole(ui_->physicsLabel, "caption");
     setLumaRole(ui_->versionLabel, "caption");
     setLumaRole(ui_->clearRecentButton, "link");
-    for (QToolButton* b : {ui_->newDesignButton, ui_->openExampleButton, ui_->openProjectButton, ui_->learnButton, ui_->demoStudioButton}) {
+    setLumaRole(ui_->createLabel, "section");
+    for (QToolButton* b : {ui_->newDesignButton, ui_->diffractiveButton, ui_->hologramButton, ui_->hybridButton, ui_->experimentButton,
+                           ui_->playgroundButton, ui_->openExampleButton, ui_->openProjectButton, ui_->learnButton, ui_->demoStudioButton}) {
         setLumaRole(b, "action");
         b->setCursor(Qt::PointingHandCursor);
         b->setAccessibleName(b->text().section(QLatin1Char('\n'), 0, 0));
@@ -38,7 +40,21 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
                                    .arg(QString::fromLatin1(kLumaForgeName), QString::fromLatin1(kLumaForgeVersion),
                                         QString::fromLatin1(resonant::kApplicationVersion)));
 
+    ui_->hologramButton->setToolTip(tr("A computer-generated hologram: an element whose light draws a picture, a portrait or a message in "
+                                       "a lens's focal plane or at a distance, designed by Gerchberg-Saxton and checked by an independent "
+                                       "propagation."));
+    ui_->hybridButton->setToolTip(tr("Refractive and diffractive surfaces designed together arrive with phase 5 (REQ-CHAT-20261206-026)."));
+    setLumaRole(ui_->moreLabel, "section");
+    ui_->openExampleButton->setToolTip(tr("Explore finished designs and learn from them"));
+    ui_->openProjectButton->setToolTip(tr("Continue a design you saved"));
+    ui_->learnButton->setToolTip(tr("The guide, the physics and what LumaForge models"));
+    ui_->demoStudioButton->setToolTip(tr("Light split, bent into colours and focused by flat structures, computed by wave optics"));
+    ui_->playgroundButton->setToolTip(tr("Gratings and zone plates under any light, computed by the optical engine as you change them."));
     connect(ui_->newDesignButton, &QToolButton::clicked, this, &HomeScreen::newDesignRequested);
+    connect(ui_->diffractiveButton, &QToolButton::clicked, this, &HomeScreen::diffractiveRequested);
+    connect(ui_->hologramButton, &QToolButton::clicked, this, &HomeScreen::hologramRequested);
+    connect(ui_->experimentButton, &QToolButton::clicked, this, &HomeScreen::experimentRequested);
+    connect(ui_->playgroundButton, &QToolButton::clicked, this, &HomeScreen::playgroundRequested);
     connect(ui_->openExampleButton, &QToolButton::clicked, this, &HomeScreen::examplesRequested);
     connect(ui_->openProjectButton, &QToolButton::clicked, this, &HomeScreen::openRequested);
     connect(ui_->learnButton, &QToolButton::clicked, this, &HomeScreen::learnRequested);
@@ -49,6 +65,16 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
             emit recentRequested(item->data(Qt::UserRole).toString());
     });
     setRecentProjects({});
+    setDesignOpen(false);
+}
+
+void HomeScreen::setDesignOpen(bool freeformDesignOpen)
+{
+    ui_->experimentButton->setEnabled(freeformDesignOpen);
+    ui_->experimentButton->setToolTip(freeformDesignOpen
+                                          ? tr("Sweeps, robustness and colour studies of the open design (Design > Experiment Workspace).")
+                                          : tr("Open or start a refractive or reflective design first: the experiment workspace studies "
+                                               "it. Recording what was made and measured arrives with phase 7 (REQ-CHAT-20261206-028)."));
 }
 
 HomeScreen::~HomeScreen() = default;

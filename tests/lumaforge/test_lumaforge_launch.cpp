@@ -98,7 +98,7 @@ TEST(LumaForgeLaunch, TheDemoStudioRunsWithoutAWindow)
     ASSERT_TRUE(unknown.finished);
     EXPECT_EQ(unknown.exitCode, 2);
     EXPECT_TRUE(unknown.err.contains(QStringLiteral("no demonstration"))) << unknown.err.toStdString();
-    const LaunchResult later = run({QStringLiteral("--run-demo"), QStringLiteral("E")}, home);
+    const LaunchResult later = run({QStringLiteral("--run-demo"), QStringLiteral("G")}, home);
     ASSERT_TRUE(later.finished);
     EXPECT_EQ(later.exitCode, 2) << "a demonstration of a later phase is not computed";
 }

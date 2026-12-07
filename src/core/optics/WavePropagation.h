@@ -154,8 +154,9 @@ Result<CrossSection> crossSection(const WaveField& input, double zFrom, double z
 
 // The field in the back focal plane of a thin paraxial lens of focal length f placed directly
 // at the input plane: the Fraunhofer transform at distance f with the lens's phase cancelling
-// the Fresnel chirp (Goodman §5.2). Output pitch λf/(N dx).
+// the Fresnel chirp (Goodman §5.2). Output pitch λf/(N dx). A failed check refuses the transform
+// unless acceptUnreliable (then the result is marked unreliable, its checks say why).
 Result<PropagationResult> lensFourierTransform(const WaveField& input, double focalLength,
-                                               compute::ThreadPool* pool = nullptr);
+                                               compute::ThreadPool* pool = nullptr, bool acceptUnreliable = false);
 
 }  // namespace resonant::optics

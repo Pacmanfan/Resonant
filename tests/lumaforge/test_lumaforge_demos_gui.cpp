@@ -14,6 +14,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDir>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QTableWidget>
@@ -107,13 +108,31 @@ TEST(LumaForgeDemoStudioGui, AParameterChangesTheResultAndALaterDemonstrationIsO
     studio.restoreDefaults();
     EXPECT_EQ(studio.parameterValues().value("pattern", std::string()), "two");
 
-    // Demonstration E arrives with the holography phase: it is described, not computed.
-    ASSERT_TRUE(studio.selectDemo(QStringLiteral("E")));
+    // Demonstration G arrives with the multi-condition phase: it is described, not computed.
+    ASSERT_TRUE(studio.selectDemo(QStringLiteral("G")));
     EXPECT_FALSE(studio.ui().runButton->isEnabled());
     EXPECT_FALSE(studio.ui().parametersGroup->isVisible());
     EXPECT_FALSE(studio.ui().explanationLabel->text().isEmpty());
     EXPECT_FALSE(studio.runCurrent());
     EXPECT_TRUE(studio.lastError().contains(QStringLiteral("phase")));
+
+    // Demonstration D takes a message as text and a picture as a file (REQ-CHAT-20261206-025).
+    ASSERT_TRUE(studio.selectDemo(QStringLiteral("hidden-message")));
+    EXPECT_TRUE(studio.ui().runButton->isEnabled());
+    auto* text = studio.findChild<QLineEdit*>(QStringLiteral("parameter_text"));
+    ASSERT_NE(text, nullptr);
+    EXPECT_EQ(text->text(), QStringLiteral("LUMA"));
+    EXPECT_NE(studio.findChild<QPushButton*>(QStringLiteral("choose_image")), nullptr);
+    EXPECT_FALSE(studio.setParameter(QStringLiteral("text"), QStringLiteral("A MESSAGE FAR TOO LONG")));
+    ASSERT_TRUE(studio.setParameter(QStringLiteral("text"), QStringLiteral("HI")));
+    EXPECT_EQ(studio.parameterValues().value("text", std::string()), "HI");
+    EXPECT_EQ(studio.parameterValues().value("image", std::string("x")), "");
+    ASSERT_TRUE(studio.runCurrent()) << studio.lastError().toStdString();
+    ASSERT_TRUE(studio.waitForRun(240000));
+    ASSERT_NE(studio.lastRun(), nullptr) << studio.lastError().toStdString();
+    EXPECT_TRUE(studio.lastRun()->passed);
+    EXPECT_EQ(studio.lastRun()->parameters.value("text", std::string()), "HI");
+    screenshot(&studio, "demo-studio-hidden-message");
 
     // Demonstration C from the window: the focus found in the propagated light.
     ASSERT_TRUE(studio.selectDemo(QStringLiteral("flat-lens")));

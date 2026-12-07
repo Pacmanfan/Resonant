@@ -48,10 +48,21 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
 - a material of your own (refractive index and absorption) and further lights in a scene;
 - projects: new, open, save, save as a folder, duplicate, rename, notes, revisions and recent
   projects; each simulation, each export and each kept study is kept in the project;
+- diffractive surfaces: a grating, a beam splitter, a flat zone-plate lens, a vortex plate, a
+  beam shaper found by inverse design, a computer-generated hologram that draws a picture or a
+  message (phase only, complex or amplitude only; in a lens's focal plane or at a distance), or
+  a structure of your own, designed in eight guided steps from the goal to the fabrication geometry, calculated by
+  the optical engine's wave optics against scalar theory, assessed against fabrication process
+  templates with the relief simulated as the process would make it, and written as a height
+  map, level masks or a solid ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md));
+- the Optical Playground: gratings and zone plates under any light, recomputed by the engine as
+  you change them, in wave or geometric optics ([The Optical Playground](PLAYGROUND.md));
 - the Demo Studio: demonstrations of computational optical design computed by the optical
   engine's wave optics and checked against analytical references - a grating fanning white light
-  into colours, a beam split into equal beams, a flat zone-plate lens and its focus - with the
-  later ones described until their phase arrives ([The Demo Studio](DEMO_STUDIO.md));
+  into colours, a beam split into equal beams, a flat zone-plate lens and its focus, a hidden
+  message and a holographic portrait reconstructed from their holograms, a vortex beam and a
+  beam sculpted into a shape - with the later ones described until their phase
+  arrives ([The Demo Studio](DEMO_STUDIO.md));
 - automation: every operation through RESONANT's automation server, from Python or any client,
   with or without the window (`lumaforge --serve`, [The service interface](API.md));
 - preferences and this guide, also in the Linux package (`./lumaforge`).
@@ -76,6 +87,8 @@ LumaForge never shows a picture in place of a calculation.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
 - [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
+- [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md): the eight steps from the goal to the fabrication geometry, the model and its limits.
+- [The Optical Playground](PLAYGROUND.md): the bench, its presets and light models.
 - [The Demo Studio](DEMO_STUDIO.md): the demonstrations of diffractive optics, their criteria, views and limitations.
 - [How LumaForge calculates](SCIENCE.md): the optics, the methods, what is physics, approximation or assumption, what is not implemented, and the references.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.

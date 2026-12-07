@@ -4,8 +4,128 @@
   "title": "Hidden Message",
   "phase": 4,
   "request": "REQ-CHAT-20261206-025",
-  "objective": "A microstructured element that reveals a message under selected viewing or illumination conditions.",
-  "explanation": "Arrives with the holography phase: a computer-generated hologram of the message reconstructs it under its design condition, and the result under another angle or wavelength is shown beside it.",
-  "parameters": {},
-  "limitations": []
+  "objective": "A microstructured element that reveals a message under selected illumination and observation conditions: a laser through it writes the message on a screen, while the element itself looks like noise.",
+  "explanation": "The element is a computer-generated phase hologram. LumaForge places the message (your text, a symbol, a logo or a binary image) above the axis in the focal plane of a lens (or on a distant screen) and lets the engine's Gerchberg-Saxton algorithm find the relief: the light is carried back and forth between the element and the screen, keeping the message's brightness on the screen and a phase-only element at the relief, until the relief's light draws the message. The design is then judged only by an independent propagation of the finished relief. The same relief is lit at another wavelength, where the message grows or shrinks with the wavelength and a wrong phase depth leaves light on the axis, and by light at an angle, where the message moves with the light. The message is not visible in the element: its relief is a seemingly random pattern. This is one design method among several: a message cannot be hidden invisibly in every simple grating, and this element shows it only to coherent light under the conditions shown.",
+  "parameters": {
+    "content": {
+      "value": "text",
+      "choices": [
+        "text",
+        "star",
+        "heart",
+        "arrow",
+        "logo",
+        "image"
+      ],
+      "label": "The message"
+    },
+    "text": {
+      "value": "LUMA",
+      "maxLength": 12,
+      "label": "Text (for the text message)"
+    },
+    "image": {
+      "value": "",
+      "kind": "file",
+      "filter": "Images (*.png *.jpg *.jpeg *.bmp *.pgm *.ppm)",
+      "label": "A black-and-white image (for the image message)"
+    },
+    "focalLength": {
+      "value": 300.0,
+      "unit": "mm",
+      "min": 50.0,
+      "max": 2000.0,
+      "label": "Lens focal length (or the screen's distance)"
+    },
+    "alternateWavelength": {
+      "value": 532.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1000.0,
+      "label": "Another wavelength to try"
+    },
+    "alternateAngle": {
+      "value": 0.1,
+      "unit": "°",
+      "min": -0.2,
+      "max": 0.2,
+      "label": "Another illumination angle to try"
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1000.0,
+      "label": "Design wavelength",
+      "advanced": true
+    },
+    "levels": {
+      "value": 8,
+      "unit": "",
+      "min": 0,
+      "max": 16,
+      "label": "Phase levels (0: continuous)",
+      "advanced": true
+    },
+    "material": {
+      "value": "fused-silica",
+      "choices": [
+        "fused-silica",
+        "pmma",
+        "polycarbonate",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "message",
+      "description": "Under its design condition the reconstruction shows the message: its correlation with the message exceeds 0.85, by an independent propagation of the designed relief.",
+      "file": "manifest.json",
+      "pointer": "/values/correlation",
+      "min": 0.85
+    },
+    {
+      "id": "efficiency",
+      "description": "More than half of the incident light reaches the message.",
+      "file": "manifest.json",
+      "pointer": "/values/efficiency",
+      "min": 0.5
+    },
+    {
+      "id": "other-wavelength",
+      "description": "At the other wavelength the message is scaled by the ratio of the wavelengths, within 2 %.",
+      "file": "manifest.json",
+      "pointer": "/values/scaleError",
+      "max": 0.02
+    },
+    {
+      "id": "other-angle",
+      "description": "With the light at the other angle the message moves by f sin θ, within 1 % of the screen's window.",
+      "file": "manifest.json",
+      "pointer": "/values/shiftError",
+      "max": 0.01
+    },
+    {
+      "id": "hidden",
+      "description": "The element does not show the message: the correlation of its pattern with the message is below 0.1.",
+      "file": "manifest.json",
+      "pointer": "/values/elementCorrelation",
+      "max": 0.1
+    },
+    {
+      "id": "energy",
+      "description": "Every bit of the light is accounted for: in the message, elsewhere in the window or beyond it, to 10⁻⁶ of the incident light.",
+      "file": "manifest.json",
+      "pointer": "/values/energyUnaccounted",
+      "max": 1e-06
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model with an ideal thin lens: the screen is the element's Fourier plane; a 6 mm element of 128 × 128 cells lit by a plane wave at normal incidence.",
+    "The message appears in coherent (laser) light; in white light, or from a broad source, it blurs into colours.",
+    "A message cannot be hidden invisibly in every simple grating: this element is a hologram designed for the message and the conditions shown."
+  ]
 }

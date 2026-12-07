@@ -423,6 +423,21 @@
      "expected_seconds": 40,
      "timeout_seconds": 300
     },
+    "diffractive": {
+     "tiers": [
+      "t1"
+     ],
+     "cases": [
+      "LumaDiffractive/*",
+      "LumaPlayground/*",
+      "LumaDiffractiveService/*"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "offscreen"
+     },
+     "expected_seconds": 40,
+     "timeout_seconds": 600
+    },
     "demos": {
      "tiers": [
       "t1"
@@ -450,7 +465,8 @@
       "LumaForgeDesignGui/*",
       "LumaForgeExamplesGui/*",
       "LumaForgeAdvancedGui/*",
-      "LumaForgeDemoStudioGui/*"
+      "LumaForgeDemoStudioGui/*",
+      "LumaForgeDiffractiveGui/*"
      ],
      "wrapper": [
       "xvfb-run",

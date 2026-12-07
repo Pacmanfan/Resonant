@@ -1,8 +1,12 @@
 #include "DemoStudio.h"
+#include "DiffractiveDesign.h"
+#include "HologramPictures.h"
 
 #include "compute/ThreadPool.h"
 #include "dsp/FourierTransform.h"
+#include "fabrication/ProcessFeasibility.h"
 #include "optics/GratingOptics.h"
+#include "optics/Hologram.h"
 #include "optics/ImageFile.h"
 #include "optics/OpticalMaterialData.h"
 #include "optics/OpticalSpectrum.h"
@@ -16,6 +20,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <sstream>
 
 namespace lumaforge {
@@ -50,6 +55,12 @@ Result<json> effectiveParameters(const DemoInfo& demo, const json& overrides) {
             if (!known) return Result<json>::failure("parameter '" + it.key() + "' cannot be '" + it->get<std::string>() + "'");
         } else if (s.at("value").is_boolean()) {
             if (!it->is_boolean()) return Result<json>::failure("parameter '" + it.key() + "' is true or false");
+        } else if (s.at("value").is_string()) {
+            // Text (a message) or a file (a path; empty: none).
+            if (!it->is_string()) return Result<json>::failure("parameter '" + it.key() + "' is text");
+            const std::size_t longest = s.value("maxLength", std::size_t(256));
+            if (it->get<std::string>().size() > longest)
+                return Result<json>::failure("parameter '" + it.key() + "' takes at most " + std::to_string(longest) + " characters");
         } else {
             if (!it->is_number()) return Result<json>::failure("parameter '" + it.key() + "' must be a number");
             const double v = it->get<double>();
@@ -77,6 +88,8 @@ void measure(DemoRun& run, std::string id, std::string name, double value, std::
     run.measurements.push_back(m);
 }
 
+}  // namespace
+
 void finishView(DemoView& v) {
     if (v.values.empty()) return;
     const auto [lo, hi] = std::minmax_element(v.values.begin(), v.values.end());
@@ -86,7 +99,7 @@ void finishView(DemoView& v) {
 
 // The irradiance of a field (or a centred crop of it) as a view, relative to its peak.
 DemoView intensityView(std::string id, std::string title, const optics::WaveField& f, const std::string& method,
-                       std::size_t crop = 0, double unitScale = 1e3, const std::string& unitName = "mm") {
+                       std::size_t crop, double unitScale, const std::string& unitName) {
     const std::size_t wx = crop && crop < f.nx ? crop : f.nx, wy = crop && crop < f.ny ? crop : f.ny;
     const std::size_t ox = f.nx / 2 - wx / 2, oy = f.ny / 2 - wy / 2;
     // At most 512 cells a side: larger windows are shown as averages of square blocks.
@@ -118,7 +131,7 @@ DemoView intensityView(std::string id, std::string title, const optics::WaveFiel
     return v;
 }
 
-DemoView phaseView(std::string id, std::string title, const optics::WaveField& f, std::size_t crop = 0) {
+DemoView phaseView(std::string id, std::string title, const optics::WaveField& f, std::size_t crop) {
     const std::size_t cx = crop && crop < f.nx ? crop : f.nx, cy = crop && crop < f.ny ? crop : f.ny;
     const std::size_t ox = f.nx / 2 - cx / 2, oy = f.ny / 2 - cy / 2;
     DemoView v;
@@ -150,6 +163,8 @@ DemoView phaseView(std::string id, std::string title, const optics::WaveField& f
     v.maximum = kPi;
     return v;
 }
+
+namespace {
 
 // The peak near an expected position in a 1D profile: the largest sample within ±reach of the
 // expected index, refined by a parabola through its neighbours (in samples).
@@ -231,9 +246,58 @@ double reflectance(const std::string& metal, double wavelength) {
 
 std::string feasibilityNote(const std::string& resolution) {
     return "Design resolution: " + resolution +
-           ". Whether a process can make it is assessed against process profiles from REQ-CHAT-20261206-023 (the "
-           "feasibility foundation) and REQ-CHAT-20261206-027 (device and process profiles); this version claims no "
-           "process.";
+           ". It is not assessed against a process here; the masks and the machines' own profiles arrive with "
+           "REQ-CHAT-20261206-027.";
+}
+
+// The demonstration's relief assessed against every process profile of the library (the generic
+// family templates): each classification with the as-made relief simulated by the designer's
+// model (DiffractiveDesign.h, RES-OFAB-004), on its preview grid.
+void assessDemo(DemoRun& run, const DiffractiveDesign& design, const std::string& resolution,
+                resonant::compute::ThreadPool* pool) {
+    namespace fab = resonant::fabrication;
+    const std::vector<fab::ProcessProfile>& library = fab::genericProcessProfiles();
+    std::map<std::string, std::vector<std::string>> by;
+    run.fabrication = json::array();
+    auto all = assessFabrications(design, library, library, true, pool);
+    if (!all) {
+        run.feasibility = feasibilityNote(resolution) + " Why: " + all.message() + ".";
+        return;
+    }
+    for (std::size_t k = 0; k < library.size(); ++k) {
+        const fab::ProcessProfile& process = library[k];
+        const FabricationAssessment& a = all.value()[k];
+        const fab::ProcessAssessment& pa = a.assessment;
+        run.fabrication.push_back({{"process", process.id},
+                                   {"name", process.name},
+                                   {"classification", pa.classification},
+                                   {"summary", pa.summary},
+                                   {"ideal", a.ideal},
+                                   {"asMade", a.made},
+                                   {"figure", a.figureName},
+                                   {"reasons", pa.reasons}});
+        by[pa.classification].push_back(process.family);
+    }
+    auto list = [](const std::vector<std::string>& names) {
+        std::string out;
+        for (std::size_t i = 0; i < names.size(); ++i) out += (i ? (i + 1 == names.size() ? " and " : ", ") : "") + names[i];
+        return out;
+    };
+    std::string text = "Design resolution: " + resolution + ". Against the generic process templates (nominal values, nothing "
+                       "demonstrated), each relief simulated as the process would make it:";
+    const std::vector<std::pair<std::string, std::string>> order = {{"feasible", "feasible by"},
+                                                                    {"feasible-reduced", "feasible with reduced performance by"},
+                                                                    {"experimental", "experimental by"},
+                                                                    {"insufficient-data", "insufficient data for"},
+                                                                    {"not-supported", "not supported by"}};
+    bool first = true;
+    for (const auto& [id, words] : order)
+        if (by.count(id)) {
+            text += (first ? " " : "; ") + words + " " + list(by[id]);
+            first = false;
+        }
+    text += ". A machine's own characterized profile arrives with REQ-CHAT-20261206-027; nothing has been made.";
+    run.feasibility = text;
 }
 
 }  // namespace
@@ -435,7 +499,30 @@ Result<DemoRun> rainbowSignature(const DemoInfo& info, const json& p, resonant::
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g nm deep", period * 1e6 / 2.0,
                   period * 1e6, depth * 1e9);
-    run.feasibility = feasibilityNote(resolution);
+    {
+        // The relief: the metal grating in reflection at 550 nm.
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "custom";
+        asDesigned.customStructure = true;
+        asDesigned.mode = "reflection";
+        asDesigned.wavelength = 550e-9;
+        asDesigned.incidence = incidence;
+        asDesigned.structure.primitive = "linear-grating";
+        asDesigned.structure.period = period;
+        asDesigned.structure.designWavelength = 550e-9;
+        asDesigned.structure.dutyCycle = grating.dutyCycle;
+        asDesigned.structure.levels = grating.levels;
+        asDesigned.structure.phaseDepth = optics::reliefPhase(depth, 550e-9, optics::GratingMode::Reflection, 1.5, 1.0, incidence);
+        const optics::GratingProfile gp = profile.value();
+        asDesigned.structure.profile = gp == optics::GratingProfile::Blazed       ? "blazed"
+                                   : gp == optics::GratingProfile::Multilevel ? "multilevel"
+                                   : (gp == optics::GratingProfile::SinusoidalPhase || gp == optics::GratingProfile::SinusoidalAmplitude)
+                                       ? "sinusoidal"
+                                       : "binary";
+        asDesigned.structure.modulation =
+            gp == optics::GratingProfile::BinaryAmplitude || gp == optics::GratingProfile::SinusoidalAmplitude ? "amplitude" : "phase";
+        assessDemo(run, asDesigned, resolution, pool);
+    }
     return run;
 }
 
@@ -584,7 +671,19 @@ Result<DemoRun> lightSplitter(const DemoInfo& info, const json& p, resonant::com
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g µm deep in %s",
                   period * 1e6 / 2.0, period * 1e6, depth * 1e6, material.c_str());
-    run.feasibility = feasibilityNote(resolution);
+    {
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "custom";
+        asDesigned.customStructure = true;
+        asDesigned.wavelength = lambda;
+        asDesigned.material = material;
+        asDesigned.aperture = 4.0 * waist;
+        asDesigned.structure.primitive = "linear-grating";
+        asDesigned.structure.period = period;
+        asDesigned.structure.designWavelength = lambda;
+        asDesigned.structure.phaseDepth = phase;
+        assessDemo(run, asDesigned, resolution, pool);
+    }
     return run;
 }
 
@@ -756,7 +855,398 @@ Result<DemoRun> flatLens(const DemoInfo& info, const json& p, resonant::compute:
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "%d zones, the outermost %.3g µm wide, over a %.3g mm aperture", optics::zoneCount(d),
                   zone * 1e6, aperture * 1e3);
-    run.feasibility = feasibilityNote(resolution);
+    {
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "focus";
+        asDesigned.customStructure = true;
+        asDesigned.wavelength = d.wavelength;
+        asDesigned.material = material;
+        asDesigned.focalLength = d.focalLength;
+        asDesigned.aperture = aperture;
+        asDesigned.structure.primitive = "zone-plate";
+        asDesigned.structure.designWavelength = d.wavelength;
+        asDesigned.structure.zonePlate = d;
+        assessDemo(run, asDesigned, resolution, pool);
+    }
+    return run;
+}
+
+}  // namespace
+
+// =============================================================================================
+// F — Vortex Beam and H — Sculpted Light (REQ-CHAT-20261206-024): both are designs of the
+// diffractive designer (DiffractiveDesign.h), computed and judged by its model.
+
+namespace {
+
+void modelStatements(DemoRun& run, const std::vector<std::string>& statements) {
+    for (std::string s : statements) {
+        if (!s.empty() && s.back() == '.') s.pop_back();
+        run.model.push_back({{"model", "Calculation"}, {"method", s}});
+    }
+}
+
+std::string levelsWords(int levels) { return levels >= 2 ? std::to_string(levels) + " levels" : "continuous"; }
+
+Result<DemoRun> vortexBeam(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d;
+    d.goal = "vortex";
+    d.charge = p.at("charge").get<int>();
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.beam = "gaussian";
+    d.beamWaist = p.at("beamWaist").get<double>() * 1e-3;
+    d.aperture = 8.0 * d.beamWaist;  // the element spans ±4 beam radii: the beam passes whole
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    auto designed = withRecommendedStructure(d, pool);
+    if (!designed) return Result<DemoRun>::failure(designed.message());
+    auto sim = simulateDiffractive(designed.value(), false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const json& m = s.metrics;
+    DemoRun run;
+    run.values["charge"] = d.charge;
+    run.values["measuredCharge"] = m.at("measuredCharge");
+    run.values["winding"] = m.at("winding");
+    run.values["windingError"] = m.at("windingError");
+    run.values["coreRatio"] = m.at("coreRatio");
+    run.values["ringRadius"] = m.at("ringRadius").get<double>() * 1e6;
+    run.values["ringReference"] = m.at("ringReference").is_number() ? json(m.at("ringReference").get<double>() * 1e6) : json(nullptr);
+    run.values["ringRadiusError"] = m.at("ringRadiusError");
+    run.values["profileError"] = m.value("profileError", json(nullptr));
+    run.values["purity"] = m.at("purity");
+    run.values["purityReference"] = m.at("purityReference");
+    measure(run, "charge", "Topological charge read from the computed phase", m.at("measuredCharge").get<int>(), "",
+            json(d.charge));
+    measure(run, "winding", "Phase turns around the axis (on the brightest ring)", m.at("winding").get<double>(), "turns",
+            json(d.charge));
+    measure(run, "core", "Irradiance on the axis over the ring's", m.at("coreRatio").get<double>(), "", json(0.0));
+    measure(run, "ring", "Radius of the bright ring", m.at("ringRadius").get<double>() * 1e6, "µm", run.values["ringReference"]);
+    measure(run, "purity", "Share of the light carrying the charge", m.at("purity").get<double>(), "", m.at("purityReference"));
+    const double n = materialIndex(d.material, d.wavelength).real();
+    measure(run, "depth", "Relief depth for one wave (2π) in the material", optics::depthForPhase(kTwoPi, d.wavelength,
+                                                                                                    optics::GratingMode::Transmission, n, 1.0) * 1e6,
+            "µm");
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[200];
+    std::snprintf(resolution, sizeof resolution, "a spiral plate of charge %d, %s, over a %.3g mm element on %zu × %zu samples", d.charge,
+                  levelsWords(d.levels).c_str(), d.aperture * 1e3, s.nx, s.ny);
+    assessDemo(run, designed.value(), resolution, pool);
+    return run;
+}
+
+Result<DemoRun> sculptedLight(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d;
+    d.goal = "beam-shape";
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.beam = "gaussian";
+    d.beamWaist = p.at("beamWaist").get<double>() * 1e-3;
+    d.aperture = 6.0 * d.beamWaist;  // ±3 beam radii: the window holds the beam to 10⁻⁸
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    d.algorithm = p.at("algorithm").get<std::string>();
+    d.samples = p.at("samples").get<int>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    if (d.samples % 2) return Result<DemoRun>::failure("the element's cells are an even number a side");
+    const double size = p.at("size").get<double>() * 1e-3, thickness = p.at("thickness").get<double>() * 1e-3;
+    d.shape.kind = p.at("shape").get<std::string>();
+    d.shape.radius = size;
+    d.shape.width = 2.0 * size;
+    d.shape.height = size;
+    d.shape.length = 2.0 * size;
+    d.shape.thickness = thickness;
+    d.shape.count = 9;
+    d.shape.spacing = size;
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const json& m = s.metrics;
+    DemoRun run;
+    for (const char* key : {"efficiency", "rmsError", "correlation", "uniformity", "speckleContrast", "improvement"})
+        run.values[key] = m.at(key);
+    run.values["energyUnaccounted"] = m.at("energy").at("unaccountedShare");
+    run.values["energy"] = m.at("energy");
+    if (m.contains("continuousMetrics")) run.values["continuousEfficiency"] = m["continuousMetrics"]["efficiency"];
+    measure(run, "efficiency", "Share of the incident light in the shape", m.at("efficiency").get<double>(), "");
+    measure(run, "rms", "RMS error of the light in the shape (relative)", m.at("rmsError").get<double>(), "", json(0.0));
+    measure(run, "correlation", "Correlation with the requested shape", m.at("correlation").get<double>(), "", json(1.0));
+    if (m.at("initialMetrics").is_object())
+        measure(run, "initial-rms", "RMS error of the starting phase", m["initialMetrics"]["rmsError"].get<double>(), "");
+    measure(run, "uniformity", "Uniformity inside the shape", m.at("uniformity").get<double>(), "", json(1.0));
+    measure(run, "speckle", "Speckle contrast inside the shape", m.at("speckleContrast").get<double>(), "", json(0.0));
+    if (m.contains("continuousMetrics"))
+        measure(run, "continuous-efficiency", "Share in the shape with a continuous phase (before the levels)",
+                m["continuousMetrics"]["efficiency"].get<double>(), "");
+    const json& e = m.at("energy");
+    const double incident = std::max(e.at("incident").get<double>(), 1e-300);
+    measure(run, "beyond-window", "Share of the light beyond the output window", e.at("outsideWindow").get<double>() / incident, "");
+    measure(run, "unaccounted", "Energy not accounted for (share of the incident light)", e.at("unaccountedShare").get<double>(), "",
+            json(0.0));
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    if (s.designed) {
+        char resolution[240];
+        std::snprintf(resolution, sizeof resolution, "an inverse-designed phase element of %d × %d cells of %.3g µm, %s, over %.3g mm",
+                      d.samples, d.samples, d.aperture / d.samples * 1e6, levelsWords(d.levels).c_str(), d.aperture * 1e3);
+        assessDemo(run, *s.designed, resolution, pool);
+    }
+    return run;
+}
+
+// ---------------------------------------------------------------------------------------------
+// D Hidden Message and E Holographic Portrait (REQ-CHAT-20261206-025): computer-generated
+// holograms designed by the engine (optics/Hologram) and reconstructed by an independent
+// propagation of the designed element; the alternate conditions by the same propagation.
+
+// Where the message is: the centroid of the bright light (above a quarter of the brightest) over
+// the part of an output plane above y = fromY [m]; the dim light scattered over the plane, which a
+// phase error or the pixels send everywhere, is left out.
+std::pair<double, double> centroidAbove(const optics::WaveDesignValidation& v, double fromY) {
+    double peak = 0.0;
+    for (std::size_t j = 0; j < v.grid.ny; ++j)
+        for (std::size_t i = 0; i < v.grid.nx; ++i)
+            if (v.grid.y(j) >= fromY) peak = std::max(peak, v.intensity[i + v.grid.nx * j]);
+    double s = 0.0, sx = 0.0, sy = 0.0;
+    for (std::size_t j = 0; j < v.grid.ny; ++j)
+        for (std::size_t i = 0; i < v.grid.nx; ++i) {
+            if (v.grid.y(j) < fromY) continue;
+            const double w = v.intensity[i + v.grid.nx * j];
+            if (w < 0.25 * peak) continue;
+            s += w;
+            sx += w * v.grid.x(i);
+            sy += w * v.grid.y(j);
+        }
+    return s > 0.0 ? std::make_pair(sx / s, sy / s) : std::make_pair(0.0, 0.0);
+}
+
+double pearson(const std::vector<double>& a, const std::vector<double>& b) {
+    const double n = static_cast<double>(a.size());
+    double ma = 0.0, mb = 0.0;
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        ma += a[k] / n;
+        mb += b[k] / n;
+    }
+    double ab = 0.0, aa = 0.0, bb = 0.0;
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        ab += (a[k] - ma) * (b[k] - mb);
+        aa += (a[k] - ma) * (a[k] - ma);
+        bb += (b[k] - mb) * (b[k] - mb);
+    }
+    return aa > 0.0 && bb > 0.0 ? ab / std::sqrt(aa * bb) : 0.0;
+}
+
+// A picture chosen by a demonstration: a built-in one, a text, or a file (read into the design).
+Result<json> demoPicture(const std::string& choice, const json& p, bool binary, double& width, double& height) {
+    if (choice == "text") {
+        std::string text = p.value("text", std::string());
+        text.erase(0, text.find_first_not_of(" \t"));
+        text.erase(text.find_last_not_of(" \t") + 1);
+        if (text.empty()) return Result<json>::failure("enter the message's text");
+        return json{{"kind", "text"}, {"text", text}, {"weight", "bold"}};
+    }
+    if (choice == "image" || choice == "file") {
+        const std::string path = p.value(choice == "image" ? "image" : "file", std::string());
+        if (path.empty()) return Result<json>::failure("choose a picture file for the '" + choice + "' choice");
+        auto spec = pictureFromImageFile(path, 160, binary);
+        if (!spec) return Result<json>::failure(spec.message());
+        const double nx = spec.value().at("nx").get<double>(), ny = spec.value().at("ny").get<double>();
+        if (nx >= ny)
+            height = width * ny / nx;
+        else
+            width = height * nx / ny;
+        return spec;
+    }
+    return json{{"kind", "builtin"}, {"name", choice}};
+}
+
+std::vector<optics::Amplitude> transmissionOf(const optics::DiffractiveStructure& s) {
+    std::vector<optics::Amplitude> t(s.phaseMap.size());
+    for (std::size_t k = 0; k < t.size(); ++k)
+        t[k] = std::polar(s.amplitudeMap.empty() ? 1.0 : s.amplitudeMap[k], s.phaseMap[k]);
+    return t;
+}
+
+void hologramMeasurements(DemoRun& run, const json& m) {
+    for (const char* key : {"efficiency", "rmsError", "correlation", "uniformity", "speckleContrast"}) run.values[key] = m.at(key);
+    run.values["energyUnaccounted"] = m.at("energy").at("unaccountedShare");
+    run.values["energy"] = m.at("energy");
+    measure(run, "correlation", "Correlation of the reconstruction with the picture", m.at("correlation").get<double>(), "", json(1.0));
+    measure(run, "efficiency", "Share of the incident light in the picture", m.at("efficiency").get<double>(), "");
+    measure(run, "rms", "RMS error of the reconstruction (relative)", m.at("rmsError").get<double>(), "", json(0.0));
+    measure(run, "speckle", "Speckle contrast in the picture's brightest parts", m.at("speckleContrast").get<double>(), "", json(0.0));
+    const json& e = m.at("energy");
+    const double incident = std::max(e.at("incident").get<double>(), 1e-300);
+    measure(run, "beyond-window", "Share of the light beyond the reconstruction window", e.at("outsideWindow").get<double>() / incident, "");
+    measure(run, "unaccounted", "Energy not accounted for (share of the incident light)", e.at("unaccountedShare").get<double>(), "",
+            json(0.0));
+}
+
+Result<DemoRun> hiddenMessage(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d = defaultHologramDesign();
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    // The message above the axis: away from the light a wrong wavelength or depth leaves
+    // undiffracted on the axis.
+    const std::string content = p.at("content").get<std::string>();
+    double width = content == "text" ? 0.6 : 0.3, height = content == "text" ? 0.2 : 0.3;
+    auto picture = demoPicture(content, p, true, width, height);
+    if (!picture) return Result<DemoRun>::failure(picture.message());
+    d.hologram.picture = picture.value();
+    d.hologram.width = width;
+    d.hologram.height = height;
+    d.hologram.centreY = 0.05 + 0.5 * height;
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const DiffractiveDesign& designed = *s.designed;
+    auto problem = hologramProblem(designed, static_cast<std::size_t>(designed.samples));
+    if (!problem) return Result<DemoRun>::failure(problem.message());
+    const std::vector<optics::Amplitude> t = transmissionOf(designed.structure);
+    const std::size_t upsample = s.metrics.at("upsample").get<std::size_t>();
+    auto design = optics::reconstructHologram(problem.value(), t, {}, upsample, 3, pool);
+    if (!design) return Result<DemoRun>::failure(design.message());
+    // The alternate conditions: another wavelength (the relief's dispersion), light at an angle.
+    const double other = p.at("alternateWavelength").get<double>() * 1e-9;
+    optics::HologramCondition byColour;
+    byColour.wavelength = other;
+    byColour.phaseScale = hologramPhaseScale(designed, other);
+    auto coloured = optics::reconstructHologram(problem.value(), t, byColour, upsample, 3, pool, true);
+    if (!coloured) return Result<DemoRun>::failure(coloured.message());
+    const double angle = p.at("alternateAngle").get<double>() * kPi / 180.0;
+    optics::HologramCondition byAngle;
+    byAngle.incidence = std::asin(std::sin(angle) / designed.environmentIndex);
+    auto tilted = optics::reconstructHologram(problem.value(), t, byAngle, upsample, 3, pool, true);
+    if (!tilted) return Result<DemoRun>::failure(tilted.message());
+    const optics::WaveDesignValidation& v0 = design.value();
+    const double window = v0.grid.dx * static_cast<double>(v0.grid.nx), from = 0.05 * window;
+    const auto [x0, y0] = centroidAbove(v0, from);
+    const auto [xc, yc] = centroidAbove(coloured.value(), from);
+    const auto [xt, yt] = centroidAbove(tilted.value(), from);
+    const double scale = yc / y0, expectedScale = other / d.wavelength;
+    const double shift = xt - x0, expectedShift = d.focalLength * std::sin(byAngle.incidence);
+    const double hidden = pearson(designed.structure.phaseMap, problem.value().target);
+    DemoRun run;
+    hologramMeasurements(run, s.metrics);
+    run.values["scale"] = scale;
+    run.values["expectedScale"] = expectedScale;
+    run.values["scaleError"] = std::abs(scale / expectedScale - 1.0);
+    run.values["shift"] = shift;
+    run.values["expectedShift"] = expectedShift;
+    run.values["shiftError"] = std::abs(shift - expectedShift) / window;
+    run.values["elementCorrelation"] = std::abs(hidden);
+    run.values["alternateEfficiency"] = coloured.value().metrics.efficiency;
+    run.values["window"] = window;
+    measure(run, "scale", "Size of the message at " + std::to_string(static_cast<int>(std::lround(other * 1e9))) + " nm over its design size",
+            scale, "", json(expectedScale));
+    measure(run, "shift", "Movement of the message with the light tilted", shift * 1e3, "mm", json(expectedShift * 1e3));
+    measure(run, "hidden", "Correlation of the element's own pattern with the message", hidden, "", json(0.0));
+    const double top = *std::max_element(v0.target.begin(), v0.target.end());
+    const std::size_t n = problem.value().input.nx;
+    const std::string scaleText = "relative to the peak of the message under the design condition";
+    for (const DemoView& view : s.views) {
+        DemoView shown = view;
+        if (shown.id == "target") shown.title = "The message asked for (the intended output)";
+        if (shown.id == "phase") shown.title = "The element's phase: no message to be seen";
+        run.views.push_back(shown);
+        if (view.id == "output") {
+            char title[160];
+            std::snprintf(title, sizeof title, "At %.0f nm instead: the message scaled by %.3f", other * 1e9, scale);
+            run.views.push_back(outputPlaneView("alternate-wavelength", title, "intensity", coloured.value().method,
+                                                coloured.value().intensity, n, v0.grid.dx, top, scaleText));
+            std::snprintf(title, sizeof title, "Lit %.2f° off the axis: the message moves %.3f mm", p.at("alternateAngle").get<double>(),
+                          shift * 1e3);
+            run.views.push_back(outputPlaneView("alternate-angle", title, "intensity", tilted.value().method, tilted.value().intensity, n,
+                                                v0.grid.dx, top, scaleText));
+        }
+    }
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[240];
+    std::snprintf(resolution, sizeof resolution, "a phase hologram of %d × %d cells of %.3g µm, %s, over %.3g mm", designed.samples,
+                  designed.samples, designed.aperture / designed.samples * 1e6, levelsWords(designed.levels).c_str(),
+                  designed.aperture * 1e3);
+    assessDemo(run, designed, resolution, pool);
+    return run;
+}
+
+Result<DemoRun> holographicPortrait(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DiffractiveDesign d = defaultHologramDesign();
+    d.goal = "hologram";
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.levels = p.at("levels").get<int>();
+    d.material = p.at("material").get<std::string>();
+    d.algorithm = p.at("algorithm").get<std::string>();
+    d.samples = p.at("cells").get<int>();
+    d.hologram.initial = p.at("start").get<std::string>();
+    if (d.levels == 1) return Result<DemoRun>::failure("the phase levels are 0 (continuous) or 2 to 16");
+    if (d.samples % 2) return Result<DemoRun>::failure("the hologram's cells are an even number a side");
+    const double distance = p.at("distance").get<double>() * 1e-3;
+    d.hologram.plane = p.at("plane").get<std::string>();
+    if (d.hologram.plane == "lens")
+        d.focalLength = distance;
+    else
+        d.hologram.distance = distance;
+    double width = 0.45, height = 0.45;
+    auto picture = demoPicture(p.at("picture").get<std::string>(), p, false, width, height);
+    if (!picture) return Result<DemoRun>::failure(picture.message());
+    d.hologram.picture = picture.value();
+    d.hologram.width = width;
+    d.hologram.height = height;
+    auto sim = simulateDiffractive(d, false, pool);
+    if (!sim) return Result<DemoRun>::failure(sim.message());
+    const DiffractiveSimulation& s = sim.value();
+    const DiffractiveDesign& designed = *s.designed;
+    const json& m = s.metrics;
+    auto problem = hologramProblem(designed, static_cast<std::size_t>(designed.samples));
+    if (!problem) return Result<DemoRun>::failure(problem.message());
+    // The control: an element without the hologram, propagated the same way, makes no picture.
+    const std::size_t n = problem.value().input.nx;
+    auto flat = optics::reconstructHologram(problem.value(), std::vector<optics::Amplitude>(n * n, optics::Amplitude(1.0, 0.0)), {},
+                                            m.at("upsample").get<std::size_t>(), 3, pool, true);
+    if (!flat) return Result<DemoRun>::failure(flat.message());
+    DemoRun run;
+    hologramMeasurements(run, m);
+    run.values["flatCorrelation"] = flat.value().metrics.correlation;
+    run.values["distance"] = distance;
+    run.values["window"] = m.at("window");
+    // Where the picture is sharpest: the distance sweep's best plane against the design's, in
+    // depths of focus.
+    double best = distance, bestCorrelation = -1.0;
+    if (m.contains("sensitivity") && m["sensitivity"].contains("distance"))
+        for (const json& q : m["sensitivity"]["distance"])
+            if (q.at("correlation").get<double>() > bestCorrelation) {
+                bestCorrelation = q.at("correlation").get<double>();
+                best = q.at("distance").get<double>();
+            }
+    const double focusDepth = m.value("focusDepth", 0.0);
+    run.values["focusOffset"] = focusDepth > 0.0 ? std::abs(best - distance) / focusDepth : 1.0;
+    measure(run, "distance", designed.hologram.plane == "lens" ? "Reconstruction distance (the lens's focal length)"
+                                                               : "Reconstruction distance (from the element, no lens)",
+            distance * 1e3, "mm");
+    measure(run, "sharpest", "Distance where the picture is sharpest", best * 1e3, "mm", json(distance * 1e3));
+    measure(run, "flat", "Correlation with the picture of an element without the hologram (the control)",
+            flat.value().metrics.correlation, "");
+    run.views = s.views;
+    modelStatements(run, s.statements);
+    run.limitations = info.limitations;
+    run.limitations.insert(run.limitations.end(), s.limitations.begin(), s.limitations.end());
+    char resolution[240];
+    std::snprintf(resolution, sizeof resolution, "a phase hologram of %d × %d cells of %.3g µm, %s, over %.3g mm", designed.samples,
+                  designed.samples, designed.aperture / designed.samples * 1e6, levelsWords(designed.levels).c_str(),
+                  designed.aperture * 1e3);
+    assessDemo(run, designed, resolution, pool);
     return run;
 }
 
@@ -789,7 +1279,7 @@ json DemoView::toJson(bool withValues) const {
 json DemoRun::toJson(bool withValues) const {
     json j = {{"id", id}, {"letter", letter}, {"title", title}, {"passed", passed}, {"seconds", seconds},
               {"measurements", measurements}, {"model", model}, {"manufacturing", manufacturing},
-              {"feasibility", feasibility}, {"limitations", limitations}, {"parameters", parameters}, {"values", values}};
+              {"feasibility", feasibility}, {"fabrication", fabrication}, {"limitations", limitations}, {"parameters", parameters}, {"values", values}};
     j["criteria"] = json::array();
     for (const DemoCriterion& c : criteria) j["criteria"].push_back(c.toJson());
     j["views"] = json::array();
@@ -843,7 +1333,8 @@ Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory) {
             info.criteria.push_back(criterion.take());
         }
         info.directory = (root / id).string();
-        info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens";
+        info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens" || id == "vortex-beam" ||
+                         id == "sculpted-light" || id == "hidden-message" || id == "holographic-portrait";
         demos.push_back(std::move(info));
     }
     return demos;
@@ -869,6 +1360,14 @@ Result<DemoRun> runDemo(const DemoInfo& demo, const json& overrides, resonant::c
         result = lightSplitter(demo, parameters.value(), pool);
     else if (demo.id == "flat-lens")
         result = flatLens(demo, parameters.value(), pool);
+    else if (demo.id == "vortex-beam")
+        result = vortexBeam(demo, parameters.value(), pool);
+    else if (demo.id == "sculpted-light")
+        result = sculptedLight(demo, parameters.value(), pool);
+    else if (demo.id == "hidden-message")
+        result = hiddenMessage(demo, parameters.value(), pool);
+    else if (demo.id == "holographic-portrait")
+        result = holographicPortrait(demo, parameters.value(), pool);
     if (!result) return result;
     DemoRun run = result.take();
     run.id = demo.id;
@@ -906,10 +1405,11 @@ Status writeDemoRun(const DemoRun& run, const std::string& directory) {
     for (const DemoView& v : run.views) {
         if (v.ny < 2 || v.kind == "bars" || v.kind == "plot") continue;
         const std::string path = (fs::path(directory) / (v.id + ".png")).string();
-        if (v.kind == "phase") {
+        if (v.kind == "phase" || v.kind == "difference") {
             optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
             for (std::size_t k = 0; k < v.values.size(); ++k) r.v[k] = v.values[k];
-            if (Status s = optics::writeDivergingPng(path, r, kPi); !s) return s;
+            const double range = v.kind == "phase" ? kPi : std::max(std::max(std::abs(v.minimum), std::abs(v.maximum)), 1e-300);
+            if (Status s = optics::writeDivergingPng(path, r, range); !s) return s;
         } else if (v.logDecades > 0) {
             optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
             const double top = std::max(v.maximum, 1e-300), floor = top * std::pow(10.0, -v.logDecades);

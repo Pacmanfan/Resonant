@@ -173,3 +173,53 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
   `test_wave_propagation.cpp`, `test_wave_gratings.cpp`, `test_wave_zone_plates.cpp`,
   `test_wave_sources.cpp` (`docs/optics/WAVE_OPTICS.md`). RES-WOPT-006 (thin elements as
   structures) follows with the diffractive structures of phase 2.
+- Phase 2 (REQ-CHAT-20261206-023): RES-WOPT-006 and the structures of RES-WOPT-007 -
+  `src/core/optics/DiffractiveStructure` (fourteen primitives: linear, radial, concentric,
+  crossed and two-dimensional periodic gratings, variable-period and variable-orientation
+  gratings, blazed gratings, binary, multilevel and continuous reliefs, zone plates, phase maps
+  and composites), sampled as a thin element's transmission with the sampling refused when it
+  cannot carry the structure, quantized to levels, converted to heights both ways in
+  transmission and reflection, and its phase scaled to another wavelength or material by the
+  optical path; the thin-element validity stated with every result (`structureValidity`).
+  `DirectionSpectrum::powerNear`. Tested in `tests/core/test_diffractive_structures.cpp`
+  (the sampled gratings' exact Fourier coefficients, quantization, crossed gratings, composites,
+  relief and phase, validity, every primitive's JSON round trip). Holograms as phase maps
+  follow in phase 4.
+- Phase 3 (REQ-CHAT-20261206-024): the Laguerre-Gaussian and vortex part of RES-WOPT-009, and
+  RES-WOPT-011 for one condition.
+  - `WaveSources`: Laguerre-Gaussian beams LG_p^l.
+  - Spiral phase plates as the radial grating of l blazed 2π sectors, a negative l allowed.
+  - `src/core/optics/WaveFieldAnalysis`: phase winding, radial profile, azimuthal (spiral)
+    spectrum and centroid, read off the computed field.
+  - `src/core/optics/WaveDesign`: the problem in the Fourier-lens and Fresnel geometries; the
+    built-in targets (ring, rectangle, line, spots, top hat); Gerchberg-Saxton and the
+    adjoint-gradient L-BFGS behind `WaveDesignAlgorithm`, and both in turn; the projection onto
+    phase levels with its cost stated; and the independent validation by the engine's own lens
+    or Fresnel transform, with the energy ledger. Every reported metric comes from that
+    validation.
+  - Tests in `tests/core/test_wave_vortex.cpp`: LG beams against the closed form, propagated
+    with the Gouy phase; a spiral plate's focal plane against a Hankel-transform quadrature; a
+    staircase's spiral spectrum against sinc²(q + 1/L).
+  - Tests in `tests/core/test_wave_design.cpp`: the adjoint gradient against finite
+    differences; each algorithm improving the independently propagated result; every shape made
+    with its energy accounted for; levels; the Fresnel geometry; reproducibility.
+
+  Several conditions at once (the rest of RES-WOPT-011) follow in phase 5.
+- Phase 4 (REQ-CHAT-20261206-025): RES-WOPT-010 for one plane.
+  - `src/core/optics/Hologram`: a picture placed on the output grid as the target; Fourier and
+    Fresnel holograms; the phase-only encoding by Gerchberg-Saxton (the validated algorithm),
+    the adjoint gradient or both, and the complex and amplitude encodings by the direct
+    algorithm. Hybrid input-output and multi-plane optimization are listed behind the same
+    interface as not available yet.
+  - Every hologram is reconstructed by an independent propagation of its element (flat pixels,
+    a padded window, the engine's transform), with the reconstruction error, correlation,
+    uniformity, efficiency, light outside the picture, speckle contrast and the energy ledger
+    (with what an absorbing element absorbs).
+  - The sensitivities: the same element at another wavelength (its relief's optical path),
+    another distance, another relief depth and another incidence.
+  - `DiffractiveStructure`'s `phase-map` carries the amplitude of a complex or an amplitude
+    hologram, refused as a relief.
+  - Tests in `tests/core/test_wave_holograms.cpp`: the picture on the grid; convergence from a
+    random phase; the reconstruction computed from the element; each encoding's energy; the
+    sensitivities against λ/λ_d, |⟨e^{isφ}⟩|² and f sin θ; a Fresnel hologram at its distance;
+    reproducibility; the algorithms' list.

@@ -104,11 +104,15 @@ QImage DemoViewWidget::render(const DemoView& v)
 {
     if (v.nx == 0 || v.ny == 0 || v.values.size() != v.nx * v.ny)
         return {};
-    if (v.kind != "intensity" && v.kind != "map" && v.kind != "phase" && v.kind != "colour")
+    if (v.kind != "intensity" && v.kind != "map" && v.kind != "phase" && v.kind != "colour" && v.kind != "relief" &&
+        v.kind != "difference")
         return {};
     QImage image(static_cast<int>(v.nx), static_cast<int>(v.ny), QImage::Format_RGB32);
     const vis::ColorMap* sequential = vis::findColorMap("viridis");
     const vis::ColorMap* cyclic = vis::findColorMap("phase-circle");
+    const vis::ColorMap* diverging = vis::findColorMap("blue-white-red");
+    // A signed difference: white at zero, symmetric about it.
+    const double range = std::max({std::abs(v.minimum), std::abs(v.maximum), 1e-300});
     for (std::size_t j = 0; j < v.ny; ++j) {
         // Row 0 of the view is at the bottom; row 0 of the image at the top.
         QRgb* line = reinterpret_cast<QRgb*>(image.scanLine(static_cast<int>(v.ny - 1 - j)));
@@ -120,6 +124,8 @@ QImage DemoViewWidget::render(const DemoView& v)
                                      static_cast<float>(std::clamp(v.rgb[k][2], 0.0, 1.0)));
             } else if (v.kind == "phase" && cyclic) {
                 c = toColor(cyclic->at((v.values[k] + M_PI) / (2.0 * M_PI)));
+            } else if (v.kind == "difference" && diverging) {
+                c = toColor(diverging->at(std::clamp(0.5 + 0.5 * v.values[k] / range, 0.0, 1.0)));
             } else if (sequential) {
                 c = toColor(sequential->at(std::clamp(scaled(v, v.values[k]), 0.0, 1.0)));
             } else {
@@ -156,7 +162,9 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     QFont titleFont = font();
     titleFont.setBold(true);
     p.setFont(titleFont);
-    p.drawText(QRectF(0, 2, width(), fm.height() + 4), Qt::AlignHCenter | Qt::AlignVCenter, QString::fromStdString(v.title));
+    // A title wider than the view is shortened; the tooltip carries the whole of it.
+    p.drawText(QRectF(0, 2, width(), fm.height() + 4), Qt::AlignHCenter | Qt::AlignVCenter,
+               QFontMetrics(titleFont).elidedText(QString::fromStdString(v.title), Qt::ElideRight, width() - 8));
     p.setFont(font());
 
     // The axes' ranges.
@@ -185,7 +193,7 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     } else if (v.kind == "colour") {
         plot.setHeight(std::min(plot.height(), 70.0));
     }
-    if (v.kind == "intensity" || v.kind == "phase") {
+    if (v.kind == "intensity" || v.kind == "phase" || v.kind == "relief" || v.kind == "difference") {
         // Square samples in the units of the axes.
         const double w = xHi - xLo, h = yHi - yLo;
         if (w > 0 && h > 0) {
@@ -270,7 +278,9 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     // The colour bar with the scale.
     if (colourBar) {
         const QRectF barRect(plot.right() + 10, plot.top(), 12, plot.height());
-        const vis::ColorMap* map = vis::findColorMap(v.kind == "phase" ? "phase-circle" : "viridis");
+        const vis::ColorMap* map = vis::findColorMap(v.kind == "phase"        ? "phase-circle"
+                                                     : v.kind == "difference" ? "blue-white-red"
+                                                                              : "viridis");
         for (int k = 0; k < static_cast<int>(barRect.height()); ++k) {
             const double t = 1.0 - k / std::max(1.0, barRect.height() - 1.0);
             p.setPen(map ? toColor(map->at(t)) : QColor::fromRgbF(static_cast<float>(t), static_cast<float>(t), static_cast<float>(t)));
@@ -283,6 +293,10 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
         if (v.kind == "phase") {
             topText = QStringLiteral("π");
             bottomText = QStringLiteral("−π");
+        } else if (v.kind == "difference") {
+            const double range = std::max(std::abs(v.minimum), std::abs(v.maximum));
+            topText = QStringLiteral("+") + number(range);
+            bottomText = QStringLiteral("−") + number(range);
         } else if (v.logDecades > 0) {
             topText = QStringLiteral("1");
             bottomText = QStringLiteral("1e-%1").arg(v.logDecades);

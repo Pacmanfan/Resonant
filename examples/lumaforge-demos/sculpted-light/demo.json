@@ -4,8 +4,127 @@
   "title": "Sculpted Light",
   "phase": 3,
   "request": "REQ-CHAT-20261206-024",
-  "objective": "Controlled beam shaping: a diffractive element turning a beam into a ring, a line, spots or a top hat.",
-  "explanation": "Arrives with the phase-engineering phase: inverse design computes the phase, an independent propagation checks the output against the target.",
-  "parameters": {},
-  "limitations": []
+  "objective": "Controlled beam shaping: a computed phase element turns a laser beam into a ring, a top hat, a rectangle, a line or a grid of spots in a lens's focal plane.",
+  "explanation": "No formula gives the phase that turns a round Gaussian beam into a flat-topped disc or a ring: it has to be searched for. LumaForge states the shape it wants in the focal plane of a lens, starts from a phase suited to it (a cone for a ring, a lens-like curvature for a filled shape) and improves it with two interchangeable algorithms: the iterative Fourier transform of Gerchberg and Saxton, and an adjoint-gradient optimizer whose gradient comes from one forward and one backward transform. The optimizer judges itself with a fast model, so its verdict is not trusted: the finished element is propagated again by the engine's wave optics, independently - each cell a flat pixel, the window padded, the engine's lens transform with its own sampling checks - and every number shown comes from that propagation: the share of the light in the shape, how closely it follows the target, the improvement over the starting phase, and where every watt went.",
+  "parameters": {
+    "shape": {
+      "value": "ring",
+      "choices": [
+        "ring",
+        "top-hat",
+        "rectangle",
+        "line",
+        "spots"
+      ],
+      "label": "Shape"
+    },
+    "size": {
+      "value": 0.6,
+      "unit": "mm",
+      "min": 0.15,
+      "max": 1.2,
+      "label": "Size (ring or disc radius, half width, half length, spot spacing)"
+    },
+    "thickness": {
+      "value": 0.1,
+      "unit": "mm",
+      "min": 0.04,
+      "max": 0.4,
+      "label": "Width of the ring, the line or a spot"
+    },
+    "levels": {
+      "value": 0,
+      "unit": "",
+      "min": 0,
+      "max": 16,
+      "label": "Phase levels (0: continuous)"
+    },
+    "algorithm": {
+      "value": "auto",
+      "choices": [
+        "auto",
+        "gerchberg-saxton",
+        "adjoint-gradient"
+      ],
+      "label": "Algorithm",
+      "advanced": true
+    },
+    "samples": {
+      "value": 128,
+      "unit": "",
+      "min": 64,
+      "max": 256,
+      "label": "Element cells a side",
+      "advanced": true
+    },
+    "focalLength": {
+      "value": 200.0,
+      "unit": "mm",
+      "min": 100.0,
+      "max": 500.0,
+      "label": "Lens focal length",
+      "advanced": true
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1100.0,
+      "label": "Wavelength",
+      "advanced": true
+    },
+    "beamWaist": {
+      "value": 1.0,
+      "unit": "mm",
+      "min": 0.5,
+      "max": 2.0,
+      "label": "Beam radius (1/e²)",
+      "advanced": true
+    },
+    "material": {
+      "value": "fused-silica",
+      "choices": [
+        "fused-silica",
+        "pmma",
+        "polycarbonate",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "efficiency",
+      "description": "More than 60 % of the incident light lands in the shape, by the independent propagation.",
+      "file": "manifest.json",
+      "pointer": "/values/efficiency",
+      "min": 0.6
+    },
+    {
+      "id": "fidelity",
+      "description": "The computed light follows the requested shape: its correlation with the target exceeds 0.95.",
+      "file": "manifest.json",
+      "pointer": "/values/correlation",
+      "min": 0.95
+    },
+    {
+      "id": "improvement",
+      "description": "The design improved on its starting phase: the independently propagated RMS error fell at least twofold.",
+      "file": "manifest.json",
+      "pointer": "/values/improvement",
+      "min": 2.0
+    },
+    {
+      "id": "energy",
+      "description": "Every watt is accounted for: the light in the window and beyond it add up to the incident light within 10⁻⁶.",
+      "file": "manifest.json",
+      "pointer": "/values/energyUnaccounted",
+      "max": 1e-06
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model with an ideal thin lens (the focal plane is the element's Fourier transform).",
+    "Lit by a Gaussian beam of one wavelength at normal incidence; the element spans six beam radii."
+  ]
 }

@@ -4,8 +4,90 @@
   "title": "Vortex Beam",
   "phase": 3,
   "request": "REQ-CHAT-20261206-024",
-  "objective": "Optical phase manipulation: a beam carrying a vortex of a chosen topological charge.",
-  "explanation": "Arrives with the phase-engineering phase: a spiral phase plate gives a beam a phase that winds around its axis, and propagation shows the dark core and the ring.",
-  "parameters": {},
-  "limitations": []
+  "objective": "Optical phase manipulation: a spiral phase plate gives a laser beam a phase that winds around its axis, a vortex of the chosen topological charge.",
+  "explanation": "A spiral phase plate is a disc whose thickness climbs steadily around its centre: one turn adds l waves of delay, so the light leaves with the phase l θ and a wavefront that turns around the axis like a helix. On the axis the light from opposite sides of the plate arrives out of step and cancels, so the beam keeps a dark core; in the focal plane of a lens it becomes a bright ring. LumaForge builds the plate from the engine's radial grating (l spokes, each a ramp of one wave), passes a Gaussian beam through it and propagates the light to the lens's focal plane with the engine's wave optics. It then reads the charge off the computed phase (the phase steps summed around the ring), measures the darkness of the core, and compares the ring with the Hankel transform of the Gaussian, computed independently by quadrature. As a staircase of L levels the plate keeps sinc²(1/L) of the light in the charge; the rest goes into the charges l(1 ± L).",
+  "parameters": {
+    "charge": {
+      "value": 2,
+      "unit": "",
+      "min": -10,
+      "max": 10,
+      "label": "Topological charge (turns of the phase; not 0)"
+    },
+    "levels": {
+      "value": 8,
+      "unit": "",
+      "min": 0,
+      "max": 16,
+      "label": "Phase levels (0: continuous; 3 or more)"
+    },
+    "focalLength": {
+      "value": 200.0,
+      "unit": "mm",
+      "min": 20.0,
+      "max": 1000.0,
+      "label": "Lens focal length"
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1600.0,
+      "label": "Wavelength",
+      "advanced": true
+    },
+    "beamWaist": {
+      "value": 0.5,
+      "unit": "mm",
+      "min": 0.1,
+      "max": 2.0,
+      "label": "Beam radius (1/e²)",
+      "advanced": true
+    },
+    "material": {
+      "value": "fused-silica",
+      "choices": [
+        "fused-silica",
+        "pmma",
+        "polycarbonate",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "winding",
+      "description": "The phase of the computed light winds around the axis the designed number of times: the summed phase steps on the bright ring equal the charge within 0.05 of a turn.",
+      "file": "manifest.json",
+      "pointer": "/values/windingError",
+      "max": 0.05
+    },
+    {
+      "id": "dark-core",
+      "description": "The core is dark: the irradiance on the axis is below 1 % of the ring's.",
+      "file": "manifest.json",
+      "pointer": "/values/coreRatio",
+      "max": 0.01
+    },
+    {
+      "id": "ring-radius",
+      "description": "The bright ring lies where the Hankel transform of the Gaussian beam puts it, within 3 %.",
+      "file": "manifest.json",
+      "pointer": "/values/ringRadiusError",
+      "max": 0.03
+    },
+    {
+      "id": "ring-profile",
+      "description": "The ring's radial profile follows the Hankel transform within 0.05 of the peak wherever it is brighter than a fifth of the peak.",
+      "file": "manifest.json",
+      "pointer": "/values/profileError",
+      "max": 0.05
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model: the plate acts in one plane; polarization and the walls of its steps are not included.",
+    "Lit by a Gaussian beam of one wavelength at normal incidence; the element spans eight beam radii."
+  ]
 }
