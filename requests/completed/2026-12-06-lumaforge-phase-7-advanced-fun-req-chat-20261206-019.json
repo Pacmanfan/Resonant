@@ -1,0 +1,337 @@
+{
+  "request_id": "REQ-CHAT-20261206-019",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T13:29:36-05:00",
+  "created_utc": "2026-12-06T18:29:36+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge phase 7 - advanced functionality: custom sources, reflective designs, curved projection surfaces, multi-condition optimization, advanced material definitions, the experimental workspace, robustness analysis and extension points for wave optics.\n\nIt is one phase of the LumaForge prompt (REQ-CHAT-20261206-012, recorded whole there; ADR-000337; docs/requirements/lumaforge.md RES-LUMA-001..023; docs/architecture/LUMAFORGE_ARCHITECTURE.md, whose section 9 gives the plan by phase). LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver. The phase passes its own completion gate with tests, evidence and documentation. It builds on phases 4 to 6 and on the shared engine's REQ-CHAT-20261206-004 and -005.\n\nThe prompt's text for this phase and the sections it implements:\n\n## Phase 7 \u2014 Advanced functionality\n\nImplement the highest-value advanced capabilities that fit the project scope:\n\n- Custom sources.\n- Reflective designs.\n- Curved projection surfaces.\n- Multi-condition optimization.\n- Advanced material definitions.\n- Experimental workspace.\n- Robustness analysis.\n\nProvide extension points for future wave optics.\n\n# 10. ADVANCED SETTINGS AND EXPERT CONTROLS\n\nAll advanced controls should be accessible without cluttering the default workflow.\n\nCreate dedicated expandable sections.\n\nPotential sections:\n\n**Source Settings**\n- Detailed source geometry.\n- Angular distribution.\n- Spectral distribution.\n- Divergence.\n- Polarization.\n- Coherence metadata.\n\n**Material Settings**\n- Refractive index.\n- Dispersion model.\n- Absorption.\n- Transmission.\n- Custom material data.\n\n**Solver Settings**\n- Algorithm.\n- Iteration limits.\n- Convergence tolerance.\n- Optimization weights.\n- Regularization.\n- Ray count.\n- Sampling strategy.\n\n**Geometry Settings**\n- Surface representation.\n- Mesh density.\n- Boundary constraints.\n- Thickness.\n- Curvature constraints.\n- Component count.\n\n**Simulation Settings**\n- Resolution.\n- Ray count.\n- Spectral sampling.\n- Source sampling.\n- Accuracy level.\n- CPU/GPU selection.\n\n**Fabrication Geometry**\n- Mold workflow.\n- Geometry resolution.\n- Offsets.\n- Registration features.\n- Export formats.\n\nProvide sensible defaults for every section.\n\nRemember that an advanced feature being implemented does not mean it should be visible by default.\n\n# 14. EXPERIMENTAL WORKSPACE\n\nAlthough LumaForge is primarily a guided design tool, it should support serious experimentation.\n\nProvide an optional Experiment workspace.\n\nFeatures:\n\n- Design variants.\n- Parameter sweeps.\n- Side-by-side comparisons.\n- Optimization history.\n- Source variation studies.\n- Material variation studies.\n- Projection-distance sweeps.\n- Sensitivity analysis.\n- User notes.\n- Experimental observations.\n\nAllow a design to be duplicated into a new experimental branch.\n\nPreserve the original design.\n\nThe experimental workspace should remain hidden or secondary for new users.\n\n# 16. ROBUSTNESS AND FEASIBILITY\n\nInclude a basic feasibility assessment before expensive optimization.\n\nEvaluate whether the requested target is plausible given:\n\n- Source characteristics.\n- Source power.\n- Source angular extent.\n- Optical aperture.\n- Projection distance.\n- Target size.\n- Material properties.\n- Optical configuration.\n\nIdentify impossible or poorly conditioned designs.\n\nProvide helpful recommendations.\n\nExamples:\n\n- Increase the optical aperture.\n- Reduce the projection distance.\n- Simplify the image.\n- Change the source.\n- Change the material.\n- Reduce target resolution.\n- Accept lower contrast.\n\nBuild the architecture for uncertainty and tolerance analysis.\n\nFuture robustness variables should include:\n\n- Alignment errors.\n- Source-angle variation.\n- Material variation.\n- Geometry errors.\n- Projection-surface position.\n- Surface quality.\n\nDo not silently present an ideal result as a robust physical prediction.\n\n## 5.3 Physics model transparency\n\nEstablish a documented capability matrix.\n\nInitial implementation should include geometric optics.\n\nClearly distinguish the following:\n\n| Capability | Initial status |\n|---|---|\n| Geometric ray tracing | Required |\n| Refraction | Required |\n| Reflection | Required |\n| Fresnel effects | Required |\n| Total internal reflection | Required |\n| Absorption/transmission | Required |\n| Extended sources | Required |\n| Wavelength-dependent material properties | Required |\n| Polarization | Extensible, implementation as appropriate |\n| Diffraction | Future wave-optics capability |\n| Interference | Future wave-optics capability |\n| Coherence effects | Future wave-optics capability |\n| Thermal effects | Future coupled-physics capability |\n\nDo not claim diffraction, interference, or laser coherence effects are simulated when only ray optics is being used.",
+  "file": "requests/inbox/2026-12-06-lumaforge-phase-7-advanced-fun-req-chat-20261206-019.md",
+  "attachments": [],
+  "context": "Phase 7 of the LumaForge prompt, split from REQ-CHAT-20261206-012 by its phase 0 (the audit and architecture, ADR-000337) as the owner's prompt asks (section 23). Worked by the LumaForge agent in the worktree track/lumaforge, in order, each claimed by explicit file.",
+  "text_sha256": "a2abacdf5cde6c99a5cf56bfc8866daa51a8997677468f31b9078160db1e097d",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "LumaForge phase 7 - advanced functionality: custom sources, reflective designs, curved projection surfaces, multi-condition optimization, advanced material definitions, the experimental workspace, rob"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 7",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge phase 7 - advanced functionality: custom sources, reflective designs, curved projection surfaces, multi-condition optimization, advanced material definitions, the experimental workspace, rob"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing tracer, material catalogue, source model, target reader or caustic solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 7",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 7"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the highest-value advanced capabilities that fit the project scope:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the highest-value advanced capabilities that fit the project scope:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Multi-condition optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide extension points for future wave optics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create dedicated expandable sections."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization weights."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Registration features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide sensible defaults for every section."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Remember that an advanced feature being implemented does not mean it should be visible by default."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Although LumaForge is primarily a guided design tool, it should support serious experimentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an optional Experiment workspace."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Features:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design variants."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization history."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a design to be duplicated into a new experimental branch."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide helpful recommendations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build the ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build the architecture for uncertainty and tolerance analysis."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future robustness variables should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a documented capability matrix."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Initial implementation should include geometric optics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "| Capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future wave-optics capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Future coupled-physics capability |"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 25
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 41,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000296"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T01:46:52.937870+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000296",
+        "at": "2026-12-07T01:46:41.059619+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e2d76c6c7268f6be63aedff18a81a63c93d43883aad29cae4afd8ecc40bc936a",
+        "test_runs": [
+          "20261206T202952-3695532"
+        ]
+      }
+    ]
+  }
+}
