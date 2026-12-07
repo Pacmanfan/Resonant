@@ -1,0 +1,124 @@
+{
+  "request_id": "REQ-AUTO-20261207-001",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-12-07T09:20:44-05:00",
+  "created_utc": "2026-12-07T14:20:44+00:00",
+  "id_date": "2026-12-07",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The packaged RESONANT refuses every demonstration on Fedora 41 and Fedora 42: in the package lane's clean-machine desktop images (run as root), 'resonant --run-demo <id> --demo-output /root/demo-run' stops before the run with 'output: the output folder is not writable', so the lane's clean-machine group fails at step 15 (demonstrations) on both. The readiness check in src/core/demo/DemoValidation.cpp (added in a7689f5e, 2026-12-04) judges the nearest existing folder above the output by its permission bits (owner, group or others write). On the Fedora images /root has mode 0550, which root can write to, so a writable location is refused. Ubuntu 24.04 (/root 0700) passes all 32 of 32 demonstrations. Found by tools/release/package_lane.sh clean-machine on the ZIP built from commit 408503bd (REQ-CHAT-20261206-029); logs: Resonant-worktrees/lf-release29/tmp/clean-machine/fedora-41/demo.txt and fedora-42/demo.txt.",
+  "file": "requests/inbox/2026-12-07-the-packaged-resonant-refuses--req-auto-20261207-001.md",
+  "attachments": [],
+  "context": "Found while verifying LumaForge Prompt 2 phase 8 packaging; the check is outside LumaForge (src/core/demo), not changed by that request.",
+  "text_sha256": "77c0c773b2d134bdcaa495f39d65f0434d1ec9de47e4453fdabb264f5f45e4ab",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: fails, is not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "is not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The packaged RESONANT refuses every demonstration on Fedora 41 and Fedora 42: in the package lane's clean-machine desktop images (run as root), 'resonant --run-demo <id> --demo-output /root/demo-run' "
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The packaged RESONANT refuses every demonstration on Fedora 41 and Fedora 42: in the package lane's clean-machine desktop images (run as root), 'resonant --run-demo <id> --demo-output /root/demo-run' "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000311"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "b0768a4ea19c3a75ba4c3e2b301a9e5185ab4611",
+      "at": "2026-12-07T14:36:53.202718+00:00",
+      "paths": [
+        "docs/demos/DEMONSTRATION_AUTHORING.md",
+        "docs/requirements/automation.md",
+        "src/core/demo/DemoValidation.cpp",
+        "tests/core/test_demo_authoring.cpp"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T17:33:27.721126+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000311",
+        "at": "2026-12-07T17:33:19.539952+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "089d575353199eb0e90e8cdf90b678c242be3d73eefed2d9cce035b0188ac765",
+        "test_runs": [
+          "20261207T095709-2706068"
+        ]
+      }
+    ]
+  }
+}
