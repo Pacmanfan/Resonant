@@ -27,15 +27,18 @@ Your recent projects are listed on the right.
 6. **Choose the optical design.** LumaForge recommends an optical object and explains why
    (choose **Why?**). Pick a material; every material comes from the optical engine's
    catalogue with its published refractive index.
-7. **Calculate and preview.** This version cannot calculate the design yet, and says so. Your
-   configuration is complete and saved with the project. Choose **Simulate the light**
-   (Ctrl+R) to trace your light through the unshaped optic: the **Simulation** tab on the right
-   shows where it lands, the step says how much of it reaches the surface, and **Show the
+7. **Calculate and preview.** *Before calculating* says whether the design can be calculated
+   (with sunlight and a flat screen it can). Choose **Preview** quality and **Calculate the
+   design**: within seconds the optical engine calculates the optic's surface, the
+   **Comparison** tab shows each round, and an independent forward simulation checks the
+   result. **Your design** then says how well the optic reproduces your target, with the
+   measures and what they mean, and the **Comparison** tab shows your target beside the
+   simulated image, the difference and the surface relief ([Calculating the design](DESIGN.md)).
+   **Simulate the light** (Ctrl+R) traces the light through the optic again, and **Show the
    optical setup in 3D** (Ctrl+3) draws the light, the optic, the surface and the rays.
 8. **Prepare your physical object** (step 6 in the list). Choose **Direct negative mold** and
-   **Generate geometry**: LumaForge makes the mold and the optic as solids, checks them and
-   shows them in the **Geometry** tab. Before a design is calculated this is the unshaped blank,
-   and the step says so. **Export...** writes them as STL (and the other formats you tick) with
+   **Generate geometry**: LumaForge makes the mold and the designed optic as solids, checks
+   them and shows them in the **Geometry** tab. **Export...** writes them as STL (and the other formats you tick) with
    a fabrication report.
 9. Save with **File > Save** (Ctrl+S). LumaForge saves a single `.lumaforge` file.
 

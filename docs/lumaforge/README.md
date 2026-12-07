@@ -13,7 +13,7 @@ own window, projects, examples and settings, and it starts without the RESONANT 
 
 ## This version
 
-LumaForge 0.1.0 is the foundation and the forward simulation:
+LumaForge 0.1.0 designs, simulates and prepares for making:
 
 - the home screen, the example library and the guided design workspace;
 - the six design steps with their presets, explanations and Advanced sections;
@@ -27,6 +27,13 @@ LumaForge 0.1.0 is the foundation and the forward simulation:
 - the forward simulation: your light traced through the optic to the projection surface by the
   optical engine, in the background, shown as seen or as an irradiance heatmap, with where the
   light goes and a 3D view of the setup and the simulated rays;
+- the design calculation: a check of what can be calculated before it starts, then the optic's
+  surface calculated from your target by the optical engine's inverse design (one shaped face
+  of a clear plate in parallel light, or a shaped mirror), with progress and each round's
+  preliminary result, checked by an independent forward simulation and analysed: similarity,
+  structure, contrast, edges or regional errors, coverage, uniformity, placement, the light in
+  the image, the energy ledger, and how the image changes when the light or the distance does
+  ([Calculating the design](DESIGN.md));
 - the physical object: a direct negative mold or a positive master with its mold box, derived
   from the optic, checked (closed, manifold, no self-intersections, the optical faces traced
   against the design) and exported as STL, OBJ, PLY, 3MF or STEP with a fabrication report;
@@ -34,9 +41,10 @@ LumaForge 0.1.0 is the foundation and the forward simulation:
   projects; each simulation and each export is kept in the project;
 - preferences and this guide.
 
-It does **not yet calculate** an optical design: step 5 says so, and until a design exists the
-optic is an unshaped blank (step 6 can make the blank's geometry, labelled as such, to try the
-workflow). The design calculation and the analysis come in the next versions (the plan is in
+It designs one shaped surface aimed at a flat surface; refractive designs need parallel light
+(sunlight, a laser or a collimated beam), mirrors also work with a lamp. Designs for several
+lights or colours at once, curved projection surfaces, optics of two shaped faces and the
+example library come in the next versions (the plan is in
 [docs/architecture/LUMAFORGE_ARCHITECTURE.md](../architecture/LUMAFORGE_ARCHITECTURE.md)).
 LumaForge never shows a picture in place of a calculation.
 
@@ -45,6 +53,7 @@ LumaForge never shows a picture in place of a calculation.
 - [Getting started](GETTING_STARTED.md): your first design, step by step.
 - [The guided workflow](GUIDED_WORKFLOW.md): the six steps and what every choice means.
 - [Your target](TARGETS.md): kinds of target, the adjustments and what an optic can make.
+- [Calculating the design](DESIGN.md): the check before, the calculation, the measures and their meaning.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.

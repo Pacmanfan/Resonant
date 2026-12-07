@@ -76,7 +76,8 @@ edges, unless you choose **Stretch to fill the target** under **Advanced**.
 
 The preview on the right shows the processed target: what the optical engine read or drew,
 after your adjustments, on the grid the design uses. It is your input, not a simulation; what
-the light actually does is shown only by the forward simulation (step 5).
+the light actually does is shown only by the forward simulation (step 5). The design
+calculation uses this same grid ([Calculating the design](DESIGN.md)).
 
 ## Can an optic make this?
 

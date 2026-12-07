@@ -1,6 +1,8 @@
 #include "LumaProjectController.h"
 
 #include "foundation/Log.h"
+#include "DesignFeasibility.h"
+#include "LumaDesign.h"
 #include "OpticsEngine.h"
 
 #include <QCoreApplication>
@@ -36,6 +38,37 @@ private:
     LumaProject project_;
     json overrides_;
     std::unique_ptr<GeneratedGeometry> result_;
+};
+
+// Calculates a design of a copy of the project (LumaDesign), so the window may go on showing it.
+class DesignJob : public resonant::Job {
+public:
+    DesignJob(LumaProject project, DesignOptions options, DesignRoundCallback onRound)
+        : project_(std::move(project)), options_(std::move(options)), onRound_(std::move(onRound))
+    {
+    }
+    std::string name() const override { return "LumaForge optical design"; }
+    resonant::JobEnd run(resonant::JobContext& context) override
+    {
+        DesignControl control;
+        control.cancelled = [&context] { return context.cancelRequested(); };
+        control.progress = [&context](double f, const std::string& stage) { context.reportProgress(f, stage); };
+        control.round = onRound_;
+        auto outcome = calculateDesign(project_, options_, control);
+        if (context.cancelRequested())
+            return resonant::JobEnd::cancelled();
+        if (!outcome)
+            return outcome.message() == "cancelled" ? resonant::JobEnd::cancelled() : resonant::JobEnd::failed(outcome.message());
+        result_ = std::make_unique<DesignOutcome>(outcome.take());
+        return resonant::JobEnd::completed();
+    }
+    std::unique_ptr<DesignOutcome> take() { return std::move(result_); }
+
+private:
+    LumaProject project_;
+    DesignOptions options_;
+    DesignRoundCallback onRound_;
+    std::unique_ptr<DesignOutcome> result_;
 };
 
 LumaProjectController::LumaProjectController(QObject* parent) : QObject(parent), jobs_(std::make_unique<resonant::JobManager>(1))
@@ -126,6 +159,85 @@ bool LumaProjectController::startGeometry(const json& overrides)
     return true;
 }
 
+bool LumaProjectController::startDesign(bool refine)
+{
+    if (designRunning_) {
+        lastError_ = QStringLiteral("a design is already being calculated");
+        emit failed(lastError_);
+        return false;
+    }
+    if (!hasProject()) {
+        lastError_ = QStringLiteral("no project is open");
+        emit failed(lastError_);
+        return false;
+    }
+    const DesignFeasibility f = assessFeasibility(project());
+    if (!f.canCalculate()) {
+        lastError_ = QString::fromStdString(f.summary);
+        emit failed(lastError_);
+        return false;
+    }
+    DesignOptions options;
+    options.refine = refine;
+    // Each round's preview is handed to the window thread (the job runs on a worker; the
+    // controller outlives it: its destructor cancels and waits for the jobs).
+    designPreview_.reset();
+    auto onRound = [this](const DesignRoundPreview& preview) {
+        auto copy = std::make_shared<DesignRoundPreview>(preview);
+        QMetaObject::invokeMethod(
+            this,
+            [this, copy] {
+                if (!designRunning_)
+                    return;
+                designPreview_ = std::make_unique<DesignRoundPreview>(*copy);
+                emit designRoundReady();
+            },
+            Qt::QueuedConnection);
+    };
+    designJob_ = std::make_shared<DesignJob>(project(), options, onRound);
+    designProject_ = project().info.id;
+    designRunning_ = true;
+    designProgress_ = 0.0;
+    designStage_ = QStringLiteral("Waiting to start");
+    designTimer_.start();
+    designJobId_ = jobs_->submit(designJob_);
+    resonant::logInfo("lumaforge", std::string("design started: quality ") + project().design.quality + (refine ? ", refining" : ""));
+    emit designStarted();
+    return true;
+}
+
+void LumaProjectController::cancelDesign()
+{
+    if (designRunning_)
+        jobs_->cancel(designJobId_);
+}
+
+double LumaProjectController::designElapsedSeconds() const
+{
+    return designRunning_ && designTimer_.isValid() ? designTimer_.elapsed() / 1000.0 : 0.0;
+}
+
+double LumaProjectController::designRemainingSeconds() const
+{
+    const double elapsed = designElapsedSeconds();
+    if (!designRunning_ || designProgress_ < 0.05 || elapsed < 1.0)
+        return -1.0;
+    return elapsed * (1.0 - designProgress_) / designProgress_;
+}
+
+bool LumaProjectController::waitForDesign(int milliseconds)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (designRunning_ && timer.elapsed() < milliseconds) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+        if (designRunning_)
+            QThread::msleep(5);
+    }
+    QCoreApplication::processEvents();
+    return !designRunning_;
+}
+
 bool LumaProjectController::waitForGeometry(int milliseconds)
 {
     QElapsedTimer timer;
@@ -198,6 +310,48 @@ json LumaProjectController::exportGeometry(const QString& directory, const QStri
 
 void LumaProjectController::onJob(const resonant::JobInfo& info)
 {
+    if (designRunning_ && info.id == designJobId_) {
+        if (info.state == resonant::JobState::Running) {
+            designProgress_ = info.progress;
+            if (!info.message.empty())
+                designStage_ = QString::fromStdString(info.message);
+            emit designProgress(designProgress_, designStage_);
+            return;
+        }
+        if (!resonant::isFinished(info.state))
+            return;
+        designRunning_ = false;
+        designPreview_.reset();
+        std::shared_ptr<DesignJob> job = std::move(designJob_);
+        if (info.state == resonant::JobState::Cancelled) {
+            resonant::logInfo("lumaforge", "design cancelled");
+            emit designFinished(false, QStringLiteral("Cancelled: the optic was not changed."));
+            return;
+        }
+        std::unique_ptr<DesignOutcome> outcome = job ? job->take() : nullptr;
+        if (info.state == resonant::JobState::Failed || !outcome) {
+            lastError_ = QStringLiteral("The design could not be calculated: %1").arg(QString::fromStdString(info.message));
+            resonant::logWarning("lumaforge", lastError_.toStdString());
+            emit designFinished(false, lastError_);
+            return;
+        }
+        if (!hasProject() || project().info.id != designProject_) {
+            emit designFinished(false, QStringLiteral("The project was closed while its design was calculated: nothing was recorded."));
+            return;
+        }
+        auto entry = service_.recordDesign(*outcome);
+        if (!entry) {
+            lastError_ = QString::fromStdString(entry.message());
+            emit designFinished(false, lastError_);
+            return;
+        }
+        resonant::logInfo("lumaforge", "design recorded: " + entry.value().value("id", std::string()) + ", " +
+                                           entry.value().value("analysis", json::object()).value("verdict", std::string()) + ", " +
+                                           std::to_string(outcome->seconds) + " s");
+        emit changed();
+        emit designFinished(true, QString());
+        return;
+    }
     if (geometryRunning_ && info.id == geometryJobId_) {
         if (!resonant::isFinished(info.state))
             return;

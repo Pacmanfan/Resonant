@@ -2,7 +2,7 @@
 <ui version="4.0">
  <class>CalculateStagePage</class>
  <widget class="QWidget" name="CalculateStagePage">
-  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>640</height></rect></property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>620</width><height>900</height></rect></property>
   <layout class="QVBoxLayout" name="rootLayout">
    <property name="spacing"><number>10</number></property>
    <property name="leftMargin"><number>4</number></property>
@@ -13,13 +13,105 @@
    <item><widget class="QLabel" name="questionLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QLabel" name="helpLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QLabel" name="summaryLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <widget class="QFrame" name="feasibilityFrame">
+     <property name="accessibleName"><string>Can this design be calculated?</string></property>
+     <layout class="QVBoxLayout" name="feasibilityLayout">
+      <property name="spacing"><number>6</number></property>
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item><widget class="QLabel" name="feasibilityTitle"><property name="text"><string>Before calculating</string></property></widget></item>
+      <item><widget class="QLabel" name="feasibilityLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="issuesLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QHBoxLayout" name="fixLayout"><property name="spacing"><number>8</number></property>
+        <item><widget class="QPushButton" name="fixButton1"><property name="text"><string notr="true"/></property></widget></item>
+        <item><widget class="QPushButton" name="fixButton2"><property name="text"><string notr="true"/></property></widget></item>
+        <item><widget class="QPushButton" name="fixButton3"><property name="text"><string notr="true"/></property></widget></item>
+        <item><spacer name="fixSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+      </layout></item>
+     </layout>
+    </widget>
+   </item>
    <item><layout class="QFormLayout" name="qualityForm">
       <item row="0" column="0"><widget class="QLabel" name="qualityLabel"><property name="text"><string>Quality</string></property></widget></item>
       <item row="0" column="1"><widget class="QComboBox" name="qualityCombo"><property name="accessibleName"><string>Quality</string></property></widget></item>
       <item row="1" column="1"><widget class="QLabel" name="qualityDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    </layout></item>
-   <item><layout class="QHBoxLayout" name="calculateLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="calculateButton"><property name="text"><string>Calculate the design</string></property></widget></item><item><spacer name="calculateLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>
+   <item><layout class="QHBoxLayout" name="calculateLayout"><property name="spacing"><number>8</number></property>
+     <item><widget class="QPushButton" name="calculateButton"><property name="text"><string>Calculate the design</string></property><property name="toolTip"><string>Calculate the optic's shape from your target with the optical engine, then check it by an independent forward simulation</string></property></widget></item>
+     <item><widget class="QPushButton" name="refineButton"><property name="text"><string>Refine</string></property><property name="toolTip"><string>Calculate again with two more rounds of correction, each checked by a forward simulation</string></property></widget></item>
+     <item><widget class="QPushButton" name="cancelDesignButton"><property name="text"><string>Cancel</string></property></widget></item>
+     <item><spacer name="calculateLayoutSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+   </layout></item>
+   <item><widget class="QProgressBar" name="designProgress"><property name="maximum"><number>100</number></property><property name="value"><number>0</number></property><property name="textVisible"><bool>true</bool></property><property name="accessibleName"><string>Design progress</string></property></widget></item>
+   <item><widget class="QLabel" name="designStageLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="designTimeLabel"><property name="text"><string notr="true"/></property></widget></item>
    <item><widget class="QLabel" name="availabilityLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <widget class="QFrame" name="resultFrame">
+     <property name="accessibleName"><string>The calculated design</string></property>
+     <layout class="QVBoxLayout" name="resultLayout">
+      <property name="spacing"><number>6</number></property>
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item><widget class="QLabel" name="resultTitle"><property name="text"><string>Your design</string></property></widget></item>
+      <item><widget class="QLabel" name="verdictLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="staleLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="metricsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="objectTitle"><property name="text"><string>The optical object</string></property></widget></item>
+      <item><widget class="QLabel" name="objectLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="toleranceTitle"><property name="text"><string>Tolerance</string></property></widget></item>
+      <item><widget class="QLabel" name="toleranceLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QLabel" name="suggestionsTitle"><property name="text"><string>To improve it</string></property></widget></item>
+      <item><widget class="QLabel" name="suggestionsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QHBoxLayout" name="suggestionLayout"><property name="spacing"><number>8</number></property>
+        <item><widget class="QPushButton" name="suggestionButton1"><property name="text"><string notr="true"/></property></widget></item>
+        <item><widget class="QPushButton" name="suggestionButton2"><property name="text"><string notr="true"/></property></widget></item>
+        <item><spacer name="suggestionSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+      </layout></item>
+      <item><widget class="QToolButton" name="limitationsToggle"><property name="text"><string>Limitations</string></property></widget></item>
+      <item><widget class="QLabel" name="limitationsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QHBoxLayout" name="compareLayout"><property name="spacing"><number>8</number></property>
+        <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Compare with the target</string></property><property name="toolTip"><string>Show the target, the predicted projection, their difference and the surface side by side</string></property></widget></item>
+        <item><spacer name="compareSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+      </layout></item>
+     </layout>
+    </widget>
+   </item>
+   <item><widget class="QToolButton" name="advancedToggle"><property name="text"><string>Advanced</string></property></widget></item>
+   <item>
+    <widget class="QFrame" name="advancedBody">
+     <layout class="QFormLayout" name="advancedLayout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="methodLabel"><property name="text"><string>Design method</string></property></widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="methodCombo"><property name="accessibleName"><string>Design method</string></property></widget></item>
+      <item row="1" column="1"><widget class="QLabel" name="methodDetailLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="weightNccLabel"><property name="text"><string>Weight of similarity</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="weightNccSpin"><property name="accessibleName"><string>Weight of similarity</string></property><property name="toolTip"><string>How much the pattern's similarity (NCC) counts when the best round is chosen</string></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="weightSsimLabel"><property name="text"><string>Weight of structure</string></property></widget></item>
+      <item row="3" column="1"><widget class="QDoubleSpinBox" name="weightSsimSpin"><property name="accessibleName"><string>Weight of structure</string></property><property name="toolTip"><string>How much the structural similarity (SSIM: edges and detail) counts</string></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="weightRmseLabel"><property name="text"><string>Weight of irradiance error</string></property></widget></item>
+      <item row="4" column="1"><widget class="QDoubleSpinBox" name="weightRmseSpin"><property name="accessibleName"><string>Weight of irradiance error</string></property><property name="toolTip"><string>How much the RMS irradiance error counts against a round</string></property></widget></item>
+      <item row="5" column="0"><widget class="QLabel" name="weightEfficiencyLabel"><property name="text"><string>Weight of brightness</string></property></widget></item>
+      <item row="5" column="1"><widget class="QDoubleSpinBox" name="weightEfficiencySpin"><property name="accessibleName"><string>Weight of brightness</string></property><property name="toolTip"><string>How much the light reaching the target counts</string></property></widget></item>
+      <item row="6" column="0"><widget class="QLabel" name="smoothingLabel"><property name="text"><string>Surface smoothing</string></property></widget></item>
+      <item row="6" column="1"><widget class="QDoubleSpinBox" name="smoothingSpin"><property name="accessibleName"><string>Surface smoothing</string></property><property name="toolTip"><string>Regularization of the surface's curvature (0: none). Smoother surfaces are easier to make and show less detail.</string></property></widget></item>
+      <item row="7" column="0"><widget class="QLabel" name="maxSlopeLabel"><property name="text"><string>Steepest slope</string></property></widget></item>
+      <item row="7" column="1"><widget class="QDoubleSpinBox" name="maxSlopeSpin"><property name="accessibleName"><string>Steepest slope</string></property><property name="toolTip"><string>A limit on the surface's slope (0: none)</string></property></widget></item>
+      <item row="8" column="0"><widget class="QLabel" name="correctionsLabel"><property name="text"><string>Correction rounds</string></property></widget></item>
+      <item row="8" column="1"><widget class="QSpinBox" name="correctionsSpin"><property name="accessibleName"><string>Correction rounds</string></property><property name="toolTip"><string>Rounds of forward-validated correction after the first design</string></property></widget></item>
+      <item row="9" column="1"><widget class="QPushButton" name="resetWeightsButton"><property name="text"><string>Use the goal's settings</string></property></widget></item>
+      <item row="10" column="1"><widget class="QLabel" name="weightsNoteLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+    </widget>
+   </item>
    <item><widget class="QLabel" name="simulateTitle"><property name="text"><string>Check the light</string></property></widget></item>
    <item><widget class="QLabel" name="simulateExplainLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><layout class="QHBoxLayout" name="simulateLayout"><property name="spacing"><number>8</number></property><item><widget class="QPushButton" name="simulateButton"><property name="text"><string>Simulate the light</string></property><property name="toolTip"><string>Trace your light through the optic with the optical engine (Ctrl+R)</string></property></widget></item><item><widget class="QPushButton" name="cancelSimulationButton"><property name="text"><string>Cancel</string></property></widget></item><item><widget class="QProgressBar" name="simulationProgress"><property name="maximum"><number>100</number></property><property name="value"><number>0</number></property><property name="textVisible"><bool>true</bool></property></widget></item><item><spacer name="simulateSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item></layout></item>

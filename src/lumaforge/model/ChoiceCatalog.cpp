@@ -102,18 +102,21 @@ const std::vector<Choice>& qualityChoices()
 {
     static const std::vector<Choice> list = [] {
         using resonant::optics::Fidelity;
-        auto detail = [](Fidelity f) {
+        // The rounds are LumaForge's design rounds (LumaDesign: the quality's correction rounds plus
+        // the first), each checked by a forward simulation.
+        auto detail = [](Fidelity f, int rounds) {
             const auto& p = resonant::optics::fidelityPreset(f);
             return "The optical engine's '" + p.name + "' fidelity: " + std::to_string(p.rays) + " rays, a " +
                    std::to_string(p.targetResolution) + " x " + std::to_string(p.targetResolution) + " target grid, " +
                    std::to_string(p.designResolution) + " x " + std::to_string(p.designResolution) + " surface nodes, " +
-                   std::to_string(p.designIterations) + " design iterations. The physics is the same at every level; only the sampling changes.";
+                   std::to_string(rounds) + " design rounds, each checked by a forward simulation. The physics is the same at every level; "
+                   "only the sampling changes.";
         };
         return std::vector<Choice>{
-            {"preview", "Preview", "Fast feedback while you change things.", detail(Fidelity::Preview)},
-            {"design", "Design", "The normal level for creating a design.", detail(Fidelity::Standard)},
+            {"preview", "Preview", "Fast feedback while you change things.", detail(Fidelity::Preview, 2)},
+            {"design", "Design", "The normal level for creating a design.", detail(Fidelity::Standard, 3)},
             {"validation", "Validation", "A careful final check with many more rays. Slower.",
-             detail(Fidelity::High) + " Validation also samples the source's full extent and spectrum and runs an independent forward simulation."},
+             detail(Fidelity::High, 4) + " Validation also samples the source's full extent and spectrum and runs an independent forward simulation."},
         };
     }();
     return list;

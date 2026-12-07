@@ -12,6 +12,8 @@
 #include "DesignWorkflow.h"
 #include "LumaProject.h"
 #include "LumaProjectController.h"
+#include "DesignFeasibility.h"
+#include "LumaDesign.h"
 #include "LumaFabrication.h"
 #include "LumaScene.h"
 #include "LumaTheme.h"
@@ -38,6 +40,7 @@
 #include <QListWidget>
 #include <QSignalBlocker>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <algorithm>
 #include <cmath>
@@ -793,17 +796,113 @@ CalculateStagePage::CalculateStagePage(LumaProjectController* controller, QWidge
 {
     ui_->setupUi(this);
     initFrame(ui_->stepLabel, ui_->questionLabel, ui_->helpLabel);
+    initAdvanced(ui_->advancedToggle, ui_->advancedBody, QStringLiteral("Advanced"));
+    limitations_ = new CollapsibleSection(ui_->limitationsToggle, ui_->limitationsLabel, QStringLiteral("Limitations"), false, this);
     setLumaRole(ui_->summaryLabel, "explain");
     setLumaRole(ui_->qualityDetailLabel, "caption");
     setLumaRole(ui_->availabilityLabel, "warning");
     setLumaRole(ui_->calculateButton, "primary");
+    setLumaRole(ui_->feasibilityFrame, "card");
+    setLumaRole(ui_->resultFrame, "card");
+    for (QLabel* title : {ui_->feasibilityTitle, ui_->resultTitle, ui_->objectTitle, ui_->toleranceTitle, ui_->suggestionsTitle})
+        setLumaRole(title, "section");
+    for (QLabel* body : {ui_->feasibilityLabel, ui_->issuesLabel, ui_->metricsLabel, ui_->objectLabel, ui_->toleranceLabel, ui_->suggestionsLabel,
+                         ui_->designStageLabel, ui_->verdictLabel})
+        setLumaRole(body, "explain");
+    setLumaRole(ui_->staleLabel, "warning");
+    for (QLabel* caption : {ui_->designTimeLabel, ui_->limitationsLabel, ui_->methodDetailLabel, ui_->weightsNoteLabel})
+        setLumaRole(caption, "caption");
+    ui_->metricsLabel->setTextFormat(Qt::RichText);
     setLumaRole(ui_->simulateTitle, "section");
     setLumaRole(ui_->simulateExplainLabel, "explain");
     setLumaRole(ui_->simulationResultLabel, "explain");
     setLumaRole(ui_->simulateButton, "primary");
     fillCombo(ui_->qualityCombo, qualityChoices());
-    connect(ui_->qualityCombo, &QComboBox::currentIndexChanged, this,
-            [this] { applySettings({{"quality", ui_->qualityCombo->currentData().toString().toStdString()}}); });
+    connect(ui_->qualityCombo, &QComboBox::currentIndexChanged, this, [this] {
+        if (!loading_)
+            applySettings({{"quality", ui_->qualityCombo->currentData().toString().toStdString()}});
+    });
+
+    // Advanced: the method and the objectives.
+    for (const DesignMethod* m : designMethods())
+        ui_->methodCombo->addItem(text(m->name()), text(m->id()));
+    ui_->methodDetailLabel->setText(designMethods().empty() ? QString() : text(designMethods().front()->description()));
+    ui_->methodCombo->setToolTip(QStringLiteral("This version has one inverse-design method; others plug into the same interface and are judged "
+                                                "by the same forward simulation."));
+    for (QDoubleSpinBox* spin : {ui_->weightNccSpin, ui_->weightSsimSpin, ui_->weightRmseSpin, ui_->weightEfficiencySpin}) {
+        spin->setRange(0.0, 10.0);
+        spin->setDecimals(2);
+        spin->setSingleStep(0.1);
+    }
+    ui_->smoothingSpin->setRange(0.0, 100.0);
+    ui_->smoothingSpin->setDecimals(2);
+    ui_->smoothingSpin->setSingleStep(0.1);
+    ui_->maxSlopeSpin->setRange(0.0, 78.0);
+    ui_->maxSlopeSpin->setDecimals(1);
+    ui_->maxSlopeSpin->setSingleStep(1.0);
+    ui_->maxSlopeSpin->setSuffix(QStringLiteral("°"));
+    ui_->maxSlopeSpin->setSpecialValueText(QStringLiteral("No limit"));
+    ui_->correctionsSpin->setRange(0, 10);
+    const std::pair<QDoubleSpinBox*, const char*> weights[] = {{ui_->weightNccSpin, "weightNcc"},
+                                                               {ui_->weightSsimSpin, "weightSsim"},
+                                                               {ui_->weightRmseSpin, "weightRmse"},
+                                                               {ui_->weightEfficiencySpin, "weightEfficiency"},
+                                                               {ui_->smoothingSpin, "smoothing"}};
+    for (const auto& [spin, key] : weights)
+        connect(spin, &QDoubleSpinBox::valueChanged, this, [this, key = key](double v) { applyObjective(key, v); });
+    connect(ui_->maxSlopeSpin, &QDoubleSpinBox::valueChanged, this,
+            [this](double degrees) { applyObjective("maxSlope", std::tan(degrees * M_PI / 180.0)); });
+    connect(ui_->correctionsSpin, &QSpinBox::valueChanged, this, [this](int v) { applyObjective("corrections", v); });
+    connect(ui_->resetWeightsButton, &QPushButton::clicked, this, [this] {
+        if (!this->controller()->hasProject())
+            return;
+        json advanced = this->controller()->project().design.advanced;
+        for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections"})
+            advanced.erase(key);
+        applySettings({{"advanced", advanced}});
+    });
+
+    // The calculation.
+    clock_ = new QTimer(this);
+    clock_->setInterval(500);
+    connect(clock_, &QTimer::timeout, this, &CalculateStagePage::showDesignState);
+    connect(ui_->calculateButton, &QPushButton::clicked, this, [this] {
+        lastDesignMessage_.clear();
+        this->controller()->startDesign(false);
+        showDesignState();
+    });
+    connect(ui_->refineButton, &QPushButton::clicked, this, [this] {
+        lastDesignMessage_.clear();
+        this->controller()->startDesign(true);
+        showDesignState();
+    });
+    connect(ui_->cancelDesignButton, &QPushButton::clicked, this->controller(), &LumaProjectController::cancelDesign);
+    connect(ui_->compareButton, &QPushButton::clicked, this, &CalculateStagePage::comparisonRequested);
+    connect(this->controller(), &LumaProjectController::designStarted, this, [this] {
+        clock_->start();
+        showDesignState();
+    });
+    connect(this->controller(), &LumaProjectController::designProgress, this, [this](double, const QString&) { showDesignState(); });
+    connect(this->controller(), &LumaProjectController::designRoundReady, this, &CalculateStagePage::showDesignState);
+    connect(this->controller(), &LumaProjectController::designFinished, this, [this](bool ok, const QString& message) {
+        clock_->stop();
+        lastDesignMessage_ = ok ? QString() : message;
+        showDesignState();
+    });
+    QPushButton* fixes[] = {ui_->fixButton1, ui_->fixButton2, ui_->fixButton3};
+    for (int k = 0; k < 3; ++k)
+        connect(fixes[k], &QPushButton::clicked, this, [this, k] {
+            if (k < int(fixes_.size()))
+                applyChange(fixes_[std::size_t(k)]);
+        });
+    QPushButton* suggestions[] = {ui_->suggestionButton1, ui_->suggestionButton2};
+    for (int k = 0; k < 2; ++k)
+        connect(suggestions[k], &QPushButton::clicked, this, [this, k] {
+            if (k < int(suggestions_.size()))
+                applyChange(suggestions_[std::size_t(k)]);
+        });
+
+    // The forward simulation.
     connect(ui_->simulateButton, &QPushButton::clicked, this, [this] {
         lastMessage_.clear();
         this->controller()->startSimulation();
@@ -818,11 +917,267 @@ CalculateStagePage::CalculateStagePage(LumaProjectController* controller, QWidge
         showSimulationState();
     });
     connect(this->controller(), &LumaProjectController::failed, this, [this](const QString& message) {
-        if (!this->controller()->simulationRunning() && isVisible()) {
+        if (!this->controller()->simulationRunning() && !this->controller()->designRunning() && isVisible()) {
             lastMessage_ = message;
             showSimulationState();
         }
     });
+}
+
+void CalculateStagePage::applyChange(const json& change)
+{
+    if (change.value("action", std::string()) == "refine") {
+        lastDesignMessage_.clear();
+        controller()->startDesign(true);
+        showDesignState();
+        return;
+    }
+    const json settings = change.value("settings", json::object());
+    if (change.contains("stage") && !settings.empty()) {
+        controller()->call("workflow.update", change);
+        return;
+    }
+    if (change.contains("stage"))
+        emit stageRequested(change["stage"].get<int>());
+}
+
+void CalculateStagePage::applyObjective(const char* key, const json& value)
+{
+    if (loading_ || !controller()->hasProject())
+        return;
+    json advanced = controller()->project().design.advanced;
+    if (!advanced.is_object())
+        advanced = json::object();
+    advanced[key] = value;
+    applySettings({{"advanced", advanced}});
+}
+
+void CalculateStagePage::loadObjectives(const LumaProject& project)
+{
+    const GoalSettings g = goalSettings(project);
+    ui_->weightNccSpin->setValue(g.weightNcc);
+    ui_->weightSsimSpin->setValue(g.weightSsim);
+    ui_->weightRmseSpin->setValue(g.weightRmse);
+    ui_->weightEfficiencySpin->setValue(g.weightEfficiency);
+    ui_->smoothingSpin->setValue(g.smoothing);
+    ui_->maxSlopeSpin->setValue(g.maxSlope > 0 ? std::atan(g.maxSlope) * 180.0 / M_PI : 0.0);
+    const auto it = project.design.advanced.find("corrections");
+    const int corrections = it != project.design.advanced.end() && it->is_number_integer()
+                                ? it->get<int>()
+                                : (project.design.quality == "preview" ? 1 : (project.design.quality == "validation" ? 3 : 2));
+    ui_->correctionsSpin->setValue(corrections);
+    bool own = false;
+    for (const char* key : {"weightNcc", "weightSsim", "weightRmse", "weightEfficiency", "smoothing", "maxSlope", "maxSag", "corrections"})
+        own = own || project.design.advanced.contains(key);
+    ui_->resetWeightsButton->setEnabled(own);
+    ui_->weightsNoteLabel->setText(own ? QStringLiteral("Your own objective settings replace those of the goal \"%1\".").arg(choiceLabel(goalChoices(), project.design.goal))
+                                       : QStringLiteral("The settings of the goal \"%1\" (step 4). The weights choose the best round of the "
+                                                        "design; smoothing and the slope limit shape the surface.")
+                                             .arg(choiceLabel(goalChoices(), project.design.goal)));
+}
+
+void CalculateStagePage::showFeasibility(const LumaProject& project)
+{
+    // The check reads the target; it is repeated only when the configuration changed.
+    const std::string key = designInputHash(project) + project.design.quality;
+    if (key == feasibilityKey_)
+        return;
+    feasibilityKey_ = key;
+    const DesignFeasibility f = assessFeasibility(project);
+    feasible_ = f.canCalculate();
+    setLumaRole(ui_->feasibilityLabel, f.verdict == "ready" ? "explain" : "warning");
+    ui_->feasibilityLabel->setText(text(f.summary));
+    QStringList issues;
+    fixes_.clear();
+    for (const FeasibilityIssue& i : f.issues) {
+        issues << QStringLiteral("• %1 %2").arg(text(i.message), text(i.why));
+        for (const TargetAdjustment& fix : i.fixes) {
+            const bool shown = std::any_of(fixes_.begin(), fixes_.end(), [&](const json& f2) { return f2.value("label", std::string()) == fix.label; });
+            if (!shown && fixes_.size() < 3 && (i.severity == "blocker" || f.verdict != "impossible"))
+                fixes_.push_back({{"label", fix.label}, {"why", fix.why}, {"change", fix.change}});
+        }
+    }
+    if (f.largestBend > 0 && f.bendLimit > 0)
+        issues << QStringLiteral("The optic bends the light by up to %1° (it can give up to %2°); its steepest slope will be about %3°.")
+                      .arg(f.largestBend * 180.0 / M_PI, 0, 'f', 0)
+                      .arg(f.bendLimit * 180.0 / M_PI, 0, 'f', 0)
+                      .arg(std::atan(f.steepestSlope) * 180.0 / M_PI, 0, 'f', 0);
+    ui_->issuesLabel->setText(issues.join(QLatin1Char('\n')));
+    ui_->issuesLabel->setVisible(!issues.isEmpty());
+    QPushButton* buttons[] = {ui_->fixButton1, ui_->fixButton2, ui_->fixButton3};
+    for (std::size_t k = 0; k < 3; ++k) {
+        buttons[k]->setVisible(k < fixes_.size());
+        if (k < fixes_.size()) {
+            buttons[k]->setText(text(fixes_[k].value("label", std::string())));
+            buttons[k]->setToolTip(text(fixes_[k].value("why", std::string())));
+            fixes_[k] = fixes_[k]["change"];
+        }
+    }
+}
+
+void CalculateStagePage::showDesign(const LumaProject& project)
+{
+    const json* d = latestDesign(project);
+    ui_->resultFrame->setVisible(d != nullptr);
+    suggestions_.clear();
+    ui_->suggestionButton1->setVisible(false);
+    ui_->suggestionButton2->setVisible(false);
+    if (!d)
+        return;
+    const json a = d->value("analysis", json::object());
+    const std::string verdict = a.value("verdict", std::string());
+    setLumaRole(ui_->verdictLabel, verdict == "poor" ? "warning" : "explain");
+    ui_->verdictLabel->setText(text(a.value("headline", std::string())));
+    const bool current = designCurrent(project, *d);
+    ui_->staleLabel->setVisible(!current);
+    ui_->staleLabel->setText(QStringLiteral("The configuration changed after this design was calculated. The optic shown and simulated is still "
+                                            "this design; calculate again to design for the new configuration."));
+
+    // The measures: the key ones always, every one in Advanced.
+    const bool all = advancedSection() && advancedSection()->isExpanded();
+    QString rows;
+    for (const json& l : a.value("lines", json::array())) {
+        const std::string id = l.value("id", std::string());
+        const bool key = id == "ncc" || id == "ssim" || id == "efficiency" || id == "contrast" || id == "edgeSharpness" || id.rfind("region-", 0) == 0;
+        if (!key && !all)
+            continue;
+        const std::string rating = l.value("rating", std::string());
+        const QString colour = rating == "good" ? QStringLiteral("#3f9f5f") : (rating == "fair" ? QStringLiteral("#c08a1e") : QStringLiteral("#c0504d"));
+        rows += QStringLiteral("<tr><td style=\"padding-right:10px\"><b>%1</b></td><td style=\"padding-right:10px\">%2</td><td>%3</td></tr>"
+                               "<tr><td colspan=\"3\" style=\"color:#808080; padding-bottom:4px\">%4</td></tr>")
+                    .arg(text(l.value("label", std::string())).toHtmlEscaped(), text(l.value("shown", std::string())).toHtmlEscaped(),
+                         rating.empty() ? QString() : QStringLiteral("<span style=\"color:%1\">%2</span>").arg(colour, text(rating)),
+                         text(l.value("meaning", std::string())).toHtmlEscaped());
+    }
+    ui_->metricsLabel->setText(QStringLiteral("<table cellspacing=\"0\">%1</table>%2")
+                                   .arg(rows, all ? QString() : QStringLiteral("<p style=\"color:#808080\">Every measure is listed in Advanced mode.</p>")));
+
+    // The optical object.
+    const json s = d->value("surface", json::object());
+    const json solver = d->value("solver", json::object());
+    const json nodes = s.value("nodes", json::array({0, 0}));
+    const json size = s.value("size", json::array({0.0, 0.0}));
+    QString object = QStringLiteral("%1 × %2 mm, %3 shaped. Relief %4 mm, steepest slope %5°")
+                         .arg(1000.0 * size[0].get<double>(), 0, 'f', 0)
+                         .arg(1000.0 * size[1].get<double>(), 0, 'f', 0)
+                         .arg(text(s.value("described", std::string())))
+                         .arg(1000.0 * s.value("sag", 0.0), 0, 'f', 2)
+                         .arg(std::atan(s.value("maxSlope", 0.0)) * 180.0 / M_PI, 0, 'f', 0);
+    if (s.value("baseThickness", 0.0) > 0)
+        object += QStringLiteral(", %1 mm at its thinnest and %2 mm at its thickest")
+                      .arg(1000.0 * s.value("baseThickness", 0.0), 0, 'f', 1)
+                      .arg(1000.0 * s.value("maxThickness", 0.0), 0, 'f', 1);
+    object += QStringLiteral(". %1 × %2 heights.").arg(nodes[0].get<int>()).arg(nodes[1].get<int>());
+    const json rounds = solver.value("rounds", json::array());
+    object += QStringLiteral("\nCalculated by %1 in %2 s: %3; then checked by an independent forward simulation (%4).")
+                  .arg(text(d->value("method", std::string()) == "transport" ? std::string("optimal transport") : d->value("method", std::string())))
+                  .arg(d->value("seconds", 0.0), 0, 'f', 0)
+                  .arg(rounds.size() == 1 ? QStringLiteral("one round")
+                                          : QStringLiteral("round %1 was the best of %2").arg(solver.value("best", 0) + 1).arg(rounds.size()))
+                  .arg(text(d->value("quality", std::string())) + QStringLiteral(" quality"));
+    ui_->objectLabel->setText(object);
+
+    QStringList tolerance;
+    for (const json& c : a.value("sensitivity", json::array()))
+        tolerance << QStringLiteral("• ") + text(c.value("summary", std::string()));
+    ui_->toleranceTitle->setVisible(!tolerance.isEmpty());
+    ui_->toleranceLabel->setVisible(!tolerance.isEmpty());
+    ui_->toleranceLabel->setText(tolerance.join(QLatin1Char('\n')));
+
+    QStringList suggestions;
+    QPushButton* buttons[] = {ui_->suggestionButton1, ui_->suggestionButton2};
+    for (const json& sug : a.value("suggestions", json::array())) {
+        suggestions << QStringLiteral("• %1. %2").arg(text(sug.value("label", std::string())), text(sug.value("why", std::string())));
+        const json change = sug.value("change", json::object());
+        if (!change.empty() && suggestions_.size() < 2) {
+            QPushButton* b = buttons[suggestions_.size()];
+            b->setText(text(sug.value("label", std::string())));
+            b->setToolTip(text(sug.value("why", std::string())));
+            b->setVisible(true);
+            suggestions_.push_back(change);
+        }
+    }
+    ui_->suggestionsTitle->setVisible(!suggestions.isEmpty());
+    ui_->suggestionsLabel->setVisible(!suggestions.isEmpty());
+    ui_->suggestionsLabel->setText(suggestions.join(QLatin1Char('\n')));
+
+    QStringList limits;
+    for (const json& l : a.value("limitations", json::array()))
+        limits << QStringLiteral("• ") + text(l.get<std::string>());
+    ui_->limitationsLabel->setText(limits.join(QLatin1Char('\n')));
+}
+
+void CalculateStagePage::showDesignState()
+{
+    const bool running = controller()->designRunning();
+    const bool hasProject = controller()->hasProject();
+    bool ready = false;
+    if (hasProject) {
+        const WorkflowStatus status = evaluateWorkflow(controller()->project());
+        ready = status.stages[3].complete || status.current >= 5;
+    }
+    ui_->calculateButton->setEnabled(!running && ready && feasible_);
+    ui_->refineButton->setVisible(hasProject && latestDesign(controller()->project()) != nullptr);
+    ui_->refineButton->setEnabled(!running && ready && feasible_);
+    ui_->cancelDesignButton->setVisible(running);
+    ui_->designProgress->setVisible(running);
+    ui_->designStageLabel->setVisible(running || !lastDesignMessage_.isEmpty());
+    ui_->designTimeLabel->setVisible(running);
+    if (running) {
+        ui_->designProgress->setValue(int(std::lround(100.0 * controller()->designProgressValue())));
+        setLumaRole(ui_->designStageLabel, "explain");
+        QString stage = controller()->designStage();
+        if (const DesignRoundPreview* r = controller()->designPreview())
+            stage += QStringLiteral("\nRound %1 of %2 traced: similarity %3, %4 % of the light on the image (the solver's own trace; the "
+                                    "Comparison tab shows its surface and projection).")
+                         .arg(r->round)
+                         .arg(r->rounds)
+                         .arg(r->metrics.ncc, 0, 'f', 2)
+                         .arg(100.0 * r->efficiency, 0, 'f', 0);
+        ui_->designStageLabel->setText(stage);
+        const double remaining = controller()->designRemainingSeconds();
+        ui_->designTimeLabel->setText(remaining >= 0 ? QStringLiteral("%1 s so far, about %2 s to go")
+                                                           .arg(controller()->designElapsedSeconds(), 0, 'f', 0)
+                                                           .arg(std::max(1.0, std::ceil(remaining)), 0, 'f', 0)
+                                                     : QStringLiteral("%1 s so far").arg(controller()->designElapsedSeconds(), 0, 'f', 0));
+    } else if (!lastDesignMessage_.isEmpty()) {
+        setLumaRole(ui_->designStageLabel, "warning");
+        ui_->designStageLabel->setText(lastDesignMessage_);
+    }
+}
+
+CalculateStagePage::~CalculateStagePage() = default;
+
+void CalculateStagePage::load(const LumaProject& project, const QString&)
+{
+    loading_ = true;
+    const WorkflowStatus status = evaluateWorkflow(project);
+    QStringList lines;
+    for (int i = 0; i < 4; ++i)
+        lines << QStringLiteral("%1: %2").arg(text(workflowStages()[std::size_t(i)].title), text(status.stages[std::size_t(i)].summary));
+    ui_->summaryLabel->setText(lines.join(QLatin1Char('\n')));
+    selectCombo(ui_->qualityCombo, project.design.quality);
+    const Choice* q = findChoice(qualityChoices(), project.design.quality);
+    ui_->qualityDetailLabel->setText(q ? text(q->description) + QStringLiteral(" ") + text(q->detail) : QString());
+    const bool ready = status.stages[3].complete || status.current >= 5;
+    const bool available = designCalculationAvailable();
+    showFeasibility(project);
+    ui_->availabilityLabel->setVisible(!available || !ready);
+    ui_->availabilityLabel->setText(!available ? QStringLiteral("This version of LumaForge cannot calculate the optical design.")
+                                               : QStringLiteral("Complete the first four steps to calculate the design."));
+    loadObjectives(project);
+    showDesign(project);
+    showDesignState();
+    auto built = buildScene(project);
+    ui_->simulateExplainLabel->setText(
+        !built ? QStringLiteral("This setup cannot be simulated yet: %1").arg(text(built.message()))
+               : (isBlank(built.value().assembly)
+                      ? QStringLiteral("Until a design is calculated the optic is an unshaped blank. Simulating traces your light through it "
+                                       "with the optical engine and shows where it lands: the starting point a design improves on.")
+                      : QStringLiteral("Simulating traces your light through the optic as designed with the optical engine and shows where it "
+                                       "lands.")));
+    showSimulationState();
+    loading_ = false;
 }
 
 void CalculateStagePage::showSimulationState()
@@ -854,38 +1209,6 @@ void CalculateStagePage::showSimulationState()
     }
     ui_->simulationResultLabel->setText(lines.join(QLatin1Char('\n')));
     ui_->show3dButton->setEnabled(true);
-}
-
-CalculateStagePage::~CalculateStagePage() = default;
-
-void CalculateStagePage::load(const LumaProject& project, const QString&)
-{
-    loading_ = true;
-    const WorkflowStatus status = evaluateWorkflow(project);
-    QStringList lines;
-    for (int i = 0; i < 4; ++i)
-        lines << QStringLiteral("%1: %2").arg(text(workflowStages()[std::size_t(i)].title), text(status.stages[std::size_t(i)].summary));
-    ui_->summaryLabel->setText(lines.join(QLatin1Char('\n')));
-    selectCombo(ui_->qualityCombo, project.design.quality);
-    const Choice* q = findChoice(qualityChoices(), project.design.quality);
-    ui_->qualityDetailLabel->setText(q ? text(q->description) + QStringLiteral(" ") + text(q->detail) : QString());
-    const bool ready = status.stages[3].complete || status.current >= 5;
-    const bool available = designCalculationAvailable();
-    ui_->calculateButton->setEnabled(available && ready);
-    ui_->availabilityLabel->setVisible(!available || !ready);
-    ui_->availabilityLabel->setText(!available ? QStringLiteral("This version of LumaForge cannot calculate the optical design yet. Your "
-                                                                "configuration is kept in the project; save it, and a version with "
-                                                                "inverse design calculates it from these settings.")
-                                               : QStringLiteral("Complete the first four steps to calculate the design."));
-    auto built = buildScene(project);
-    ui_->simulateExplainLabel->setText(
-        !built ? QStringLiteral("This setup cannot be simulated yet: %1").arg(text(built.message()))
-               : (isBlank(built.value().assembly)
-                      ? QStringLiteral("Until a design is calculated the optic is an unshaped blank. Simulating traces your light through it "
-                                       "with the optical engine and shows where it lands: the starting point a design improves on.")
-                      : QStringLiteral("Simulating traces your light through the optic with the optical engine and shows where it lands.")));
-    showSimulationState();
-    loading_ = false;
 }
 
 // ---- 6. Fabricate ----

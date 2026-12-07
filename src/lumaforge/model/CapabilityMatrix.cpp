@@ -17,6 +17,8 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Diffraction", "future", "Not calculated. A future wave-optics capability."},
         {"Interference", "future", "Not calculated. A future wave-optics capability."},
         {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
+        {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport and checked by "
+                                       "independent forward simulation; several surfaces at once are a future capability."},
         {"Thermal effects", "future", "Not calculated. A future coupled-physics capability."},
     };
     return list;
@@ -29,7 +31,7 @@ std::string physicsStatement()
 
 bool designCalculationAvailable()
 {
-    return false;
+    return true;  // REQ-CHAT-20261206-016: LumaDesign on the engine's CausticDesign
 }
 
 bool geometryGenerationAvailable()

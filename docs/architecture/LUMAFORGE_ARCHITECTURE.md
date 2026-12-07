@@ -149,7 +149,9 @@ copy:
   poses, compiled into an `OpticalScene`;
 - the ZIP container, `archive/ZipArchive`;
 - the physical geometry of §6, `fabrication/*`;
-- image-similarity metrics, if the engine's analysis lacks them: `optics/ImageMetrics`.
+- image-similarity metrics, if the engine's analysis lacks them: `optics/ImageMetrics`;
+  the measures it lacked (edge sharpness and width, coverage, uniformity, displacement,
+  spread, regional errors) are `optics/IrradianceQuality` (phase 4).
 
 When an existing engine file must change, its owner is asked (a path request); LumaForge
 works on what does not depend on it meanwhile.
@@ -314,7 +316,8 @@ composited onto the projection surface as a result.
   Standard and High fidelity. Validation also samples the extended source and the
   spectrum and runs the independent forward validation.
 - **Jobs.** Every trace and design is a `Job` on a `JobManager`, with progress by real
-  stage and cancellation; the GUI is never blocked.
+  stage and cancellation; the GUI is never blocked. A design's rounds are handed to the window
+  thread as they finish (queued), so the preliminary result is shown while it runs.
 - **Compute.** The CPU is the baseline. A GPU backend is an interface for later; the
   preferences show what `compute::detectCompute()` finds and use the CPU.
 
@@ -522,6 +525,59 @@ the controller's geometry job, step 6 (`FabricateStagePage`) and the workspace's
 - Self-intersection is tested exactly per triangle pair (strict segment–triangle crossings)
   through a uniform grid; pairs sharing a vertex test only the edges opposite it, so rounding
   at a shared vertex is not reported as a crossing.
+
+**Phase 4 as delivered (REQ-CHAT-20261206-016).** `lumaforge/model/DesignFeasibility` (the
+check before a design), `LumaDesign` (the problem, the `DesignMethod` interface and its
+transport method, the calculation, the record), `LumaAnalysis` (measures, verdict, tolerance
+traces, suggestions), the shared `optics/IrradianceQuality`, the controller's design job, step 5's
+design section and the workspace's Comparison tab (`ComparisonView`). Decisions taken while
+building it:
+- Four steps, each separate: the problem (stated from the project: its processed target, its
+  light as `buildSource` makes it, its blank, its screen); the inverse solver (a
+  `DesignMethod`); the independent validation (the project's own scene through
+  `prepareSimulation`, with the designed face, other rays and the whole recorded screen); the
+  analysis. The solver never traces anything itself, the validation never sees the solver's
+  numbers, and every displayed result is the validation's.
+- The method is optimal-transport caustic design on the engine's round API (REQ-004:
+  `prepareDesign`, `designRound`, `correctDistribution`, `designScore`), not `runDesign`, so
+  that each round's surface and its trace reach the window as it happens (the preliminary
+  geometry). The loop is the engine's own sequence; LumaForge adds no physics. Gradient-based,
+  evolutionary, adjoint or hybrid methods are further `DesignMethod`s; the validation and the
+  analysis judge them all.
+- The engine designs the face its plate normal points to. LumaForge's plate faces the light
+  (its axis points back to the light), so the design plate is stated with the opposite normal
+  and the designed face is the plate's **back** (exit) face, in the same frame (u along +x, v
+  along up, heights along the light). A mirror's designed face is its front. A test traces the
+  recorded project afresh and finds the image, so the mapping is checked end to end.
+- Refractive designs need parallel light (the engine's refractive design assumes it); a mirror
+  accepts a lamp. Feasibility refuses the rest with the reason before anything runs, using two
+  closed forms: the largest bend light can take leaving a material of index n is 90° − asin(1/n)
+  (beyond it, total internal reflection), and the slope for a bend b is sin b / (n − cos b)
+  (a mirror: tan(b/2)); a test checks the slope against the engine's `refractDirection`.
+- The goal of step 4 sets the weights that choose the best round and the surface's
+  regularization (best image: similarity, SSIM and irradiance error; best brightness: light in
+  the image; simplest: smoothing and a slope limit; balanced). Advanced values replace the
+  goal's one by one. The smoothing and slope values were calibrated by tracing; a test checks
+  that the simplest goal's surface stays within its slope limit, is gentler than the balanced
+  goal's, and keeps its similarity within 0.03 of it.
+- No single measure decides: the verdict needs the similarity, the structure (SSIM for a binary
+  target; the regional errors for a grey one, where SSIM is dominated by sampling noise on
+  smooth gradients) and the light to agree.
+- The validation records the screen at 1.5 times the image's cells, so the image region is
+  sampled on the target's grid; the run's resolution is recorded, so the simulation's
+  currentness check rebuilds the same scene.
+- A design is recorded only if the project's design input hash (the target and its file, the
+  light, the projection, the design settings except the quality) is the one it was calculated
+  from; a design is current while it matches. Only the newest design keeps its grids, as with
+  simulations. The design's validation is also recorded as a forward simulation, so the
+  Simulation tab and step 6 see the designed optic.
+- Tolerance is three more preview traces of the designed optic: the light turned by 0.5° (a
+  lamp moved 2 mm) and the surface 5 % nearer and further, reporting the similarity, the image's
+  displacement and size. They state, rather than hide, that an ideal result is not a robust
+  prediction; robustness to material, geometry and surface errors is phase 7.
+- Multi-condition and broadband design (REQ-004's `MultiConditionDesign`,
+  `ChromaticAnalysis`, `SpectralColour`) is phase 7, with the advanced sources. Curved
+  surfaces and two-surface optics need the engine's solver for them.
 
 ## 10. Risks stated in advance
 

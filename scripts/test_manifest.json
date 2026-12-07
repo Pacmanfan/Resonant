@@ -401,12 +401,15 @@
       "LumaScene/*",
       "LumaSimulation/*",
       "LumaFabrication/*",
-      "LumaTarget/*"
+      "LumaTarget/*",
+      "LumaDesign/*",
+      "LumaFeasibility/*",
+      "LumaAnalysis/*"
      ],
      "env": {
       "QT_QPA_PLATFORM": "offscreen"
      },
-     "expected_seconds": 5,
+     "expected_seconds": 12,
      "timeout_seconds": 300
     },
     "gui": {
@@ -418,7 +421,8 @@
       "LumaForgeLaunch/*",
       "LumaForgeSimulationGui/*",
       "LumaForgeFabricationGui/*",
-      "LumaForgeTargetGui/*"
+      "LumaForgeTargetGui/*",
+      "LumaForgeDesignGui/*"
      ],
      "wrapper": [
       "xvfb-run",

@@ -96,17 +96,33 @@ The quality level sets how much the calculation does:
 
 | Quality | Optical engine fidelity |
 |---|---|
-| Preview | quick: fewer rays, a coarser target and surface |
-| Design | the standard fidelity |
-| Validation | the most rays and the finest grid |
+| Preview | quick: 100 000 rays, a 64 × 64 grid, 2 design rounds; a few seconds |
+| Design | the standard fidelity: 1 000 000 rays, 128 × 128, 3 rounds |
+| Validation | the most rays and the finest grid: 8 000 000 rays, 256 × 256, 4 rounds |
 
-This version of LumaForge does not calculate designs yet; the step says so and keeps your
-configuration.
+**Before calculating** says whether the design can be calculated, and if not, why, with
+buttons for the changes that help (for example *Use sunlight* instead of ambient light, or a
+further projection surface when the image needs bends the optic cannot give). It also states
+the largest bend and the steepest slope the optic needs.
+
+**Calculate the design** calculates the optic's surface from your target in the background,
+with the progress, the stage, the time to go and Cancel. After each round the **Comparison**
+tab shows its surface and its traced image, marked *Preliminary*. The design is then checked by
+an independent forward simulation, and the step shows **Your design**: the verdict, the key
+measures with what each means (all of them in Advanced mode), the optical object (the shaped
+face, relief, slope, thickness), the tolerance to small changes, suggestions with buttons and
+the limitations. **Refine** calculates again with two more rounds. The **Comparison** tab shows
+your target, the simulated image, the difference and the surface relief. Step 5 is complete
+when a design validated by forward simulation matches the current configuration. Advanced:
+the method and the objectives (the weights that choose the best round, smoothing, the slope
+limit, the rounds), which start from the goal of step 4. See
+[Calculating the design](DESIGN.md).
 
 **Check the light.** *Simulate the light* (also Design > Simulate the Light, Ctrl+R) traces
 your light through the optic with the optical engine, in the background, with progress and
 Cancel. Until a design exists the optic is an unshaped blank, so the result shows where the
-light goes before a design: the starting point a design improves on. The result is kept in the
+light goes before a design: the starting point a design improves on. After a design it is the
+designed optic (a design's own check is kept as a simulation too). The result is kept in the
 project:
 
 - the **Simulation** tab beside your target shows the irradiance on the projection surface,

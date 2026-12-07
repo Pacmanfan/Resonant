@@ -145,11 +145,15 @@ TEST_F(LumaForgeGui, ANewDesignWalksTheGuidedWorkflowThroughItsWidgets)
     QTest::mouseClick(ws.continueButton, Qt::LeftButton);
     EXPECT_EQ(w.ws().shownStage(), 5);
 
-    // 5. Calculate: stated as unavailable in this version, never faked.
+    // 5. Calculate: checked before the calculation; step 5 completes only with a design validated
+    // by forward simulation (LumaForgeDesignGui calculates one).
     auto* calculate = w.page<CalculateStagePage>(5);
-    EXPECT_FALSE(calculate->ui().calculateButton->isEnabled());
-    EXPECT_TRUE(calculate->ui().availabilityLabel->isVisible());
-    EXPECT_TRUE(calculate->ui().availabilityLabel->text().contains(QStringLiteral("cannot calculate")));
+    EXPECT_TRUE(calculate->ui().feasibilityFrame->isVisible());
+    EXPECT_TRUE(calculate->ui().feasibilityLabel->text().contains(QStringLiteral("can be calculated")))
+        << calculate->ui().feasibilityLabel->text().toStdString();
+    EXPECT_TRUE(calculate->ui().calculateButton->isEnabled());
+    EXPECT_FALSE(calculate->ui().availabilityLabel->isVisible());
+    EXPECT_FALSE(calculate->ui().resultFrame->isVisible());
     EXPECT_FALSE(ws.continueButton->isEnabled());
     EXPECT_TRUE(ws.stageList->item(5)->flags() & Qt::ItemIsEnabled) << "step 6 opens with the configuration (it can make the blank)";
     EXPECT_EQ(ws.progressLabel->text(), QStringLiteral("4 of 6 steps complete"));

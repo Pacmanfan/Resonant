@@ -28,12 +28,19 @@ table is in **Help > About LumaForge**.
 
 ## This version
 
-LumaForge 0.1.0 configures designs, keeps them in projects, simulates the light through the
-optic with the optical engine (forward ray tracing, as above) and makes the optic's physical
-geometry: a negative mold or a positive master, checked and exported
-([Making the physical object](FABRICATION.md)). It does not yet calculate a design: the
-workspace says so at step 5, and geometry made before a design exists is the unshaped blank,
-labelled as such.
+LumaForge 0.1.0 configures designs, keeps them in projects, calculates the optic from the
+target by the optical engine's inverse design ([Calculating the design](DESIGN.md)), simulates
+the light through the optic with the optical engine (forward ray tracing, as above) and makes
+the optic's physical geometry: a negative mold or a positive master, checked and exported
+([Making the physical object](FABRICATION.md)). Geometry made before a design exists is the
+unshaped blank, labelled as such.
+
+A design is judged only by an independent forward simulation of the designed optic, never by
+the solver's own estimate, and by several measures at once. It is designed at one wavelength
+(the light's mean) and assumes an optic made and placed exactly; the tolerance traces (the
+light turned by half a degree, the surface 5 % nearer and further) show what small errors do.
+This version designs one shaped surface aimed at a flat surface, and refractive designs need
+parallel light.
 
 A target is checked before any design (**Can an optic make this?**, [Your target](TARGETS.md))
 by two geometric-optics bounds: the energy a clear optic can gather and concentrate, and the

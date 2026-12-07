@@ -46,6 +46,13 @@ A call returns `{"ok": true, "result": ...}` or
 | `simulation.list` | | the forward simulations, each with whether it is current |
 | `simulation.get` | `id?` | a simulation's record (the engine's summary and energy ledger), whether it is current, and a plain summary |
 | `simulation.irradiance` | `id?` | the newest simulation's irradiance grid in W/m² (row `j * nx + i`; `i` to the viewer's right, `j` up) |
+| `design.feasibility` | | whether the design can be calculated, before the calculation: `verdict` (`ready`, `limited`, `impossible`), `canCalculate`, the issues (`blocker` or `warning`, each with its reason and the changes that help, as `workflow.update` arguments), the refractive index, the typical and the largest bend and the limit (radians), the steepest slope, the method and the target assessment |
+| `design.methods` | | the inverse-design methods and the goal's objectives (weights, smoothing, slope and relief limits) |
+| `design.run` | `quality?`, `method?`, `corrections?` (0 to 10), `sensitivity?`, `refine?` | calculate the design (refused with the reason when `design.feasibility` finds a blocker): the inverse solver, an independent forward simulation of the designed optic, the analysis and the tolerance traces; the designed optic becomes the project's assembly and the design is recorded |
+| `design.list` | | the designs, each with its verdict and whether it is current |
+| `design.get` | `id?` | a design's record, whether it is current, and a plain summary |
+| `design.images` | `id?`, `path?`, `values?` | the newest design's grids: the target, the solver's prediction, the validated projection, the difference and the surface heights (with `values` their numbers; with `path` PNGs: `target`, `validated`, `predicted`, `difference`, `surface`) |
+| `design.report` | `id?`, `path?` | the newest design's report from the inverse solver (with `path`, written as JSON) |
 | `fabrication.options` | | the workflows, the project's effective options, the defaults (SI units) and the export formats |
 | `fabrication.generate` | `workflow?`, `options?`, `component?` | derive the physical geometry from the optic and check it: the solids (size, triangles, validity, traced optical faces), the steps, the geometric and the optical surface warnings, the intended changes and the figures (no mesh) |
 | `fabrication.export` | `directory`, `formats?`, `baseName?`, `workflow?`, `options?`, `component?` | generate, write every solid in every format (`stl-binary` by default; `stl-ascii`, `obj`, `ply`, `3mf`, `step`) with the fabrication report, read each file back, and record the export in the project |

@@ -14,6 +14,7 @@
 #define LUMAFORGE_EMIT_MACRO_PUSHED
 #endif
 
+#include "optics/CausticDesign.h"
 #include "optics/OpticalAssembly.h"
 #include "optics/OpticalScene.h"
 #include "optics/OpticalSource.h"

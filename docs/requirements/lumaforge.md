@@ -91,6 +91,10 @@ the data it rests on. Every result carries the statement of its physical model.
 Approximations, missing data and estimated values are stated where they are used. An
 approximate model is never substituted silently.
 *Verification:* model tests that recommendations carry explanations (phases 2–4); review.
+*Delivered (phase 4, REQ-CHAT-20261206-016):* a design's feasibility issues carry their reason
+and fixes; its result carries the statement of the problem (notes), every measure's meaning,
+the limitations (geometric optics, one design wavelength, an exactly made and placed optic,
+the solver's own), and the suggestions with the reason for each.
 
 ### RES-LUMA-007 — The home screen
 
@@ -202,6 +206,9 @@ flat or height fields; validation with reasons, JSON, and compilation into the e
 elements. The project's `assembly` holds it; until a design exists LumaForge uses an unshaped
 blank (a flat plate, or a flat mirror at 45° for a reflective projection). Revision history is
 the project's (RES-LUMA-008).
+*Delivered (phase 4, REQ-CHAT-20261206-016):* a design writes the designed face (a plate's exit
+face, a mirror's face) into the project's assembly as a height field, generated geometry
+traceable to its design record; `assembly.set` still replaces it by hand.
 
 ### RES-LUMA-012 — Calculated, never drawn
 
@@ -215,6 +222,12 @@ and that designs are validated by a separate trace (phase 4).
 `simulation.irradiance` show the engine's irradiance grid, saved with the run in the project
 (`results/<id>/irradiance.f64`); a run whose configuration hash differs from the current
 setup is marked as from an earlier setup; the 3D view draws the rays the trace recorded.
+*Delivered (phase 4, REQ-CHAT-20261206-016):* a design ends with an independent forward
+simulation of the designed optic in the project's own scene (other rays, the whole recorded
+screen), recorded as a simulation; every measure, the Comparison tab's simulated image and its
+difference come from that trace. While a design runs, each round's surface and the solver's
+own forward trace of it are shown, marked preliminary; the progress and the stage are the
+calculation's (`lumaforge/model/LumaDesign`).
 
 ### RES-LUMA-013 — Quantitative analysis
 
@@ -231,6 +244,14 @@ No single metric is the only indicator of quality.
 - Binary targets get contrast separation and edge transition quality.
 
 *Verification:* metric unit tests against closed forms (phase 4; sensitivities phase 7).
+*Delivered (phase 4, REQ-CHAT-20261206-016):* `lumaforge/model/LumaAnalysis` on the engine's
+`ImageMetrics` and the shared `optics/IrradianceQuality` (new: edge sharpness and width,
+coverage, uniformity, centroid displacement, spread, regional errors): similarity, SSIM, PSNR,
+irradiance error, light in the image, the energy ledger's closure, placement and size, and for
+binary targets contrast and edge sharpness, for grey ones the dark, middle and bright regions'
+errors; each with its rating and a plain meaning; a verdict that needs the similarity, the
+structure and the light to agree. Sensitivity to the light's direction or position and to the
+projection distance by three tolerance traces (robustness beyond them is phase 7).
 
 ### RES-LUMA-014 — Feasibility before optimization
 
@@ -243,6 +264,12 @@ Before an expensive design, LumaForge assesses whether the target is plausible g
 It identifies impossible or poorly conditioned designs and recommends changes.
 *Verification:* tests of the assessment on plausible and implausible configurations
 (phase 4).
+*Delivered (phase 4, REQ-CHAT-20261206-016):* `lumaforge/model/DesignFeasibility` before every
+design: blockers (no or dark target, light from every direction, a lamp with a refractive
+optic, curved surfaces, compound optics, the material, a bend beyond the exit face's limit of
+90° minus the critical angle or a mirror's 45°), each with its reason and the changes that
+help; warnings (bends near the limit, steep surfaces, the target assessment's limits); the
+bends and the steepest slope stated. A blocked design is not started.
 
 ### RES-LUMA-015 — Physical geometry, derived and traceable
 
@@ -311,6 +338,9 @@ never freezes. The CPU is the baseline; a GPU backend is an extension point.
 *Delivered (phase 2, REQ-CHAT-20261206-014):* the forward simulation runs as the engine's
 `OpticsTraceJob` on a `JobManager` thread with progress and Cancel; a cancelled run is not
 recorded.
+*Delivered (phase 4, REQ-CHAT-20261206-016):* the design runs as a job too, with progress, the
+stage, the time to go and Cancel; a cancelled or out-of-date design is not recorded. Each
+quality states its rays, grids and design rounds.
 
 ### RES-LUMA-018 — Automation
 
@@ -333,6 +363,8 @@ conventions.
 *Delivered (phase 2, REQ-CHAT-20261206-014):* `light.presets`, `scene.get`, `assembly.get`,
 `assembly.set`, `assembly.reset`, `simulation.run`, `simulation.list`, `simulation.get` and
 `simulation.irradiance` (`docs/lumaforge/API.md`).
+*Delivered (phase 4, REQ-CHAT-20261206-016):* `design.feasibility`, `design.methods`,
+`design.run`, `design.list`, `design.get`, `design.images` and `design.report`.
 
 ### RES-LUMA-019 — Preferences
 
