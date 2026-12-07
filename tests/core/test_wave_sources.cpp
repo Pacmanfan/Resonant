@@ -75,6 +75,12 @@ TEST(WaveSources, APlaneWaveTravelsInItsDirectionWithItsIrradiance) {
         if (d.power[k] > d.power[best]) best = k;
     EXPECT_NEAR(d.alpha(best % d.nx), alpha, d.dAlpha);
     EXPECT_NEAR(d.beta(best / d.nx), 0.0, d.dBeta);
+    // All its power lies around its direction (the window's sinc² leaks a little beyond a cell).
+    double total = 0.0;
+    for (double p : d.power) total += p;
+    EXPECT_NEAR(total, f.power(), 1e-9 * f.power());
+    EXPECT_GT(d.powerNear(alpha, 0.0, 3.0 * d.dAlpha), 0.95 * total);
+    EXPECT_LT(d.powerNear(-alpha, 0.0, 3.0 * d.dAlpha), 1e-3 * total);
     EXPECT_FALSE(planeWave(grid, 1.0, 0.8, 0.7));  // not a direction
 }
 

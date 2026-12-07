@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DiffractiveWorkspace</class>
+ <widget class="QWidget" name="DiffractiveWorkspace">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1240</width><height>860</height></rect></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="headerRow">
+     <item><widget class="QPushButton" name="homeButton"><property name="text"><string>Home</string></property><property name="toolTip"><string>Back to the home screen (the design stays open)</string></property></widget></item>
+     <item><widget class="QLabel" name="titleLabel"><property name="text"><string notr="true"/></property></widget></item>
+     <item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="playgroundButton"><property name="text"><string>Optical Playground...</string></property><property name="toolTip"><string>Explore gratings and zone plates interactively</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveButton"><property name="text"><string>Save</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="bodyRow">
+     <item>
+      <layout class="QVBoxLayout" name="stepsColumn">
+       <item><widget class="QLabel" name="stepsLabel"><property name="text"><string>Diffractive surface</string></property></widget></item>
+       <item><widget class="QListWidget" name="stepList"><property name="accessibleName"><string>The design's steps</string></property><property name="minimumSize"><size><width>230</width><height>0</height></size></property><property name="maximumSize"><size><width>260</width><height>16777215</height></size></property></widget></item>
+       <item><widget class="QLabel" name="stepsNote"><property name="text"><string>Every number and picture is computed by the shared optical engine's wave optics. Nothing is drawn by hand.</string></property><property name="wordWrap"><bool>true</bool></property><property name="maximumSize"><size><width>260</width><height>16777215</height></size></property></widget></item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QScrollArea" name="stepScroll">
+       <property name="widgetResizable"><bool>true</bool></property>
+       <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+       <widget class="QStackedWidget" name="stepStack">
+        <!-- 1. The goal -->
+        <widget class="QWidget" name="goalPage">
+         <layout class="QVBoxLayout" name="goalLayout">
+          <item><widget class="QLabel" name="goalHeading"><property name="text"><string>1 · What should the light do?</string></property></widget></item>
+          <item><widget class="QLabel" name="goalIntro"><property name="text"><string>Choose what the surface should do with the light. LumaForge recommends the structure, calculates what it really does and tells you how it could be made.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><widget class="QListWidget" name="goalList"><property name="accessibleName"><string>Goals</string></property><property name="wordWrap"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>300</height></size></property></widget></item>
+          <item><widget class="QLabel" name="goalExplanation"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><spacer name="goalSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 2. The light -->
+        <widget class="QWidget" name="lightPage">
+         <layout class="QVBoxLayout" name="lightLayout">
+          <item><widget class="QLabel" name="lightHeading"><property name="text"><string>2 · The light</string></property></widget></item>
+          <item><widget class="QLabel" name="lightIntro"><property name="text"><string>A diffractive surface is designed for one wavelength: its angles and its efficiency change with the colour of the light.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item>
+           <layout class="QFormLayout" name="lightForm">
+            <item row="0" column="0"><widget class="QLabel" name="lightPresetLabel"><property name="text"><string>Source</string></property></widget></item>
+            <item row="0" column="1"><widget class="QComboBox" name="lightPresetCombo"><property name="accessibleName"><string>Light source preset</string></property></widget></item>
+            <item row="1" column="0"><widget class="QLabel" name="wavelengthLabel"><property name="text"><string>Wavelength</string></property></widget></item>
+            <item row="1" column="1"><widget class="QDoubleSpinBox" name="wavelengthSpin"><property name="accessibleName"><string>Wavelength</string></property><property name="suffix"><string> nm</string></property><property name="decimals"><number>1</number></property><property name="minimum"><double>250.0</double></property><property name="maximum"><double>2000.0</double></property><property name="value"><double>633.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="2" column="0"><widget class="QLabel" name="beamLabel"><property name="text"><string>Beam</string></property></widget></item>
+            <item row="2" column="1"><widget class="QComboBox" name="beamCombo"><property name="accessibleName"><string>Beam</string></property></widget></item>
+            <item row="3" column="0"><widget class="QLabel" name="waistLabel"><property name="text"><string>Beam radius (1/e²)</string></property></widget></item>
+            <item row="3" column="1"><widget class="QDoubleSpinBox" name="waistSpin"><property name="accessibleName"><string>Beam radius</string></property><property name="suffix"><string> mm</string></property><property name="decimals"><number>3</number></property><property name="minimum"><double>0.010</double></property><property name="maximum"><double>50.0</double></property><property name="singleStep"><double>0.05</double></property><property name="value"><double>0.4</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="4" column="0"><widget class="QLabel" name="incidenceLabel"><property name="text"><string>Angle of incidence</string></property></widget></item>
+            <item row="4" column="1"><widget class="QDoubleSpinBox" name="incidenceSpin"><property name="accessibleName"><string>Angle of incidence</string></property><property name="suffix"><string>°</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>-80.0</double></property><property name="maximum"><double>80.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+           </layout>
+          </item>
+          <item><spacer name="lightSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 3. The optical conditions -->
+        <widget class="QWidget" name="conditionsPage">
+         <layout class="QVBoxLayout" name="conditionsLayout">
+          <item><widget class="QLabel" name="conditionsHeading"><property name="text"><string>3 · The optical conditions</string></property></widget></item>
+          <item><widget class="QLabel" name="conditionsIntro"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item>
+           <layout class="QFormLayout" name="conditionsForm">
+            <item row="0" column="0"><widget class="QLabel" name="deflectionLabel"><property name="text"><string>Angle of the first order</string></property></widget></item>
+            <item row="0" column="1"><widget class="QDoubleSpinBox" name="deflectionSpin"><property name="accessibleName"><string>Angle of the first order</string></property><property name="suffix"><string>°</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.05</double></property><property name="maximum"><double>60.0</double></property><property name="value"><double>10.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="1" column="0"><widget class="QLabel" name="focalLabel"><property name="text"><string>Focal length</string></property></widget></item>
+            <item row="1" column="1"><widget class="QDoubleSpinBox" name="focalSpin"><property name="accessibleName"><string>Focal length</string></property><property name="suffix"><string> mm</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>5000.0</double></property><property name="value"><double>50.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="2" column="0"><widget class="QLabel" name="beamsLabel"><property name="text"><string>Number of beams</string></property></widget></item>
+            <item row="2" column="1"><widget class="QSpinBox" name="beamsSpin"><property name="accessibleName"><string>Number of beams</string></property><property name="minimum"><number>2</number></property><property name="maximum"><number>3</number></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="3" column="0"><widget class="QLabel" name="separationLabel"><property name="text"><string>Angle between beams</string></property></widget></item>
+            <item row="3" column="1"><widget class="QDoubleSpinBox" name="separationSpin"><property name="accessibleName"><string>Angle between beams</string></property><property name="suffix"><string>°</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.05</double></property><property name="maximum"><double>40.0</double></property><property name="value"><double>5.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="4" column="0"><widget class="QLabel" name="primitiveLabel"><property name="text"><string>Structure</string></property></widget></item>
+            <item row="4" column="1"><widget class="QComboBox" name="primitiveCombo"><property name="accessibleName"><string>Structure</string></property></widget></item>
+            <item row="5" column="0"><widget class="QLabel" name="periodLabel"><property name="text"><string>Period</string></property></widget></item>
+            <item row="5" column="1"><widget class="QDoubleSpinBox" name="periodSpin"><property name="accessibleName"><string>Period</string></property><property name="suffix"><string> µm</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.3</double></property><property name="maximum"><double>1000.0</double></property><property name="value"><double>10.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="6" column="0"><widget class="QLabel" name="spokesLabel"><property name="text"><string>Spokes</string></property></widget></item>
+            <item row="6" column="1"><widget class="QSpinBox" name="spokesSpin"><property name="accessibleName"><string>Spokes</string></property><property name="minimum"><number>2</number></property><property name="maximum"><number>512</number></property><property name="value"><number>32</number></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            <item row="7" column="0"><widget class="QLabel" name="apertureLabel"><property name="text"><string>Element size</string></property></widget></item>
+            <item row="7" column="1"><widget class="QDoubleSpinBox" name="apertureSpin"><property name="accessibleName"><string>Element size</string></property><property name="suffix"><string> mm</string></property><property name="decimals"><number>3</number></property><property name="minimum"><double>0.05</double></property><property name="maximum"><double>20.0</double></property><property name="singleStep"><double>0.1</double></property><property name="value"><double>1.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+           </layout>
+          </item>
+          <item><widget class="QToolButton" name="conditionsAdvancedToggle"><property name="accessibleName"><string>Show or hide the advanced conditions</string></property></widget></item>
+          <item>
+           <widget class="QWidget" name="conditionsAdvanced">
+            <layout class="QFormLayout" name="conditionsAdvancedForm">
+             <property name="leftMargin"><number>0</number></property>
+             <property name="rightMargin"><number>0</number></property>
+             <item row="0" column="0"><widget class="QLabel" name="modeLabel"><property name="text"><string>The light</string></property></widget></item>
+             <item row="0" column="1"><widget class="QComboBox" name="modeCombo"><property name="accessibleName"><string>Transmission or reflection</string></property></widget></item>
+             <item row="1" column="0"><widget class="QLabel" name="materialLabel"><property name="text"><string>Material</string></property></widget></item>
+             <item row="1" column="1"><widget class="QComboBox" name="materialCombo"><property name="accessibleName"><string>Material</string></property></widget></item>
+             <item row="2" column="0"><widget class="QLabel" name="levelsLabel"><property name="text"><string>Height levels</string></property></widget></item>
+             <item row="2" column="1"><widget class="QComboBox" name="levelsCombo"><property name="accessibleName"><string>Height levels</string></property></widget></item>
+             <item row="3" column="0"><widget class="QLabel" name="environmentLabel"><property name="text"><string>Surrounding index</string></property></widget></item>
+             <item row="3" column="1"><widget class="QDoubleSpinBox" name="environmentSpin"><property name="accessibleName"><string>Surrounding refractive index</string></property><property name="decimals"><number>4</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>2.0</double></property><property name="singleStep"><double>0.01</double></property><property name="value"><double>1.0</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+          <item><widget class="QLabel" name="conditionsError"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><spacer name="conditionsSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 4. The structure -->
+        <widget class="QWidget" name="structurePage">
+         <layout class="QVBoxLayout" name="structureLayout">
+          <item><widget class="QLabel" name="structureHeading"><property name="text"><string>4 · The structure</string></property></widget></item>
+          <item><widget class="QLabel" name="structureTitle"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><widget class="QLabel" name="structureReason"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+          <item><widget class="QLabel" name="structureEfficiency"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><widget class="QToolButton" name="structureNotesToggle"><property name="accessibleName"><string>Show or hide the structure's validity notes</string></property></widget></item>
+          <item><widget class="QLabel" name="structureNotes"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+          <item><spacer name="structureSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 5. Calculate and simulate -->
+        <widget class="QWidget" name="simulatePage">
+         <layout class="QVBoxLayout" name="simulateLayout">
+          <item><widget class="QLabel" name="simulateHeading"><property name="text"><string>5 · Calculate and simulate</string></property></widget></item>
+          <item>
+           <layout class="QHBoxLayout" name="simulateRow">
+            <item><widget class="QPushButton" name="calculateButton"><property name="text"><string>Calculate</string></property><property name="toolTip"><string>Simulate the structure with the engine's wave optics: a quick preview first, then the full calculation</string></property></widget></item>
+            <item><widget class="QProgressBar" name="simulateProgress"><property name="maximum"><number>0</number></property><property name="textVisible"><bool>false</bool></property><property name="maximumSize"><size><width>140</width><height>16777215</height></size></property></widget></item>
+            <item><widget class="QLabel" name="simulateStatus"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+           </layout>
+          </item>
+          <item><widget class="QLabel" name="simulateSummary"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+          <item><widget class="QWidget" name="simulateViews"><layout class="QGridLayout" name="simulateViewsGrid"><property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="horizontalSpacing"><number>12</number></property><property name="verticalSpacing"><number>12</number></property></layout></widget></item>
+          <item><widget class="QTableWidget" name="ordersTable"><property name="accessibleName"><string>Diffraction orders</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property><property name="minimumSize"><size><width>0</width><height>150</height></size></property></widget></item>
+          <item><widget class="QToolButton" name="modelToggle"><property name="accessibleName"><string>Show or hide the model and its limitations</string></property></widget></item>
+          <item><widget class="QLabel" name="modelLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+          <item><spacer name="simulateSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 6. The fabrication process -->
+        <widget class="QWidget" name="processPage">
+         <layout class="QVBoxLayout" name="processLayout">
+          <item><widget class="QLabel" name="processHeading"><property name="text"><string>6 · The fabrication process</string></property></widget></item>
+          <item><widget class="QLabel" name="processIntro"><property name="text"><string>These are generic templates of each process family: nominal orders of magnitude, nothing demonstrated on a machine. Your own machine's characterized profile arrives with the fabrication phase.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><widget class="QListWidget" name="processList"><property name="accessibleName"><string>Fabrication processes</string></property><property name="minimumSize"><size><width>0</width><height>200</height></size></property></widget></item>
+          <item><widget class="QLabel" name="processDetails"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+          <item><spacer name="processSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 7. Feasibility -->
+        <widget class="QWidget" name="feasibilityPage">
+         <layout class="QVBoxLayout" name="feasibilityLayout">
+          <item><widget class="QLabel" name="feasibilityHeading"><property name="text"><string>7 · Can it be made?</string></property></widget></item>
+          <item>
+           <layout class="QHBoxLayout" name="feasibilityRow">
+            <item><widget class="QPushButton" name="assessButton"><property name="text"><string>Assess the feasibility</string></property><property name="toolTip"><string>Check the relief against the process's limits and simulate it as the process would make it</string></property></widget></item>
+            <item><widget class="QProgressBar" name="feasibilityProgress"><property name="maximum"><number>0</number></property><property name="textVisible"><bool>false</bool></property><property name="maximumSize"><size><width>140</width><height>16777215</height></size></property></widget></item>
+            <item><widget class="QLabel" name="feasibilityStatus"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+           </layout>
+          </item>
+          <item><widget class="QLabel" name="classificationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+          <item><widget class="QLabel" name="degradationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+          <item><widget class="QWidget" name="feasibilityViews"><layout class="QGridLayout" name="feasibilityViewsGrid"><property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="horizontalSpacing"><number>12</number></property><property name="verticalSpacing"><number>12</number></property></layout></widget></item>
+          <item><widget class="QTableWidget" name="checksTable"><property name="accessibleName"><string>Feasibility checks</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property><property name="wordWrap"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>180</height></size></property></widget></item>
+          <item><widget class="QLabel" name="alternativesLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><spacer name="feasibilitySpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+        <!-- 8. The fabrication geometry -->
+        <widget class="QWidget" name="exportPage">
+         <layout class="QVBoxLayout" name="exportLayout">
+          <item><widget class="QLabel" name="exportHeading"><property name="text"><string>8 · The fabrication geometry</string></property></widget></item>
+          <item><widget class="QLabel" name="inspectionLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+          <item><widget class="QWidget" name="reliefPanel"><layout class="QGridLayout" name="reliefGrid"><property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property></layout></widget></item>
+          <item>
+           <widget class="QGroupBox" name="formatsGroup">
+            <property name="title"><string>What to write</string></property>
+            <layout class="QVBoxLayout" name="formatsLayout">
+             <item><widget class="QCheckBox" name="pngCheck"><property name="text"><string>Height map (16-bit PNG with its scale in a sidecar file)</string></property><property name="checked"><bool>true</bool></property></widget></item>
+             <item><widget class="QCheckBox" name="csvCheck"><property name="text"><string>Heights as a table (CSV)</string></property></widget></item>
+             <item><widget class="QCheckBox" name="masksCheck"><property name="text"><string>One mask per level (for lithography)</string></property><property name="checked"><bool>true</bool></property></widget></item>
+             <item><widget class="QCheckBox" name="meshCheck"><property name="text"><string>Solid relief on a base (binary STL)</string></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="exportRow">
+            <item><widget class="QPushButton" name="exportButton"><property name="text"><string>Write the geometry...</string></property></widget></item>
+            <item><spacer name="exportSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+           </layout>
+          </item>
+          <item><widget class="QLabel" name="exportedLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+          <item><spacer name="exportPageSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </widget>
+       </widget>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footerRow">
+     <item><widget class="QPushButton" name="backButton"><property name="text"><string>Back</string></property></widget></item>
+     <item><spacer name="footerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="nextButton"><property name="text"><string>Next</string></property><property name="default"><bool>true</bool></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

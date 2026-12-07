@@ -23,8 +23,15 @@ public:
     void setRecentProjects(const QStringList& paths);
     Ui::HomeScreen& ui() { return *ui_; }
 
+    // The experiment choice studies the open refractive or reflective design (the studies of
+    // REQ-CHAT-20261206-019): enabled only while one is open.
+    void setDesignOpen(bool freeformDesignOpen);
+
 signals:
     void newDesignRequested();
+    void diffractiveRequested();
+    void experimentRequested();
+    void playgroundRequested();
     void examplesRequested();
     void openRequested();
     void learnRequested();

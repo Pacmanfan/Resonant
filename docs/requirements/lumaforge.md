@@ -558,6 +558,12 @@ Separate windows give the advanced user:
 The default workflow shows none of their detail.
 *Verification:* GUI tests of the choices and of each step (phases 2–7).
 
+*Delivered (phase 2, REQ-CHAT-20261206-023):* the home screen offers the six choices (the hologram
+and the hybrid assembly shown with the phase that brings them, the experiment enabled when a
+design is open); a Diffractive Surface follows steps 1 to 8 in its own workspace
+(`lumaforge/app/DiffractiveWorkspace`), step 9 listed with phase 7. The Advanced, Fabrication and
+Laboratory windows follow in phases 3, 6 and 7.
+
 ### RES-LUMA-027 — The diffractive designer
 
 The user creates, inspects, modifies, simulates and exports the engine's diffractive structures:
@@ -573,6 +579,15 @@ Each structure shows its parameters with their physical meaning (period, orienta
 duty cycle, phase depth, material, wavelength, extent, local frequency and phase, order) and
 the calculated orders and efficiencies.
 *Verification:* GUI and service tests (phases 1–2).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `lumaforge/model/DiffractiveDesign`: the goals
+(a grating, focusing, splitting into two or three beams, a structure of the user's own), the
+recommended structure with its reason and scalar efficiency, the simulation by the engine's wave
+optics (the orders' powers from the sampled transmission's Fourier coefficients, or the field
+propagated to its focus or far field) beside scalar theory, and the relief. Every engine
+primitive is accepted through the service (`diffractive.set`); the workspace's custom goal
+offers linear, blazed, crossed, concentric and radial gratings with their period, orientation,
+spokes and aperture. Holograms follow in phase 4.
 
 ### RES-LUMA-028 — The hologram designer
 
@@ -627,6 +642,13 @@ workspace shows:
 Theoretical, simulated, specified and measured capabilities are labelled as such everywhere.
 Nothing executes a job.
 *Verification:* GUI and service tests (phases 2 and 6).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023), in the diffractive workspace's steps 6 to 8:* the
+process from the generic templates (or a profile of the user's own through
+`fabrication.feasibility`); the classification with its reasons, the three resolutions, every
+check with its basis, and the alternatives; the ideal and the as-made figure of merit and reliefs
+side by side, both simulated; the geometry's inspection and its export. Devices, materials as
+profiles, jobs and their preflight follow in phase 6 (REQ-CHAT-20261206-027).
 
 ### RES-LUMA-032 — Physical experiments
 
@@ -698,6 +720,13 @@ focal distributions. Results are computed progressively (a preview grid first), 
 static pictures.
 *Verification:* GUI tests that a control change recomputes through the engine (phases 2 and 5).
 
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `lumaforge/model/Playground` and
+`lumaforge/app/PlaygroundWindow`: five presets, every listed control, wave and geometric optics,
+the incident light, the screen at the propagation distance, the phase, the relief, the orders
+and the focus, computed in the background as a preview and then in full. Hybrid optics and
+partially coherent light follow in phase 5; the three-dimensional surface view is not part of
+this window yet.
+
 ### RES-LUMA-036 — Project format version 2
 
 The project package keeps:
@@ -709,6 +738,12 @@ The project package keeps:
 The format is versioned. A tested migration opens every version-1 project and example
 unchanged. A project carries what is needed to rerun its simulation on another installation.
 *Verification:* migration and round-trip tests (phase 2 and every later phase).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* schema version 2 adds `kind`, `diffractive`,
+`experiments` and `calibrations`; every version-1 project and every example opens through the
+tested migration with its design, revisions and fingerprints unchanged, and a diffractive
+project round-trips (`docs/lumaforge/PROJECT_FORMAT.md`). Phase maps, fabrication profiles,
+geometry, toolpaths and measurements join it with the phases that make them.
 
 ### RES-LUMA-037 — Automation of every major operation
 
@@ -722,6 +757,12 @@ unchanged. A project carries what is needed to rerun its simulation on another i
 They travel over the existing transport. The GUI uses the same operations, and no optical
 calculation exists only in the GUI. Every operation is documented and tested.
 *Verification:* service and transport tests (every phase).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* `project.new {kind}`, `diffractive.get`, `.set`,
+`.goals`, `.structures`, `.recommend`, `.simulate`, `.relief`, `fabrication.processes`,
+`fabrication.feasibility`, `playground.presets` and `playground.compute`, documented in
+`docs/lumaforge/API.md` and tested through the service; the workspace and the Playground call
+the same calculations.
 
 ### RES-LUMA-038 — Technically useful visualizations
 
@@ -740,6 +781,11 @@ Each has colour scales and numerical legends:
 
 Incompatible representations are not mixed without the approximation explained.
 *Verification:* GUI tests (phases 1–7).
+
+*Delivered (phase 2, REQ-CHAT-20261206-023):* the microscopic relief (heights with their scale),
+the incident light, the propagated intensity, the phase (its range and wavelength), the orders
+(computed beside scalar theory), the far field and the focal region (axial and focal-plane), and
+the ideal against the as-made relief; each view states its normalization and method.
 
 ### RES-LUMA-039 — Documentation, verification and release of the second milestone
 

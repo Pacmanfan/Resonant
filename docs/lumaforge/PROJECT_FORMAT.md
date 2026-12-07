@@ -22,10 +22,11 @@ you choose; the project keeps their record and report.
 ```json
 {
   "format": "lumaforge-project",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "application": {"name": "LumaForge", "version": "0.1.0"},
   "software": {"resonantCore": "0.1.0", "opticalEngine": "...", "opticalSceneFormat": "resonant.optical-scene v1", "serviceApi": 1},
   "project": {"id": "...", "name": "...", "createdUtc": "...", "modifiedUtc": "...", "origin": ""},
+  "kind": "freeform",
   "workflow": {"confirmed": [1, 2]},
   "target": {"kind": "text", "mode": "binary", "text": "LUMA", "weight": "bold", "pattern": "", "image": "", "imageName": "", "fit": "contain",
              "definition": {}, "width": 0.2, "height": 0.2, "processing": []},
@@ -34,6 +35,7 @@ you choose; the project keeps their record and report.
   "design": {"architecture": "recommended", "material": "pmma", "goal": "balanced", "quality": "design", "advanced": {}},
   "fabrication": {"workflow": "none", "advanced": {}},
   "assembly": {}, "history": [], "exports": [],
+  "diffractive": {}, "experiments": [], "calibrations": [],
   "revisions": [],
   "files": [{"path": "target/original.png", "bytes": 1234, "sha256": "..."}],
   "extensions": {}
@@ -119,8 +121,40 @@ you choose; the project keeps their record and report.
   `resonant.fabrication-report`); `designHash` is the SHA-256 of the optic's description, so an
   export stays traceable to the design it came from.
 
+## The diffractive kinds (schema version 2)
+
+- `kind` says what the project designs: `freeform` (a refractive or reflective optic, the
+  guided workflow of the sections above), `diffractive` (a diffractive surface,
+  [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)); `hologram` and `hybrid` are
+  reserved for the phases that bring them.
+- `diffractive` is a diffractive project's design, in SI units and radians:
+
+  ```json
+  "diffractive": {
+    "goal": "split",
+    "source": {"wavelength": 6.33e-7, "beam": "plane", "beamWaist": 0.0004, "incidence": 0.0},
+    "conditions": {"mode": "transmission", "material": "pmma", "environmentIndex": 1.0, "aperture": 0.001},
+    "target": {"deflection": 0.1745, "focalLength": 0.05, "beams": 3, "separation": 0.0698},
+    "levels": 8, "customStructure": false,
+    "structure": {"primitive": "binary-relief", "period": 9.07e-6, "...": "..."},
+    "process": "photolithography"
+  }
+  ```
+
+  `structure` is the engine's diffractive structure (`optics/DiffractiveStructure`): a
+  primitive with its parameters, children for the reliefs and composites. A value that is out of
+  range is refused when the project opens, naming the field.
+- `experiments` and `calibrations` are kept, empty, for the experiment records and the
+  calibration references of the laboratory phase (REQ-CHAT-20261206-028).
+
+A diffractive design's revisions record its kind and design; a freeform design's revisions are
+unchanged by version 2.
+
 ## Versions
 
 `schemaVersion` is the document's version. A newer document than this LumaForge reads is
 refused with a clear message. Older documents are migrated step by step through RESONANT's
-project migration (`migrateDocument`); version 1 is the first.
+project migration (`migrateDocument`). Version 2 (REQ-CHAT-20261206-023) adds `kind`,
+`diffractive`, `experiments` and `calibrations`; a version 1 document opens as a `freeform`
+project with the other three empty, its design, revisions and fingerprints unchanged (every
+example of the library is opened this way by the tests). Saving writes version 2.

@@ -592,6 +592,14 @@ Result<PropagationResult> lensFourierTransform(const WaveField& input, double fo
     return refuseOrMark(std::move(done), strict);
 }
 
+double DirectionSpectrum::powerNear(double a, double b, double radius) const {
+    double sum = 0.0;
+    for (std::size_t j = 0; j < ny; ++j)
+        for (std::size_t i = 0; i < nx; ++i)
+            if (std::hypot(alpha(i) - a, beta(j) - b) <= radius) sum += power[i + nx * j];
+    return sum;
+}
+
 Result<DirectionSpectrum> directionSpectrum(const WaveField& field, std::size_t padding, compute::ThreadPool* pool) {
     if (field.nx == 0 || field.ny == 0 || field.u.size() != field.nx * field.ny)
         return Result<DirectionSpectrum>::failure("the field's samples do not match its grid");

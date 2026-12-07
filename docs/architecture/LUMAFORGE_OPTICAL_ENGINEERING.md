@@ -654,7 +654,8 @@ specifications and measured results, and gives references:
 | 29.4 holograms | `tests/core/test_wave_holograms.cpp` | core unit |
 | 29.5 vortex, 29.6 beam shaping | `tests/core/test_wave_design.cpp` | core unit |
 | 29.7 multi-condition | `tests/core/test_wave_design.cpp`, the demo G run | core unit, LumaForge |
-| 29.8 fabrication | `tests/core/test_fabrication_processes.cpp`, `test_micro_relief.cpp`, `test_process_calibration.cpp` | core unit |
+| Diffractive structures | `tests/core/test_diffractive_structures.cpp`; `tests/lumaforge/test_lumaforge_diffractive.cpp` (designs, playground, service) | core unit, LumaForge |
+| 29.8 fabrication | `tests/core/test_process_feasibility.cpp`, `test_micro_relief.cpp` (phase 2), `test_process_calibration.cpp` | core unit |
 | Demos | `tests/lumaforge/test_lumaforge_demos.cpp` (every demo's run manifest) | LumaForge |
 | GUI | `tests/lumaforge/test_lumaforge_*_gui.cpp` under xvfb | LumaForge GUI |
 | 29.9 regression | The existing LumaForge, optics, fabrication and automation suites; `examples.check`; the package lane in phase 8 | t2, package |
@@ -703,6 +704,30 @@ A phase that cannot complete something says precisely what and why, in its work 
   is used; the capability matrix states diffraction and interference as modelled for diffractive
   elements. The shortcut clashes of the main window (Ctrl+E, Ctrl+3) are resolved: the
   experiment workspace is Ctrl+Shift+E and the 3D setup Ctrl+Shift+D.
+- **Phase 2 (REQ-CHAT-20261206-023).** `optics/DiffractiveStructure` with fourteen primitives
+  (§5's 1–15 with the two zone plates as one primitive of four kinds; the hologram, 16, is a
+  phase map from phase 4). The variable-period and variable-orientation gratings take a linear
+  chirp and a bend rather than arbitrary fields or expressions; a spatially varying design is a
+  phase map. `fabrication/MicroRelief`, `ReliefExport` and `ProcessFeasibility` with the eight
+  generic family templates (nominal values only) and the as-made relief. LumaForge:
+  `model/DiffractiveDesign` (goals, recommendation, simulation, relief, feasibility with the
+  ideal and the as-made relief simulated by the same model), `model/Playground`, project schema
+  2 and its migration, the operations `diffractive.*`, `fabrication.processes`,
+  `fabrication.feasibility`, `playground.*`; the six creation choices on the home screen, the
+  Diffractive Surface workspace (`app/DiffractiveWorkspace`) with steps 1 to 8 rather than the
+  planned 1 to 5 (the process, feasibility and geometry steps use the generic templates; the
+  machines' own profiles arrive with phase 6), the Optical Playground window (wave and
+  geometric), and the feasibility of demonstrations A–C against every template. The tests are
+  `tests/core/test_diffractive_structures.cpp`, `test_micro_relief.cpp`,
+  `test_process_feasibility.cpp` (rather than `test_fabrication_processes.cpp`),
+  `tests/lumaforge/test_lumaforge_diffractive.cpp` and `test_lumaforge_diffractive_gui.cpp`.
+  Decisions recorded in WORK-000301: the propagation padding is sized from the field's own
+  direction spectrum (the light that leaves the window within the propagated distance) rather
+  than fixed; a focus is sampled at eight samples a finest zone and each sample is the mean of
+  the transmission over its area; scalar theory's zone-plate efficiency is quoted as the
+  reference only for plates of five zones or more (fewer zones are not in its regime, and the
+  statement says so); the as-made relief is compared under the same sampling, with the
+  engine's sampling checks relaxed (and said to be) only for previews and comparisons.
 
 ## 10. Left for later, and risks
 

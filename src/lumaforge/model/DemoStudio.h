@@ -17,6 +17,7 @@
 #pragma once
 
 #include "demo/Demo.h"
+#include "optics/WaveField.h"
 #include "foundation/Result.h"
 
 #include <nlohmann/json.hpp>
@@ -69,6 +70,7 @@ struct DemoRun {
     nlohmann::json model = nlohmann::json::array();         // the model statements used
     std::string manufacturing;                              // what has been made: "simulated only" here
     std::string feasibility;                                // the design resolution and what assesses it
+    nlohmann::json fabrication = nlohmann::json::array();   // the relief assessed against each process profile
     std::vector<std::string> limitations;
     nlohmann::json parameters;                              // what was computed
     double seconds = 0.0;
@@ -86,6 +88,16 @@ struct DemoInfo {
     std::string directory;          // where its definition was read
     nlohmann::json toJson() const;
 };
+
+// The view builders the Demo Studio, the diffractive designer and the Playground share.
+// finishView sets a view's minimum and maximum from its values.
+void finishView(DemoView& view);
+// A field's irradiance (a centred crop of `crop` samples a side, 0: all) relative to its peak,
+// at most 512 cells a side; the axes in `unitName` (`unitScale` per metre).
+DemoView intensityView(std::string id, std::string title, const resonant::optics::WaveField& field, const std::string& method,
+                       std::size_t crop = 0, double unitScale = 1e3, const std::string& unitName = "mm");
+// A field's phase (−π..π), a centred crop of `crop` samples a side (0: all), the axes in mm.
+DemoView phaseView(std::string id, std::string title, const resonant::optics::WaveField& field, std::size_t crop = 0);
 
 // Reads the catalogue (catalog.json listing the demos in order) and each demo.json.
 resonant::Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory);

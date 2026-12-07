@@ -4,6 +4,7 @@
 
 #include "CapabilityMatrix.h"
 #include "DesignWorkspace.h"
+#include "DiffractiveWorkspace.h"
 #include "DocumentationWindow.h"
 #include "ExampleGallery.h"
 #include "HomeScreen.h"
@@ -18,6 +19,7 @@
 #include "ExperimentWorkspace.h"
 #include "LumaTheme.h"
 #include "LumaVersion.h"
+#include "PlaygroundWindow.h"
 
 #include "foundation/Log.h"
 
@@ -47,13 +49,15 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     home_ = new HomeScreen;
     gallery_ = new ExampleGallery;
     workspace_ = new DesignWorkspace(controller_);
+    diffractive_ = new DiffractiveWorkspace(controller_);
     ui_->pages->addWidget(home_);
     ui_->pages->addWidget(gallery_);
     ui_->pages->addWidget(workspace_);
-    auto* physics = new QLabel(QStringLiteral("Geometric optics"));
-    physics->setToolTip(QString::fromStdString(physicsStatement()));
-    setLumaRole(physics, "caption");
-    statusBar()->addPermanentWidget(physics);
+    ui_->pages->addWidget(diffractive_);
+    physics_ = new QLabel(QStringLiteral("Geometric optics"));
+    physics_->setToolTip(QString::fromStdString(physicsStatement()));
+    setLumaRole(physics_, "caption");
+    statusBar()->addPermanentWidget(physics_);
 
     chooseOpenPath = [this] {
         return QFileDialog::getOpenFileName(this, QStringLiteral("Open a LumaForge project"), defaultProjectDirectory(QString::fromStdString(preferences_.projectFolder)),
@@ -84,6 +88,8 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     };
 
     connect(ui_->actionNew, &QAction::triggered, this, [this] { newDesign(); });
+    connect(ui_->actionNewDiffractive, &QAction::triggered, this, [this] { newDesign(QStringLiteral("diffractive")); });
+    connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
         if (!path.isEmpty())
@@ -152,6 +158,12 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(home_, &HomeScreen::openRequested, ui_->actionOpen, &QAction::trigger);
     connect(home_, &HomeScreen::learnRequested, this, [this] { showGuide(QStringLiteral("GETTING_STARTED.md")); });
     connect(home_, &HomeScreen::demoStudioRequested, this, &LumaMainWindow::showDemoStudio);
+    connect(home_, &HomeScreen::diffractiveRequested, this, [this] { newDesign(QStringLiteral("diffractive")); });
+    connect(home_, &HomeScreen::experimentRequested, this, &LumaMainWindow::showExperiments);
+    connect(home_, &HomeScreen::playgroundRequested, this, &LumaMainWindow::showPlayground);
+    connect(diffractive_, &DiffractiveWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
+    connect(diffractive_, &DiffractiveWorkspace::saveRequested, this, [this] { save(); });
+    connect(diffractive_, &DiffractiveWorkspace::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(home_, &HomeScreen::recentRequested, this, [this](const QString& path) { openProject(path); });
     connect(home_, &HomeScreen::clearRecentRequested, this, [this] {
         clearRecentProjects();
@@ -165,6 +177,8 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(controller_, &LumaProjectController::changed, this, [this] {
         refreshTitle();
         refreshActions();
+        if (page() == Page::Diffractive && controller_->hasProject())
+            diffractive_->refresh();  // a change from the automation API shows here
     });
     connect(controller_, &LumaProjectController::failed, this, &LumaMainWindow::reportError);
 
@@ -182,17 +196,24 @@ LumaMainWindow::~LumaMainWindow() = default;
 LumaMainWindow::Page LumaMainWindow::page() const
 {
     QWidget* w = ui_->pages->currentWidget();
-    return w == gallery_ ? Page::Examples : w == workspace_ ? Page::Workspace : Page::Home;
+    return w == gallery_ ? Page::Examples : w == workspace_ ? Page::Workspace : w == diffractive_ ? Page::Diffractive : Page::Home;
 }
 
 void LumaMainWindow::showPage(Page page)
 {
-    if (page == Page::Workspace && !controller_->hasProject())
+    if ((page == Page::Workspace || page == Page::Diffractive) && !controller_->hasProject())
         page = Page::Home;
+    // A project's workspace is the one of its kind.
+    if (page == Page::Workspace || page == Page::Diffractive)
+        page = controller_->projectKind() == QStringLiteral("diffractive") ? Page::Diffractive : Page::Workspace;
     if (page == Page::Home)
         refreshRecent();
-    ui_->pages->setCurrentWidget(page == Page::Examples ? static_cast<QWidget*>(gallery_)
-                                                        : page == Page::Workspace ? static_cast<QWidget*>(workspace_) : static_cast<QWidget*>(home_));
+    if (page == Page::Diffractive)
+        diffractive_->refresh();
+    ui_->pages->setCurrentWidget(page == Page::Examples      ? static_cast<QWidget*>(gallery_)
+                                 : page == Page::Workspace   ? static_cast<QWidget*>(workspace_)
+                                 : page == Page::Diffractive ? static_cast<QWidget*>(diffractive_)
+                                                             : static_cast<QWidget*>(home_));
     refreshActions();
 }
 
@@ -208,13 +229,18 @@ bool LumaMainWindow::maybeSave()
     return true;
 }
 
-bool LumaMainWindow::newDesign()
+bool LumaMainWindow::newDesign(const QString& kind)
 {
     if (!maybeSave())
         return false;
-    if (!controller_->newProject())
+    if (!controller_->newProject({}, kind))
         return false;
     showPage(Page::Workspace);
+    if (controller_->projectKind() == QStringLiteral("diffractive")) {
+        diffractive_->showStep(DiffractiveWorkspace::Goal);
+        statusBar()->showMessage(QStringLiteral("A new diffractive surface. Start by choosing what the light should do."), 6000);
+        return true;
+    }
     workspace_->showStage(1);
     statusBar()->showMessage(QStringLiteral("A new design. Start by telling LumaForge what the light should create."), 6000);
     return true;
@@ -394,11 +420,21 @@ void LumaMainWindow::refreshRecent()
 void LumaMainWindow::refreshActions()
 {
     const bool open = controller_->hasProject();
+    const bool diffractive = open && controller_->projectKind() == QStringLiteral("diffractive");
     for (QAction* a : {ui_->actionSave, ui_->actionSaveAs, ui_->actionSaveFolder, ui_->actionDuplicate, ui_->actionRecordRevision, ui_->actionClose,
-                       ui_->actionRename, ui_->actionWorkspace, ui_->actionScene, ui_->actionExperiments})
+                       ui_->actionRename, ui_->actionWorkspace})
         a->setEnabled(open);
-    ui_->actionSimulate->setEnabled(open && !controller_->simulationRunning());
+    // The geometric simulation, the 3D setup and the studies are a refractive or reflective
+    // design's; a diffractive surface is calculated in its own workspace.
+    for (QAction* a : {ui_->actionScene, ui_->actionExperiments})
+        a->setEnabled(open && !diffractive);
+    ui_->actionSimulate->setEnabled(open && !diffractive && !controller_->simulationRunning());
     ui_->actionCancelSimulation->setEnabled(controller_->simulationRunning());
+    home_->setDesignOpen(open && !diffractive);
+    physics_->setText(diffractive ? QStringLiteral("Wave optics") : QStringLiteral("Geometric optics"));
+    physics_->setToolTip(diffractive ? QStringLiteral("Scalar wave optics of the shared optical engine: diffraction, interference and phase "
+                                                      "(docs/optics/WAVE_OPTICS.md).")
+                                     : QString::fromStdString(physicsStatement()));
 }
 
 void LumaMainWindow::showScene()
@@ -422,7 +458,7 @@ SceneWindow* LumaMainWindow::sceneWindow() const
 
 void LumaMainWindow::showExperiments()
 {
-    if (!controller_->hasProject())
+    if (!controller_->hasProject() || controller_->projectKind() == QStringLiteral("diffractive"))
         return;
     if (!experiments_) {
         experiments_ = new ExperimentWorkspace(controller_, this);
@@ -454,6 +490,23 @@ void LumaMainWindow::showDemoStudio()
 DemoStudioWindow* LumaMainWindow::demoStudio() const
 {
     return demoStudio_;
+}
+
+void LumaMainWindow::showPlayground()
+{
+    if (!playground_) {
+        playground_ = new PlaygroundWindow(this);
+        playground_->setAttribute(Qt::WA_DeleteOnClose);
+        playground_->resize(1320, 900);
+    }
+    playground_->show();
+    playground_->raise();
+    playground_->activateWindow();
+}
+
+PlaygroundWindow* LumaMainWindow::playground() const
+{
+    return playground_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

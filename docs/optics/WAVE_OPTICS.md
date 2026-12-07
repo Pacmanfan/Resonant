@@ -1,6 +1,6 @@
 # Wave optics in the optical engine
 
-**Status:** current (REQ-CHAT-20261206-022). **Requirements:** `RES-WOPT-001..009`, `-014`
+**Status:** current (REQ-CHAT-20261206-022, diffractive structures REQ-CHAT-20261206-023). **Requirements:** `RES-WOPT-001..009`, `-014`
 ([wave_optics.md](../requirements/wave_optics.md)). **Decision:**
 [ADR-000338](../decisions/ADR-000338-wave-optics-and-optical-engineering-for-lumaforge.md).
 
@@ -19,6 +19,10 @@ competing tracer, material catalogue or source model.
 | `src/core/optics/WaveSources.{h,cpp}` | Plane waves, Gaussian beams, apertures and spectra as wavelengths |
 | `src/core/optics/GratingOptics.{h,cpp}` | Linear and crossed gratings: directions and scalar efficiencies |
 | `src/core/optics/ZonePlate.{h,cpp}` | Fresnel zone plates: zones, foci and transmitted field |
+| `src/core/optics/DiffractiveStructure.{h,cpp}` | Diffractive structures: fourteen parameterized primitives and their composition, sampled as a thin element's transmission, quantized, converted to relief heights |
+| `src/core/fabrication/MicroRelief.{h,cpp}` | A relief as a height grid with its levels, and its inspection (narrowest feature and gap, slope, steps) |
+| `src/core/fabrication/ReliefExport.{h,cpp}` | The relief written as a 16-bit height-map PNG with its scale, a CSV, level masks or a solid |
+| `src/core/fabrication/ProcessFeasibility.{h,cpp}` | Process profiles (generic family templates), the feasibility checks and classification, and the relief as a process would make it |
 
 ## Conventions
 
@@ -121,6 +125,63 @@ sinc²(m/N) (N levels, m = 1 + kN) and 1 (kinoform, m = 1). `zonePlateField` sam
 transmission (each sample the mean over 4 × 4 points) and refuses a grid that cannot resolve its
 outermost zone.
 
+## Diffractive structures
+
+`DiffractiveStructure` is a tree of parameterized primitives (RES-WOPT-006). Each evaluates, at a
+point, the design phase (or amplitude), the transmission and the local period and orientation
+(`evaluateStructure`):
+
+| Primitive | Parameters |
+|---|---|
+| `linear-grating`, `radial-grating`, `concentric-grating` | period (or spokes), orientation, centre, profile (`binary`, `sinusoidal`, `blazed`, `multilevel`), duty cycle, phase depth, levels |
+| `crossed-grating`, `periodic-2d` | two grating vectors; the product of two profiles, or one cell profile on the lattice |
+| `variable-period-grating`, `variable-orientation-grating` | a chirp (the spatial frequency 1/d + chirp · s) or a bend of the fringes |
+| `blazed-grating` | period, orientation, phase depth (2π: all the light in the first order at the design wavelength) |
+| `binary-relief`, `multilevel-relief`, `continuous-relief` | one child structure's phase quantized to 2 or L levels, or kept continuous |
+| `zone-plate` | the engine's `ZonePlateDesign` (binary amplitude, binary phase, multilevel, kinoform) |
+| `phase-map` | a sampled phase with its pitch (from a design) |
+| `composite` | children combined as a product (phases add) or by regions |
+
+Every primitive has a region (all, a disc or a rectangle), and a design wavelength at which its
+phase is given. `sampleStructure` samples the transmission on a `WaveGrid` (each sample the mean
+over k × k points when asked), refuses a grid that leaves more than 1 % of the structure with
+fewer than two samples a local period, and applies the phase scale of another wavelength or
+material (`reliefPhaseScale`: the optical path of the same relief). `structurePeriods` reports
+the finest and coarsest local period over an area, `structureValidity` the thin-element validity
+at that period. `quantizePhase` rounds a phase to L levels; `quantizationEfficiency(L)` is
+sinc²(1/L). `structureHeights` turns the design phase into heights by the phase-to-depth
+conversion of the gratings above, in transmission or reflection. Every primitive round-trips
+through JSON (`toJson`, `structureFromJson`). A computer-generated hologram arrives as a phase
+map with the holography phase (REQ-CHAT-20261206-025).
+
+`DirectionSpectrum::powerNear(α, β, r)` sums the far field's power within a radius of a
+direction (an order's power without locating its cell).
+
+## Microstructure geometry and feasibility
+
+The fabrication side (RES-OFAB-004 foundation, RES-OFAB-006) works on reliefs and depends on no
+optics: `MicroRelief` holds heights on a grid with their levels; `inspectRelief` finds the depth,
+the levels, the narrowest raised feature and gap (run lengths along both axes), the steepest
+slope and whether the relief is stepped. `ReliefExport` writes it as a 16-bit greyscale PNG
+(its own stored-deflate encoder, CRC from `archive`) with a `.png.json` sidecar (the height of
+grey 0, the height per grey step, the pitch, the levels and the largest quantization error), a
+CSV of heights in metres, one PNG mask per level, or a closed solid on a base for the engine's
+mesh writers.
+
+`ProcessFeasibility` judges a relief against a process profile: each limit (smallest feature and
+gap, deepest relief, depth resolution, steepest wall, working area, levels) has a nominal and a
+demonstrated value, each with its basis (`nominal`, `demonstrated`, `unknown`). The eight generic
+family templates (fiber, UV, CO2 and ultrashort-pulse lasers, photolithography, greyscale
+lithography, two-photon polymerization, diamond turning) carry nominal orders of magnitude only.
+The classification is `feasible`, `feasible-reduced` (every limit met, more than 5 % of the
+light lost by the as-made relief), `experimental` (within the nominal, beyond the demonstrated),
+`not-supported` (a limit failed; alternatives from the library named) or `insufficient-data`
+(a limit unknown). `asMadeRelief` makes the relief as the process would: runs narrower than
+it resolves closed, a continuous relief averaged over its smallest feature and rounded to its
+depth step, walls limited to its steepest slope, the depth clipped. The optical effect of the
+as-made relief is computed by whoever owns the optical model (LumaForge's diffractive designer
+simulates both reliefs with the same model on the same grid).
+
 ## Validation
 
 Each method is tested against an independent analytical result (`tests/core`):
@@ -142,6 +203,13 @@ Each method is tested against an independent analytical result (`tests/core`):
 | Zone plates of four kinds | the axial maximum at f | 1 % |
 | FFT of every length 1..130 and up to 1024 (primes and Bluestein lengths) | direct DFT, round trip | 10⁻¹² |
 | Plane wave, apertures, spectra | direction, irradiance, area less the sampled rim, shares | one cell, 10⁻⁹, 0.1 % |
+| Sampled gratings of every profile (`test_diffractive_structures.cpp`) | the exact discrete Fourier coefficients of the sampled profile; scalar theory within the sampling's O((π/N)²) | 10⁻⁹; stated per case |
+| Quantization to L levels | (L/N)² sin²(π/L)/sin²(π/N) on N samples; sinc²(1/L) | 10⁻⁹ |
+| Crossed grating | the product of its two gratings' orders | 10⁻⁹ |
+| Relief ↔ phase, phase scale with wavelength and material | the conversions both ways; the optical path ratio | 10⁻¹² |
+| Every primitive's JSON round trip; undersampling refused | identical evaluation; the 1 % rule | exact |
+| Relief inspection, PNG, CSV, masks, solid (`test_micro_relief.cpp`) | known runs; the decoded PNG against the heights; a closed solid with the relief's volume | one pitch; one grey step; 10⁻⁹ |
+| Feasibility (`test_process_feasibility.cpp`) | each classification from constructed reliefs; the as-made relief's closed runs, flanks, averaging, rounding and clipping | exact |
 
 The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STUDIO.md`).
 

@@ -104,7 +104,7 @@ QImage DemoViewWidget::render(const DemoView& v)
 {
     if (v.nx == 0 || v.ny == 0 || v.values.size() != v.nx * v.ny)
         return {};
-    if (v.kind != "intensity" && v.kind != "map" && v.kind != "phase" && v.kind != "colour")
+    if (v.kind != "intensity" && v.kind != "map" && v.kind != "phase" && v.kind != "colour" && v.kind != "relief")
         return {};
     QImage image(static_cast<int>(v.nx), static_cast<int>(v.ny), QImage::Format_RGB32);
     const vis::ColorMap* sequential = vis::findColorMap("viridis");
@@ -156,7 +156,9 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     QFont titleFont = font();
     titleFont.setBold(true);
     p.setFont(titleFont);
-    p.drawText(QRectF(0, 2, width(), fm.height() + 4), Qt::AlignHCenter | Qt::AlignVCenter, QString::fromStdString(v.title));
+    // A title wider than the view is shortened; the tooltip carries the whole of it.
+    p.drawText(QRectF(0, 2, width(), fm.height() + 4), Qt::AlignHCenter | Qt::AlignVCenter,
+               QFontMetrics(titleFont).elidedText(QString::fromStdString(v.title), Qt::ElideRight, width() - 8));
     p.setFont(font());
 
     // The axes' ranges.
@@ -185,7 +187,7 @@ void DemoViewWidget::paintEvent(QPaintEvent*)
     } else if (v.kind == "colour") {
         plot.setHeight(std::min(plot.height(), 70.0));
     }
-    if (v.kind == "intensity" || v.kind == "phase") {
+    if (v.kind == "intensity" || v.kind == "phase" || v.kind == "relief") {
         // Square samples in the units of the axes.
         const double w = xHi - xLo, h = yHi - yLo;
         if (w > 0 && h > 0) {

@@ -1,6 +1,8 @@
 #include "LumaForgeService.h"
 
 #include "WaveOperations.h"
+#include "DiffractiveDesign.h"
+#include "DiffractiveOperations.h"
 
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
@@ -206,7 +208,7 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"service.describe", "the service's name, version, API version and operations", false},
         {"choices.list", "the guided workflow's choices: light, projection, architecture, goal, quality, pattern, fabrication, material", false},
         {"capabilities.get", "the physics capability matrix and what this version can calculate", false},
-        {"project.new", "start a new design from the preferences' defaults {name?}", true},
+        {"project.new", "start a new design from the preferences' defaults {name?, kind? (freeform | diffractive)}", true},
         {"project.open", "open a .lumaforge package or a project folder {path}", true},
         {"project.save", "save the project {path?, folder?}; without a path, where it was last saved", true},
         {"project.duplicate", "make an untitled copy of the open project with a new id {name?}", true},
@@ -277,6 +279,12 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         // The wave optics, diffractive and Demo Studio operations (REQ-CHAT-20261206-022).
         const std::vector<OperationInfo>& wave = waveOperations();
         l.insert(l.end(), wave.begin(), wave.end());
+        // The diffractive designer, the fabrication feasibility and the Playground (REQ-CHAT-20261206-023).
+        l.push_back({"diffractive.get", "the open project's kind and diffractive design (the default design for a freeform project)",
+                     false});
+        l.push_back({"diffractive.set", "replace the open project's diffractive design {design}; the project becomes diffractive", true});
+        const std::vector<OperationInfo>& diffractive = diffractiveOperations();
+        l.insert(l.end(), diffractive.begin(), diffractive.end());
         return l;
     }();
     return list;
@@ -286,10 +294,11 @@ std::string operationAccess(const std::string& operation)
 {
     static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
-                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set"};
+                                                 "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
+                                                 "diffractive.set"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
-                                                  "demos.run"};
+                                                  "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute"};
     static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export"};
     if (modify.count(operation))
         return "modify";
@@ -414,8 +423,20 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         return capabilitiesJson();
 
     if (op == "project.new") {
+        const std::string kind = args.contains("kind") ? stringArgument(args, "kind") : std::string("freeform");
+        if (kind == "hologram" || kind == "hybrid")
+            fail("failed-precondition", std::string("the ") + (kind == "hologram" ? "Computer-Generated Hologram arrives with phase 4"
+                                                                                   : "Hybrid Optical Assembly arrives with phase 5") +
+                                            " of the diffractive designer");
+        if (kind != "freeform" && kind != "diffractive")
+            fail("invalid-argument", "the kind is freeform or diffractive");
         LumaProject p = LumaProject::create(stringArgument(args, "name", false));
         preferences_.applyTo(p);
+        if (kind == "diffractive") {
+            p.kind = kind;
+            auto designed = withRecommendedStructure(DiffractiveDesign{});
+            p.diffractive = designed ? designed.value().toJson() : DiffractiveDesign{}.toJson();
+        }
         project_ = std::move(p);
         path_.clear();
         loadNotes_.clear();
@@ -1235,6 +1256,37 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         const std::string from = stringArgument(args, "from");
         const std::string to = stringArgument(args, "to", false);
         return {{"from", from}, {"to", to.empty() ? "current" : to}, {"differences", compareSnapshots(snapshotOf(from), snapshotOf(to))}};
+    }
+    if (op == "diffractive.get") {
+        const LumaProject& p = requireProject();
+        json design = p.diffractive;
+        if (design.empty()) {
+            auto designed = withRecommendedStructure(DiffractiveDesign{});
+            design = designed ? designed.value().toJson() : DiffractiveDesign{}.toJson();
+        }
+        return {{"kind", p.kind}, {"design", design}};
+    }
+    if (op == "diffractive.set") {
+        LumaProject& p = requireProject();
+        if (!args.contains("design"))
+            fail("invalid-argument", "the argument 'design' is required");
+        auto d = diffractiveDesignFromJson(args["design"]);
+        if (!d)
+            fail("invalid-argument", d.message());
+        p.kind = "diffractive";
+        p.diffractive = d.value().toJson();
+        touch();
+        return {{"kind", p.kind}, {"design", p.diffractive}};
+    }
+    // The diffractive designer, fabrication feasibility and Playground (DiffractiveOperations.h),
+    // with the open diffractive project's design when none is given.
+    {
+        const json projectDesign = project_ && project_->kind == "diffractive" ? project_->diffractive : json();
+        if (std::optional<Result<json>> d = diffractiveOperation(op, args, projectDesign)) {
+            if (!*d)
+                fail("invalid-argument", d->message());
+            return std::move(d->value());
+        }
     }
     // The wave optics, diffractive and Demo Studio operations (WaveOperations.h).
     if (std::optional<Result<json>> wave = waveOperation(op, args, demosRoot())) {

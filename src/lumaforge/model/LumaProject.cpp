@@ -1,6 +1,7 @@
 #include "LumaProject.h"
 
 #include "ChoiceCatalog.h"
+#include "DiffractiveDesign.h"
 #include "LumaVersion.h"
 #include "TargetProcessing.h"
 
@@ -121,6 +122,12 @@ const std::vector<std::string>& fabricationWorkflows()
     return v;
 }
 
+const std::vector<std::string>& projectKinds()
+{
+    static const std::vector<std::string> v = {"freeform", "diffractive", "hologram", "hybrid"};
+    return v;
+}
+
 json toJson(const TargetSettings& v)
 {
     return {{"kind", v.kind},           {"mode", v.mode},   {"text", v.text},         {"weight", v.weight},
@@ -236,8 +243,13 @@ LumaProject LumaProject::create(std::string name)
 
 json LumaProject::designSnapshot() const
 {
-    return {{"target", toJson(target)}, {"light", toJson(light)},           {"projection", toJson(projection)},
-            {"design", toJson(design)}, {"fabrication", toJson(fabrication)}, {"assembly", assembly}};
+    json snapshot = {{"target", toJson(target)}, {"light", toJson(light)},           {"projection", toJson(projection)},
+                     {"design", toJson(design)}, {"fabrication", toJson(fabrication)}, {"assembly", assembly}};
+    if (kind != "freeform") {
+        snapshot["kind"] = kind;
+        snapshot["diffractive"] = diffractive;
+    }
+    return snapshot;
 }
 
 Status LumaProject::restoreSnapshot(const json& snapshot)
@@ -260,6 +272,10 @@ Status LumaProject::restoreSnapshot(const json& snapshot)
     design = d.take();
     fabrication = f.take();
     assembly = snapshot.value("assembly", json::object());
+    if (snapshot.contains("kind") && snapshot["kind"].is_string())
+        kind = snapshot["kind"].get<std::string>();
+    if (snapshot.contains("diffractive") && snapshot["diffractive"].is_object())
+        diffractive = snapshot["diffractive"];
     return Status::success();
 }
 
@@ -290,6 +306,7 @@ json toDocument(const LumaProject& project)
               {"createdUtc", project.info.createdUtc},
               {"modifiedUtc", project.info.modifiedUtc},
               {"origin", project.info.origin}}},
+            {"kind", project.kind},
             {"workflow", {{"confirmed", json(std::vector<int>(project.confirmed.begin(), project.confirmed.end()))}}},
             {"target", toJson(project.target)},
             {"light", toJson(project.light)},
@@ -299,6 +316,9 @@ json toDocument(const LumaProject& project)
             {"assembly", project.assembly},
             {"history", project.history},
             {"exports", project.exports},
+            {"diffractive", project.diffractive},
+            {"experiments", project.experiments},
+            {"calibrations", project.calibrations},
             {"revisions", revisions},
             {"files", files},
             {"extensions", project.extensions}};
@@ -356,6 +376,13 @@ Result<LumaProject> fromDocument(const json& document, const std::map<std::strin
     LF_TRY(readObject(document, "document", "history", p.history, true));
     LF_TRY(readObject(document, "document", "exports", p.exports, true));
     LF_TRY(readObject(document, "document", "extensions", p.extensions));
+    LF_TRY(readString(document, "document", "kind", p.kind, &projectKinds()));
+    LF_TRY(readObject(document, "document", "diffractive", p.diffractive));
+    LF_TRY(readObject(document, "document", "experiments", p.experiments, true));
+    LF_TRY(readObject(document, "document", "calibrations", p.calibrations, true));
+    if (!p.diffractive.empty())
+        if (auto d = diffractiveDesignFromJson(p.diffractive); !d)
+            return fail<LumaProject>("diffractive: " + d.message());
 
     for (const json& r : document.value("revisions", json::array())) {
         if (!r.is_object() || !r.contains("id") || !r["id"].is_string())

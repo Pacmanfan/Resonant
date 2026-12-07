@@ -1,7 +1,9 @@
 #include "DemoStudio.h"
+#include "DiffractiveDesign.h"
 
 #include "compute/ThreadPool.h"
 #include "dsp/FourierTransform.h"
+#include "fabrication/ProcessFeasibility.h"
 #include "optics/GratingOptics.h"
 #include "optics/ImageFile.h"
 #include "optics/OpticalMaterialData.h"
@@ -16,6 +18,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <sstream>
 
 namespace lumaforge {
@@ -77,6 +80,8 @@ void measure(DemoRun& run, std::string id, std::string name, double value, std::
     run.measurements.push_back(m);
 }
 
+}  // namespace
+
 void finishView(DemoView& v) {
     if (v.values.empty()) return;
     const auto [lo, hi] = std::minmax_element(v.values.begin(), v.values.end());
@@ -86,7 +91,7 @@ void finishView(DemoView& v) {
 
 // The irradiance of a field (or a centred crop of it) as a view, relative to its peak.
 DemoView intensityView(std::string id, std::string title, const optics::WaveField& f, const std::string& method,
-                       std::size_t crop = 0, double unitScale = 1e3, const std::string& unitName = "mm") {
+                       std::size_t crop, double unitScale, const std::string& unitName) {
     const std::size_t wx = crop && crop < f.nx ? crop : f.nx, wy = crop && crop < f.ny ? crop : f.ny;
     const std::size_t ox = f.nx / 2 - wx / 2, oy = f.ny / 2 - wy / 2;
     // At most 512 cells a side: larger windows are shown as averages of square blocks.
@@ -118,7 +123,7 @@ DemoView intensityView(std::string id, std::string title, const optics::WaveFiel
     return v;
 }
 
-DemoView phaseView(std::string id, std::string title, const optics::WaveField& f, std::size_t crop = 0) {
+DemoView phaseView(std::string id, std::string title, const optics::WaveField& f, std::size_t crop) {
     const std::size_t cx = crop && crop < f.nx ? crop : f.nx, cy = crop && crop < f.ny ? crop : f.ny;
     const std::size_t ox = f.nx / 2 - cx / 2, oy = f.ny / 2 - cy / 2;
     DemoView v;
@@ -150,6 +155,8 @@ DemoView phaseView(std::string id, std::string title, const optics::WaveField& f
     v.maximum = kPi;
     return v;
 }
+
+namespace {
 
 // The peak near an expected position in a 1D profile: the largest sample within ±reach of the
 // expected index, refined by a parabola through its neighbours (in samples).
@@ -231,9 +238,58 @@ double reflectance(const std::string& metal, double wavelength) {
 
 std::string feasibilityNote(const std::string& resolution) {
     return "Design resolution: " + resolution +
-           ". Whether a process can make it is assessed against process profiles from REQ-CHAT-20261206-023 (the "
-           "feasibility foundation) and REQ-CHAT-20261206-027 (device and process profiles); this version claims no "
-           "process.";
+           ". It is not assessed against a process here; the masks and the machines' own profiles arrive with "
+           "REQ-CHAT-20261206-027.";
+}
+
+// The demonstration's relief assessed against every process profile of the library (the generic
+// family templates): each classification with the as-made relief simulated by the designer's
+// model (DiffractiveDesign.h, RES-OFAB-004), on its preview grid.
+void assessDemo(DemoRun& run, const DiffractiveDesign& design, const std::string& resolution,
+                resonant::compute::ThreadPool* pool) {
+    namespace fab = resonant::fabrication;
+    const std::vector<fab::ProcessProfile>& library = fab::genericProcessProfiles();
+    std::map<std::string, std::vector<std::string>> by;
+    run.fabrication = json::array();
+    auto all = assessFabrications(design, library, library, true, pool);
+    if (!all) {
+        run.feasibility = feasibilityNote(resolution) + " Why: " + all.message() + ".";
+        return;
+    }
+    for (std::size_t k = 0; k < library.size(); ++k) {
+        const fab::ProcessProfile& process = library[k];
+        const FabricationAssessment& a = all.value()[k];
+        const fab::ProcessAssessment& pa = a.assessment;
+        run.fabrication.push_back({{"process", process.id},
+                                   {"name", process.name},
+                                   {"classification", pa.classification},
+                                   {"summary", pa.summary},
+                                   {"ideal", a.ideal},
+                                   {"asMade", a.made},
+                                   {"figure", a.figureName},
+                                   {"reasons", pa.reasons}});
+        by[pa.classification].push_back(process.family);
+    }
+    auto list = [](const std::vector<std::string>& names) {
+        std::string out;
+        for (std::size_t i = 0; i < names.size(); ++i) out += (i ? (i + 1 == names.size() ? " and " : ", ") : "") + names[i];
+        return out;
+    };
+    std::string text = "Design resolution: " + resolution + ". Against the generic process templates (nominal values, nothing "
+                       "demonstrated), each relief simulated as the process would make it:";
+    const std::vector<std::pair<std::string, std::string>> order = {{"feasible", "feasible by"},
+                                                                    {"feasible-reduced", "feasible with reduced performance by"},
+                                                                    {"experimental", "experimental by"},
+                                                                    {"insufficient-data", "insufficient data for"},
+                                                                    {"not-supported", "not supported by"}};
+    bool first = true;
+    for (const auto& [id, words] : order)
+        if (by.count(id)) {
+            text += (first ? " " : "; ") + words + " " + list(by[id]);
+            first = false;
+        }
+    text += ". A machine's own characterized profile arrives with REQ-CHAT-20261206-027; nothing has been made.";
+    run.feasibility = text;
 }
 
 }  // namespace
@@ -435,7 +491,30 @@ Result<DemoRun> rainbowSignature(const DemoInfo& info, const json& p, resonant::
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g nm deep", period * 1e6 / 2.0,
                   period * 1e6, depth * 1e9);
-    run.feasibility = feasibilityNote(resolution);
+    {
+        // The relief: the metal grating in reflection at 550 nm.
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "custom";
+        asDesigned.customStructure = true;
+        asDesigned.mode = "reflection";
+        asDesigned.wavelength = 550e-9;
+        asDesigned.incidence = incidence;
+        asDesigned.structure.primitive = "linear-grating";
+        asDesigned.structure.period = period;
+        asDesigned.structure.designWavelength = 550e-9;
+        asDesigned.structure.dutyCycle = grating.dutyCycle;
+        asDesigned.structure.levels = grating.levels;
+        asDesigned.structure.phaseDepth = optics::reliefPhase(depth, 550e-9, optics::GratingMode::Reflection, 1.5, 1.0, incidence);
+        const optics::GratingProfile gp = profile.value();
+        asDesigned.structure.profile = gp == optics::GratingProfile::Blazed       ? "blazed"
+                                   : gp == optics::GratingProfile::Multilevel ? "multilevel"
+                                   : (gp == optics::GratingProfile::SinusoidalPhase || gp == optics::GratingProfile::SinusoidalAmplitude)
+                                       ? "sinusoidal"
+                                       : "binary";
+        asDesigned.structure.modulation =
+            gp == optics::GratingProfile::BinaryAmplitude || gp == optics::GratingProfile::SinusoidalAmplitude ? "amplitude" : "phase";
+        assessDemo(run, asDesigned, resolution, pool);
+    }
     return run;
 }
 
@@ -584,7 +663,19 @@ Result<DemoRun> lightSplitter(const DemoInfo& info, const json& p, resonant::com
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g µm deep in %s",
                   period * 1e6 / 2.0, period * 1e6, depth * 1e6, material.c_str());
-    run.feasibility = feasibilityNote(resolution);
+    {
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "custom";
+        asDesigned.customStructure = true;
+        asDesigned.wavelength = lambda;
+        asDesigned.material = material;
+        asDesigned.aperture = 4.0 * waist;
+        asDesigned.structure.primitive = "linear-grating";
+        asDesigned.structure.period = period;
+        asDesigned.structure.designWavelength = lambda;
+        asDesigned.structure.phaseDepth = phase;
+        assessDemo(run, asDesigned, resolution, pool);
+    }
     return run;
 }
 
@@ -756,7 +847,19 @@ Result<DemoRun> flatLens(const DemoInfo& info, const json& p, resonant::compute:
     char resolution[200];
     std::snprintf(resolution, sizeof resolution, "%d zones, the outermost %.3g µm wide, over a %.3g mm aperture", optics::zoneCount(d),
                   zone * 1e6, aperture * 1e3);
-    run.feasibility = feasibilityNote(resolution);
+    {
+        DiffractiveDesign asDesigned;
+        asDesigned.goal = "focus";
+        asDesigned.customStructure = true;
+        asDesigned.wavelength = d.wavelength;
+        asDesigned.material = material;
+        asDesigned.focalLength = d.focalLength;
+        asDesigned.aperture = aperture;
+        asDesigned.structure.primitive = "zone-plate";
+        asDesigned.structure.designWavelength = d.wavelength;
+        asDesigned.structure.zonePlate = d;
+        assessDemo(run, asDesigned, resolution, pool);
+    }
     return run;
 }
 
@@ -789,7 +892,7 @@ json DemoView::toJson(bool withValues) const {
 json DemoRun::toJson(bool withValues) const {
     json j = {{"id", id}, {"letter", letter}, {"title", title}, {"passed", passed}, {"seconds", seconds},
               {"measurements", measurements}, {"model", model}, {"manufacturing", manufacturing},
-              {"feasibility", feasibility}, {"limitations", limitations}, {"parameters", parameters}, {"values", values}};
+              {"feasibility", feasibility}, {"fabrication", fabrication}, {"limitations", limitations}, {"parameters", parameters}, {"values", values}};
     j["criteria"] = json::array();
     for (const DemoCriterion& c : criteria) j["criteria"].push_back(c.toJson());
     j["views"] = json::array();

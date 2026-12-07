@@ -18,6 +18,7 @@
     <property name="title"><string>&amp;File</string></property>
     <widget class="QMenu" name="recentMenu"><property name="title"><string>Open &amp;Recent</string></property></widget>
     <addaction name="actionNew"/>
+    <addaction name="actionNewDiffractive"/>
     <addaction name="actionOpen"/>
     <addaction name="recentMenu"/>
     <addaction name="actionOpenExample"/>
@@ -57,6 +58,7 @@
     <property name="title"><string>&amp;Help</string></property>
     <addaction name="actionGuide"/>
     <addaction name="actionDemoStudio"/>
+    <addaction name="actionPlayground"/>
     <addaction name="actionCapabilities"/>
     <addaction name="separator"/>
     <addaction name="actionAbout"/>
@@ -73,6 +75,8 @@
   <action name="actionExperiments"><property name="text"><string>&amp;Experiment Workspace...</string></property><property name="shortcut"><string>Ctrl+Shift+E</string></property><property name="toolTip"><string>Sweeps, robustness and colour studies of the designed optic</string></property></action>
   <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+Shift+D</string></property></action>
   <action name="actionDemoStudio"><property name="text"><string>&amp;Demo Studio...</string></property><property name="toolTip"><string>Nine demonstrations of computational optical design, computed by the optical engine's wave optics</string></property></action>
+  <action name="actionNewDiffractive"><property name="text"><string>New &amp;Diffractive Surface</string></property><property name="shortcut"><string>Ctrl+Shift+N</string></property><property name="toolTip"><string>Design a diffractive surface: gratings, beam splitters and flat lenses</string></property></action>
+  <action name="actionPlayground"><property name="text"><string>Optical &amp;Playground...</string></property><property name="toolTip"><string>Change a structure and the light, and see what the optical engine computes</string></property></action>
   <action name="actionNew"><property name="text"><string>&amp;New Design</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>&amp;Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>
   <action name="actionOpenExample"><property name="text"><string>Open &amp;Example...</string></property><property name="shortcut"><string>Ctrl+E</string></property></action>

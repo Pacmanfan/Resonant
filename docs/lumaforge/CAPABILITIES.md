@@ -24,7 +24,7 @@ approximations or assumptions, and the scientific references are in
 | Multi-condition design | Modelled | One surface for up to four lights, each picture checked by its own simulation |
 | Robustness analysis | Modelled | The optic traced with its light, placement, manufacture and material a little off |
 | Polarization | Recorded only | Kept with a source; not transported through the system |
-| Diffraction | Modelled for diffractive elements | Scalar wave optics in the Demo Studio (angular spectrum, Fresnel, Fraunhofer); a freeform design's picture is traced with rays and its diffraction blur estimated |
+| Diffraction | Modelled for diffractive elements | Scalar wave optics (angular spectrum, Fresnel, Fraunhofer) in the diffractive surface designer, the Optical Playground and the Demo Studio; a freeform design's picture is traced with rays and its diffraction blur estimated |
 | Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci and split beams come from the computed field; not for a freeform design's picture |
 | Coherence effects | Not modelled | No speckle or laser coherence |
 | Thermal effects | Not modelled | A future coupled-physics capability |
@@ -33,7 +33,12 @@ approximations or assumptions, and the scientific references are in
 
 - A laser design shows where the light goes, not its diffraction pattern or speckle.
 - Colour separation from dispersion is calculated for a design; colour from a grating is computed
-  in the Demo Studio (demonstration A), not yet designed into a project.
+  in the Demo Studio (demonstration A) and the Optical Playground, not yet designed for several
+  wavelengths at once (phase 5).
+- A diffractive surface ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)) is designed
+  for one wavelength as a thin element in scalar theory: its orders' directions are exact, their
+  efficiencies approximate when the period nears the wavelength, and its feasibility is judged
+  against generic process templates (nominal values, nothing demonstrated).
 - A clear optic only moves light: no part of an image can be brighter than the light allows.
 
 ## This version

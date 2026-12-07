@@ -24,8 +24,13 @@ zone plate is designed for, the Airy pattern of a lens. Nothing is drawn by hand
    - **Measurements**: the numbers the calculation found, beside the ideal value of scalar theory
      where there is one.
    - **Model, limitations and manufacturing**: the model and its approximations, what the
-     demonstration leaves out, the finest feature a maker would have to produce, and whether
-     anything has been made. In this version every demonstration is **simulated only**.
+     demonstration leaves out, the finest feature a maker would have to produce, its
+     feasibility, and whether anything has been made. The feasibility of A, B and C is assessed
+     against every generic process template (nominal values, nothing demonstrated): the relief
+     checked against each process's limits and simulated as that process would make it, and the
+     processes listed as feasible, feasible with reduced performance, experimental or not
+     supported (`fabrication` in the run manifest holds each process's classification and the
+     ideal and as-made figures). In this version every demonstration is **simulated only**.
 5. **Export the run...** writes the run into a folder: `manifest.json` (the settings, values,
    criteria, model and limitations), `views.json` (every view's numbers) and the pictures.
 

@@ -20,8 +20,9 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Chromatic analysis", "modelled", "The designed optic traced at red, green and blue wavelengths and under white light: the colour "
                                            "fringes from the material's dispersion."},
         {"Diffraction", "modelled", "Computed by the engine's scalar wave optics for diffractive elements (gratings, zone plates, beam "
-                                    "splitters) in the Demo Studio. A freeform design's picture is traced with rays; the experiment "
-                                    "workspace estimates its diffraction blur."},
+                                    "splitters, structures of your own) in the diffractive surface designer, the Optical Playground and "
+                                    "the Demo Studio. A freeform design's picture is traced with rays; the experiment workspace "
+                                    "estimates its diffraction blur."},
         {"Interference", "modelled", "Computed with diffraction: the grating orders, the zone plate's foci and the split beams are "
                                      "interference of the computed field. Not calculated for a freeform design's picture."},
         {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
@@ -39,7 +40,8 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
 std::string physicsStatement()
 {
     return "Geometric optics for freeform designs: rays with refraction, reflection, Fresnel losses and absorption; diffraction and "
-           "interference are not calculated for them. Scalar wave optics for diffractive elements in the Demo Studio.";
+           "interference are not calculated for them. Scalar wave optics for diffractive surfaces, the Optical Playground and the "
+           "Demo Studio.";
 }
 
 bool designCalculationAvailable()

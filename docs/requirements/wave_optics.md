@@ -173,3 +173,15 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
   `test_wave_propagation.cpp`, `test_wave_gratings.cpp`, `test_wave_zone_plates.cpp`,
   `test_wave_sources.cpp` (`docs/optics/WAVE_OPTICS.md`). RES-WOPT-006 (thin elements as
   structures) follows with the diffractive structures of phase 2.
+- Phase 2 (REQ-CHAT-20261206-023): RES-WOPT-006 and the structures of RES-WOPT-007 -
+  `src/core/optics/DiffractiveStructure` (fourteen primitives: linear, radial, concentric,
+  crossed and two-dimensional periodic gratings, variable-period and variable-orientation
+  gratings, blazed gratings, binary, multilevel and continuous reliefs, zone plates, phase maps
+  and composites), sampled as a thin element's transmission with the sampling refused when it
+  cannot carry the structure, quantized to levels, converted to heights both ways in
+  transmission and reflection, and its phase scaled to another wavelength or material by the
+  optical path; the thin-element validity stated with every result (`structureValidity`).
+  `DirectionSpectrum::powerNear`. Tested in `tests/core/test_diffractive_structures.cpp`
+  (the sampled gratings' exact Fourier coefficients, quantization, crossed gratings, composites,
+  relief and phase, validity, every primitive's JSON round trip). Holograms as phase maps
+  follow in phase 4.
