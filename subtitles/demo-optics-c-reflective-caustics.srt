@@ -1,0 +1,104 @@
+1
+00:00:00,033 --> 00:00:11,433
+A mirror usually returns the sun as a
+bright patch. Can a sculpted mirror return
+a word instead? The application computes
+the relief, then checks it.
+
+2
+00:00:12,067 --> 00:00:20,727
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:21,333 --> 00:00:27,353
+The scene: the sun at an angle, an
+aluminium mirror and a screen placed along
+the reflected direction.
+
+4
+00:00:27,967 --> 00:00:34,347
+The target is a word; the mirror must send
+each part of the reflected light to its
+place in the letters.
+
+5
+00:00:34,967 --> 00:00:40,827
+The angle of incidence is a design
+parameter: change it here and the mirror
+is designed again for the new geometry.
+
+6
+00:00:41,433 --> 00:00:46,393
+The flat mirror first: the reflected
+sunlight is a plain patch on the screen.
+
+7
+00:00:47,000 --> 00:00:52,680
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:00:53,300 --> 00:01:03,060
+The reflective design: the transport map,
+the mirror's slopes that realise it by
+reflection, and corrections checked by
+tracing.
+
+9
+00:01:03,667 --> 00:01:08,847
+The convergence and the metrics of the
+reflected picture.
+
+10
+00:01:09,467 --> 00:01:16,067
+The rays arrive at an angle, strike the
+sculpted mirror and leave towards the
+screen, each one traced.
+
+11
+00:01:16,667 --> 00:01:23,667
+The mirror's computed relief, exaggerated
+to be seen: reflection doubles every
+slope, so it is shallow.
+
+12
+00:01:24,267 --> 00:01:27,547
+The word in reflected light on the screen.
+
+13
+00:01:28,167 --> 00:01:33,587
+The engineering view with the energy
+ledger: what the coating absorbs and what
+reaches the screen.
+
+14
+00:01:34,200 --> 00:01:39,380
+The sculpted mirror traced again on its
+own: an independent forward validation.
+
+15
+00:01:40,000 --> 00:01:45,920
+The validated reflection: the word holds
+in an independent trace.
+
+16
+00:01:46,533 --> 00:01:52,693
+The analysis of the reflected beam:
+efficiency, contrast and the light outside
+the letters.
+
+17
+00:01:53,300 --> 00:01:58,120
+The cinematic presentation of the
+reflected word.
+
+18
+00:01:58,733 --> 00:02:09,293
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

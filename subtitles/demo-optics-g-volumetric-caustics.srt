@@ -1,0 +1,88 @@
+1
+00:00:00,033 --> 00:00:09,593
+Can one plate place light at several
+depths at once, not just on a screen? The
+application designs it and traces the
+energy through the volume.
+
+2
+00:00:10,233 --> 00:00:18,893
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:19,500 --> 00:00:27,200
+A collimated beam and a PMMA plate; the
+targets are places in space: points, a
+line, a helix and two planes.
+
+4
+00:00:27,800 --> 00:00:34,800
+The Target tab lists the spatial targets:
+each is a part of the design with its own
+position and share of the light.
+
+5
+00:00:35,400 --> 00:00:39,860
+The design's parameters: the plate, the
+source and the sampling.
+
+6
+00:00:40,467 --> 00:00:49,407
+The spatial design: the aperture is shared
+in tiles, each designed to send its light
+to one place in space, then traced in
+three dimensions.
+
+7
+00:00:50,033 --> 00:00:57,033
+The metrics per part: the peak energy
+density near each target and its share of
+the light.
+
+8
+00:00:57,633 --> 00:01:04,813
+The volumetric view: the energy density
+accumulated in the volume behind the
+plate, brightest where the light
+concentrates.
+
+9
+00:01:05,433 --> 00:01:10,473
+The rays: bundles converging at different
+depths, each towards its own target.
+
+10
+00:01:11,100 --> 00:01:17,060
+The engineering view: the plate, the
+volume and the targets' planes, with the
+ledger of the trace.
+
+11
+00:01:17,667 --> 00:01:22,967
+The computed surface: tiles of different
+relief, one for each target.
+
+12
+00:01:23,567 --> 00:01:28,047
+The designed plate traced again on its
+own, independently.
+
+13
+00:01:28,667 --> 00:01:33,427
+The forward validation's irradiance on the
+first of the target planes.
+
+14
+00:01:34,033 --> 00:01:39,433
+The cinematic presentation of the light on
+the nearer target plane.
+
+15
+00:01:40,033 --> 00:01:50,593
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

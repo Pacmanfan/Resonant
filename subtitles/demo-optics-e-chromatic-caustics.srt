@@ -1,0 +1,94 @@
+1
+00:00:00,033 --> 00:00:11,733
+Sunlight is not one colour. What happens
+to a caustic designed for green light when
+the whole spectrum passes through it? The
+application traces it.
+
+2
+00:00:12,367 --> 00:00:21,027
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:21,633 --> 00:00:29,273
+The scene: a PMMA plate in sunlight,
+designed at one wavelength, then traced at
+several and as a white spectrum.
+
+4
+00:00:29,900 --> 00:00:36,100
+The target is a drawing, the Resonant
+logo, read from its SVG file.
+
+5
+00:00:36,700 --> 00:00:43,700
+The wavelength of the design is one of the
+parameters; the chromatic study traces the
+result at the others.
+
+6
+00:00:44,300 --> 00:00:48,500
+The flat plate first: a plain patch, the
+same in every colour.
+
+7
+00:00:49,100 --> 00:00:54,780
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:00:55,400 --> 00:01:04,800
+The design at one wavelength, then the
+chromatic study: the same surface traced
+at red, green and blue and as a white
+spectrum, and in other glasses.
+
+9
+00:01:05,400 --> 00:01:10,680
+The study's metrics: each wavelength's
+picture against the target, and each
+variant's.
+
+10
+00:01:11,300 --> 00:01:15,500
+The irradiance at the design wavelength:
+the logo, sharp.
+
+11
+00:01:16,100 --> 00:01:24,140
+The spectral picture in colour: the logo's
+edges split into fringes, because each
+wavelength bends by its own amount.
+
+12
+00:01:24,767 --> 00:01:30,427
+The same design in fused silica, which
+disperses less: narrower fringes.
+
+13
+00:01:31,033 --> 00:01:35,513
+And in polycarbonate, which disperses
+more: wider fringes.
+
+14
+00:01:36,133 --> 00:01:44,853
+The analysis of the design wavelength's
+beam: efficiency, contrast and the light
+outside the logo.
+
+15
+00:01:45,467 --> 00:01:50,587
+The cinematic presentation of the
+white-light picture through the PMMA
+plate.
+
+16
+00:01:51,200 --> 00:02:01,760
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

@@ -1,0 +1,101 @@
+1
+00:00:00,033 --> 00:00:13,453
+A laser beam is brightest at its centre
+and fades at its edges. Can one plate make
+it perfectly even over a rectangle? The
+application designs it and measures it.
+
+2
+00:00:14,100 --> 00:00:22,760
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:23,367 --> 00:00:29,407
+A Gaussian laser beam, a fused-silica
+plate and a work plane, as an engineer
+would specify them.
+
+4
+00:00:30,033 --> 00:00:35,473
+The target is a uniform rectangle: the
+same irradiance everywhere inside it,
+nothing outside.
+
+5
+00:00:36,100 --> 00:00:43,000
+The beam's power, wavelength and angle,
+the plate's material and size and the work
+plane's distance are all parameters.
+
+6
+00:00:43,600 --> 00:00:49,020
+The unmodified beam on the work plane:
+bright at the centre, fading towards the
+edges.
+
+7
+00:00:49,633 --> 00:00:55,313
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:00:55,933 --> 00:01:04,033
+The beam-shaping design: the transport
+from the Gaussian profile to the
+rectangle, the surface, and corrections
+checked by tracing.
+
+9
+00:01:04,633 --> 00:01:11,613
+The figures of merit: uniformity inside
+the rectangle, the steepness of its edges
+and the efficiency.
+
+10
+00:01:12,233 --> 00:01:17,113
+The shaped beam: an even rectangle where
+there was a Gaussian spot.
+
+11
+00:01:17,733 --> 00:01:22,353
+For comparison, the unmodified beam again,
+traced in the same run.
+
+12
+00:01:22,967 --> 00:01:30,047
+The shaper's computed surface: a gentle
+relief that spreads the bright centre and
+gathers the edges.
+
+13
+00:01:30,667 --> 00:01:34,467
+The designed shaper traced again on its
+own, independently.
+
+14
+00:01:35,067 --> 00:01:40,287
+The validated beam: the rectangle holds in
+an independent trace.
+
+15
+00:01:40,900 --> 00:01:48,940
+The beam-shaping analysis: uniformity,
+edge width, efficiency and the light
+outside the rectangle, against the
+unmodified beam.
+
+16
+00:01:49,567 --> 00:01:54,227
+The cinematic presentation of the shaped
+beam on the work plane.
+
+17
+00:01:54,833 --> 00:02:05,393
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

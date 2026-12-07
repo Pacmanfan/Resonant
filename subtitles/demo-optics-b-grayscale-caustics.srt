@@ -1,0 +1,103 @@
+1
+00:00:00,033 --> 00:00:10,853
+Can light alone paint a portrait in shades
+of grey? Here the application computes a
+plate whose refraction does it, then
+measures how faithful the picture is.
+
+2
+00:00:11,500 --> 00:00:20,160
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:20,767 --> 00:00:26,967
+The same kind of scene as before: the sun,
+a PMMA plate and a screen, all stated in
+the document the engine reads.
+
+4
+00:00:27,567 --> 00:00:35,747
+This time the target is a photograph's
+tones: every cell of the screen asks for
+its own share of the light, from dark to
+bright.
+
+5
+00:00:36,367 --> 00:00:45,407
+The parameters stay editable: material,
+sizes, distances, fidelity and sampling,
+each change one undoable step.
+
+6
+00:00:46,033 --> 00:00:51,033
+The flat plate first: a plain bright
+square, with no picture in it.
+
+7
+00:00:51,633 --> 00:00:57,313
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:00:57,933 --> 00:01:07,673
+The inverse design moves the light gently
+across the screen: an optimal-transport
+map, its surface, then corrections checked
+by forward tracing.
+
+9
+00:01:08,300 --> 00:01:15,320
+The convergence of the corrections and the
+metrics of the picture: correlation,
+structural similarity and contrast.
+
+10
+00:01:15,933 --> 00:01:25,233
+The computed surface: soft, broad
+undulations, because a continuous-tone
+picture needs gentle redistribution of
+light.
+
+11
+00:01:25,833 --> 00:01:31,993
+The portrait in light on the screen, every
+shade the result of refraction through the
+computed surface.
+
+12
+00:01:32,600 --> 00:01:39,500
+The ray paths through the plate: where the
+rays crowd, the picture is bright; where
+they spread, it is dark.
+
+13
+00:01:40,100 --> 00:01:46,440
+The designed plate traced again, on its
+own, as an independent forward validation.
+
+14
+00:01:47,067 --> 00:01:53,047
+The forward validation's picture: the
+tones survive an independent trace.
+
+15
+00:01:53,667 --> 00:02:01,447
+The analysis of the picture in light:
+efficiency, uniformity, contrast and the
+share of light where the picture wants it.
+
+16
+00:02:02,067 --> 00:02:07,367
+The cinematic presentation of the computed
+portrait, tone-mapped for display.
+
+17
+00:02:07,967 --> 00:02:18,527
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

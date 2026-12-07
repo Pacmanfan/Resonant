@@ -50,7 +50,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px;
   font-size: 12px; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 .body { padding: 14px 16px 4px; flex: 1; }
 .meta { display: flex; gap: 6px; align-items: center; }
-.letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+.letter { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 6px;
   background: var(--ink); color: var(--panel); font-weight: 700; font-size: 13px; }
 .chip { font-size: 12px; background: var(--chip); color: var(--muted); padding: 2px 8px; border-radius: 999px; }
 .chip.warn { background: var(--warn-bg); color: var(--warn); }
@@ -94,15 +94,15 @@ dialog .nav button { border: 1px solid var(--line); background: var(--panel); co
   Each one opens a real project, runs its calculations in the recording and says what it shows. Select a picture to play it here,
   or download the MP4 and its subtitles.</p>
   <ul class="stats">
-    <li><b>23 of 23</b>demonstrations recorded</li>
-    <li><b>74 min 50 s</b>of video</li>
-    <li><b>511 MB</b>in all</li>
+    <li><b>32 of 32</b>demonstrations recorded</li>
+    <li><b>95 min 55 s</b>of video</li>
+    <li><b>622 MB</b>in all</li>
     <li><b>1920 × 1080</b>H.264, 30 fps, AAC narration</li>
   </ul>
 </header>
 <div class="bar"><div class="in">
   <input type="search" id="q" placeholder="Search demonstrations…" aria-label="Search demonstrations">
-  <button type="button" class="f on" data-f="">All <b>23</b></button><button type="button" class="f" data-f="acoustic">Acoustics <b>7</b></button><button type="button" class="f" data-f="cross-domain">Cross-domain <b>6</b></button><button type="button" class="f" data-f="mechanical">Mechanics <b>4</b></button><button type="button" class="f" data-f="experimental">Experiment <b>2</b></button><button type="button" class="f" data-f="electromagnetic">Electromagnetics <b>1</b></button><button type="button" class="f" data-f="optimization">Optimization <b>1</b></button><button type="button" class="f" data-f="automation">Automation <b>1</b></button><button type="button" class="f" data-f="materials">Materials <b>1</b></button>
+  <button type="button" class="f on" data-f="">All <b>32</b></button><button type="button" class="f" data-f="optical">Optics <b>9</b></button><button type="button" class="f" data-f="acoustic">Acoustics <b>7</b></button><button type="button" class="f" data-f="cross-domain">Cross-domain <b>6</b></button><button type="button" class="f" data-f="mechanical">Mechanics <b>4</b></button><button type="button" class="f" data-f="experimental">Experiment <b>2</b></button><button type="button" class="f" data-f="electromagnetic">Electromagnetics <b>1</b></button><button type="button" class="f" data-f="optimization">Optimization <b>1</b></button><button type="button" class="f" data-f="automation">Automation <b>1</b></button><button type="button" class="f" data-f="materials">Materials <b>1</b></button>
 </div></div>
 <main id="grid">
 
@@ -750,10 +750,262 @@ dialog .nav button { border: 1px solid var(--line); background: var(--panel); co
     <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-06 21:02 UTC · <code>fdb68535</code> · <code>cc994577f402</code></span>
   </footer>
 </article>
+<article class="card" id="demo-optics-flagship" data-domain="optical" data-search="sculpting light: eight optical experiments the eight sculpting light experiments as one presentation for video: refractive typography, a grayscale portrait, reflective caustics, angularly multiplexed images, chromatic caustics, focal points, three-dimensional caustics and precision beam shaping - each designed and traced in the run, with title cards, labels, camera moves and transitions. anyone meeting computational optics for the first time; optical engineers; the flagship video optical show in about four minutes what the optical engine computes: eight designs, each from what the light should do, each traced."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-flagship.mp4" data-poster="thumbs/demo-optics-flagship.png" data-track="subtitles/demo-optics-flagship.vtt"
+         data-title="Sculpting Light: Eight Optical Experiments" data-desc="The eight Sculpting Light experiments as one presentation for video: refractive typography, a grayscale portrait, reflective caustics, angularly multiplexed images, chromatic caustics, focal points, three-dimensional caustics and precision beam shaping - each designed and traced in the run, with title cards, labels, camera moves and transitions.">
+  <button class="thumb" type="button" aria-label="Play Sculpting Light: Eight Optical Experiments">
+    <img src="thumbs/demo-optics-flagship.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">4:06</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">SL</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-flagship.mp4">Sculpting Light: Eight Optical Experiments</a></h2>
+    <p class="desc">The eight Sculpting Light experiments as one presentation for video: refractive typography, a grayscale portrait, reflective caustics, angularly multiplexed images, chromatic caustics, focal points, three-dimensional caustics and precision beam shaping - each designed and traced in the run, with title cards, labels, camera moves and transitions.</p>
+    <p class="aud"><span>For</span> anyone meeting computational optics for the first time; optical engineers; the flagship video</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li><li>the titles and labels are text over the computed pictures; no picture is composited or drawn by hand</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-flagship.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-flagship.mp4" download>MP4 · 50.8 MB</a>
+    <a href="subtitles/demo-optics-flagship.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-flagship.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 07:30 UTC · <code>e4f3a0fc</code> · <code>c4b88fded47a</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-a-refractive-typography" data-domain="optical" data-search="optics a. refractive typography a clear pmma plate in sunlight whose surface is computed so that the light it refracts writes the word resonant on a screen half a metre away: the configuration, the inverse design (optimal transport, surface integration, forward-validated corrections), the independent forward validation and the six views - every number calculated. optical engineers, designers of illumination and caustic optics optical show that a smooth refractive surface can be computed so that ordinary light forms legible text, and that the result is checked by tracing the designed element again."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-a-refractive-typography.mp4" data-poster="thumbs/demo-optics-a-refractive-typography.png" data-track="subtitles/demo-optics-a-refractive-typography.vtt"
+         data-title="Optics A. Refractive Typography" data-desc="A clear PMMA plate in sunlight whose surface is computed so that the light it refracts writes the word RESONANT on a screen half a metre away: the configuration, the inverse design (optimal transport, surface integration, forward-validated corrections), the independent forward validation and the six views - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics A. Refractive Typography">
+    <img src="thumbs/demo-optics-a-refractive-typography.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:31</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OA</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-a-refractive-typography.mp4">Refractive Typography</a></h2>
+    <p class="desc">A clear PMMA plate in sunlight whose surface is computed so that the light it refracts writes the word RESONANT on a screen half a metre away: the configuration, the inverse design (optimal transport, surface integration, forward-validated corrections), the independent forward validation and the six views - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers, designers of illumination and caustic optics</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-a-refractive-typography.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-a-refractive-typography.mp4" download>MP4 · 8.8 MB</a>
+    <a href="subtitles/demo-optics-a-refractive-typography.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-a-refractive-typography.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 05:52 UTC · <code>e4f3a0fc</code> · <code>b9d056f4ee6e</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-b-grayscale-caustics" data-domain="optical" data-search="optics b. grayscale image caustics a pmma plate whose computed surface turns sunlight into a continuous-tone portrait on a screen: the image as a target with its tones, the inverse design, the forward validation, and how closely the light reproduces the picture&#x27;s shades - every number calculated. optical engineers, artists and designers of caustic optics optical show that a refractive surface can reproduce a continuous range of tones, not only light and dark, and measure how faithfully it does."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-b-grayscale-caustics.mp4" data-poster="thumbs/demo-optics-b-grayscale-caustics.png" data-track="subtitles/demo-optics-b-grayscale-caustics.vtt"
+         data-title="Optics B. Grayscale Image Caustics" data-desc="A PMMA plate whose computed surface turns sunlight into a continuous-tone portrait on a screen: the image as a target with its tones, the inverse design, the forward validation, and how closely the light reproduces the picture&#x27;s shades - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics B. Grayscale Image Caustics">
+    <img src="thumbs/demo-optics-b-grayscale-caustics.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:20</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OB</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-b-grayscale-caustics.mp4">Grayscale Image Caustics</a></h2>
+    <p class="desc">A PMMA plate whose computed surface turns sunlight into a continuous-tone portrait on a screen: the image as a target with its tones, the inverse design, the forward validation, and how closely the light reproduces the picture&#x27;s shades - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers, artists and designers of caustic optics</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-b-grayscale-caustics.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-b-grayscale-caustics.mp4" download>MP4 · 8.9 MB</a>
+    <a href="subtitles/demo-optics-b-grayscale-caustics.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-b-grayscale-caustics.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:46 UTC · <code>e4f3a0fc</code> · <code>7c3e2d0e0eab</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-c-reflective-caustics" data-domain="optical" data-search="optics c. reflective caustic sculpture a polished aluminium mirror whose computed relief reflects oblique sunlight into a word on a screen: the reflective inverse design, the mirror&#x27;s surface, the reflected rays, the forward validation and the reflected energy with the coating&#x27;s losses - every number calculated. optical engineers, designers of reflective optics and architectural lighting optical show the same inverse design working by reflection: a sculpted mirror, lit at an angle, forming a chosen picture."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-c-reflective-caustics.mp4" data-poster="thumbs/demo-optics-c-reflective-caustics.png" data-track="subtitles/demo-optics-c-reflective-caustics.vtt"
+         data-title="Optics C. Reflective Caustic Sculpture" data-desc="A polished aluminium mirror whose computed relief reflects oblique sunlight into a word on a screen: the reflective inverse design, the mirror&#x27;s surface, the reflected rays, the forward validation and the reflected energy with the coating&#x27;s losses - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics C. Reflective Caustic Sculpture">
+    <img src="thumbs/demo-optics-c-reflective-caustics.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:10</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OC</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-c-reflective-caustics.mp4">Reflective Caustic Sculpture</a></h2>
+    <p class="desc">A polished aluminium mirror whose computed relief reflects oblique sunlight into a word on a screen: the reflective inverse design, the mirror&#x27;s surface, the reflected rays, the forward validation and the reflected energy with the coating&#x27;s losses - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers, designers of reflective optics and architectural lighting</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-c-reflective-caustics.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-c-reflective-caustics.mp4" download>MP4 · 6.5 MB</a>
+    <a href="subtitles/demo-optics-c-reflective-caustics.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-c-reflective-caustics.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:44 UTC · <code>e4f3a0fc</code> · <code>69f5ec593ce5</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-d-angular-multiplexing" data-domain="optical" data-search="optics d. angularly multiplexed images one aluminium mirror designed for three positions of the sun an hour apart, each lighting a different picture on the same screen: the conditions, the joint design, the irradiance under each condition and the crosstalk between them - every number calculated. optical engineers, researchers in multiplexed and multi-condition optics optical show one surface designed for several illumination conditions at once, and measure how distinct the pictures stay."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-d-angular-multiplexing.mp4" data-poster="thumbs/demo-optics-d-angular-multiplexing.png" data-track="subtitles/demo-optics-d-angular-multiplexing.vtt"
+         data-title="Optics D. Angularly Multiplexed Images" data-desc="One aluminium mirror designed for three positions of the sun an hour apart, each lighting a different picture on the same screen: the conditions, the joint design, the irradiance under each condition and the crosstalk between them - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics D. Angularly Multiplexed Images">
+    <img src="thumbs/demo-optics-d-angular-multiplexing.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:50</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OD</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-d-angular-multiplexing.mp4">Angularly Multiplexed Images</a></h2>
+    <p class="desc">One aluminium mirror designed for three positions of the sun an hour apart, each lighting a different picture on the same screen: the conditions, the joint design, the irradiance under each condition and the crosstalk between them - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers, researchers in multiplexed and multi-condition optics</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-d-angular-multiplexing.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-d-angular-multiplexing.mp4" download>MP4 · 6.4 MB</a>
+    <a href="subtitles/demo-optics-d-angular-multiplexing.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-d-angular-multiplexing.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:03 UTC · <code>e4f3a0fc</code> · <code>23fe717c0d08</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-e-chromatic-caustics" data-domain="optical" data-search="optics e. chromatic and multispectral caustics a pmma plate designed at one wavelength and traced across the visible spectrum: the colour fringes dispersion gives, the same design in other glasses, and the spectral picture computed from a blackbody sun - every number calculated. optical engineers, physicists and designers working with white light optical show what dispersion does to a caustic: the design at one wavelength, its behaviour at others, and the colour of the result."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-e-chromatic-caustics.mp4" data-poster="thumbs/demo-optics-e-chromatic-caustics.png" data-track="subtitles/demo-optics-e-chromatic-caustics.vtt"
+         data-title="Optics E. Chromatic and Multispectral Caustics" data-desc="A PMMA plate designed at one wavelength and traced across the visible spectrum: the colour fringes dispersion gives, the same design in other glasses, and the spectral picture computed from a blackbody sun - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics E. Chromatic and Multispectral Caustics">
+    <img src="thumbs/demo-optics-e-chromatic-caustics.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:03</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OE</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-e-chromatic-caustics.mp4">Chromatic and Multispectral Caustics</a></h2>
+    <p class="desc">A PMMA plate designed at one wavelength and traced across the visible spectrum: the colour fringes dispersion gives, the same design in other glasses, and the spectral picture computed from a blackbody sun - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers, physicists and designers working with white light</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-e-chromatic-caustics.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-e-chromatic-caustics.mp4" download>MP4 · 8.4 MB</a>
+    <a href="subtitles/demo-optics-e-chromatic-caustics.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-e-chromatic-caustics.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:16 UTC · <code>e4f3a0fc</code> · <code>a0b8930331dc</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-f-focal-patterns" data-domain="optical" data-search="optics f. multiple focal points and illumination patterns a pmma plate in a collimated beam designed for distributions that are not pictures: several focal points with their own powers, a grid of spots, a ring, a rectangle, a line and regions of different intensity; here the focal points, with each spot&#x27;s power, size and position measured - every number calculated. optical engineers working on illumination, laser processing and sensing optical show the same inverse design delivering engineered spot patterns, and measure each spot."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-f-focal-patterns.mp4" data-poster="thumbs/demo-optics-f-focal-patterns.png" data-track="subtitles/demo-optics-f-focal-patterns.vtt"
+         data-title="Optics F. Multiple Focal Points and Illumination Patterns" data-desc="A PMMA plate in a collimated beam designed for distributions that are not pictures: several focal points with their own powers, a grid of spots, a ring, a rectangle, a line and regions of different intensity; here the focal points, with each spot&#x27;s power, size and position measured - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics F. Multiple Focal Points and Illumination Patterns">
+    <img src="thumbs/demo-optics-f-focal-patterns.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:07</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OF</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-f-focal-patterns.mp4">Multiple Focal Points and Illumination Patterns</a></h2>
+    <p class="desc">A PMMA plate in a collimated beam designed for distributions that are not pictures: several focal points with their own powers, a grid of spots, a ring, a rectangle, a line and regions of different intensity; here the focal points, with each spot&#x27;s power, size and position measured - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers working on illumination, laser processing and sensing</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-f-focal-patterns.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-f-focal-patterns.mp4" download>MP4 · 7.2 MB</a>
+    <a href="subtitles/demo-optics-f-focal-patterns.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-f-focal-patterns.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:43 UTC · <code>e4f3a0fc</code> · <code>890e2a2f747f</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-g-volumetric-caustics" data-domain="optical" data-search="optics g. three-dimensional caustic formation a pmma plate that sends a collimated beam to places in space rather than onto one screen: focal points at three depths, a focal line along the axis, points on a helix and two planes at different depths, with the energy density in the volume and each target&#x27;s concentration measured - every number calculated. optical engineers and researchers in volumetric display and 3d light shaping optical show light concentrated in three dimensions by one computed surface, with the energy in the volume traced."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-g-volumetric-caustics.mp4" data-poster="thumbs/demo-optics-g-volumetric-caustics.png" data-track="subtitles/demo-optics-g-volumetric-caustics.vtt"
+         data-title="Optics G. Three-Dimensional Caustic Formation" data-desc="A PMMA plate that sends a collimated beam to places in space rather than onto one screen: focal points at three depths, a focal line along the axis, points on a helix and two planes at different depths, with the energy density in the volume and each target&#x27;s concentration measured - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics G. Three-Dimensional Caustic Formation">
+    <img src="thumbs/demo-optics-g-volumetric-caustics.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">1:52</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OG</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-g-volumetric-caustics.mp4">Three-Dimensional Caustic Formation</a></h2>
+    <p class="desc">A PMMA plate that sends a collimated beam to places in space rather than onto one screen: focal points at three depths, a focal line along the axis, points on a helix and two planes at different depths, with the energy density in the volume and each target&#x27;s concentration measured - every number calculated.</p>
+    <p class="aud"><span>For</span> optical engineers and researchers in volumetric display and 3D light shaping</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-g-volumetric-caustics.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-g-volumetric-caustics.mp4" download>MP4 · 7.2 MB</a>
+    <a href="subtitles/demo-optics-g-volumetric-caustics.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-g-volumetric-caustics.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 07:17 UTC · <code>e4f3a0fc</code> · <code>92f4aba04b5d</code></span>
+  </footer>
+</article>
+<article class="card" id="demo-optics-h-beam-shaping" data-domain="optical" data-search="optics h. precision beam shaping a fused-silica plate that turns a gaussian laser beam into a uniform rectangle on a work plane: the beam before and after, the designed surface, the uniformity, edge steepness and efficiency measured against the unmodified beam - every number calculated. laser and optical engineers, manufacturing and metrology engineers optical show the inverse design as an engineering tool: a laser beam reshaped into a prescribed, uniform field, with the figures of merit that decide whether it is fit for use."
+         data-video="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-h-beam-shaping.mp4" data-poster="thumbs/demo-optics-h-beam-shaping.png" data-track="subtitles/demo-optics-h-beam-shaping.vtt"
+         data-title="Optics H. Precision Beam Shaping" data-desc="A fused-silica plate that turns a Gaussian laser beam into a uniform rectangle on a work plane: the beam before and after, the designed surface, the uniformity, edge steepness and efficiency measured against the unmodified beam - every number calculated.">
+  <button class="thumb" type="button" aria-label="Play Optics H. Precision Beam Shaping">
+    <img src="thumbs/demo-optics-h-beam-shaping.png" alt="" loading="lazy" width="640" height="360">
+    <span class="play" aria-hidden="true"></span>
+    <span class="dur">2:06</span>
+  </button>
+  <div class="body">
+    <div class="meta"><span class="letter">OH</span>
+      <span class="chip">Optics</span>
+      </div>
+    <h2><a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-h-beam-shaping.mp4">Precision Beam Shaping</a></h2>
+    <p class="desc">A fused-silica plate that turns a Gaussian laser beam into a uniform rectangle on a work plane: the beam before and after, the designed surface, the uniformity, edge steepness and efficiency measured against the unmodified beam - every number calculated.</p>
+    <p class="aud"><span>For</span> laser and optical engineers, manufacturing and metrology engineers</p>
+    <details><summary>Limits</summary><ul><li>geometric optics: rays, refraction, reflection, Fresnel losses and dispersion; diffraction and interference are not modelled</li><li>run at preview fidelity so that it completes in about a minute; the Solver tab runs the same design at standard or high fidelity</li><li>a numerical simulation of an idealized scene (ideal surfaces, stated materials and sources): nothing is fabricated or measured</li><li>the cinematic presentation is a tone-mapped picture of the computed irradiance with a stated bloom: a display, not a measurement</li></ul></details>
+  </div>
+  <footer>
+    <a class="primary" href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-h-beam-shaping.mp4" data-play>Play</a>
+    <a href="https://github.com/Pacmanfan/Resonant/releases/download/demo-videos-2026-12-06/demo-optics-h-beam-shaping.mp4" download>MP4 · 6.7 MB</a>
+    <a href="subtitles/demo-optics-h-beam-shaping.srt">Subtitles</a>
+    
+    
+    
+    <a href="https://github.com/Pacmanfan/Resonant/blob/master/demos/profiles/demo-optics-h-beam-shaping.json">Definition</a>
+    <span class="rec" title="Recorded (UTC) · commit · SHA-256 of the video">2026-12-07 06:53 UTC · <code>e4f3a0fc</code> · <code>713cb7acf639</code></span>
+  </footer>
+</article>
 <p class="empty" id="none" hidden>No demonstration matches.</p>
 </main>
-<p class="foot">Generated 2026-12-07 00:34 UTC from <code>index.json</code> and the demonstration profiles in
-<code>demos/profiles/</code>. The voice is the owner&#x27;s, synthesized (Coqui XTTS v2 fine-tuned, through an RVC voice model); the narration is also on screen; the narration is also on screen and in the subtitles. Each video was checked by the application
+<p class="foot">Generated 2026-12-07 07:34 UTC from <code>index.json</code> and the demonstration profiles in
+<code>demos/profiles/</code>. The voice is the owner&#x27;s, synthesized (Coqui XTTS v2 fine-tuned, through an RVC voice model); the narration is also on screen and in the subtitles. Each video was checked by the application
 (codec, size, rate, length, sound) and watched against its narration. Commit = the commit checked out when the recording
 started. Details: <a href="https://github.com/Pacmanfan/Resonant/blob/master/docs/demos/DEMO_VIDEOS.md">docs/demos/DEMO_VIDEOS.md</a> · <a href="https://github.com/Pacmanfan/Resonant">Resonant on GitHub</a>.</p>
 

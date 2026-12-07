@@ -1,0 +1,100 @@
+WEBVTT
+
+1
+00:00:00.033 --> 00:00:08.913
+Not every target is a picture. Here the
+light must gather into several spots, each
+with its own power, and the application
+measures every one.
+
+2
+00:00:09.567 --> 00:00:18.227
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:18.833 --> 00:00:24.973
+A collimated beam, a PMMA plate and a
+screen: the same kind of scene, a
+different kind of target.
+
+4
+00:00:25.600 --> 00:00:34.860
+The target is a set of focal points, each
+with a position, a power and a size. Other
+patterns are a selection away.
+
+5
+00:00:35.467 --> 00:00:44.227
+The design's parameters, as before; the
+pattern is chosen in the Target tab or as
+the configuration's selected target.
+
+6
+00:00:44.833 --> 00:00:49.773
+The flat plate: the beam passes straight
+through and lights an even square.
+
+7
+00:00:50.400 --> 00:00:56.080
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:00:56.700 --> 00:01:03.880
+The design gathers the beam into the
+requested spots: transport, surface, then
+corrections checked by tracing.
+
+9
+00:01:04.500 --> 00:01:11.000
+The metrics: how much of the light reaches
+the spots, and how the pattern compares
+with what was asked.
+
+10
+00:01:11.600 --> 00:01:17.820
+The spots on the screen, each formed by
+refraction through its part of the plate.
+
+11
+00:01:18.433 --> 00:01:23.933
+The rays converge in bundles, one bundle
+for each spot.
+
+12
+00:01:24.533 --> 00:01:30.633
+The computed surface: a mosaic of
+lens-like facets, one for each focal
+point.
+
+13
+00:01:31.233 --> 00:01:35.713
+The designed plate traced again on its
+own, independently.
+
+14
+00:01:36.333 --> 00:01:40.953
+The validated spots: the pattern holds in
+an independent trace.
+
+15
+00:01:41.567 --> 00:01:49.247
+The spot analysis: each spot's power, its
+size and where its centre lies against the
+request.
+
+16
+00:01:49.867 --> 00:01:54.527
+The cinematic presentation of the focal
+points.
+
+17
+00:01:55.133 --> 00:02:05.693
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+

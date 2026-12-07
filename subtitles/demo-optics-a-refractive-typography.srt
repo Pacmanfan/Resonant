@@ -1,0 +1,117 @@
+1
+00:00:00,033 --> 00:00:10,473
+Can a clear plate of plastic write a word
+in sunlight? In this demonstration the
+application computes the shape that does
+it, then checks it by tracing the light
+again.
+
+2
+00:00:11,133 --> 00:00:19,793
+The configuration is kept in the project
+as the engine reads it: one undoable step,
+restorable to its original at any time.
+
+3
+00:00:20,400 --> 00:00:27,400
+The scene as the engine reads it: the sun
+as a source, a PMMA plate, the air around
+it and a white screen behind it.
+
+4
+00:00:28,000 --> 00:00:36,060
+The target is the word RESONANT, drawn
+into a grid of relative irradiance: bright
+where the letters are, nearly dark around
+them.
+
+5
+00:00:36,667 --> 00:00:45,087
+The design's parameters: the plate's size
+and material, the source, the distance and
+orientation of the screen, and the
+sampling.
+
+6
+00:00:45,700 --> 00:00:54,100
+First, the plate as it is: flat. The light
+passes through almost unchanged and lights
+a plain square on the screen, nothing
+more.
+
+7
+00:00:54,700 --> 00:01:00,380
+The unshaped element's irradiance on the
+target: the starting point the design
+improves on.
+
+8
+00:01:01,000 --> 00:01:11,320
+Now the inverse design: an
+optimal-transport map from the light
+arriving to the word, a surface whose
+slopes realise it, then corrections
+checked by tracing.
+
+9
+00:01:11,933 --> 00:01:20,273
+The Solver tab follows the design: its
+progress, the convergence of each
+forward-validated correction, and the
+metrics of the result.
+
+10
+00:01:20,900 --> 00:01:27,760
+The engineering view: the plate, the
+screen and the light that reaches it, with
+the energy ledger of the trace.
+
+11
+00:01:28,367 --> 00:01:34,307
+The ray paths: each line is one traced
+ray, from the sun through the shaped plate
+to the screen.
+
+12
+00:01:34,933 --> 00:01:42,213
+The designed surface, exaggerated so that
+its relief is visible: the computed height
+field of the plate's exit face.
+
+13
+00:01:42,833 --> 00:01:48,353
+The irradiance on the screen: the word,
+formed by refraction alone.
+
+14
+00:01:48,967 --> 00:01:55,627
+An independent check: the designed plate
+is traced again on its own, with fresh
+rays, as any other scene would be.
+
+15
+00:01:56,233 --> 00:02:01,833
+The forward validation's irradiance: the
+word survives an independent trace.
+
+16
+00:02:02,433 --> 00:02:10,113
+The analysis measures the beam on the
+screen: efficiency, uniformity of the lit
+letters, contrast and the light outside
+them.
+
+17
+00:02:10,733 --> 00:02:18,693
+The cinematic presentation: the same
+computed irradiance, tone-mapped with a
+soft glow, as the eye would see it on a
+wall.
+
+18
+00:02:19,300 --> 00:02:29,860
+Every view, every number and every picture
+came from this run. The configuration can
+be edited, designed again and restored to
+its original.
+
