@@ -2843,13 +2843,13 @@ json FabricationAssessment::toJson(bool withValues) const
 Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveDesign& input,
                                                               const std::vector<fab::ProcessProfile>& processes,
                                                               const std::vector<fab::ProcessProfile>& library, bool preview,
-                                                              resonant::compute::ThreadPool* pool)
+                                                              resonant::compute::ThreadPool* pool, const FabricationRoute& route)
 {
     using R = Result<std::vector<FabricationAssessment>>;
     if (isTwoImagesGoal(input.goal)) {
         if (Status v = validateDiffractiveDesign(input); !v)
             return R::failure(v.message());
-        return assessTwoImages(input, processes, library, pool);
+        return assessTwoImages(input, processes, library, pool, route);
     }
     if (isColourGoal(input.goal)) {
         if (Status v = validateDiffractiveDesign(input); !v)
@@ -2857,7 +2857,7 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         auto grating = colourGratingDesign(input);
         if (!grating)
             return R::failure(grating.message());
-        auto all = assessFabrications(grating.value(), processes, library, preview, pool);
+        auto all = assessFabrications(grating.value(), processes, library, preview, pool, route);
         if (!all)
             return all;
         for (FabricationAssessment& a : all.value())
@@ -2871,10 +2871,10 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
     const DiffractiveDesign& d = designed.value();
     if (isMask(d.structure))
         return R::failure(isHologramGoal(d.goal) ? "a " + d.hologram.encoding +
-                                                       " hologram is made on a modulator or as a mask, not as a relief: its feasibility "
-                                                       "arrives with the fabrication phase (REQ-CHAT-20261206-027)"
-                                                 : "an amplitude structure is a mask, not a relief: its feasibility arrives with the "
-                                                   "fabrication phase");
+                                                       " hologram is made on a modulator or as a mask, not as a relief: LumaForge judges "
+                                                       "and prepares reliefs only (a mask's feasibility and geometry are not provided)"
+                                                 : "an amplitude structure is a mask, not a relief: LumaForge judges and prepares "
+                                                   "reliefs only (a mask's feasibility and geometry are not provided)");
     auto planned = planGrid(d, preview);
     if (!planned)
         return R::failure(planned.message());
@@ -2934,7 +2934,7 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         FabricationAssessment a;
         a.inspection = inspection;
         a.tile = tile;
-        const fab::AsMade made = fab::asMadeRelief(ideal, process);
+        const fab::AsMade made = route.make ? route.make(ideal, process) : fab::asMadeRelief(ideal, process);
         a.changes = made.changes;
         a.figureName = idealFigure.value().name;
         a.ideal = idealFigure.value().figure;
@@ -2955,9 +2955,10 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
             simulated.emplace_back(made.relief.height, a.made);
         }
         const double loss = a.ideal > 0.0 ? std::max(0.0, 1.0 - a.made / a.ideal) : -1.0;
-        a.assessment = fab::assessRelief(a.inspection, process, library, loss);
+        a.assessment = fab::assessRelief(a.inspection, process, library, loss, route.needs);
         a.idealRelief = idealView;
-        a.madeRelief = reliefView(made.relief, "made-relief", "The relief as " + process.name + " would make it");
+        a.madeRelief = reliefView(made.relief, "made-relief",
+                                  route.madeTitle.empty() ? "The relief as " + process.name + " would make it" : route.madeTitle);
         out.push_back(std::move(a));
     }
     return out;
@@ -2965,9 +2966,9 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
 
 Result<FabricationAssessment> assessFabrication(const DiffractiveDesign& design, const fab::ProcessProfile& process,
                                                 const std::vector<fab::ProcessProfile>& library, bool preview,
-                                                resonant::compute::ThreadPool* pool)
+                                                resonant::compute::ThreadPool* pool, const FabricationRoute& route)
 {
-    auto all = assessFabrications(design, {process}, library, preview, pool);
+    auto all = assessFabrications(design, {process}, library, preview, pool, route);
     if (!all)
         return Result<FabricationAssessment>::failure(all.message());
     return all.take().front();

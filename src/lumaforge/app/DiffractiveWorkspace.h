@@ -81,6 +81,7 @@ signals:
     void homeRequested();
     void saveRequested();
     void playgroundRequested();
+    void fabricationRequested();  // Fabrication Engineering (REQ-CHAT-20261206-027)
 
 private:
     void populate();

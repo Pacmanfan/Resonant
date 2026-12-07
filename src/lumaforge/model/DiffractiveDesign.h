@@ -35,6 +35,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -281,6 +282,17 @@ resonant::Result<resonant::fabrication::MicroRelief> diffractiveRelief(const Dif
 // The relief as a picture (heights in nm).
 DemoView reliefView(const resonant::fabrication::MicroRelief& relief, const std::string& id, const std::string& title);
 
+// How the part is made (REQ-CHAT-20261206-027): by default the relief as the process would make
+// it (asMadeRelief); a replication chain (FabricationEngineering.h) makes a master and a copy of it
+// instead. `needs` adds the material and the roughness to the assessment.
+struct FabricationRoute {
+    resonant::fabrication::AssessmentNeeds needs;
+    std::function<resonant::fabrication::AsMade(const resonant::fabrication::MicroRelief& ideal,
+                                                const resonant::fabrication::ProcessProfile& process)>
+        make;                // empty: asMadeRelief
+    std::string madeTitle;   // the made relief's view title ("" : "The relief as <process> would make it")
+};
+
 // 7. The feasibility: the relief inspected and assessed against the process, with the ideal and
 // the as-made figure of merit computed by the same model.
 struct FabricationAssessment {
@@ -296,12 +308,13 @@ struct FabricationAssessment {
 resonant::Result<FabricationAssessment> assessFabrication(const DiffractiveDesign& design,
                                                           const resonant::fabrication::ProcessProfile& process,
                                                           const std::vector<resonant::fabrication::ProcessProfile>& library,
-                                                          bool preview = false, resonant::compute::ThreadPool* pool = nullptr);
+                                                          bool preview = false, resonant::compute::ThreadPool* pool = nullptr,
+                                                          const FabricationRoute& route = {});
 // The same against several processes, in their order: the ideal relief is simulated once, and an
 // as-made relief equal to one already simulated is not simulated again.
 resonant::Result<std::vector<FabricationAssessment>> assessFabrications(
     const DiffractiveDesign& design, const std::vector<resonant::fabrication::ProcessProfile>& processes,
     const std::vector<resonant::fabrication::ProcessProfile>& library, bool preview = false,
-    resonant::compute::ThreadPool* pool = nullptr);
+    resonant::compute::ThreadPool* pool = nullptr, const FabricationRoute& route = {});
 
 }  // namespace lumaforge

@@ -57,6 +57,11 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
   the optical engine's wave optics against scalar theory, assessed against fabrication process
   templates with the relief simulated as the process would make it, and written as a height
   map, level masks or a solid ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md));
+- fabrication engineering: a diffractive design judged on a process, a machine and a material
+  (every limit nominal, demonstrated or unknown, never assumed), fabrication-aware variants, the
+  copy a replication chain makes of the master, a job prepared, preflighted and exported for
+  review (never run on a machine), and calibration records that make limits demonstrated
+  ([Fabrication engineering](FABRICATION_ENGINEERING.md));
 - Hybrid Optical Assemblies: lenses and a diffractive plate on one axis, simulated by the
   engine's rays and waves coupled, each order's spot checked against the grating equation
   ([Hybrid optical assemblies](HYBRID.md));
@@ -95,6 +100,7 @@ LumaForge never shows a picture in place of a calculation.
 - [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
 - [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md): the eight steps from the goal to the fabrication geometry, the model and its limits.
 - [Hybrid optical assemblies](HYBRID.md): lenses and a diffractive plate, the two couplings of rays and waves, and their limits.
+- [Fabrication engineering](FABRICATION_ENGINEERING.md): devices, materials, feasibility, replication, jobs and calibration.
 - [The Optical Playground](PLAYGROUND.md): the bench, its presets and light models.
 - [The Demo Studio](DEMO_STUDIO.md): the demonstrations of diffractive optics, their criteria, views and limitations.
 - [How LumaForge calculates](SCIENCE.md): the optics, the methods, what is physics, approximation or assumption, what is not implemented, and the references.

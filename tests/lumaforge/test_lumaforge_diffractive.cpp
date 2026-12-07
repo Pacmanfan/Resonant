@@ -545,7 +545,8 @@ TEST(LumaDiffractive, AHologramReconstructsItsPictureAndIsKept)
     EXPECT_FALSE(diffractiveRelief(*c.value().designed));
     auto mask = assessFabrication(*c.value().designed, *fab::findProcessProfile(library, "greyscale-lithography"), library);
     ASSERT_FALSE(mask);
-    EXPECT_NE(mask.message().find("REQ-CHAT-20261206-027"), std::string::npos) << mask.message();
+    // A mask is not judged as a relief, and the refusal says so without promising a phase.
+    EXPECT_NE(mask.message().find("reliefs only"), std::string::npos) << mask.message();
     DiffractiveDesign amplitude = complexHologram;
     amplitude.hologram.encoding = "amplitude";
     EXPECT_FALSE(validateDiffractiveDesign(amplitude));  // on the axis: its twin would overlap it
@@ -843,10 +844,10 @@ TEST(LumaDiffractiveService, TheOperationsWorkOnTheOpenDiffractiveProject)
     EXPECT_FALSE(sim["views"][0].contains("values"));
 
     const json processes = ok(service.call("fabrication.processes"));
-    EXPECT_EQ(processes["processes"].size(), 8u);
+    EXPECT_EQ(processes["processes"].size(), 10u);  // the ten family templates (REQ-CHAT-20261206-027)
     const json feasibility = ok(service.call("fabrication.feasibility", {{"process", "photolithography"}, {"preview", true}}));
     EXPECT_TRUE(feasibility["assessment"].contains("classification"));
-    EXPECT_NE(errorMessage(service.call("fabrication.feasibility", {{"process", "no-such"}})).find("fabrication.processes"),
+    EXPECT_NE(errorMessage(service.call("fabrication.feasibility", {{"process", "no-such"}})).find("fabrication.library"),
               std::string::npos);
 
     TempDir tmp;

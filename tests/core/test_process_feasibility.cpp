@@ -55,9 +55,9 @@ ProcessProfile characterized()
 TEST(ProcessFeasibility, TheGenericTemplatesAreNominalAndSaySo)
 {
     const auto& list = genericProcessProfiles();
-    ASSERT_EQ(list.size(), 8u);
+    ASSERT_EQ(list.size(), 10u);
     for (const char* id : {"fiber-laser", "uv-laser", "co2-laser", "ultrashort-laser", "photolithography", "greyscale-lithography",
-                           "two-photon", "diamond-turning"}) {
+                           "two-photon", "resin-printing", "diamond-turning", "replication-casting"}) {
         const ProcessProfile* p = findProcessProfile(list, id);
         ASSERT_NE(p, nullptr) << id;
         EXPECT_EQ(p->minFeature.nominal.basis, "nominal") << id;
@@ -66,7 +66,21 @@ TEST(ProcessFeasibility, TheGenericTemplatesAreNominalAndSaySo)
         EXPECT_NE(p->limitations.back().find("nothing is demonstrated"), std::string::npos) << id;
         EXPECT_GT(p->minFeature.nominal.value, 0.0) << id;
         EXPECT_GT(p->maxDepth.nominal.value, p->depthStep.nominal.value) << id;
+        // REQ-CHAT-20261206-027: every template states its type, minimum depth, repeatability,
+        // roughness and output formats; nothing is characterized.
+        EXPECT_FALSE(p->type.empty()) << id;
+        EXPECT_TRUE(p->minDepth.nominal.known()) << id;
+        EXPECT_TRUE(p->depthRepeatability.nominal.known()) << id;
+        EXPECT_TRUE(p->roughness.nominal.known()) << id;
+        EXPECT_FALSE(p->outputFormats.empty()) << id;
+        EXPECT_EQ(p->calibrationStatus, "uncharacterized") << id;
+        EXPECT_TRUE(p->device.empty() && p->material.empty()) << id;
     }
+    // Conventional resin printing is not two-photon writing, and says so.
+    const ProcessProfile* resin = findProcessProfile(list, "resin-printing");
+    EXPECT_GE(resin->minFeature.nominal.value, 50 * findProcessProfile(list, "two-photon")->minFeature.nominal.value);
+    EXPECT_NE(resin->limitations.front().find("distinct from two-photon"), std::string::npos);
+    EXPECT_EQ(findProcessProfile(list, "replication-casting")->type, "replication");
     EXPECT_EQ(findProcessProfile(list, "no-such-process"), nullptr);
 }
 
@@ -245,4 +259,79 @@ TEST(ProcessFeasibility, TheAsMadeReliefLosesWhatTheProcessCannotMake)
         const double expected = std::min(1e-6, 0.5e-6 * std::round(0.2 * static_cast<double>(i)));
         EXPECT_NEAR(made.relief.at(i, 0), expected, 1e-18) << i;
     }
+}
+
+// The checks of REQ-CHAT-20261206-027: the shallowest step, the edges' placement, the depth's
+// scatter and the heat beside a cut are judged when the profile states them, listed when it does
+// not; the material and the roughness when the caller states them; another material's
+// demonstrated values are set aside.
+TEST(ProcessFeasibility, TheSecondaryLimitsTheMaterialAndTheRoughnessAreJudged)
+{
+    const ReliefInspection in = inspectRelief(grating(20, 10, 1e-6, 0.6e-6));
+    const auto& list = genericProcessProfiles();
+    ProcessProfile litho = *findProcessProfile(list, "photolithography");
+    ProcessAssessment a = assessRelief(in, litho, list);
+    for (const char* id : {"min-depth", "repeatability", "positioning", "thermal"})
+        ASSERT_NE(check(a, id), nullptr) << id;
+    EXPECT_EQ(check(a, "positioning")->result, "pass");
+    EXPECT_NEAR(check(a, "positioning")->required, 2e-6, 1e-15);  // a fifth of 10 µm
+    EXPECT_TRUE(a.unstated.empty());
+
+    // A heat-affected zone wider than half the gap bridges it: not supported.
+    ProcessProfile hot = litho;
+    hot.id = "hot";
+    hot.heatAffected = ProcessLimit{{8e-6, "nominal", "test"}, {}};
+    a = assessRelief(in, hot, list);
+    EXPECT_EQ(check(a, "thermal")->result, "fail");
+    EXPECT_EQ(a.classification, "not-supported");
+
+    // A profile that states no positioning: listed, not judged, still feasible.
+    ProcessProfile quiet = litho;
+    quiet.positioning = ProcessLimit{};
+    a = assessRelief(in, quiet, list);
+    EXPECT_EQ(check(a, "positioning"), nullptr);
+    ASSERT_EQ(a.unstated.size(), 1u);
+    EXPECT_NE(a.unstated[0].find("Edge placement"), std::string::npos);
+    EXPECT_EQ(a.classification, "feasible");
+    EXPECT_EQ(a.toJson()["unstated"].size(), 1u);
+
+    // The material: known to the process, or to be characterized.
+    a = assessRelief(in, litho, list, -1.0, {"fused silica", 0.0});
+    EXPECT_EQ(check(a, "material")->result, "pass");
+    a = assessRelief(in, litho, list, -1.0, {"PMMA", 0.0});
+    EXPECT_EQ(check(a, "material")->result, "unknown");
+    EXPECT_EQ(a.classification, "insufficient-data");
+    EXPECT_NE(check(a, "material")->explanation.find("characterize it on PMMA"), std::string::npos);
+
+    // The roughness the optics tolerates against the process's.
+    a = assessRelief(in, litho, list, -1.0, {"", 1e-9});
+    EXPECT_EQ(check(a, "roughness")->result, "fail");
+    a = assessRelief(in, litho, list, -1.0, {"", 20e-9});
+    EXPECT_EQ(check(a, "roughness")->result, "pass");
+
+    // A profile characterized on PMMA lends nothing to polycarbonate.
+    ProcessProfile bench = characterized();
+    bench.material = "PMMA";
+    bench.materials.push_back("PMMA");
+    bench.materials.push_back("polycarbonate");
+    const ReliefInspection coarse = inspectRelief(grating(14, 7, 5e-6, 10e-6, 140, 8));
+    a = assessRelief(coarse, bench, list, -1.0, {"PMMA", 0.0});
+    EXPECT_EQ(check(a, "depth")->basis, "demonstrated");
+    a = assessRelief(coarse, bench, list, -1.0, {"polycarbonate", 0.0});
+    EXPECT_EQ(check(a, "depth")->basis, "nominal");
+    EXPECT_EQ(check(a, "feature")->result, "pass");  // the 40 µm demonstrated on PMMA no longer applies
+    bool said = false;
+    for (const std::string& r : a.reasons)
+        said = said || r.find("measured on PMMA, not on polycarbonate") != std::string::npos;
+    EXPECT_TRUE(said);
+
+    // The new fields round-trip.
+    bench.calibrationStatus = "characterized";
+    bench.measuredPerformance = nlohmann::json::array({{{"quantity", "minFeature"}, {"value", 40e-6}}});
+    auto back = processProfileFromJson(bench.toJson());
+    ASSERT_TRUE(back) << back.message();
+    EXPECT_EQ(back.value().toJson(), bench.toJson());
+    nlohmann::json bad = bench.toJson();
+    bad["calibrationStatus"] = "probably";
+    EXPECT_FALSE(processProfileFromJson(bad));
 }

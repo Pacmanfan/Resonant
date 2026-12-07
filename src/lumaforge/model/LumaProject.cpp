@@ -2,6 +2,7 @@
 
 #include "ChoiceCatalog.h"
 #include "DiffractiveDesign.h"
+#include "FabricationEngineering.h"
 #include "HybridBench.h"
 #include "LumaVersion.h"
 #include "TargetProcessing.h"
@@ -250,6 +251,8 @@ json LumaProject::designSnapshot() const
         snapshot["kind"] = kind;
         snapshot["diffractive"] = diffractive;
     }
+    if (!fabricationEngineering.empty())
+        snapshot["fabricationEngineering"] = fabricationEngineering;
     return snapshot;
 }
 
@@ -277,6 +280,10 @@ Status LumaProject::restoreSnapshot(const json& snapshot)
         kind = snapshot["kind"].get<std::string>();
     if (snapshot.contains("diffractive") && snapshot["diffractive"].is_object())
         diffractive = snapshot["diffractive"];
+    if (snapshot.contains("fabricationEngineering") && snapshot["fabricationEngineering"].is_object())
+        fabricationEngineering = snapshot["fabricationEngineering"];
+    else
+        fabricationEngineering = json::object();
     return Status::success();
 }
 
@@ -320,6 +327,7 @@ json toDocument(const LumaProject& project)
             {"diffractive", project.diffractive},
             {"experiments", project.experiments},
             {"calibrations", project.calibrations},
+            {"fabricationEngineering", project.fabricationEngineering},
             {"revisions", revisions},
             {"files", files},
             {"extensions", project.extensions}};
@@ -381,6 +389,8 @@ Result<LumaProject> fromDocument(const json& document, const std::map<std::strin
     LF_TRY(readObject(document, "document", "diffractive", p.diffractive));
     LF_TRY(readObject(document, "document", "experiments", p.experiments, true));
     LF_TRY(readObject(document, "document", "calibrations", p.calibrations, true));
+    LF_TRY(readObject(document, "document", "fabricationEngineering", p.fabricationEngineering));
+    LF_TRY(validateFabricationEngineering(p.fabricationEngineering, p.calibrations));
     // The design of the project's kind: a hybrid assembly (HybridBench.h) or a diffractive design.
     if (!p.diffractive.empty() && p.kind == "hybrid") {
         if (auto a = HybridAssembly::fromJson(p.diffractive); !a)

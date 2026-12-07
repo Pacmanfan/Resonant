@@ -8,9 +8,8 @@
 //   diffractive.simulate    a design calculated: orders or focus, figure of merit, views
 //   diffractive.relief      the design's relief inspected; with directory, exported (PNG height
 //                           map and sidecar, CSV, level masks, meshes)
-//   fabrication.processes   the process profiles (the generic family templates)
-//   fabrication.feasibility a design's relief assessed against a process, the as-made relief
-//                           simulated against the ideal
+//   (fabrication.processes and fabrication.feasibility moved to FabricationOperations.h with
+//   the fabrication engineering, REQ-CHAT-20261206-027)
 //   playground.presets      the Playground's beginner presets
 //   playground.compute      the Playground's bench computed (wave, geometric or hybrid optics;
 //                           coherent or partially coherent light)

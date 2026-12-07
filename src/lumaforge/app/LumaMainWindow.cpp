@@ -5,6 +5,7 @@
 #include "CapabilityMatrix.h"
 #include "DesignWorkspace.h"
 #include "DiffractiveWorkspace.h"
+#include "FabricationWorkspace.h"
 #include "HybridWorkspace.h"
 #include "DocumentationWindow.h"
 #include "ExampleGallery.h"
@@ -95,6 +96,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionNewHologram, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hologram")); });
     connect(ui_->actionNewHybrid, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hybrid")); });
     connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
+    connect(ui_->actionFabrication, &QAction::triggered, this, &LumaMainWindow::showFabrication);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
         if (!path.isEmpty())
@@ -173,6 +175,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(diffractive_, &DiffractiveWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
     connect(diffractive_, &DiffractiveWorkspace::saveRequested, this, [this] { save(); });
     connect(diffractive_, &DiffractiveWorkspace::playgroundRequested, this, &LumaMainWindow::showPlayground);
+    connect(diffractive_, &DiffractiveWorkspace::fabricationRequested, this, &LumaMainWindow::showFabrication);
     connect(home_, &HomeScreen::recentRequested, this, [this](const QString& path) { openProject(path); });
     connect(home_, &HomeScreen::clearRecentRequested, this, [this] {
         clearRecentProjects();
@@ -358,6 +361,7 @@ void LumaMainWindow::applyPreferences(const LumaPreferences& preferences)
     const QString examples = examplesDirectory(QString::fromStdString(preferences.examplesFolder));
     controller_->service().setExamplesRoot(examples.toStdString());
     controller_->service().setDemosRoot(demosDirectory().toStdString());
+    controller_->service().setFabricationLibraryDirectory(fabricationLibraryDirectory().toStdString());
     gallery_->setLibrary(examples);
     workspace_->setUnits(QString::fromStdString(preferences.units));
     workspace_->setAdvancedMode(preferences.advancedMode);
@@ -536,6 +540,25 @@ void LumaMainWindow::showPlayground()
 PlaygroundWindow* LumaMainWindow::playground() const
 {
     return playground_;
+}
+
+void LumaMainWindow::showFabrication()
+{
+    if (!fabrication_) {
+        fabrication_ = new FabricationWorkspace(controller_, this);
+        fabrication_->setAttribute(Qt::WA_DeleteOnClose);
+        fabrication_->resize(1280, 900);
+    } else {
+        fabrication_->refresh();
+    }
+    fabrication_->show();
+    fabrication_->raise();
+    fabrication_->activateWindow();
+}
+
+FabricationWorkspace* LumaMainWindow::fabricationWorkspace() const
+{
+    return fabrication_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

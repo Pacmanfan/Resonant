@@ -183,6 +183,7 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
     connect(ui_->homeButton, &QPushButton::clicked, this, &DiffractiveWorkspace::homeRequested);
     connect(ui_->saveButton, &QPushButton::clicked, this, &DiffractiveWorkspace::saveRequested);
     connect(ui_->playgroundButton, &QPushButton::clicked, this, &DiffractiveWorkspace::playgroundRequested);
+    connect(ui_->fabricationButton, &QPushButton::clicked, this, &DiffractiveWorkspace::fabricationRequested);
     connect(ui_->stepList, &QListWidget::currentRowChanged, this, [this](int row) {
         if (row >= 0 && row < StepCount && row != ui_->stepStack->currentIndex())
             showStep(row);

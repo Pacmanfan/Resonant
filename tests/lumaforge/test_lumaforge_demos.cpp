@@ -5,6 +5,7 @@
 #include "DemoStudio.h"
 #include "LumaForgeService.h"
 #include "WaveOperations.h"
+#include "fabrication/ProcessFeasibility.h"
 
 #include <gtest/gtest.h>
 
@@ -239,7 +240,7 @@ TEST(LumaDemoStudio, SculptedLightMakesTheRequestedShapes)
         EXPECT_NEAR(error->minimum, -error->maximum, 1e-12);
         if (p.value("levels", 0) >= 2)
             EXPECT_LE(run.values.value("efficiency", 1.0), run.values.value("continuousEfficiency", 0.0) + 0.02);
-        EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+        EXPECT_EQ(run.fabrication.size(), resonant::fabrication::genericProcessProfiles().size()) << run.feasibility;
     }
     const DemoInfo* h = findDemo(catalogue(), "H");
     ASSERT_NE(h, nullptr);
@@ -262,7 +263,7 @@ TEST(LumaDemoStudio, HiddenMessageShowsItsMessageOnlyUnderItsConditions)
         for (const char* id : {"target", "phase", "relief", "output", "alternate-wavelength", "alternate-angle", "error", "energy",
                                "sensitivity-wavelength", "sensitivity-distance", "sensitivity-depth"})
             EXPECT_NE(view(run, id), nullptr) << id;
-        EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+        EXPECT_EQ(run.fabrication.size(), resonant::fabrication::genericProcessProfiles().size()) << run.feasibility;
         EXPECT_FALSE(run.model.empty());
     }
     const DemoInfo* d = findDemo(catalogue(), "D");
@@ -297,7 +298,7 @@ TEST(LumaDemoStudio, HolographicPortraitIsReconstructedFromItsPhase)
     for (std::size_t k = 0; k < target->values.size(); ++k)
         differs = std::max(differs, std::abs(target->values[k] - output->values[k]));
     EXPECT_GT(differs, 0.1);
-    EXPECT_EQ(run.fabrication.size(), 8u) << run.feasibility;
+    EXPECT_EQ(run.fabrication.size(), resonant::fabrication::genericProcessProfiles().size()) << run.feasibility;
     // Its own picture, from a file, in a lens's focal plane.
     const fs::path moon = fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge" / "sources" / "moon.png";
     const DemoRun own = runOrFail("holographic-portrait", {{"picture", "file"}, {"file", moon.string()}, {"plane", "lens"}, {"distance", 300.0}});

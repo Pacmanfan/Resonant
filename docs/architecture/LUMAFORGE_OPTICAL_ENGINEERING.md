@@ -564,6 +564,60 @@ hatches as SVG/DXF-like polylines. There is no execute function. A future driver
 
   Synthetic test measurements are labelled synthetic.
 
+### 6.7 As built (phase 6, REQ-CHAT-20261206-027)
+
+The shared libraries (Qt-free; `src/core/fabrication` includes no physics domain):
+- **`fabrication/DeviceProfile`**: device profiles as above, each parameter a value and a
+  maximum with its basis and source; `reviseDevice` makes the next version with the previous
+  one in the history (an unchanged profile makes none); `effectiveProcess` replaces the
+  device-determined limits of a process (the spot → smallest feature and gap, positioning,
+  working area) by the device's own values, **unknown** when it states none, with a statement
+  each. Templates: the 20 W 1064 nm fiber laser (wavelength and maximum power stated, nothing
+  else) and empty UV-laser, photolithography and two-photon profiles.
+- **`fabrication/ProcessFeasibility`** extended: the ten family templates (resin printing and
+  replication casting added); minimum depth, positioning, depth repeatability, roughness, the
+  heat-affected zone, type, output formats, calibration status and the device and material it
+  was characterized on. The secondary checks (minimum depth; repeatability against a tenth of
+  the depth; positioning against a fifth of the narrowest feature; the heat-affected zone against
+  half the narrowest gap; roughness against what the caller tolerates; the material) are judged
+  only where the profile states them and listed in `unstated` otherwise, so an incomplete custom
+  profile is not made insufficient by limits nobody asked about.
+- **`optics/MaterialProfile`**: a catalogue reference or an own dispersion (never both), the
+  physical values, the processes and roles it suits, its cure shrinkage; `materialForDevice`
+  sets aside the values measured on another device. A constant medium at the wavelength serves
+  an own dispersion (an `OpticalMedium` from a dispersion model is a need of the engine, §10.2).
+- **`fabrication/Replication`**: as §6.2 without hybrid geometry; the copy is a relief on a
+  scaled grid; `precompensate` scales the part by the inverse shrinkage. Undercuts cannot exist
+  in a height map and are stated so.
+- **`fabrication/FabricationJob`**: subtractive, additive or lithographic layers; the raster
+  hatch aligned with the relief's cells (alternating direction per layer); the preflight with
+  pass, fail, unknown, warning and info; exports `lumaforge-job-json`, `svg-hatch`,
+  `png-layers`, `png-height-map`, `csv-height-grid`, `stl`, `3mf`, each with the job's JSON.
+  There is no execute function.
+- **`fabrication/ProcessCalibration`**: six artifacts (line-width, gap and depth-per-pass
+  ladders, a level staircase, a period ladder, a slope wedge) sized for the process and device;
+  calibration profiles of one device, process and material with revisions; `applyCalibration`
+  sets the demonstrated values from the measurements combined conservatively and refuses another
+  device, process or material. Image import and the deviation analysis are phase 7.
+
+LumaForge's model consumes them and adds no physics of its own:
+- `FabricationEngineering`: the library assembled from the built-ins, the user's library
+  folder and the project's copies (later replaces earlier by id, each with its origin); a
+  process resolved on a device with its calibration; the replication route (the master made by
+  the process, copied, its heights simulated on the master's grid by the design's own forward
+  model); the fabrication-aware variants (fewer levels; a larger period for a grating or a
+  splitter; each simulated as designed and as made, never substituted); jobs for the design or
+  an artifact; calibration records.
+- `FabricationOperations`: the `fabrication.*`, `replication.*`, `jobs.*` and `calibration.*`
+  operations on a `FabricationContext` (the project's design, section and calibrations, the user
+  folder), returning the project's new section when it changes; the service applies it.
+- The project's `fabricationEngineering` section and `calibrations` (§7.1).
+- `FabricationWorkspace` (app): the window, its heavy calculations in the background on a copy
+  of the context through the same operations.
+
+Fabrication-aware design does not re-run the inverse design with the process's constraints: an
+inverse-designed element's variants with larger cells are designed again by the user.
+
 ## 7. The application
 
 ### 7.1 Project schema 2 (RES-LUMA-036)
@@ -579,6 +633,12 @@ hatches as SVG/DXF-like polylines. There is no execute function. A future driver
 The migration from 1 to 2 adds `kind: "freeform"`, keeps the version-1 fields where they are,
 and adds empty sections. It is tested on every shipped example and on a stored version-1
 project.
+
+*As built (phase 6, REQ-CHAT-20261206-027):* the fabrication choice and the project's copies of
+profiles are one section, `fabricationEngineering {devices, processes, materials, chains,
+selection}`, beside `calibrations` (full calibration records, not references, so a project
+reruns its assessment elsewhere). The version-1 `fabrication` section (the mold workflow) is
+unchanged. Both are optional, so no schema version is added (`docs/lumaforge/PROJECT_FORMAT.md`).
 
 ### 7.2 Creation choices, workflow and windows (RES-LUMA-026)
 
@@ -846,6 +906,29 @@ A phase that cannot complete something says precisely what and why, in its work 
       1.2 m on 64 cells was designed and reconstructed with a correlation of −0.16.
     - The independent validation tries 9 samples a pixel after 3, 5 and 7: light near the
       cells' own Nyquist frequency leaves a sidelobe of about sinc²(U/2) at the grid's.
+- **Phase 6 (REQ-CHAT-20261206-027).** As §6.7.
+  - In the shared libraries: `fabrication/DeviceProfile`, `Replication`, `FabricationJob`,
+    `ProcessCalibration`, `optics/MaterialProfile`; `ProcessFeasibility` extended.
+  - In LumaForge: `model/FabricationEngineering`, `model/FabricationOperations` (the
+    fabrication operations moved there from `DiffractiveOperations`), the project's
+    `fabricationEngineering` section and `calibrations`, the Fabrication Engineering window
+    (Design menu and the designer's step 6), `docs/lumaforge/FABRICATION_ENGINEERING.md`.
+  - Decisions recorded in WORK-000308:
+    - A device's undeclared parameters are unknown, and the process limits it decides (spot,
+      positioning, working area) become unknown with it rather than the family's: the 20 W
+      fiber laser's smallest feature is unknown until stated or measured.
+    - Secondary limits are judged only where stated (otherwise listed), so the classification
+      of a profile is not lowered by limits it never claimed.
+    - A calibration applies only to its device, process and material; another material's is
+      named and set aside.
+    - The replica's heights are simulated on the master's grid and its lateral scale is reported
+      as the angles it changes: a thin element's scalar efficiencies do not depend on its scale.
+    - Variants never replace the design; the recommended one is the best figure as made among
+      those the process makes.
+    - Masks (amplitude structures, complex and amplitude holograms) remain unjudged: the
+      refusal now states that LumaForge judges reliefs only, without promising a phase.
+    - The library is layered built-in < user folder < project, a later profile replacing an
+      earlier one by id; unreadable user files are reported, never used.
 
 ## 10. Left for later, and risks
 

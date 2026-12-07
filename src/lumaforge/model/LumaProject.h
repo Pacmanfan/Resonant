@@ -112,6 +112,11 @@ struct LumaProject {
     nlohmann::json diffractive = nlohmann::json::object();
     nlohmann::json experiments = nlohmann::json::array();
     nlohmann::json calibrations = nlohmann::json::array();
+    // The fabrication engineering (REQ-CHAT-20261206-027, FabricationEngineering.h): the chosen
+    // process, device, material, replication chain and job settings, and the project's own copies
+    // of device, process, material and chain profiles (`calibrations` holds its calibration
+    // profiles). Optional in the document: empty when nothing was chosen.
+    nlohmann::json fabricationEngineering = nlohmann::json::object();
     TargetSettings target;
     LightSettings light;
     ProjectionSettings projection;

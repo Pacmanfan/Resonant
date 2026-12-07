@@ -32,6 +32,7 @@ class DemoStudioWindow;
 class DiffractiveWorkspace;
 class HybridWorkspace;
 class PlaygroundWindow;
+class FabricationWorkspace;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
@@ -81,6 +82,10 @@ public:
     // workspace): REQ-CHAT-20261206-023.
     void showPlayground();
     PlaygroundWindow* playground() const;
+    // Fabrication Engineering (Design > Fabrication Engineering, the diffractive designer's step
+    // 6): devices, materials, feasibility, replication, jobs and calibration (REQ-CHAT-20261206-027).
+    void showFabrication();
+    FabricationWorkspace* fabricationWorkspace() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -115,6 +120,7 @@ private:
     QPointer<ExperimentWorkspace> experiments_;
     QPointer<DemoStudioWindow> demoStudio_;
     QPointer<PlaygroundWindow> playground_;
+    QPointer<FabricationWorkspace> fabrication_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

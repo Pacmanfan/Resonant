@@ -62,6 +62,10 @@ public:
     // tree). Empty when there is none.
     void setDemosRoot(std::filesystem::path root);
     std::filesystem::path demosRoot() const;
+    // The user's fabrication library folder (devices/, processes/, materials/, chains/,
+    // calibrations/; REQ-CHAT-20261206-027): read with the built-in profiles; empty: none.
+    void setFabricationLibraryDirectory(std::filesystem::path directory) { fabricationLibrary_ = std::move(directory); }
+    const std::filesystem::path& fabricationLibraryDirectory() const { return fabricationLibrary_; }
     // What the last open or example open noted (migrations applied, files ignored).
     const std::vector<std::string>& loadNotes() const { return loadNotes_; }
 
@@ -99,6 +103,7 @@ private:
     LumaPreferences preferences_;
     std::filesystem::path examplesRoot_;
     std::filesystem::path demosRoot_;
+    std::filesystem::path fabricationLibrary_;
     std::vector<std::string> loadNotes_;
 };
 

@@ -55,6 +55,7 @@
     <addaction name="separator"/>
     <addaction name="actionScene"/>
     <addaction name="actionExperiments"/>
+    <addaction name="actionFabrication"/>
    </widget>
    <widget class="QMenu" name="helpMenu">
     <property name="title"><string>&amp;Help</string></property>
@@ -80,6 +81,7 @@
   <action name="actionNewHologram"><property name="text"><string>New Computer-Generated &amp;Hologram</string></property><property name="toolTip"><string>Design a hologram whose light draws a picture or a message</string></property></action>
   <action name="actionNewHybrid"><property name="text"><string>New H&amp;ybrid Optical Assembly</string></property><property name="toolTip"><string>Lenses and a diffractive plate on one axis, rays and waves coupled</string></property></action>
   <action name="actionNewDiffractive"><property name="text"><string>New &amp;Diffractive Surface</string></property><property name="shortcut"><string>Ctrl+Shift+N</string></property><property name="toolTip"><string>Design a diffractive surface: gratings, beam splitters and flat lenses</string></property></action>
+  <action name="actionFabrication"><property name="text"><string>&amp;Fabrication Engineering...</string></property><property name="toolTip"><string>Devices, materials, feasibility, replication, jobs and calibration: what a machine can make of the design</string></property></action>
   <action name="actionPlayground"><property name="text"><string>Optical &amp;Playground...</string></property><property name="toolTip"><string>Change a structure and the light, and see what the optical engine computes</string></property></action>
   <action name="actionNew"><property name="text"><string>&amp;New Design</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>&amp;Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>

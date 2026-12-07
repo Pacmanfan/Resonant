@@ -88,6 +88,19 @@ samples; the mold or master is built around it. Each solid is checked as geometr
 manifold, consistently oriented, no self-intersections) and its optical faces are traced against
 the design between the samples ([Making the physical object](FABRICATION.md)).
 
+**Fabrication engineering.** A diffractive relief is judged against the limits of a process as
+a device runs it, each limit nominal, demonstrated or unknown, never filled with another
+machine's value. The relief as made is the design's relief with the process's limits applied
+geometrically (narrow steps closed, a continuous relief averaged over the smallest feature and
+rounded to the depth step, walls no steeper than the process cuts, the depth clipped) and is
+propagated by the same wave optics as the design. A replica is the made relief inverted at each
+mold, shrunk uniformly across and in depth, averaged over the material's corner radius and
+cleared of detail below its smallest feature; its heights are propagated on the master's grid,
+and its lateral scale is stated as the angles it changes (the grating equation with the period
+scaled), since a thin element's efficiencies in scalar optics do not depend on its scale. A
+calibration's measurements are combined conservatively (the largest of a smallest feature, the
+smallest of a deepest relief) ([Fabrication engineering](FABRICATION_ENGINEERING.md)).
+
 ## Established physics, approximations, assumptions and what is not implemented
 
 ### Established physics
@@ -147,6 +160,10 @@ What a design takes as given and what a real object may not satisfy:
   the light towards a viewer (its brightness as seen) is not modelled.
 - A valid mesh is not an optically adequate surface: the printer's resolution, layer lines, the
   finish and the casting's shrinkage decide the real surface, and LumaForge does not model them.
+- A diffractive relief as made models the process's stated limits, not its physics: ablation,
+  exposure, development and curing are not simulated, and roughness and the heat-affected zone
+  are checked against stated limits without changing the simulated relief. A replica's shrinkage
+  is uniform; flow, bubbles and release layers are not modelled.
 
 ### Not implemented (future capabilities)
 

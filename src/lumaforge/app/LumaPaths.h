@@ -17,5 +17,9 @@ QString documentationDirectory();
 QString demosDirectory();
 // The folder new projects are saved to by default (the preferences' folder, else Documents/LumaForge).
 QString defaultProjectDirectory(const QString& preferred = {});
+// The user's fabrication library (REQ-CHAT-20261206-027): LUMAFORGE_FABRICATION_DIR, else the
+// application's data folder's "fabrication" (devices/, processes/, materials/, chains/,
+// calibrations/). It need not exist until a profile is saved to it.
+QString fabricationLibraryDirectory();
 
 }  // namespace lumaforge

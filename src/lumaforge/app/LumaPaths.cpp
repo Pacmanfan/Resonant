@@ -62,4 +62,13 @@ QString defaultProjectDirectory(const QString& preferred)
     return QDir(documents.isEmpty() ? QDir::homePath() : documents).filePath(QStringLiteral("LumaForge"));
 }
 
+QString fabricationLibraryDirectory()
+{
+    const QString overridden = qEnvironmentVariable("LUMAFORGE_FABRICATION_DIR");
+    if (!overridden.isEmpty())
+        return overridden;
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    return data.isEmpty() ? QString() : QDir(data).filePath(QStringLiteral("fabrication"));
+}
+
 }  // namespace lumaforge

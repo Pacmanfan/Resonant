@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FabricationWorkspace</class>
+ <widget class="QWidget" name="FabricationWorkspace">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>900</height></rect></property>
+  <property name="windowTitle"><string>Fabrication Engineering</string></property>
+  <layout class="QVBoxLayout" name="mainLayout" stretch="0,0,1,0">
+   <item><widget class="QLabel" name="introLabel"><property name="text"><string>What a machine can make of this design, before it is made. Every limit says where it comes from: the family's nominal values, the device's own statement, or a calibration measured on this machine and material. LumaForge prepares, checks and exports jobs; it never runs a machine.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item>
+    <widget class="QGroupBox" name="selectionGroup">
+     <property name="title"><string>Process, device and material</string></property>
+     <layout class="QGridLayout" name="selectionLayout">
+      <item row="0" column="0"><widget class="QLabel" name="processLabel"><property name="text"><string>&amp;Process</string></property><property name="buddy"><cstring>processCombo</cstring></property></widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="processCombo"><property name="toolTip"><string>The fabrication process family (a profile of the library)</string></property><property name="accessibleName"><string>Process</string></property></widget></item>
+      <item row="0" column="2"><widget class="QLabel" name="deviceLabel"><property name="text"><string>&amp;Device</string></property><property name="buddy"><cstring>deviceCombo</cstring></property></widget></item>
+      <item row="0" column="3"><widget class="QComboBox" name="deviceCombo"><property name="toolTip"><string>The machine that runs the process: its own limits replace the family's, unknown where it states none</string></property><property name="accessibleName"><string>Device</string></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="materialLabel"><property name="text"><string>&amp;Material</string></property><property name="buddy"><cstring>materialCombo</cstring></property></widget></item>
+      <item row="1" column="1"><widget class="QComboBox" name="materialCombo"><property name="toolTip"><string>The part's material: a calibration applies only to the material it was measured on</string></property><property name="accessibleName"><string>Material</string></property></widget></item>
+      <item row="1" column="2"><widget class="QLabel" name="chainLabel"><property name="text"><string>&amp;Replication</string></property><property name="buddy"><cstring>chainCombo</cstring></property></widget></item>
+      <item row="1" column="3"><widget class="QComboBox" name="chainCombo"><property name="toolTip"><string>How copies are made from the part: a master and molds, or a negative mold cast directly</string></property><property name="accessibleName"><string>Replication chain</string></property></widget></item>
+      <item row="2" column="0" colspan="4"><widget class="QLabel" name="resolvedLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="deviceTab">
+      <attribute name="title"><string>Device</string></attribute>
+      <layout class="QVBoxLayout" name="deviceLayout">
+       <item><widget class="QLabel" name="deviceSummaryLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QLabel" name="parametersHint"><property name="text"><string>Its parameters, as stated or measured. Edit a setting (in the unit shown) to state your machine's value from its documentation; save it as a new version of the profile. Nothing is ever assumed.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="parametersTable">
+         <property name="accessibleName"><string>Device parameters</string></property>
+         <property name="columnCount"><number>5</number></property>
+         <column><property name="text"><string>Parameter</string></property></column>
+         <column><property name="text"><string>Setting</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+         <column><property name="text"><string>Source</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="deviceSaveRow">
+         <item><widget class="QLineEdit" name="changeEdit"><property name="placeholderText"><string>What changed (kept with the new version)</string></property><property name="accessibleName"><string>What changed</string></property></widget></item>
+         <item><widget class="QPushButton" name="saveDeviceButton"><property name="text"><string>Save as a &amp;new version</string></property><property name="toolTip"><string>Keep the edited device in this project as its next version (the earlier versions are kept)</string></property></widget></item>
+         <item><widget class="QPushButton" name="saveUserDeviceButton"><property name="text"><string>Save to my &amp;library</string></property><property name="toolTip"><string>Write the device profile to your fabrication library folder, for every project</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="limitsHeading"><property name="text"><string>The process as this device runs it</string></property></widget></item>
+       <item><widget class="QLabel" name="statementsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="limitsTable">
+         <property name="accessibleName"><string>Effective process limits</string></property>
+         <property name="columnCount"><number>4</number></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Limit</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+         <column><property name="text"><string>Source</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="feasibilityTab">
+      <attribute name="title"><string>Feasibility</string></attribute>
+      <layout class="QVBoxLayout" name="feasibilityLayout">
+       <item>
+        <layout class="QHBoxLayout" name="feasibilityRow">
+         <item><widget class="QLabel" name="roughnessLabel"><property name="text"><string>Roughness the optics tolerates</string></property><property name="buddy"><cstring>roughnessSpin</cstring></property></widget></item>
+         <item><widget class="QDoubleSpinBox" name="roughnessSpin"><property name="suffix"><string> nm Ra</string></property><property name="decimals"><number>1</number></property><property name="maximum"><double>10000.0</double></property><property name="specialValueText"><string>not judged</string></property><property name="accessibleName"><string>Tolerated roughness</string></property></widget></item>
+         <item><spacer name="feasibilitySpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="assessButton"><property name="text"><string>&amp;Assess</string></property><property name="toolTip"><string>Judge the design's relief against the process as this device runs it, and simulate it as made</string></property></widget></item>
+         <item><widget class="QPushButton" name="optimizeButton"><property name="text"><string>&amp;Optimize for this process</string></property><property name="toolTip"><string>Variants the process makes better (fewer levels, a larger period), each simulated as designed and as made</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="classificationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+       <item><widget class="QLabel" name="resolutionsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QSplitter" name="feasibilitySplitter">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <widget class="QWidget" name="checksPane">
+          <layout class="QVBoxLayout" name="checksLayout">
+           <item>
+            <widget class="QTableWidget" name="checksTable">
+             <property name="accessibleName"><string>Feasibility checks</string></property>
+             <property name="columnCount"><number>5</number></property>
+             <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             <column><property name="text"><string>Check</string></property></column>
+             <column><property name="text"><string>Needs</string></property></column>
+             <column><property name="text"><string>Limit</string></property></column>
+             <column><property name="text"><string>Basis</string></property></column>
+             <column><property name="text"><string>Result</string></property></column>
+            </widget>
+           </item>
+           <item><widget class="QPlainTextEdit" name="reasonsText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property><property name="accessibleName"><string>Reasons and what the process changes</string></property></widget></item>
+           <item>
+            <widget class="QTableWidget" name="variantsTable">
+             <property name="accessibleName"><string>Fabrication-aware variants</string></property>
+             <property name="columnCount"><number>5</number></property>
+             <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             <column><property name="text"><string>Variant</string></property></column>
+             <column><property name="text"><string>Trade-off</string></property></column>
+             <column><property name="text"><string>As designed</string></property></column>
+             <column><property name="text"><string>As made</string></property></column>
+             <column><property name="text"><string>Classification</string></property></column>
+            </widget>
+           </item>
+           <item><widget class="QLabel" name="recommendedLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="reliefViews">
+          <layout class="QVBoxLayout" name="reliefViewsLayout"/>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="replicationTab">
+      <attribute name="title"><string>Replication</string></attribute>
+      <layout class="QVBoxLayout" name="replicationLayout">
+       <item>
+        <layout class="QHBoxLayout" name="replicationRow">
+         <item><widget class="QCheckBox" name="precompensateCheck"><property name="text"><string>&amp;Precompensate the part for the chain's shrinkage</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><spacer name="replicationSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="replicateButton"><property name="text"><string>Assess &amp;replication</string></property><property name="toolTip"><string>Make the master with the process, copy it through the chain, and simulate the copy against the design</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="replicationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+       <item>
+        <widget class="QSplitter" name="replicationSplitter">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <widget class="QWidget" name="replicationPane">
+          <layout class="QVBoxLayout" name="replicationPaneLayout">
+           <item>
+            <widget class="QTableWidget" name="stagesTable">
+             <property name="accessibleName"><string>Replication stages</string></property>
+             <property name="columnCount"><number>2</number></property>
+             <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             <column><property name="text"><string>Stage</string></property></column>
+             <column><property name="text"><string>What it changes</string></property></column>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="warningsTable">
+             <property name="accessibleName"><string>Replication warnings</string></property>
+             <property name="columnCount"><number>3</number></property>
+             <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             <column><property name="text"><string>Warning</string></property></column>
+             <column><property name="text"><string>Where</string></property></column>
+             <column><property name="text"><string>Places</string></property></column>
+            </widget>
+           </item>
+           <item><widget class="QPlainTextEdit" name="replicationText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>140</height></size></property><property name="accessibleName"><string>What the replication does to the optics</string></property></widget></item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="copyViews">
+          <layout class="QVBoxLayout" name="copyViewsLayout"/>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="jobTab">
+      <attribute name="title"><string>Job</string></attribute>
+      <layout class="QVBoxLayout" name="jobLayout">
+       <item><widget class="QLabel" name="neverLabel"><property name="text"><string>Jobs are prepared, previewed, checked and exported for review. LumaForge never sends a job to a machine: running one needs a validated device integration with its interlocks, enclosure and emergency stop. Never operate a laser open-beam.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <layout class="QGridLayout" name="jobGrid">
+         <item row="0" column="0"><widget class="QLabel" name="jobSourceLabel"><property name="text"><string>Ma&amp;ke</string></property><property name="buddy"><cstring>jobSourceCombo</cstring></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="jobSourceCombo"><property name="accessibleName"><string>What the job makes</string></property></widget></item>
+         <item row="0" column="2"><widget class="QLabel" name="formatLabel"><property name="text"><string>&amp;Format</string></property><property name="buddy"><cstring>formatCombo</cstring></property></widget></item>
+         <item row="0" column="3"><widget class="QComboBox" name="formatCombo"><property name="accessibleName"><string>Job format</string></property></widget></item>
+         <item row="1" column="0"><widget class="QLabel" name="hatchLabel"><property name="text"><string>&amp;Hatch spacing</string></property><property name="buddy"><cstring>hatchSpin</cstring></property></widget></item>
+         <item row="1" column="1"><widget class="QDoubleSpinBox" name="hatchSpin"><property name="suffix"><string> µm</string></property><property name="decimals"><number>2</number></property><property name="maximum"><double>10000.0</double></property><property name="specialValueText"><string>the spot (or the sampling)</string></property><property name="accessibleName"><string>Hatch spacing</string></property></widget></item>
+         <item row="1" column="2"><widget class="QLabel" name="depthPassLabel"><property name="text"><string>&amp;Depth per pass</string></property><property name="buddy"><cstring>depthPassSpin</cstring></property></widget></item>
+         <item row="1" column="3"><widget class="QDoubleSpinBox" name="depthPassSpin"><property name="suffix"><string> µm</string></property><property name="decimals"><number>3</number></property><property name="maximum"><double>10000.0</double></property><property name="specialValueText"><string>the calibration's (or unknown)</string></property><property name="accessibleName"><string>Depth per pass</string></property></widget></item>
+         <item row="2" column="0"><widget class="QLabel" name="levelsLabel"><property name="text"><string>&amp;Levels of a continuous relief</string></property><property name="buddy"><cstring>levelsSpin</cstring></property></widget></item>
+         <item row="2" column="1"><widget class="QSpinBox" name="levelsSpin"><property name="minimum"><number>2</number></property><property name="maximum"><number>256</number></property><property name="value"><number>8</number></property><property name="accessibleName"><string>Levels of a continuous relief</string></property></widget></item>
+         <item row="2" column="2" colspan="2"><widget class="QCheckBox" name="alternateCheck"><property name="text"><string>&amp;Cross-hatch: each layer's lines across the previous</string></property><property name="checked"><bool>true</bool></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="jobButtons">
+         <item><widget class="QLabel" name="readyLabel"><property name="text"><string notr="true"/></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+         <item><spacer name="jobSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="prepareButton"><property name="text"><string>&amp;Prepare job</string></property><property name="toolTip"><string>Layers, passes, hatch and time for the device, and the preflight</string></property></widget></item>
+         <item><widget class="QPushButton" name="exportJobButton"><property name="text"><string>&amp;Export job...</string></property><property name="toolTip"><string>Write the job and its files to a folder, for review (never executed)</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="previewLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QSplitter" name="jobSplitter">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <widget class="QSplitter" name="jobTables">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <widget class="QTableWidget" name="layersTable">
+          <property name="accessibleName"><string>Job layers</string></property>
+          <property name="columnCount"><number>7</number></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <column><property name="text"><string>Layer</string></property></column>
+          <column><property name="text"><string>Level</string></property></column>
+          <column><property name="text"><string>Thickness</string></property></column>
+          <column><property name="text"><string>Passes</string></property></column>
+          <column><property name="text"><string>Area</string></property></column>
+          <column><property name="text"><string>Lines</string></property></column>
+          <column><property name="text"><string>Length</string></property></column>
+         </widget>
+         <widget class="QTableWidget" name="preflightTable">
+          <property name="accessibleName"><string>Preflight</string></property>
+          <property name="columnCount"><number>3</number></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <column><property name="text"><string>Check</string></property></column>
+          <column><property name="text"><string>Result</string></property></column>
+          <column><property name="text"><string>Explanation</string></property></column>
+         </widget>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="calibrationTab">
+      <attribute name="title"><string>Calibration</string></attribute>
+      <layout class="QVBoxLayout" name="calibrationLayout">
+       <item><widget class="QLabel" name="calibrationIntro"><property name="text"><string>A process is characterized only by evidence: make these test structures on this device and material (choose one under Job › Make), measure them, and record what you measured. Each record is a new revision; the earlier ones are kept. Reading measurements from images and comparing them with predictions arrives with the experimental phase.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="artifactsTable">
+         <property name="accessibleName"><string>Calibration artifacts</string></property>
+         <property name="columnCount"><number>4</number></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Artifact</string></property></column>
+         <column><property name="text"><string>Measures</string></property></column>
+         <column><property name="text"><string>Steps</string></property></column>
+         <column><property name="text"><string>What it shows</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="measureGroup">
+         <property name="title"><string>Record measurements</string></property>
+         <layout class="QGridLayout" name="measureLayout">
+          <item row="0" column="0"><widget class="QLabel" name="calibrationIdLabel"><property name="text"><string>Ca&amp;libration</string></property><property name="buddy"><cstring>calibrationIdEdit</cstring></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="calibrationIdEdit"><property name="accessibleName"><string>Calibration id</string></property></widget></item>
+          <item row="0" column="2" colspan="2"><widget class="QLabel" name="calibrationStatusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="quantityLabel"><property name="text"><string>&amp;Quantity</string></property><property name="buddy"><cstring>quantityCombo</cstring></property></widget></item>
+          <item row="1" column="1"><widget class="QComboBox" name="quantityCombo"><property name="accessibleName"><string>Measured quantity</string></property></widget></item>
+          <item row="1" column="2"><widget class="QLabel" name="valueLabel"><property name="text"><string>&amp;Value</string></property><property name="buddy"><cstring>valueSpin</cstring></property></widget></item>
+          <item row="1" column="3"><widget class="QDoubleSpinBox" name="valueSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>1000000.0</double></property><property name="accessibleName"><string>Measured value</string></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="artifactLabel"><property name="text"><string>On &amp;artifact</string></property><property name="buddy"><cstring>artifactCombo</cstring></property></widget></item>
+          <item row="2" column="1"><widget class="QComboBox" name="artifactCombo"><property name="accessibleName"><string>Artifact measured</string></property></widget></item>
+          <item row="2" column="2"><widget class="QLabel" name="methodLabel"><property name="text"><string>&amp;Method</string></property><property name="buddy"><cstring>methodEdit</cstring></property></widget></item>
+          <item row="2" column="3"><widget class="QLineEdit" name="methodEdit"><property name="text"><string>optical microscope</string></property><property name="accessibleName"><string>Measurement method</string></property></widget></item>
+          <item row="3" column="3"><widget class="QPushButton" name="addMeasurementButton"><property name="text"><string>A&amp;dd measurement</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="measurementsTable">
+         <property name="accessibleName"><string>Measurements to record</string></property>
+         <property name="columnCount"><number>4</number></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Quantity</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Artifact</string></property></column>
+         <column><property name="text"><string>Method</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="recordRow">
+         <item><widget class="QPushButton" name="clearMeasurementsButton"><property name="text"><string>C&amp;lear</string></property></widget></item>
+         <item><spacer name="recordSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="recordButton"><property name="text"><string>&amp;Record as a new revision</string></property><property name="toolTip"><string>Keep the measurements in this project's calibration of the device, process and material</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

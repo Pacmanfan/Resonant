@@ -1,6 +1,7 @@
 #include "fabrication/ProcessFeasibility.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -97,6 +98,22 @@ ProcessProfile family(const char* id, const char* name, const char* familyName, 
     return p;
 }
 
+// The limits a template states besides its features, depth, walls and area (prompt §11): its
+// type, minimum depth, positioning accuracy, depth repeatability, roughness Ra, heat-affected
+// zone and output formats. Nominal orders of magnitude, like the rest of the template.
+ProcessProfile& extra(ProcessProfile& p, const char* type, double minDepth, double positioning, double repeatability, double roughness,
+                      double heatAffected, std::vector<std::string> formats)
+{
+    p.type = type;
+    p.minDepth = nominal(minDepth);
+    p.positioning = nominal(positioning);
+    p.depthRepeatability = nominal(repeatability);
+    p.roughness = nominal(roughness);
+    p.heatAffected = nominal(heatAffected);
+    p.outputFormats = std::move(formats);
+    return p;
+}
+
 // Judges `required` against a limit; `atMost` true when the requirement must not exceed the
 // limit (depth, slope, area), false when it must not be below it (feature, gap).
 FeasibilityCheck judge(const std::string& id, const std::string& label, double required, const ProcessLimit& limit, bool atMost,
@@ -154,6 +171,26 @@ double usable(const ProcessLimit& l)
 
 }  // namespace
 
+json profileValueJson(const ProfileValue& value)
+{
+    return valueJson(value);
+}
+
+Result<ProfileValue> profileValueFromJson(const json& j)
+{
+    return valueFromJson(j);
+}
+
+json processLimitJson(const ProcessLimit& limit)
+{
+    return limitJson(limit);
+}
+
+Result<ProcessLimit> processLimitFromJson(const json& j)
+{
+    return limitFromJson(j);
+}
+
 json ProcessProfile::toJson() const
 {
     return {{"id", id},
@@ -167,10 +204,22 @@ json ProcessProfile::toJson() const
             {"depthStep", limitJson(depthStep)},
             {"maxSlope", limitJson(maxSlope)},
             {"workingArea", limitJson(workingArea)},
+            {"minDepth", limitJson(minDepth)},
+            {"positioning", limitJson(positioning)},
+            {"depthRepeatability", limitJson(depthRepeatability)},
+            {"roughness", limitJson(roughness)},
+            {"heatAffected", limitJson(heatAffected)},
             {"maxLevels", maxLevels},
             {"continuousRelief", continuousRelief},
+            {"type", type},
             {"materials", materials},
-            {"limitations", limitations}};
+            {"limitations", limitations},
+            {"outputFormats", outputFormats},
+            {"calibrationStatus", calibrationStatus},
+            {"calibration", calibration},
+            {"device", device},
+            {"material", material},
+            {"measuredPerformance", measuredPerformance}};
 }
 
 Result<ProcessProfile> processProfileFromJson(const json& j)
@@ -189,12 +238,26 @@ Result<ProcessProfile> processProfileFromJson(const json& j)
         p.continuousRelief = j.value("continuousRelief", false);
         p.materials = j.value("materials", std::vector<std::string>());
         p.limitations = j.value("limitations", std::vector<std::string>());
+        p.type = j.value("type", std::string());
+        p.outputFormats = j.value("outputFormats", std::vector<std::string>());
+        p.calibrationStatus = j.value("calibrationStatus", std::string("uncharacterized"));
+        p.calibration = j.value("calibration", std::string());
+        p.device = j.value("device", std::string());
+        p.material = j.value("material", std::string());
+        p.measuredPerformance = j.value("measuredPerformance", json::array());
+        if (!p.measuredPerformance.is_array())
+            return R::failure("measuredPerformance is a list of measured results");
+        if (p.calibrationStatus != "uncharacterized" && p.calibrationStatus != "characterized")
+            return R::failure("calibrationStatus is uncharacterized or characterized");
         struct Field {
             const char* key;
             ProcessLimit* limit;
         };
         for (const Field& f : {Field{"minFeature", &p.minFeature}, Field{"minGap", &p.minGap}, Field{"maxDepth", &p.maxDepth},
-                               Field{"depthStep", &p.depthStep}, Field{"maxSlope", &p.maxSlope}, Field{"workingArea", &p.workingArea}}) {
+                               Field{"depthStep", &p.depthStep}, Field{"maxSlope", &p.maxSlope}, Field{"workingArea", &p.workingArea},
+                               Field{"minDepth", &p.minDepth}, Field{"positioning", &p.positioning},
+                               Field{"depthRepeatability", &p.depthRepeatability}, Field{"roughness", &p.roughness},
+                               Field{"heatAffected", &p.heatAffected}}) {
             auto l = limitFromJson(j.value(f.key, json()));
             if (!l)
                 return R::failure(std::string(f.key) + ": " + l.message());
@@ -213,35 +276,60 @@ Result<ProcessProfile> processProfileFromJson(const json& j)
 const std::vector<ProcessProfile>& genericProcessProfiles()
 {
     // Nominal orders of magnitude for each family (prompt section 11.1); none is demonstrated.
-    static const std::vector<ProcessProfile> list = {
-        family("fiber-laser", "Fiber laser marking and micromachining (generic)", "fiber laser",
-               "Galvanometer-scanned near-infrared fiber laser: ablation and surface melting of metals and some polymers.",
-               30e-6, 30e-6, 100e-6, 2e-6, 60.0, 0.1, 0, true, {"stainless steel", "aluminium", "brass", "anodized aluminium"},
-               {"Heat-affected zone and recast at the edges; the depth per pass depends on the material and the parameters."}),
-        family("uv-laser", "UV laser micromachining (generic)", "UV laser",
-               "Ultraviolet nanosecond laser ablation of polymers and thin films.", 10e-6, 10e-6, 50e-6, 0.5e-6, 70.0, 0.1, 0, true,
-               {"PMMA", "polycarbonate", "polyimide"}, {"Debris and edge taper; the depth per pulse depends on the fluence."}),
-        family("co2-laser", "CO2 laser (generic)", "CO2 laser", "Far-infrared laser cutting and engraving: fixtures and enclosures.",
-               200e-6, 200e-6, 5e-3, 20e-6, 45.0, 1.0, 0, true, {"PMMA", "wood", "paper"},
-               {"Too coarse for diffractive structures; used for parts around the optic."}),
-        family("ultrashort-laser", "Picosecond and femtosecond laser (generic)", "ultrashort-pulse laser",
-               "Ultrashort pulses ablate with little heat: fine surface modification and transparent materials.", 2e-6, 2e-6, 50e-6,
-               0.1e-6, 75.0, 0.05, 0, true, {"fused silica", "glass", "metals", "polymers"},
-               {"Throughput is low; the smallest features need high-numerical-aperture focusing."}),
-        family("photolithography", "Photolithography and etching (generic)", "photolithography",
-               "Mask exposure and etching: binary reliefs, and 2^k levels with k aligned masks.", 1e-6, 1e-6, 5e-6, 0.01e-6, 89.0, 0.15,
-               16, false, {"fused silica", "silicon", "photoresist"},
-               {"Each additional pair of levels needs another mask and alignment step."}),
-        family("greyscale-lithography", "Greyscale lithography (generic)", "greyscale lithography",
-               "A variable exposure dose makes continuous or many-level reliefs in resist.", 2e-6, 2e-6, 20e-6, 0.02e-6, 60.0, 0.1, 0,
-               true, {"photoresist"}, {"The resist's contrast curve must be calibrated for the depth."}),
-        family("two-photon", "Two-photon polymerization (generic)", "high-resolution additive manufacturing",
-               "Direct laser writing in a photopolymer: three-dimensional micro-optics and masters.", 0.5e-6, 0.5e-6, 300e-6, 0.1e-6,
-               85.0, 0.005, 0, true, {"IP-Dip", "IP-S", "OrmoComp"}, {"Writing time grows with the volume; small parts only."}),
-        family("diamond-turning", "Diamond turning and micromachining (generic)", "CNC micromachining and diamond turning",
-               "A diamond tool cuts optical surfaces and coarse diffractive reliefs.", 10e-6, 10e-6, 2e-3, 0.01e-6, 80.0, 0.3, 0, true,
-               {"aluminium", "copper", "nickel", "PMMA"}, {"The tool radius rounds every step; rotational symmetry suits turning."}),
-    };
+    static const std::vector<ProcessProfile> list = [] {
+        std::vector<ProcessProfile> l;
+        const std::vector<std::string> laserFormats = {"lumaforge-job-json", "svg-hatch", "png-layers"};
+        ProcessProfile p = family("fiber-laser", "Fiber laser marking and micromachining (generic)", "fiber laser",
+                                  "Galvanometer-scanned near-infrared fiber laser: ablation and surface melting of metals and some polymers.",
+                                  30e-6, 30e-6, 100e-6, 2e-6, 60.0, 0.1, 0, true, {"stainless steel", "aluminium", "brass", "anodized aluminium"},
+                                  {"Heat-affected zone and recast at the edges; the depth per pass depends on the material and the parameters."});
+        l.push_back(extra(p, "subtractive", 1e-6, 5e-6, 1e-6, 1e-6, 10e-6, laserFormats));
+        p = family("uv-laser", "UV laser micromachining (generic)", "UV laser", "Ultraviolet nanosecond laser ablation of polymers and thin films.",
+                   10e-6, 10e-6, 50e-6, 0.5e-6, 70.0, 0.1, 0, true, {"PMMA", "polycarbonate", "polyimide"},
+                   {"Debris and edge taper; the depth per pulse depends on the fluence."});
+        l.push_back(extra(p, "subtractive", 0.2e-6, 2e-6, 0.1e-6, 0.3e-6, 2e-6, laserFormats));
+        p = family("co2-laser", "CO2 laser (generic)", "CO2 laser", "Far-infrared laser cutting and engraving: fixtures and enclosures.", 200e-6,
+                   200e-6, 5e-3, 20e-6, 45.0, 1.0, 0, true, {"PMMA", "wood", "paper"},
+                   {"Too coarse for diffractive structures; used for parts around the optic.",
+                    "Not an optical-grade microstructuring process: its melt and heat-affected zone are tens of micrometres."});
+        l.push_back(extra(p, "subtractive", 20e-6, 20e-6, 20e-6, 5e-6, 100e-6, laserFormats));
+        p = family("ultrashort-laser", "Picosecond and femtosecond laser (generic)", "ultrashort-pulse laser",
+                   "Ultrashort pulses ablate with little heat: fine surface modification and transparent materials.", 2e-6, 2e-6, 50e-6,
+                   0.1e-6, 75.0, 0.05, 0, true, {"fused silica", "glass", "metals", "polymers"},
+                   {"Throughput is low; the smallest features need high-numerical-aperture focusing."});
+        l.push_back(extra(p, "subtractive", 0.05e-6, 0.3e-6, 0.1e-6, 0.1e-6, 0.5e-6, laserFormats));
+        p = family("photolithography", "Photolithography and etching (generic)", "photolithography",
+                   "Mask exposure and etching: binary reliefs, and 2^k levels with k aligned masks.", 1e-6, 1e-6, 5e-6, 0.01e-6, 89.0, 0.15,
+                   16, false, {"fused silica", "silicon", "photoresist"}, {"Each additional pair of levels needs another mask and alignment step."});
+        l.push_back(extra(p, "lithographic", 0.01e-6, 0.1e-6, 0.01e-6, 0.005e-6, 0.0, {"png-layers"}));
+        p = family("greyscale-lithography", "Greyscale lithography (generic)", "greyscale lithography",
+                   "A variable exposure dose makes continuous or many-level reliefs in resist.", 2e-6, 2e-6, 20e-6, 0.02e-6, 60.0, 0.1, 0,
+                   true, {"photoresist"}, {"The resist's contrast curve must be calibrated for the depth."});
+        l.push_back(extra(p, "lithographic", 0.02e-6, 0.2e-6, 0.05e-6, 0.01e-6, 0.0, {"png-height-map"}));
+        p = family("two-photon", "Two-photon polymerization (generic)", "high-resolution additive manufacturing",
+                   "Direct laser writing in a photopolymer: three-dimensional micro-optics and masters.", 0.5e-6, 0.5e-6, 300e-6, 0.1e-6,
+                   85.0, 0.005, 0, true, {"IP-Dip", "IP-S", "OrmoComp"}, {"Writing time grows with the volume; small parts only."});
+        l.push_back(extra(p, "additive", 0.1e-6, 0.1e-6, 0.05e-6, 0.01e-6, 0.0, {"stl", "png-height-map"}));
+        p = family("resin-printing", "Conventional resin printing, MSLA or DLP (generic)", "conventional resin printing",
+                   "A masked or projected LCD or DLP cures a photopolymer layer by layer: millimetre parts, masters of coarse reliefs.",
+                   50e-6, 50e-6, 50e-3, 25e-6, 89.0, 0.15, 0, true, {"generic photopolymer resin"},
+                   {"Not high-resolution microfabrication: its pixels and layers (tens of micrometres) are larger than most diffractive "
+                    "features; distinct from two-photon writing.",
+                    "A generic photopolymer resin is not an optical-grade material specification."});
+        l.push_back(extra(p, "additive", 25e-6, 10e-6, 10e-6, 2e-6, 0.0, {"stl", "3mf"}));
+        p = family("diamond-turning", "Diamond turning and micromachining (generic)", "CNC micromachining and diamond turning",
+                   "A diamond tool cuts optical surfaces and coarse diffractive reliefs.", 10e-6, 10e-6, 2e-3, 0.01e-6, 80.0, 0.3, 0, true,
+                   {"aluminium", "copper", "nickel", "PMMA"}, {"The tool radius rounds every step; rotational symmetry suits turning."});
+        l.push_back(extra(p, "machining", 0.01e-6, 0.05e-6, 0.02e-6, 0.005e-6, 0.0, {"csv-height-grid"}));
+        p = family("replication-casting", "Replication by casting from a master (generic)", "master and replication",
+                   "A mold taken from a master (or made directly as a negative) is cast in a polymer: many copies of one relief.", 1e-6,
+                   1e-6, 1e-3, 0.01e-6, 85.0, 0.1, 0, true, {"PDMS silicone", "polyurethane", "epoxy", "UV-curing resin"},
+                   {"A copy is no better than its master and loses detail at every step: shrinkage, rounding and demolding (assess the "
+                    "chain with the replication analysis).",
+                    "A conventional silicone mold or casting resin does not reproduce every diffractive structure."});
+        l.push_back(extra(p, "replication", 0.05e-6, 0.0, 0.05e-6, 0.01e-6, 0.0, {"stl", "3mf"}));
+        return l;
+    }();
     return list;
 }
 
@@ -271,6 +359,7 @@ json ProcessAssessment::toJson() const
                 {"checks", list},
                 {"reasons", reasons},
                 {"alternatives", alternatives},
+                {"unstated", unstated},
                 {"resolutions",
                  {{"design", designResolution}, {"process", processResolution}, {"demonstrated", demonstratedResolution}}},
                 {"summary", summary}};
@@ -278,10 +367,38 @@ json ProcessAssessment::toJson() const
     return out;
 }
 
-ProcessAssessment assessRelief(const ReliefInspection& relief, const ProcessProfile& process, const std::vector<ProcessProfile>& library,
-                               double opticalLoss)
+namespace {
+
+std::string lower(std::string t)
+{
+    for (char& c : t)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return t;
+}
+
+bool sameMaterial(const std::string& a, const std::string& b)
+{
+    const std::string x = lower(a), y = lower(b);
+    return !x.empty() && !y.empty() && (x == y || x.find(y) != std::string::npos || y.find(x) != std::string::npos);
+}
+
+}  // namespace
+
+ProcessAssessment assessRelief(const ReliefInspection& relief, const ProcessProfile& given, const std::vector<ProcessProfile>& library,
+                               double opticalLoss, const AssessmentNeeds& needs)
 {
     ProcessAssessment a;
+    // A characterization of one material lends nothing to another (RES-OFAB-003).
+    ProcessProfile process = given;
+    std::string setAside;
+    if (!needs.material.empty() && !process.material.empty() && !sameMaterial(needs.material, process.material)) {
+        for (ProcessLimit* l : {&process.minFeature, &process.minGap, &process.maxDepth, &process.depthStep, &process.maxSlope,
+                                &process.workingArea, &process.minDepth, &process.positioning, &process.depthRepeatability,
+                                &process.roughness, &process.heatAffected})
+            l->demonstrated = ProfileValue{};
+        setAside = "Its demonstrated values were measured on " + process.material + ", not on " + needs.material +
+                   ": they are set aside and only the nominal values are judged.";
+    }
     a.process = process.id;
     a.processName = process.name;
     a.opticalLoss = opticalLoss;
@@ -329,6 +446,46 @@ ProcessAssessment assessRelief(const ReliefInspection& relief, const ProcessProf
     }
     a.checks.push_back(judge("slope", "Steepest wall", relief.maxSlope, process.maxSlope, true, "rad"));
     a.checks.push_back(judge("area", "Part size", std::max(relief.width, relief.height), process.workingArea, true, "m"));
+    // The checks of REQ-CHAT-20261206-027: the shallowest step, the edges' placement, the depth's
+    // scatter, the heat beside a cut, the roughness and the material.
+    auto secondary = [&](const char* id, const std::string& label, double required, const ProcessLimit& limit) {
+        if (limit.nominal.known() || limit.demonstrated.known())
+            a.checks.push_back(judge(id, label, required, limit, false, "m"));
+        else
+            a.unstated.push_back(label + ": the profile does not state it (not judged)");
+    };
+    if (relief.depth > 0.0) {
+        const double shallowest = relief.levelCount > 1 ? relief.depth / static_cast<double>(relief.levelCount - 1)
+                                  : relief.levelCount == 0 ? relief.depth / 8.0
+                                                           : relief.depth;
+        secondary("min-depth", "Shallowest step", shallowest, process.minDepth);
+        secondary("repeatability", "Depth repeatability (a tenth of the depth)", relief.depth / 10.0, process.depthRepeatability);
+    }
+    const double narrowest = a.designResolution;
+    if (narrowest > 0.0)
+        secondary("positioning", "Edge placement (a fifth of the smallest feature)", narrowest / 5.0, process.positioning);
+    if (gap > 0.0)
+        secondary("thermal", "Heat-affected zone (half the smallest gap)", gap / 2.0, process.heatAffected);
+    if (needs.maxRoughness > 0.0)
+        secondary("roughness", "Surface roughness Ra", needs.maxRoughness, process.roughness);
+    if (!needs.material.empty()) {
+        FeasibilityCheck c;
+        c.id = "material";
+        c.label = "Material";
+        c.unit = "material";
+        c.basis = "nominal";
+        bool known = false;
+        std::string listed;
+        for (const std::string& m : process.materials) {
+            known = known || sameMaterial(m, needs.material);
+            listed += (listed.empty() ? "" : ", ") + m;
+        }
+        c.result = known ? "pass" : "unknown";
+        c.explanation = known ? "Material: " + needs.material + " is among the materials the process is known for"
+                              : "Material: " + needs.material + " is not among the materials the process is known for (" +
+                                    (listed.empty() ? std::string("none listed") : listed) + "); characterize it on " + needs.material;
+        a.checks.push_back(c);
+    }
     // A sloped wall is not judged for a stepped relief whose steps are vertical by design: the
     // process's wall angle then softens the steps (the as-made relief carries it).
     if (relief.stepped)
@@ -358,6 +515,8 @@ ProcessAssessment assessRelief(const ReliefInspection& relief, const ProcessProf
         a.classification = "feasible-reduced";
     else
         a.classification = "feasible";
+    if (!setAside.empty())
+        a.reasons.push_back(setAside);
     if (a.classification == "feasible-reduced") {
         char b[160];
         std::snprintf(b, sizeof b, "The relief as this process would make it loses %.1f %% of the ideal performance (simulated).",
@@ -368,7 +527,7 @@ ProcessAssessment assessRelief(const ReliefInspection& relief, const ProcessProf
         for (const ProcessProfile& other : library) {
             if (other.id == process.id)
                 continue;
-            const ProcessAssessment o = assessRelief(relief, other, {}, -1.0);
+            const ProcessAssessment o = assessRelief(relief, other, {}, -1.0, needs);
             if (o.classification == "feasible" || o.classification == "feasible-reduced")
                 a.alternatives.push_back(other.id);
         }

@@ -69,28 +69,6 @@ DiffractiveDesign designArgument(const json& args, const json& projectDesign)
     return d.value();
 }
 
-std::vector<fab::ProcessProfile> library() { return fab::genericProcessProfiles(); }
-
-fab::ProcessProfile processArgument(const json& args, const DiffractiveDesign& design)
-{
-    if (args.contains("profile") && !args["profile"].is_null()) {
-        auto p = fab::processProfileFromJson(args["profile"]);
-        if (!p)
-            throw std::invalid_argument("profile: " + p.message());
-        return p.value();
-    }
-    std::string id = text(args, "process");
-    if (id.empty())
-        id = design.process;
-    if (id.empty())
-        throw std::invalid_argument("'process' (a profile id of fabrication.processes) or 'profile' is required");
-    const std::vector<fab::ProcessProfile> all = library();
-    const fab::ProcessProfile* p = fab::findProcessProfile(all, id);
-    if (!p)
-        throw std::invalid_argument("no process profile '" + id + "' (fabrication.processes lists them)");
-    return *p;
-}
-
 R goals()
 {
     json list = json::array();
@@ -251,27 +229,6 @@ R relief(const json& args, const json& projectDesign)
     return out;
 }
 
-R processes()
-{
-    json list = json::array();
-    for (const fab::ProcessProfile& p : library())
-        list.push_back(p.toJson());
-    return json{{"processes", list},
-                {"note", "Generic family templates: nominal orders of magnitude for each family, nothing demonstrated. A machine's own "
-                         "characterized profile arrives with the fabrication phase (REQ-CHAT-20261206-027)."}};
-}
-
-R feasibility(const json& args, const json& projectDesign)
-{
-    const DiffractiveDesign d = designArgument(args, projectDesign);
-    const fab::ProcessProfile process = processArgument(args, d);
-    const auto pool = makePool();
-    auto a = assessFabrication(d, process, library(), flag(args, "preview"), pool.get());
-    if (!a)
-        return R::failure(a.message());
-    return a.value().toJson(flag(args, "values"));
-}
-
 R presets()
 {
     json list = json::array();
@@ -417,11 +374,6 @@ const std::vector<OperationInfo>& diffractiveOperations()
         {"diffractive.relief", "the design's relief and its inspection; with directory, its export {design?, preview?, directory?, "
                                "formats? (png, csv, masks, stl-binary, stl-ascii, obj, ply, 3mf, step), base?}",
          false},
-        {"fabrication.processes", "the fabrication process profiles (the generic family templates) with every limit's basis", false},
-        {"fabrication.feasibility", "a design's relief assessed against a process: the checks, the three resolutions, the "
-                                    "classification, alternatives, and the as-made relief simulated against the ideal {design?, "
-                                    "process? | profile?, preview?, values?}",
-         false},
         {"hologram.algorithms", "the computer-generated hologram's algorithms (with the later ones and the request that brings "
                                 "them), encodings, reconstruction planes, starting phases and built-in pictures",
          false},
@@ -450,10 +402,6 @@ std::optional<Result<json>> diffractiveOperation(const std::string& op, const js
             return simulate(args, projectDesign);
         if (op == "diffractive.relief")
             return relief(args, projectDesign);
-        if (op == "fabrication.processes")
-            return processes();
-        if (op == "fabrication.feasibility")
-            return feasibility(args, projectDesign);
         if (op == "hologram.algorithms")
             return hologramChoices();
         if (op == "hologram.picture")

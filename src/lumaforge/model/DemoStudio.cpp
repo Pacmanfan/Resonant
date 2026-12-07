@@ -248,8 +248,7 @@ double reflectance(const std::string& metal, double wavelength) {
 
 std::string feasibilityNote(const std::string& resolution) {
     return "Design resolution: " + resolution +
-           ". It is not assessed against a process here; the masks and the machines' own profiles arrive with "
-           "REQ-CHAT-20261206-027.";
+           ". It is not assessed against a process here.";
 }
 
 // The demonstration's relief assessed against every process profile of the library (the generic
@@ -298,7 +297,8 @@ void assessDemo(DemoRun& run, const DiffractiveDesign& design, const std::string
             text += (first ? " " : "; ") + words + " " + list(by[id]);
             first = false;
         }
-    text += ". A machine's own characterized profile arrives with REQ-CHAT-20261206-027; nothing has been made.";
+    text += ". These are the generic family templates (nominal); a machine's own profile and calibration are judged in "
+            "Fabrication Engineering. Nothing has been made.";
     run.feasibility = text;
 }
 

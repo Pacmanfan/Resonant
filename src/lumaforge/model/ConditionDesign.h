@@ -64,6 +64,7 @@ resonant::Result<resonant::fabrication::MicroRelief> twoImagesRelief(const Diffr
 // The feasibility against each process (assessFabrications calls it).
 resonant::Result<std::vector<FabricationAssessment>> assessTwoImages(
     const DiffractiveDesign& design, const std::vector<resonant::fabrication::ProcessProfile>& processes,
-    const std::vector<resonant::fabrication::ProcessProfile>& library, resonant::compute::ThreadPool* pool = nullptr);
+    const std::vector<resonant::fabrication::ProcessProfile>& library, resonant::compute::ThreadPool* pool = nullptr,
+    const FabricationRoute& route = {});
 
 }  // namespace lumaforge

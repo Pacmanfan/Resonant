@@ -571,7 +571,7 @@ Result<DiffractiveSimulation> simulateTwoImages(const DiffractiveDesign& input, 
 Result<std::vector<FabricationAssessment>> assessTwoImages(const DiffractiveDesign& input,
                                                            const std::vector<fab::ProcessProfile>& processes,
                                                            const std::vector<fab::ProcessProfile>& library,
-                                                           resonant::compute::ThreadPool* pool)
+                                                           resonant::compute::ThreadPool* pool, const FabricationRoute& route)
 {
     using R = Result<std::vector<FabricationAssessment>>;
     DiffractiveDesign d = input;
@@ -618,7 +618,7 @@ Result<std::vector<FabricationAssessment>> assessTwoImages(const DiffractiveDesi
         a.inspection = inspection;
         a.tile = "The inspected relief is the whole element; the ideal and the as-made relief are propagated under both conditions on "
                  "the same grid (each cell 5 × 5 samples) by the same model.";
-        const fab::AsMade made = fab::asMadeRelief(ideal, process);
+        const fab::AsMade made = route.make ? route.make(ideal, process) : fab::asMadeRelief(ideal, process);
         a.changes = made.changes;
         a.figureName = "the weaker picture's share of the incident light (both conditions independently propagated)";
         a.ideal = idealFigure.value().weakest;
@@ -644,9 +644,10 @@ Result<std::vector<FabricationAssessment>> assessTwoImages(const DiffractiveDesi
         if (!madeFigure.reliable)
             a.changes.push_back("A propagation of the as-made relief flagged a check: its figure is approximate.");
         const double loss = a.ideal > 0.0 ? std::max(0.0, 1.0 - a.made / a.ideal) : -1.0;
-        a.assessment = fab::assessRelief(a.inspection, process, library, loss);
+        a.assessment = fab::assessRelief(a.inspection, process, library, loss, route.needs);
         a.idealRelief = idealView;
-        a.madeRelief = reliefView(made.relief, "made-relief", "The relief as " + process.name + " would make it");
+        a.madeRelief = reliefView(made.relief, "made-relief",
+                                  route.madeTitle.empty() ? "The relief as " + process.name + " would make it" : route.madeTitle);
         out.push_back(std::move(a));
     }
     return out;

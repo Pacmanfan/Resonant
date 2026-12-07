@@ -697,6 +697,11 @@ its stated model (mutually incoherent plane waves over the spectrum and the disc
 coherence length and width (`wave.coherence`), in the Optical Playground and the Hybrid Optical
 Assembly. Reusable, characterized profiles follow with the fabrication and laboratory phases.
 
+*Phase 6 (REQ-CHAT-20261206-027):* sources are unchanged. A fabrication laser's wavelength, power,
+pulse and spot are parameters of its device profile (RES-OFAB-002), not a light source of a
+simulation; reusable characterized source profiles follow with the laboratory phase
+(REQ-CHAT-20261206-028).
+
 ### RES-LUMA-031 — The fabrication workspace
 
 The user chooses a process, device and material from the profile library or their own. The
@@ -718,6 +723,18 @@ process from the generic templates (or a profile of the user's own through
 check with its basis, and the alternatives; the ideal and the as-made figure of merit and reliefs
 side by side, both simulated; the geometry's inspection and its export. Devices, materials as
 profiles, jobs and their preflight follow in phase 6 (REQ-CHAT-20261206-027).
+
+*Delivered (phase 6, REQ-CHAT-20261206-027), in the Fabrication Engineering window (Design >
+Fabrication Engineering, the diffractive designer's step 6;
+`docs/lumaforge/FABRICATION_ENGINEERING.md`):* the process, device, material and replication
+chain from the built-in, user and project profiles, kept in the project; how the process
+resolves on the device, each limit with its value, basis (nominal, demonstrated, unknown) and
+source; a device's parameters edited and saved as its next version (project) or to the user's
+library; the feasibility against the resolved process with the secondary limits and a tolerated
+roughness, the reliefs as designed and as made; fabrication-aware variants each simulated as
+designed and as made; the replication route with its stages, located warnings and the copy
+simulated; a job for the design or a calibration artifact with its layers, hatch, marking time,
+preflight and export (never executed). Hybrid geometry on a macroscopic surface is not made.
 
 ### RES-LUMA-032 — Physical experiments
 
@@ -746,6 +763,12 @@ The Laboratory guides a calibration through eight steps:
 
 A profile is shown as characterized only when such a calibration exists.
 *Verification:* GUI and service tests (phase 7).
+
+*Delivered in part (phase 6, REQ-CHAT-20261206-027):* steps 1 to 3 (the test artifacts for the
+process and device, made and exported as jobs) and 7 and 8 for manual entries (measurements
+recorded as the calibration's next revision, earlier revisions kept, applied only to its device,
+process and material, which then shows as characterized). Recording the actual process
+parameters, importing measurements and analysing deviations are phase 7.
 
 ### RES-LUMA-034 — The nine demonstrations
 
@@ -858,6 +881,11 @@ geometry, toolpaths and measurements join it with the phases that make them.
 `diffractive`; a diffractive design keeps the `twoImages` and `colour` goals' fields. A project
 written before them opens with their defaults.
 
+*Delivered (phase 6, REQ-CHAT-20261206-027):* `calibrations` holds the project's calibration
+records; `fabricationEngineering` its copies of device, process, material and chain profiles and
+its choice (process, device, material, chain, job settings), each validated when the project
+opens and kept in revisions. A project written before them opens with them empty.
+
 ### RES-LUMA-037 — Automation of every major operation
 
 `LumaForgeService` exposes, with structured results and meaningful errors:
@@ -885,6 +913,12 @@ the image and hologram goals.
 `hybrid.set`, `hybrid.simulate`, `hybrid.requirements`, `colour.structural`,
 `colour.illuminants`, `wave.coherence`, `diffractive.design` for the two-images goal, and
 `playground.compute` with hybrid optics and partially coherent light.
+
+*Delivered (phase 6, REQ-CHAT-20261206-027):* `fabrication.library`, `.save`, `.selection`,
+`.select`, `.resolve`, `.optimize`, `fabrication.feasibility` with a device, material and
+roughness, `replication.chains`, `replication.assess`, `jobs.prepare`, `jobs.export`,
+`calibration.artifacts` and `calibration.record`; the Fabrication Engineering window runs the
+same operations.
 
 ### RES-LUMA-038 — Technically useful visualizations
 

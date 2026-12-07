@@ -48,7 +48,11 @@ approximations or assumptions, and the scientific references are in
 - A diffractive surface ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)) is designed
   for one wavelength (or two conditions) as a thin element in scalar theory: its orders' directions are exact, their
   efficiencies approximate when the period nears the wavelength, and its feasibility is judged
-  against generic process templates (nominal values, nothing demonstrated).
+  against a process's limits: the generic templates' nominal values, a device's own stated
+  values, or values demonstrated by a calibration of that device, process and material
+  ([Fabrication engineering](FABRICATION_ENGINEERING.md)). The relief as made is a geometric model
+  of the process's limits, not a simulation of ablation, exposure or curing; a replica's
+  shrinkage is uniform. Jobs are prepared and exported, never run on a machine.
 - A clear optic only moves light: no part of an image can be brighter than the light allows.
 
 ## This version

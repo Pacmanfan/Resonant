@@ -3,6 +3,7 @@
 #include "WaveOperations.h"
 #include "DiffractiveDesign.h"
 #include "DiffractiveOperations.h"
+#include "FabricationOperations.h"
 #include "ConditionDesign.h"
 #include "HybridBench.h"
 
@@ -295,6 +296,10 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
                      true});
         const std::vector<OperationInfo>& diffractive = diffractiveOperations();
         l.insert(l.end(), diffractive.begin(), diffractive.end());
+        // The fabrication engineering (REQ-CHAT-20261206-027): devices, materials, replication,
+        // jobs and calibration.
+        const std::vector<OperationInfo>& fabrication = fabricationOperations();
+        l.insert(l.end(), fabrication.begin(), fabrication.end());
         // The Hybrid Optical Assembly, structural colour and coherence (REQ-CHAT-20261206-026).
         l.push_back({"hybrid.get", "the open project's kind and hybrid assembly (the default assembly for another kind)", false});
         l.push_back({"hybrid.set", "replace the open project's hybrid assembly {assembly}; the project becomes a Hybrid Optical Assembly",
@@ -311,13 +316,14 @@ std::string operationAccess(const std::string& operation)
     static const std::set<std::string> modify = {"project.new", "project.duplicate", "project.close", "project.rename", "project.setNotes",
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
                                                  "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
-                                                 "diffractive.set", "diffractive.design", "hybrid.set"};
+                                                 "diffractive.set", "diffractive.design", "hybrid.set", "fabrication.save",
+                                                 "fabrication.select", "calibration.record"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
                                                   "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute",
-                                                  "hybrid.simulate"};
+                                                  "hybrid.simulate", "fabrication.optimize", "replication.assess", "jobs.prepare"};
     static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export",
-                                                "hologram.picture"};
+                                                "hologram.picture", "jobs.export"};
     if (modify.count(operation))
         return "modify";
     if (execute.count(operation))
@@ -333,6 +339,10 @@ std::string requiredAccess(const std::string& operation, const json& arguments)
         for (const char* key : {"path", "directory"})
             if (const auto it = arguments.find(key); it != arguments.end() && it->is_string() && !it->get<std::string>().empty())
                 return "files";
+    // A profile or calibration kept in the user's library is written to its folder.
+    if ((operation == "fabrication.save" || operation == "calibration.record") && arguments.is_object() &&
+        arguments.value("scope", std::string()) == "user")
+        return "files";
     return operationAccess(operation);
 }
 
@@ -1431,6 +1441,29 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             if (!*h)
                 fail("invalid-argument", h->message());
             return std::move(h->value());
+        }
+        // The fabrication engineering (FabricationOperations.h): the library, the project's choice
+        // and its own profiles and calibrations.
+        {
+            FabricationContext context;
+            context.hasProject = project_.has_value();
+            context.projectDesign = projectDesign;
+            if (project_) {
+                context.section = project_->fabricationEngineering;
+                context.calibrations = project_->calibrations;
+            }
+            context.userDirectory = fabricationLibrary_;
+            FabricationUpdate update;
+            if (std::optional<Result<json>> f = fabricationOperation(op, args, context, update)) {
+                if (!*f)
+                    fail("invalid-argument", f->message());
+                if (update.changed && project_) {
+                    project_->fabricationEngineering = update.section;
+                    project_->calibrations = update.calibrations;
+                    touch();
+                }
+                return std::move(f->value());
+            }
         }
         if (std::optional<Result<json>> d = diffractiveOperation(op, args, projectDesign)) {
             if (!*d)

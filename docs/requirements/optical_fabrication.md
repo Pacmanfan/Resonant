@@ -162,3 +162,57 @@ it is meant to test.
     shared mesh writers (STL, OBJ, PLY, 3MF, STEP). Hybrid geometry on a macroscopic surface,
     masters, molds and replicas follow in phases 5 and 6.
   - Tested in `tests/core/test_micro_relief.cpp` and `tests/core/test_process_feasibility.cpp`.
+- Phase 6 (REQ-CHAT-20261206-027): devices, materials, the full feasibility, fabrication-aware
+  variants, replication, jobs and calibration records - `src/core/fabrication/{DeviceProfile,
+  Replication, FabricationJob, ProcessCalibration}` and `src/core/optics/MaterialProfile`, with
+  `ProcessFeasibility` extended; LumaForge's Fabrication Engineering window and its operations
+  (`src/lumaforge/model/FabricationEngineering`, `FabricationOperations`).
+  - RES-OFAB-001: a design is assessed against any process of the library (the ten family
+    templates, the user's and the project's profiles); no limit is compiled into the optical
+    engine.
+  - RES-OFAB-002: process profiles gain the type, minimum depth, positioning, depth
+    repeatability, roughness, heat-affected zone, output formats, calibration status, the
+    device and material they were characterized on and their measured performance; ten family
+    templates (resin printing and replication casting added). Device profiles (laser,
+    lithography, additive, machining, replication, other) state their process, coordinates,
+    working area, motion, commands, strategies, output formats, materials, safety and laser
+    parameters, each nominal, demonstrated or unknown with its source, versioned with their
+    history (`reviseDevice`). The 20 W 1064 nm fiber laser states its wavelength and maximum
+    power only. A process on a device (`effectiveProcess`) takes the device's own spot,
+    positioning and working area, unknown when it states none.
+  - RES-OFAB-003: eleven material profiles referring to the engine's catalogue or carrying their
+    own dispersion, generic, manufacturer or measured, with thermal and mechanical values, the
+    processes and roles they suit and their cure shrinkage; values measured on another device are
+    set aside (`materialForDevice`). Wavelength-dependent absorption beyond the catalogue's and
+    surface properties other than roughness are not carried.
+  - RES-OFAB-004: the secondary limits (minimum depth, depth repeatability, positioning, the
+    heat-affected zone, roughness against what the optics tolerates, material compatibility)
+    are judged where the profile states them and listed as not stated otherwise. Replication
+    fidelity is assessed by RES-OFAB-007. Thermal deformation and toolpath limits other than the
+    working area are not judged.
+  - RES-OFAB-005: variants with fewer levels and, for a grating or a beam splitter, a larger
+    period, each simulated as designed and as made beside the original and never substituted.
+    Another material, process or distance is offered by the alternatives and the selection, not
+    by an automatic optimization.
+  - RES-OFAB-006: masters, molds and replicas as reliefs (each mold inverted). Hybrid geometry on
+    a macroscopic surface is not generated.
+  - RES-OFAB-007: replication chains starting from a master or a negative mold, each step a mold
+    or a cast with its material, shrinkage, rounding, smallest feature, aspect ratio and draft;
+    the copy, its warnings with locations (aspect ratio, draft, lost detail, rounding below the
+    sampling, a positive mold) and its classification; precompensation for the shrinkage; the
+    copy simulated against the design. Undercuts cannot exist in a height map and are stated so.
+  - RES-OFAB-008: jobs for a device (subtractive, additive or lithographic layers, passes, raster
+    hatch, marking time), the preflight (pass, fail, unknown, warning, info; ready only with no
+    fail and no unknown) and the export (job JSON, SVG hatch, layer masks, height map, CSV grid,
+    STL, 3MF). Nothing executes; no device has a validated integration.
+  - RES-OFAB-009 (partly): the test artifacts (line-width, gap and depth-per-pass ladders, level
+    staircase, period ladder, slope wedge) for a process and device, exported as jobs;
+    measurements recorded as new revisions of a calibration of one device, process and
+    material (earlier revisions kept), combined conservatively and applied only to that
+    combination. Importing measurements from images and the deviation analysis are phase 7
+    (REQ-CHAT-20261206-028).
+  - Tested in `tests/core/test_device_profiles.cpp`, `test_replication.cpp`,
+    `test_fabrication_jobs.cpp`, `test_process_calibration.cpp`, `test_material_profiles.cpp`,
+    `test_process_feasibility.cpp`, and LumaForge's
+    `tests/lumaforge/test_lumaforge_fabrication_engineering.cpp` and
+    `test_lumaforge_fabrication_engineering_gui.cpp`.

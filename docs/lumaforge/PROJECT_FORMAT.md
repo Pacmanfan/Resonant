@@ -35,7 +35,7 @@ you choose; the project keeps their record and report.
   "design": {"architecture": "recommended", "material": "pmma", "goal": "balanced", "quality": "design", "advanced": {}},
   "fabrication": {"workflow": "none", "advanced": {}},
   "assembly": {}, "history": [], "exports": [],
-  "diffractive": {}, "experiments": [], "calibrations": [],
+  "diffractive": {}, "experiments": [], "calibrations": [], "fabricationEngineering": {},
   "revisions": [],
   "files": [{"path": "target/original.png", "bytes": 1234, "sha256": "..."}],
   "extensions": {}
@@ -248,8 +248,43 @@ you choose; the project keeps their record and report.
     `blazed` or `multilevel` with `levels`) and any number of converging `lens`es, each at its
     `distance` from the light's start.
   - `model`: `auto` (wave for a laser, rays otherwise), `rays` or `wave`.
-- `experiments` and `calibrations` are kept, empty, for the experiment records and the
-  calibration references of the laboratory phase (REQ-CHAT-20261206-028).
+- `calibrations` holds the project's process calibrations (REQ-CHAT-20261206-027,
+  [Fabrication engineering](FABRICATION_ENGINEERING.md)), each one device, process and material
+  with its revision and its measurements in SI units and radians:
+
+  ```json
+  "calibrations": [
+    {"id": "fiber-laser-20w-1064-fiber-laser-stainless-steel", "name": "20 W fiber laser on stainless steel",
+     "device": "fiber-laser-20w-1064", "process": "fiber-laser", "material": "stainless-steel",
+     "revision": 2, "date": "2026-12-07", "note": "",
+     "measurements": [{"quantity": "minFeature", "value": 3.5e-5, "artifact": "line-ladder",
+                       "method": "optical microscope", "by": "", "note": "", "date": "2026-12-07"}],
+     "history": [{"revision": 1, "date": "2026-12-06", "measurements": ["..."]}]}
+  ]
+  ```
+
+  A measurement's `quantity` is one of `minFeature`, `minGap`, `minDepth`, `depthStep`,
+  `positioning`, `depthRepeatability`, `roughness`, `heatAffected`, `maxDepth`, `maxSlope`,
+  `depthPerPass` and `spotSize`.
+- `fabricationEngineering` holds the project's copies of library profiles and its choice; each
+  copy replaces the built-in or user profile of the same id while the project is open:
+
+  ```json
+  "fabricationEngineering": {
+    "devices": [{"id": "fiber-laser-20w-1064", "version": "2", "changed": "spot from the manual",
+                 "changedOn": "2026-12-07", "history": ["..."], "parameters": ["..."]}],
+    "processes": [], "materials": [], "chains": [],
+    "selection": {"process": "fiber-laser", "device": "fiber-laser-20w-1064", "material": "stainless-steel",
+                  "chain": "pdms-polyurethane",
+                  "job": {"format": "svg-hatch", "hatchSpacing": 2e-6, "depthPerPass": 0.0, "levels": 8, "alternate": true}}
+  }
+  ```
+
+  Every copy is validated as its kind's profile when the project opens; a section other than
+  these five is refused. It is absent (or empty) when nothing was chosen; older documents open
+  with it empty, so no schema version is added.
+- `experiments` is kept, empty, for the experiment records of the laboratory phase
+  (REQ-CHAT-20261206-028).
 
 A diffractive design's revisions record its kind and design; a freeform design's revisions are
 unchanged by version 2.

@@ -196,7 +196,9 @@ UV, CO2 and ultrashort-pulse lasers, photolithography, greyscale lithography, tw
 additive manufacturing, diamond turning): its smallest feature and gap, deepest relief, depth
 resolution, steepest wall, largest part and levels, each labelled **nominal** (an order of
 magnitude of the family) or **demonstrated** (shown on a real machine; none of the templates
-is). Your own machine's characterized profile arrives with the fabrication phase.
+is). **Fabrication Engineering...** opens the window of your own machine: its device profile,
+the material, its calibration, the replication chain and the job
+([FABRICATION_ENGINEERING.md](FABRICATION_ENGINEERING.md)).
 
 ### 7 · Feasibility
 
@@ -232,8 +234,8 @@ feature and gap), and written into a folder:
 A periodic structure is written as a tile of whole periods, repeated over the element. A shaped
 beam's or a phase hologram's element is written with each of its cells a flat pixel. A complex or
 an amplitude hologram is a modulator or a mask, not a relief: its relief, its feasibility and its
-geometry are refused with that reason (masks arrive with the fabrication phase,
-REQ-CHAT-20261206-027).
+geometry are refused with that reason: LumaForge judges, prepares and exports reliefs only, and
+a mask's feasibility and geometry are not provided.
 
 ### 9 · Experiment
 
@@ -260,7 +262,8 @@ Recording what was made and measured, and comparing it with the prediction, arri
   exact but their efficiencies are approximate; a rigorous (vector) calculation is not part of
   this version.
 - The process templates are generic orders of magnitude, nothing demonstrated; nothing has been
-  made. Feasibility against your own characterized machine arrives with phase 6.
+  made. Your own machine, its material and its calibration are judged in Fabrication Engineering
+  ([FABRICATION_ENGINEERING.md](FABRICATION_ENGINEERING.md)).
 
 ## Automation
 
