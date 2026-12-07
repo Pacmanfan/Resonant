@@ -1,9 +1,9 @@
 # Computational optics — Sculpting Light
 
-**Owner of:** `RES-COPT-001..024`
+**Owner of:** `RES-COPT-001..030`
 **Source:** REQ-CHAT-20261206-001 (the "Sculpting Light" prompt: eight computational optics demonstrations). Its phases, REQ-CHAT-20261206-002..010, extend this document.
 **Decisions:** ADR-000336
-**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2); `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (several illuminations, wavelength-dependent optics and demonstrations D–E, phase 3)
+**Documents:** `docs/architecture/COMPUTATIONAL_OPTICS_ARCHITECTURE.md` (audit, architecture, plan); `docs/optics/OPTICAL_ENGINE.md` (the engine, phase 1); `docs/optics/INVERSE_DESIGN.md` (inverse design and demonstrations A–C, phase 2); `docs/optics/MULTI_CONDITION_AND_SPECTRAL.md` (several illuminations, wavelength-dependent optics and demonstrations D–E, phase 3); `docs/optics/SPATIAL_AND_BEAM_SHAPING.md` (distributions without pictures, energy in volumes, spatial targets, beam metrics, sensitivity and demonstrations F–H, phase 4)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 Resonant traces light from stated sources through refracting and reflecting surfaces
@@ -372,3 +372,118 @@ The computations of Sculpting Light D and E are example specifications in
 
 Their Demo Studio demonstrations are phase 5 (REQ-CHAT-20261206-007).
 *Verification:* `OpticsMultiCondition.TheMirrorShowsEachConditionsOwnPicture`, `OpticsSpectral.*` (REQ-CHAT-20261206-004).
+
+### RES-COPT-025 — Distributions without pictures
+
+A target is a distribution of light, not necessarily a picture. Geometric generators make
+one without image or text processing:
+- focal points with independent positions, powers and spot sizes;
+- grids of points;
+- rings, rectangles, discs and lines;
+- several regions with their own intensities;
+- spatial masks that say which cells are meant to be lit.
+
+The inverse design takes them like any other distribution. For point targets, a spot
+analysis gives each spot's power within its radius, as a fraction of the power that
+arrives; its centroid error; its rms radius; and its peak.
+*Verification:* `OpticsSpatial.GeneratorsMakeDistributionsWithoutPictures`,
+`OpticsSpatial.FocalPatternsAreDesignedAndValidated` (REQ-CHAT-20261206-005).
+
+### RES-COPT-026 — Energy in a volume
+
+A scene may hold volumes: axis-aligned boxes divided into voxels. The tracer accumulates in
+each voxel the power times the path length of every ray segment that crosses it (the
+track-length estimator). It counts a segment's power as it decays along the segment in an
+absorbing medium. Each voxel gives:
+- the fluence rate Φ = Σ P·L / V, in W/m²;
+- the energy density u = Σ P·L·n / (c·V), in J/m³;
+- its sampling uncertainty.
+
+These are time-averaged quantities of incoherent light: the energy present in the volume.
+They are not the irradiance on a surface, which is the power crossing a unit area of that
+surface. Each is shown under its own name and unit.
+
+A scene may also hold focal probes, each a point with a radius. A probe receives the power of
+every ray branch that passes within its radius.
+
+Volumes and probes are deterministic, like the rest of the trace. Slices along the three axes
+and maximum projections are made from the voxels. A concentration of rays in a volume is
+reported as such, never as a three-dimensional image (RES-COPT-003).
+*Verification:* `OpticsSpatial.TheFluenceOfACollimatedBeamIsItsIrradiance`,
+`OpticsSpatial.ALensConcentratesEnergyAtItsFocus`, `OpticsSpatial.ProbesCountThePowerThatPasses`.
+
+### RES-COPT-027 — Spatial targets
+
+A design target may lie in three dimensions. It is a set of parts, each with a weight:
+- points;
+- focal lines between two points in space;
+- curves of points (arcs and helices);
+- planes at any depth, each with its own distribution.
+
+The element's aperture is shared among the parts in tiles, with areas in proportion to the
+weights. Each tile is designed toward its own part:
+- a lens zone aimed at a point;
+- a zone that spreads its light along a line;
+- a caustic design for its plane.
+
+The tiles' height fields are joined with constant offsets that match them across their
+seams. The steps that remain are reported.
+
+The forward simulation evaluates the result in three dimensions:
+- the probes' power at each point;
+- the energy density's peak near each point, and its distance from the point;
+- the irradiance on each plane against that plane's distribution;
+- the volume's slices.
+*Verification:* `OpticsSpatial.PointsAtSeveralDepthsAreReached`,
+`OpticsSpatial.AFocalLineIsConcentratedAlongItsLength`,
+`OpticsSpatial.TwoPlanesReceiveTheirOwnDistributions`.
+
+### RES-COPT-028 — Beam metrics
+
+The analysis of a beam on a target region gives the following. The region is the
+distribution's mask, optionally inset by whole cells at its edge.
+- the mean irradiance (W/m²);
+- the uniformity: 1 − σ/μ, the minimum over the maximum, and the minimum over the mean;
+- the RMS and maximum deviation from the target's shape, scaled to the region's power;
+- the optical efficiency: the power in the region over the power emitted;
+- the power outside the region on the target, and the power that missed the target;
+- the sampling noise of the cells as if their rays were independent, an upper bound on what
+  the ray count leaves unresolved.
+
+The uniformity is the irradiance's own spread over the evaluated cells, whatever the target's
+shape; the deviation measures the distance from the target's shape. The unmodified beam (the
+flat element) is analysed in the same way as the optimized output.
+*Verification:* `OpticsBeam.AUniformBeamMeasuresUniform`, `OpticsBeam.BeamMetricsAddUp`,
+`OpticsBeam.TheShapedBeamIsMoreUniformThanTheUnmodifiedBeam`.
+
+### RES-COPT-029 — Sensitivity and comparison
+
+A designed element can be traced again with one parameter changed:
+- the source's direction, angular extent or position;
+- the projection distance;
+- the optic's relief, scaled;
+- its refractive index;
+- the wavelength;
+- the ray count.
+
+Each value gives the result's metrics, against the target and as a beam. Results can be
+compared on one scale: the same peak for every picture, and their metrics side by side.
+*Verification:* `OpticsBeam.SensitivitySweepsChangeOneParameter`,
+`OpticsBeam.ComparisonsShareOneScale`.
+
+### RES-COPT-030 — Demonstrations F, G and H: the designs
+
+The computations of Sculpting Light F, G and H are example specifications in
+`examples/optics`, designed and validated by the tests:
+- **F, focal points and illumination patterns.** Several focal points, a ring, a rectangle,
+  a line, a grid of points and separated regions are designed by inverse design and validated
+  by forward simulation. At least three of them are tested.
+- **G, three-dimensional caustics.** A plate concentrates light at points at several depths,
+  along a focal line and at two planes with their own distributions. At least one non-planar
+  target is evaluated in the volume.
+- **H, precision beam shaping.** A Gaussian laser beam is shaped into a uniform rectangle, a
+  uniform disc, a ring, a line, several uniform regions and a custom distribution. Each is
+  measured against the unmodified beam.
+
+Their Demo Studio demonstrations are phase 5 (REQ-CHAT-20261206-007).
+*Verification:* `OpticsSpatial.*`, `OpticsBeam.*` (REQ-CHAT-20261206-005).

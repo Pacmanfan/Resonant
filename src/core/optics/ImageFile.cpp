@@ -116,6 +116,25 @@ Status writeGrayPng(const std::string& path, const Raster& values, double white)
     return writeRgbPng(path, values.nx, values.ny, rgb);
 }
 
+Status writeHeatmapPng(const std::string& path, const Raster& values, double top)
+{
+    // Viridis at nine stops (sRGB), linearly interpolated: dark blue (0) through green to yellow (1).
+    static const double stops[9][3] = {{68, 1, 84},    {71, 44, 122},  {59, 81, 139},  {44, 113, 142}, {33, 144, 141},
+                                       {39, 173, 129}, {92, 200, 99},  {170, 220, 50}, {253, 231, 37}};
+    std::vector<std::uint8_t> rgb(std::size_t(values.nx) * values.ny * 3);
+    const double s = top > 0 ? 1.0 / top : 0.0;
+    for (int j = 0; j < values.ny; ++j)
+        for (int i = 0; i < values.nx; ++i) {
+            const double t = std::clamp(values.at(i, j) * s, 0.0, 1.0) * 8.0;
+            const int a = std::min(int(t), 7);
+            const double f = t - a;
+            std::uint8_t* p = &rgb[(std::size_t(values.ny - 1 - j) * values.nx + i) * 3];
+            for (int c = 0; c < 3; ++c)
+                p[c] = std::uint8_t(std::lround(stops[a][c] + f * (stops[a + 1][c] - stops[a][c])));
+        }
+    return writeRgbPng(path, values.nx, values.ny, rgb);
+}
+
 Status writeColorPng(const std::string& path, const ColorImage& image, double white)
 {
     if (image.width <= 0 || image.height <= 0 || image.rgb.size() != std::size_t(image.width) * image.height * 3)

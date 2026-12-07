@@ -13,7 +13,10 @@
 //                      "gaussian" | "linear-gradient" | "radial-gradient" | "checker", ...}]} (metres;
 //                      each painted over the ones before, a gradient over the whole target, a
 //                      gaussian as a glow: the larger value)
-//   {"kind": "points", "points": [{"position": [x, y], "power": 1, "radius": m}]}  (Gaussian spots)
+//   {"kind": "points", "points": [{"position": [x, y], "power": 1, "radius": m}]}  (Gaussian spots of
+//                      1/e^2 radius `radius`, each with its own position and relative power)
+//   {"kind": "grid",   "rows": 3, "columns": 3, "center": [x, y], "pitch": [px, py], "radius": m,
+//                      "power": 1}  (a grid of such spots, RES-COPT-025)
 //   {"kind": "values", "nx": .., "ny": .., "values": [...]}  (row-major, bottom row first)
 // Text, images and drawings are placed in "region" ({"center": [x, y], "size": [w, h]}, m; default
 // the whole target) less a "margin" (fraction of the region, default 0.06), keeping their aspect
@@ -21,6 +24,9 @@
 // "invert" (of the placed content), "gamma", "threshold" (binary), "blur" (cells), then the peak is
 // set to 1, the "mask" (cells at or above half the peak) taken, and "floor" (a least value) and
 // "background" (added everywhere) applied, as fractions of the peak.
+//
+// "mask": {"shapes": [...]} gives the lit cells explicitly (a spatial target mask): those the shapes
+// cover, whatever their level, e.g. regions meant to receive different intensities.
 //
 // A distribution is relative: the design normalizes it to the power that arrives. Dark cells get
 // no power only as far as the transport allows; the report measures what they get.

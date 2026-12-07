@@ -237,7 +237,7 @@ json OpticalScene::toJson() const
         src.push_back(s.toJson());
     for (const OpticalTarget& t : targets)
         tgt.push_back(t.toJson());
-    return {{"format", "resonant.optical-scene"},
+    json out = {{"format", "resonant.optical-scene"},
             {"version", 1},
             {"id", id},
             {"name", name},
@@ -247,6 +247,19 @@ json OpticalScene::toJson() const
             {"sources", src},
             {"targets", tgt},
             {"settings", settings.toJson()}};
+    if (!volumes.empty()) {
+        json v = json::array();
+        for (const OpticalVolume& vol : volumes)
+            v.push_back(vol.toJson());
+        out["volumes"] = v;
+    }
+    if (!probes.empty()) {
+        json p = json::array();
+        for (const OpticalProbe& probe : probes)
+            p.push_back(probe.toJson());
+        out["probes"] = p;
+    }
+    return out;
 }
 
 Result<OpticalScene> OpticalScene::fromJson(const json& j)
@@ -277,6 +290,18 @@ Result<OpticalScene> OpticalScene::fromJson(const json& j)
         if (!t)
             return R::failure(t.message());
         s.targets.push_back(t.take());
+    }
+    for (const json& e : j.value("volumes", json::array())) {
+        auto v = OpticalVolume::fromJson(e);
+        if (!v)
+            return R::failure(v.message());
+        s.volumes.push_back(v.take());
+    }
+    for (const json& e : j.value("probes", json::array())) {
+        auto p = OpticalProbe::fromJson(e);
+        if (!p)
+            return R::failure(p.message());
+        s.probes.push_back(p.take());
     }
     if (j.contains("settings")) {
         auto st = TraceSettings::fromJson(j.at("settings"));
@@ -309,6 +334,8 @@ Result<CompiledScene> compile(const OpticalScene& scene, const MaterialLibrary* 
     CompiledScene c;
     c.sources = scene.sources;
     c.targets = scene.targets;
+    c.volumes = scene.volumes;
+    c.probes = scene.probes;
     c.settings = scene.settings;
     if (c.sources.empty())
         return R::failure("the scene has no light source");
@@ -487,6 +514,12 @@ Result<CompiledScene> compile(const OpticalScene& scene, const MaterialLibrary* 
     for (const OpticalTarget& t : c.targets)
         if (!ids.insert(t.id).second)
             return R::failure("a target and an element share the name '" + t.id + "'");
+    for (const OpticalVolume& v : c.volumes)
+        if (!ids.insert(v.id).second)
+            return R::failure("the name '" + v.id + "' is used twice (volumes, targets and elements)");
+    for (const OpticalProbe& p : c.probes)
+        if (!ids.insert(p.id).second)
+            return R::failure("the name '" + p.id + "' is used twice (probes, volumes, targets and elements)");
     if (c.settings.targetResolution > 0)
         for (OpticalTarget& t : c.targets)
             if (t.surface.shape() != SurfaceShape::Mesh)
@@ -504,6 +537,10 @@ Result<CompiledScene> compile(const OpticalScene& scene, const MaterialLibrary* 
         grow(t.surface.center(), 0.5 * std::hypot(t.surface.width(), t.surface.height()));
     for (const OpticalSource& s : c.sources)
         grow(s.position, 0.5 * std::hypot(s.apertureWidth, s.apertureHeight));
+    for (const OpticalVolume& v : c.volumes)
+        grow(v.center, 0.5 * v.size.norm());
+    for (const OpticalProbe& p : c.probes)
+        grow(p.position, p.radius);
     c.extent = std::max((hi - lo).norm(), 1e-3);
     return c;
 }

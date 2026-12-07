@@ -1,0 +1,241 @@
+{
+  "request_id": "REQ-CHAT-20261206-005",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:15-05:00",
+  "created_utc": "2026-12-06T16:52:15+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PHASE 4 \u2014 SPATIAL DISTRIBUTIONS AND BEAM SHAPING, DEMONSTRATIONS F, G AND H\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n### Phase 4 \u2014 Spatial distributions and beam shaping\n\nImplement:\n- Multiple focal targets.\n- Arbitrary intensity distributions.\n- Three-dimensional spatial representation.\n- Beam uniformity analysis.\n\nComplete demonstrations F, G, and H.\n\n---\n\n# DEMONSTRATION F \u2014 MULTIPLE FOCAL POINTS AND ILLUMINATION PATTERNS\n\n## 10. Engineering spatial light distributions\n\n### Objective\n\nDemonstrate that RESONANT can calculate optical structures for arbitrary illumination distributions rather than only recognizable images.\n\n### Required targets\n\nProvide selectable targets:\n\n- Single focal point.\n- Multiple focal points.\n- Circular ring.\n- Rectangular illumination.\n- Linear illumination.\n- Grid of illuminated points.\n- Multiple separated illumination regions.\n\n### Required implementation\n\nExtend the inverse-design solver to support target intensity maps without requiring image or text preprocessing.\n\nSupport:\n- Multiple target regions.\n- Configurable target intensities.\n- Independent focal locations.\n- Weighted intensity distributions.\n- Spatial target masks.\n\n### Visualization\n\nShow:\n- Incoming light.\n- Optical element.\n- Calculated focal distribution.\n- Ray paths.\n- Target irradiance heatmap.\n- Three-dimensional spatial representation.\n\n### Acceptance criteria\n\nAt least three distinct target distributions must be generated through inverse design and validated through forward simulation.\n\n---\n\n# DEMONSTRATION G \u2014 THREE-DIMENSIONAL CAUSTIC FORMATION\n\n## 11. Optical energy distributions in three-dimensional space\n\n### Objective\n\nExtend the optical simulation beyond a single projection plane.\n\nInvestigate how optical surfaces can produce controlled light concentrations at different positions in space.\n\n### Required implementation\n\nRepresent target distributions in three dimensions.\n\nSupport:\n- Multiple spatial target regions.\n- Volumetric sampling.\n- Three-dimensional ray density.\n- Spatial irradiance estimation.\n- Configurable target volumes.\n\nImplement a suitable volumetric representation.\n\nInvestigate voxel grids, spatial density fields, and adaptive sampling.\n\nDistinguish optical energy density from irradiance at a surface. Use physically appropriate quantities for each visualization.\n\n### Example targets\n\n1. Multiple spatially separated focal regions.\n2. A line of concentrated illumination.\n3. A curved spatial arrangement of focal points.\n4. Multiple depth planes with separate target distributions.\n\n### Visualization\n\nProvide:\n- Three-dimensional ray paths.\n- Spatial energy distribution.\n- Volumetric density rendering.\n- Slices through the calculated distribution.\n- Target-versus-result comparison.\n\n### Scientific limitations\n\nA ray-density concentration in a volume is not automatically a stable three-dimensional image.\n\nClearly document the physical meaning of the modeled distribution.\n\nDo not claim volumetric image formation where the model only demonstrates ray concentration.\n\n### Acceptance criteria\n\nAt least one non-planar spatial target must be represented and evaluated using the three-dimensional optical simulation.\n\n---\n\n# DEMONSTRATION H \u2014 PRECISION BEAM SHAPING\n\n## 12. Transforming light into engineered illumination fields\n\n### Objective\n\nDemonstrate that RESONANT can calculate optical elements that transform an incoming beam into prescribed illumination distributions.\n\nThis demonstration should emphasize practical engineering applications.\n\n### Target configurations\n\nProvide:\n- Uniform rectangular illumination.\n- Uniform circular illumination.\n- Ring-shaped illumination.\n- Line illumination.\n- Multiple uniform illumination regions.\n- Custom intensity distributions.\n\n### Required implementation\n\nSupport:\n- Beam geometry.\n- Beam divergence.\n- Source intensity distribution.\n- Optical surface optimization.\n- Target uniformity analysis.\n- Energy efficiency analysis.\n\nAllow the user to compare an unmodified beam against the optimized output.\n\n### Quantitative metrics\n\nCalculate:\n- Mean target irradiance.\n- Irradiance uniformity.\n- RMS deviation.\n- Maximum deviation.\n- Optical efficiency.\n- Power outside the target region.\n\n### Visualization\n\nShow:\n- Incoming beam.\n- Optical element.\n- Output beam.\n- Target illumination.\n- Two-dimensional intensity map.\n- Three-dimensional ray visualization.\n\n### Acceptance criteria\n\nAt least three different illumination distributions must be generated and evaluated using actual forward simulation.\n\n---\n\n### Image analysis\n\nWhere appropriate, calculate:\n- Normalized image similarity.\n- RMS error.\n- Contrast ratio.\n- Spatial resolution.\n- Target uniformity.\n- Peak intensity.\n- Mean intensity.\n\nUse metrics appropriate to the particular demonstration rather than forcing every phenomenon into an image-comparison metric.\n\n### Sensitivity analysis\n\nAllow users to investigate the effects of:\n\n- Source direction.\n- Source angular extent.\n- Source position.\n- Projection distance.\n- Optical geometry.\n- Refractive index.\n- Wavelength.\n- Ray sampling density.\n\n### Comparative analysis\n\nWhere applicable, compare:\n- Refractive versus reflective.\n- Binary versus grayscale.\n- Single-condition versus multi-condition.\n- Monochromatic versus multispectral.\n- Initial versus optimized geometry.\n\nUse consistent visual scales when comparing intensity maps.\n\n---\n\n## 20. Demonstration-specific tests\n\nF:\n- Multiple focal locations.\n- Ring distribution.\n- Rectangular or linear distribution.\n\nG:\n- Three-dimensional ray distribution.\n- Volumetric sampling.\n- Spatial target evaluation.\n\nH:\n- Uniform rectangular beam.\n- Circular or ring beam.\n- Multiple illumination patterns.\n- Uniformity analysis.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-phase-4-spatia-req-chat-20261206-005.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "4120a1b2db151e4f1668cfa8e89e3e837f30f1ee013daf6babb67060c0cdeedd",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: PHASE 4",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "PHASE 4",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCULPTING LIGHT PHASE 4"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide selectable targets:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the inverse-design solver to support target intensity maps without requiring image or text preprocessing."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable target intensities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the optical simulation beyond a single projection plane."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable target volumes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a suitable volumetric representation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optical surface optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to compare an unmodified beam against the optimized output."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to compare an unmodified beam against the optimized output."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to investigate the effects of:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Initial versus optimized geometry."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 14
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 8
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 28,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000293"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T00:26:20.364505+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000293",
+        "at": "2026-12-07T00:26:12.066676+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4642a12a75da590845a3f29d7cc9d9c67450bbc8c3953f954fd4d78b00dab232",
+        "test_runs": [
+          "20261206T191150-3105595"
+        ]
+      }
+    ]
+  }
+}

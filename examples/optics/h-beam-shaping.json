@@ -1,0 +1,273 @@
+{
+ "format": "resonant.caustic-design",
+ "version": 1,
+ "id": "sculpting-light-h-beam-shaping",
+ "name": "Sculpting Light H: precision beam shaping",
+ "description": "A fused-silica plate shapes a Gaussian laser beam into a prescribed illumination field: a uniform rectangle, a uniform disc, a ring, a line, several uniform regions or a custom distribution (a ramp from 30 % to full irradiance across a 60 mm square). Each result is measured against the unmodified beam (the flat plate) with the beam metrics of RES-COPT-028. Select one with \"selected\".",
+ "kind": "refractive",
+ "ambient": "air",
+ "source": {
+  "id": "laser",
+  "name": "Gaussian laser beam, 532 nm, 1/e^2 radius 15 mm",
+  "kind": "laser",
+  "power": 1.0,
+  "spectrum": {
+   "kind": "monochromatic",
+   "wavelength": 5.32e-07
+  },
+  "position": [
+   0,
+   0,
+   -0.05
+  ],
+  "direction": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "waist": 0.015,
+  "m2": 1.0
+ },
+ "element": {
+  "type": "plate",
+  "id": "shaper",
+  "name": "Fused-silica plate, 50 x 50 x 4 mm",
+  "medium": "fused-silica",
+  "center": [
+   0,
+   0,
+   0
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.05,
+  "height": 0.05,
+  "thickness": 0.004
+ },
+ "target": {
+  "id": "work-plane",
+  "name": "Work plane, 100 x 100 mm at 400 mm",
+  "surface": {
+   "shape": "plane",
+   "center": [
+    0,
+    0,
+    0.4
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "width": 0.1,
+   "height": 0.1
+  },
+  "absorbs": true
+ },
+ "targets": {
+  "uniform-rectangle": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "center": [
+      0,
+      0
+     ],
+     "size": [
+      0.06,
+      0.04
+     ]
+    }
+   ]
+  },
+  "uniform-disc": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "disc",
+     "center": [
+      0,
+      0
+     ],
+     "radius": 0.03
+    }
+   ]
+  },
+  "ring": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "ring",
+     "center": [
+      0,
+      0
+     ],
+     "radius": 0.035,
+     "width": 0.01
+    }
+   ]
+  },
+  "line": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "line",
+     "points": [
+      [
+       -0.04,
+       0
+      ],
+      [
+       0.04,
+       0
+      ]
+     ],
+     "width": 0.006
+    }
+   ]
+  },
+  "regions": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "center": [
+      -0.025,
+      0.02
+     ],
+     "size": [
+      0.03,
+      0.025
+     ]
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      0.025,
+      0.02
+     ],
+     "size": [
+      0.03,
+      0.025
+     ]
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      0,
+      -0.02
+     ],
+     "size": [
+      0.08,
+      0.02
+     ]
+    }
+   ]
+  },
+  "custom": {
+   "kind": "shapes",
+   "shapes": [
+    {
+     "type": "linear-gradient",
+     "from": [
+      -0.03,
+      0
+     ],
+     "to": [
+      0.03,
+      0
+     ],
+     "fromValue": 0.3,
+     "toValue": 1.0
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      -0.04,
+      0
+     ],
+     "size": [
+      0.02,
+      0.1
+     ],
+     "value": 0.0
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      0.04,
+      0
+     ],
+     "size": [
+      0.02,
+      0.1
+     ],
+     "value": 0.0
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      0,
+      0.04
+     ],
+     "size": [
+      0.1,
+      0.02
+     ],
+     "value": 0.0
+    },
+    {
+     "type": "rectangle",
+     "center": [
+      0,
+      -0.04
+     ],
+     "size": [
+      0.1,
+      0.02
+     ],
+     "value": 0.0
+    }
+   ],
+   "mask": {
+    "shapes": [
+     {
+      "type": "rectangle",
+      "center": [
+       0,
+       0
+      ],
+      "size": [
+       0.06,
+       0.06
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "selected": "uniform-rectangle",
+ "settings": {
+  "fidelity": "standard",
+  "corrections": 3
+ }
+}

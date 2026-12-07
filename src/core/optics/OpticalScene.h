@@ -18,13 +18,16 @@
 // "vacuum". The ambient medium fills everything outside the elements.
 // Targets are surfaces that record the irradiance on a grid (plane or sphere cap) or per
 // triangle (a mesh, e.g. a scene object's tessellation); a matte target absorbs what reaches
-// it, a detector lets it pass.
+// it, a detector lets it pass. Volumes record the fluence rate and energy density in voxels,
+// and probes the power passing near a point (optics/Fluence.h, RES-COPT-026); neither stops the
+// light.
 #pragma once
 
 #include "foundation/Result.h"
 #include "optics/OpticsFidelity.h"
 #include "optics/OpticalMedium.h"
 #include "optics/OpticalSource.h"
+#include "optics/Fluence.h"
 #include "optics/OpticalSurface.h"
 
 #include <nlohmann/json.hpp>
@@ -85,6 +88,8 @@ struct OpticalScene {
     nlohmann::json elements = nlohmann::json::array();  // element definitions (see above)
     std::vector<OpticalSource> sources;
     std::vector<OpticalTarget> targets;
+    std::vector<OpticalVolume> volumes;
+    std::vector<OpticalProbe> probes;
     TraceSettings settings;
 
     nlohmann::json toJson() const;
@@ -98,6 +103,8 @@ struct CompiledScene {
     std::vector<OpticalBoundary> boundaries;
     std::vector<OpticalSource> sources;
     std::vector<OpticalTarget> targets;
+    std::vector<OpticalVolume> volumes;
+    std::vector<OpticalProbe> probes;
     TraceSettings settings;
     double extent = 1.0;                // m: the size of the scene (escaped rays are drawn this far)
 
