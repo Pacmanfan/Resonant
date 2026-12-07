@@ -625,3 +625,20 @@ shows, the service computed.
 *Verification:* `OpticsVisualization.*`; `OpticsService.ASceneReplacedByAnEditedDocumentKeepsItsOrigin`;
 `OpticsPanelTest.*`; `python/tests/test_optics_api.py` (`GetOpticsView`) (REQ-CHAT-20261206-007,
 `docs/optics/WORKSPACE_AND_DEMONSTRATIONS.md`).
+
+### RES-COPT-034 — The scientific foundations, stated
+
+`docs/optics/SCIENTIFIC_FOUNDATIONS.md` is the scientific reference of the domain. It covers
+geometric optics, ray tracing, reflection, refraction, the Fresnel equations, caustic
+formation, computational caustics, inverse optical design, optimal transport, irradiance
+reconstruction, chromatic dispersion, multi-condition optimization, three-dimensional ray
+distributions, beam shaping, numerical accuracy and the simulation's limitations. Each topic:
+- is labelled as established physics, a published method, Resonant-specific or exploratory;
+- states its assumptions and equations;
+- cites the scientific literature it rests on (books and papers that exist, with their DOIs
+  where they have one), and names the Resonant tests that check it.
+
+A Resonant algorithm is never presented as a published method, and a published method is
+cited where it is used.
+*Verification:* review; `scripts/doc_integrity.py`; every cited test exists
+(REQ-CHAT-20261206-008).

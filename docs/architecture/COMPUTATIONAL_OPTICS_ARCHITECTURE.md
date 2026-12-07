@@ -11,7 +11,9 @@ refracting and reflecting surfaces onto targets (forward simulation), the surfac
 sends light where it is wanted (inverse design), the numbers that say how well it does
 (analysis) and the drawings of those numbers (visualization). Eight demonstrations,
 Sculpting Light A–H, show it. This document records what the application already has,
-what the optics reuse and add, and the order of the work.
+what the optics reuse and add, and the order of the work. The physics, the published
+methods and the literature behind it are in `docs/optics/SCIENTIFIC_FOUNDATIONS.md`
+(RES-COPT-034).
 
 ## 1. Scope
 
