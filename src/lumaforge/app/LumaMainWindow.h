@@ -33,6 +33,7 @@ class DiffractiveWorkspace;
 class HybridWorkspace;
 class PlaygroundWindow;
 class FabricationWorkspace;
+class AdvancedWorkspace;
 class LaboratoryWindow;
 
 class LumaMainWindow : public QMainWindow {
@@ -92,6 +93,10 @@ public:
     // designer's step 9): experiments made and measured, and calibration runs (REQ-CHAT-20261206-028).
     void showLaboratory();
     LaboratoryWindow* laboratoryWindow() const;
+    // The Advanced Workspace (Design > Advanced Workspace, the diffractive designer's Advanced
+    // button): the diffractive element in detail (REQ-CHAT-20261206-029).
+    void showAdvancedWorkspace();
+    AdvancedWorkspace* advancedWorkspace() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -128,6 +133,7 @@ private:
     QPointer<PlaygroundWindow> playground_;
     QPointer<FabricationWorkspace> fabrication_;
     QPointer<LaboratoryWindow> laboratory_;
+    QPointer<AdvancedWorkspace> advanced_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

@@ -216,7 +216,8 @@ The result:
   failed) or **insufficient data** (a limit unknown);
 - the figure of merit of the ideal and of the as-made relief, computed, and what the process
   changes;
-- the two reliefs side by side;
+- the two reliefs side by side, and where the process changes the relief: a signed map of the
+  relief as made minus as designed, in nm, with the share of the samples it changes;
 - every check: what the relief needs, the process's limit and its basis, and the result;
 - the processes of the library that could make it instead.
 
@@ -245,6 +246,15 @@ the part made, the files measured on the bench and their analysis against the pr
 orders found and the grating's period, a beam's profile, a focus scan, a reconstruction with its
 error map) are recorded with it, every change a new revision. Calibration runs of the machine
 start there too.
+
+## The Advanced Workspace
+
+**Advanced...** (or **Design > Advanced Workspace...**) opens
+[the Advanced Workspace](ADVANCED_WORKSPACE.md), the element in detail. It shows every parameter
+of the design, the element plane with its relief in 3D, the angular spectrum, a propagation with
+your own method, padding and grid and the engine's checks, the focal region, the material's
+dispersion, the fabrication limits, the inverse design's algorithm, iterations, cells, start and
+seed, and the measured figures of the design's experiments.
 
 ## What it does not do yet
 
@@ -280,4 +290,5 @@ planes and built-in pictures), `hologram.picture` (an image file read into a pic
 `diffractive.design` (designs a shaped beam's phase or a hologram and keeps it in the project;
 `project.new {kind: "hologram"}` starts a hologram), `diffractive.simulate`, `diffractive.relief`
 (with `directory`, the export), `fabrication.processes` and `fabrication.feasibility`. The
-workspace calls the same calculations.
+Advanced Workspace adds `diffractive.element`, `diffractive.spectrum`, `diffractive.propagate`,
+`diffractive.focalRegion` and `materials.dispersion`. The workspace calls the same calculations.

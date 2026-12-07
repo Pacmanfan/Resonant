@@ -197,6 +197,8 @@ FabricationWorkspace::FabricationWorkspace(LumaProjectController* controller, QW
     jobView->clear(tr("The relief the job makes appears here."));
     ui_->jobSplitter->addWidget(jobView);
     views_.push_back(jobView);
+    // views_[5]: the feasibility overlay, where the process changes the relief (REQ-CHAT-20261206-029).
+    addView(ui_->reliefViewsLayout, tr("Where the process changes the relief appears here."));
     ui_->feasibilitySplitter->setSizes({700, 460});
     ui_->replicationSplitter->setSizes({700, 460});
     ui_->jobSplitter->setSizes({800, 460});
@@ -765,6 +767,10 @@ void FabricationWorkspace::showFeasibility()
     const json views = r.value("views", json::array());
     for (std::size_t k = 0; k < 2 && k < views.size(); ++k)
         views_[k]->setView(viewFrom(views[k]));
+    if (views.size() > 2)
+        views_[5]->setView(viewFrom(views[2]));
+    else
+        views_[5]->clear(tr("The process leaves the relief as designed, or the two lie on different grids."));
 }
 
 void FabricationWorkspace::showOptimization()

@@ -14,6 +14,7 @@
 #include "LaboratoryWindow.h"
 #include "LumaMainWindow.h"
 #include "LumaProjectController.h"
+#include "OpticalSceneView.h"
 #include "PlaygroundWindow.h"
 #include "ui_DiffractiveWorkspace.h"
 #include "ui_DocumentationWindow.h"
@@ -445,6 +446,11 @@ TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)
     EXPECT_FALSE(p->result()->preview);
     EXPECT_EQ(p->result()->optics, "wave");
     EXPECT_FALSE(p->viewWidgets().empty());
+    // The structure's surface in 3D beside its relief (phase 8, REQ-CHAT-20261206-029).
+    ASSERT_NE(p->surfaceView(), nullptr);
+    EXPECT_TRUE(p->surfaceView()->isVisible());
+    EXPECT_FALSE(p->surfaceView()->drawing().meshes.empty());
+    EXPECT_GT(p->surfaceExaggeration(), 1.0);
     EXPECT_FALSE(p->ui().advancedBody->isVisible());
     EXPECT_TRUE(p->ui().hybridRadio->isEnabled());
     EXPECT_FALSE(p->ui().broadbandCombo->isVisible());

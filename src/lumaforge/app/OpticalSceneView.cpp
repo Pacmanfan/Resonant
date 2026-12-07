@@ -1,5 +1,7 @@
 #include "OpticalSceneView.h"
 
+#include "fabrication/ReliefExport.h"
+
 #include <QMouseEvent>
 #include <QOpenGLContext>
 #include <QWheelEvent>
@@ -145,6 +147,60 @@ SceneDrawing geometryDrawing(const GeneratedGeometry& geometry)
         d.meshes.push_back(std::move(item));
         ++d.surfaces;
     }
+    return d;
+}
+
+SceneDrawing reliefDrawing(const resonant::fabrication::MicroRelief& relief, double exaggeration, double* used, std::size_t maxSide)
+{
+    SceneDrawing d;
+    if (relief.nx < 2 || relief.ny < 2 || relief.height.size() != relief.nx * relief.ny)
+        return d;
+    const std::size_t step = std::max<std::size_t>(1, (std::max(relief.nx, relief.ny) + maxSide - 1) / std::max<std::size_t>(1, maxSide));
+    resonant::fabrication::MicroRelief shown;
+    shown.nx = std::max<std::size_t>(2, relief.nx / step);
+    shown.ny = std::max<std::size_t>(2, relief.ny / step);
+    shown.dx = relief.dx * static_cast<double>(step);
+    shown.dy = relief.dy * static_cast<double>(step);
+    shown.name = relief.name;
+    shown.height.resize(shown.nx * shown.ny);
+    const auto [lo, hi] = std::minmax_element(relief.height.begin(), relief.height.end());
+    const double depth = *hi - *lo;
+    const double width = std::max(static_cast<double>(shown.nx) * shown.dx, static_cast<double>(shown.ny) * shown.dy);
+    const double factor = exaggeration > 0.0 ? exaggeration : (depth > 0.0 ? width / (12.0 * depth) : 1.0);
+    if (used)
+        *used = factor;
+    for (std::size_t j = 0; j < shown.ny; ++j)
+        for (std::size_t i = 0; i < shown.nx; ++i)
+            shown.height[i + shown.nx * j] = (relief.at(std::min(i * step, relief.nx - 1), std::min(j * step, relief.ny - 1)) - *lo) * factor;
+    auto solid = resonant::fabrication::reliefSolid(shown, 0.02 * width);
+    if (!solid)
+        return d;
+    const auto& s = solid.value();
+    auto mesh = std::make_shared<TriangleMesh>();
+    mesh->positions.reserve(3 * s.triangles.size());
+    mesh->normals.reserve(3 * s.triangles.size());
+    mesh->indices.reserve(3 * s.triangles.size());
+    Aabb box;
+    for (const auto& t : s.triangles) {
+        const Vec3 a = s.positions[t[0]], b = s.positions[t[1]], c = s.positions[t[2]];
+        const Vec3 n = (b - a).cross(c - a);
+        if (n.norm() <= 0.0)
+            continue;
+        const Vec3 unit = n.normalized();
+        const std::uint32_t i = mesh->addVertex(a, unit), j = mesh->addVertex(b, unit), k = mesh->addVertex(c, unit);
+        mesh->addTriangle(i, j, k);
+        box.extend(a);
+        box.extend(b);
+        box.extend(c);
+    }
+    if (mesh->empty())
+        return d;
+    d.bounds = box;
+    render::DrawItem item;
+    item.mesh = std::move(mesh);
+    item.color = Eigen::Vector4f(0.62f, 0.78f, 0.95f, 1.0f);
+    d.meshes.push_back(std::move(item));
+    d.surfaces = 1;
     return d;
 }
 

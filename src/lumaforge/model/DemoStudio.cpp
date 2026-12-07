@@ -1522,6 +1522,44 @@ json DemoView::toJson(bool withValues) const {
     return j;
 }
 
+DemoView demoViewFromJson(const json& j) {
+    DemoView v;
+    if (!j.is_object()) return v;
+    auto text = [&](const char* key) { return j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : std::string(); };
+    auto real = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<double>() : 0.0; };
+    v.id = text("id");
+    v.title = text("title");
+    v.kind = text("kind");
+    v.method = text("method");
+    v.quantity = text("quantity");
+    v.unit = text("unit");
+    v.normalization = text("normalization");
+    v.nx = j.contains("nx") && j["nx"].is_number_unsigned() ? j["nx"].get<std::size_t>() : 0;
+    v.ny = j.contains("ny") && j["ny"].is_number_unsigned() ? j["ny"].get<std::size_t>() : 0;
+    v.x0 = real("x0");
+    v.dx = real("dx");
+    v.y0 = real("y0");
+    v.dy = real("dy");
+    v.xLabel = text("xLabel");
+    v.yLabel = text("yLabel");
+    v.minimum = real("minimum");
+    v.maximum = real("maximum");
+    v.logDecades = j.contains("logDecades") && j["logDecades"].is_number_integer() ? j["logDecades"].get<int>() : 0;
+    if (j.contains("values") && j["values"].is_array())
+        for (const json& x : j["values"]) v.values.push_back(x.is_number() ? x.get<double>() : 0.0);
+    if (j.contains("rgb") && j["rgb"].is_array())
+        for (const json& c : j["rgb"])
+            if (c.is_array() && c.size() == 3) v.rgb.push_back({c[0].get<double>(), c[1].get<double>(), c[2].get<double>()});
+    if (j.contains("labels") && j["labels"].is_array())
+        for (const json& l : j["labels"]) v.labels.push_back(l.is_string() ? l.get<std::string>() : std::string());
+    if (j.contains("reference") && j["reference"].is_array())
+        for (const json& x : j["reference"]) v.reference.push_back(x.is_number() ? x.get<double>() : 0.0);
+    v.referenceLabel = text("referenceLabel");
+    // A view whose values do not fill its grid is shown empty rather than read out of bounds.
+    if (v.kind != "bars" && v.values.size() != v.nx * v.ny) v.values.clear();
+    return v;
+}
+
 json DemoRun::toJson(bool withValues) const {
     json j = {{"id", id}, {"letter", letter}, {"title", title}, {"passed", passed}, {"seconds", seconds},
               {"measurements", measurements}, {"model", model}, {"manufacturing", manufacturing},

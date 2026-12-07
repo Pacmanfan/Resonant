@@ -712,6 +712,13 @@ materials, constraints, optimization, measurement analysis), the **Fabrication w
 calibration, measurements, comparisons). All forms are `.ui` files. The theme and progressive
 disclosure are LumaForge's existing ones.
 
+*As built (phase 8, REQ-CHAT-20261206-029):* the Advanced Workspace is `AdvancedWorkspace`
+(Design > Advanced Workspace, Ctrl+Shift+W, and the designer's Advanced button), with nine tabs:
+parameters, element, frequencies, propagation, focal region, material, fabrication limits,
+optimization and measurements. Each analysis is an operation of
+`lumaforge/model/DiffractiveAnalysis`, run in the background on a copy of the design. The window
+computes no optics ([ADVANCED_WORKSPACE.md](../lumaforge/ADVANCED_WORKSPACE.md)).
+
 ### 7.3 Visualizations (RES-LUMA-038)
 
 The twelve required views:
@@ -996,6 +1003,44 @@ A phase that cannot complete something says precisely what and why, in its work 
       not given: taking the strongest spot misplaced a blazed grating's axis by one order.
     - A calibration run keeps its own artifact: once a value is demonstrated the artifacts
       offered are centred on it, and a run is revised against the artifact it was made from.
+- **Phase 8 (REQ-CHAT-20261206-029).** Integration and release.
+  - In LumaForge:
+    - `model/DiffractiveAnalysis`: the five operations `diffractive.element`, `.spectrum`,
+      `.propagate`, `.focalRegion` and `materials.dispersion`;
+    - `diffractiveElement`, `directionSpectrumView`, `reliefChangeView` and `reliefFromView`
+      (`model/DiffractiveDesign`);
+    - `demoViewFromJson` (`model/DemoStudio`);
+    - the design's `target.iterations`;
+    - `app/AdvancedWorkspace` with its `.ui` form;
+    - `reliefDrawing` (`app/OpticalSceneView`), the 3D relief in the Advanced Workspace and the
+      Playground;
+    - the feasibility overlay in the designer and in Fabrication Engineering;
+    - `docs/lumaforge/ADVANCED_WORKSPACE.md`;
+    - the acceptance audit, `docs/audits/lumaforge-optical-engineering-acceptance.md`.
+  - Decisions recorded in WORK-000310:
+    - The Advanced Workspace is one window of tabs that open on demand. A tab computes when it
+      is first shown, and its button recomputes.
+    - Its analyses are model operations, so a script gets the same numbers. The window keeps no
+      optics of its own.
+    - The propagation tab passes the engine's own controls through unchanged. The engine refuses
+      a request that fails a check with the remedy, unless the user accepts an unreliable result,
+      which is then marked.
+    - The propagated pictures show the centred part of the window beyond which the irradiance
+      stays below 10⁻⁴ of the peak, and say so. The numbers are always the whole window's.
+    - The inverse design's iterations are a design field, part of the design's fingerprint and
+      written only when set, so that every earlier design and example keeps its text and key.
+    - The 3D relief is the fabrication library's own solid of the relief (`reliefSolid`), the
+      triangles an export writes, drawn from at most 200 samples a side with its height
+      exaggeration stated.
+    - The feasibility overlay keeps, in each shown cell, the largest change of its block with
+      its sign, so that a narrow closed gap is not averaged away.
+    - Found in the performance review:
+      - The full calculation of the designer's default eight-level lens was refused: the angular
+        spectrum's band limit at the focus removed 0.13 % of the light (the staircase's higher
+        orders) at the axial scan's padding. The focal plane is now computed as the engine
+        recommends, and the statements say so.
+      - `lumaforge --run-demo` computed on one core and now uses the thread pool (all nine:
+        115 s → 50 s).
 
 ## 10. Left for later, and risks
 

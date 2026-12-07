@@ -185,6 +185,7 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
     connect(ui_->playgroundButton, &QPushButton::clicked, this, &DiffractiveWorkspace::playgroundRequested);
     connect(ui_->fabricationButton, &QPushButton::clicked, this, &DiffractiveWorkspace::fabricationRequested);
     connect(ui_->laboratoryButton, &QPushButton::clicked, this, &DiffractiveWorkspace::laboratoryRequested);
+    connect(ui_->advancedButton, &QPushButton::clicked, this, &DiffractiveWorkspace::advancedRequested);
     connect(ui_->stepList, &QListWidget::currentRowChanged, this, [this](int row) {
         if (row >= 0 && row < StepCount && row != ui_->stepStack->currentIndex())
             showStep(row);
@@ -1165,6 +1166,8 @@ void DiffractiveWorkspace::showAssessment()
     int row = 0, column = 0;
     addView(ui_->feasibilityViewsGrid, a.idealRelief, row, column);
     addView(ui_->feasibilityViewsGrid, a.madeRelief, row, column);
+    if (!a.madeChange.values.empty())
+        addView(ui_->feasibilityViewsGrid, a.madeChange, row, column);  // the feasibility overlay (REQ-CHAT-20261206-029)
     ui_->checksTable->setRowCount(static_cast<int>(pa.checks.size()));
     for (std::size_t k = 0; k < pa.checks.size(); ++k) {
         const fab::FeasibilityCheck& c = pa.checks[k];

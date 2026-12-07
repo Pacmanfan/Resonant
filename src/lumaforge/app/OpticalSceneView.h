@@ -10,6 +10,7 @@
 
 #include "LumaFabrication.h"
 #include "SimulationRecord.h"
+#include "fabrication/MicroRelief.h"
 
 #include "render/Camera.h"
 #include "render/Layers.h"
@@ -36,6 +37,13 @@ SceneDrawing sceneDrawing(const PreparedSimulation& prepared, const std::vector<
 // are the exported triangles.
 SceneDrawing geometryDrawing(const GeneratedGeometry& geometry);
 Eigen::Vector4f solidRoleColor(const std::string& role);
+// A diffractive relief as a surface in 3D (REQ-CHAT-20261206-029, RES-LUMA-038): the fabrication
+// library's own solid of the relief (reliefSolid, the triangles a mesh export writes), its heights
+// multiplied by `exaggeration` (0: chosen so that the depth shows as a twelfth of the width; the
+// factor used is returned through `used`), drawn from every step-th sample so that at most
+// `maxSide` samples a side are drawn. An empty drawing when the relief is empty.
+SceneDrawing reliefDrawing(const resonant::fabrication::MicroRelief& relief, double exaggeration = 0.0, double* used = nullptr,
+                           std::size_t maxSide = 200);
 // The display colour of a wavelength (m), roughly as the eye sees it.
 Eigen::Vector4f wavelengthColor(double wavelength, float alpha = 1.0f);
 

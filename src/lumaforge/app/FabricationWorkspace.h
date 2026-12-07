@@ -82,6 +82,8 @@ public:
     // A measurement to record, in the unit shown for its quantity (µm, or ° for a slope).
     bool addMeasurement(const QString& quantity, double shown, const QString& artifact = {});
     bool recordCalibration();
+    // The pictures: the relief as designed and as made, the master and the copy, the job, and where the
+    // process changes the relief (the feasibility overlay).
     std::vector<DemoViewWidget*> viewWidgets() const { return views_; }
     QString lastError() const { return lastError_; }
 

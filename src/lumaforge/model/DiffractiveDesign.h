@@ -32,6 +32,8 @@
 
 #include "optics/Hologram.h"
 #include "optics/WaveDesign.h"
+#include "optics/WaveField.h"
+#include "optics/WavePropagation.h"
 
 #include <nlohmann/json.hpp>
 
@@ -138,6 +140,10 @@ struct DiffractiveDesign {
     resonant::optics::BeamShape shape;
     std::string algorithm = "auto";
     int samples = 128;
+    // The iterations of each inverse-design algorithm (REQ-CHAT-20261206-029, the Advanced
+    // Workspace's optimization controls): 0 keeps each design's own default; otherwise 5..2000 (a
+    // preview takes at most 40).
+    int iterations = 0;
     std::string designKey;
     // image and hologram (the algorithm, the cells, the levels and designKey as for a beam shaper;
     // the image goal is a phase-only Fourier hologram).
@@ -282,6 +288,30 @@ resonant::Result<resonant::fabrication::MicroRelief> diffractiveRelief(const Dif
 // The relief as a picture (heights in nm).
 DemoView reliefView(const resonant::fabrication::MicroRelief& relief, const std::string& id, const std::string& title);
 
+// The element itself (REQ-CHAT-20261206-029, the Advanced Workspace): the light arriving on the
+// simulation's grid, the element's complex transmission and the light leaving it, sampled as the
+// designer's simulation samples them (a tile of whole periods for a periodic structure; the
+// aperture otherwise; a designed phase map's flat cells). A beam shaper's, a hologram's and a
+// two-image element's phase comes from their inverse design: they are refused until designed. A
+// structural-colour design has no single element field (its colour is computed over the
+// spectrum) and is refused.
+struct DiffractiveElement {
+    DiffractiveDesign design;                  // with its structure (the recommended one, or the designed phase map)
+    std::string layout;                        // "periodic" | "aperture"
+    resonant::optics::WaveField incident;      // the light arriving
+    resonant::optics::WaveField transmission;  // t(x, y) at the design's wavelength
+    resonant::optics::WaveField field;         // the light leaving: incident × t
+    double phaseScale = 1.0;                   // the relief's phase at this wavelength over its design phase
+    bool mask = false;                         // an amplitude (or complex) modulator, not a relief
+    std::vector<std::string> statements;
+};
+resonant::Result<DiffractiveElement> diffractiveElement(const DiffractiveDesign& design, bool preview = false,
+                                                        resonant::compute::ThreadPool* pool = nullptr);
+// The far field of a direction spectrum as a view over the propagating directions (sin θx, sin θy),
+// relative to its brightest direction, logarithmic over four decades.
+DemoView directionSpectrumView(const resonant::optics::DirectionSpectrum& spectrum, const std::string& title);
+
+
 // How the part is made (REQ-CHAT-20261206-027): by default the relief as the process would make
 // it (asMadeRelief); a replication chain (FabricationEngineering.h) makes a master and a copy of it
 // instead. `needs` adds the material and the roughness to the assessment.
@@ -303,8 +333,18 @@ struct FabricationAssessment {
     std::vector<std::string> changes;  // what the process changes
     std::string tile;                  // how the inspected relief relates to the element
     DemoView idealRelief, madeRelief;
+    // The feasibility overlay (REQ-CHAT-20261206-029, RES-LUMA-038): where the process changes the
+    // relief, as made − as designed (nm; empty when the two lie on different grids).
+    DemoView madeChange;
     nlohmann::json toJson(bool withValues = false) const;
 };
+// The relief back from its view (reliefView): heights in metres above the lowest, on the view's
+// grid in its axes' unit (µm or mm); empty when the view is not a relief (REQ-CHAT-20261206-029:
+// the Optical Playground draws its relief in 3D from the view it shows).
+resonant::fabrication::MicroRelief reliefFromView(const DemoView& view);
+// The as-made relief minus the designed one on their common grid, as a signed map in nm (kind
+// "difference"); a view without values when the grids differ.
+DemoView reliefChangeView(const resonant::fabrication::MicroRelief& ideal, const resonant::fabrication::MicroRelief& made);
 resonant::Result<FabricationAssessment> assessFabrication(const DiffractiveDesign& design,
                                                           const resonant::fabrication::ProcessProfile& process,
                                                           const std::vector<resonant::fabrication::ProcessProfile>& library,

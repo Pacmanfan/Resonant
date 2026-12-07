@@ -5,7 +5,9 @@
 #include "BackgroundTask.h"
 #include "CollapsibleSection.h"
 #include "DemoViewWidget.h"
+#include "DiffractiveDesign.h"
 #include "LumaTheme.h"
+#include "OpticalSceneView.h"
 
 #include "optics/OpticalMaterialData.h"
 
@@ -46,6 +48,20 @@ PlaygroundWindow::PlaygroundWindow(QWidget* parent)
     setLumaRole(ui_->statusLabel, "caption");
     advanced_ = new CollapsibleSection(ui_->advancedToggle, ui_->advancedBody, tr("Advanced controls"), false, this);
     model_ = new CollapsibleSection(ui_->modelToggle, ui_->modelLabel, tr("The model and its limits"), false, this);
+    // The structure's surface in 3D, kept across results (one graphics context), shown beside the
+    // relief view when the result has one.
+    surfacePanel_ = new QWidget(this);
+    auto* surfaceLayout = new QVBoxLayout(surfacePanel_);
+    surfaceLayout->setContentsMargins(0, 0, 0, 0);
+    surface_ = new OpticalSceneView(surfacePanel_);
+    surface_->setMinimumSize(260, 220);
+    surface_->setAccessibleName(tr("The structure's surface in 3D"));
+    surfaceLayout->addWidget(surface_, 1);
+    surfaceCaption_ = new QLabel(surfacePanel_);
+    surfaceCaption_->setWordWrap(true);
+    setLumaRole(surfaceCaption_, "caption");
+    surfaceLayout->addWidget(surfaceCaption_);
+    surfacePanel_->hide();
     ui_->progressBar->setVisible(false);
     ui_->modelToggle->setVisible(false);
     ui_->modelLabel->setVisible(false);
@@ -263,9 +279,11 @@ void PlaygroundWindow::onFinished(bool ok, const QString& message)
     ui_->statusLabel->setText(tr("Not computed: %1").arg(lastError_));
     ui_->summaryLabel->setText(tr("<b>Not computed.</b> %1").arg(lastError_.toHtmlEscaped()));
     while (QLayoutItem* it = ui_->viewsGrid->takeAt(0)) {
-        delete it->widget();
+        if (it->widget() != surfacePanel_)
+            delete it->widget();
         delete it;
     }
+    surfacePanel_->hide();
     views_.clear();
 }
 
@@ -292,9 +310,11 @@ void PlaygroundWindow::showResult()
         return;
     const PlaygroundResult& r = *result_;
     while (QLayoutItem* it = ui_->viewsGrid->takeAt(0)) {
-        delete it->widget();
+        if (it->widget() != surfacePanel_)
+            delete it->widget();
         delete it;
     }
+    surfacePanel_->hide();
     views_.clear();
     // The summary gives the figure of merit and its reference; the model below says what it is.
     QString summary = QStringLiteral("<b>%1</b>").arg(esc(r.summary));
@@ -327,6 +347,27 @@ void PlaygroundWindow::showResult()
             column = 0;
         } else {
             column = 1;
+        }
+        // The relief in 3D beside its map: the same heights, drawn as the fabrication library's solid.
+        if (v.kind == "relief") {
+            const resonant::fabrication::MicroRelief relief = reliefFromView(v);
+            double used = 0.0;
+            SceneDrawing drawing = reliefDrawing(relief, 0.0, &used);
+            if (!drawing.meshes.empty()) {
+                exaggeration_ = used;
+                surface_->setDrawing(std::move(drawing), true);
+                surfaceCaption_->setText(tr("The surface in 3D: the relief's heights drawn %1 times their size. Drag to turn it, scroll to "
+                                            "zoom.")
+                                             .arg(QString::number(used, 'g', 3)));
+                ui_->viewsGrid->addWidget(surfacePanel_, row, column, 1, 1);
+                surfacePanel_->show();
+                if (column == 1) {
+                    ++row;
+                    column = 0;
+                } else {
+                    column = 1;
+                }
+            }
         }
     }
     QString model;

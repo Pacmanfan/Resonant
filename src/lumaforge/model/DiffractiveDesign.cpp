@@ -623,6 +623,28 @@ Result<Figure> focusFigure(const DiffractiveDesign& d, const Plan& plan, const o
     request.pool = pool;
     request.acceptUnreliable = tolerant;
     auto focal_ = optics::propagate(field, request);
+    // A staircase's higher orders (an eight-level plate's −7th and 9th) leave the window at steep
+    // angles, and the angular spectrum's band limit at the focus can then remove a fraction of a
+    // per cent of the light, which the engine refuses at the padding chosen for the axial scan. The
+    // focal plane is then computed as the engine recommends (its method, its padding, its checks)
+    // (REQ-CHAT-20261206-029, found in the performance review: the full calculation of the
+    // default eight-level lens was refused).
+    std::string focalMethod = "the angular spectrum";
+    if (!focal_ && !tolerant) {
+        optics::PropagationRequest recommended = request;
+        recommended.method = optics::PropagationMethod::Recommended;
+        recommended.padding = 0;
+        auto retry = optics::propagate(field, recommended);
+        if (retry) {
+            focalMethod = "the " + optics::propagationMethodName(retry.value().method) + " the engine recommends";
+            f.statements.push_back(format("At the padding of the axial scan (%.0f) the engine refused the focal plane (", static_cast<double>(padding)) +
+                                   focal_.message() + "): it was computed as the engine recommends, by the " +
+                                   optics::propagationMethodName(retry.value().method) +
+                                   format(" on %.0f × %.0f samples.", static_cast<double>(retry.value().diagnostics.gridNx),
+                                          static_cast<double>(retry.value().diagnostics.gridNy)));
+            focal_ = std::move(retry);
+        }
+    }
     if (!focal_)
         return R::failure(focal_.message());
     const optics::WaveField& spot = focal_.value().field;
@@ -663,7 +685,7 @@ Result<Figure> focusFigure(const DiffractiveDesign& d, const Plan& plan, const o
                                           zones));
     }
     f.statements.push_back(scan.value().model.method + "; the focus found between 0.6 f and 1.4 f and the field propagated "
-                                                       "to it by the angular spectrum.");
+                                                       "to it by " + focalMethod + ".");
     if (!views)
         return f;
     DemoView axial;
@@ -1143,7 +1165,7 @@ double diffractiveMaterialIndex(const DiffractiveDesign& design, double waveleng
 
 json DiffractiveDesign::toJson() const
 {
-    return {{"goal", goal},
+    json j = {{"goal", goal},
             {"source", {{"wavelength", wavelength}, {"beam", beam}, {"beamWaist", beamWaist}, {"incidence", incidence}}},
             {"conditions", {{"mode", mode}, {"material", material}, {"environmentIndex", environmentIndex}, {"aperture", aperture}}},
             {"target",
@@ -1198,6 +1220,10 @@ json DiffractiveDesign::toJson() const
             {"structure", optics::toJson(structure)},
             {"designKey", designKey},
             {"process", process}};
+    // Written only when set, so that a design without it keeps its text and its fingerprint.
+    if (iterations > 0)
+        j["target"]["iterations"] = iterations;
+    return j;
 }
 
 Result<DiffractiveDesign> diffractiveDesignFromJson(const json& j, const DiffractiveDesign& base)
@@ -1259,6 +1285,7 @@ Result<DiffractiveDesign> diffractiveDesignFromJson(const json& j, const Diffrac
     s.push_back(integer(target, "charge", d.charge));
     s.push_back(str(target, "algorithm", d.algorithm));
     s.push_back(integer(target, "samples", d.samples));
+    s.push_back(integer(target, "iterations", d.iterations));
     s.push_back(str(j, "designKey", d.designKey));
     if (target.contains("shape") && !target["shape"].is_null()) {
         const json& shape = target["shape"];
@@ -1357,6 +1384,8 @@ Status validateDiffractiveDesign(const DiffractiveDesign& d)
                                " of the diffractive designer");
     if (!(d.wavelength >= 200e-9 && d.wavelength <= 20e-6))
         return Status::failure("the wavelength must be between 200 nm and 20 µm");
+    if (d.iterations != 0 && (d.iterations < 5 || d.iterations > 2000))
+        return Status::failure("the inverse design's iterations are 5 to 2000 (0: each design's default)");
     if (d.beam != "plane" && d.beam != "gaussian")
         return Status::failure("the beam is plane or gaussian");
     if (d.beam == "gaussian" && !(d.beamWaist > 0.0))
@@ -1528,9 +1557,12 @@ std::string beamShapeKey(const DiffractiveDesign& d)
                           {"aperture", d.aperture}, {"environmentIndex", d.environmentIndex},
                           {"focalLength", d.focalLength}, {"shape", d.toJson()["target"]["shape"]},
                           {"levels", d.levels}, {"samples", d.samples}, {"algorithm", d.algorithm}};
+    json keyed = problem;
+    if (d.iterations > 0)
+        keyed["iterations"] = d.iterations;
     // FNV-1a over the problem's text: stable across runs and machines.
     std::uint64_t h = 1469598103934665603ULL;
-    for (unsigned char c : problem.dump()) {
+    for (unsigned char c : keyed.dump()) {
         h ^= c;
         h *= 1099511628211ULL;
     }
@@ -1593,7 +1625,8 @@ Result<BeamShapeDesign> designBeamShaper(const DiffractiveDesign& d, bool previe
         return R::failure(problem.message());
     optics::WaveDesignSettings settings;
     settings.algorithm = d.algorithm;
-    settings.iterations = preview ? 40 : 80;
+    settings.iterations = d.iterations > 0 ? static_cast<std::size_t>(preview ? std::min(d.iterations, 40) : d.iterations)
+                                            : (preview ? 40 : 80);
     settings.levelIterations = preview ? 15 : 30;
     auto result = optics::designPhase(problem.value(), settings, pool, progress);
     if (!result)
@@ -1705,8 +1738,11 @@ std::string hologramKey(const DiffractiveDesign& d)
                           {"hologram", d.toJson()["target"]["hologram"]}, {"goal", d.goal},
                           {"levels", d.hologram.encoding == "phase" ? d.levels : 0}, {"samples", d.samples},
                           {"algorithm", d.hologram.encoding == "phase" ? d.algorithm : std::string("direct")}};
+    json keyed = problem;
+    if (d.iterations > 0)
+        keyed["iterations"] = d.iterations;
     std::uint64_t h = 1469598103934665603ULL;  // FNV-1a, as beamShapeKey
-    for (unsigned char c : problem.dump()) {
+    for (unsigned char c : keyed.dump()) {
         h ^= c;
         h *= 1099511628211ULL;
     }
@@ -1759,7 +1795,8 @@ optics::HologramSettings hologramSettings(const DiffractiveDesign& d, bool previ
     s.design.algorithm = s.encoding == optics::HologramEncoding::Phase ? d.algorithm : std::string("direct");
     s.design.initial = d.hologram.initial;
     s.design.seed = static_cast<unsigned>(std::max(1, d.hologram.seed));
-    s.design.iterations = preview ? 30 : 60;
+    s.design.iterations = d.iterations > 0 ? static_cast<std::size_t>(preview ? std::min(d.iterations, 30) : d.iterations)
+                                           : (preview ? 30 : 60);
     s.design.levelIterations = preview ? 15 : 30;
     return s;
 }
@@ -2803,6 +2840,67 @@ DemoView reliefView(const fab::MicroRelief& r, const std::string& id, const std:
     return v;
 }
 
+fab::MicroRelief reliefFromView(const DemoView& v)
+{
+    fab::MicroRelief r;
+    if (v.kind != "relief" || v.unit != "nm" || v.nx < 2 || v.ny < 2 || v.values.size() != v.nx * v.ny)
+        return r;
+    const double scale = v.xLabel.find("[µm]") != std::string::npos ? 1e-6 : v.xLabel.find("[mm]") != std::string::npos ? 1e-3 : 0.0;
+    if (!(scale > 0.0) || !(v.dx > 0.0) || !(v.dy > 0.0))
+        return r;
+    r.nx = v.nx;
+    r.ny = v.ny;
+    r.dx = v.dx * scale;
+    r.dy = v.dy * scale;
+    r.name = v.id;
+    r.height.resize(v.values.size());
+    for (std::size_t k = 0; k < v.values.size(); ++k)
+        r.height[k] = v.values[k] * 1e-9;
+    return r;
+}
+
+DemoView reliefChangeView(const fab::MicroRelief& ideal, const fab::MicroRelief& made)
+{
+    DemoView v;
+    v.id = "process-change";
+    v.title = "Where the process changes the relief (as made − as designed)";
+    v.kind = "difference";
+    v.method = "the as-made relief (the process's limits applied geometrically) minus the designed relief";
+    v.quantity = "height change";
+    v.unit = "nm";
+    if (ideal.nx != made.nx || ideal.ny != made.ny || ideal.height.size() != made.height.size() || ideal.height.empty())
+        return v;
+    const bool micro = ideal.nx * ideal.dx < 2e-3;
+    const double scale = micro ? 1e6 : 1e3;
+    const std::size_t step = std::max<std::size_t>(1, (std::max(ideal.nx, ideal.ny) + 511) / 512);
+    v.nx = ideal.nx / step;
+    v.ny = ideal.ny / step;
+    v.dx = ideal.dx * scale * static_cast<double>(step);
+    v.dy = ideal.dy * scale * static_cast<double>(step);
+    v.x0 = ideal.x(0) * scale;
+    v.y0 = ideal.y(0) * scale;
+    v.xLabel = micro ? "x [µm]" : "x [mm]";
+    v.yLabel = micro ? "y [µm]" : "y [mm]";
+    // Each shown cell keeps the largest change of its block, with its sign: a narrow change is not
+    // averaged away.
+    v.values.assign(v.nx * v.ny, 0.0);
+    std::size_t changed = 0;
+    for (std::size_t j = 0; j < v.ny * step; ++j)
+        for (std::size_t i = 0; i < v.nx * step; ++i) {
+            const double d = (made.at(i, j) - ideal.at(i, j)) * 1e9;
+            double& cell = v.values[(j / step) * v.nx + i / step];
+            if (std::abs(d) > std::abs(cell))
+                cell = d;
+        }
+    for (std::size_t k = 0; k < ideal.height.size(); ++k)
+        if (std::abs(made.height[k] - ideal.height[k]) > 1e-10)
+            ++changed;
+    finishView(v);
+    v.normalization = format("signed, nm; %.1f %% of the samples changed by more than 0.1 nm",
+                             100.0 * static_cast<double>(changed) / static_cast<double>(ideal.height.size()));
+    return v;
+}
+
 Result<fab::MicroRelief> diffractiveRelief(const DiffractiveDesign& input, bool preview)
 {
     using R = Result<fab::MicroRelief>;
@@ -2837,6 +2935,8 @@ json FabricationAssessment::toJson(bool withValues) const
               {"changes", changes},
               {"tile", tile},
               {"views", json::array({idealRelief.toJson(withValues), madeRelief.toJson(withValues)})}};
+    if (!madeChange.values.empty())
+        j["views"].push_back(madeChange.toJson(withValues));
     return j;
 }
 
@@ -2959,6 +3059,7 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         a.idealRelief = idealView;
         a.madeRelief = reliefView(made.relief, "made-relief",
                                   route.madeTitle.empty() ? "The relief as " + process.name + " would make it" : route.madeTitle);
+        a.madeChange = reliefChangeView(ideal, made.relief);
         out.push_back(std::move(a));
     }
     return out;
@@ -2972,6 +3073,81 @@ Result<FabricationAssessment> assessFabrication(const DiffractiveDesign& design,
     if (!all)
         return Result<FabricationAssessment>::failure(all.message());
     return all.take().front();
+}
+
+// ---------------------------------------------------------------------------------------------
+// The element itself, for the Advanced Workspace (REQ-CHAT-20261206-029).
+
+DemoView directionSpectrumView(const optics::DirectionSpectrum& spectrum, const std::string& title)
+{
+    return farFieldView(spectrum, title);
+}
+
+Result<DiffractiveElement> diffractiveElement(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool)
+{
+    using R = Result<DiffractiveElement>;
+    if (isColourGoal(input.goal))
+        return R::failure("a structural-colour design is a patch of grating (or a thin film) computed over the light's spectrum and the "
+                          "viewing angles: it has no single element field to analyse (its colour is the designer's step 5)");
+    const bool inverse = input.goal == "beam-shape" || isHologramGoal(input.goal) || isTwoImagesGoal(input.goal);
+    DiffractiveDesign d = input;
+    if (inverse) {
+        if (Status v = validateDiffractiveDesign(input); !v)
+            return R::failure(v.message());
+        const bool designed = input.goal == "beam-shape" ? beamShapeDesigned(input)
+                              : isHologramGoal(input.goal) ? hologramDesigned(input)
+                                                           : twoImagesDesigned(input);
+        if (!designed)
+            return R::failure("this element's phase is found by its inverse design: calculate the design first (step 5, or "
+                              "diffractive.design), then analyse it");
+    } else {
+        auto designed = withRecommendedStructure(input, pool);
+        if (!designed)
+            return R::failure(designed.message());
+        d = designed.value();
+    }
+    // A two-image element is a designed phase map like a hologram's: the same flat cells.
+    DiffractiveDesign planned = d;
+    if (isTwoImagesGoal(d.goal))
+        planned.goal = "hologram";
+    auto plan = planGrid(planned, preview);
+    if (!plan)
+        return R::failure(plan.message());
+    const Plan& p = plan.value();
+    // A designed phase map's cells are flat: each sample is the cell it lies in (no averaging
+    // across a cell's edge); a structure is sampled as the simulation samples it.
+    auto sampled = optics::sampleStructure(p.structure, gridOf(p, d), p.phaseScale, p.shaper ? 1 : (p.periodic ? 1 : 4));
+    if (!sampled)
+        return R::failure(sampled.message());
+    auto light = incident(p, d);
+    if (!light)
+        return R::failure(light.message());
+    DiffractiveElement e;
+    e.design = d;
+    e.layout = p.periodic ? "periodic" : "aperture";
+    e.incident = light.value();
+    e.transmission = sampled.value().transmission;
+    e.field = e.incident;
+    for (std::size_t k = 0; k < e.field.u.size(); ++k)
+        e.field.u[k] *= e.transmission.u[k];
+    e.phaseScale = p.phaseScale;
+    e.mask = isMask(d.structure);
+    e.statements.push_back(sampled.value().statement);
+    if (p.periodic)
+        e.statements.push_back(format("A tile of %.0f × %.0f samples holding whole periods: the structure repeats beyond it.",
+                                      static_cast<double>(p.nx), static_cast<double>(p.ny)));
+    if (p.shaper)
+        e.statements.push_back(format("The designed phase map's %.0f × %.0f cells, %.0f samples a cell side.",
+                                      static_cast<double>(p.nx / p.upsample), static_cast<double>(p.ny / p.upsample),
+                                      static_cast<double>(p.upsample)));
+    if (isTwoImagesGoal(d.goal))
+        e.statements.push_back("Under the design's own light (the first condition's lighting is the design's incidence).");
+    if (p.phaseScale != 1.0 && d.structure.modulation == "phase")
+        e.statements.push_back(format("The relief was designed at %.0f nm; at %.0f nm its phase is %.4f times the design phase.",
+                                      d.structure.designWavelength * 1e9, d.wavelength * 1e9, p.phaseScale));
+    if (preview)
+        e.statements.push_back("A preview grid: coarser than the full calculation's.");
+    return e;
 }
 
 }  // namespace lumaforge

@@ -2,6 +2,7 @@
 
 #include "WaveOperations.h"
 #include "DiffractiveDesign.h"
+#include "DiffractiveAnalysis.h"
 #include "DiffractiveOperations.h"
 #include "FabricationOperations.h"
 #include "LaboratoryOperations.h"
@@ -297,6 +298,9 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
                      true});
         const std::vector<OperationInfo>& diffractive = diffractiveOperations();
         l.insert(l.end(), diffractive.begin(), diffractive.end());
+        // The Advanced Workspace's analyses (REQ-CHAT-20261206-029).
+        const std::vector<OperationInfo>& analysis = diffractiveAnalysisOperations();
+        l.insert(l.end(), analysis.begin(), analysis.end());
         // The fabrication engineering (REQ-CHAT-20261206-027): devices, materials, replication,
         // jobs and calibration.
         const std::vector<OperationInfo>& fabrication = fabricationOperations();
@@ -327,7 +331,9 @@ std::string operationAccess(const std::string& operation)
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
                                                   "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute",
-                                                  "hybrid.simulate", "fabrication.optimize", "replication.assess", "jobs.prepare"};
+                                                  "hybrid.simulate", "fabrication.optimize", "replication.assess", "jobs.prepare",
+                                                  "diffractive.element", "diffractive.spectrum", "diffractive.propagate",
+                                                  "diffractive.focalRegion"};
     static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export",
                                                 "hologram.picture", "jobs.export"};
     if (modify.count(operation))
@@ -1503,6 +1509,12 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
             if (!*d)
                 fail("invalid-argument", d->message());
             return std::move(d->value());
+        }
+        // The Advanced Workspace's analyses (REQ-CHAT-20261206-029, DiffractiveAnalysis.h).
+        if (std::optional<Result<json>> a = diffractiveAnalysisOperation(op, args, projectDesign)) {
+            if (!*a)
+                fail("invalid-argument", a->message());
+            return std::move(a->value());
         }
     }
     // The wave optics, diffractive and Demo Studio operations (WaveOperations.h).

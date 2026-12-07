@@ -98,6 +98,9 @@ DemoView intensityView(std::string id, std::string title, const resonant::optics
                        std::size_t crop = 0, double unitScale = 1e3, const std::string& unitName = "mm");
 // A field's phase (−π..π), a centred crop of `crop` samples a side (0: all), the axes in mm.
 DemoView phaseView(std::string id, std::string title, const resonant::optics::WaveField& field, std::size_t crop = 0);
+// A view back from its JSON (DemoView::toJson with values), as an operation returned it
+// (REQ-CHAT-20261206-029: the Advanced Workspace draws what the operations return).
+DemoView demoViewFromJson(const nlohmann::json& json);
 
 // Reads the catalogue (catalog.json listing the demos in order) and each demo.json.
 resonant::Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory);

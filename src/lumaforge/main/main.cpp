@@ -31,6 +31,7 @@
 #include "LumaProjectController.h"
 #include "LumaVersion.h"
 
+#include "compute/ThreadPool.h"
 #include "foundation/Version.h"
 
 #ifdef RESONANT_HAVE_AUTOMATION_API
@@ -43,12 +44,14 @@
 #include <QDir>
 #include <QTimer>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <thread>
 #include <mutex>
 #include <thread>
 
@@ -87,8 +90,12 @@ int runDemos(const QString& which, const QString& output, const QString& paramet
         return 2;
     }
     int code = 0;
+    // On every core but one, as the Demo Studio window and demos.run compute (REQ-CHAT-20261206-029:
+    // the performance review found the command line computing on one core).
+    const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
+    resonant::compute::ThreadPool pool(static_cast<int>(cores > 2 ? cores - 1 : cores));
     for (const lumaforge::DemoInfo* demo : chosen) {
-        auto run = lumaforge::runDemo(*demo, chosen.size() == 1 ? parameters : nlohmann::json::object());
+        auto run = lumaforge::runDemo(*demo, chosen.size() == 1 ? parameters : nlohmann::json::object(), &pool);
         if (!run) {
             std::fprintf(stderr, "DEMO %s NOT COMPUTED: %s\n", demo->id.c_str(), run.message().c_str());
             code = 2;

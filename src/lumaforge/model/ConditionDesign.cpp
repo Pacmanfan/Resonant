@@ -311,8 +311,11 @@ std::string twoImagesKey(const DiffractiveDesign& d)
                           {"twoImages", all["target"]["twoImages"]},
                           {"levels", d.levels},
                           {"samples", d.samples}};
+    json keyed = problem;
+    if (d.iterations > 0)
+        keyed["iterations"] = d.iterations;
     std::uint64_t h = 1469598103934665603ULL;  // FNV-1a, as hologramKey
-    for (unsigned char ch : problem.dump()) {
+    for (unsigned char ch : keyed.dump()) {
         h ^= ch;
         h *= 1099511628211ULL;
     }
@@ -345,7 +348,8 @@ Result<TwoImagesDesign> designTwoImages(const DiffractiveDesign& d, bool preview
     optics::WaveConditionsSettings s;
     s.initial = d.hologram.initial;
     s.seed = static_cast<unsigned>(std::max(1, d.hologram.seed));
-    s.iterations = preview ? 40 : (cells > 96 ? 120 : 160);
+    s.iterations = d.iterations > 0 ? static_cast<std::size_t>(preview ? std::min(d.iterations, 40) : d.iterations)
+                                    : (preview ? 40 : (cells > 96 ? 120 : 160));
     s.jointIterations = preview ? 15 : 40;
     s.levelIterations = preview ? 1 : 4;
     s.compareAlone = !preview;
@@ -648,6 +652,7 @@ Result<std::vector<FabricationAssessment>> assessTwoImages(const DiffractiveDesi
         a.idealRelief = idealView;
         a.madeRelief = reliefView(made.relief, "made-relief",
                                   route.madeTitle.empty() ? "The relief as " + process.name + " would make it" : route.madeTitle);
+        a.madeChange = reliefChangeView(ideal, made.relief);
         out.push_back(std::move(a));
     }
     return out;

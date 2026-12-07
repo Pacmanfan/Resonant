@@ -288,7 +288,10 @@ TEST(LumaFabrication, TheServiceSelectsAssessesReplicatesPreparesAndRecords)
     const json feasibility = ok(service.call("fabrication.feasibility", litho));
     EXPECT_GT(feasibility["figure"]["ideal"].get<double>(), 0.0);
     EXPECT_GE(feasibility["figure"]["asMade"].get<double>(), 0.0);
-    EXPECT_EQ(feasibility["views"].size(), 2u);
+    // As designed, as made, and where the process changes the relief (phase 8, REQ-CHAT-20261206-029).
+    ASSERT_EQ(feasibility["views"].size(), 3u);
+    EXPECT_EQ(feasibility["views"][2]["id"], "process-change");
+    EXPECT_EQ(feasibility["views"][2]["kind"], "difference");
     json rough = litho;
     rough["roughness"] = 1e-12;  // tighter than any process states: judged only where stated
     const json roughness = ok(service.call("fabrication.feasibility", rough));

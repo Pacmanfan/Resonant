@@ -99,7 +99,7 @@ TEST(LumaForgeDiffractiveGui, FabricationEngineeringJudgesReplicatesPreparesAndC
     EXPECT_GT(f->ui().checksTable->rowCount(), 3);
     EXPECT_FALSE(f->ui().classificationLabel->text().isEmpty());
     EXPECT_FALSE(f->ui().resolutionsLabel->text().isEmpty());
-    ASSERT_EQ(f->viewWidgets().size(), 5u);
+    ASSERT_EQ(f->viewWidgets().size(), 6u);  // designed, made, master, copy, job, and the overlay (phase 8)
     EXPECT_TRUE(f->viewWidgets()[0]->hasView());
     EXPECT_TRUE(f->viewWidgets()[1]->hasView());
     // The variants, each as designed and as made, the original first.

@@ -56,7 +56,12 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
   a structure of your own, designed in eight guided steps from the goal to the fabrication geometry, calculated by
   the optical engine's wave optics against scalar theory, assessed against fabrication process
   templates with the relief simulated as the process would make it, and written as a height
-  map, level masks or a solid ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md));
+  map, level masks or a solid ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)); the
+  element in detail in the Advanced Workspace: every parameter, its phase and frequencies, a
+  propagation with your own numerical settings and the engine's checks, the focal region, the
+  material's dispersion, the fabrication limits with where the process changes the relief, the
+  relief in 3D, the inverse design's iterations and the measured figures
+  ([The Advanced Workspace](ADVANCED_WORKSPACE.md));
 - the Laboratory: experiments created from a design with its forward simulation's prediction,
   the part made, measurement files (camera images, grids, spectra) imported with their
   provenance and analysed against the prediction (orders and period, beam profile, focus,
@@ -105,6 +110,7 @@ LumaForge never shows a picture in place of a calculation.
 - [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
 - [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
 - [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md): the eight steps from the goal to the fabrication geometry, the model and its limits.
+- [The Advanced Workspace](ADVANCED_WORKSPACE.md): the diffractive element in detail, propagation with your own numerical settings, the focal region, the material, the fabrication limits and the inverse design's settings.
 - [Hybrid optical assemblies](HYBRID.md): lenses and a diffractive plate, the two couplings of rays and waves, and their limits.
 - [Fabrication engineering](FABRICATION_ENGINEERING.md): devices, materials, feasibility, replication, jobs and calibration.
 - [The Laboratory](LABORATORY.md): experiments made and measured, their analysis against the prediction, and calibration runs.

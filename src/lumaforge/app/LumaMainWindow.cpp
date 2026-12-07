@@ -7,6 +7,7 @@
 #include "DiffractiveWorkspace.h"
 #include "FabricationWorkspace.h"
 #include "HybridWorkspace.h"
+#include "AdvancedWorkspace.h"
 #include "LaboratoryWindow.h"
 #include "DocumentationWindow.h"
 #include "ExampleGallery.h"
@@ -99,6 +100,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
     connect(ui_->actionFabrication, &QAction::triggered, this, &LumaMainWindow::showFabrication);
     connect(ui_->actionLaboratory, &QAction::triggered, this, &LumaMainWindow::showLaboratory);
+    connect(ui_->actionAdvancedWorkspace, &QAction::triggered, this, &LumaMainWindow::showAdvancedWorkspace);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
         if (!path.isEmpty())
@@ -179,6 +181,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(diffractive_, &DiffractiveWorkspace::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(diffractive_, &DiffractiveWorkspace::fabricationRequested, this, &LumaMainWindow::showFabrication);
     connect(diffractive_, &DiffractiveWorkspace::laboratoryRequested, this, &LumaMainWindow::showLaboratory);
+    connect(diffractive_, &DiffractiveWorkspace::advancedRequested, this, &LumaMainWindow::showAdvancedWorkspace);
     connect(home_, &HomeScreen::recentRequested, this, [this](const QString& path) { openProject(path); });
     connect(home_, &HomeScreen::clearRecentRequested, this, [this] {
         clearRecentProjects();
@@ -588,6 +591,27 @@ void LumaMainWindow::showLaboratory()
 LaboratoryWindow* LumaMainWindow::laboratoryWindow() const
 {
     return laboratory_;
+}
+
+void LumaMainWindow::showAdvancedWorkspace()
+{
+    if (!advanced_) {
+        advanced_ = new AdvancedWorkspace(controller_, this);
+        advanced_->setAttribute(Qt::WA_DeleteOnClose);
+        advanced_->resize(1320, 920);
+        connect(advanced_, &AdvancedWorkspace::fabricationRequested, this, &LumaMainWindow::showFabrication);
+        connect(advanced_, &AdvancedWorkspace::laboratoryRequested, this, &LumaMainWindow::showLaboratory);
+    } else {
+        advanced_->refresh();
+    }
+    advanced_->show();
+    advanced_->raise();
+    advanced_->activateWindow();
+}
+
+AdvancedWorkspace* LumaMainWindow::advancedWorkspace() const
+{
+    return advanced_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

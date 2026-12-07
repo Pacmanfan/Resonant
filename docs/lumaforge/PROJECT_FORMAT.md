@@ -158,12 +158,17 @@ you choose; the project keeps their record and report.
   - `target.shape`: the shape in the lens's focal plane, in metres and radians. Its kind is
     `ring`, `top-hat`, `rectangle`, `line` or `spots`;
   - `target.algorithm`: `auto`, `gerchberg-saxton` or `adjoint-gradient`;
-  - `target.samples`: the element's cells a side, even, 32..256.
+  - `target.samples`: the element's cells a side, even, 32..256;
+  - `target.iterations` (written only when set): the inverse design's iterations, 5..2000, set in
+    the [Advanced Workspace](ADVANCED_WORKSPACE.md). Absent or 0, each design keeps its own
+    default (a beam shaper 80, a hologram 60, two pictures 120 to 160). A preview takes at most
+    40 (a hologram 30). It applies to the `image`, `hologram` and `two-images` goals too.
 
   A designed beam shaper's `structure` is a `phase-map` of those cells. `designKey` is the
   fingerprint of the problem that phase was designed for. When the light, the lens, the shape,
-  the levels, the cells or the algorithm change, the key no longer matches and the next
-  calculation designs the phase again. Fields a version-2 project written before these goals
+  the levels, the cells, the algorithm or the iterations change, the key no longer matches and
+  the next calculation designs the phase again. A design without `target.iterations` keeps the
+  key it had before the field existed. Fields a version-2 project written before these goals
   does not have take their defaults.
 
   The `image` and `hologram` goals use `target.algorithm` and `target.samples` as above, and

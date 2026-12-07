@@ -57,6 +57,7 @@
     <addaction name="actionExperiments"/>
     <addaction name="actionFabrication"/>
     <addaction name="actionLaboratory"/>
+    <addaction name="actionAdvancedWorkspace"/>
    </widget>
    <widget class="QMenu" name="helpMenu">
     <property name="title"><string>&amp;Help</string></property>
@@ -78,6 +79,7 @@
   <action name="actionCancelSimulation"><property name="text"><string>&amp;Cancel Simulation</string></property></action>
   <action name="actionExperiments"><property name="text"><string>&amp;Experiment Workspace...</string></property><property name="shortcut"><string>Ctrl+Shift+E</string></property><property name="toolTip"><string>Numerical experiments: sweeps, robustness and colour studies of the designed optic (what was made and measured is the Laboratory's)</string></property></action>
   <action name="actionLaboratory"><property name="text"><string>&amp;Laboratory...</string></property><property name="shortcut"><string>Ctrl+Shift+L</string></property><property name="toolTip"><string>Physical experiments: what was made and measured, analysed against the prediction; calibration runs of a machine</string></property></action>
+  <action name="actionAdvancedWorkspace"><property name="text"><string>&amp;Advanced Workspace...</string></property><property name="shortcut"><string>Ctrl+Shift+W</string></property><property name="toolTip"><string>The diffractive element in detail: every parameter, its phase and frequencies, propagation with your own numerical settings, the focal region, the material, the fabrication limits, the inverse design's settings and the measurements</string></property></action>
   <action name="actionScene"><property name="text"><string>Optical Setup in &amp;3D...</string></property><property name="shortcut"><string>Ctrl+Shift+D</string></property></action>
   <action name="actionDemoStudio"><property name="text"><string>&amp;Demo Studio...</string></property><property name="toolTip"><string>Nine demonstrations of computational optical design, computed by the optical engine's wave optics</string></property></action>
   <action name="actionNewHologram"><property name="text"><string>New Computer-Generated &amp;Hologram</string></property><property name="toolTip"><string>Design a hologram whose light draws a picture or a message</string></property></action>

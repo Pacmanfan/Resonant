@@ -21,6 +21,7 @@
 #include <optional>
 #include <vector>
 
+class QLabel;
 class QTimer;
 
 namespace Ui {
@@ -32,6 +33,7 @@ namespace lumaforge {
 class BackgroundTask;
 class CollapsibleSection;
 class DemoViewWidget;
+class OpticalSceneView;
 
 class PlaygroundWindow : public QWidget {
     Q_OBJECT
@@ -53,6 +55,10 @@ public:
     const PlaygroundResult* result() const { return result_ ? &*result_ : nullptr; }
     QString lastError() const { return lastError_; }
     std::vector<DemoViewWidget*> viewWidgets() const { return views_; }
+    // The structure's surface in 3D (REQ-CHAT-20261206-029): drawn from the relief view the
+    // result shows, its heights scaled as its caption states; empty without a relief.
+    OpticalSceneView* surfaceView() const { return surface_; }
+    double surfaceExaggeration() const { return exaggeration_; }
 
 private:
     void showSettings();
@@ -66,6 +72,10 @@ private:
     QTimer* debounce_;
     CollapsibleSection* advanced_;
     CollapsibleSection* model_;
+    QWidget* surfacePanel_ = nullptr;
+    OpticalSceneView* surface_ = nullptr;
+    QLabel* surfaceCaption_ = nullptr;
+    double exaggeration_ = 0.0;
     PlaygroundSettings settings_;
     std::uint64_t generation_ = 0;   // the settings' version
     std::uint64_t running_ = 0;      // the version being computed

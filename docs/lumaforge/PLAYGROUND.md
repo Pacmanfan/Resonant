@@ -47,7 +47,9 @@ Playground**), from **Help > Optical Playground** or from the diffractive worksp
 - **The incident light** on the lit area.
 - **The screen** at the distance you set: the light propagated by the engine (the Fresnel single
   transform when the screen is far enough, the angular spectrum otherwise).
-- **The phase** and **the relief** of the structure.
+- **The phase** and **the relief** of the structure, and beside the relief **the surface in 3D**:
+  the same heights drawn as the fabrication library's solid, scaled in height by the factor its
+  caption states. Drag to turn it; scroll to zoom.
 - **The orders** with their computed share of the light beside scalar theory's, **the far
   field**, or for a zone plate **the light along the axis** and **the focal plane**.
 - With partially coherent light, **the screen in colour**. The light is summed as mutually

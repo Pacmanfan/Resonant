@@ -568,6 +568,25 @@ Laboratory windows follow in phases 3, 6 and 7.
 workspace (`lumaforge/app/HybridWorkspace`, a project of kind `hybrid`; also **File > New Hybrid
 Optical Assembly**).
 
+*Delivered (phase 8, REQ-CHAT-20261206-029):* the Advanced Workspace
+(`lumaforge/app/AdvancedWorkspace`, `forms/AdvancedWorkspace.ui`), from **Design > Advanced
+Workspace...** (Ctrl+Shift+W) and the designer's **Advanced...** button. It has nine tabs:
+- every parameter of the design, applied through `diffractive.set`;
+- the element plane with its relief in 3D;
+- the frequency domain;
+- a propagation with your own method, padding, largest grid and acceptance of an unreliable
+  result, with the engine's checks;
+- the focal region;
+- the material's dispersion;
+- the fabrication limits;
+- the inverse design's algorithm, iterations, cells, start and seed, designed again and
+  validated;
+- the measured figures of the design's experiments.
+
+Each analysis is a model operation (`lumaforge/model/DiffractiveAnalysis`) run in the
+background. The default workflow is unchanged. The Fabrication workspace and the Laboratory
+were delivered in phases 6 and 7 (`docs/lumaforge/ADVANCED_WORKSPACE.md`).
+
 ### RES-LUMA-027 — The diffractive designer
 
 The user creates, inspects, modifies, simulates and exports the engine's diffractive structures:
@@ -886,6 +905,10 @@ engine's rays; another structure's laser field propagated and returned as rays) 
 coherent light (a white LED, sunlight or a halogen lamp of a chosen size, summed incoherently
 and shown in colour, with its coherence length and width).
 
+*Delivered (phase 8, REQ-CHAT-20261206-029):* the structure's surface in 3D beside its relief.
+It is drawn from the relief the result shows (`reliefFromView`), as the fabrication library's
+solid, with its height exaggeration stated. Every listed view is now in the window.
+
 ### RES-LUMA-036 — Project format version 2
 
 The project package keeps:
@@ -916,6 +939,12 @@ error maps are project files (`measurements/`, `experiments/`) and survive savin
 records; `fabricationEngineering` its copies of device, process, material and chain profiles and
 its choice (process, device, material, chain, job settings), each validated when the project
 opens and kept in revisions. A project written before them opens with them empty.
+
+*Delivered (phase 8, REQ-CHAT-20261206-029):* the inverse design's iterations
+(`target.iterations`, written only when set so that an earlier design keeps its text and its
+fingerprint). A tested move of a saved project, as a package and as a folder, to another folder:
+it reopens with the same design and calculates the same figures, and no file of it names the
+folder it was saved in.
 
 ### RES-LUMA-037 — Automation of every major operation
 
@@ -956,6 +985,11 @@ same operations.
 `.analyze` and `.apply` (`LaboratoryOperations`), documented in `docs/lumaforge/API.md` and tested
 through the service; the Laboratory window calls the same operations.
 
+*Delivered (phase 8, REQ-CHAT-20261206-029):* `diffractive.element`, `diffractive.spectrum`,
+`diffractive.propagate`, `diffractive.focalRegion` and `materials.dispersion`, called by the
+Advanced Workspace. A test reads `docs/lumaforge/API.md` and checks that every operation the
+service lists (111) is documented there.
+
 ### RES-LUMA-038 — Technically useful visualizations
 
 The application shows:
@@ -979,6 +1013,16 @@ the incident light, the propagated intensity, the phase (its range and wavelengt
 (computed beside scalar theory), the far field and the focal region (axial and focal-plane), and
 the ideal against the as-made relief; each view states its normalization and method.
 
+*Delivered (phases 4 to 7):* the holographic reconstruction (phase 4), measured against predicted
+with the difference map (phase 7, the Laboratory).
+
+*Delivered (phase 8, REQ-CHAT-20261206-029):* the three-dimensional surface of the relief, in the
+Advanced Workspace and the Playground (`reliefDrawing`: the fabrication library's solid of the
+relief, its height exaggeration stated). The feasibility overlay: where the process changes the
+relief (as made − as designed, nm, signed, the share of the samples changed stated), in the
+designer's feasibility step and in Fabrication Engineering. The x-z focal region and the
+propagated plane, each cropped to the light with the crop stated.
+
 ### RES-LUMA-039 — Documentation, verification and release of the second milestone
 
 The guide and the architecture documents explain, with equations and references:
@@ -994,3 +1038,11 @@ specifications and measured results.
 The release carries the demonstrations. The final audit checks the prompt's acceptance criteria
 one by one and states what was verified, by which run, and what was not.
 *Verification:* the t2 tier, the package lane and the audit (phase 8).
+
+*Delivered (phase 8, REQ-CHAT-20261206-029):* the final audit
+(`docs/audits/lumaforge-optical-engineering-acceptance.md`). It checks §34 of the prompt
+criterion by criterion, with the evidence for each or the limitation, and covers:
+- the documentation against §30;
+- the performance review, through the automation transport;
+- the nine demonstrations run from the command line (all passed, 38 criteria met);
+- the t2 run and the package lane.
