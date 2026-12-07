@@ -1,5 +1,7 @@
 #include "DiffractiveDesign.h"
 
+#include "HologramPictures.h"
+
 #include "compute/ThreadPool.h"
 #include "dsp/FourierTransform.h"
 #include "optics/GratingOptics.h"
@@ -12,6 +14,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <cstdint>
 #include <cstdio>
 #include <map>
@@ -48,6 +51,8 @@ bool isMask(const optics::DiffractiveStructure& s)
     if (s.modulation == "amplitude")
         return true;
     if (s.primitive == "zone-plate" && s.zonePlate.type == optics::ZonePlateType::BinaryAmplitude)
+        return true;
+    if (s.primitive == "phase-map" && !s.amplitudeMap.empty())  // a complex or an amplitude hologram
         return true;
     for (const optics::DiffractiveStructure& c : s.children)
         if (isMask(c))
@@ -244,7 +249,7 @@ Result<Plan> planGrid(const DiffractiveDesign& d, bool preview)
     plan.period = periodicity(d.structure);
     plan.levels = designLevels(d.structure);
     plan.vortex = d.goal == "vortex";
-    plan.shaper = d.goal == "beam-shape";
+    plan.shaper = d.goal == "beam-shape" || isHologramGoal(d.goal);
     if (plan.shaper) {
         // Each of the phase map's cells a flat pixel of 7 × 7 samples (5 × 5 above 160 cells; odd:
         // the independent validation's convention, optics/WaveDesign.h): the pixels' sharp edges
@@ -974,7 +979,8 @@ Result<Figure> shaperFigure(const DiffractiveDesign& d, const Plan& plan, const 
                             resonant::compute::ThreadPool* pool, bool tolerant)
 {
     using R = Result<Figure>;
-    auto problem = beamShapeProblem(d, plan.nx / plan.upsample);
+    const bool hologram = isHologramGoal(d.goal);
+    auto problem = hologram ? hologramProblem(d, plan.nx / plan.upsample) : beamShapeProblem(d, plan.nx / plan.upsample);
     if (!problem)
         return R::failure(problem.message());
     auto v = optics::validateTransmitted(problem.value(), field, 3, pool, tolerant);
@@ -985,7 +991,8 @@ Result<Figure> shaperFigure(const DiffractiveDesign& d, const Plan& plan, const 
     if (!v.value().reliable && !v.value().checks.empty())
         f.statements.push_back("The propagation flagged a check: " + v.value().checks.front());
     f.figure = v.value().metrics.efficiency;
-    f.name = "share of the incident light in the target shape (independently propagated)";
+    f.name = hologram ? "share of the incident light in the picture (independently propagated)"
+                      : "share of the incident light in the target shape (independently propagated)";
     f.metrics["efficiency"] = v.value().metrics.efficiency;
     f.metrics["rmsError"] = v.value().metrics.rmsError;
     f.metrics["correlation"] = v.value().metrics.correlation;
@@ -1099,8 +1106,14 @@ const std::vector<DiffractiveGoal>& diffractiveGoals()
          "Inverse design computes a phase element that turns the beam into a ring, a top hat, a line, a rectangle or a grid of spots "
          "in a lens's focal plane; an independent propagation checks the result.",
          3, true},
-        {"image", "Project an image", "A phase hologram whose far field is a picture.", 4, false},
-        {"hologram", "Computer-generated hologram", "A hologram reconstructing a target in a chosen plane.", 4, false},
+        {"image", "Project an image",
+         "A phase hologram whose far field is a picture: lit by a laser, the element draws the picture, a message or a symbol in "
+         "a lens's focal plane (or on a distant wall), while the element itself looks like noise.",
+         4, true},
+        {"hologram", "Computer-generated hologram",
+         "A hologram of a picture reconstructed in a chosen plane: a lens's focal plane or a plane at a distance without a lens, "
+         "encoded as a phase relief, a complex modulator or an amplitude mask.",
+         4, true},
         {"angle-dependent", "Change with the viewing angle", "A structure that shows different results for different conditions.",
          5, false},
         {"structural-colour", "Colour from structure", "Colour produced by gratings or thin films instead of pigments.", 5, false},
@@ -1140,7 +1153,18 @@ json DiffractiveDesign::toJson() const
                 {"count", shape.count},
                 {"spacing", shape.spacing}}},
               {"algorithm", algorithm},
-              {"samples", samples}}},
+              {"samples", samples},
+              {"hologram",
+               {{"picture", hologram.picture},
+                {"width", hologram.width},
+                {"height", hologram.height},
+                {"centreX", hologram.centreX},
+                {"centreY", hologram.centreY},
+                {"encoding", hologram.encoding},
+                {"plane", hologram.plane},
+                {"distance", hologram.distance},
+                {"initial", hologram.initial},
+                {"seed", hologram.seed}}}}},
             {"levels", levels},
             {"customStructure", customStructure},
             {"structure", optics::toJson(structure)},
@@ -1227,6 +1251,26 @@ Result<DiffractiveDesign> diffractiveDesignFromJson(const json& j, const Diffrac
             return R::failure("the shape's spots number 1 to 64");
         d.shape.count = static_cast<std::size_t>(count);
     }
+    if (target.contains("hologram") && !target["hologram"].is_null()) {
+        const json& h = target["hologram"];
+        if (!h.is_object())
+            return R::failure("'hologram' must be an object");
+        if (h.contains("picture") && !h["picture"].is_null()) {
+            if (!h["picture"].is_object())
+                return R::failure("the hologram's picture must be an object (its kind and what it needs)");
+            d.hologram.picture = h["picture"];
+        }
+        for (const auto& [key, out] : std::vector<std::pair<const char*, double*>>{{"width", &d.hologram.width},
+                                                                                   {"height", &d.hologram.height},
+                                                                                   {"centreX", &d.hologram.centreX},
+                                                                                   {"centreY", &d.hologram.centreY},
+                                                                                   {"distance", &d.hologram.distance}})
+            s.push_back(num(h, key, *out));
+        s.push_back(str(h, "encoding", d.hologram.encoding));
+        s.push_back(str(h, "plane", d.hologram.plane));
+        s.push_back(str(h, "initial", d.hologram.initial));
+        s.push_back(integer(h, "seed", d.hologram.seed));
+    }
     for (const Status& st : s)
         if (!st)
             return R::failure(st.message());
@@ -1309,6 +1353,55 @@ Status validateDiffractiveDesign(const DiffractiveDesign& d)
             return Status::failure("the shape: " + t.message());
         // The structure is the phase map once it is designed; until then it is not used.
         if (!beamShapeDesigned(d))
+            return Status::success();
+    }
+    if (isHologramGoal(d.goal)) {
+        const DiffractiveHologram& h = d.hologram;
+        if (d.samples < 32 || d.samples > 256 || d.samples % 2)
+            return Status::failure("the hologram's cells number 32 to 256 a side, an even number");
+        if (std::abs(d.incidence) > 1e-12)
+            return Status::failure("a hologram is designed for light at normal incidence in this version");
+        if (h.encoding != "phase" && h.encoding != "complex" && h.encoding != "amplitude")
+            return Status::failure("the hologram's encoding is phase, complex or amplitude");
+        if (h.plane != "lens" && h.plane != "fresnel")
+            return Status::failure("the hologram's reconstruction plane is lens (a lens's focal plane) or fresnel (at a distance)");
+        if (d.goal == "image" && (h.encoding != "phase" || h.plane != "lens"))
+            return Status::failure("the image goal is a phase hologram reconstructed in a lens's focal plane (the hologram goal offers "
+                                   "the others)");
+        if (h.encoding == "phase" && d.algorithm != "auto" && !optics::findWaveDesignAlgorithm(d.algorithm))
+            return Status::failure("unknown algorithm '" + d.algorithm + "' (auto, gerchberg-saxton, adjoint-gradient)");
+        if (h.initial != "quadratic" && h.initial != "random")
+            return Status::failure("the hologram's starting phase is quadratic or random");
+        if (h.seed < 1)
+            return Status::failure("the random seed is a whole number from 1");
+        if (!h.picture.is_object() || !h.picture.contains("kind"))
+            return Status::failure("the hologram needs a picture (its kind and what it needs)");
+        if (!(h.width > 0.0 && h.width <= 1.0 && h.height > 0.0 && h.height <= 1.0))
+            return Status::failure("the picture's width and height are shares of the window, above 0 and at most 1");
+        if (std::abs(h.centreX) + 0.5 * h.width > 0.5 + 1e-9 || std::abs(h.centreY) + 0.5 * h.height > 0.5 + 1e-9)
+            return Status::failure("the picture must lie inside the reconstruction window");
+        if (h.encoding == "amplitude" && !(std::abs(h.centreX) > 1.5 * h.width || std::abs(h.centreY) > 1.5 * h.height))
+            return Status::failure("an amplitude hologram shows the picture's twin mirrored through the axis and a halo about the axis "
+                                   "as wide as twice the picture: place the picture in one quadrant, its centre more than one and a "
+                                   "half times its size from an axis");
+        if (h.plane == "lens" && !(d.focalLength >= 1e-3 && d.focalLength <= 10.0))
+            return Status::failure("the lens's focal length must be between 1 mm and 10 m");
+        if (h.plane == "fresnel") {
+            if (!(h.distance > 0.0 && h.distance <= 100.0))
+                return Status::failure("the reconstruction distance must be above 0 and at most 100 m");
+            const double dx = d.aperture / d.samples;
+            const double reach = std::max(std::abs(h.centreX) + 0.5 * h.width, std::abs(h.centreY) + 0.5 * h.height);
+            const double nearest = hologramNearestDistance(d);
+            if (!std::isfinite(nearest))
+                return Status::failure("a Fresnel hologram's picture must stay clear of its window's edge: move it nearer the axis or "
+                                       "make it smaller");
+            if (!(h.distance >= nearest))
+                return Status::failure(format("a Fresnel hologram of %.0f cells of %.3g µm, its picture reaching %.0f %% of the window "
+                                              "from the axis, forms it no nearer than %.3g m: choose a longer distance, or keep the "
+                                              "picture nearer the axis",
+                                              static_cast<double>(d.samples), dx * 1e6, 100.0 * reach, nearest));
+        }
+        if (!hologramDesigned(d))
             return Status::success();
     }
     return optics::validateStructure(d.structure);
@@ -1456,6 +1549,199 @@ Result<BeamShapeDesign> designBeamShaper(const DiffractiveDesign& d, bool previe
     }
     out.design.customStructure = false;
     out.design.designKey = preview ? std::string() : beamShapeKey(out.design);
+    return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The picture and the computer-generated hologram (REQ-CHAT-20261206-025).
+
+bool isHologramGoal(const std::string& goal) { return goal == "image" || goal == "hologram"; }
+
+DiffractiveDesign defaultHologramDesign()
+{
+    DiffractiveDesign d;
+    d.goal = "image";
+    d.wavelength = 633e-9;
+    d.aperture = 6e-3;
+    d.focalLength = 0.2;
+    d.material = "fused-silica";
+    d.levels = 8;
+    d.algorithm = "gerchberg-saxton";
+    d.samples = 128;
+    return d;
+}
+
+namespace {
+
+// The incident light on cells × cells cells over the aperture (a beam shaper's and a hologram's).
+Result<optics::WaveField> incidentCells(const DiffractiveDesign& d, std::size_t cells)
+{
+    optics::WaveGrid g;
+    g.nx = g.ny = cells;
+    g.dx = g.dy = d.aperture / static_cast<double>(cells);
+    g.wavelength = d.wavelength;
+    g.index = d.environmentIndex;
+    if (d.beam == "gaussian") {
+        optics::GaussianBeam b;
+        b.waist = d.beamWaist;
+        b.power = 0.5 * kPi * d.beamWaist * d.beamWaist;  // peak irradiance 1, as on the simulation's grids
+        return optics::gaussianBeam(g, b);
+    }
+    return optics::planeWave(g, 1.0, 0.0, 0.0);
+}
+
+// The problem's geometry without its light or target (enough for its output grid).
+optics::WaveDesignProblem hologramGeometry(const DiffractiveDesign& d, std::size_t cells)
+{
+    optics::WaveDesignProblem p;
+    p.input.nx = p.input.ny = cells;
+    p.input.dx = p.input.dy = d.aperture / static_cast<double>(cells);
+    p.input.wavelength = d.wavelength;
+    p.input.index = d.environmentIndex;
+    p.geometry = d.hologram.plane == "fresnel" ? optics::WaveDesignGeometry::Fresnel : optics::WaveDesignGeometry::FourierLens;
+    p.distance = d.hologram.plane == "fresnel" ? d.hologram.distance : d.focalLength;
+    p.levels = d.hologram.encoding == "phase" ? d.levels : 0;
+    return p;
+}
+
+}  // namespace
+
+double hologramNearestDistance(const DiffractiveDesign& d)
+{
+    const DiffractiveHologram& h = d.hologram;
+    const double dx = d.aperture / std::max(2, d.samples), lambda = d.wavelength / d.environmentIndex;
+    const double reach = std::max(std::abs(h.centreX) + 0.5 * h.width, std::abs(h.centreY) + 0.5 * h.height);
+    // The lit element's half-width: all of a plane wave's; a Gaussian's holding all but 10⁻³ of
+    // its power along an axis (1.65 w).
+    const double lit = d.beam == "gaussian" ? std::min(0.5 * d.aperture, 1.65 * d.beamWaist) : 0.5 * d.aperture;
+    if (!(reach < 0.49))
+        return std::numeric_limits<double>::infinity();
+    return std::max(d.samples * dx * dx / lambda, 2.0 * dx * lit / (lambda * (1.0 - 2.0 * reach)));
+}
+
+double hologramWindow(const DiffractiveDesign& d)
+{
+    const optics::WaveOutputGrid g = optics::waveOutputGrid(hologramGeometry(d, static_cast<std::size_t>(std::max(2, d.samples))));
+    return g.dx * static_cast<double>(g.nx);
+}
+
+std::string hologramKey(const DiffractiveDesign& d)
+{
+    const json problem = {{"wavelength", d.wavelength}, {"beam", d.beam},
+                          {"beamWaist", d.beam == "gaussian" ? d.beamWaist : 0.0},
+                          {"aperture", d.aperture}, {"environmentIndex", d.environmentIndex},
+                          {"focalLength", d.hologram.plane == "lens" ? d.focalLength : 0.0},
+                          {"hologram", d.toJson()["target"]["hologram"]}, {"goal", d.goal},
+                          {"levels", d.hologram.encoding == "phase" ? d.levels : 0}, {"samples", d.samples},
+                          {"algorithm", d.hologram.encoding == "phase" ? d.algorithm : std::string("direct")}};
+    std::uint64_t h = 1469598103934665603ULL;  // FNV-1a, as beamShapeKey
+    for (unsigned char c : problem.dump()) {
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    char text[17];
+    std::snprintf(text, sizeof text, "%016llx", static_cast<unsigned long long>(h));
+    return text;
+}
+
+bool hologramDesigned(const DiffractiveDesign& d)
+{
+    return isHologramGoal(d.goal) && !d.designKey.empty() && d.structure.primitive == "phase-map" && d.structure.mapNx > 0 &&
+           d.designKey == hologramKey(d);
+}
+
+Result<optics::WaveDesignProblem> hologramProblem(const DiffractiveDesign& d, std::size_t cells)
+{
+    using R = Result<optics::WaveDesignProblem>;
+    optics::WaveDesignProblem p = hologramGeometry(d, cells);
+    auto light = incidentCells(d, cells);
+    if (!light)
+        return R::failure(light.message());
+    p.input = light.take();
+    const optics::WaveOutputGrid out = optics::waveOutputGrid(p);
+    const double window = out.dx * static_cast<double>(out.nx);
+    const DiffractiveHologram& h = d.hologram;
+    // The picture drawn with about four of its pixels to each of the window's cells it covers.
+    const auto pixels = [&](double share) {
+        return static_cast<std::size_t>(std::clamp(std::ceil(4.0 * share * static_cast<double>(cells)), 16.0, 512.0));
+    };
+    auto picture = hologramPicture(h.picture, pixels(h.width), pixels(h.height));
+    if (!picture)
+        return R::failure("the picture: " + picture.message());
+    optics::HologramPlacement place;
+    place.width = h.width * window;
+    place.height = h.height * window;
+    place.centreX = h.centreX * window;
+    place.centreY = h.centreY * window;
+    auto target = optics::hologramTarget(picture.value(), place, out);
+    if (!target)
+        return R::failure("the picture: " + target.message());
+    p.target = target.take();
+    return p;
+}
+
+optics::HologramSettings hologramSettings(const DiffractiveDesign& d, bool preview)
+{
+    optics::HologramSettings s;
+    auto encoding = optics::hologramEncodingFromId(d.hologram.encoding);
+    s.encoding = encoding ? encoding.value() : optics::HologramEncoding::Phase;
+    s.design.algorithm = s.encoding == optics::HologramEncoding::Phase ? d.algorithm : std::string("direct");
+    s.design.initial = d.hologram.initial;
+    s.design.seed = static_cast<unsigned>(std::max(1, d.hologram.seed));
+    s.design.iterations = preview ? 30 : 60;
+    s.design.levelIterations = preview ? 15 : 30;
+    return s;
+}
+
+double hologramPhaseScale(const DiffractiveDesign& d, double wavelength)
+{
+    return optics::reliefPhaseScale(d.wavelength, wavelength, gratingMode(d), materialIndexAt(d, d.wavelength), materialIndexAt(d, wavelength),
+                                    d.environmentIndex);
+}
+
+Result<HologramElementDesign> designHologramElement(const DiffractiveDesign& d, bool preview, resonant::compute::ThreadPool* pool,
+                                                    const optics::WaveDesignProgress* progress)
+{
+    using R = Result<HologramElementDesign>;
+    if (!isHologramGoal(d.goal))
+        return R::failure("only an image or a hologram design is designed as a hologram");
+    if (Status v = validateDiffractiveDesign(d); !v)
+        return R::failure(v.message());
+    // A preview has fewer cells, except a Fresnel hologram's: coarser cells would need a longer
+    // distance (N dx²/λ grows with the pitch).
+    const std::size_t cells = preview && d.hologram.plane != "fresnel" ? std::min<std::size_t>(64, static_cast<std::size_t>(d.samples))
+                                                                        : static_cast<std::size_t>(d.samples);
+    auto problem = hologramProblem(d, cells);
+    if (!problem)
+        return R::failure(problem.message());
+    auto result = optics::designHologram(problem.value(), hologramSettings(d, preview), pool, progress);
+    if (!result) {
+        if (d.hologram.plane == "fresnel" && result.message().find("paraxial") != std::string::npos)
+            return R::failure(result.message() + " (the light from fine cells to the picture's far side is too steep for the Fresnel "
+                                                 "transform at any distance: use coarser cells, keep the picture nearer the axis, or "
+                                                 "reconstruct it in a lens's focal plane)");
+        return R::failure(result.message());
+    }
+    HologramElementDesign out;
+    out.problem = problem.take();
+    out.result = result.take();
+    out.design = d;
+    optics::DiffractiveStructure& s = out.design.structure;
+    s = optics::DiffractiveStructure{};
+    s.primitive = "phase-map";
+    s.modulation = "phase";
+    s.designWavelength = d.wavelength;
+    s.mapNx = s.mapNy = cells;
+    s.mapDx = s.mapDy = d.aperture / static_cast<double>(cells);
+    s.centreX = s.centreY = -0.5 * s.mapDx;  // each cell centred on the design's sample (as a beam shaper's)
+    s.phaseMap = out.result.phase;
+    if (out.result.encoding != optics::HologramEncoding::Phase) {
+        s.amplitudeMap.resize(out.result.transmission.size());
+        for (std::size_t k = 0; k < s.amplitudeMap.size(); ++k)
+            s.amplitudeMap[k] = std::min(1.0, std::abs(out.result.transmission[k]));
+    }
+    out.design.customStructure = false;
+    out.design.designKey = preview ? std::string() : hologramKey(out.design);
     return out;
 }
 
@@ -1611,6 +1897,53 @@ Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& d)
                                                              d.environmentIndex) *
                                            1e6));
         return rec;
+    } else if (isHologramGoal(d.goal)) {
+        const DiffractiveHologram& h = d.hologram;
+        const bool designed = hologramDesigned(d);
+        rec.structure = d.structure;
+        rec.pending = !designed;
+        rec.expectedEfficiency = -1.0;
+        const std::string what = h.encoding == "phase"     ? "Phase hologram"
+                                 : h.encoding == "complex" ? "Complex hologram (amplitude and phase)"
+                                                           : "Amplitude hologram (a mask)";
+        rec.title = designed ? what + format(", %.0f × %.0f cells", static_cast<double>(d.structure.mapNx),
+                                             static_cast<double>(d.structure.mapNy)) +
+                                   (h.encoding == "phase" ? ", " + levelsText(levels) : std::string())
+                             : what + " (computed when you calculate)";
+        const std::string plane = h.plane == "lens" ? format("the focal plane of a %.4g mm lens", d.focalLength * 1e3)
+                                                    : format("a plane %.4g m away, without a lens", h.distance);
+        rec.reason = "A computer-generated hologram of " + pictureDescription(h.picture) + ", reconstructed in " + plane + ". ";
+        if (h.encoding == "phase")
+            rec.reason += "The element only delays the light (a relief), so all of the light passes it; no closed form gives the delays "
+                          "that draw a picture, so an algorithm finds them: Gerchberg-Saxton (the iterative Fourier transform) goes back "
+                          "and forth between the element and the picture, keeping the picture's brightness in one plane and the "
+                          "element's phase-only light in the other, from a " +
+                          std::string(h.initial == "quadratic" ? "smooth curved start that spreads the light over the picture."
+                                                               : "random start (a diffuse hologram).");
+        else if (h.encoding == "complex")
+            rec.reason += "The element changes the light's amplitude and phase: the picture's field, with a random phase, is carried "
+                          "back to the element once, and the element absorbs what the picture does not need. It needs a modulator "
+                          "(or a two-layer element): no single relief makes it.";
+        else
+            rec.reason += "The element is a mask of grey levels: it makes the picture off the axis, its twin mirrored through the "
+                          "axis, and the undiffracted light between them; at most a sixteenth of the light reaches the picture.";
+        rec.reason += " Every figure LumaForge reports comes from an independent propagation of the finished element, never from the "
+                      "algorithm's own estimate.";
+        const double cell = d.aperture / d.samples;
+        rec.notes.push_back(format("%.0f × %.0f cells of %.3g µm, %.0f wavelengths wide: the thin-element (scalar) model holds for "
+                                   "features this coarse.",
+                                   static_cast<double>(d.samples), static_cast<double>(d.samples), cell * 1e6, cell / lambda));
+        const double window = hologramWindow(d);
+        rec.notes.push_back(format("The reconstruction window is %.3g mm wide; each of its %.0f cells is %.3g µm, the finest detail of "
+                                   "the picture.",
+                                   window * 1e3, static_cast<double>(d.samples), window / d.samples * 1e6));
+        if (h.encoding == "phase" && d.mode == "transmission")
+            rec.notes.push_back(format("A 2π phase needs a relief %.3g µm deep in the material.",
+                                       optics::depthForPhase(kTwoPi, lambda, optics::GratingMode::Transmission, materialIndexAt(d, lambda),
+                                                             d.environmentIndex) *
+                                           1e6));
+        rec.notes.push_back("Coherent light makes a hologram's picture grainy (speckle); its contrast is measured and reported.");
+        return rec;
     } else {
         return R::failure("the goal '" + d.goal + "' has no recommendation in this version");
     }
@@ -1640,6 +1973,16 @@ Result<DiffractiveDesign> withRecommendedStructure(const DiffractiveDesign& desi
         if (beamShapeDesigned(design))
             return design;
         auto designed = designBeamShaper(design, false, pool);
+        if (!designed)
+            return Result<DiffractiveDesign>::failure(designed.message());
+        return designed.value().design;
+    }
+    if (isHologramGoal(design.goal)) {
+        if (Status v = validateDiffractiveDesign(design); !v)
+            return Result<DiffractiveDesign>::failure(v.message());
+        if (hologramDesigned(design))
+            return design;
+        auto designed = designHologramElement(design, false, pool);
         if (!designed)
             return Result<DiffractiveDesign>::failure(designed.message());
         return designed.value().design;
@@ -1876,12 +2219,282 @@ Result<DiffractiveSimulation> simulateBeamShaper(const DiffractiveDesign& input,
     return sim;
 }
 
+// A sensitivity as a plot: the correlation with the picture against the parameter, the efficiency
+// beside it.
+DemoView sensitivityView(const std::string& id, const std::string& title, const optics::HologramSensitivity& s, double scale,
+                         const std::string& xLabel, const std::string& method)
+{
+    std::vector<double> correlation, efficiency;
+    for (const optics::HologramSensitivityPoint& p : s.points) {
+        correlation.push_back(p.correlation);
+        efficiency.push_back(p.efficiency);
+    }
+    const double x0 = s.points.front().value * scale;
+    const double dx = s.points.size() > 1 ? (s.points[1].value - s.points[0].value) * scale : 1.0;
+    DemoView v = plotView(id, title, method, "correlation with the picture", x0, dx, correlation, xLabel,
+                          "correlation with the picture (line); share of the light in it (reference)");
+    v.reference = efficiency;
+    v.referenceLabel = "share of the incident light in the picture";
+    v.minimum = 0.0;
+    v.maximum = 1.0;
+    return v;
+}
+
+Result<DiffractiveSimulation> simulateHologram(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool,
+                                               const optics::WaveDesignProgress* progress)
+{
+    using R = Result<DiffractiveSimulation>;
+    const auto start = std::chrono::steady_clock::now();
+    auto designed = designHologramElement(input, preview, pool, progress);
+    if (!designed)
+        return R::failure(designed.message());
+    const HologramElementDesign& h = designed.value();
+    const optics::HologramResult& r = h.result;
+    const optics::WaveDesignValidation& v = r.reconstruction;
+    const optics::WaveDesignMetrics& m = v.metrics;
+    const DiffractiveDesign& d = h.design;
+    const DiffractiveHologram& hd = d.hologram;
+    const bool phaseOnly = r.encoding == optics::HologramEncoding::Phase;
+    const std::size_t n = h.problem.input.nx;
+    const double window = v.grid.dx * static_cast<double>(v.grid.nx);
+    const double distance = hd.plane == "lens" ? d.focalLength : hd.distance;
+    DiffractiveSimulation sim;
+    sim.goal = d.goal;
+    sim.layout = "inverse-design";
+    sim.preview = preview;
+    sim.nx = sim.ny = n;
+    sim.pitch = h.problem.input.dx;
+    sim.figure = m.efficiency;
+    sim.figureName = "share of the incident light in the picture (independently propagated)";
+    sim.figureReference = -1.0;
+    sim.focalLength = hd.plane == "lens" ? d.focalLength : 0.0;
+    const optics::WaveEnergyLedger& e = v.energy;
+    const double incident = std::max(e.incident, 1e-300);
+    sim.transmittance = e.transmitted / incident;
+    sim.metrics = {{"efficiency", m.efficiency},
+                   {"windowShare", m.windowShare},
+                   {"rmsError", m.rmsError},
+                   {"correlation", m.correlation},
+                   {"uniformity", m.uniformity},
+                   {"speckleContrast", m.speckleContrast},
+                   {"outsideShare", m.outsideShare},
+                   {"encoding", optics::hologramEncodingId(r.encoding)},
+                   {"algorithm", r.algorithm},
+                   {"initial", phaseOnly ? r.design.initial : std::string("random phase")},
+                   {"iterations", r.design.history.size()},
+                   {"designSeconds", r.seconds},
+                   {"cells", n},
+                   {"picture", pictureDescription(hd.picture)},
+                   {"plane", hd.plane},
+                   {"distance", distance},
+                   {"window", window},
+                   {"outputPitch", v.grid.dx},
+                   {"upsample", v.upsample},
+                   {"padding", v.padding},
+                   {"validationGrid", v.gridNx},
+                   {"method", v.method},
+                   {"reliable", v.reliable},
+                   {"energy",
+                    {{"incident", e.incident},
+                     {"absorbed", e.absorbed},
+                     {"transmitted", e.transmitted},
+                     {"window", e.window},
+                     {"signal", e.signal},
+                     {"outsideWindow", e.outsideWindow},
+                     {"unaccounted", e.unaccounted},
+                     {"unaccountedShare", std::abs(e.unaccounted) / incident}}}};
+    if (phaseOnly && r.design.initialValidated) {
+        const optics::WaveDesignMetrics& a = r.design.initialValidation.metrics;
+        sim.metrics["initialMetrics"] = {{"efficiency", a.efficiency}, {"rmsError", a.rmsError}, {"correlation", a.correlation}};
+    } else {
+        sim.metrics["initialMetrics"] = nullptr;
+    }
+    if (phaseOnly && d.levels >= 2) {
+        const optics::WaveDesignMetrics& c = r.design.continuousValidation.metrics;
+        sim.metrics["continuousMetrics"] = {{"efficiency", c.efficiency}, {"rmsError", c.rmsError}, {"correlation", c.correlation}};
+    }
+    // The views: the picture asked for; the hologram (its phase, its amplitude, its relief); the
+    // reconstruction computed from it, its error, the convergence and the energy.
+    double top = 0.0;
+    for (double t : v.target)
+        top = std::max(top, t);
+    const std::string scaleText = "relative to the peak of the picture (the picture scaled to the computed light)";
+    sim.views.push_back(outputView("target", "The picture asked for", "intensity", "the target, scaled to the light", v.target, n, v.grid.dx,
+                                   top, scaleText));
+    {
+        optics::WaveField phase = h.problem.input;
+        for (std::size_t k = 0; k < phase.u.size(); ++k)
+            phase.u[k] = std::polar(1.0, d.structure.phaseMap[k]);
+        DemoView ph = phaseView("phase", "The hologram's phase", phase, 0);
+        ph.method = phaseOnly ? "computer-generated hologram (" + r.algorithm + ")" : "the complex hologram's phase (direct)";
+        sim.views.push_back(ph);
+    }
+    if (!phaseOnly) {
+        std::vector<double> modulus(n * n);
+        for (std::size_t k = 0; k < modulus.size(); ++k)
+            modulus[k] = std::abs(r.transmission[k]);
+        DemoView a = outputView("amplitude", "The hologram's transmission |t|", "intensity", "the element's amplitude (direct)", modulus, n,
+                                h.problem.input.dx, 1.0, "0: opaque, 1: clear");
+        a.quantity = "amplitude transmission";
+        a.minimum = 0.0;
+        a.maximum = 1.0;
+        sim.views.push_back(a);
+    } else {
+        auto plan = planGrid(d, preview);
+        if (plan) {
+            auto heights = heightsOf(d, plan.value());
+            if (heights)
+                sim.views.push_back(reliefView(reliefFrom(plan.value(), heights.value(), "relief"), "relief",
+                                               "The microstructure: the relief that makes this phase"));
+        }
+    }
+    sim.views.push_back(outputView("output", "The reconstruction (independent propagation)", "intensity", v.method, v.intensity, n,
+                                   v.grid.dx, top, scaleText));
+    sim.views.push_back(outputView("error", "Reconstruction minus picture", "difference", v.method, v.error, n, v.grid.dx, top, scaleText));
+    if (phaseOnly && !r.design.history.empty()) {
+        std::vector<double> values;
+        const double first = std::max(r.design.history.front().error, 1e-300);
+        for (const optics::WaveDesignIterate& it : r.design.history)
+            values.push_back(std::log10(std::max(it.error, 1e-300) / first));
+        DemoView conv = plotView("convergence", "Convergence: the algorithm's own error", "the algorithm's fast model (not the validation)",
+                                 "error", 0.0, 1.0, values, "iteration (all stages in turn)", "log₁₀ of the error, relative to the start");
+        conv.unit = "log10";
+        sim.views.push_back(conv);
+    }
+    {
+        DemoView bars;
+        bars.id = "energy";
+        bars.title = "Where the light went";
+        bars.kind = "bars";
+        bars.method = v.method;
+        bars.quantity = "share of the incident light";
+        bars.labels = {"in the picture", "rest of window", "beyond window"};
+        bars.values = {e.signal / incident, (e.window - e.signal) / incident, e.outsideWindow / incident};
+        if (e.absorbed > 0.0) {
+            bars.labels.push_back("absorbed");
+            bars.values.push_back(e.absorbed / incident);
+        }
+        bars.labels.push_back("unaccounted");
+        bars.values.push_back(std::abs(e.unaccounted) / incident);
+        finishView(bars);
+        sim.views.push_back(bars);
+    }
+    // The sensitivities (the full calculation): the same element reconstructed at other
+    // wavelengths, in other planes and with a relief deeper or shallower than designed.
+    if (!preview) {
+        const std::size_t u = v.upsample;
+        const double lambda = d.wavelength;
+        std::vector<double> wavelengths, distances, depths;
+        for (int k = -3; k <= 3; ++k)
+            wavelengths.push_back(lambda * (1.0 + 0.03 * k));
+        // The depth of focus: 4 λ z² / D² about the reconstruction plane.
+        const double focusDepth = 4.0 * lambda / d.environmentIndex * distance * distance / (d.aperture * d.aperture);
+        for (int k = -3; k <= 3; ++k)
+            distances.push_back(distance + 0.5 * k * focusDepth);
+        if (phaseOnly)
+            for (double depth : {0.7, 0.85, 1.0, 1.15, 1.3})
+                depths.push_back(depth);
+        const auto scaleOf = [&d](double w) { return hologramPhaseScale(d, w); };
+        auto byWavelength = optics::hologramSensitivity(h.problem, r.transmission, "wavelength", wavelengths, u, v.padding, pool, scaleOf);
+        auto byDistance = distances.front() > 0.0
+                              ? optics::hologramSensitivity(h.problem, r.transmission, "distance", distances, u, v.padding, pool)
+                              : Result<optics::HologramSensitivity>::failure("the depth of focus reaches the element");
+        if (byWavelength) {
+            sim.views.push_back(sensitivityView("sensitivity-wavelength", "At other wavelengths", byWavelength.value(), 1e9,
+                                                "wavelength [nm]", "independent propagation at each wavelength (the relief's dispersion)"));
+            json points = json::array();
+            for (const auto& p : byWavelength.value().points)
+                points.push_back({{"wavelength", p.value}, {"correlation", p.correlation}, {"efficiency", p.efficiency}, {"reliable", p.reliable}});
+            sim.metrics["sensitivity"]["wavelength"] = points;
+        }
+        if (byDistance) {
+            sim.views.push_back(sensitivityView("sensitivity-distance", "In other planes", byDistance.value(), 1e3,
+                                                "distance from the " + std::string(hd.plane == "lens" ? "lens" : "element") + " [mm]",
+                                                "independent propagation to each plane"));
+            json points = json::array();
+            for (const auto& p : byDistance.value().points)
+                points.push_back({{"distance", p.value}, {"correlation", p.correlation}, {"efficiency", p.efficiency}, {"reliable", p.reliable}});
+            sim.metrics["sensitivity"]["distance"] = points;
+            sim.metrics["focusDepth"] = focusDepth;
+        }
+        if (!depths.empty()) {
+            auto byDepth = optics::hologramSensitivity(h.problem, r.transmission, "depth", depths, u, v.padding, pool);
+            if (byDepth) {
+                sim.views.push_back(sensitivityView("sensitivity-depth", "With a relief deeper or shallower", byDepth.value(), 1.0,
+                                                    "the relief's depth over its design depth", "independent propagation of the scaled relief"));
+                json points = json::array();
+                for (const auto& p : byDepth.value().points)
+                    points.push_back({{"depth", p.value}, {"correlation", p.correlation}, {"efficiency", p.efficiency}, {"reliable", p.reliable}});
+                sim.metrics["sensitivity"]["depth"] = points;
+            }
+        }
+    }
+    sim.statements = r.statements;
+    for (const std::string& c : v.checks)
+        sim.statements.push_back("Check " + c);
+    sim.limitations.push_back("Scalar thin-element model: the element multiplies the light by its transmission in one plane; each cell is "
+                              "a flat pixel, polarization and the walls between cells are not included.");
+    if (hd.plane == "lens")
+        sim.limitations.push_back("The lens is an ideal thin lens: its focal plane is the Fourier transform of the element's light "
+                                  "(paraxial); a real lens's aberrations are not included.");
+    else
+        sim.limitations.push_back("The reconstruction plane is reached by the Fresnel (paraxial) transform: valid for pictures small "
+                                  "beside their distance.");
+    sim.limitations.push_back("Designed for one wavelength and one plane; the sensitivities show what other conditions do. Coherent light "
+                              "makes the picture grainy (speckle; its contrast is reported).");
+    if (!phaseOnly)
+        sim.limitations.push_back("A " + hd.encoding + " hologram is made on a modulator or as a mask, not as a relief: LumaForge assesses "
+                                  "the feasibility of reliefs only in this version.");
+    if (preview)
+        sim.limitations.push_back(format("A preview: designed on %.0f × %.0f cells with fewer iterations; the full design follows and is "
+                                         "the one kept.",
+                                         static_cast<double>(n), static_cast<double>(n)));
+    if (!v.reliable)
+        sim.limitations.push_back("The independent propagation flagged a check (see the model): its numbers are approximate.");
+    sim.results.push_back(format("%.1f %% of the incident light reaches the picture; the reconstruction follows it with a correlation of "
+                                 "%.3f and an RMS error of %.3f.",
+                                 100.0 * m.efficiency, m.correlation, m.rmsError));
+    sim.results.push_back(hd.plane == "lens"
+                              ? format("Reconstructed in the focal plane of the %.4g mm lens, on a window %.3g mm wide.", distance * 1e3,
+                                       window * 1e3)
+                              : format("Reconstructed %.4g m from the element, without a lens, on a window %.3g mm wide.", distance,
+                                       window * 1e3));
+    sim.results.push_back(format("Speckle contrast %.3f, uniformity of the brightest parts %.3f.", m.speckleContrast, m.uniformity));
+    sim.results.push_back(format("Energy: %.2f %% in the picture, %.2f %% elsewhere in the window, %.2f %% beyond it", 100.0 * e.signal / incident,
+                                 100.0 * (e.window - e.signal) / incident, 100.0 * e.outsideWindow / incident) +
+                          (e.absorbed > 0.0 ? format(", %.2f %% absorbed by the element", 100.0 * e.absorbed / incident) : std::string()) +
+                          format("; unaccounted %.1e of the incident light.", std::abs(e.unaccounted) / incident));
+    if (phaseOnly && d.levels >= 2)
+        sim.results.push_back(format("On %.0f levels: %.1f %% in the picture, against %.1f %% for the continuous phase.", d.levels,
+                                     100.0 * m.efficiency, 100.0 * r.design.continuousValidation.metrics.efficiency));
+    sim.results.push_back(phaseOnly ? "Designed by " + r.algorithm + " from a " + r.design.initial + format(" start in %.2f s.", r.seconds)
+                                    : format("Computed directly in %.2f s.", r.seconds));
+    sim.summary = format("The picture reconstructed with a correlation of %.3f and %.1f %% of the light in it (an independent "
+                         "propagation of the designed hologram).",
+                         m.correlation, 100.0 * m.efficiency);
+    if (!preview)
+        sim.designed = d;
+    sim.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    return sim;
+}
+
 }  // namespace
+
+DemoView outputPlaneView(const std::string& id, const std::string& title, const std::string& kind, const std::string& method,
+                         const std::vector<double>& values, std::size_t n, double pitch, double top, const std::string& normalization)
+{
+    return outputView(id, title, kind, method, values, n, pitch, top, normalization);
+}
 
 Result<DiffractiveSimulation> simulateDiffractive(const DiffractiveDesign& input, bool preview, resonant::compute::ThreadPool* pool,
                                                  const optics::WaveDesignProgress* progress)
 {
     using R = Result<DiffractiveSimulation>;
+    if (isHologramGoal(input.goal)) {
+        if (Status v = validateDiffractiveDesign(input); !v)
+            return R::failure(v.message());
+        return simulateHologram(input, preview, pool, progress);
+    }
     if (input.goal == "beam-shape") {
         if (Status v = validateDiffractiveDesign(input); !v)
             return R::failure(v.message());
@@ -2072,15 +2685,20 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         return R::failure(designed.message());
     const DiffractiveDesign& d = designed.value();
     if (isMask(d.structure))
-        return R::failure("an amplitude structure is a mask, not a relief: its feasibility arrives with the fabrication phase");
+        return R::failure(isHologramGoal(d.goal) ? "a " + d.hologram.encoding +
+                                                       " hologram is made on a modulator or as a mask, not as a relief: its feasibility "
+                                                       "arrives with the fabrication phase (REQ-CHAT-20261206-027)"
+                                                 : "an amplitude structure is a mask, not a relief: its feasibility arrives with the "
+                                                   "fabrication phase");
     auto planned = planGrid(d, preview);
     if (!planned)
         return R::failure(planned.message());
     Plan p = planned.take();
-    // The ideal relief on the plan's grid; a beam shaper's pixels on the finest of 7, 5 and 3
-    // samples a cell whose light the engine's sampling check accepts (the share of the light near
+    // The ideal relief on the plan's grid; a beam shaper's or a hologram's pixels on the finest of
+    // 7, 5 and 3 samples a cell whose light the engine's checks accept (the share of the light near
     // the grid's Nyquist angle does not fall steadily with the samples: each odd count puts the
-    // pixels' own diffraction elsewhere). The ideal relief is simulated once; an as-made relief
+    // pixels' own diffraction elsewhere; and the steeper light of finer samples can leave the
+    // Fresnel transform's paraxial range). The ideal relief is simulated once; an as-made relief
     // equal to one already simulated is not simulated again.
     std::vector<std::size_t> pixels = {p.upsample};
     if (p.shaper)
@@ -2105,7 +2723,8 @@ Result<std::vector<FabricationAssessment>> assessFabrications(const DiffractiveD
         idealFigure = figureOf(d, p, reliefTransmission(d, sampled.value().transmission, relief.height), false, pool);
         sampledField = sampled.value().transmission;
         idealRelief = std::move(relief);
-        if (idealFigure || idealFigure.message().find("Nyquist") == std::string::npos)
+        if (idealFigure || (idealFigure.message().find("Nyquist") == std::string::npos &&
+                            idealFigure.message().find("paraxial") == std::string::npos))
             break;
     }
     if (!idealFigure)

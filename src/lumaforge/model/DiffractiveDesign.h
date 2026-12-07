@@ -1,6 +1,7 @@
 // LumaForge's diffractive designer (REQ-CHAT-20261206-023; RES-LUMA-026 steps 1 to 8,
 // RES-LUMA-027, RES-LUMA-031 in part, RES-OFAB-004; ADR-000338; the vortex and the beam shaper
-// REQ-CHAT-20261206-024, RES-LUMA-034, RES-WOPT-009, RES-WOPT-011): a diffractive design is a goal,
+// REQ-CHAT-20261206-024, RES-LUMA-034, RES-WOPT-009, RES-WOPT-011; the picture and the hologram
+// REQ-CHAT-20261206-025, RES-LUMA-038, RES-WOPT-010): a diffractive design is a goal,
 // a light source, the optical conditions and a structure of the shared engine
 // (optics/DiffractiveStructure). This module
 //   - recommends the structure a goal calls for, and says why (step 4);
@@ -10,6 +11,10 @@
 //     against the Hankel transform), the far field of any other from its angular spectrum;
 //   - for a beam shaper, computes the phase by inverse design (optics/WaveDesign) and judges it
 //     by an independent forward propagation, never by the optimizer's own estimate;
+//   - for a picture (image) or a computer-generated hologram, designs the hologram with the
+//     engine's CGH subsystem (optics/Hologram: Gerchberg-Saxton and the others; phase, complex or
+//     amplitude) and reconstructs it by an independent propagation, with its sensitivity to the
+//     wavelength, the observation distance and the relief's depth;
 //   - turns it into a relief (fabrication/MicroRelief) at the design wavelength (step 8);
 //   - assesses that relief against a process (fabrication/ProcessFeasibility, step 7), the optical
 //     side computed: the relief as the process would make it is simulated with the same model and
@@ -24,6 +29,7 @@
 #include "foundation/Result.h"
 #include "optics/DiffractiveStructure.h"
 
+#include "optics/Hologram.h"
 #include "optics/WaveDesign.h"
 
 #include <nlohmann/json.hpp>
@@ -47,8 +53,23 @@ struct DiffractiveGoal {
 const std::vector<DiffractiveGoal>& diffractiveGoals();
 const DiffractiveGoal* findDiffractiveGoal(const std::string& id);
 
+// image and hologram: the picture to reconstruct and how the hologram makes it. The picture's
+// rectangle and centre are shares of the reconstruction window's side (hologramWindow), so that
+// they follow the window when the light, the lens or the cells change; the picture is drawn into
+// the rectangle keeping its shape.
+struct DiffractiveHologram {
+    nlohmann::json picture = {{"kind", "builtin"}, {"name", "portrait"}};  // HologramPictures.h
+    double width = 0.45, height = 0.45;
+    double centreX = 0.0, centreY = 0.0;
+    std::string encoding = "phase";     // phase | complex | amplitude (the image goal: phase)
+    std::string plane = "lens";         // lens: a lens's focal plane (a Fourier hologram) | fresnel: at `distance`, no lens
+    double distance = 1.0;              // fresnel: the reconstruction plane's distance from the element [m]
+    std::string initial = "quadratic";  // the phase's start: quadratic (smooth) | random (diffuse)
+    int seed = 1;                       // the random start, or a complex hologram's random phase
+};
+
 struct DiffractiveDesign {
-    std::string goal = "grating";  // grating | focus | split | custom | vortex | beam-shape; the others arrive later
+    std::string goal = "grating";  // grating | focus | split | custom | vortex | beam-shape | image | hologram; the others arrive later
     // 2. The light source.
     double wavelength = 633e-9;    // vacuum [m]
     std::string beam = "plane";    // plane | gaussian
@@ -81,6 +102,9 @@ struct DiffractiveDesign {
     std::string algorithm = "auto";
     int samples = 128;
     std::string designKey;
+    // image and hologram (the algorithm, the cells, the levels and designKey as for a beam shaper;
+    // the image goal is a phase-only Fourier hologram).
+    DiffractiveHologram hologram;
 
     nlohmann::json toJson() const;
 };
@@ -116,6 +140,48 @@ resonant::Result<BeamShapeDesign> designBeamShaper(const DiffractiveDesign& desi
                                                    resonant::compute::ThreadPool* pool = nullptr,
                                                    const resonant::optics::WaveDesignProgress* progress = nullptr);
 
+// image and hologram (REQ-CHAT-20261206-025).
+bool isHologramGoal(const std::string& goal);
+// A new hologram project's design: the built-in portrait projected by a phase hologram of 128 ×
+// 128 cells (8 levels, Gerchberg-Saxton) over 6 mm, lit at 633 nm, in the focal plane of a 200 mm
+// lens; its phase is computed when it is calculated.
+DiffractiveDesign defaultHologramDesign();
+// The side of the reconstruction window: samples · λf/D in the lens's focal plane, samples · λz/D
+// at the Fresnel distance (λ in the surrounding medium) [m].
+double hologramWindow(const DiffractiveDesign& design);
+// A Fresnel hologram's nearest picture distance [m]: the cells must carry the light's spatial
+// frequencies from the lit element's edge to the picture's far side (optics/WaveDesign's bound,
+// from the picture's rectangle): 2 dx ξ / (λ (1 − 2s)), and at least N dx²/λ. Infinite when the
+// picture reaches the window's edge.
+double hologramNearestDistance(const DiffractiveDesign& design);
+// The fingerprint of a hologram's problem (as beamShapeKey) and whether the design's structure is
+// the hologram designed for it.
+std::string hologramKey(const DiffractiveDesign& design);
+bool hologramDesigned(const DiffractiveDesign& design);
+// The engine's hologram problem: the incident light on cells × cells cells over the aperture, the
+// reconstruction plane, the picture placed on it as the target.
+resonant::Result<resonant::optics::WaveDesignProblem> hologramProblem(const DiffractiveDesign& design, std::size_t cells);
+resonant::optics::HologramSettings hologramSettings(const DiffractiveDesign& design, bool preview = false);
+// The phase a relief designed at the design's wavelength gives at another (its material's
+// dispersion in transmission, λ_d/λ in reflection), over its design phase.
+double hologramPhaseScale(const DiffractiveDesign& design, double wavelength);
+// The hologram designed: the problem, the engine's result with its independent reconstruction, and
+// the design with the hologram as its structure (a phase map, with amplitudes for a complex or an
+// amplitude hologram; designKey set unless a preview).
+struct HologramElementDesign {
+    resonant::optics::WaveDesignProblem problem;
+    resonant::optics::HologramResult result;
+    DiffractiveDesign design;
+};
+resonant::Result<HologramElementDesign> designHologramElement(const DiffractiveDesign& design, bool preview = false,
+                                                              resonant::compute::ThreadPool* pool = nullptr,
+                                                              const resonant::optics::WaveDesignProgress* progress = nullptr);
+
+// Values on an N × N output plane of the given pitch (a beam shaper's or a hologram's) as a view,
+// relative to `top` ("intensity", or "difference" about 0).
+DemoView outputPlaneView(const std::string& id, const std::string& title, const std::string& kind, const std::string& method,
+                         const std::vector<double>& values, std::size_t n, double pitch, double top, const std::string& normalization);
+
 // 4. The structure the goal calls for (or the user's own) and why.
 struct StructureRecommendation {
     resonant::optics::DiffractiveStructure structure;
@@ -123,7 +189,7 @@ struct StructureRecommendation {
     std::string reason;               // why this structure, with its numbers
     double expectedEfficiency = 0.0;  // scalar theory's share of the light in the goal's orders
     std::vector<std::string> notes;   // validity and what to watch
-    bool pending = false;             // beam-shape: the structure is computed when the design is calculated
+    bool pending = false;             // beam-shape, image, hologram: the structure is computed when the design is calculated
     nlohmann::json toJson() const;
 };
 resonant::Result<StructureRecommendation> recommendStructure(const DiffractiveDesign& design);
@@ -157,9 +223,9 @@ struct DiffractiveSimulation {
     std::vector<std::string> statements;  // the models used and their validity
     std::vector<std::string> limitations;
     std::string summary;
-    nlohmann::json metrics = nlohmann::json::object();  // vortex and beam-shape: the computed numbers
+    nlohmann::json metrics = nlohmann::json::object();  // vortex, beam-shape, image, hologram: the computed numbers
     std::vector<std::string> results;                   // those numbers in words
-    std::optional<DiffractiveDesign> designed;          // beam-shape (not a preview): the design with its phase map
+    std::optional<DiffractiveDesign> designed;          // beam-shape, image, hologram (not a preview): the design with its phase map
     double seconds = 0.0;
     nlohmann::json toJson(bool withValues = false) const;
 };

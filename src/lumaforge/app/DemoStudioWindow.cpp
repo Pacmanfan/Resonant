@@ -17,12 +17,17 @@
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QSpinBox>
 #include <QThread>
 
 #include <algorithm>
+#include <map>
 #include <cmath>
 #include <thread>
 
@@ -64,6 +69,21 @@ QString choiceText(const std::string& id)
 {
     if (const auto* m = resonant::optics::findReferenceOpticalMaterial(id))
         return QString::fromStdString(m->name);
+    static const std::map<std::string, const char*> names = {
+        {"gerchberg-saxton", QT_TRANSLATE_NOOP("DemoStudioWindow", "Gerchberg-Saxton")},
+        {"adjoint-gradient", QT_TRANSLATE_NOOP("DemoStudioWindow", "Adjoint gradient")},
+        {"auto", QT_TRANSLATE_NOOP("DemoStudioWindow", "Both in turn")},
+        {"fresnel", QT_TRANSLATE_NOOP("DemoStudioWindow", "Free space, at the distance (Fresnel)")},
+        {"lens", QT_TRANSLATE_NOOP("DemoStudioWindow", "A lens's focal plane (Fourier)")},
+        {"quadratic", QT_TRANSLATE_NOOP("DemoStudioWindow", "Smooth (quadratic)")},
+        {"random", QT_TRANSLATE_NOOP("DemoStudioWindow", "Random (diffuse)")},
+        {"file", QT_TRANSLATE_NOOP("DemoStudioWindow", "My own picture (a file)")},
+        {"image", QT_TRANSLATE_NOOP("DemoStudioWindow", "A black-and-white image (a file)")},
+        {"moon", QT_TRANSLATE_NOOP("DemoStudioWindow", "Full moon")},
+        {"logo", QT_TRANSLATE_NOOP("DemoStudioWindow", "Lens logo")},
+    };
+    if (const auto found = names.find(id); found != names.end())
+        return QCoreApplication::translate("DemoStudioWindow", found->second);
     QString text = QString::fromStdString(id);
     text.replace(QLatin1Char('-'), QLatin1Char(' '));
     if (!text.isEmpty())
@@ -227,6 +247,7 @@ void DemoStudioWindow::buildParameters(const DemoInfo& d)
         const QString label = QString::fromStdString(spec.value("label", it.key()));
         const QString unit = QString::fromStdString(spec.value("unit", std::string()));
         QWidget* editor = nullptr;
+        QWidget* row = nullptr;  // the editor with its button, for a file
         if (spec.contains("choices")) {
             auto* combo = new QComboBox;
             for (const json& c : spec["choices"])
@@ -237,6 +258,29 @@ void DemoStudioWindow::buildParameters(const DemoInfo& d)
             auto* box = new QCheckBox;
             box->setChecked(spec.at("value").get<bool>());
             editor = box;
+        } else if (spec.at("value").is_string()) {
+            // A text (a message), or a file chosen with its button (empty: none).
+            auto* line = new QLineEdit(QString::fromStdString(spec.at("value").get<std::string>()));
+            line->setMaxLength(spec.value("maxLength", 256));
+            line->setClearButtonEnabled(true);
+            editor = line;
+            if (spec.value("kind", std::string()) == "file") {
+                line->setPlaceholderText(tr("No file chosen"));
+                row = new QWidget;
+                auto* layout = new QHBoxLayout(row);
+                layout->setContentsMargins(0, 0, 0, 0);
+                layout->addWidget(line, 1);
+                auto* choose = new QPushButton(tr("Choose..."));
+                choose->setObjectName(QStringLiteral("choose_") + QString::fromStdString(it.key()));
+                choose->setToolTip(tr("Choose the file"));
+                const QString filter = QString::fromStdString(spec.value("filter", std::string()));
+                connect(choose, &QPushButton::clicked, line, [this, line, filter, label] {
+                    const QString file = QFileDialog::getOpenFileName(this, label, QFileInfo(line->text()).path(), filter);
+                    if (!file.isEmpty())
+                        line->setText(file);
+                });
+                layout->addWidget(choose);
+            }
         } else if (spec.at("value").is_number_integer()) {
             auto* spin = new QSpinBox;
             spin->setRange(spec.value("min", -1000000), spec.value("max", 1000000));
@@ -265,7 +309,7 @@ void DemoStudioWindow::buildParameters(const DemoInfo& d)
             editor->setToolTip(tr("From %1 to %2 %3").arg(formatValue(spec["min"].get<double>()), formatValue(spec["max"].get<double>()), unit));
         const bool advanced = spec.value("advanced", false);
         anyAdvanced = anyAdvanced || advanced;
-        (advanced ? ui_->advancedForm : ui_->parametersForm)->addRow(label, editor);
+        (advanced ? ui_->advancedForm : ui_->parametersForm)->addRow(label, row ? row : editor);
         editors_[it.key()] = editor;
     }
     ui_->advancedToggle->setVisible(anyAdvanced);
@@ -283,6 +327,8 @@ json DemoStudioWindow::parameterValues() const
             values[name] = combo->currentData().toString().toStdString();
         else if (auto* box = qobject_cast<QCheckBox*>(editor))
             values[name] = box->isChecked();
+        else if (auto* line = qobject_cast<QLineEdit*>(editor))
+            values[name] = line->text().toStdString();
         else if (auto* spin = qobject_cast<QSpinBox*>(editor))
             values[name] = spin->value();
         else if (auto* dspin = qobject_cast<QDoubleSpinBox*>(editor))
@@ -304,6 +350,10 @@ bool DemoStudioWindow::setParameter(const QString& name, const QVariant& value)
         combo->setCurrentIndex(index);
     } else if (auto* box = qobject_cast<QCheckBox*>(editor)) {
         box->setChecked(value.toBool());
+    } else if (auto* line = qobject_cast<QLineEdit*>(editor)) {
+        if (value.toString().size() > line->maxLength())
+            return false;
+        line->setText(value.toString());
     } else if (auto* spin = qobject_cast<QSpinBox*>(editor)) {
         if (value.toInt() < spin->minimum() || value.toInt() > spin->maximum())
             return false;

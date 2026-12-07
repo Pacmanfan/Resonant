@@ -103,7 +103,7 @@ struct WaveDesignSettings {
     double freedom = 0.0;                // gerchberg-saxton: 0 classical .. 1 the outside left free
     double outsideWeight = 1.0;          // adjoint-gradient: the weight of the light outside the signal region
     unsigned seed = 1;                   // the random initial phase
-    std::size_t upsample = 0;            // the validation's samples a pixel side, odd (0: 3, 5 or 7, the coarsest the engine accepts)
+    std::size_t upsample = 0;            // the validation's samples a pixel side, odd (0: 3, 5, 7 or 9, the coarsest the engine accepts)
     std::size_t padding = 3;             // the validation's window, odd
 };
 
@@ -119,16 +119,17 @@ struct WaveDesignMetrics {
     double outsideShare = 0.0;     // power in the window outside the signal region / power in the window
 };
 
-// Where the incident power went (prompt §29.6): incident = window + outside the window
-// (diffracted beyond it, the higher orders of the pixels) + lost (evanescent, the band limit);
-// a phase-only element transmits all of it.
+// Where the incident power went (prompt §29.6): incident = absorbed + window + outside the
+// window (diffracted beyond it, the higher orders of the pixels) + lost (evanescent, the band
+// limit); a phase-only element transmits all of it, an amplitude or complex element absorbs some.
 struct WaveEnergyLedger {
     double incident = 0.0;       // [W]
+    double absorbed = 0.0;       // by the element
     double transmitted = 0.0;
     double window = 0.0;         // in the output window
     double signal = 0.0;         // in the signal region
     double outsideWindow = 0.0;  // computed, beyond the window
-    double unaccounted = 0.0;    // incident − window − outside window
+    double unaccounted = 0.0;    // transmitted − window − outside window
 };
 
 struct WaveDesignValidation {
@@ -186,6 +187,13 @@ const WaveDesignAlgorithm* findWaveDesignAlgorithm(const std::string& id);
 Result<double> waveDesignError(const WaveDesignProblem& problem, const std::vector<double>& phase, double outsideWeight = 1.0,
                                std::vector<double>* gradient = nullptr, compute::ThreadPool* pool = nullptr);
 
+// The transmission (N × N cells) that turns the incident light into a given output field under
+// the fast model: its adjoint (one inverse transform), divided by the incident light. Where the
+// incident amplitude is below 10⁻³ of its peak the transmission is 0. Not normalized: |t| may
+// exceed 1. With the output √T e^{iψ}, ψ random, it is the complex ("direct") hologram of T.
+Result<std::vector<Amplitude>> waveDesignTransmission(const WaveDesignProblem& problem, const std::vector<Amplitude>& output,
+                                                      compute::ThreadPool* pool = nullptr);
+
 // The phase rounded to `levels` equal steps of 2π/levels (0: unchanged), wrapped to [0, 2π).
 std::vector<double> quantizeDesignPhase(const std::vector<double>& phase, int levels);
 
@@ -193,19 +201,34 @@ Result<WaveDesignResult> designPhase(const WaveDesignProblem& problem, const Wav
                                      compute::ThreadPool* pool = nullptr, const WaveDesignProgress* progress = nullptr);
 
 // The independent forward check of a phase (N × N): each cell a flat pixel of upsample ×
-// upsample samples (odd; 0 chooses 3, 5 or 7: the coarsest whose field passes the engine's
+// upsample samples (odd; 0 chooses 3, 5, 7 or 9: the coarsest whose field passes the engine's
 // sampling check - a pixel's sharp edges send light to every angle), the incident field
 // interpolated onto them, the window padded `padding` (odd) times, propagated by the engine's
 // lens transform or Fresnel single transform.
 Result<WaveDesignValidation> validatePhase(const WaveDesignProblem& problem, const std::vector<double>& phase,
                                            std::size_t upsample = 0, std::size_t padding = 3,
                                            compute::ThreadPool* pool = nullptr);
+// The element's field for the independent checks: each of its N × N cells a flat pixel of
+// upsample × upsample samples (pitch dx/upsample), the incident light interpolated onto the
+// samples and multiplied by the cell's transmission.
+Result<WaveField> pixelatedField(const WaveDesignProblem& problem, const std::vector<Amplitude>& cells, std::size_t upsample);
+
+// Where an independent check looks: the problem's output plane, or another plane.
+struct WaveObservation {
+    double distance = 0.0;  // 0: the problem's plane. fourier-lens: the plane this far behind the lens (its
+                            // focal plane at f; another plane by the angular spectrum from it); fresnel:
+                            // this far from the element [m]
+};
+
 // The same for a field already transmitted by the element, sampled on upsample·N × upsample·N
 // samples of dx/upsample over the element's window (an element made from its relief, say). With
-// acceptUnreliable a failed check of the lens transform marks the result (reliable = false)
-// instead of refusing it (the Fresnel geometry always marks).
+// acceptUnreliable a failed check of the propagation marks the result (reliable = false)
+// instead of refusing it. The field may carry another
+// wavelength than the problem's, and the observation another plane: the light is then gathered
+// into the target's cells by position (the target stays where it was designed), and the
+// metrics say how the element performs there.
 Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& problem, const WaveField& transmitted,
                                                  std::size_t padding = 3, compute::ThreadPool* pool = nullptr,
-                                                 bool acceptUnreliable = false);
+                                                 bool acceptUnreliable = false, const WaveObservation& observation = {});
 
 }  // namespace resonant::optics

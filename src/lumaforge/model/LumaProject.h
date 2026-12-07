@@ -103,7 +103,8 @@ struct ProjectInfo {
 struct LumaProject {
     ProjectInfo info;
     // Schema 2 (REQ-CHAT-20261206-023, RES-LUMA-036): the kind of optic (freeform: the six-stage
-    // workflow; diffractive: the diffractive designer; hologram and hybrid arrive later), the
+    // workflow; diffractive: the diffractive designer; hologram: a computer-generated hologram,
+    // designed in the same designer (REQ-CHAT-20261206-025); hybrid arrives later), the
     // diffractive design (DiffractiveDesign.h's JSON; empty for a freeform project), and the
     // laboratory's experiments and calibration references (filled from phase 7).
     std::string kind = "freeform";

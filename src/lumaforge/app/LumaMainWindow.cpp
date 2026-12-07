@@ -89,6 +89,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
 
     connect(ui_->actionNew, &QAction::triggered, this, [this] { newDesign(); });
     connect(ui_->actionNewDiffractive, &QAction::triggered, this, [this] { newDesign(QStringLiteral("diffractive")); });
+    connect(ui_->actionNewHologram, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hologram")); });
     connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
@@ -159,6 +160,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(home_, &HomeScreen::learnRequested, this, [this] { showGuide(QStringLiteral("GETTING_STARTED.md")); });
     connect(home_, &HomeScreen::demoStudioRequested, this, &LumaMainWindow::showDemoStudio);
     connect(home_, &HomeScreen::diffractiveRequested, this, [this] { newDesign(QStringLiteral("diffractive")); });
+    connect(home_, &HomeScreen::hologramRequested, this, [this] { newDesign(QStringLiteral("hologram")); });
     connect(home_, &HomeScreen::experimentRequested, this, &LumaMainWindow::showExperiments);
     connect(home_, &HomeScreen::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(diffractive_, &DiffractiveWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
@@ -205,7 +207,7 @@ void LumaMainWindow::showPage(Page page)
         page = Page::Home;
     // A project's workspace is the one of its kind.
     if (page == Page::Workspace || page == Page::Diffractive)
-        page = controller_->projectKind() == QStringLiteral("diffractive") ? Page::Diffractive : Page::Workspace;
+        page = controller_->diffractiveKind() ? Page::Diffractive : Page::Workspace;
     if (page == Page::Home)
         refreshRecent();
     if (page == Page::Diffractive)
@@ -236,7 +238,13 @@ bool LumaMainWindow::newDesign(const QString& kind)
     if (!controller_->newProject({}, kind))
         return false;
     showPage(Page::Workspace);
-    if (controller_->projectKind() == QStringLiteral("diffractive")) {
+    if (controller_->projectKind() == QStringLiteral("hologram")) {
+        // A hologram starts at its picture: the goal (a picture) is chosen already.
+        diffractive_->showStep(DiffractiveWorkspace::Conditions);
+        statusBar()->showMessage(QStringLiteral("A new hologram. Choose the picture the light should draw, then calculate it."), 6000);
+        return true;
+    }
+    if (controller_->diffractiveKind()) {
         diffractive_->showStep(DiffractiveWorkspace::Goal);
         statusBar()->showMessage(QStringLiteral("A new diffractive surface. Start by choosing what the light should do."), 6000);
         return true;
@@ -420,7 +428,7 @@ void LumaMainWindow::refreshRecent()
 void LumaMainWindow::refreshActions()
 {
     const bool open = controller_->hasProject();
-    const bool diffractive = open && controller_->projectKind() == QStringLiteral("diffractive");
+    const bool diffractive = open && controller_->diffractiveKind();
     for (QAction* a : {ui_->actionSave, ui_->actionSaveAs, ui_->actionSaveFolder, ui_->actionDuplicate, ui_->actionRecordRevision, ui_->actionClose,
                        ui_->actionRename, ui_->actionWorkspace})
         a->setEnabled(open);
@@ -458,7 +466,7 @@ SceneWindow* LumaMainWindow::sceneWindow() const
 
 void LumaMainWindow::showExperiments()
 {
-    if (!controller_->hasProject() || controller_->projectKind() == QStringLiteral("diffractive"))
+    if (!controller_->hasProject() || controller_->diffractiveKind())
         return;
     if (!experiments_) {
         experiments_ = new ExperimentWorkspace(controller_, this);

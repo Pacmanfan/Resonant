@@ -55,10 +55,9 @@ Microstructures that split, bend and focus light</string></property>
        <item row="1" column="0">
         <widget class="QToolButton" name="hologramButton">
          <property name="text"><string>Computer-Generated Hologram
-Arrives with phase 4</string></property>
+A picture or a message drawn by laser light</string></property>
          <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
-         <property name="enabled"><bool>false</bool></property>
         </widget>
        </item>
        <item row="1" column="1">

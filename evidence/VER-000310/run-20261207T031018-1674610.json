@@ -1,0 +1,910 @@
+{
+ "run_id": "20261207T031018-1674610",
+ "runner_version": 2,
+ "started_at": "2026-12-07T08:12:47.857779+00:00",
+ "wall_seconds": 148.8,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+ "changed": [
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md",
+  "docs/audits/IMPLEMENTATION_STATUS.md",
+  "docs/lumaforge/API.md",
+  "docs/lumaforge/CAPABILITIES.md",
+  "docs/lumaforge/DEMO_STUDIO.md",
+  "docs/lumaforge/DIFFRACTIVE_DESIGNER.md",
+  "docs/lumaforge/PROJECT_FORMAT.md",
+  "docs/lumaforge/README.md",
+  "docs/lumaforge/SCIENCE.md",
+  "docs/optics/WAVE_OPTICS.md",
+  "docs/requirements/lumaforge.md",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/wave_optics.md",
+  "evidence/evidence.txt",
+  "examples/lumaforge-demos/catalog.json",
+  "examples/lumaforge-demos/hidden-message/README.md",
+  "examples/lumaforge-demos/hidden-message/demo.json",
+  "examples/lumaforge-demos/holographic-portrait/demo.json",
+  "examples/lumaforge-demos/holographic-portrait/moon.png",
+  "examples/lumaforge-demos/holographic-portrait/portrait.png",
+  "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.json",
+  "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+  "requests/processing/2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.json",
+  "requests/processing/2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+  "scripts/test_manifest.json",
+  "src/core/optics/DiffractiveStructure.cpp",
+  "src/core/optics/DiffractiveStructure.h",
+  "src/core/optics/Hologram.cpp",
+  "src/core/optics/Hologram.h",
+  "src/core/optics/WaveDesign.cpp",
+  "src/core/optics/WaveDesign.h",
+  "src/core/optics/WaveFieldAnalysis.cpp",
+  "src/core/optics/WaveFieldAnalysis.h",
+  "src/lumaforge/app/DemoStudioWindow.cpp",
+  "src/lumaforge/app/DemoStudioWindow.h",
+  "src/lumaforge/app/DemoViewWidget.cpp",
+  "src/lumaforge/app/DiffractiveWorkspace.cpp",
+  "src/lumaforge/app/DiffractiveWorkspace.h",
+  "src/lumaforge/app/HomeScreen.cpp",
+  "src/lumaforge/app/HomeScreen.h",
+  "src/lumaforge/app/LumaMainWindow.cpp",
+  "src/lumaforge/app/LumaMainWindow.h",
+  "src/lumaforge/app/LumaProjectController.cpp",
+  "src/lumaforge/app/LumaProjectController.h",
+  "src/lumaforge/app/forms/DiffractiveWorkspace.ui",
+  "src/lumaforge/app/forms/HomeScreen.ui",
+  "src/lumaforge/app/forms/LumaMainWindow.ui",
+  "src/lumaforge/model/CapabilityMatrix.cpp",
+  "src/lumaforge/model/DemoStudio.cpp",
+  "src/lumaforge/model/DemoStudio.h",
+  "src/lumaforge/model/DiffractiveDesign.cpp",
+  "src/lumaforge/model/DiffractiveDesign.h",
+  "src/lumaforge/model/DiffractiveOperations.cpp",
+  "src/lumaforge/model/DiffractiveOperations.h",
+  "src/lumaforge/model/HologramPictures.cpp",
+  "src/lumaforge/model/HologramPictures.h",
+  "src/lumaforge/model/LumaForgeService.cpp",
+  "src/lumaforge/model/LumaProject.cpp",
+  "src/lumaforge/model/LumaProject.h",
+  "src/lumaforge/model/PropagationModels.cpp",
+  "tests/core/test_wave_design.cpp",
+  "tests/core/test_wave_holograms.cpp",
+  "tests/lumaforge/test_lumaforge_demos.cpp",
+  "tests/lumaforge/test_lumaforge_demos_gui.cpp",
+  "tests/lumaforge/test_lumaforge_diffractive.cpp",
+  "tests/lumaforge/test_lumaforge_diffractive_gui.cpp",
+  "tests/lumaforge/test_lumaforge_gui.cpp",
+  "tests/lumaforge/test_lumaforge_launch.cpp",
+  "work/active/WORK-000305-lumaforge-prompt-2-phase-4-holography-an.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "3649e5e8282d32a63d226570a7e6ed6f5ff7bb82",
+ "describe": "demo-videos-2026-12-06-25-g3649e5e8",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 43,
+  "diff_sha256": "97a40c8e96eea792b87d984e66fc6be27ff1608e5d9d864ff0ac1ea6ee9233d5",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "8b60640ead29e8f7218269dec58f3c167ad3a218055b964f2b1a92d67ab41464",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "build/debug",
+ "jobs": 6,
+ "host": "dev",
+ "request": "2026-12-06-lumaforge-prompt-2-phase-4-hol-req-chat-20261206-025.md",
+ "request_fingerprint": "afab003472c65fdbbae72b7c4df0ea2239733dc329184415b72a443c77410abf",
+ "request_code_paths": [
+  "examples/lumaforge-demos/catalog.json",
+  "examples/lumaforge-demos/hidden-message/demo.json",
+  "examples/lumaforge-demos/holographic-portrait/demo.json",
+  "examples/lumaforge-demos/holographic-portrait/moon.png",
+  "examples/lumaforge-demos/holographic-portrait/portrait.png",
+  "scripts/test_manifest.json",
+  "src/core/optics/DiffractiveStructure.cpp",
+  "src/core/optics/DiffractiveStructure.h",
+  "src/core/optics/Hologram.cpp",
+  "src/core/optics/Hologram.h",
+  "src/core/optics/WaveDesign.cpp",
+  "src/core/optics/WaveDesign.h",
+  "src/core/optics/WaveFieldAnalysis.cpp",
+  "src/core/optics/WaveFieldAnalysis.h",
+  "src/lumaforge/app/DemoStudioWindow.cpp",
+  "src/lumaforge/app/DemoStudioWindow.h",
+  "src/lumaforge/app/DemoViewWidget.cpp",
+  "src/lumaforge/app/DiffractiveWorkspace.cpp",
+  "src/lumaforge/app/DiffractiveWorkspace.h",
+  "src/lumaforge/app/HomeScreen.cpp",
+  "src/lumaforge/app/HomeScreen.h",
+  "src/lumaforge/app/LumaMainWindow.cpp",
+  "src/lumaforge/app/LumaMainWindow.h",
+  "src/lumaforge/app/LumaProjectController.cpp",
+  "src/lumaforge/app/LumaProjectController.h",
+  "src/lumaforge/app/forms/DiffractiveWorkspace.ui",
+  "src/lumaforge/app/forms/HomeScreen.ui",
+  "src/lumaforge/app/forms/LumaMainWindow.ui",
+  "src/lumaforge/model/CapabilityMatrix.cpp",
+  "src/lumaforge/model/DemoStudio.cpp",
+  "src/lumaforge/model/DemoStudio.h",
+  "src/lumaforge/model/DiffractiveDesign.cpp",
+  "src/lumaforge/model/DiffractiveDesign.h",
+  "src/lumaforge/model/DiffractiveOperations.cpp",
+  "src/lumaforge/model/DiffractiveOperations.h",
+  "src/lumaforge/model/HologramPictures.cpp",
+  "src/lumaforge/model/HologramPictures.h",
+  "src/lumaforge/model/LumaForgeService.cpp",
+  "src/lumaforge/model/LumaProject.cpp",
+  "src/lumaforge/model/LumaProject.h",
+  "src/lumaforge/model/PropagationModels.cpp",
+  "tests/core/test_wave_design.cpp",
+  "tests/core/test_wave_holograms.cpp",
+  "tests/lumaforge/test_lumaforge_demos.cpp",
+  "tests/lumaforge/test_lumaforge_demos_gui.cpp",
+  "tests/lumaforge/test_lumaforge_diffractive.cpp",
+  "tests/lumaforge/test_lumaforge_diffractive_gui.cpp",
+  "tests/lumaforge/test_lumaforge_gui.cpp",
+  "tests/lumaforge/test_lumaforge_launch.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.12347332783974707,
+   "wall": 0.12347332783974707,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 4.4369868650101125,
+   "wall": 4.4369868650101125,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.5253924389835447,
+   "wall": 0.5253924389835447,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1196024150121957,
+   "wall": 0.1196024150121957,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "repository",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 19.090505560860038,
+   "wall": 19.090505560860038,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 -m unittest scripts.tests.test_workers.Identity scripts.tests.test_root_readme.RootReadme scripts.tests.test_run_tests.ManifestTest scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "evidence_paths",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.7911636200733483,
+   "wall": 1.7911636200733483,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/evidence.py check-paths",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261207T011725-1301561 (2026-12-07T06:35:22)"
+   ],
+   "reasons": [
+    "input scripts/test_manifest.json"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 6,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED",
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "input examples/lumaforge-demos/catalog.json (+5)",
+    "requested by WORK-000305"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 2,
+   "statuses": [
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "input examples/lumaforge-demos/catalog.json (+5)"
+   ],
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui-demos",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "input examples/lumaforge-demos/catalog.json (+5)"
+   ],
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "lumaforge",
+   "group": "model",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 45.45168725401163,
+   "wall": 45.45168725401163,
+   "cases": 74,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "builds tests/lumaforge/lumaforge_tests.pro",
+    "runs src/lumaforge/main/lumaforge.pro",
+    "input docs/lumaforge/API.md (+12)",
+    "requested by WORK-000305"
+   ],
+   "command": "resonant_lumaforge_tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "lumaforge",
+   "group": "diffractive",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 115.32625608192757,
+   "wall": 115.32625608192757,
+   "cases": 15,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "builds tests/lumaforge/lumaforge_tests.pro",
+    "runs src/lumaforge/main/lumaforge.pro",
+    "input docs/lumaforge/API.md (+12)",
+    "requested by WORK-000305"
+   ],
+   "command": "resonant_lumaforge_tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "lumaforge",
+   "group": "demos",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 148.82594859809615,
+   "wall": 148.82594859809615,
+   "cases": 14,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "builds tests/lumaforge/lumaforge_tests.pro",
+    "runs src/lumaforge/main/lumaforge.pro",
+    "input docs/lumaforge/API.md (+12)",
+    "requested by WORK-000305"
+   ],
+   "command": "resonant_lumaforge_tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "lumaforge",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 131.13317557098344,
+   "wall": 131.13317557098344,
+   "cases": 40,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "builds tests/lumaforge/lumaforge_tests.pro",
+    "runs src/lumaforge/main/lumaforge.pro",
+    "input docs/lumaforge/API.md (+12)",
+    "requested by WORK-000305"
+   ],
+   "command": "xvfb-run -a -n 470 -s -screen 0 1600x1000x24 build/debug/tests/lumaforge/resonant_lumaforge_tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "lumaforge",
+   "group": "examples",
+   "shards": 3,
+   "statuses": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "seconds": 282.18401924613863,
+   "wall": 107.15080072311684,
+   "cases": 8,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "builds tests/lumaforge/lumaforge_tests.pro",
+    "runs src/lumaforge/main/lumaforge.pro",
+    "input docs/lumaforge/API.md (+12)",
+    "requested by WORK-000305"
+   ],
+   "command": "resonant_lumaforge_tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.728618711931631,
+   "wall": 0.728618711931631,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/optics/DiffractiveStructure.cpp (+42)",
+    "requested by WORK-000305"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/009/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 4.44,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/011/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.53,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/012/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/010/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/repository",
+   "status": "PASS",
+   "seconds": 19.09,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/008/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/evidence_paths",
+   "status": "PASS",
+   "seconds": 1.79,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/013/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T011725-1301561 (2026-12-07T06:35:22)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[1/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[2/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[3/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[4/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[5/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[6/6]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[1/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[2/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261207T025317-1613272 (2026-12-07T08:08:00)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "lumaforge/model",
+   "status": "PASS",
+   "seconds": 45.45,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/007/output.log",
+   "cases": [
+    "PASS 0.027 LumaConditions/FurtherConditionsAreCheckedAndEachIsTheProjectWithItsLightAndTarget",
+    "PASS 8.773 LumaConditions/OneOpticShowsEachConditionsPictureUnderItsOwnLight",
+    "PASS 0.010 LumaMaterials/AMaterialOfYourOwnIsAConstantMediumThatTheDesignAndTheTraceUse",
+    "PASS 0.041 LumaLights/FurtherLightsShineTogetherWithTheFirst",
+    "PASS 3.515 LumaStudiesTest/ASweepTracesTheDesignedOpticAtEachValueAndTheDesignedPointIsTheBest",
+    "PASS 3.668 LumaStudiesTest/TheRobustnessAnalysisTracesEveryChangeAgainstTheUnchangedOptic",
+    "PASS 2.266 LumaStudiesTest/TheColourAnalysisSeparatesTheChannelsByTheMaterialsDispersion",
+    "PASS 0.000 LumaPropagation/TheGeometricModelRunsAndWaveModelsAreDeclaredWithTheirReason",
+    "PASS 3.818 LumaAdvancedService/TheServiceSetsConditionsAndRunsTheStudies",
+    "PASS 0.003 LumaAutomation/TheContractListsTheServiceAndEveryOperationHasItsMethod",
+    "PASS 0.273 LumaAutomation/AServerAdmitsSessionsRoutesOperationsByPermissionAndAuditsChanges",
+    "PASS 1.638 LumaAutomation/TheExecutableCalculatesADesignAndKeepsFilesInsideItsFolder",
+    "PASS 0.290 LumaAutomation/ThePythonClientReachesTheService",
+    "PASS 0.010 LumaFeasibility/AnOrdinarySetupIsReadyAndItsBendsFollowSnellsLaw",
+    "PASS 0.054 LumaFeasibility/ImpossibleSetupsAreRefusedWithTheirReasonAndTheChangeThatHelps",
+    "PASS 0.063 LumaDesign/TheProblemIsTheProjectsOwnSetupAndTheGoalSetsTheObjectives",
+    "PASS 2.676 LumaDesign/ARefractiveDesignOfAWordIsValidatedByAnIndependentTraceAndRecorded",
+    "PASS 1.452 LumaDesign/AnOutcomeIsNotRecordedWhenTheConfigurationChangedMeanwhileAndCancellingChangesNothing",
+    "PASS 1.714 LumaDesign/AMirrorFormsARingAndAGreyTargetReportsItsRegions",
+    "PASS 2.139 LumaDesign/TheSimplestGoalGivesAGentlerSurfaceWithANearlyAsGoodImage",
+    "PASS 2.400 LumaDesign/TheServiceDesignsAndServesTheResultsAndThePackageKeepsThem",
+    "PASS 0.000 LumaAnalysis/TheImageRegionIsTheMiddleOfTheRecordedScreen",
+    "PASS 0.000 LumaAnalysis/AToleranceDropAddsItsLineAndAdvice",
+    "PASS 0.000 LumaAnalysis/SpotSharesCountTheLightAroundEachSpot",
+    "PASS 0.410 LumaExampleLibrary/EveryFinishedExampleIsCompleteAndMatchesItsExpectation",
+    "PASS 0.171 LumaExampleLibrary/EachThumbnailIsTheStoredSimulationNotTheTarget",
+    "PASS 0.072 LumaExampleLibrary/ACheckNamesWhatDoesNotMatch",
+    "PASS 0.000 LumaExampleLibrary/RecipesAndExpectationsAreCheckedWhenTheCatalogueLoads",
+    "PASS 0.014 LumaExampleLibrary/TheSpotsExampleSharesTheLightAsAsked",
+    "PASS 0.013 LumaExampleLibrary/TheTwoImagesExampleShowsEachPictureUnderItsOwnLight",
+    "PASS 2.861 LumaExampleLibrary/TheChromaticExampleKeepsItsColourAnalysis",
+    "PASS 0.001 LumaFabrication/TheBlankBecomesAMoldAndSaysItIsTheBlank",
+    "PASS 0.004 LumaFabrication/TheGeometrysFacesAreWhereTheEnginesSurfacesAre",
+    "PASS 0.062 LumaFabrication/BothWorkflowsFollowTheProjectsOptions",
+    "PASS 0.109 LumaFabrication/AnExportIsWrittenReadBackAndRecordedInTheProject",
+    "PASS 0.007 LumaFabrication/TheServiceOperationsGenerateExportAndRefuseWithReasons",
+    "PASS 0.001 LumaProjectPackage/RoundTripsThroughThePackageAndTheFolder",
+    "PASS 0.000 LumaProjectPackage/PackageIsAStandardZipWithTheDocumentAndItsFiles",
+    "PASS 0.000 LumaProjectPackage/CorruptForeignOrNewerProjectsAreRefused",
+    "PASS 0.000 LumaProjectPackage/InvalidSettingsAreRefusedWithAReason",
+    "PASS 0.000 LumaChoices/MaterialsComeFromTheOpticalEnginesCatalogue",
+    "PASS 0.000 LumaChoices/QualityLevelsUseTheEnginesFidelityPresets",
+    "PASS 0.000 LumaWorkflow/StagesUnlockInOrderAndOnlyACurrentValidatedDesignCompletesStepFive",
+    "PASS 0.000 LumaWorkflow/TheRecommendationFollowsTheConfigurationAndSaysWhy",
+    "PASS 0.000 LumaWorkflow/NotesExplainWhatTheConfigurationMeans",
+    "PASS 0.001 LumaService/OperationsWorkThroughJsonAndRefuseWhatIsWrong",
+    "PASS 0.000 LumaService/RevisionsAreRecordedComparedAndRestored",
+    "PASS 0.000 LumaService/AnImportedImageIsKeptInTheProject",
+    "PASS 0.001 LumaExamples/TheCatalogueOpensUntitledCopiesAndProtectsTheOriginals",
+    "PASS 0.104 LumaExamples/TheInstalledLibraryLoadsAndEveryReadyExampleOpens",
+    "PASS 0.000 LumaPreferencesModel/InvalidValuesKeepTheDefaultsAndNewDesignsUseThem",
+    "PASS 0.000 LumaCapabilities/TheMatrixStatesWhatIsNotModelled",
+    "PASS 0.001 LumaSources/SunlightIsTheEnginesSunOverTheOptic",
+    "PASS 0.009 LumaSources/LaserFlashlightLedAndAmbientMatchTheirStatedPhysics",
+    "PASS 0.000 LumaSources/ParametersAreCheckedAndACustomSourceIsTheEnginesOwn",
+    "PASS 0.000 LumaScene/TheBlankOpticAndTheScreenFollowTheProject",
+    "PASS 0.000 LumaScene/ReflectiveCurvedAndCustomSurfacesAreBuiltOrRefusedHonestly",
+    "PASS 0.079 LumaSimulation/SunlightThroughTheBlankLandsWhereGeometricOpticsPutsIt",
+    "PASS 0.040 LumaSimulation/RunsAreKeptInTheProjectAndMarkedWhenTheSetupChanges",
+    "PASS 0.008 LumaSimulation/TheServiceSimulatesAndServesTheResults",
+    "PASS 0.000 LumaTarget/QuarterTurnsAndMirrorsAreExact",
+    "PASS 0.000 LumaTarget/AnOddAngleGrowsTheCanvasAndKeepsTheLight",
+    "PASS 0.000 LumaTarget/CropResizeAndAspectFollowTheirDefinitions",
+    "PASS 0.000 LumaTarget/ToneStepsAndTheTwoTargetTypes",
+    "PASS 0.000 LumaTarget/ColourBecomesGreyByTheChosenChannel",
+    "PASS 0.000 LumaTarget/ARecordedPipelineIsCheckedStepByStep",
+    "PASS 0.000 LumaTarget/TheLightsAngularSizeComesFromTheEnginesSource",
+    "PASS 0.000 LumaTarget/TheAssessmentStatesWhatAPassiveOpticCannotDo",
+    "PASS 0.006 LumaTarget/TheEngineDrawsTextPatternsAndCustomDefinitions",
+    "PASS 0.002 LumaTarget/AnImportedPictureIsReadByTheEngineProcessedAndFitted",
+    "PASS 0.140 LumaTarget/AnSvgDrawingIsDrawnByTheEngineOverItsOwnViewBox",
+    "PASS 0.000 LumaTarget/ADarkTargetHasNoDistributionAndTheAssessmentOffersToInvertIt",
+    "PASS 0.000 LumaTarget/TheWindowsAdjustmentsRoundTripThroughTheRecordedPipeline",
+    "PASS 0.020 LumaTarget/TheServicePreviewsDistributesAndAssessesTheTarget"
+   ]
+  },
+  {
+   "label": "lumaforge/diffractive",
+   "status": "PASS",
+   "seconds": 115.33,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/003/output.log",
+   "cases": [
+    "PASS 0.000 LumaDiffractive/TheGoalsOfThisPhaseAreAvailableAndTheLaterOnesSayWhen",
+    "PASS 0.104 LumaDiffractive/AGratingIsRecommendedAndSimulatedAgainstScalarTheory",
+    "PASS 0.086 LumaDiffractive/ABeamSplitsIntoEqualBeams",
+    "PASS 6.205 LumaDiffractive/AZonePlateFocusesWhereItWasDesigned",
+    "PASS 4.111 LumaDiffractive/AStructureOfTheUsersOwnIsSimulatedOverTheAperture",
+    "PASS 0.024 LumaDiffractive/TheReliefCarriesTheLevelsAndTheirFeatures",
+    "PASS 0.118 LumaDiffractive/TheFeasibilitySimulatesTheReliefAsTheProcessWouldMakeIt",
+    "PASS 0.896 LumaDiffractive/AVortexPlateMakesALightThatWindsAroundItsAxis",
+    "PASS 2.762 LumaDiffractive/ABeamShaperIsDesignedValidatedAndKept",
+    "PASS 0.059 LumaDiffractive/TheHologramsPicturesAreDrawnAndReadIntoTheDesign",
+    "PASS 40.506 LumaDiffractive/AHologramReconstructsItsPictureAndIsKept",
+    "PASS 0.281 LumaDiffractive/ProjectsOfVersionOneMigrateAndDiffractiveOnesRoundTrip",
+    "PASS 57.610 LumaDiffractive/TheDemonstrationsStateTheirFeasibility",
+    "PASS 0.149 LumaPlayground/ControlsRecomputeThroughTheEngine",
+    "PASS 1.228 LumaDiffractiveService/TheOperationsWorkOnTheOpenDiffractiveProject"
+   ]
+  },
+  {
+   "label": "lumaforge/demos",
+   "status": "PASS",
+   "seconds": 148.83,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/001/output.log",
+   "cases": [
+    "PASS 0.000 LumaDemoStudio/TheCatalogueListsTheNineDemonstrationsInOrder",
+    "PASS 0.054 LumaDemoStudio/RainbowSignatureSendsEachColourWhereTheGratingEquationSays",
+    "PASS 2.110 LumaDemoStudio/LightSplitterMakesTwoThreeAndFourEqualBeams",
+    "PASS 20.814 LumaDemoStudio/FlatLensFocusesWhereTheDesignPutsIt",
+    "PASS 1.886 LumaDemoStudio/VortexBeamWindsTheChargeItWasGiven",
+    "PASS 59.715 LumaDemoStudio/SculptedLightMakesTheRequestedShapes",
+    "PASS 37.451 LumaDemoStudio/HiddenMessageShowsItsMessageOnlyUnderItsConditions",
+    "PASS 24.822 LumaDemoStudio/HolographicPortraitIsReconstructedFromItsPhase",
+    "PASS 0.005 LumaDemoStudio/LaterDemonstrationsAndBadParametersAreRefused",
+    "PASS 0.387 LumaDemoStudio/ARunIsWrittenAsItsManifestViewsAndPictures",
+    "PASS 0.000 LumaWaveService/TheOperationsAreListedWithTheirAccess",
+    "PASS 0.040 LumaWaveService/AGaussianBeamIsPropagatedWithItsChecksAndAnUndersampledOneRefused",
+    "PASS 0.053 LumaWaveService/GratingsAndZonePlatesFollowTheTheory",
+    "PASS 0.257 LumaWaveService/TheDemonstrationsAreListedAndRunThroughTheService"
+   ]
+  },
+  {
+   "label": "lumaforge/gui",
+   "status": "PASS",
+   "seconds": 131.13,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/002/output.log",
+   "cases": [
+    "PASS 15.817 LumaForgeAdvancedGui/ASecondSunAngleShowsItsOwnPictureAndTheComparisonChoosesTheLight",
+    "PASS 1.134 LumaForgeAdvancedGui/YourOwnMaterialShowsItsIndexAndAbsorption",
+    "PASS 20.197 LumaForgeAdvancedGui/TheExperimentWorkspaceSweepsTestsAndAnalysesTheDesignedOptic",
+    "PASS 0.145 LumaForgeDemoStudioGui/TheGalleryListsTheNineAndADemonstrationRunsFromTheWindow",
+    "PASS 39.747 LumaForgeDemoStudioGui/AParameterChangesTheResultAndALaterDemonstrationIsOnlyRead",
+    "PASS 1.162 LumaForgeDemoStudioGui/TheHomeScreenAndTheHelpMenuOpenTheDemoStudio",
+    "PASS 7.140 LumaForgeDesignGui/CalculatingShowsProgressThenTheValidatedResultAndTheComparison",
+    "PASS 0.796 LumaForgeDesignGui/AnImpossibleSetupIsExplainedAndItsFixMakesItPossible",
+    "PASS 1.057 LumaForgeDesignGui/ADesignCanBeCancelledAndLeavesTheProjectAsItWas",
+    "PASS 0.806 LumaForgeDesignGui/TheAdvancedObjectivesFollowTheGoalUntilChangedAndCanBeReset",
+    "PASS 0.857 LumaForgeDiffractiveGui/TheHomeScreenOffersTheSixCreationChoices",
+    "PASS 1.321 LumaForgeDiffractiveGui/TheGuidedStepsDesignSimulateAssessAndExportASurface",
+    "PASS 5.451 LumaForgeDiffractiveGui/AVortexAndABeamShaperAreDesignedThroughTheSteps",
+    "PASS 11.687 LumaForgeDiffractiveGui/AHologramDrawsAPictureThroughTheSteps",
+    "PASS 2.667 LumaForgeDiffractiveGui/ThePlaygroundRecomputesWhenAControlChanges",
+    "PASS 4.793 LumaForgeExamplesGui/TheGalleryShowsTheFinishedExamplesAndEachOpensOnItsResult",
+    "PASS 3.407 LumaForgeExamplesGui/AnExampleIsChangedRecalculatedAndSavedAsANewProject",
+    "PASS 0.771 LumaForgeFabricationGui/StepSixMakesTheBlankWithAWarningAndExportsIt",
+    "PASS 0.672 LumaForgeFabricationGui/ADesignedOpticBecomesAMasterAndCompletesStepSix",
+    "PASS 0.292 LumaForgeGui/StartsOnTheHomeScreenWithItsFourActions",
+    "PASS 0.658 LumaForgeGui/ANewDesignWalksTheGuidedWorkflowThroughItsWidgets",
+    "PASS 0.268 LumaForgeGui/AdvancedSectionsStayClosedUntilAdvancedMode",
+    "PASS 0.577 LumaForgeGui/SavesOpensAndRemembersProjects",
+    "PASS 0.374 LumaForgeGui/UnsavedChangesAreNeverLostSilently",
+    "PASS 0.308 LumaForgeGui/TheExampleGalleryShowsCardsAndOpensCopies",
+    "PASS 0.306 LumaForgeGui/PreferencesApplyToNewDesignsAndTheUnits",
+    "PASS 0.549 LumaForgeGui/TheGuideAndTheAboutDialogShowWhatLumaForgeIs",
+    "PASS 0.286 LumaForgeGui/TheTargetPreviewShowsTheProcessedTargetAndSaysItIsNotASimulation",
+    "PASS 0.017 LumaForgeLaunch/TheExecutableExistsAndReportsItsVersion",
+    "PASS 0.936 LumaForgeLaunch/TheExecutableStartsOnItsOwnAndReportsReady",
+    "PASS 0.659 LumaForgeLaunch/TheDemoStudioRunsWithoutAWindow",
+    "PASS 0.052 LumaForgeLaunch/TheExecutableDoesNotContainTheResonantApplication",
+    "PASS 0.567 LumaForgeSimulationGui/StepFiveSimulatesTheLightAndShowsTheSimulatedProjection",
+    "PASS 0.529 LumaForgeSimulationGui/ASimulationCanBeCancelled",
+    "PASS 0.529 LumaForgeSimulationGui/AdvancedSettingsChangeTheLightAndTheOptic",
+    "PASS 0.951 LumaForgeSimulationGui/TheSetupWindowDrawsTheSceneAndTheRecordedRays",
+    "PASS 0.871 LumaForgeTargetGui/AGuidedConfigurationCompletesWithoutAnAdvancedControl",
+    "PASS 0.546 LumaForgeTargetGui/AnImportedPictureIsShownProcessedAndItsAdjustmentsAreRecorded",
+    "PASS 0.480 LumaForgeTargetGui/TheAssessmentExplainsAndItsAdjustmentsApply",
+    "PASS 0.368 LumaForgeTargetGui/ACustomDefinitionAndAGreyPatternAreTargetsToo"
+   ]
+  },
+  {
+   "label": "lumaforge/examples[1/3]",
+   "status": "PASS",
+   "seconds": 107.15,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/004/output.log",
+   "cases": [
+    "PASS 14.877 LumaExampleRebuild/TheReflectiveSignature",
+    "PASS 91.058 LumaExampleRebuild/OneObjectTwoImages"
+   ]
+  },
+  {
+   "label": "lumaforge/examples[2/3]",
+   "status": "PASS",
+   "seconds": 89.0,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/006/output.log",
+   "cases": [
+    "PASS 23.644 LumaExampleRebuild/LightWritesAWord",
+    "PASS 24.321 LumaExampleRebuild/TheSolarSignature",
+    "PASS 38.750 LumaExampleRebuild/ChromaticLight"
+   ]
+  },
+  {
+   "label": "lumaforge/examples[3/3]",
+   "status": "PASS",
+   "seconds": 86.04,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/005/output.log",
+   "cases": [
+    "PASS 22.084 LumaExampleRebuild/APictureMadeOfLight",
+    "PASS 24.680 LumaExampleRebuild/LaserLightSculptor",
+    "PASS 34.791 LumaExampleRebuild/ManyPlacesAtOnce"
+   ]
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.73,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-18-1674610/014/output.log",
+   "cases": []
+  }
+ ]
+}

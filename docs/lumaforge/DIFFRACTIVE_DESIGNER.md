@@ -3,11 +3,15 @@
 A diffractive surface steers light with a microstructure: grooves or steps a few micrometres
 wide whose height changes the light's phase. Light leaving it interferes with itself and goes
 where the structure sends it: into the orders of a grating, into several equal beams, to a
-focus like a lens, into a vortex with a dark core, or into a shape of your choosing. LumaForge designs such a surface, calculates what it really does with the
-wave optics of the shared optical engine, and tells you whether and how it could be made.
+focus like a lens, into a vortex with a dark core, into a shape of your choosing, or into a
+picture (a computer-generated hologram). LumaForge designs such a surface, calculates what it
+really does with the wave optics of the shared optical engine, and tells you whether and how it
+could be made.
 
 Start one from the home screen (**Diffractive Surface**) or with **File > New Diffractive
-Surface** (Ctrl+Shift+N). The design opens in its own workspace: the steps on the left, the
+Surface** (Ctrl+Shift+N). A hologram starts from the home screen's **Computer-Generated
+Hologram** or **File > New Computer-Generated Hologram**: the same workspace, opened at the
+picture. The design opens in its own workspace: the steps on the left, the
 current step on the right, **Back** and **Next** at the bottom. Every change is part of the
 project at once (save it with **Save**); every number and picture comes from a calculation.
 
@@ -24,10 +28,12 @@ What should the light do?
 | **Split a beam** | Two or three beams of equal power from one, at the angle you set between them. |
 | **Make a vortex beam** | A spiral phase plate: the light leaves with a phase that turns around the axis as many times as you choose (its topological charge), with a dark core and a bright ring. |
 | **Shape a beam** | A phase element found by inverse design that turns the beam into a ring, a top hat, a rectangle, a line or a grid of spots in a lens's focal plane. |
+| **Generate an image** | A phase hologram whose light draws a picture (a portrait, the moon, a symbol, your text or your image) in a lens's focal plane. |
+| **Create a hologram** | A computer-generated hologram with its type: phase only (a relief), complex (a modulator of amplitude and phase) or amplitude only (a grey mask), its picture in a lens's focal plane or at a distance without a lens. |
 | **Define a custom optical target** | A structure of your own (a linear, blazed, crossed, concentric or radial grating) and what it does. |
 
-The goals of later phases are listed with the phase that brings them: generating an image and
-creating a hologram (phase 4), angle-dependent effects and structural colour (phase 5).
+The goals of a later phase are listed with the phase that brings them: angle-dependent effects
+and structural colour (phase 5).
 
 ### 2 · Light
 
@@ -49,12 +55,26 @@ The goal's own numbers and the element's size:
   a disc's radius, a rectangle's width and height, a line's length and width, or the spots'
   number, spacing and diameter), and the lens's focal length. A new shape starts at a size the
   focal plane holds;
+- a picture or a hologram:
+  - **the picture**: text (up to 24 characters), the built-in portrait, the full moon, a star, a
+    heart, an arrow, the lens logo, or an image file (**Choose an image...**). The file's grey
+    levels are read into the design, so the project does not depend on the file;
+  - its **size** and **centre**, as shares of the window the hologram draws in. The window's
+    width is stated: λf/dx in a lens's focal plane, λz/dx at a distance. Off the axis, the light
+    a wrong wavelength or depth leaves undiffracted misses the picture;
+  - for a hologram, **its type** and **where the picture forms** (a lens's focal plane, or at a
+    distance without a lens, with that **distance**: chosen, it starts at the nearest distance
+    the cells allow). An amplitude hologram's picture is moved into a quadrant, clear of its
+    twin;
 - a custom structure: the structure and its period. Under
 **Advanced conditions**: transmission or reflection, the material (its dispersion converts the
 phase to a height), the number of height levels (2, 4, 8, 16 or a continuous relief) and the
 surrounding medium's index. For a shaped beam, also the design algorithm (both in turn, the
 recommended choice; the iterative Fourier transform; or the adjoint gradient) and the number of
-the element's cells (64, 128 or 256 a side). A value the design cannot take is refused with the
+the element's cells (64, 128 or 256 a side). A phase hologram has the same algorithm and cells,
+and its **starting phase**: smooth (less speckle, the default) or random (a diffuse hologram).
+A complex or an amplitude hologram has no levels: it is a modulator or a mask, not a relief. A
+value the design cannot take is refused with the
 reason. For example, a vortex plate of 2 levels is refused: it sends equal light into the
 charges l and −l.
 
@@ -75,6 +95,10 @@ where the goal wants it:
 - a **shaped beam** becomes an inverse-designed phase element. Its phase is computed when you
   calculate (step 5), and kept in the project with the problem it was designed for. A change to
   the light, the lens, the shape, the levels, the cells or the algorithm asks for a new design;
+- a **picture** or a **hologram** becomes a computer-generated hologram (phase only, complex or
+  amplitude only), computed when you calculate and kept like a shaped beam's phase. A change to
+  the picture, its place, the light, the lens or distance, the levels, the cells, the type or the
+  algorithm asks for a new design;
 - a **custom** structure is yours: LumaForge only calculates it.
 
 **Validity and what to watch** gives the structure's notes: how its finest period compares with
@@ -105,6 +129,19 @@ engine:
   speckle contrast, where all the energy went, and the cost of the levels. The views show the
   requested light, the computed light, their difference (blue below, red above), the
   convergence and the energy;
+- a **picture** or a **hologram** is designed first. A phase hologram uses Gerchberg-Saxton, the
+  adjoint gradient or both, then its levels. A complex or an amplitude hologram is computed
+  directly. The finished element is then reconstructed independently, in the lens's focal plane
+  or by a Fresnel propagation to its distance. The reconstruction shown is that propagated
+  light, never the picture. The page shows:
+  - the correlation with the picture, the share of the light in it, the RMS error, the
+    uniformity and the speckle contrast;
+  - where all the energy went, including what a complex or an amplitude element absorbs;
+  - the views: the picture, the phase, the relief (or the element's amplitude), the
+    reconstruction, the error map, the convergence and the energy;
+  - the **sensitivities**: the correlation and efficiency as the wavelength changes by ±9 %, as
+    the observation plane moves by ±1.5 depths of focus, and (for a relief) as its depth is 0.7
+    to 1.3 of the design's;
 - any **other structure** is calculated over its aperture: its far field (where the light goes)
   from the field's angular spectrum.
 
@@ -157,7 +194,10 @@ feature and gap), and written into a folder:
 - a **solid** relief on a base (binary STL).
 
 A periodic structure is written as a tile of whole periods, repeated over the element. A shaped
-beam's element is written with each of its cells a flat pixel.
+beam's or a phase hologram's element is written with each of its cells a flat pixel. A complex or
+an amplitude hologram is a modulator or a mask, not a relief: its relief, its feasibility and its
+geometry are refused with that reason (masks arrive with the fabrication phase,
+REQ-CHAT-20261206-027).
 
 ### 9 · Experiment
 
@@ -168,8 +208,14 @@ Recording what was made and measured, and comparing it with the prediction, arri
 - It designs for one wavelength and one angle of incidence; broadband and several conditions
   arrive with phase 5.
 - The focus, vortex and shaped-beam goals are calculated at normal incidence.
-- A shaped beam is designed for one output plane, the lens's focal plane. Holograms arrive with
-  phase 4.
+- A shaped beam is designed for one output plane, the lens's focal plane. A hologram is designed
+  for one plane, one wavelength and one angle. Several planes (multi-plane optimization) arrive
+  with phase 5; hybrid input-output phase retrieval is listed and not implemented.
+- A Fresnel hologram forms its picture no nearer than N dx²/λ / (1 − 2s), where s is how far
+  the picture reaches from the axis as a share of the window. Its cells must carry the
+  frequencies of the light running from the element's edge to the picture's far side. The
+  refusal names that distance. On 256 cells over 6 mm, the pixels fail the paraxial check at
+  every distance: use the lens plane.
 - Scalar, thin-element optics: below a few wavelengths of period the orders' directions stay
   exact but their efficiencies are approximate; a rigorous (vector) calculation is not part of
   this version.
@@ -181,7 +227,9 @@ Recording what was made and measured, and comparing it with the prediction, arri
 Every step is an operation of the service ([The service interface](API.md)): `project.new
 {kind: "diffractive"}`, `diffractive.get` and `diffractive.set` (the design), `diffractive.goals`,
 `diffractive.structures`, `diffractive.recommend`, `diffractive.algorithms` (the inverse-design
-algorithms, initial phases and shapes), `diffractive.design` (designs a shaped beam's phase and
-keeps it in the project), `diffractive.simulate`, `diffractive.relief`
+algorithms, initial phases and shapes), `hologram.algorithms` (the hologram's algorithms, types,
+planes and built-in pictures), `hologram.picture` (an image file read into a picture),
+`diffractive.design` (designs a shaped beam's phase or a hologram and keeps it in the project;
+`project.new {kind: "hologram"}` starts a hologram), `diffractive.simulate`, `diffractive.relief`
 (with `directory`, the export), `fabrication.processes` and `fabrication.feasibility`. The
 workspace calls the same calculations.

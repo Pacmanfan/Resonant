@@ -587,7 +587,7 @@ optics (the orders' powers from the sampled transmission's Fourier coefficients,
 propagated to its focus or far field) beside scalar theory, and the relief. Every engine
 primitive is accepted through the service (`diffractive.set`); the workspace's custom goal
 offers linear, blazed, crossed, concentric and radial gratings with their period, orientation,
-spokes and aperture. Holograms follow in phase 4.
+spokes and aperture. Holograms followed in phase 4 (below).
 
 *Delivered (phase 3, REQ-CHAT-20261206-024):* two more goals in the diffractive workspace and the
 service.
@@ -602,6 +602,10 @@ service.
 - Both are assessed against the process templates like the other goals. The service adds
   `diffractive.algorithms` and `diffractive.design`.
 
+*Delivered (phase 4, REQ-CHAT-20261206-025):* the image and hologram goals (RES-LUMA-028) in the
+same workspace, and the Computer-Generated Hologram creation choice (a project of kind
+`hologram`).
+
 ### RES-LUMA-028 — The hologram designer
 
 The user loads or draws a target: a grayscale or binary image, text, a logo, spots, an
@@ -614,6 +618,23 @@ hologram's type and algorithm, and sees:
 - the error map and the metrics with their sensitivities.
 
 *Verification:* tests that the reconstruction is computed from the phase (phase 4).
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* the hologram designer is the diffractive
+workspace with the image and hologram goals.
+- **The target.** Text, six built-in pictures (a portrait drawn from fixed numbers, the moon, a
+  star, a heart, an arrow, the lens logo) or an image file, read into the design. Its size and
+  centre are shares of the reconstruction window. Spots and shapes are the beam-shape goal's.
+  Several planes arrive with phase 5.
+- **The hologram.** Its type (phase only, complex, amplitude only), its plane (a lens's focal
+  plane or a distance) and its algorithm (Gerchberg-Saxton, the adjoint gradient, both; the
+  direct algorithm for complex and amplitude).
+- **What is shown.** The picture, the phase, the relief (or the element's amplitude), the
+  reconstruction propagated by the engine, the error map, the convergence, the energy and the
+  sensitivities to the wavelength, distance and depth.
+- **Tests.** `tests/lumaforge/test_lumaforge_diffractive.cpp` checks that the reconstruction is
+  the propagated light (it differs from the picture), and covers each type, the kept design and
+  the refusals. `test_lumaforge_diffractive_gui.cpp` goes through the steps from the home
+  screen.
 
 ### RES-LUMA-029 — Hybrid optical assemblies
 
@@ -729,6 +750,19 @@ Light), computed with their acceptance criteria and feasibility against every pr
 Both are tested in `tests/lumaforge/test_lumaforge_demos.cpp` (several charges, levels, shapes
 and algorithms, and the refusals).
 
+*Delivered (phase 4, REQ-CHAT-20261206-025):* demonstrations D (Hidden Message) and E
+(Holographic Portrait), computed with their acceptance criteria and feasibility against every
+process template.
+- D: the message (text, a symbol or an image file) written by a phase hologram. At another
+  wavelength it scales by λ/λ_d; with the light at another angle it moves by f sin θ. The
+  element's own pattern does not show it.
+- E: a grayscale picture (the built-in portrait, the moon, or a file) reconstructed at 1 m by a
+  Fresnel propagation, or in a lens's focal plane. A control without the hologram shows no
+  picture, and the picture is sharpest at its distance.
+
+The Demo Studio takes text and file parameters. Both are tested in
+`tests/lumaforge/test_lumaforge_demos.cpp` and `test_lumaforge_demos_gui.cpp`.
+
 ### RES-LUMA-035 — The Optical Playground
 
 An interactive window explores structures with the actual engine. It has:
@@ -786,6 +820,10 @@ calculation exists only in the GUI. Every operation is documented and tested.
 `fabrication.feasibility`, `playground.presets` and `playground.compute`, documented in
 `docs/lumaforge/API.md` and tested through the service; the workspace and the Playground call
 the same calculations.
+
+*Delivered (phase 4, REQ-CHAT-20261206-025):* `project.new {kind: "hologram"}`,
+`hologram.algorithms`, `hologram.picture`, and `diffractive.design` and `diffractive.simulate` for
+the image and hologram goals.
 
 ### RES-LUMA-038 — Technically useful visualizations
 

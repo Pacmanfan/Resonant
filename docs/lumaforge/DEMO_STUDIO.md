@@ -7,8 +7,9 @@ Every picture and number in it is computed by the wave optics of the optical eng
 [the science](SCIENCE.md) and the engine's `docs/optics/WAVE_OPTICS.md`) and checked against an
 independent reference: the grating equation, the scalar theory of gratings, the focal length a
 zone plate is designed for, the Airy pattern of a lens, the Hankel transform of a vortex, and the
-target shape against an independent propagation of the designed element. Nothing is drawn by
-hand.
+target shape or picture against an independent propagation of the designed element. Nothing is
+drawn by hand: a hologram's reconstruction is the propagated light of its relief, never the
+picture it was designed for.
 
 ## Using it
 
@@ -27,7 +28,7 @@ hand.
      where there is one.
    - **Model, limitations and manufacturing**: the model and its approximations, what the
      demonstration leaves out, the finest feature a maker would have to produce, its
-     feasibility, and whether anything has been made. The feasibility of A, B, C, F and H is assessed
+     feasibility, and whether anything has been made. The feasibility of A to F and H is assessed
      against every generic process template (nominal values, nothing demonstrated): the relief
      checked against each process's limits and simulated as that process would make it, and the
      processes listed as feasible, feasible with reduced performance, experimental or not
@@ -43,8 +44,8 @@ hand.
 | A | **Rainbow Signature** | White light reflected by a grating fans out into colours: each wavelength leaves where the grating equation sends it. | computed |
 | B | **Light Splitter** | A binary phase grating divides a laser beam into two, three or four equal beams, seen in a lens's focal plane. | computed |
 | C | **Flat Lens** | A Fresnel zone plate focuses light like a lens: the focus found in the propagated light, the spot against the Airy pattern, the weaker foci at f/3 and f/5. | computed |
-| D | Hidden Message | A hologram that reveals a message under its design condition. | arrives with holography (REQ-CHAT-20261206-025) |
-| E | Holographic Portrait | A phase hologram reconstructing a grayscale image. | arrives with holography (REQ-CHAT-20261206-025) |
+| D | **Hidden Message** | A phase hologram whose light writes a message (your text, a symbol or an image) under its design condition; at another wavelength the message scales, with the light at an angle it moves, and the element itself shows nothing of it. | computed |
+| E | **Holographic Portrait** | A phase hologram designed by Gerchberg-Saxton reconstructs a grayscale picture one metre away (or in a lens's focal plane); an element without it shows no picture. | computed |
 | F | **Vortex Beam** | A spiral phase plate gives a laser beam a dark core: the light's phase winds around the axis as many times as the plate's charge. | computed |
 | G | Two Images, One Surface | One structure, two images under two conditions. | arrives with multi-condition design (REQ-CHAT-20261206-026) |
 | H | **Sculpted Light** | An inverse-designed phase element shapes a laser beam into a ring, a top hat, a rectangle, a line or a grid of spots in a lens's focal plane. | computed |
@@ -85,6 +86,76 @@ spot's first dark ring within 5 % of the Airy radius 1.22 λf/D. The plate is sa
 samples across its outermost zone, each the mean of the transmission over its area; this softens
 the zone edges a little and moves some light from the higher orders into the focus (the focused
 share sits above the ideal plate's value; the focus's place and size do not depend on it).
+
+### D · Hidden Message
+
+The message is placed above the axis in a lens's focal plane (the text 0.6 × 0.2 of the window,
+a symbol or an image 0.3 × 0.3). A **text** message takes up to 12 characters; an **image**
+message is a picture file, thresholded to black and white (**Choose...**). The engine's
+Gerchberg-Saxton algorithm designs a phase hologram of 128 × 128 cells over 6 mm, starting from a
+smooth phase. The relief (8 levels by default, in the chosen material) is then propagated
+independently: each cell a flat pixel, the window padded, the engine's lens transform.
+
+The same relief is propagated twice more:
+- **at another wavelength**: its phase is scaled by its relief's optical path at that
+  wavelength. The message is scaled by λ/λ_d, and the wrong phase depth leaves light on the axis;
+- **with the light at another angle**: the message moves by f sin θ.
+
+What the views show:
+- the message;
+- the designed phase (a seemingly random pattern) and its relief;
+- the reconstruction;
+- the reconstruction at the other wavelength and at the other angle;
+- the error;
+- where the energy went;
+- the sensitivities to the wavelength, the distance and the relief's depth.
+
+Criteria:
+- The reconstruction correlates with the message above 0.85.
+- More than half of the light reaches the message.
+- At the other wavelength, the message's scale is within 2 % of λ/λ_d. The scale is measured
+  from the centroid of the light brighter than a quarter of the peak above the axis.
+- At the other angle, the message moves by f sin θ within 1 % of the window.
+- The element's own pattern correlates with the message below 0.1: the message is hidden.
+- The energy is accounted for to 10⁻⁶ of the incident light.
+
+The defaults reach a correlation of 0.91 and an efficiency of 0.77, with a scale error of 0.3 %,
+in about ten seconds. The message is seen only in coherent light: in white light, or from a
+broad source, it blurs into colours. A message cannot be hidden invisibly in every simple
+grating: this element is a hologram designed for the message and the conditions shown.
+
+### E · Holographic Portrait
+
+A grayscale picture is reconstructed by a phase hologram. The picture can be:
+- the built-in portrait (a face drawn by LumaForge from fixed numbers, the same everywhere);
+- the full moon;
+- a star or the lens logo;
+- a picture file of your own (**Choose...**).
+
+The engine's Gerchberg-Saxton algorithm designs the hologram (128 × 128 cells over 6 mm by
+default; the adjoint gradient or both in turn under **Advanced settings**). It is reconstructed
+by an independent Fresnel propagation to the chosen distance (default 1 m), or in a lens's focal
+plane. As a control, an element without the hologram is propagated the same way. The distance
+sweep finds where the picture is sharpest.
+
+Criteria:
+- The reconstruction correlates with the picture above 0.8.
+- More than 60 % of the light reaches the picture.
+- The control correlates with the picture below 0.3.
+- The picture is sharpest within half a depth of focus of its distance.
+- The energy is accounted for to 10⁻⁶ of the incident light.
+
+The portrait at 1 m reaches a correlation of 0.92 and an efficiency of 0.85; in a lens's focal
+plane, 0.96. The reconstruction is grainy: coherent light makes speckle (contrast about 0.3).
+
+A Fresnel hologram's cells must carry the spatial frequencies of the light. The light runs from
+each point of the element to each point of the picture. So the picture forms no nearer than
+N dx²/λ / (1 − 2s), where s is how far the picture reaches from the axis as a share of its
+window: 0.81 m for the defaults. Above 128 cells a side, the pixels fail the engine's paraxial
+check at every distance: use the lens plane. A laser
+marking a surface, a fibre laser among them, does not reproduce an arbitrary phase relief. The
+feasibility assessment says which processes can make this relief and how much of the picture
+survives.
 
 ### F · Vortex Beam
 
@@ -144,6 +215,7 @@ The same calculations are available without the window:
 ```sh
 lumaforge --run-demo flat-lens --demo-output runs/flat-lens
 lumaforge --run-demo light-splitter --demo-parameters '{"pattern": "three"}'
+lumaforge --run-demo hidden-message --demo-parameters '{"text": "HELLO", "alternateWavelength": 450}'
 lumaforge --run-demo all
 ```
 

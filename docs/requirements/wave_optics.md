@@ -204,5 +204,22 @@ accounting, and hologram convergence. Tolerances are stated and physically meani
     differences; each algorithm improving the independently propagated result; every shape made
     with its energy accounted for; levels; the Fresnel geometry; reproducibility.
 
-  Several conditions at once (the rest of RES-WOPT-011) follow in phase 5, and holograms
-  (RES-WOPT-010) in phase 4.
+  Several conditions at once (the rest of RES-WOPT-011) follow in phase 5.
+- Phase 4 (REQ-CHAT-20261206-025): RES-WOPT-010 for one plane.
+  - `src/core/optics/Hologram`: a picture placed on the output grid as the target; Fourier and
+    Fresnel holograms; the phase-only encoding by Gerchberg-Saxton (the validated algorithm),
+    the adjoint gradient or both, and the complex and amplitude encodings by the direct
+    algorithm. Hybrid input-output and multi-plane optimization are listed behind the same
+    interface as not available yet.
+  - Every hologram is reconstructed by an independent propagation of its element (flat pixels,
+    a padded window, the engine's transform), with the reconstruction error, correlation,
+    uniformity, efficiency, light outside the picture, speckle contrast and the energy ledger
+    (with what an absorbing element absorbs).
+  - The sensitivities: the same element at another wavelength (its relief's optical path),
+    another distance, another relief depth and another incidence.
+  - `DiffractiveStructure`'s `phase-map` carries the amplitude of a complex or an amplitude
+    hologram, refused as a relief.
+  - Tests in `tests/core/test_wave_holograms.cpp`: the picture on the grid; convergence from a
+    random phase; the reconstruction computed from the element; each encoding's energy; the
+    sensitivities against λ/λ_d, |⟨e^{isφ}⟩|² and f sin θ; a Fresnel hologram at its distance;
+    reproducibility; the algorithms' list.

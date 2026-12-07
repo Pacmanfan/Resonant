@@ -626,6 +626,12 @@ QString LumaProjectController::projectKind() const
     return hasProject() ? QString::fromStdString(project().kind) : QStringLiteral("freeform");
 }
 
+bool LumaProjectController::diffractiveKind() const
+{
+    const QString kind = projectKind();
+    return kind == QStringLiteral("diffractive") || kind == QStringLiteral("hologram");
+}
+
 bool LumaProjectController::openProject(const QString& path)
 {
     return !call("project.open", {{"path", path.toStdString()}}).is_null();

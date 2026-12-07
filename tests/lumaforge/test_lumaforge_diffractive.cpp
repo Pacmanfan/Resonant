@@ -7,6 +7,7 @@
 #include "DemoStudio.h"
 #include "DiffractiveDesign.h"
 #include "DiffractiveOperations.h"
+#include "HologramPictures.h"
 #include "LumaForgeService.h"
 #include "LumaPackage.h"
 #include "LumaProject.h"
@@ -86,12 +87,12 @@ TEST(LumaDiffractive, TheGoalsOfThisPhaseAreAvailableAndTheLaterOnesSayWhen)
         else
             EXPECT_GT(g.phase, 2) << g.id;
     }
-    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom", "vortex", "beam-shape"}));
+    EXPECT_EQ(available, (std::set<std::string>{"grating", "focus", "split", "custom", "vortex", "beam-shape", "image", "hologram"}));
     DiffractiveDesign d;
-    d.goal = "hologram";
+    d.goal = "angle-dependent";
     const auto refused = validateDiffractiveDesign(d);
     ASSERT_FALSE(refused);
-    EXPECT_NE(refused.message().find("phase 4"), std::string::npos) << refused.message();
+    EXPECT_NE(refused.message().find("phase 5"), std::string::npos) << refused.message();
 }
 
 // A 10° deflection at 633 nm: the period from the grating equation, a staircase of 8 levels of a
@@ -426,6 +427,175 @@ TEST(LumaDiffractive, ABeamShaperIsDesignedValidatedAndKept)
     EXPECT_FALSE(validateDiffractiveDesign(bad));
 }
 
+// Phase 4 (REQ-CHAT-20261206-025): the pictures a hologram reconstructs, drawn or read into the
+// design; each a non-dark picture of peak 1, an image file kept as its values.
+TEST(LumaDiffractive, TheHologramsPicturesAreDrawnAndReadIntoTheDesign)
+{
+    EXPECT_EQ(builtInPictures().size(), 6u);
+    for (const BuiltInPicture& b : builtInPictures()) {
+        auto picture = hologramPicture({{"kind", "builtin"}, {"name", b.id}}, 64, 64);
+        ASSERT_TRUE(picture) << b.id << ": " << picture.message();
+        const auto& v = picture.value().values;
+        ASSERT_EQ(v.size(), 64u * 64u);
+        double peak = 0.0, lit = 0.0;
+        for (double x : v) {
+            EXPECT_GE(x, 0.0);
+            peak = std::max(peak, x);
+            lit += x > 0.25 ? 1.0 : 0.0;
+        }
+        EXPECT_NEAR(peak, 1.0, 1e-12) << b.id;
+        EXPECT_GT(lit / static_cast<double>(v.size()), 0.03) << b.id;
+        auto again = hologramPicture({{"kind", "builtin"}, {"name", b.id}}, 64, 64);
+        ASSERT_TRUE(again);
+        EXPECT_EQ(again.value().values, v) << b.id;  // the same numbers everywhere
+    }
+    ASSERT_TRUE(hologramPicture({{"kind", "text"}, {"text", "LUMA"}}, 96, 32));
+    EXPECT_FALSE(hologramPicture({{"kind", "builtin"}, {"name", "no-such"}}, 64, 64));
+    EXPECT_FALSE(hologramPicture({{"kind", "values"}, {"nx", 2}, {"ny", 2}, {"values", {0, 0, 0, 0}}}, 32, 32));  // dark
+    // An image file becomes a "values" picture the design carries, its aspect kept.
+    const fs::path moon = fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge" / "sources" / "moon.png";
+    auto read = pictureFromImageFile(moon.string(), 80);
+    ASSERT_TRUE(read) << read.message();
+    const json& spec = read.value();
+    EXPECT_EQ(spec.value("kind", std::string()), "values");
+    EXPECT_EQ(spec.value("name", std::string()), "moon.png");
+    EXPECT_LE(std::max(spec.value("nx", 0), spec.value("ny", 0)), 80);
+    EXPECT_EQ(spec["values"].size(), static_cast<std::size_t>(spec.value("nx", 0) * spec.value("ny", 0)));
+    auto drawn = hologramPicture(spec, 48, 48);
+    ASSERT_TRUE(drawn) << drawn.message();
+    EXPECT_NE(pictureDescription(spec).find("moon.png"), std::string::npos);
+    EXPECT_FALSE(pictureFromImageFile("/no/such/picture.png"));
+}
+
+// A picture designed as a phase hologram of 64 × 64 cells, reconstructed by the independent
+// propagation and kept with the design; the complex and amplitude encodings are masks that absorb
+// light, kept with their amplitudes and refused as reliefs; the refusals name what is wrong.
+TEST(LumaDiffractive, AHologramReconstructsItsPictureAndIsKept)
+{
+    DiffractiveDesign d = defaultHologramDesign();
+    EXPECT_EQ(d.goal, "image");
+    EXPECT_EQ(d.algorithm, "gerchberg-saxton");
+    EXPECT_EQ(d.hologram.picture.value("name", std::string()), "portrait");
+    ASSERT_TRUE(validateDiffractiveDesign(d));
+    d.samples = 64;
+    d.hologram.picture = {{"kind", "text"}, {"text", "LUMA"}, {"weight", "bold"}};
+    d.hologram.width = 0.6;
+    d.hologram.height = 0.2;
+    d.hologram.centreY = 0.2;
+    EXPECT_FALSE(hologramDesigned(d));
+    auto rec = recommendStructure(d);
+    ASSERT_TRUE(rec) << rec.message();
+    EXPECT_TRUE(rec.value().pending);
+    EXPECT_NEAR(hologramWindow(d), 64.0 * d.wavelength * d.focalLength / d.aperture, 1e-12);
+
+    auto sim = simulateDiffractive(d);
+    ASSERT_TRUE(sim) << sim.message();
+    const DiffractiveSimulation& s = sim.value();
+    EXPECT_EQ(s.layout, "inverse-design");
+    EXPECT_GT(s.metrics.value("correlation", 0.0), 0.85);
+    EXPECT_GT(s.figure, 0.6);
+    EXPECT_LT(s.metrics["energy"].value("unaccountedShare", 1.0), 1e-6);
+    EXPECT_EQ(s.metrics.value("encoding", std::string()), "phase");
+    for (const char* id : {"target", "phase", "relief", "output", "error", "convergence", "energy", "sensitivity-wavelength",
+                           "sensitivity-distance", "sensitivity-depth"})
+        EXPECT_NE(findView(s.views, id), nullptr) << id;
+    EXPECT_FALSE(s.limitations.empty());
+    ASSERT_TRUE(s.designed.has_value());
+    const DiffractiveDesign& kept = *s.designed;
+    EXPECT_TRUE(hologramDesigned(kept));
+    EXPECT_EQ(kept.designKey, hologramKey(kept));
+    EXPECT_EQ(kept.structure.primitive, "phase-map");
+    EXPECT_EQ(kept.structure.mapNx, 64u);
+    EXPECT_TRUE(kept.structure.amplitudeMap.empty());
+    // A recommendation keeps it; a round trip keeps the hologram; another picture makes it stale.
+    auto same = withRecommendedStructure(kept);
+    ASSERT_TRUE(same);
+    EXPECT_EQ(same.value().structure.phaseMap, kept.structure.phaseMap);
+    auto round = diffractiveDesignFromJson(kept.toJson());
+    ASSERT_TRUE(round) << round.message();
+    EXPECT_TRUE(hologramDesigned(round.value()));
+    EXPECT_EQ(round.value().hologram.picture, kept.hologram.picture);
+    EXPECT_DOUBLE_EQ(round.value().hologram.centreY, 0.2);
+    DiffractiveDesign changed = kept;
+    changed.hologram.picture["text"] = "LIGHT";
+    EXPECT_FALSE(hologramDesigned(changed));
+    // The relief and its feasibility: a phase hologram is a relief like any other.
+    auto relief = diffractiveRelief(kept);
+    ASSERT_TRUE(relief) << relief.message();
+    const auto& library = fab::genericProcessProfiles();
+    auto litho = assessFabrication(kept, *fab::findProcessProfile(library, "greyscale-lithography"), library);
+    ASSERT_TRUE(litho) << litho.message();
+    EXPECT_NEAR(litho.value().ideal, s.figure, 0.05);
+
+    // A complex hologram absorbs what it does not pass; an amplitude one makes a twin.
+    DiffractiveDesign complexHologram = d;
+    complexHologram.goal = "hologram";
+    complexHologram.hologram.encoding = "complex";
+    auto c = simulateDiffractive(complexHologram);
+    ASSERT_TRUE(c) << c.message();
+    const json& ce = c.value().metrics["energy"];
+    EXPECT_GT(ce.value("absorbed", 0.0), 0.3 * ce.value("incident", 1.0));
+    EXPECT_NEAR(ce.value("absorbed", 0.0) + ce.value("window", 0.0) + ce.value("outsideWindow", 0.0), ce.value("incident", 1.0),
+                1e-6 * ce.value("incident", 1.0));
+    EXPECT_GT(c.value().metrics.value("correlation", 0.0), 0.8);
+    ASSERT_TRUE(c.value().designed.has_value());
+    EXPECT_FALSE(c.value().designed->structure.amplitudeMap.empty());
+    EXPECT_NE(findView(c.value().views, "amplitude"), nullptr);
+    EXPECT_FALSE(diffractiveRelief(*c.value().designed));
+    auto mask = assessFabrication(*c.value().designed, *fab::findProcessProfile(library, "greyscale-lithography"), library);
+    ASSERT_FALSE(mask);
+    EXPECT_NE(mask.message().find("REQ-CHAT-20261206-027"), std::string::npos) << mask.message();
+    DiffractiveDesign amplitude = complexHologram;
+    amplitude.hologram.encoding = "amplitude";
+    EXPECT_FALSE(validateDiffractiveDesign(amplitude));  // on the axis: its twin would overlap it
+    amplitude.hologram.width = amplitude.hologram.height = 0.14;
+    amplitude.hologram.centreX = amplitude.hologram.centreY = 0.24;
+    auto a = simulateDiffractive(amplitude, true);
+    ASSERT_TRUE(a) << a.message();
+    EXPECT_LT(a.value().figure, 1.0 / 16.0);
+    EXPECT_FALSE(a.value().designed.has_value());  // a preview is never kept
+
+    // A Fresnel hologram forms its picture at its distance. Its cells must carry the light's
+    // spatial frequencies: 64 cells of 94 µm and a word reaching 30 % of the window from the axis
+    // need N dx²/λ / (1 − 2 × 0.3) = 2.2 m.
+    DiffractiveDesign fresnel = complexHologram;
+    fresnel.hologram.encoding = "phase";
+    fresnel.hologram.plane = "fresnel";
+    fresnel.hologram.distance = 1.2;
+    auto near = validateDiffractiveDesign(fresnel);
+    ASSERT_FALSE(near);
+    EXPECT_NE(near.message().find("no nearer than 2.22 m"), std::string::npos) << near.message();
+    fresnel.hologram.distance = 2.5;
+    auto far = simulateDiffractive(fresnel);
+    ASSERT_TRUE(far) << far.message();
+    EXPECT_EQ(far.value().metrics.value("plane", std::string()), "fresnel");
+    EXPECT_GT(far.value().metrics.value("correlation", 0.0), 0.85);
+    EXPECT_NEAR(far.value().metrics.value("window", 0.0), 64.0 * d.wavelength * 2.5 / d.aperture, 1e-9);
+
+    // Refusals.
+    DiffractiveDesign bad = d;
+    bad.hologram.encoding = "complex";  // the image goal is a phase hologram
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.hologram.centreX = 0.45;  // the picture leaves the window
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.hologram.width = 0.0;
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.hologram.initial = "flat";
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.algorithm = "hybrid-input-output";  // listed, arrives later
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.hologram.seed = 0;
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+    bad = d;
+    bad.hologram.picture = "portrait";
+    EXPECT_FALSE(validateDiffractiveDesign(bad));
+}
+
 // Version 2: the new sections; a version-1 document migrates to a freeform design unchanged; a
 // diffractive project round-trips; every shipped example opens.
 TEST(LumaDiffractive, ProjectsOfVersionOneMigrateAndDiffractiveOnesRoundTrip)
@@ -564,7 +734,38 @@ TEST(LumaDiffractiveService, TheOperationsWorkOnTheOpenDiffractiveProject)
     EXPECT_EQ(operationAccess("diffractive.recommend"), "read");
     EXPECT_EQ(requiredAccess("diffractive.relief", {{"directory", "out"}}), "files");
 
-    EXPECT_NE(errorMessage(service.call("project.new", {{"kind", "hologram"}})).find("phase 4"), std::string::npos);
+    EXPECT_NE(errorMessage(service.call("project.new", {{"kind", "hybrid"}})).find("phase 5"), std::string::npos);
+    // A hologram project (REQ-CHAT-20261206-025): its picture, its algorithms, its design.
+    EXPECT_EQ(operationAccess("hologram.algorithms"), "read");
+    EXPECT_EQ(requiredAccess("hologram.picture", {{"path", "moon.png"}}), "files");
+    ok(service.call("project.new", {{"name", "Portrait"}, {"kind", "hologram"}}));
+    json holo = ok(service.call("diffractive.get"));
+    EXPECT_EQ(holo["kind"], "hologram");
+    EXPECT_EQ(holo["design"]["goal"], "image");
+    const json choices = ok(service.call("hologram.algorithms"));
+    std::set<std::string> availableAlgorithms, laterAlgorithms;
+    for (const json& a : choices["algorithms"])
+        (a.value("available", false) ? availableAlgorithms : laterAlgorithms).insert(a.value("id", std::string()));
+    EXPECT_TRUE(availableAlgorithms.count("gerchberg-saxton"));
+    EXPECT_TRUE(availableAlgorithms.count("direct"));
+    EXPECT_TRUE(laterAlgorithms.count("hybrid-input-output"));
+    EXPECT_TRUE(laterAlgorithms.count("multi-plane"));
+    EXPECT_EQ(choices["pictures"].size(), 6u);
+    const fs::path moon = fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge" / "sources" / "moon.png";
+    const json picture = ok(service.call("hologram.picture", {{"path", moon.string()}, {"side", 48}}));
+    EXPECT_EQ(picture["picture"]["kind"], "values");
+    EXPECT_FALSE(service.call("hologram.picture", {{"path", "/no/such/picture.png"}}).value("ok", true));
+    json holoDesign = holo["design"];
+    holoDesign["target"]["samples"] = 64;
+    holoDesign["target"]["hologram"]["picture"] = picture["picture"];
+    ok(service.call("diffractive.set", {{"design", holoDesign}}));
+    const json holoDesigned = ok(service.call("diffractive.design"));
+    EXPECT_EQ(holoDesigned["encoding"], "phase");
+    EXPECT_GT(holoDesigned["metrics"].value("correlation", 0.0), 0.8);
+    EXPECT_FALSE(holoDesigned.value("designKey", std::string()).empty());
+    holo = ok(service.call("diffractive.get"));
+    EXPECT_EQ(holo["kind"], "hologram");
+    EXPECT_EQ(holo["design"]["designKey"], holoDesigned["designKey"]);
     ok(service.call("project.new", {{"name", "Splitter"}, {"kind", "diffractive"}}));
     json got = ok(service.call("diffractive.get"));
     EXPECT_EQ(got["kind"], "diffractive");

@@ -70,10 +70,13 @@ struct DiffractiveStructure {
     double regionWidth = 0.0, regionHeight = 0.0;
     // zone-plate.
     ZonePlateDesign zonePlate;
-    // phase-map: mapNx × mapNy phases [rad], x fastest, pitch mapDx × mapDy, centred on the centre.
+    // phase-map: mapNx × mapNy phases [rad], x fastest, pitch mapDx × mapDy, centred on the centre;
+    // amplitudeMap, when given, the modulus of each cell's transmission in [0, 1] (a complex or an
+    // amplitude hologram: a modulator or a mask, not a relief); empty: 1 everywhere.
     std::size_t mapNx = 0, mapNy = 0;
     double mapDx = 0.0, mapDy = 0.0;
     std::vector<double> phaseMap;
+    std::vector<double> amplitudeMap;
     // composite: product (the transmissions multiply: phases add) or regions (the first child
     // whose region holds the point acts; elsewhere the light passes); the relief primitives
     // quantize their one child.

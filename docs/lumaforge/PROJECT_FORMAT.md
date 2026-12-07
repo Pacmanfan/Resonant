@@ -125,8 +125,9 @@ you choose; the project keeps their record and report.
 
 - `kind` says what the project designs: `freeform` (a refractive or reflective optic, the
   guided workflow of the sections above), `diffractive` (a diffractive surface,
-  [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)); `hologram` and `hybrid` are
-  reserved for the phases that bring them.
+  [Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)), `hologram` (a computer-generated
+  hologram, designed in the same designer, REQ-CHAT-20261206-025); `hybrid` is reserved for the
+  phase that brings it.
 - `diffractive` is a diffractive project's design, in SI units and radians:
 
   ```json
@@ -161,6 +162,35 @@ you choose; the project keeps their record and report.
   the levels, the cells or the algorithm change, the key no longer matches and the next
   calculation designs the phase again. Fields a version-2 project written before these goals
   does not have take their defaults.
+
+  The `image` and `hologram` goals use `target.algorithm` and `target.samples` as above, and
+  `target.hologram`:
+
+  ```json
+  "hologram": {"picture": {"kind": "builtin", "name": "portrait"}, "width": 0.45, "height": 0.45,
+               "centreX": 0.0, "centreY": 0.0, "encoding": "phase", "plane": "lens", "distance": 1.0,
+               "initial": "quadratic", "seed": 1}
+  ```
+
+  - `picture`: what the light draws. It is `{"kind": "builtin", "name": "portrait" | "moon" |
+    "star" | "heart" | "arrow" | "logo"}`, or any target of the shared target pipeline:
+    `text`, `image` (a file), `svg` or `shapes`. It may also be `{"kind": "values", "nx",
+    "ny", "values", "name"}`: a picture carried in the design itself, as an image file read
+    by the designer becomes, so the project does not depend on the file.
+  - `width`, `height`, `centreX` and `centreY` are shares of the reconstruction window's side
+    (the picture inside it, in (0, 1]).
+  - `encoding`: `phase`, `complex` or `amplitude`. The `image` goal is always `phase`. An
+    amplitude hologram's picture lies in one quadrant, at least 1.5 times its size from the
+    axes.
+  - `plane`: `lens` (the lens's focal plane; `target.focalLength`) or `fresnel` (at
+    `distance` metres, no nearer than N dx²/λ / (1 − 2s), with s the picture's reach from the
+    axis as a share of the window). The `image` goal is always `lens`.
+  - `initial` (`quadratic` or `random`) and `seed` (≥ 1): the starting phase, and the random
+    start's or a complex hologram's seed.
+
+  A designed hologram's `structure` is a `phase-map`. A complex or an amplitude hologram adds
+  `phaseMap.amplitude`, the cells' transmission amplitude in [0, 1]; such a structure is a
+  modulator or a mask, never a relief.
 - `experiments` and `calibrations` are kept, empty, for the experiment records and the
   calibration references of the laboratory phase (REQ-CHAT-20261206-028).
 

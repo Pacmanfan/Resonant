@@ -2,8 +2,8 @@
 
 LumaForge designs freeform optics with geometric optics: light is traced as rays by RESONANT's
 shared optical engine. Its diffractive surface designer and Demo Studio compute diffractive
-elements (gratings, zone plates, beam splitters, vortex plates, inverse-designed beam shapers) with
-the same engine's scalar wave optics.
+elements (gratings, zone plates, beam splitters, vortex plates, inverse-designed beam shapers,
+computer-generated holograms) with the same engine's scalar wave optics.
 This page lists what is calculated, what is only recorded and what is not modelled. The same
 table is in **Help > About LumaForge**. How each effect is calculated, which numbers are
 approximations or assumptions, and the scientific references are in
@@ -26,13 +26,15 @@ approximations or assumptions, and the scientific references are in
 | Robustness analysis | Modelled | The optic traced with its light, placement, manufacture and material a little off |
 | Polarization | Recorded only | Kept with a source; not transported through the system |
 | Diffraction | Modelled for diffractive elements | Scalar wave optics (angular spectrum, Fresnel, Fraunhofer) in the diffractive surface designer, the Optical Playground and the Demo Studio; a freeform design's picture is traced with rays and its diffraction blur estimated |
-| Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci, split beams, a vortex's ring and a shaped beam come from the computed field; not for a freeform design's picture |
-| Coherence effects | Not modelled | No speckle or laser coherence |
+| Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci, split beams, a vortex's ring, a shaped beam and a hologram's picture come from the computed field; not for a freeform design's picture |
+| Coherence effects | Not modelled | Partial coherence (a broad source, a short coherence length) is not modelled; the wave optics assumes fully coherent light, so a hologram's speckle is computed and measured |
 | Thermal effects | Not modelled | A future coupled-physics capability |
 
 ## What this means for a design
 
-- A laser design shows where the light goes, not its diffraction pattern or speckle.
+- A laser design shows where the light goes, not its diffraction pattern or speckle. A hologram
+  ([Designing a diffractive surface](DIFFRACTIVE_DESIGNER.md)) shows its speckle: its picture is
+  the computed coherent light.
 - Colour separation from dispersion is calculated for a design; colour from a grating is computed
   in the Demo Studio (demonstration A) and the Optical Playground, not yet designed for several
   wavelengths at once (phase 5).

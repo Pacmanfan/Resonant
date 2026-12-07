@@ -51,6 +51,9 @@ public:
     bool newProject(const QString& name = {}, const QString& kind = {});
     // The open project's kind ("freeform" when none is open).
     QString projectKind() const;
+    // A diffractive surface or a computer-generated hologram: both are designed in the diffractive
+    // workspace (REQ-CHAT-20261206-025).
+    bool diffractiveKind() const;
     bool openProject(const QString& path);
     bool openExample(const QString& id);
     // Saves as a .lumaforge package (or a folder when `folder`); an empty path saves where it was saved.

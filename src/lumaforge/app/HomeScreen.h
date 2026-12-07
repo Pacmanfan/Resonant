@@ -30,6 +30,7 @@ public:
 signals:
     void newDesignRequested();
     void diffractiveRequested();
+    void hologramRequested();
     void experimentRequested();
     void playgroundRequested();
     void examplesRequested();

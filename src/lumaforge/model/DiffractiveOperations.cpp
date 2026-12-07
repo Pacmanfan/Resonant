@@ -1,6 +1,7 @@
 #include "DiffractiveOperations.h"
 
 #include "DiffractiveDesign.h"
+#include "HologramPictures.h"
 #include "Playground.h"
 #include "compute/ThreadPool.h"
 #include "fabrication/MeshExport.h"
@@ -114,6 +115,43 @@ R algorithms()
                 {"shapes", optics::beamShapeKinds()},
                 {"geometry", "the element before an ideal thin lens; the shape is made in the lens's focal plane"},
                 {"validation", "every reported figure comes from an independent forward propagation of the finished element"}};
+}
+
+// The computer-generated holograms (REQ-CHAT-20261206-025): the algorithms with what each makes and
+// when the later ones arrive, the encodings, the planes and the built-in pictures.
+R hologramChoices()
+{
+    json list = json::array();
+    for (const optics::HologramAlgorithmInfo& a : optics::hologramAlgorithms())
+        list.push_back({{"id", a.id}, {"name", a.name}, {"description", a.description}, {"encodings", a.encodings},
+                        {"available", a.available}, {"arrives", a.arrives.empty() ? json(nullptr) : json(a.arrives)}});
+    json pictures = json::array();
+    for (const BuiltInPicture& p : builtInPictures())
+        pictures.push_back({{"id", p.id}, {"name", p.name}, {"description", p.description}, {"binary", p.binary}});
+    return json{{"algorithms", list},
+                {"encodings", {"phase", "complex", "amplitude"}},
+                {"planes", {"lens", "fresnel"}},
+                {"initialPhases", {"quadratic", "random"}},
+                {"pictures", pictures},
+                {"pictureKinds", {"builtin", "text", "image", "svg", "shapes", "values"}},
+                {"validation", "every reported figure comes from an independent forward propagation of the finished hologram"}};
+}
+
+// An image file read into a picture the design carries ("values"), so that the design does not
+// depend on the file.
+R hologramPictureFromFile(const json& args)
+{
+    if (!args.contains("path") || !args["path"].is_string())
+        return R::failure("'path' (an image file) is required");
+    if (args.contains("side") && !args["side"].is_number_integer())
+        return R::failure("'side' is a whole number of pixels");
+    if (args.contains("binary") && !args["binary"].is_boolean())
+        return R::failure("'binary' is true or false");
+    auto spec = pictureFromImageFile(args["path"].get<std::string>(), static_cast<std::size_t>(std::max(0, args.value("side", 160))),
+                                     args.value("binary", false));
+    if (!spec)
+        return R::failure(spec.message());
+    return json{{"picture", spec.value()}, {"description", pictureDescription(spec.value())}};
 }
 
 R recommend(const json& args, const json& projectDesign)
@@ -263,9 +301,9 @@ const std::vector<OperationInfo>& diffractiveOperations()
         {"diffractive.recommend", "the structure a design's goal calls for and why {design?} (the open project's design when none)",
          false},
         {"diffractive.algorithms", "the inverse-design algorithms, initial phases and beam shapes of the beam shaper", false},
-        {"diffractive.simulate", "calculate a diffractive design with the engine's wave optics: the orders, the focus, the vortex or "
-                                 "the inverse-designed beam shaper, the figure of merit against its reference, the metrics, the "
-                                 "views {design?, preview?, values?}",
+        {"diffractive.simulate", "calculate a diffractive design with the engine's wave optics: the orders, the focus, the vortex, "
+                                 "the inverse-designed beam shaper or the hologram's reconstruction and sensitivities, the figure "
+                                 "of merit against its reference, the metrics, the views {design?, preview?, values?}",
          false},
         {"diffractive.relief", "the design's relief and its inspection; with directory, its export {design?, preview?, directory?, "
                                "formats? (png, csv, masks, stl-binary, stl-ascii, obj, ply, 3mf, step), base?}",
@@ -274,6 +312,11 @@ const std::vector<OperationInfo>& diffractiveOperations()
         {"fabrication.feasibility", "a design's relief assessed against a process: the checks, the three resolutions, the "
                                     "classification, alternatives, and the as-made relief simulated against the ideal {design?, "
                                     "process? | profile?, preview?, values?}",
+         false},
+        {"hologram.algorithms", "the computer-generated hologram's algorithms (with the later ones and the request that brings "
+                                "them), encodings, reconstruction planes, starting phases and built-in pictures",
+         false},
+        {"hologram.picture", "an image file read into a picture a hologram design carries {path, side? (pixels, 160), binary?}",
          false},
         {"playground.presets", "the Optical Playground's beginner presets", false},
         {"playground.compute", "compute the Optical Playground's bench with wave or geometric optics {settings, preview?, values?}",
@@ -301,6 +344,10 @@ std::optional<Result<json>> diffractiveOperation(const std::string& op, const js
             return processes();
         if (op == "fabrication.feasibility")
             return feasibility(args, projectDesign);
+        if (op == "hologram.algorithms")
+            return hologramChoices();
+        if (op == "hologram.picture")
+            return hologramPictureFromFile(args);
         if (op == "playground.presets")
             return presets();
         if (op == "playground.compute")

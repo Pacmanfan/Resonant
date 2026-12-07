@@ -4,8 +4,136 @@
   "title": "Holographic Portrait",
   "phase": 4,
   "request": "REQ-CHAT-20261206-025",
-  "objective": "Genuine computer-generated holography: a phase-only hologram reconstructing a grayscale image.",
-  "explanation": "Arrives with the holography phase: the Gerchberg–Saxton algorithm computes a phase pattern whose propagated field reconstructs the image; the reconstruction, its error and its efficiency come from the wave engine.",
-  "parameters": {},
-  "limitations": []
+  "objective": "Genuine computer-generated holography: a phase-only hologram whose light, propagated to the reconstruction plane, forms a grayscale portrait.",
+  "explanation": "LumaForge draws the chosen picture (a portrait drawn from fixed numbers, the full moon, a symbol, or your own grayscale image) on the reconstruction plane, by default a plane one metre from the element with no lens, and the engine's Gerchberg-Saxton algorithm computes the phase of a 128 × 128 cell element: it carries the light back and forth between the element and the plane with the Fresnel transform, keeping the picture's brightness in the plane and only the phase at the element, from a smooth curved start. The finished element is then turned into pixels and propagated again by the engine, independently of the algorithm: that reconstruction, never the input picture, is what is shown and measured (its correlation with the picture, its error, its efficiency and its speckle). The same element is propagated to other planes, at other wavelengths and with a relief deeper or shallower than designed. As a control, an element without the hologram, propagated the same way, shows no picture.",
+  "parameters": {
+    "picture": {
+      "value": "portrait",
+      "choices": [
+        "portrait",
+        "moon",
+        "star",
+        "logo",
+        "file"
+      ],
+      "label": "The picture"
+    },
+    "file": {
+      "value": "",
+      "kind": "file",
+      "filter": "Images (*.png *.jpg *.jpeg *.bmp *.pgm *.ppm)",
+      "label": "Your own grayscale image (for the file choice)"
+    },
+    "distance": {
+      "value": 1000.0,
+      "unit": "mm",
+      "min": 200.0,
+      "max": 5000.0,
+      "label": "Reconstruction distance"
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 400.0,
+      "max": 1000.0,
+      "label": "Wavelength"
+    },
+    "plane": {
+      "value": "fresnel",
+      "choices": [
+        "fresnel",
+        "lens"
+      ],
+      "label": "Reconstruction plane (free space, or a lens's focal plane)",
+      "advanced": true
+    },
+    "algorithm": {
+      "value": "gerchberg-saxton",
+      "choices": [
+        "gerchberg-saxton",
+        "adjoint-gradient",
+        "auto"
+      ],
+      "label": "Algorithm",
+      "advanced": true
+    },
+    "start": {
+      "value": "quadratic",
+      "choices": [
+        "quadratic",
+        "random"
+      ],
+      "label": "Starting phase",
+      "advanced": true
+    },
+    "cells": {
+      "value": 128,
+      "unit": "",
+      "min": 64,
+      "max": 256,
+      "label": "Cells a side (even; above 128, use the lens plane)",
+      "advanced": true
+    },
+    "levels": {
+      "value": 8,
+      "unit": "",
+      "min": 0,
+      "max": 16,
+      "label": "Phase levels (0: continuous)",
+      "advanced": true
+    },
+    "material": {
+      "value": "fused-silica",
+      "choices": [
+        "fused-silica",
+        "pmma",
+        "polycarbonate",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "fidelity",
+      "description": "The reconstruction, propagated independently from the designed phase, follows the picture: its correlation with it exceeds 0.8.",
+      "file": "manifest.json",
+      "pointer": "/values/correlation",
+      "min": 0.8
+    },
+    {
+      "id": "efficiency",
+      "description": "More than 60 % of the incident light reaches the picture.",
+      "file": "manifest.json",
+      "pointer": "/values/efficiency",
+      "min": 0.6
+    },
+    {
+      "id": "control",
+      "description": "The picture comes from the hologram: an element without it, propagated the same way, correlates with the picture below 0.3.",
+      "file": "manifest.json",
+      "pointer": "/values/flatCorrelation",
+      "max": 0.3
+    },
+    {
+      "id": "focus",
+      "description": "The picture is sharpest at its reconstruction distance, within half a depth of focus.",
+      "file": "manifest.json",
+      "pointer": "/values/focusOffset",
+      "max": 0.5
+    },
+    {
+      "id": "energy",
+      "description": "Every bit of the light is accounted for, to 10⁻⁶ of the incident light.",
+      "file": "manifest.json",
+      "pointer": "/values/energyUnaccounted",
+      "max": 1e-06
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model: a 6 mm element lit by a plane wave of one wavelength at normal incidence; the Fresnel (paraxial) transform to the reconstruction plane.",
+    "A manageable resolution: 128 × 128 cells by default, so the picture has at most about 60 × 60 resolved points; coherent light makes it grainy (speckle).",
+    "A laser marking a surface, a fibre laser among them, does not reproduce an arbitrary phase relief: the feasibility assessment says which processes can make this relief and how much of the picture survives."
+  ]
 }

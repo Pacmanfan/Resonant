@@ -1,6 +1,6 @@
 // LumaForge's diffractive surface workspace and Optical Playground (REQ-CHAT-20261206-023,
 // RES-LUMA-026, RES-LUMA-027, RES-LUMA-035, RES-OFAB-004; the vortex and the beam shaper
-// REQ-CHAT-20261206-024, RES-LUMA-034): the home screen's six creation
+// REQ-CHAT-20261206-024, RES-LUMA-034; the hologram REQ-CHAT-20261206-025, RES-LUMA-038): the home screen's six creation
 // choices; a diffractive surface designed through the guided steps, calculated by the engine's
 // wave optics, assessed against a process and written as fabrication geometry, saved and
 // reopened; the Playground recomputing as its controls change, in wave and geometric optics.
@@ -37,6 +37,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <set>
 
 using namespace lumaforge;
 using nlohmann::json;
@@ -66,9 +67,10 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
     for (QToolButton* b : {home->ui().newDesignButton, home->ui().diffractiveButton, home->ui().hologramButton, home->ui().hybridButton,
                            home->ui().experimentButton, home->ui().playgroundButton})
         EXPECT_TRUE(b->isVisible()) << b->objectName().toStdString();
-    // The choices of later phases are shown, disabled, with the phase that delivers them.
-    EXPECT_FALSE(home->ui().hologramButton->isEnabled());
-    EXPECT_TRUE(home->ui().hologramButton->text().contains(QStringLiteral("phase 4")));
+    // The choices of later phases are shown, disabled, with the phase that delivers them; the
+    // hologram arrived with phase 4.
+    EXPECT_TRUE(home->ui().hologramButton->isEnabled());
+    EXPECT_FALSE(home->ui().hologramButton->text().contains(QStringLiteral("phase 4")));
     EXPECT_FALSE(home->ui().hybridButton->isEnabled());
     EXPECT_TRUE(home->ui().hybridButton->text().contains(QStringLiteral("phase 5")));
     // The experiment workspace studies an open design.
@@ -90,8 +92,8 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
             ++later;
             EXPECT_TRUE(w->ui().goalList->item(i)->text().contains(QStringLiteral("phase"))) << w->ui().goalList->item(i)->text().toStdString();
         }
-    EXPECT_GE(later, 4);
-    EXPECT_FALSE(w->setGoal(QStringLiteral("hologram")));
+    EXPECT_GE(later, 2);
+    EXPECT_FALSE(w->setGoal(QStringLiteral("angle-dependent")));
     // The geometric simulation, the 3D setup and the studies are a refractive design's.
     EXPECT_FALSE(window.findChild<QAction*>(QStringLiteral("actionSimulate"))->isEnabled());
     EXPECT_FALSE(window.findChild<QAction*>(QStringLiteral("actionExperiments"))->isEnabled());
@@ -303,6 +305,119 @@ TEST(LumaForgeDiffractiveGui, AVortexAndABeamShaperAreDesignedThroughTheSteps)
     ASSERT_TRUE(w->waitForAssessment(180000));
     ASSERT_NE(w->assessment(), nullptr) << w->lastError().toStdString();
     EXPECT_NEAR(w->assessment()->ideal, w->simulation()->figure, 0.05);
+}
+
+// Phase 4 (REQ-CHAT-20261206-025): the home screen's hologram opens a hologram project at its
+// picture; a message is written by a phase hologram computed by the calculation and reconstructed
+// independently, kept with the project; the hologram goal offers the Fresnel plane and the
+// amplitude mask (its picture moved clear of the twin); a picture file is read into the design.
+TEST(LumaForgeDiffractiveGui, AHologramDrawsAPictureThroughTheSteps)
+{
+    LumaMainWindow window;
+    window.setInteractive(false);
+    window.resize(1360, 980);
+    window.show();
+    QApplication::processEvents();
+    QTest::mouseClick(window.home()->ui().hologramButton, Qt::LeftButton);
+    QApplication::processEvents();
+    ASSERT_TRUE(window.controller().hasProject());
+    EXPECT_EQ(window.controller().projectKind(), QStringLiteral("hologram"));
+    EXPECT_EQ(window.page(), LumaMainWindow::Page::Diffractive);
+    DiffractiveWorkspace* w = window.diffractiveWorkspace();
+    ASSERT_NE(w, nullptr);
+    EXPECT_EQ(w->currentStep(), DiffractiveWorkspace::Conditions);
+    EXPECT_EQ(w->design().goal, "image");
+    EXPECT_TRUE(w->ui().pictureCombo->isVisible());
+    EXPECT_TRUE(w->ui().pictureSizeRow->isVisible());
+    EXPECT_FALSE(w->ui().encodingCombo->isVisible());  // the image goal is a phase hologram
+    EXPECT_FALSE(w->ui().shapeCombo->isVisible());
+    EXPECT_TRUE(w->ui().focalSpin->isVisible());
+    EXPECT_TRUE(w->ui().conditionsIntro->text().contains(QStringLiteral("window")));
+
+    w->ui().samplesCombo->setCurrentIndex(w->ui().samplesCombo->findData(64));
+    w->ui().pictureCombo->setCurrentIndex(w->ui().pictureCombo->findData(QStringLiteral("text")));
+    EXPECT_TRUE(w->ui().pictureTextEdit->isVisible());
+    w->ui().pictureTextEdit->setText(QStringLiteral("OK"));
+    emit w->ui().pictureTextEdit->editingFinished();
+    w->ui().pictureYSpin->setValue(20.0);
+    EXPECT_EQ(w->design().hologram.picture.value("text", std::string()), "OK");
+    EXPECT_NEAR(w->design().hologram.centreY, 0.2, 1e-12);
+    EXPECT_EQ(w->design().samples, 64);
+    EXPECT_FALSE(hologramDesigned(w->design()));
+    w->showStep(DiffractiveWorkspace::Structure);
+    EXPECT_TRUE(w->ui().structureTitle->text().contains(QStringLiteral("when you calculate"))) << w->ui().structureTitle->text().toStdString();
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(240000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_GT(w->simulation()->metrics.value("correlation", 0.0), 0.8);
+    EXPECT_GT(w->simulation()->figure, 0.5);
+    EXPECT_TRUE(hologramDesigned(w->design()));
+    EXPECT_EQ(window.controller().call("diffractive.get")["design"]["designKey"], w->design().designKey);
+    std::set<std::string> shown;
+    for (DemoViewWidget* v : w->viewWidgets()) {
+        EXPECT_TRUE(v->hasView());
+        shown.insert(v->view().id);
+    }
+    for (const char* id : {"target", "phase", "relief", "output", "error", "energy", "sensitivity-wavelength", "sensitivity-distance"})
+        EXPECT_TRUE(shown.count(id)) << id;
+    EXPECT_TRUE(w->ui().simulateSummary->text().contains(QStringLiteral("correlation"))) << w->ui().simulateSummary->text().toStdString();
+    screenshot(&window, "hologram-message");
+
+    // The hologram goal: a Fresnel hologram at a distance, then an amplitude mask.
+    ASSERT_TRUE(w->setGoal(QStringLiteral("hologram"))) << w->lastError().toStdString();
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    EXPECT_TRUE(w->ui().encodingCombo->isVisible());
+    EXPECT_TRUE(w->ui().planeCombo->isVisible());
+    // 64 cells of 94 µm, the message (0.45 × 0.15 of the window, 0.2 up) reaching 27.5 % of the
+    // window from the axis: no nearer than N dx²/λ / (1 − 2 × 0.275) = 1.98 m (the cells must
+    // carry the light's spatial frequencies). The picture moves there, rounded up, when the plane
+    // becomes Fresnel.
+    EXPECT_NEAR(w->design().hologram.height, 0.15, 1e-12);
+    w->ui().planeCombo->setCurrentIndex(w->ui().planeCombo->findData(QStringLiteral("fresnel")));
+    EXPECT_EQ(w->design().hologram.plane, "fresnel");
+    EXPECT_NEAR(hologramNearestDistance(w->design()), 1.975, 0.001);
+    EXPECT_NEAR(w->design().hologram.distance, 2.0, 1e-12);
+    EXPECT_TRUE(w->ui().distanceSpin->isVisible());
+    EXPECT_FALSE(w->ui().focalSpin->isVisible());
+    w->ui().distanceSpin->setValue(1200.0);
+    EXPECT_TRUE(w->ui().conditionsError->isVisible());
+    EXPECT_TRUE(w->ui().conditionsError->text().contains(QStringLiteral("no nearer"))) << w->ui().conditionsError->text().toStdString();
+    w->ui().distanceSpin->setValue(2500.0);
+    EXPECT_EQ(w->design().hologram.plane, "fresnel");
+    EXPECT_NEAR(w->design().hologram.distance, 2.5, 1e-12);
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(240000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_EQ(w->simulation()->metrics.value("plane", std::string()), "fresnel");
+    EXPECT_GT(w->simulation()->metrics.value("correlation", 0.0), 0.7);
+    screenshot(&window, "hologram-fresnel");
+
+    w->showStep(DiffractiveWorkspace::Conditions);
+    QApplication::processEvents();
+    w->ui().planeCombo->setCurrentIndex(w->ui().planeCombo->findData(QStringLiteral("lens")));
+    w->ui().encodingCombo->setCurrentIndex(w->ui().encodingCombo->findData(QStringLiteral("amplitude")));
+    EXPECT_EQ(w->design().hologram.encoding, "amplitude");
+    EXPECT_NEAR(w->design().hologram.centreX, 0.24, 1e-12);  // moved into a quadrant
+    EXPECT_FALSE(w->ui().levelsCombo->isVisible());
+    EXPECT_FALSE(w->ui().algorithmCombo->isVisible());
+    w->showStep(DiffractiveWorkspace::Simulate);
+    ASSERT_TRUE(w->waitForCalculation(240000));
+    ASSERT_NE(w->simulation(), nullptr) << w->lastError().toStdString();
+    EXPECT_GT(w->simulation()->metrics["energy"].value("absorbed", 0.0), 0.0);
+    EXPECT_LT(w->simulation()->figure, 1.0 / 16.0);
+    EXPECT_FALSE(w->design().structure.amplitudeMap.empty());
+    EXPECT_EQ(window.controller().projectKind(), QStringLiteral("hologram"));
+
+    // A picture file, read into the design with its own shape.
+    w->ui().encodingCombo->setCurrentIndex(w->ui().encodingCombo->findData(QStringLiteral("phase")));
+    const QString moon = QStringLiteral(LUMAFORGE_SOURCE_DIR "/examples/lumaforge/sources/moon.png");
+    ASSERT_TRUE(w->setPictureFile(moon)) << w->lastError().toStdString();
+    EXPECT_EQ(w->design().hologram.picture.value("kind", std::string()), "values");
+    EXPECT_EQ(w->design().hologram.picture.value("name", std::string()), "moon.png");
+    EXPECT_NEAR(w->design().hologram.width, w->design().hologram.height, 1e-12);  // a square picture
+    EXPECT_EQ(w->ui().pictureCombo->currentData().toString(), QStringLiteral("file"));
+    EXPECT_FALSE(w->setPictureFile(QStringLiteral("/no/such/picture.png")));
 }
 
 TEST(LumaForgeDiffractiveGui, ThePlaygroundRecomputesWhenAControlChanges)

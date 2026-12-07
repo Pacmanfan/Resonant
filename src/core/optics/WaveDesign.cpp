@@ -77,6 +77,7 @@ public:
 
     std::size_t n() const { return n_; }
     double power() const { return power_; }
+    const std::vector<double>& amplitude() const { return amplitude_; }
     const std::vector<double>& target() const { return target_; }
     const std::vector<unsigned char>& signal() const { return signal_; }
     const std::vector<double>& chi() const { return chi_; }
@@ -506,6 +507,33 @@ WaveOutputGrid waveOutputGrid(const WaveDesignProblem& p) {
     return g;
 }
 
+namespace {
+// The half-width about the grid's centre, in cells, that holds all but 10⁻³ of the values' sum
+// along one axis (0: x, 1: y): the marginal's farthest cells dropped while their share stays below.
+double marginalHalfWidth(const std::vector<double>& values, std::size_t n, int axis) {
+    std::vector<double> marginal(n, 0.0);
+    double total = 0.0;
+    for (std::size_t j = 0; j < n; ++j)
+        for (std::size_t i = 0; i < n; ++i) {
+            const double v = values[i + n * j];
+            marginal[axis == 0 ? i : j] += v;
+            total += v;
+        }
+    if (!(total > 0.0)) return 0.0;
+    const long c = static_cast<long>(n / 2);
+    // Distances from the centre, farthest first; the outermost cells go while the dropped share stays ≤ 10⁻³.
+    double dropped = 0.0;
+    for (long d = static_cast<long>(n) - c; d >= 0; --d) {
+        double ring = 0.0;
+        if (c + d < static_cast<long>(n)) ring += marginal[static_cast<std::size_t>(c + d)];
+        if (d > 0 && c - d >= 0) ring += marginal[static_cast<std::size_t>(c - d)];
+        if (dropped + ring > 1e-3 * total) return static_cast<double>(d) + 0.5;
+        dropped += ring;
+    }
+    return 0.5;
+}
+}  // namespace
+
 Status validateWaveDesignProblem(const WaveDesignProblem& p) {
     const std::size_t n = p.input.nx;
     if (n != p.input.ny || n < 16 || n > 1024 || n % 2)
@@ -527,11 +555,33 @@ Status validateWaveDesignProblem(const WaveDesignProblem& p) {
     for (const Amplitude& a : p.input.u) power += std::norm(a);
     if (!(power > 0.0)) return Status::failure("no light meets the element");
     if (p.geometry == WaveDesignGeometry::Fresnel) {
-        const double critical = static_cast<double>(n) * p.input.dx * p.input.dx / p.input.wavelengthInMedium();
+        const double lambda = p.input.wavelengthInMedium();
+        const double critical = static_cast<double>(n) * p.input.dx * p.input.dx / lambda;
         if (p.distance < critical)
             return Status::failure(format("the Fresnel geometry needs the output at least N dx²/λ = %.4g mm away (the single "
                                           "transform's sampling); it is %.4g mm",
                                           critical * 1e3, p.distance * 1e3));
+        // The element's cells must carry the light's local spatial frequencies: at the element's
+        // point ξ, the light bound for the output point x has the frequency (x − ξ)/(λz) (the
+        // Fresnel chirp and the target together), and cells of pitch dx hold only ±1/(2 dx). Per
+        // axis, with ξ and x the half-widths about the axis holding all but 10⁻³ of the incident
+        // and of the target power: z ≥ 2 dx ξ / (λ (1 − 2x/W)), W = λz/dx the output window.
+        // Nearer, the design aliases: its fast model wraps light the element cannot send.
+        std::vector<double> lit(n * n);
+        for (std::size_t q = 0; q < lit.size(); ++q) lit[q] = std::norm(p.input.u[q]);
+        for (int axis = 0; axis < 2; ++axis) {
+            const double element = marginalHalfWidth(lit, n, axis) * p.input.dx;
+            const double share = marginalHalfWidth(p.target, n, axis) / static_cast<double>(n);  // x / W
+            if (share >= 0.49)
+                return Status::failure("the target reaches the edge of the Fresnel geometry's output window: keep it nearer the axis");
+            const double needed = 2.0 * p.input.dx * element / (lambda * (1.0 - 2.0 * share));
+            if (p.distance < needed * (1.0 - 1e-9))
+                return Status::failure(format("the Fresnel geometry needs the output at least %.4g mm away (it is %.4g mm): the light "
+                                              "on the element reaches %.3g mm from the axis and the target %.0f %% of the output "
+                                              "window's width, and the element's cells must carry the spatial frequencies between "
+                                              "them, z ≥ 2 dx ξ / (λ (1 − 2x/W)); place it farther, or the target nearer the axis",
+                                              needed * 1e3, p.distance * 1e3, element * 1e3, 100.0 * share));
+        }
     }
     return Status::success();
 }
@@ -654,8 +704,52 @@ std::vector<double> quantizeDesignPhase(const std::vector<double>& phase, int le
     return out;
 }
 
+Result<std::vector<Amplitude>> waveDesignTransmission(const WaveDesignProblem& problem, const std::vector<Amplitude>& output,
+                                                      compute::ThreadPool* pool) {
+    using R = Result<std::vector<Amplitude>>;
+    if (Status ok = validateWaveDesignProblem(problem); !ok) return R::failure(ok.message());
+    const std::size_t n = problem.input.nx;
+    if (output.size() != n * n) return R::failure("the output field needs one value a cell");
+    const FastModel m(prepared(problem), 1.0);
+    std::vector<dsp::Complex> e(output.begin(), output.end());
+    m.adjoint(e, pool);
+    const std::vector<double>& a = m.amplitude();
+    const double peak = *std::max_element(a.begin(), a.end());
+    std::vector<Amplitude> t(n * n, Amplitude(0.0, 0.0));
+    for (std::size_t q = 0; q < t.size(); ++q)
+        if (a[q] > 1e-3 * peak) t[q] = e[q] / std::polar(a[q], m.chi()[q]);
+    return t;
+}
+
+Result<WaveField> pixelatedField(const WaveDesignProblem& problem, const std::vector<Amplitude>& cells, std::size_t upsample) {
+    using R = Result<WaveField>;
+    const std::size_t n = problem.input.nx;
+    if (n == 0 || problem.input.u.size() != n * problem.input.ny) return R::failure("the incident field's samples do not match its grid");
+    if (cells.size() != n * n) return R::failure("the transmission needs one value a cell");
+    if (upsample < 1 || upsample > 15) return R::failure("a pixel has 1 to 15 samples a side");
+    const std::size_t fine = n * upsample;
+    auto made = WaveField::zeros(fine, fine, problem.input.dx / static_cast<double>(upsample), problem.input.dy / static_cast<double>(upsample),
+                                 problem.input.wavelength, problem.input.index);
+    if (!made) return R::failure(made.message());
+    WaveField t = made.take();
+    t.centreX = problem.input.centreX;
+    t.centreY = problem.input.centreY;
+    t.z = problem.input.z;
+    // The incident light interpolated onto the pixels' samples; each pixel flat in transmission.
+    for (std::size_t j = 0; j < fine; ++j)
+        for (std::size_t i = 0; i < fine; ++i) {
+            const double fi = (t.x(i) - problem.input.centreX) / problem.input.dx + static_cast<double>(n / 2);
+            const double fj = (t.y(j) - problem.input.centreY) / problem.input.dy + static_cast<double>(n / 2);
+            const Amplitude a = bilinear(problem.input.u, n, fi, fj);
+            const std::size_t ci = std::min(n - 1, static_cast<std::size_t>(std::max(0.0, std::floor(fi + 0.5))));
+            const std::size_t cj = std::min(n - 1, static_cast<std::size_t>(std::max(0.0, std::floor(fj + 0.5))));
+            t.at(i, j) = a * cells[ci + n * cj];
+        }
+    return t;
+}
+
 Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& problem, const WaveField& transmitted, std::size_t padding,
-                                                 compute::ThreadPool* pool, bool acceptUnreliable) {
+                                                 compute::ThreadPool* pool, bool acceptUnreliable, const WaveObservation& observation) {
     using R = Result<WaveDesignValidation>;
     if (Status ok = validateWaveDesignProblem(problem); !ok) return R::failure(ok.message());
     const WaveDesignProblem p = prepared(problem);
@@ -666,6 +760,7 @@ Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& proble
     if (std::abs(transmitted.dx * static_cast<double>(up) - p.input.dx) > 1e-9 * p.input.dx)
         return R::failure("the transmitted field's pitch must divide the element's cells");
     if (padding < 1 || padding % 2 == 0 || padding > 9) return R::failure("the validation's padding is odd, 1 to 9");
+    if (!(observation.distance >= 0.0)) return R::failure("the observation plane lies behind the element");
     WaveDesignValidation v;
     v.grid = waveOutputGrid(p);
     v.upsample = up;
@@ -677,22 +772,38 @@ Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& proble
     const std::size_t m = transmitted.nx * padding;
     auto paddedField = transmitted.padded(m, m);
     if (!paddedField) return R::failure(paddedField.message());
+    const bool elsewhere = observation.distance > 0.0 && std::abs(observation.distance - p.distance) > 1e-12 * p.distance;
     Result<PropagationResult> propagated = [&]() -> Result<PropagationResult> {
-        if (p.geometry == WaveDesignGeometry::FourierLens)
-            return lensFourierTransform(paddedField.value(), p.distance, pool, acceptUnreliable);
+        if (p.geometry == WaveDesignGeometry::FourierLens) {
+            Result<PropagationResult> focal = lensFourierTransform(paddedField.value(), p.distance, pool, acceptUnreliable);
+            if (!focal || !elsewhere) return focal;
+            // Another plane behind the lens: the focal field carried on by the angular spectrum.
+            PropagationRequest request;
+            request.distance = observation.distance - p.distance;
+            request.method = PropagationMethod::AngularSpectrum;
+            request.padding = 1;
+            request.acceptUnreliable = true;
+            request.pool = pool;
+            Result<PropagationResult> moved = propagate(focal.value().field, request);
+            if (!moved) return moved;
+            PropagationResult both = moved.take();
+            const PropagationDiagnostics& f = focal.value().diagnostics;
+            both.diagnostics.outsideWindowPower += f.outsideWindowPower;
+            both.diagnostics.reliable = both.diagnostics.reliable && f.reliable;
+            both.diagnostics.checks.insert(both.diagnostics.checks.begin(), f.checks.begin(), f.checks.end());
+            both.model.method = focal.value().model.method + ", then the angular spectrum over " +
+                                format("%.4g mm", 1e3 * request.distance);
+            return both;
+        }
         PropagationRequest request;
-        request.distance = p.distance;
+        request.distance = elsewhere ? observation.distance : p.distance;
         request.method = PropagationMethod::FresnelSingleTransform;
         request.padding = 1;
-        request.acceptUnreliable = true;
+        request.acceptUnreliable = acceptUnreliable;
         request.pool = pool;
         return propagate(paddedField.value(), request);
     }();
-    if (!propagated) {
-        // The lens transform refuses a failed check; retry marked unreliable through propagate's
-        // Fraunhofer-with-lens equivalent is not available, so report the refusal.
-        return R::failure("the independent propagation was refused: " + propagated.message());
-    }
+    if (!propagated) return R::failure("the independent propagation was refused: " + propagated.message());
     const PropagationResult& r = propagated.value();
     v.gridNx = r.field.nx;
     v.gridNy = r.field.ny;
@@ -703,7 +814,8 @@ Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& proble
         if (!c.passed) v.checks.push_back(c.id + ": " + c.detail);
     for (const PropagationCheck& c : r.diagnostics.checks)
         if (c.passed) v.checks.push_back(c.id + ": " + c.detail);
-    // Gather the power into the target's cells (padding odd: each computed cell lies in one).
+    // Gather the power into the target's cells by position (padding odd: at the problem's own
+    // wavelength and plane each computed cell lies in exactly one).
     v.intensity.assign(n * n, 0.0);
     double total = 0.0;
     const double area = r.field.dx * r.field.dy;
@@ -722,7 +834,7 @@ Result<WaveDesignValidation> validateTransmitted(const WaveDesignProblem& proble
     }
     computeMetrics(v, p);
     v.energy.outsideWindow = total - v.energy.window + r.diagnostics.outsideWindowPower;
-    v.energy.unaccounted = v.energy.incident - v.energy.window - v.energy.outsideWindow;
+    v.energy.unaccounted = v.energy.transmitted - v.energy.window - v.energy.outsideWindow;
     return v;
 }
 
@@ -731,26 +843,11 @@ namespace {
 Result<WaveDesignValidation> validatePixels(const WaveDesignProblem& problem, const std::vector<double>& phase, std::size_t upsample,
                                             std::size_t padding, compute::ThreadPool* pool) {
     using R = Result<WaveDesignValidation>;
-    const std::size_t n = problem.input.nx;
-    const std::size_t fine = n * upsample;
-    auto made = WaveField::zeros(fine, fine, problem.input.dx / static_cast<double>(upsample), problem.input.dy / static_cast<double>(upsample),
-                                 problem.input.wavelength, problem.input.index);
-    if (!made) return R::failure(made.message());
-    WaveField t = made.take();
-    t.centreX = problem.input.centreX;
-    t.centreY = problem.input.centreY;
-    t.z = problem.input.z;
-    // The incident light interpolated onto the pixels' samples; each pixel flat in phase.
-    for (std::size_t j = 0; j < fine; ++j)
-        for (std::size_t i = 0; i < fine; ++i) {
-            const double fi = (t.x(i) - problem.input.centreX) / problem.input.dx + static_cast<double>(n / 2);
-            const double fj = (t.y(j) - problem.input.centreY) / problem.input.dy + static_cast<double>(n / 2);
-            const Amplitude a = bilinear(problem.input.u, n, fi, fj);
-            const std::size_t ci = std::min(n - 1, static_cast<std::size_t>(std::max(0.0, std::floor(fi + 0.5))));
-            const std::size_t cj = std::min(n - 1, static_cast<std::size_t>(std::max(0.0, std::floor(fj + 0.5))));
-            t.at(i, j) = a * std::polar(1.0, phase[ci + n * cj]);
-        }
-    return validateTransmitted(problem, t, padding, pool);
+    std::vector<Amplitude> cells(phase.size());
+    for (std::size_t q = 0; q < phase.size(); ++q) cells[q] = std::polar(1.0, phase[q]);
+    auto t = pixelatedField(problem, cells, upsample);
+    if (!t) return R::failure(t.message());
+    return validateTransmitted(problem, t.value(), padding, pool);
 }
 
 }  // namespace
@@ -765,9 +862,10 @@ Result<WaveDesignValidation> validatePhase(const WaveDesignProblem& problem, con
     if (upsample) return validatePixels(problem, phase, upsample, padding, pool);
     // Chosen: the sharp edges of the pixels carry light to every angle; an odd number of samples
     // a pixel puts the zeros of the pixel's own diffraction pattern at the grid's Nyquist
-    // frequency. The coarsest of 3, 5 and 7 whose field the engine accepts as sampled.
+    // frequency. The coarsest of 3, 5, 7 and 9 whose field the engine accepts as sampled (light
+    // near the cells' own Nyquist frequency leaves a sidelobe sinc²(U/2) at the grid's).
     std::string refusal;
-    for (std::size_t u : {3u, 5u, 7u}) {
+    for (std::size_t u : {3u, 5u, 7u, 9u}) {
         if (u * padding * n > 4096 && u > 3) break;
         auto v = validatePixels(problem, phase, u, padding, pool);
         if (v) return v;

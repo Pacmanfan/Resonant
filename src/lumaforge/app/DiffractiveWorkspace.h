@@ -53,6 +53,9 @@ public:
     const DiffractiveDesign& design() const { return design_; }
     // Chooses a goal of the first step (false: unknown, or one of a later phase).
     bool setGoal(const QString& id);
+    // image and hologram (REQ-CHAT-20261206-025): read a picture file into the design (its grey
+    // levels; the design keeps the picture, not the file); false with lastError() when unreadable.
+    bool setPictureFile(const QString& path);
 
     // 5. Starts the calculation: the preview, then the full grid (false with lastError()).
     bool calculate();

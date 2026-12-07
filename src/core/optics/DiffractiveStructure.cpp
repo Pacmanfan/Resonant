@@ -204,7 +204,8 @@ StructurePoint evaluateAt(const DiffractiveStructure& s, double x, double y, dou
         }
         const std::size_t i = static_cast<std::size_t>(fi), j = static_cast<std::size_t>(fj);
         out.phase = s.phaseMap[i + s.mapNx * j];
-        out.transmission = std::polar(1.0, out.phase * phaseScale);
+        out.amplitude = s.amplitudeMap.empty() ? 1.0 : s.amplitudeMap[i + s.mapNx * j];
+        out.transmission = std::polar(out.amplitude, out.phase * phaseScale);
         return out;
     }
     if (reliefPrimitive(p)) {
@@ -307,6 +308,11 @@ Status validateNode(const DiffractiveStructure& s, int depth)
         for (double v : s.phaseMap)
             if (!std::isfinite(v))
                 return bad("the phase map holds a value that is not finite");
+        if (!s.amplitudeMap.empty() && s.amplitudeMap.size() != s.phaseMap.size())
+            return bad("the amplitude map's size does not match the phase map's");
+        for (double v : s.amplitudeMap)
+            if (!(v >= 0.0 && v <= 1.0))
+                return bad("the amplitude map's values lie between 0 and 1");
     }
     if (reliefPrimitive(s.primitive) && s.children.size() != 1)
         return bad("a relief quantizes exactly one child structure");
@@ -367,7 +373,8 @@ std::string structurePrimitiveSummary(const std::string& p)
     if (p == "zone-plate")
         return "a Fresnel zone plate: wavelength, focal length, zones or aperture, binary or multilevel, phase or amplitude";
     if (p == "phase-map")
-        return "a sampled phase (from a design or a hologram): its grid and pitch";
+        return "a sampled phase (from a design or a hologram), with each cell's amplitude for a complex or amplitude hologram: its "
+               "grid and pitch";
     if (p == "composite")
         return "children combined: their transmissions multiplied, or each in its own region";
     return {};
@@ -542,6 +549,9 @@ Result<std::vector<double>> structureHeights(const DiffractiveStructure& structu
             return R::failure("an amplitude structure is a mask, not a relief: export it as a mask");
         if (n->primitive == "zone-plate" && n->zonePlate.type == ZonePlateType::BinaryAmplitude)
             return R::failure("a binary amplitude zone plate is a mask, not a relief: export it as a mask");
+        if (n->primitive == "phase-map" && !n->amplitudeMap.empty())
+            return R::failure("a phase map with amplitudes (a complex or an amplitude hologram) is made on a modulator or as a mask, "
+                              "not as a relief");
         for (const DiffractiveStructure& c : n->children)
             nodes.push_back(&c);
     }
@@ -601,8 +611,11 @@ json toJson(const DiffractiveStructure& s)
         j["levels"] = s.levels;
     if (s.primitive == "zone-plate")
         j["zonePlate"] = zonePlateJson(s.zonePlate);
-    if (s.primitive == "phase-map")
+    if (s.primitive == "phase-map") {
         j["phaseMap"] = {{"nx", s.mapNx}, {"ny", s.mapNy}, {"dx", s.mapDx}, {"dy", s.mapDy}, {"phase", s.phaseMap}};
+        if (!s.amplitudeMap.empty())
+            j["phaseMap"]["amplitude"] = s.amplitudeMap;
+    }
     if (s.primitive == "composite")
         j["combine"] = s.combine;
     if (!s.children.empty()) {
@@ -659,6 +672,7 @@ Result<DiffractiveStructure> structureFromJson(const json& j)
             s.mapDx = m->value("dx", 0.0);
             s.mapDy = m->value("dy", 0.0);
             s.phaseMap = m->value("phase", std::vector<double>());
+            s.amplitudeMap = m->value("amplitude", std::vector<double>());
         }
         if (const auto c = j.find("children"); c != j.end()) {
             if (!c->is_array())

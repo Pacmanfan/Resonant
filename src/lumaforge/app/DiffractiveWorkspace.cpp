@@ -8,12 +8,14 @@
 #include "LumaProjectController.h"
 #include "LumaTheme.h"
 
+#include "HologramPictures.h"
 #include "fabrication/ProcessFeasibility.h"
 #include "optics/OpticalMaterialData.h"
 
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidgetItem>
@@ -201,6 +203,17 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
                     design_.shape = fittedBeamShape(design_, design_.shape.kind);
                 showDesign();
             }
+            if (isHologramGoal(g->id)) {
+                // A picture starts as a phase hologram in a lens's focal plane, designed by
+                // Gerchberg-Saxton, the subsystem's validated algorithm.
+                if (g->id == "image") {
+                    design_.hologram.encoding = "phase";
+                    design_.hologram.plane = "lens";
+                }
+                if (design_.algorithm == "auto")
+                    design_.algorithm = "gerchberg-saxton";
+                showDesign();
+            }
             applyControls();
             // The goal's own controls, even when its conditions are not yet valid.
             showDesign();
@@ -225,6 +238,19 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
     for (QComboBox* c : {ui_->beamCombo, ui_->primitiveCombo, ui_->modeCombo, ui_->materialCombo, ui_->levelsCombo, ui_->shapeCombo,
                          ui_->algorithmCombo, ui_->samplesCombo})
         connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { applyControls(); });
+    for (QDoubleSpinBox* s : {ui_->pictureWidthSpin, ui_->pictureHeightSpin, ui_->pictureXSpin, ui_->pictureYSpin, ui_->distanceSpin})
+        connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { applyControls(); });
+    for (QComboBox* c : {ui_->pictureCombo, ui_->encodingCombo, ui_->planeCombo, ui_->initialCombo})
+        connect(c, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { applyControls(); });
+    connect(ui_->pictureTextEdit, &QLineEdit::editingFinished, this, [this] { applyControls(); });
+    connect(ui_->pictureFileButton, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(this, tr("Choose a picture"), QDir::homePath(),
+                                                          tr("Images (*.png *.jpg *.jpeg *.bmp *.pgm *.ppm *.tif *.tiff)"));
+        if (!file.isEmpty() && !setPictureFile(file)) {
+            ui_->conditionsError->setText(tr("Not read: %1.").arg(lastError_));
+            ui_->conditionsError->setVisible(true);
+        }
+    });
     connect(ui_->calculateButton, &QPushButton::clicked, this, [this] { calculate(); });
     connect(ui_->processList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
         if (!item || loading_)
@@ -325,6 +351,19 @@ void DiffractiveWorkspace::populate()
     ui_->algorithmCombo->addItem(tr("Adjoint gradient (L-BFGS)"), QStringLiteral("adjoint-gradient"));
     for (int cells : {64, 128, 256})
         ui_->samplesCombo->addItem(tr("%1 × %1").arg(cells), cells);
+    ui_->pictureCombo->addItem(tr("Text"), QStringLiteral("text"));
+    for (const BuiltInPicture& p : builtInPictures()) {
+        ui_->pictureCombo->addItem(QString::fromStdString(p.name), QString::fromStdString(p.id));
+        ui_->pictureCombo->setItemData(ui_->pictureCombo->count() - 1, QString::fromStdString(p.description), Qt::ToolTipRole);
+    }
+    ui_->pictureCombo->addItem(tr("An image file"), QStringLiteral("file"));
+    ui_->encodingCombo->addItem(tr("Phase only: a relief, all of the light passes (recommended)"), QStringLiteral("phase"));
+    ui_->encodingCombo->addItem(tr("Complex: amplitude and phase (a modulator)"), QStringLiteral("complex"));
+    ui_->encodingCombo->addItem(tr("Amplitude only: a grey mask, with a twin picture"), QStringLiteral("amplitude"));
+    ui_->planeCombo->addItem(tr("In the focal plane of a lens (Fourier hologram)"), QStringLiteral("lens"));
+    ui_->planeCombo->addItem(tr("At a distance, without a lens (Fresnel hologram)"), QStringLiteral("fresnel"));
+    ui_->initialCombo->addItem(tr("Smooth (less speckle)"), QStringLiteral("quadratic"));
+    ui_->initialCombo->addItem(tr("Random (a diffuse hologram)"), QStringLiteral("random"));
     for (const fab::ProcessProfile& p : fab::genericProcessProfiles()) {
         auto* item = new QListWidgetItem(QString::fromStdString(p.name), ui_->processList);
         item->setData(Qt::UserRole, QString::fromStdString(p.id));
@@ -365,6 +404,7 @@ void DiffractiveWorkspace::showDesign()
 {
     loading_ = true;
     const DiffractiveDesign& d = design_;
+    ui_->stepsLabel->setText(isHologramGoal(d.goal) ? tr("Computer-generated hologram") : tr("Diffractive surface"));
     for (int i = 0; i < ui_->goalList->count(); ++i)
         if (ui_->goalList->item(i)->data(Qt::UserRole).toString().toStdString() == d.goal) {
             ui_->goalList->setCurrentRow(i);
@@ -411,6 +451,26 @@ void DiffractiveWorkspace::showDesign()
         cells = ui_->samplesCombo->count() - 1;
     }
     ui_->samplesCombo->setCurrentIndex(cells);
+    {
+        const DiffractiveHologram& h = d.hologram;
+        const std::string pictureKind = h.picture.value("kind", std::string());
+        const QString picture = pictureKind == "text"      ? QStringLiteral("text")
+                                : pictureKind == "builtin" ? QString::fromStdString(h.picture.value("name", std::string()))
+                                                           : QStringLiteral("file");
+        ui_->pictureCombo->setCurrentIndex(std::max(0, ui_->pictureCombo->findData(picture)));
+        if (pictureKind == "text")
+            ui_->pictureTextEdit->setText(QString::fromStdString(h.picture.value("text", std::string())));
+        ui_->pictureFileName->setText(pictureKind == "text" || pictureKind == "builtin" ? tr("No image chosen")
+                                                                          : QString::fromStdString(pictureDescription(h.picture)));
+        ui_->pictureWidthSpin->setValue(100.0 * h.width);
+        ui_->pictureHeightSpin->setValue(100.0 * h.height);
+        ui_->pictureXSpin->setValue(100.0 * h.centreX);
+        ui_->pictureYSpin->setValue(100.0 * h.centreY);
+        ui_->encodingCombo->setCurrentIndex(std::max(0, ui_->encodingCombo->findData(QString::fromStdString(h.encoding))));
+        ui_->planeCombo->setCurrentIndex(std::max(0, ui_->planeCombo->findData(QString::fromStdString(h.plane))));
+        ui_->distanceSpin->setValue(h.distance * 1e3);
+        ui_->initialCombo->setCurrentIndex(std::max(0, ui_->initialCombo->findData(QString::fromStdString(h.initial))));
+    }
     if (d.customStructure) {
         ui_->primitiveCombo->setCurrentIndex(std::max(0, ui_->primitiveCombo->findData(QString::fromStdString(d.structure.primitive))));
         ui_->periodSpin->setValue(d.structure.period * 1e6);
@@ -427,7 +487,10 @@ void DiffractiveWorkspace::showDesign()
     const bool custom = d.customStructure || goal == "custom";
     const bool radial = custom && ui_->primitiveCombo->currentData().toString() == QStringLiteral("radial-grating");
     const bool vortex = goal == "vortex", shaper = goal == "beam-shape";
-    const bool lens = goal == "focus" || vortex || shaper;
+    const bool holo = isHologramGoal(goal), cgh = goal == "hologram";
+    const bool phaseOnly = !holo || d.hologram.encoding == "phase";
+    const bool lens = goal == "focus" || vortex || shaper || (holo && d.hologram.plane == "lens");
+    const QString picture = ui_->pictureCombo->currentData().toString();
     const std::vector<std::pair<QWidget*, bool>> shown = {
         {ui_->deflectionLabel, goal == "grating" && !custom},  {ui_->deflectionSpin, goal == "grating" && !custom},
         {ui_->focalLabel, lens},                               {ui_->focalSpin, lens},
@@ -436,8 +499,20 @@ void DiffractiveWorkspace::showDesign()
         {ui_->shapeSizeLabel, shaper},                         {ui_->shapeSizeSpin, shaper},
         {ui_->shapeWidthLabel, shaper && kind != "top-hat"},   {ui_->shapeWidthSpin, shaper && kind != "top-hat"},
         {ui_->spotCountLabel, shaper && kind == "spots"},      {ui_->spotCountSpin, shaper && kind == "spots"},
-        {ui_->algorithmLabel, shaper},                         {ui_->algorithmCombo, shaper},
-        {ui_->samplesLabel, shaper},                           {ui_->samplesCombo, shaper},
+        {ui_->algorithmLabel, shaper || (holo && phaseOnly)},  {ui_->algorithmCombo, shaper || (holo && phaseOnly)},
+        {ui_->samplesLabel, shaper || holo},                   {ui_->samplesCombo, shaper || holo},
+        {ui_->pictureLabel, holo},                             {ui_->pictureCombo, holo},
+        {ui_->pictureTextLabel, holo && picture == QStringLiteral("text")},
+        {ui_->pictureTextEdit, holo && picture == QStringLiteral("text")},
+        {ui_->pictureFileLabel, holo && picture == QStringLiteral("file")},
+        {ui_->pictureFileRow, holo && picture == QStringLiteral("file")},
+        {ui_->pictureSizeLabel, holo},                         {ui_->pictureSizeRow, holo},
+        {ui_->picturePositionLabel, holo},                     {ui_->picturePositionRow, holo},
+        {ui_->encodingLabel, cgh},                             {ui_->encodingCombo, cgh},
+        {ui_->planeLabel, cgh},                                {ui_->planeCombo, cgh},
+        {ui_->distanceLabel, cgh && d.hologram.plane == "fresnel"},
+        {ui_->distanceSpin, cgh && d.hologram.plane == "fresnel"},
+        {ui_->initialLabel, holo && phaseOnly},                {ui_->initialCombo, holo && phaseOnly},
         {ui_->beamsLabel, goal == "split"},                    {ui_->beamsSpin, goal == "split"},
         {ui_->separationLabel, goal == "split"},               {ui_->separationSpin, goal == "split"},
         {ui_->primitiveLabel, custom},                         {ui_->primitiveCombo, custom},
@@ -445,11 +520,12 @@ void DiffractiveWorkspace::showDesign()
         {ui_->spokesLabel, radial},                            {ui_->spokesSpin, radial},
         {ui_->waistLabel, d.beam == "gaussian"},               {ui_->waistSpin, d.beam == "gaussian"},
         {ui_->materialLabel, d.mode == "transmission"},        {ui_->materialCombo, d.mode == "transmission"},
-        {ui_->levelsLabel, !custom},                           {ui_->levelsCombo, !custom},
+        {ui_->levelsLabel, !custom && phaseOnly},              {ui_->levelsCombo, !custom && phaseOnly},
     };
     for (const auto& [w, on] : shown)
         w->setVisible(on);
     ui_->focalLabel->setText(goal == "focus" ? tr("Focal length") : tr("Lens focal length"));
+    ui_->samplesLabel->setText(holo ? tr("Hologram cells") : tr("Element cells"));
     ui_->shapeSizeLabel->setText(kind == "ring"        ? tr("Ring radius")
                                  : kind == "top-hat"   ? tr("Disc radius")
                                  : kind == "rectangle" ? tr("Width")
@@ -465,6 +541,14 @@ void DiffractiveWorkspace::showDesign()
                                                          "plate shows the vortex as a ring with a dark core.")
                                   : shaper          ? tr("What shape should the light take? It is made in the focal plane of a lens after "
                                                          "the element; the sizes are measured there.")
+                                  : goal == "image" ? tr("What picture should the light draw? A laser through the element draws it in the "
+                                                         "focal plane of a lens (or on a distant wall); its size and place are shares of "
+                                                         "that window, %1 mm wide.")
+                                                          .arg(hologramWindow(d) * 1e3, 0, 'g', 3)
+                                  : cgh             ? tr("What picture, and where? The hologram forms it in a lens's focal plane or at a "
+                                                         "distance without a lens; its size and place are shares of that window, %1 mm "
+                                                         "wide.")
+                                                          .arg(hologramWindow(d) * 1e3, 0, 'g', 3)
                                                     : tr("Choose a structure and its period; LumaForge calculates what it does."));
     showStructure();
     refreshStepList();
@@ -509,6 +593,55 @@ void DiffractiveWorkspace::applyControls()
             d.shape.count = static_cast<std::size_t>(ui_->spotCountSpin->value());
         }
     }
+    if (isHologramGoal(d.goal)) {
+        DiffractiveHologram& h = d.hologram;
+        d.algorithm = ui_->algorithmCombo->currentData().toString().toStdString();
+        d.samples = ui_->samplesCombo->currentData().toInt();
+        const QString picture = ui_->pictureCombo->currentData().toString();
+        const std::string kind = h.picture.value("kind", std::string());
+        if (picture == QStringLiteral("file") && (kind == "text" || kind == "builtin")) {
+            // The image comes with its file (setPictureFile): until then the design keeps its picture.
+            ui_->pictureFileLabel->setVisible(true);
+            ui_->pictureFileRow->setVisible(true);
+            ui_->conditionsError->setText(tr("Choose an image file for the picture."));
+            ui_->conditionsError->setVisible(true);
+            return;
+        }
+        h.width = ui_->pictureWidthSpin->value() / 100.0;
+        h.height = ui_->pictureHeightSpin->value() / 100.0;
+        if (picture == QStringLiteral("text")) {
+            if (kind != "text")
+                h.height = std::min(h.height, h.width / 3.0);  // from a picture to a message: a strip of text
+            const QString text = ui_->pictureTextEdit->text().trimmed();
+            h.picture = {{"kind", "text"}, {"text", text.isEmpty() ? std::string("LUMA") : text.toStdString()}, {"weight", "bold"}};
+        } else if (picture != QStringLiteral("file")) {
+            if (kind == "text")
+                h.height = h.width;  // from a message back to a square picture
+            h.picture = {{"kind", "builtin"}, {"name", picture.toStdString()}};
+        }
+        h.centreX = ui_->pictureXSpin->value() / 100.0;
+        h.centreY = ui_->pictureYSpin->value() / 100.0;
+        const std::string encoding = d.goal == "image" ? std::string("phase") : ui_->encodingCombo->currentData().toString().toStdString();
+        if (encoding == "amplitude" && h.encoding != "amplitude") {
+            // A mask's picture goes into one quadrant, clear of its twin and of the halo on the axis.
+            h.width = std::min(h.width, 0.14);
+            h.height = std::min(h.height, 0.14);
+            h.centreX = h.centreY = 0.24;
+        }
+        h.encoding = encoding;
+        const std::string plane = d.goal == "image" ? std::string("lens") : ui_->planeCombo->currentData().toString().toStdString();
+        const bool toFresnel = plane == "fresnel" && h.plane != "fresnel";
+        h.plane = plane;
+        h.distance = ui_->distanceSpin->value() * 1e-3;
+        h.initial = ui_->initialCombo->currentData().toString().toStdString();
+        if (toFresnel) {
+            // A picture at a distance starts where its cells can form it: the nearest distance,
+            // rounded up to the next 10 cm.
+            const double nearest = hologramNearestDistance(d);
+            if (std::isfinite(nearest) && h.distance < nearest)
+                h.distance = std::min(100.0, std::ceil(nearest * 10.0 + 1e-9) / 10.0);
+        }
+    }
     d.customStructure = d.goal == "custom";
     if (d.customStructure) {
         resonant::optics::DiffractiveStructure s;
@@ -528,7 +661,7 @@ void DiffractiveWorkspace::applyControls()
     }
     // A beam shaper's phase is computed when the design is calculated (step 5), in the background:
     // until then the design keeps its last phase, marked as designed for another problem.
-    auto designed = d.goal == "beam-shape" ? resonant::Result<DiffractiveDesign>(d) : withRecommendedStructure(d);
+    auto designed = d.goal == "beam-shape" || isHologramGoal(d.goal) ? resonant::Result<DiffractiveDesign>(d) : withRecommendedStructure(d);
     if (!designed) {
         ui_->conditionsError->setText(tr("Not applied: %1.").arg(QString::fromStdString(designed.message())));
         ui_->conditionsError->setVisible(true);
@@ -626,6 +759,9 @@ void DiffractiveWorkspace::startCalculation(bool preview)
     if (design.goal == "beam-shape")
         ui_->simulateStatus->setText(preview ? tr("Designing a quick preview of the phase, then propagating it independently...")
                                              : tr("Preview shown; designing the element on all its cells..."));
+    else if (isHologramGoal(design.goal))
+        ui_->simulateStatus->setText(preview ? tr("Computing a quick preview of the hologram, then reconstructing it independently...")
+                                             : tr("Preview shown; computing the hologram on all its cells and its sensitivities..."));
     else
         ui_->simulateStatus->setText(preview ? tr("Calculating a quick preview with the wave optics engine...")
                                              : tr("Preview shown; calculating on the full grid..."));
@@ -935,6 +1071,37 @@ void DiffractiveWorkspace::showStep(int step)
 int DiffractiveWorkspace::currentStep() const
 {
     return ui_->stepStack->currentIndex();
+}
+
+bool DiffractiveWorkspace::setPictureFile(const QString& path)
+{
+    if (!isHologramGoal(design_.goal)) {
+        lastError_ = tr("only a picture or a hologram takes an image");
+        return false;
+    }
+    auto picture = pictureFromImageFile(path.toStdString(), 160, false);
+    if (!picture) {
+        lastError_ = QString::fromStdString(picture.message());
+        return false;
+    }
+    DiffractiveDesign d = design_;
+    d.hologram.picture = picture.value();
+    // The picture's own shape, at the larger of its present sides.
+    const double nx = picture.value().at("nx").get<double>(), ny = picture.value().at("ny").get<double>();
+    const double side = std::max(d.hologram.width, d.hologram.height);
+    d.hologram.width = nx >= ny ? side : side * nx / ny;
+    d.hologram.height = nx >= ny ? side * ny / nx : side;
+    if (const resonant::Status ok = validateDiffractiveDesign(d); !ok) {
+        lastError_ = QString::fromStdString(ok.message());
+        return false;
+    }
+    design_ = d;
+    store();
+    invalidate(tr("The picture changed: calculate it again."));
+    showDesign();
+    ui_->conditionsError->clear();
+    ui_->conditionsError->setVisible(false);
+    return true;
 }
 
 bool DiffractiveWorkspace::setGoal(const QString& id)

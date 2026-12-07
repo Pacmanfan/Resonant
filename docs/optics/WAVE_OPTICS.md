@@ -1,7 +1,8 @@
 # Wave optics in the optical engine
 
 **Status:** current (REQ-CHAT-20261206-022, diffractive structures REQ-CHAT-20261206-023, vortices and
-inverse design REQ-CHAT-20261206-024). **Requirements:** `RES-WOPT-001..009`, `-011` (one condition), `-014`
+inverse design REQ-CHAT-20261206-024, holograms REQ-CHAT-20261206-025). **Requirements:**
+`RES-WOPT-001..010`, `-011` (one condition), `-014`
 ([wave_optics.md](../requirements/wave_optics.md)). **Decision:**
 [ADR-000338](../decisions/ADR-000338-wave-optics-and-optical-engineering-for-lumaforge.md).
 
@@ -20,6 +21,7 @@ competing tracer, material catalogue or source model.
 | `src/core/optics/WaveSources.{h,cpp}` | Plane waves, Gaussian and Laguerre-Gaussian beams, apertures and spectra as wavelengths |
 | `src/core/optics/WaveFieldAnalysis.{h,cpp}` | Measurements on a computed field: phase winding, radial profile, azimuthal (spiral) spectrum, centroid |
 | `src/core/optics/WaveDesign.{h,cpp}` | Inverse design of a phase-only element: the problem, the built-in target shapes, the algorithms, the projection onto levels and the independent validation |
+| `src/core/optics/Hologram.{h,cpp}` | Computer-generated holograms: a picture as a target, the phase, complex and amplitude encodings, the algorithms' list, the independent reconstruction under other conditions and the sensitivities |
 | `src/core/optics/GratingOptics.{h,cpp}` | Linear and crossed gratings: directions and scalar efficiencies |
 | `src/core/optics/ZonePlate.{h,cpp}` | Fresnel zone plates: zones, foci and transmitted field |
 | `src/core/optics/DiffractiveStructure.{h,cpp}` | Diffractive structures: fourteen parameterized primitives and their composition, sampled as a thin element's transmission, quantized, converted to relief heights |
@@ -155,8 +157,10 @@ the finest and coarsest local period over an area, `structureValidity` the thin-
 at that period. `quantizePhase` rounds a phase to L levels; `quantizationEfficiency(L)` is
 sinc²(1/L). `structureHeights` turns the design phase into heights by the phase-to-depth
 conversion of the gratings above, in transmission or reflection. Every primitive round-trips
-through JSON (`toJson`, `structureFromJson`). A computer-generated hologram arrives as a phase
-map with the holography phase (REQ-CHAT-20261206-025).
+through JSON (`toJson`, `structureFromJson`). A computer-generated hologram is a `phase-map`; a
+complex or an amplitude hologram adds the cells' transmission amplitude (`amplitudeMap`, in
+[0, 1]; JSON `phaseMap.amplitude`). Such a structure is a modulator or a mask: `structureHeights`
+refuses it as a relief.
 
 A **spiral phase plate** of charge l is the `radial-grating` primitive with l spokes, a `blazed`
 profile and a 2π phase depth: φ = lθ mod 2π. A negative count of spokes turns the other way. On
@@ -199,7 +203,13 @@ algorithm is replaceable. The result is judged by an independent forward propaga
 - `fourier-lens`: the element just before a thin lens of focal length f. The output is the
   lens's back focal plane, on a grid of pitch λf/(N dx).
 - `fresnel`: the element alone, with the output at distance z, on a grid of pitch λz/(N dx).
-  It needs z ≥ N dx²/λ (the single transform's sampling).
+  It needs z ≥ N dx²/λ (the single transform's sampling). The cells must also carry the
+  light's local spatial frequencies. At the element's point ξ, the light bound for the output
+  point x has the frequency (x − ξ)/(λz): the Fresnel chirp and the target together. Cells of
+  pitch dx hold only ±1/(2 dx). So, per axis, z ≥ 2 dx ξ / (λ (1 − 2x/W)), where ξ and x are
+  the half-widths about the axis that hold all but 10⁻³ of the incident and of the target power,
+  and W = λz/dx is the output window. Nearer, the fast model would wrap light the element
+  cannot send (the design aliases), and the problem is refused.
 
 **The problem** (`WaveDesignProblem`):
 - the incident field on N × N cells (N even, 16..1024);
@@ -234,8 +244,9 @@ of the element sampled one sample per cell.
 
 **The independent validation** (`validatePhase`, `validateTransmitted`). Every reported metric
 comes from this validation, never from the optimizer's estimate:
-- Each cell becomes a flat pixel of U × U samples, U odd. With U = 0, the validation takes 3, 5
-  or 7: the coarsest whose field passes the engine's sampling check.
+- Each cell becomes a flat pixel of U × U samples, U odd. With U = 0, the validation takes 3, 5,
+  7 or 9: the coarsest whose field passes the engine's sampling check. Light near the cells' own
+  Nyquist frequency leaves a sidelobe of about sinc²(U/2) at the grid's; 9 is tried last.
 - The incident field is interpolated onto the samples.
 - The window is padded P times (P odd), so that P × P computed cells make one target cell.
 - The light is propagated by the engine's own lens transform or Fresnel single transform, with
@@ -262,6 +273,78 @@ can carry steps the grid cannot follow. `lensFourierTransform` takes the same fl
 
 A design is deterministic: the same problem and settings give the same phase, whatever the
 thread pool.
+
+## Holograms
+
+`Hologram` (RES-WOPT-010, REQ-CHAT-20261206-025) designs a thin element whose transmission, lit
+by a known field, forms a picture in a reconstruction plane. It is the inverse-design problem
+above with a picture as its target, in the same two geometries: a lens's focal plane (a Fourier
+hologram, the far field at angles x/f) or a plane at distance z without a lens (a Fresnel
+hologram).
+
+**The picture.** `HologramPicture` holds grey levels (row 0 at the bottom). `hologramTarget`
+places it on a rectangle of the output grid. Each target cell is the mean of the picture over
+the cell (4 × 4 points, bilinear between the picture's pixel centres). A rectangle that leaves
+the window, or a dark picture, is refused. The caller draws or reads the picture: LumaForge's
+`HologramPictures` draws its built-in pictures and reads text, image files, SVG and shapes through
+the shared target pipeline (`optics/TargetDistribution`).
+
+**The encodings.**
+
+| Encoding | Element | How it is computed | Light in the picture |
+|---|---|---|---|
+| `phase` | a relief: \|t\| = 1, all the light passes | an algorithm of `WaveDesign` (Gerchberg-Saxton, the adjoint gradient, or both in turn) | most of it (0.8–0.9 for the pictures tested) |
+| `complex` | a modulator of amplitude and phase | `direct`: the field √T e^{iψ} (ψ seeded random) transformed back to the element once, divided by the incident light and scaled so that 99 % of the incident power meets \|t\| ≤ 1 (the rest clipped) | about a fifth; the rest is absorbed |
+| `amplitude` | a grey mask, 0 ≤ t ≤ 1 | `direct`: t = ½ (1 + Re H′/max\|H′\|) of the complex hologram H′ | at most a sixteenth; the picture's twin is mirrored through the axis, and the undiffracted light is focused on the axis |
+
+An amplitude hologram's picture must clear its twin and the halo about the axis, which is as
+wide as twice the picture. Its bounding box must lie in one quadrant, at least its own width
+and height from the axes; otherwise it is refused, with that placement named. A phase
+hologram starts by default from a smooth quadratic phase that spreads the light over the
+picture. The iterations then keep the phase smooth: there is less speckle, there are no phase
+vortices, and the pixels pass the engine's sampling check. A random start (the classic
+diffuse hologram) is a choice.
+
+`hologramAlgorithms()` lists the algorithms with the encodings each makes:
+
+| Algorithm | State |
+|---|---|
+| `gerchberg-saxton`, `adjoint-gradient`, `auto` | available (phase) |
+| `direct` | available (complex, amplitude) |
+| `hybrid-input-output` | listed; arrives with a later increment of the holography subsystem |
+| `multi-plane` | listed; arrives with the multi-condition design (REQ-CHAT-20261206-026) |
+
+The interface (`designHologram`) stays the same for each.
+
+**The reconstruction.** Every hologram is propagated independently
+(`reconstructHologram`). Each cell is a flat pixel of U × U samples, with U = 3, 5, 7 or 9: the
+coarsest the engine's checks accept. The window is padded, and the light is propagated by the
+engine's lens or Fresnel transform and gathered into the target's cells by position. The
+reconstruction is computed from the element, never copied from the picture.
+
+For an absorbing element:
+- the incident power is that of the light on the same pixels;
+- the ledger adds what the element absorbed: incident = absorbed + window + beyond + unaccounted.
+
+The efficiency is the signal over the incident power.
+
+`HologramCondition` reconstructs the same element under another condition:
+- **another wavelength**: the element's phase is scaled by its relief's optical path
+  (`phaseScale`; λ_d/λ without dispersion). The picture scales by λ/λ_d in a lens's focal plane;
+- **another observation distance**;
+- **a relief deeper or shallower than designed** (`depthScale`, a fabrication error);
+- **the light tilted by θ**: the picture moves by f sin θ.
+
+`hologramSensitivity` sweeps one of these parameters and returns the efficiency, the correlation
+and the RMS error at each value.
+
+**Limits.**
+- One wavelength and one plane per design.
+- A Fresnel hologram is designed no nearer than the geometry's bound above: N dx²/λ for a
+  picture on the axis, and N dx²/λ / (1 − 2s) for a picture reaching s of the window from the
+  axis with the element filled. On a fine grid it may fail the paraxial check at any distance:
+  256 cells over 6 mm fail it. LumaForge then names the lens plane.
+- The reconstruction is scalar and thin-element, like the rest of the wave optics.
 
 ## Microstructure geometry and feasibility
 
@@ -325,6 +408,13 @@ Each method is tested against an independent analytical result (`tests/core`):
 | Each algorithm and `auto`, independently propagated | RMS error below half the initial phase's, correlation > 0.99, efficiency > 0.75 | — |
 | Every built-in shape | correlation > 0.95, efficiency > 0.6; incident = window + beyond, unaccounted < 10⁻⁹ | 10⁻⁹ |
 | Four phase levels; the Fresnel geometry; the same problem twice | levels exact, cost stated; correlation > 0.95 by the Fresnel transform; identical phases | 10⁻⁹; —; exact |
+| Holograms (`test_wave_holograms.cpp`): the picture on the grid | the cell means of a known picture; refusals | 10⁻¹² |
+| Gerchberg-Saxton from a random phase, a word | correlation > 0.9, efficiency > 0.8 by the independent propagation | — |
+| The reconstruction is the element's | recomputed identically; a flat element and another problem's element make no picture (correlation < 0.3) | 10⁻¹² |
+| Each encoding's ledger | absorbed + window + beyond = incident; the amplitude hologram's twin as bright as the picture; efficiency below 1/16 | 10⁻⁹; 10 %; — |
+| Sensitivities | the picture scaled by λ/λ_d; the axis light \|⟨e^{isφ}⟩\|² at a phase scale s; the shift f sin θ; the efficiency highest at the design depth | 2 %; 15 %; 2 %; — |
+| A Fresnel hologram at 1 m; too near; off the axis | correlation > 0.8, 0.1 higher than at the distances around it; refused; refused nearer than N dx²/λ/(1 − 2s), reconstructed beyond | — |
+| The same hologram twice | identical | exact |
 
 The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STUDIO.md`).
 
@@ -340,7 +430,8 @@ The Demo Studio's demonstrations add end-to-end checks (`docs/lumaforge/DEMO_STU
 - **Sampling**: hard-edged structures are not band-limited; the checks state how much power the
   grid cannot carry, and the result is refused or marked when it is too much.
 - **Memory**: a grid holds at most 2²⁴ samples by default (256 MB a buffer).
-- **Inverse design** covers one condition (one wavelength, one incidence) and one output plane.
-  Designs for several conditions at once arrive with REQ-CHAT-20261206-026, and holograms with
-  REQ-CHAT-20261206-025. The fast model has one sample a cell and no padding. The independent
+- **Inverse design** and **holograms** cover one condition (one wavelength, one incidence) and
+  one output plane. Designs for several conditions at once arrive with REQ-CHAT-20261206-026.
+  Hybrid input-output phase retrieval is listed and not implemented. The fast model has one
+  sample a cell and no padding. The independent
   validation, with its pixels and padding, is the one reported.

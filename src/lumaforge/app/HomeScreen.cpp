@@ -40,8 +40,9 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
                                    .arg(QString::fromLatin1(kLumaForgeName), QString::fromLatin1(kLumaForgeVersion),
                                         QString::fromLatin1(resonant::kApplicationVersion)));
 
-    ui_->hologramButton->setToolTip(tr("Computer-generated holograms (an image formed by the light) arrive with phase 4 of the diffractive "
-                                       "designer (REQ-CHAT-20261206-025)."));
+    ui_->hologramButton->setToolTip(tr("A computer-generated hologram: an element whose light draws a picture, a portrait or a message in "
+                                       "a lens's focal plane or at a distance, designed by Gerchberg-Saxton and checked by an independent "
+                                       "propagation."));
     ui_->hybridButton->setToolTip(tr("Refractive and diffractive surfaces designed together arrive with phase 5 (REQ-CHAT-20261206-026)."));
     setLumaRole(ui_->moreLabel, "section");
     ui_->openExampleButton->setToolTip(tr("Explore finished designs and learn from them"));
@@ -51,6 +52,7 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     ui_->playgroundButton->setToolTip(tr("Gratings and zone plates under any light, computed by the optical engine as you change them."));
     connect(ui_->newDesignButton, &QToolButton::clicked, this, &HomeScreen::newDesignRequested);
     connect(ui_->diffractiveButton, &QToolButton::clicked, this, &HomeScreen::diffractiveRequested);
+    connect(ui_->hologramButton, &QToolButton::clicked, this, &HomeScreen::hologramRequested);
     connect(ui_->experimentButton, &QToolButton::clicked, this, &HomeScreen::experimentRequested);
     connect(ui_->playgroundButton, &QToolButton::clicked, this, &HomeScreen::playgroundRequested);
     connect(ui_->openExampleButton, &QToolButton::clicked, this, &HomeScreen::examplesRequested);
