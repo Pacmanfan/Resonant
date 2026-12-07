@@ -1,0 +1,153 @@
+{
+  "request_id": "REQ-CHAT-20261206-006",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T11:52:15-05:00",
+  "created_utc": "2026-12-06T16:52:15+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# SCULPTING LIGHT PART VIII \u2014 API AND AUTOMATION OF THE OPTICAL ENGINE\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Initiative: Sculpting Light \u2014 Computational Optics & Caustic Engineering\n\n# PART VIII \u2014 API AND AUTOMATION\n\n## 17. Protobuf integration\n\nExpose the optical engine through the existing protobuf service architecture.\n\nSupport appropriate operations for:\n\n- Creating optical scenes.\n- Configuring sources.\n- Configuring materials.\n- Creating optical surfaces.\n- Defining target distributions.\n- Running forward simulations.\n- Running inverse optimization.\n- Retrieving solver progress.\n- Retrieving optical results.\n- Retrieving irradiance maps.\n- Retrieving calculated geometry.\n- Running sensitivity analysis.\n- Running comparative analysis.\n- Exporting simulation data.\n\nAll eight demonstration configurations should be accessible through the same application-level service architecture.\n\nGUI operations should use the same underlying services.\n\nEnsure all major operations can be automated through the existing RESONANT automation architecture.\n\nDo not create separate demonstration-only computation pathways.",
+  "file": "requests/inbox/2026-12-06-sculpting-light-part-viii-api--req-chat-20261206-006.md",
+  "attachments": [],
+  "context": "Part of the Sculpting Light prompt the owner pasted on 2026-12-06 at about 16:49 UTC (\"add this prompt and execute\"); the whole prompt is the umbrella request REQ-CHAT-20261206-001, which records the audit, the architecture and the plan. Processed in the prompt's PART XII order. The prompt's demonstrations A-H are new optics demonstrations, not the existing Demo Studio demonstrations A-H.",
+  "text_sha256": "201e191574e8049efdad414784e0082b610ee83e1084615c13dc8f5562707864",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Creating, Expose, Support, create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the optical engine through the existing protobuf service architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate operations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating optical scenes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating optical surfaces."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Running inverse optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "GUI operations should use the same underlying services."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create separate demonstration-only computation pathways."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000295"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T01:01:12.389049+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000295",
+        "at": "2026-12-07T01:01:04.650551+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0a8d34ca6d4ab79c9df89bff1126dc14a4f74e703c3e084d8089683d6c092748",
+        "test_runs": [
+          "20261206T194124-3330732"
+        ]
+      }
+    ]
+  }
+}
