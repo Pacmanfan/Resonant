@@ -29,6 +29,9 @@ Result<ColorImage> decodeImage(const std::vector<std::uint8_t>& bytes, bool line
 Status writeGrayPng(const std::string& path, const Raster& values, double white);
 // A colour picture (linear light, y up) scaled so that `white` is 1 in each channel, sRGB encoded.
 Status writeColorPng(const std::string& path, const ColorImage& image, double white = 1.0);
+// A heat map (viridis, perceptually uniform: dark blue at 0, yellow at `top`) of values (y up)
+// (REQ-CHAT-20261206-005: irradiance and energy density on one scale).
+Status writeHeatmapPng(const std::string& path, const Raster& values, double top);
 // A diverging picture (blue negative, white zero, red positive) of values in [-range, range].
 Status writeDivergingPng(const std::string& path, const Raster& values, double range);
 

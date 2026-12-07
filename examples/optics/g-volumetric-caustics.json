@@ -1,0 +1,219 @@
+{
+ "format": "resonant.spatial-design",
+ "version": 1,
+ "id": "sculpting-light-g-volumetric-caustics",
+ "name": "Sculpting Light G: light concentrated in three dimensions",
+ "description": "One PMMA plate in a collimated beam sends its light to places in space: three focal points at 300, 450 and 600 mm, a focal line along the axis from 350 to 550 mm, five points on a helix, and two planes at different depths with their own distributions. The aperture is shared in tiles; the result is evaluated in three dimensions (probes, the volume's energy density, the planes' irradiance). These are concentrations of rays, not a three-dimensional image (RES-COPT-003, RES-COPT-027).",
+ "kind": "refractive",
+ "ambient": "air",
+ "source": {
+  "id": "beam",
+  "name": "Collimated beam, 550 nm",
+  "kind": "directional",
+  "power": 1.0,
+  "spectrum": {
+   "kind": "monochromatic",
+   "wavelength": 5.5e-07
+  },
+  "direction": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ]
+ },
+ "element": {
+  "type": "plate",
+  "id": "lens",
+  "name": "PMMA plate, 100 x 100 x 5 mm",
+  "medium": "pmma",
+  "center": [
+   0,
+   0,
+   0
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.1,
+  "height": 0.1,
+  "thickness": 0.005
+ },
+ "parts": [
+  {
+   "kind": "point",
+   "id": "near",
+   "position": [
+    -0.03,
+    0.03,
+    0.3
+   ]
+  },
+  {
+   "kind": "point",
+   "id": "middle",
+   "position": [
+    0.0,
+    0.03,
+    0.45
+   ]
+  },
+  {
+   "kind": "point",
+   "id": "far",
+   "position": [
+    0.03,
+    0.03,
+    0.6
+   ]
+  },
+  {
+   "kind": "line",
+   "id": "focal-line",
+   "from": [
+    0.03,
+    0.0,
+    0.35
+   ],
+   "to": [
+    0.03,
+    0.0,
+    0.55
+   ],
+   "weight": 1.5
+  },
+  {
+   "kind": "curve",
+   "id": "helix",
+   "curve": "helix",
+   "center": [
+    -0.02,
+    0.0,
+    0.45
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "radius": 0.01,
+   "turns": 1,
+   "pitch": 0.12,
+   "count": 5,
+   "weight": 2
+  },
+  {
+   "kind": "plane",
+   "id": "near-plane",
+   "weight": 2.5,
+   "target": {
+    "name": "Detector plane, 40 x 40 mm at 350 mm",
+    "surface": {
+     "shape": "plane",
+     "center": [
+      -0.03,
+      -0.045,
+      0.35
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "width": 0.04,
+     "height": 0.04
+    }
+   },
+   "distribution": {
+    "kind": "shapes",
+    "shapes": [
+     {
+      "type": "ring",
+      "center": [
+       0,
+       0
+      ],
+      "radius": 0.012,
+      "width": 0.004
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plane",
+   "id": "far-plane",
+   "weight": 2.5,
+   "target": {
+    "name": "Detector plane, 40 x 40 mm at 600 mm",
+    "surface": {
+     "shape": "plane",
+     "center": [
+      0.03,
+      -0.045,
+      0.6
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "width": 0.04,
+     "height": 0.04
+    }
+   },
+   "distribution": {
+    "kind": "shapes",
+    "shapes": [
+     {
+      "type": "rectangle",
+      "center": [
+       0,
+       0
+      ],
+      "size": [
+       0.028,
+       0.006
+      ]
+     },
+     {
+      "type": "rectangle",
+      "center": [
+       0,
+       0
+      ],
+      "size": [
+       0.006,
+       0.028
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "probeRadius": 0.002,
+ "settings": {
+  "fidelity": "standard",
+  "corrections": 1
+ }
+}

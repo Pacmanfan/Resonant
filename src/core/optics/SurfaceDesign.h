@@ -76,6 +76,11 @@ struct SurfaceResult {
 Result<SurfaceResult> constructSurface(const TransportMap& map, const AxisAlignment& alignment, const SurfaceGeometry& g,
                                        const SurfaceSettings& s, const HeightField* initial = nullptr);
 
+// The same construction from a point for every node (j * nodesX + i, in the base plane's frame from
+// -width/2, -height/2), anywhere in space: a node's ray is sent to its own point, which need not lie
+// on a target plane (RES-COPT-027: focal points at several depths, focal lines).
+Result<SurfaceResult> constructSurfaceToPoints(const std::vector<Vec3>& targets, const SurfaceGeometry& g, const SurfaceSettings& s,
+                                               const HeightField* initial = nullptr);
 // Snell's law, vector form: the direction refracted from n1 into n2 at a surface whose normal faces
 // the incoming side, or nothing (total internal reflection).
 std::optional<Vec3> refractDirection(const Vec3& d, const Vec3& normalTowardsIncoming, double n1, double n2);

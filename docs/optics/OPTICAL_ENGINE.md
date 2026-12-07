@@ -138,6 +138,31 @@ on the surface (W/m²). Each cell carries the sum of squared ray powers, so its 
 standard error is √(Σw²)/Σw. The summary gives the error of the brightest tenth of the
 cells. Wavelength bands keep a spectral split of the same power.
 
+**Volumes** (`optics/Fluence`, REQ-CHAT-20261206-005, RES-COPT-026) are axis-aligned boxes
+of voxels. Every ray segment that crosses one adds its power times its length in each
+voxel it passes (the track-length estimator), walked voxel by voxel (Amanatides and Woo).
+In an absorbing medium the power decays along the segment, and the integral
+P₀(e^(−αs₀) − e^(−αs₁))/α is added. Each voxel gives:
+- the fluence rate Φ = Σ P·L / V (W/m²): the power crossing a small sphere there, per area
+  of its cross-section;
+- the energy density u = Σ P·L·n / (c·V) (J/m³): light travels at c/n, so a watt
+  crossing a medium of index n holds n times more energy per length;
+- its relative error, √(Σ(P·L)²)/Σ P·L.
+
+These are the light present in the volume, time-averaged, for incoherent light. They are
+not the irradiance on a surface, which counts the power crossing a unit area of that
+surface. A collimated beam's fluence rate equals its irradiance on a plane across it; in
+general they differ. Slices along x, y and z and maximum projections are views of the
+voxels. A volume is not a three-dimensional image: a concentration of rays in it is
+reported as such (RES-COPT-003).
+
+**Probes** are points with a radius. A probe receives the power of every ray branch that
+passes within its radius, once per branch, at the branch's closest approach. Probes
+measure focal spots precisely where voxels are coarse.
+
+Volumes and probes are deterministic like the rest of the trace: each block keeps its
+own sums.
+
 **Every result states** (`TraceResult::summary`):
 - the model statement;
 - the fidelity, the ray count and the seed;
@@ -145,6 +170,8 @@ cells. Wavelength bands keep a spectral split of the same power.
 - each source's model;
 - each medium's index at the mean wavelength, with its source;
 - each target's irradiance summary and its uncertainty;
+- each volume's summary (its peak, total energy and the quantities' meaning) and each
+  probe's power;
 - the ledger.
 
 `OpticsTraceJob` runs a trace on the job manager, cancellable and with progress.
@@ -175,6 +202,8 @@ No preset changes the physics. A scene may set its own ray count and grid instea
                "position": [0, 0, -0.1], "direction": [0, 0, 1], "aperture": {"shape": "rectangle", "width": 0.1}}],
   "targets": [{"id": "screen", "surface": {"shape": "plane", "center": [0, 0, 0.5], "normal": [0, 0, -1],
                "width": 0.3, "height": 0.3}, "nx": 128, "ny": 128}],
+  "volumes": [{"id": "focus", "center": [0, 0, 0.45], "size": [0.05, 0.05, 0.1], "cells": [50, 50, 100]}],
+  "probes": [{"id": "spot", "position": [0, 0, 0.45], "radius": 0.002}],
   "settings": {"fidelity": "standard", "seed": 1, "maxDepth": 32, "minRelativePower": 1e-4}
 }
 ```
@@ -187,6 +216,7 @@ No preset changes the physics. A scene may set its own ray count and grid instea
 | `OpticsMaterials.*` | the d-line indices of N-BK7 (1.5168), fused silica (1.4585), water (1.3330), BOROFLOAT 33, sapphire, PMMA, polycarbonate and air; α = 4πk/λ; a library material through `fromMaterial` |
 | `OpticsSurfaces.*` | sphere and height-field hits against a brute-force march; slopes against finite differences; the hierarchy against every triangle; JSON round trips |
 | `OpticsSources.*` | each kind's moments: aperture variance, the Gaussian radius, the solar disc, ⟨cos⟩ = (m+1)/(m+2), the laser's divergence; spectra sampled by power |
+| `OpticsSpatialVolume.*` | a collimated beam's fluence rate P/A and energy density P/(A c) in every voxel, n times the energy in a medium of index n; a biconvex lens's energy-density peak at f = R/(2(n − 1)); probes against P π r²/A, the same rays at two probes on one line, nothing outside the beam, any number of threads |
 | `OpticsTracer.*` | a uniform beam's irradiance; a point source's cos³θ/h² law and solid angle; a slab's T = 2n/(n²+1); Beer-Lambert in the ledger; total internal reflection; a plano-convex lens's back focal length; bit-identical results at 1 and 8 threads; refused scenes; the stated model; the job |
 
 ## Limitations

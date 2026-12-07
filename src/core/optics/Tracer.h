@@ -47,6 +47,8 @@ struct TraceResult {
     std::vector<IrradianceMap> maps;  // one per target, in the scene's order
     EnergyLedger ledger;
     std::vector<PathSegment> paths;
+    std::vector<FluenceGrid> volumes;  // one per volume, in the scene's order (RES-COPT-026)
+    std::vector<ProbeResult> probes;   // one per probe, in the scene's order
     std::uint64_t rays = 0, events = 0, branches = 0;
     int deepest = 0;
     int threads = 1, blocks = 1;
@@ -57,6 +59,8 @@ struct TraceResult {
     double meanWavelength = 0;
 
     const IrradianceMap* map(const std::string& target) const;
+    const FluenceGrid* volume(const std::string& id) const;
+    const ProbeResult* probe(const std::string& id) const;
     // Fidelity, seed, rays, uncertainty, ledger and the model's assumptions (RES-COPT-006).
     nlohmann::json summary(const CompiledScene& scene) const;
 };

@@ -267,6 +267,38 @@ Result<TargetDistribution> makeTargetDistribution(const json& spec, int nx, int 
     using R = Result<TargetDistribution>;
     if (!spec.is_object())
         return R::failure("a target distribution is a JSON object");
+    if (spec.value("kind", std::string()) == "grid") {
+        // A grid of focal spots (RES-COPT-025): rows x columns points, made as a points target.
+        const int rows = spec.value("rows", 3), columns = spec.value("columns", 3);
+        if (rows < 1 || columns < 1 || rows * columns > 4096)
+            return R::failure("a grid has 1 to 4096 points (rows x columns)");
+        auto gc = vec2(spec, "center", V2(0, 0));
+        auto gp = vec2(spec, "pitch", V2(width / (columns + 1), height / (rows + 1)));
+        if (!gc || !gp || !(gp.value().x() > 0 && gp.value().y() > 0))
+            return R::failure("a grid's center is [x, y] and its pitch [px, py], positive");
+        json points = json::array();
+        for (int r = 0; r < rows; ++r)
+            for (int c = 0; c < columns; ++c) {
+                json p = {{"position", json::array({gc.value().x() + (c - 0.5 * (columns - 1)) * gp.value().x(),
+                                                    gc.value().y() + (r - 0.5 * (rows - 1)) * gp.value().y()})},
+                          {"power", spec.value("power", 1.0)}};
+                if (spec.contains("radius"))
+                    p["radius"] = spec.at("radius");
+                points.push_back(p);
+            }
+        json asPoints = spec;
+        asPoints["kind"] = "points";
+        asPoints["points"] = points;
+        for (const char* k : {"rows", "columns", "pitch", "center", "radius", "power"})
+            asPoints.erase(k);
+        auto out = makeTargetDistribution(asPoints, nx, ny, width, height, base);
+        if (!out)
+            return out;
+        TargetDistribution d = out.take();
+        d.description = "grid of " + std::to_string(rows) + " x " + std::to_string(columns) + " points";
+        d.spec = spec;
+        return d;
+    }
     if (nx < 2 || ny < 2 || nx > 4096 || ny > 4096 || !(width > 0 && height > 0))
         return R::failure("a target distribution needs 2 to 4096 cells per side over a positive rectangle");
     const Frame f{nx, ny, width, height};
@@ -386,7 +418,7 @@ Result<TargetDistribution> makeTargetDistribution(const json& spec, int nx, int 
         }
         description = "values " + std::to_string(vx) + " x " + std::to_string(vy);
     } else {
-        return R::failure("unknown target kind '" + kind + "' (text, image, svg, shapes, points, values)");
+        return R::failure("unknown target kind '" + kind + "' (text, image, svg, shapes, points, grid, values)");
     }
 
     const double gamma = processing.value("gamma", 1.0);
@@ -421,6 +453,14 @@ Result<TargetDistribution> makeTargetDistribution(const json& spec, int nx, int 
     for (std::size_t k = 0; k < r.v.size(); ++k) {
         out.values[k] /= peak;
         out.mask[k] = out.values[k] >= 0.5 ? 1 : 0;
+    }
+    if (spec.contains("mask")) {
+        // A spatial mask given by shapes (RES-COPT-025): the cells meant to be lit, whatever their level.
+        Raster m(nx, ny, 0.0);
+        if (Status st = drawShapes(m, f, spec.at("mask").value("shapes", json())); !st)
+            return R::failure("the target's mask: " + st.message());
+        for (std::size_t k = 0; k < m.v.size(); ++k)
+            out.mask[k] = m.v[k] > 0 ? 1 : 0;
     }
     const double floor = processing.value("floor", 0.0), background = processing.value("background", 0.0);
     if (floor < 0 || floor > 1 || background < 0)

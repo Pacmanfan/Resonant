@@ -122,7 +122,13 @@ A distribution is a JSON object (RES-COPT-016). Common keys:
 | `svg` | `path` or inline `svg` | paths (all commands, arcs converted by SVG F.6), rect, circle, ellipse, polygon, polyline, line, groups, `transform`, `style`, fill rules, strokes, opacities; text, gradients, clips, images and `<use>` are skipped and counted |
 | `shapes` | `shapes`: a list painted in order (a later shape covers an earlier one) | `rectangle` (center, size, rotation), `disc`, `ring`, `polygon`, `line` (width), `gaussian` (sigma), `linear-gradient` and `radial-gradient` (over the whole target), `checker`; each has a `value` |
 | `points` | `points`: position, `power`, `radius` | Gaussian spots, relative powers |
+| `grid` | `rows`, `columns`, `center`, `pitch`, `radius`, `power` | a grid of equal Gaussian spots (phase 4) |
 | `values` | `nx`, `ny`, `values` | a grid, resampled to the target's |
+
+`mask: {"shapes": [...]}` gives the lit cells explicitly, whatever their level (phase 4):
+without it, a region meant to receive less than half the peak would count as dark. Focal
+points, grids, illumination patterns, the spot metrics, light in three dimensions and beam
+shaping are in `docs/optics/SPATIAL_AND_BEAM_SHAPING.md`.
 
 A specification that names an unknown kind or weight, cannot read its file or font,
 gives an empty or dark target, or a negative value, is refused with the reason.
@@ -261,7 +267,9 @@ The report states these:
   wavelength. The sun's extent and a broad spectrum blur the image; the forward trace
   shows by how much.
 - A continuous surface cannot keep a dark cell completely dark between bright ones. The
-  contrast reached is measured, not assumed.
+  contrast reached is measured, not assumed. For a target that is not convex (a ring,
+  separated spots) the transport itself is discontinuous, and the surface approximates
+  it (`docs/optics/SPATIAL_AND_BEAM_SHAPING.md`).
 - The normals are integrated in the least-squares sense. The surface's slope residual is
   reported, and the forward trace measures what the integrated surface does.
 - A slope limit acts on the wanted normals. The integrated surface can exceed it

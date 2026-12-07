@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000293",
+ "runs": [
+  {
+   "at": "2026-12-07T00:26:12.066676+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000293",
+   "request": "2026-12-06-sculpting-light-phase-4-spatia-req-chat-20261206-005.md",
+   "request_id": "REQ-CHAT-20261206-005",
+   "request_fingerprint": "4642a12a75da590845a3f29d7cc9d9c67450bbc8c3953f954fd4d78b00dab232",
+   "request_code_paths": [
+    "examples/optics/f-focal-patterns.json",
+    "examples/optics/g-volumetric-caustics.json",
+    "examples/optics/h-beam-shaping.json",
+    "src/core/optics/CausticDesign.cpp",
+    "src/core/optics/CausticDesign.h",
+    "src/core/optics/Fluence.cpp",
+    "src/core/optics/Fluence.h",
+    "src/core/optics/ImageFile.cpp",
+    "src/core/optics/ImageFile.h",
+    "src/core/optics/OpticalAnalysis.cpp",
+    "src/core/optics/OpticalAnalysis.h",
+    "src/core/optics/OpticalScene.cpp",
+    "src/core/optics/OpticalScene.h",
+    "src/core/optics/SpatialDesign.cpp",
+    "src/core/optics/SpatialDesign.h",
+    "src/core/optics/SurfaceDesign.cpp",
+    "src/core/optics/SurfaceDesign.h",
+    "src/core/optics/TargetDistribution.cpp",
+    "src/core/optics/TargetDistribution.h",
+    "src/core/optics/Tracer.cpp",
+    "src/core/optics/Tracer.h",
+    "tests/core/test_optics_beam.cpp",
+    "tests/core/test_optics_spatial.cpp"
+   ],
+   "test_runs": [
+    "20261206T191150-3105595"
+   ],
+   "evidence": [
+    "VER-000298"
+   ],
+   "head": "c65d77a31c0877f5a80f394941f0fb3c902300ef",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "49 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

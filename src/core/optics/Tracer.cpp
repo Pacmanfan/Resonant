@@ -25,6 +25,10 @@ struct Block {
     std::vector<double> onTarget, inMedium, atSurface;
     std::vector<InterfaceFlow> flows;
     std::vector<PathSegment> paths;
+    std::vector<FluenceGrid> volumes;
+    std::vector<double> probePower;
+    std::vector<std::uint64_t> probeBranches;
+    std::vector<char> probeSeen;  // per branch, while it is followed
     std::uint64_t events = 0, branches = 0;
     int deepest = 0;
     bool cancelled = false;
@@ -32,6 +36,12 @@ struct Block {
     void reset(const CompiledScene& scene, const std::vector<IrradianceMap>& shapes)
     {
         maps = shapes;
+        volumes.resize(scene.volumes.size());
+        for (std::size_t k = 0; k < scene.volumes.size(); ++k)
+            volumes[k].reset(scene.volumes[k]);
+        probePower.assign(scene.probes.size(), 0.0);
+        probeBranches.assign(scene.probes.size(), 0);
+        probeSeen.assign(scene.probes.size(), 0);
         for (IrradianceMap& m : maps)
             m.reset(m.nx, m.ny);
         incident = escapedForward = escapedBackward = truncated = lost = 0;
@@ -69,6 +79,12 @@ struct Block {
             flows[k].totalInternalReflections += o.flows[k].totalInternalReflections;
         }
         paths.insert(paths.end(), o.paths.begin(), o.paths.end());
+        for (std::size_t k = 0; k < volumes.size(); ++k)
+            volumes[k].add(o.volumes[k]);
+        for (std::size_t k = 0; k < probePower.size(); ++k) {
+            probePower[k] += o.probePower[k];
+            probeBranches[k] += o.probeBranches[k];
+        }
         events += o.events;
         branches += o.branches;
         deepest = std::max(deepest, o.deepest);
@@ -125,6 +141,29 @@ struct Tracing {
             acc.paths.push_back({r.origin, to, r.power, r.wavelength, r.index, r.depth, end});
     }
 
+    // The ray's segment over `length` (infinite: escaping) through the volumes and past the probes,
+    // with its power at the segment's start (RES-COPT-026).
+    void volumeSegment(Block& acc, const Ray& r, double length) const
+    {
+        if (scene.volumes.empty() && scene.probes.empty())
+            return;
+        const OpticalMedium& m = scene.media[std::size_t(r.medium)];
+        const double alpha = m.absorptionCoefficient(r.wavelength);
+        const double n = m.index(r.wavelength).real();
+        for (FluenceGrid& g : acc.volumes)
+            accumulateSegment(g, r.origin, r.direction, length, r.power, n, alpha);
+        for (std::size_t p = 0; p < scene.probes.size(); ++p) {
+            if (acc.probeSeen[p])
+                continue;
+            const double s = probeApproach(scene.probes[p], r.origin, r.direction, length);
+            if (s < 0)
+                continue;
+            acc.probeSeen[p] = 1;
+            acc.probePower[p] += alpha > 0 ? r.power * std::exp(-alpha * s) : r.power;
+            ++acc.probeBranches[p];
+        }
+    }
+
     // Attenuates the ray over a length in its medium; the absorbed power goes to the ledger.
     void absorb(Block& acc, Ray& r, double length) const
     {
@@ -162,6 +201,7 @@ struct Tracing {
 
     void follow(Block& acc, Ray& r, std::vector<Ray>& stack) const
     {
+        std::fill(acc.probeSeen.begin(), acc.probeSeen.end(), 0);
         for (int guard = 0; guard < 4 * maxDepth + 16; ++guard) {
             double tBest = kInf;
             int boundary = -1, target = -1;
@@ -179,6 +219,7 @@ struct Tracing {
                     targetHit = *h;
                 }
             if (target >= 0) {
+                volumeSegment(acc, r, tBest);
                 absorb(acc, r, tBest);
                 segment(acc, r, targetHit.point, 't');
                 const OpticalTarget& t = scene.targets[std::size_t(target)];
@@ -191,6 +232,8 @@ struct Tracing {
                 continue;
             }
             if (boundary < 0) {
+                if (r.medium == 0)
+                    volumeSegment(acc, r, kInf);
                 segment(acc, r, r.origin + scene.extent * r.direction, 'e');
                 if (r.medium != 0)
                     acc.lost += r.power;  // left an element through an open side
@@ -200,6 +243,7 @@ struct Tracing {
                     acc.escapedBackward += r.power;
                 return;
             }
+            volumeSegment(acc, r, tBest);
             absorb(acc, r, tBest);
             segment(acc, r, hit.point, 'b');
             const OpticalBoundary& b = scene.boundaries[std::size_t(boundary)];
@@ -322,7 +366,7 @@ json TraceResult::summary(const CompiledScene& scene) const
         media.push_back(m.describe(meanWavelength > 0 ? meanWavelength : 550e-9));
     for (std::size_t i = 0; i < scene.sources.size(); ++i)
         sources.push_back({{"id", scene.sources[i].id}, {"model", i < sourceModels.size() ? sourceModels[i] : std::string()}});
-    return {{"statement", geometricOpticsStatement()},
+    json out = {{"statement", geometricOpticsStatement()},
             {"fidelity", toString(settings.fidelity)},
             {"rays", rays},
             {"seed", settings.seed},
@@ -339,6 +383,35 @@ json TraceResult::summary(const CompiledScene& scene) const
             {"targets", targets},
             {"ledger", ledger.toJson()},
             {"determinism", "bit-identical for any number of threads with the same seed, rays and scene"}};
+    if (!volumes.empty()) {
+        json v = json::array();
+        for (const FluenceGrid& g : volumes)
+            v.push_back(g.summary());
+        out["volumes"] = v;
+    }
+    if (!probes.empty()) {
+        json p = json::array();
+        for (const ProbeResult& r : probes)
+            p.push_back(r.toJson());
+        out["probes"] = p;
+    }
+    return out;
+}
+
+const FluenceGrid* TraceResult::volume(const std::string& id) const
+{
+    for (const FluenceGrid& g : volumes)
+        if (g.volume == id)
+            return &g;
+    return nullptr;
+}
+
+const ProbeResult* TraceResult::probe(const std::string& id) const
+{
+    for (const ProbeResult& p : probes)
+        if (p.id == id)
+            return &p;
+    return nullptr;
 }
 
 TraceResult trace(const CompiledScene& scene, const TraceControl& control)
@@ -453,6 +526,11 @@ TraceResult trace(const CompiledScene& scene, const TraceControl& control)
     l.truncated = sum.truncated;
     l.lost = sum.lost;
     result.paths = std::move(sum.paths);
+    result.volumes = std::move(sum.volumes);
+    for (std::size_t k = 0; k < scene.probes.size(); ++k) {
+        const OpticalProbe& p = scene.probes[k];
+        result.probes.push_back({p.id, p.position, p.radius, sum.probePower[k], sum.probeBranches[k]});
+    }
     result.events = sum.events;
     result.branches = sum.branches;
     result.deepest = sum.deepest;

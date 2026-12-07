@@ -110,7 +110,6 @@ Result<SurfaceResult> constructSurface(const TransportMap& map, const AxisAlignm
     const int mx = s.nodesX, my = s.nodesY;
     if (mx < 3 || my < 3 || map.map.empty())
         return R::failure("a surface needs at least 3 x 3 nodes and a transport map");
-    const double W = g.base.width(), H = g.base.height(), hx = W / (mx - 1), hy = H / (my - 1);
     const std::size_t N = std::size_t(mx) * my;
     // The target point of every node.
     const std::vector<V2> aligned = map.resample(mx, my);
@@ -120,6 +119,18 @@ Result<SurfaceResult> constructSurface(const TransportMap& map, const AxisAlignm
         const double X = -0.5 * g.target.width() + st.x() * g.target.width(), Y = -0.5 * g.target.height() + st.y() * g.target.height();
         targets[k] = g.target.toWorld(Vec3(X, Y, 0));
     }
+    return constructSurfaceToPoints(targets, g, s, initial);
+}
+
+Result<SurfaceResult> constructSurfaceToPoints(const std::vector<Vec3>& targets, const SurfaceGeometry& g, const SurfaceSettings& s,
+                                               const HeightField* initial)
+{
+    using R = Result<SurfaceResult>;
+    const int mx = s.nodesX, my = s.nodesY;
+    const std::size_t N = std::size_t(mx) * my;
+    if (mx < 3 || my < 3 || targets.size() != N)
+        return R::failure("a surface needs at least 3 x 3 nodes and one target point for each");
+    const double W = g.base.width(), H = g.base.height(), hx = W / (mx - 1), hy = H / (my - 1);
     SurfaceResult out;
     out.field = HeightField::flat(mx, my, W, H);
     if (initial && initial->nx == mx && initial->ny == my)
