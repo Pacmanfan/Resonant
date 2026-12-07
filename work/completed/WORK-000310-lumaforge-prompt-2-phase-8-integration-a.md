@@ -144,7 +144,7 @@ resident (audit §4).
 ## Release run (ZIP)
 
 - The ZIP was built from the interim commit 408503bd, a committed tree in a separate worktree
-  (`/home/dev/Resonant-worktrees/lf-release29`, detached), by
+  (`Resonant-worktrees/lf-release29` beside the repository, detached), by
   `tools/release/build_linux_zip.sh --jobs 6`: `RESONANT-Linux-x86_64-0.1.0.zip`, 215.6 MB,
   SHA-256 e182971f…c719 (the checksum verifies).
 - `validate_bundle.py`: 71 passed, 0 failed (2234.7 s). This includes `lumaforge --version`,

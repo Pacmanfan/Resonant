@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000311",
+ "runs": [
+  {
+   "at": "2026-12-07T17:33:19.539952+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000311",
+   "request": "2026-12-07-the-packaged-resonant-refuses--req-auto-20261207-001.md",
+   "request_id": "REQ-AUTO-20261207-001",
+   "request_fingerprint": "089d575353199eb0e90e8cdf90b678c242be3d73eefed2d9cce035b0188ac765",
+   "request_code_paths": [
+    "src/core/demo/DemoValidation.cpp",
+    "tests/core/test_demo_authoring.cpp"
+   ],
+   "test_runs": [
+    "20261207T095709-2706068"
+   ],
+   "evidence": [
+    "VER-000318"
+   ],
+   "head": "f6b554e191af824df9866992e9847345b1bad907",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261207T102844-2764157: PASS (tier package, all scope) \u2014 does not include tier t2"
+   ],
+   "passes": 13
+  }
+ ]
+}
