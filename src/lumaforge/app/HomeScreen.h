@@ -23,9 +23,9 @@ public:
     void setRecentProjects(const QStringList& paths);
     Ui::HomeScreen& ui() { return *ui_; }
 
-    // The experiment choice studies the open refractive or reflective design (the studies of
-    // REQ-CHAT-20261206-019): enabled only while one is open.
-    void setDesignOpen(bool freeformDesignOpen);
+    // The experiment choice opens the Laboratory (REQ-CHAT-20261206-028): always offered; its
+    // tooltip says whether a project is open to keep the experiments in.
+    void setDesignOpen(bool projectOpen);
 
 signals:
     void newDesignRequested();

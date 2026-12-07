@@ -702,6 +702,11 @@ pulse and spot are parameters of its device profile (RES-OFAB-002), not a light 
 simulation; reusable characterized source profiles follow with the laboratory phase
 (REQ-CHAT-20261206-028).
 
+*Phase 7 (REQ-CHAT-20261206-028):* not advanced. An experiment records the light its design was
+simulated with, and a measured spectrum is imported, summarized and compared with a predicted
+one, but reusable, experimentally characterized source profiles are not made: they remain open
+(`docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md` §10.1).
+
 ### RES-LUMA-031 — The fabrication workspace
 
 The user chooses a process, device and material from the profile library or their own. The
@@ -749,6 +754,20 @@ Experiments keep their history. A changed design never overwrites them. Two expe
 compared side by side, and an experiment exports as a report.
 *Verification:* model and GUI tests (phase 7).
 
+*Delivered (phase 7, REQ-CHAT-20261206-028), in the Laboratory (the home screen's Optical
+Experiment, Design > Laboratory, the diffractive designer's step 9;
+`docs/lumaforge/LABORATORY.md`):* an experiment created from the open design keeps the design's
+snapshot, fingerprint and revision, the light, the simulation's configuration and fingerprint,
+the process, device (and version), material and calibration revision, and the prediction of the
+design's own forward simulation (its figures, orders and pictures as project files); the making
+(fabrication date, process settings, job, measurement conditions, status, notes), measurement
+files with their SHA-256 and provenance (measured or synthetic), photographs, analyses against
+the prediction and the measured figures are added as revisions, every earlier state kept in its
+history; `designChanged` says when the design has moved on. Two experiments compare field by
+field; a report (Markdown or HTML, with the record as JSON) is exported. A Hybrid Optical
+Assembly's experiment has no prediction yet (stated). Tested in
+`tests/lumaforge/test_lumaforge_laboratory.cpp` and `test_lumaforge_laboratory_gui.cpp`.
+
 ### RES-LUMA-033 — The calibration manager
 
 The Laboratory guides a calibration through eight steps:
@@ -769,6 +788,14 @@ process and device, made and exported as jobs) and 7 and 8 for manual entries (m
 recorded as the calibration's next revision, earlier revisions kept, applied only to its device,
 process and material, which then shows as characterized). Recording the actual process
 parameters, importing measurements and analysing deviations are phase 7.
+
+*Delivered (phase 7, REQ-CHAT-20261206-028):* the Laboratory's Calibration tab guides all eight
+steps: the artifact (eleven, each with what to measure on each step), its job prepared and
+exported in Fabrication Engineering, the parameters as made (with the date, who and how it was
+measured), each step's measurement (came out or not, the value, a note), the deviation analysis
+(`calibration.run`: kept as a calibration experiment), the values it supports applied as the
+calibration's next revision (`calibration.apply`) and the revisions listed with the earlier ones
+kept; a run's measurements corrected as the run's next revision (`calibration.analyze`).
 
 ### RES-LUMA-034 — The nine demonstrations
 
@@ -881,6 +908,10 @@ geometry, toolpaths and measurements join it with the phases that make them.
 `diffractive`; a diffractive design keeps the `twoImages` and `colour` goals' fields. A project
 written before them opens with their defaults.
 
+*Delivered (phase 7, REQ-CHAT-20261206-028):* `experiments` holds the project's experiments and
+calibration runs with their history; the measurement files, the predicted pictures and the
+error maps are project files (`measurements/`, `experiments/`) and survive saving and opening.
+
 *Delivered (phase 6, REQ-CHAT-20261206-027):* `calibrations` holds the project's calibration
 records; `fabricationEngineering` its copies of device, process, material and chain profiles and
 its choice (process, device, material, chain, job settings), each validated when the project
@@ -919,6 +950,11 @@ the image and hologram goals.
 roughness, `replication.chains`, `replication.assess`, `jobs.prepare`, `jobs.export`,
 `calibration.artifacts` and `calibration.record`; the Fabrication Engineering window runs the
 same operations.
+
+*Delivered (phase 7, REQ-CHAT-20261206-028):* `experiment.create`, `.list`, `.get`, `.update`,
+`.compare`, `.report`, `measurement.import`, `measurement.analyze`, `calibration.run`,
+`.analyze` and `.apply` (`LaboratoryOperations`), documented in `docs/lumaforge/API.md` and tested
+through the service; the Laboratory window calls the same operations.
 
 ### RES-LUMA-038 — Technically useful visualizations
 

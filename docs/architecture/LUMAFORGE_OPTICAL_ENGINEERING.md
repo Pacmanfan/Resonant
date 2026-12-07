@@ -598,7 +598,7 @@ The shared libraries (Qt-free; `src/core/fabrication` includes no physics domain
   ladders, a level staircase, a period ladder, a slope wedge) sized for the process and device;
   calibration profiles of one device, process and material with revisions; `applyCalibration`
   sets the demonstrated values from the measurements combined conservatively and refuses another
-  device, process or material. Image import and the deviation analysis are phase 7.
+  device, process or material. Image import and the deviation analysis are phase 7 (§6.8).
 
 LumaForge's model consumes them and adds no physics of its own:
 - `FabricationEngineering`: the library assembled from the built-ins, the user's library
@@ -617,6 +617,47 @@ LumaForge's model consumes them and adds no physics of its own:
 
 Fabrication-aware design does not re-run the inverse design with the process's constraints: an
 inverse-designed element's variants with larger cells are designed again by the user.
+
+### 6.8 As built (phase 7, REQ-CHAT-20261206-028)
+
+The shared libraries (Qt-free; `optics` includes `laboratory`, never `electromagnetics`):
+- **`optics/OpticalMeasurement`** (new): `MeasuredImage` imported from 8 and 16-bit PNG, PNM,
+  JPEG, BMP and Radiance HDR (one channel, optional sRGB decoding, saturation counted) or a
+  CSV/TSV grid with `# key: value` metadata, with its SHA-256 and provenance (`measured` or
+  `synthetic`, `laboratory` conventions); `MeasuredSpectrum`, its summary and its comparison;
+  `correctBackground` (border, plane, percentile, dark frame), `normalizedImage`,
+  `contrastStatistics`; `registerImages` (phase correlation: median-subtracted, Tukey-windowed,
+  regularized cross-power, log-parabola sub-pixel peak) and `translated`;
+  `spatialFrequencies`; `findPeaks`; `analyzeOrders` (the predicted orders placed on a screen
+  normal to the axis; the axis from the given zeroth order, or the placement whose detected
+  shares best match the predicted efficiencies, so a blazed grating is assigned correctly; the
+  period mλ/(s_x(m) − s_x(0)) and the detected shares); `beamProfile` (ISO 11146 second
+  moments in an iterated 3×D4σ window); `focusFromStack` (a parabola of the squared widths);
+  `compareReconstruction` (resampled to the prediction, registered, `compareImages` and
+  `differenceMap`). Conventions: y up, cell i centred at i + 0.5.
+- **`fabrication/ProcessCalibration`** extended: eleven artifacts (a crossed grating, a
+  positioning grid, repeated posts, roughness pads and a zone plate added), each with step labels,
+  what to measure and the measured unit; `CalibrationRun` (the parameters as made, each step
+  measured, not measured or not come out) and its validation against the artifact;
+  `analyzeDeviations` (each step's error, bias, RMS, worst, a fitted scale and offset, and the
+  measurements the run supports by the artifact's rule), feeding `addMeasurements` for the
+  calibration's next revision.
+
+LumaForge's model consumes them:
+- `LumaLaboratory`: experiments (`design` and `calibration` kinds) as JSON kept in the project's
+  `experiments`, every change a revision with the previous state in `history`; a design
+  experiment's prediction is the design's own forward simulation (`simulateDiffractive`; a
+  freeform design's newest current forward simulation), its pictures kept as project files;
+  measurement files kept unchanged with their SHA-256; analyses by `OpticalMeasurement`
+  compared with the prediction; side-by-side comparison; Markdown and HTML reports.
+- `LaboratoryOperations`: the `experiment.*`, `measurement.*` and `calibration.run|analyze|apply`
+  operations on a `LaboratoryContext` (the project, read-only; the user library folder),
+  returning a `LaboratoryUpdate` (the experiments, the new project files, a calibration record
+  through `FabricationOperations`); the service applies it, and `recordLaboratory` applies one
+  computed in the background on a copy if the project has not changed since.
+- `LaboratoryWindow` (app): the Laboratory, opened from the home screen's Optical Experiment,
+  Design > Laboratory and the designer's step 9; the long operations in the background on a copy
+  of the project, the calibration's job steps in the Fabrication Engineering window.
 
 ## 7. The application
 
@@ -776,6 +817,7 @@ specifications and measured results, and gives references:
 | 29.7 multi-condition | `tests/core/test_wave_design.cpp`, the demo G run | core unit, LumaForge |
 | Diffractive structures | `tests/core/test_diffractive_structures.cpp`; `tests/lumaforge/test_lumaforge_diffractive.cpp` (designs, playground, service) | core unit, LumaForge |
 | 29.8 fabrication | `tests/core/test_process_feasibility.cpp`, `test_micro_relief.cpp` (phase 2), `test_process_calibration.cpp` | core unit |
+| Measurement and experiments | `tests/core/test_optical_measurement.cpp` (synthetic measurements from the wave engine, labelled synthetic), `test_process_calibration.cpp` (runs and deviations); `tests/lumaforge/test_lumaforge_laboratory.cpp`, `test_lumaforge_laboratory_gui.cpp` | core unit, LumaForge |
 | Demos | `tests/lumaforge/test_lumaforge_demos.cpp` (every demo's run manifest) | LumaForge |
 | GUI | `tests/lumaforge/test_lumaforge_*_gui.cpp` under xvfb | LumaForge GUI |
 | 29.9 regression | The existing LumaForge, optics, fabrication and automation suites; `examples.check`; the package lane in phase 8 | t2, package |
@@ -929,6 +971,31 @@ A phase that cannot complete something says precisely what and why, in its work 
       refusal now states that LumaForge judges reliefs only, without promising a phase.
     - The library is layered built-in < user folder < project, a later profile replacing an
       earlier one by id; unreadable user files are reported, never used.
+- **Phase 7 (REQ-CHAT-20261206-028).** As §6.8.
+  - In the shared libraries: `optics/OpticalMeasurement` (new); `fabrication/ProcessCalibration`
+    extended (five artifacts, runs, deviations).
+  - In LumaForge: `model/LumaLaboratory`, `model/LaboratoryOperations`, the eleven operations, the
+    project's `experiments` and their files, `LumaProjectController::recordLaboratory`, the
+    Laboratory window (the home screen's Optical Experiment, Design > Laboratory, the designer's
+    step 9), `FabricationWorkspace::showArtifactJob`, `docs/lumaforge/LABORATORY.md`.
+  - Decisions recorded in WORK-000309:
+    - "Experiment Workspace" keeps its name (the shipped example notes name it): its window and
+      tooltip say *numerical* experiments; the physical ones are the Laboratory's. The home
+      screen's Optical Experiment opens the Laboratory, with or without a project.
+    - Experiments are JSON in the project rather than a typed model, so that a revision is the
+      whole previous state and a report or a comparison reads every field; the files they cite
+      are project files.
+    - Nothing is displayed as predicted unless it comes from the design's forward simulation at
+      the experiment's creation; a Hybrid Optical Assembly's experiment has no prediction yet and
+      says so.
+    - A measurement needs its provenance (`measured` or `synthetic`); every analysis of a
+      synthetic file says it is not evidence of a made part. The tests' measurements are
+      synthetic, computed by the engine's wave optics from the prediction.
+    - Registration is a translation only; rotation and magnification are not estimated.
+    - The order analysis places the axis by the predicted efficiencies when the zeroth order is
+      not given: taking the strongest spot misplaced a blazed grating's axis by one order.
+    - A calibration run keeps its own artifact: once a value is demonstrated the artifacts
+      offered are centred on it, and a run is revised against the artifact it was made from.
 
 ## 10. Left for later, and risks
 
@@ -945,6 +1012,12 @@ A phase that cannot complete something says precisely what and why, in its work 
 - **Machine drivers and execution, and direct camera or instrument integration.** The
   interfaces are there and nothing is executed.
 - **Full-colour holography.** It is not claimed.
+- **Characterized source profiles (RES-LUMA-030).** Sources are the engine's presets and a
+  project's own; a source profile characterized from measurements (a measured spectrum or beam
+  profile kept as a reusable source) is not made. The Laboratory imports and analyses such
+  measurements but does not turn them into sources.
+- **Rotation and magnification in registration.** The Laboratory registers a measured picture to
+  the predicted one by translation only.
 
 ### 10.2 Needs from the shared engine (path requests to its owner)
 

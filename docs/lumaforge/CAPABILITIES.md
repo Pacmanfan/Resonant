@@ -54,6 +54,11 @@ approximations or assumptions, and the scientific references are in
   of the process's limits, not a simulation of ablation, exposure or curing; a replica's
   shrinkage is uniform. Jobs are prepared and exported, never run on a machine.
 - A clear optic only moves light: no part of an image can be brighter than the light allows.
+- A made part is compared with its prediction in [the Laboratory](LABORATORY.md): measured
+  pictures, grids and spectra are analysed by the engine (registration by translation, the
+  diffraction orders and the period, ISO 11146 beam widths, a focus scan, a reconstruction's
+  correlation and error map) and every result names its measurement's provenance (measured or
+  synthetic). LumaForge drives no instrument; the measurements arrive as files and values.
 
 ## This version
 

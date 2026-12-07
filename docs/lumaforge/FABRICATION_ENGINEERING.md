@@ -137,7 +137,10 @@ A process is characterized only by evidence. The **artifacts** are test structur
 process and device: a **line-width ladder** (the narrowest line that stands complete), a **gap
 ladder** (the narrowest gap that stays open), a **depth-per-pass ladder** (pads of 1 to 16
 passes), a **level staircase** (the depth step and its repeatability), a **period ladder**
-(the finest period that diffracts) and a **slope wedge** (the steepest wall). Make one as a job
+(the finest period that diffracts), a **slope wedge** (the steepest wall), a **crossed grating**
+(the period along both axes), a **positioning grid** (crosses at known distances), **repeated
+posts** (the depth's repeatability), **roughness pads** and a **zone plate** (its focal length
+under a reference wavelength). Each says what to measure on each of its steps. Make one as a job
 (**Job > Make**), measure it, and enter each value with its quantity, the artifact it was
 measured on and the method. **Record as a new revision** keeps the measurements in the
 project's calibration of the device, process and material (each record is a revision; the
@@ -149,8 +152,13 @@ per pass and spot.
 A recorded value becomes **demonstrated** for that device, process and material: the
 classification can then be **feasible** or **experimental** rather than unknown. A measured spot
 diameter sets the device's spot and, until they are measured themselves, the nominal smallest
-feature and gap. Reading measurements from images and comparing a made part with the prediction
-arrive with the experimental phase (REQ-CHAT-20261206-028).
+feature and gap.
+
+The [Laboratory](LABORATORY.md)'s **Calibration** tab guides a whole run: the artifact, its job
+(prepared here), the parameters as made, each step's measurement, the deviations from the
+nominal steps and what they support by the artifact's rule, applied as the calibration's next
+revision. Comparing a made part with the prediction (its measured images analysed) is the
+Laboratory's too.
 
 ## Limitations
 

@@ -174,7 +174,7 @@ TEST(LumaForgeDiffractiveGui, FabricationEngineeringJudgesReplicatesPreparesAndC
 
     // Calibration: the artifacts, measurements recorded as revision 1, then applied.
     f->ui().tabs->setCurrentWidget(f->ui().calibrationTab);
-    EXPECT_EQ(f->ui().artifactsTable->rowCount(), 6);
+    EXPECT_EQ(f->ui().artifactsTable->rowCount(), 11);  // the eleven artifacts (phase 7)
     EXPECT_TRUE(f->ui().recordButton->isEnabled());
     EXPECT_FALSE(f->recordCalibration());
     EXPECT_FALSE(f->addMeasurement(QStringLiteral("colour"), 1.0));

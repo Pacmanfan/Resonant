@@ -70,13 +70,15 @@ HomeScreen::HomeScreen(QWidget* parent) : QWidget(parent), ui_(std::make_unique<
     setDesignOpen(false);
 }
 
-void HomeScreen::setDesignOpen(bool freeformDesignOpen)
+void HomeScreen::setDesignOpen(bool projectOpen)
 {
-    ui_->experimentButton->setEnabled(freeformDesignOpen);
-    ui_->experimentButton->setToolTip(freeformDesignOpen
-                                          ? tr("Sweeps, robustness and colour studies of the open design (Design > Experiment Workspace).")
-                                          : tr("Open or start a refractive or reflective design first: the experiment workspace studies "
-                                               "it. Recording what was made and measured arrives with phase 7 (REQ-CHAT-20261206-028)."));
+    ui_->experimentButton->setEnabled(true);
+    ui_->experimentButton->setToolTip(projectOpen
+                                          ? tr("The Laboratory: experiments of the open design (its prediction, what was made, the files "
+                                               "measured and their analysis) and calibration runs of a machine.")
+                                          : tr("The Laboratory: experiments are kept in the project of the design that was made; open it "
+                                               "or start one to record them. Numerical studies of a design are in Design > Experiment "
+                                               "Workspace."));
 }
 
 HomeScreen::~HomeScreen() = default;

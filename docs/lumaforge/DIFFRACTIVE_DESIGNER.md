@@ -239,7 +239,12 @@ a mask's feasibility and geometry are not provided.
 
 ### 9 · Experiment
 
-Recording what was made and measured, and comparing it with the prediction, arrives with phase 7.
+Step 9 (or **Laboratory...**) opens [the Laboratory](LABORATORY.md): an experiment created from
+this design keeps it with its forward simulation's prediction (its orders, figures and pictures);
+the part made, the files measured on the bench and their analysis against the prediction (the
+orders found and the grating's period, a beam's profile, a focus scan, a reconstruction with its
+error map) are recorded with it, every change a new revision. Calibration runs of the machine
+start there too.
 
 ## What it does not do yet
 

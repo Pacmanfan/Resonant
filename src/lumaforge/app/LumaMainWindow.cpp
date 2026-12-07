@@ -7,6 +7,7 @@
 #include "DiffractiveWorkspace.h"
 #include "FabricationWorkspace.h"
 #include "HybridWorkspace.h"
+#include "LaboratoryWindow.h"
 #include "DocumentationWindow.h"
 #include "ExampleGallery.h"
 #include "HomeScreen.h"
@@ -97,6 +98,7 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(ui_->actionNewHybrid, &QAction::triggered, this, [this] { newDesign(QStringLiteral("hybrid")); });
     connect(ui_->actionPlayground, &QAction::triggered, this, &LumaMainWindow::showPlayground);
     connect(ui_->actionFabrication, &QAction::triggered, this, &LumaMainWindow::showFabrication);
+    connect(ui_->actionLaboratory, &QAction::triggered, this, &LumaMainWindow::showLaboratory);
     connect(ui_->actionOpen, &QAction::triggered, this, [this] {
         const QString path = chooseOpenPath ? chooseOpenPath() : QString();
         if (!path.isEmpty())
@@ -170,12 +172,13 @@ LumaMainWindow::LumaMainWindow(QWidget* parent)
     connect(home_, &HomeScreen::hybridRequested, this, [this] { newDesign(QStringLiteral("hybrid")); });
     connect(hybrid_, &HybridWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
     connect(hybrid_, &HybridWorkspace::saveRequested, this, [this] { save(); });
-    connect(home_, &HomeScreen::experimentRequested, this, &LumaMainWindow::showExperiments);
+    connect(home_, &HomeScreen::experimentRequested, this, &LumaMainWindow::showLaboratory);
     connect(home_, &HomeScreen::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(diffractive_, &DiffractiveWorkspace::homeRequested, this, [this] { showPage(Page::Home); });
     connect(diffractive_, &DiffractiveWorkspace::saveRequested, this, [this] { save(); });
     connect(diffractive_, &DiffractiveWorkspace::playgroundRequested, this, &LumaMainWindow::showPlayground);
     connect(diffractive_, &DiffractiveWorkspace::fabricationRequested, this, &LumaMainWindow::showFabrication);
+    connect(diffractive_, &DiffractiveWorkspace::laboratoryRequested, this, &LumaMainWindow::showLaboratory);
     connect(home_, &HomeScreen::recentRequested, this, [this](const QString& path) { openProject(path); });
     connect(home_, &HomeScreen::clearRecentRequested, this, [this] {
         clearRecentProjects();
@@ -463,7 +466,7 @@ void LumaMainWindow::refreshActions()
         a->setEnabled(open && !diffractive);
     ui_->actionSimulate->setEnabled(open && !diffractive && !controller_->simulationRunning());
     ui_->actionCancelSimulation->setEnabled(controller_->simulationRunning());
-    home_->setDesignOpen(open && !diffractive);
+    home_->setDesignOpen(open);
     physics_->setText(hybrid ? QStringLiteral("Rays and waves") : diffractive ? QStringLiteral("Wave optics") : QStringLiteral("Geometric optics"));
     physics_->setToolTip(diffractive ? QStringLiteral("Scalar wave optics of the shared optical engine: diffraction, interference and phase "
                                                       "(docs/optics/WAVE_OPTICS.md).")
@@ -559,6 +562,32 @@ void LumaMainWindow::showFabrication()
 FabricationWorkspace* LumaMainWindow::fabricationWorkspace() const
 {
     return fabrication_;
+}
+
+void LumaMainWindow::showLaboratory()
+{
+    if (!laboratory_) {
+        laboratory_ = new LaboratoryWindow(controller_, this);
+        laboratory_->setAttribute(Qt::WA_DeleteOnClose);
+        laboratory_->resize(1320, 920);
+        // Steps 2 and 3 of a calibration: the artifact's job in Fabrication Engineering.
+        connect(laboratory_, &LaboratoryWindow::jobRequested, this, [this](const QString& artifact) {
+            showFabrication();
+            if (fabrication_ && !fabrication_->showArtifactJob(artifact))
+                statusBar()->showMessage(QStringLiteral("The artifact is not offered for the chosen process and device."), 6000);
+        });
+        connect(laboratory_, &LaboratoryWindow::fabricationRequested, this, &LumaMainWindow::showFabrication);
+    } else {
+        laboratory_->refresh();
+    }
+    laboratory_->show();
+    laboratory_->raise();
+    laboratory_->activateWindow();
+}
+
+LaboratoryWindow* LumaMainWindow::laboratoryWindow() const
+{
+    return laboratory_;
 }
 
 void LumaMainWindow::rememberPath(const QString& path)

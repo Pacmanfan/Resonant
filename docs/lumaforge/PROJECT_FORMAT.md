@@ -12,6 +12,9 @@ my-design.lumaforge
   results/<id>/...          the newest forward simulation's files
   designs/<id>/...          the newest design's grids and the inverse solver's report
   fabrication/<id>/report.json  the fabrication report of each export of physical geometry
+  measurements/<experiment>/<id>-<name>          a measurement file, its bytes unchanged
+  experiments/<experiment>/predicted/<view>.f64  a picture an experiment's prediction keeps
+  experiments/<experiment>/analysis/<id>-error.f64  a reconstruction analysis's error map
 ```
 
 Later versions add `target/processed.f64`. The exported mesh files themselves are written where
@@ -283,8 +286,36 @@ you choose; the project keeps their record and report.
   Every copy is validated as its kind's profile when the project opens; a section other than
   these five is refused. It is absent (or empty) when nothing was chosen; older documents open
   with it empty, so no schema version is added.
-- `experiments` is kept, empty, for the experiment records of the laboratory phase
-  (REQ-CHAT-20261206-028).
+- `experiments` holds the project's physical experiments and calibration runs
+  ([The Laboratory](LABORATORY.md), REQ-CHAT-20261206-028), each an object:
+
+  ```json
+  {"id": "exp-1a2b3c4d", "kind": "design", "name": "Grating, coupon 1", "revision": 3,
+   "status": "analyzed", "createdUtc": "...", "modifiedUtc": "...", "summary": "analysis a1 (orders)",
+   "design": {"project": "...", "projectName": "...", "kind": "diffractive", "goal": "grating",
+              "revision": "...", "fingerprint": "<sha256>", "snapshot": {"...": "the design as it was"}},
+   "source": {"wavelength": 6.33e-7, "...": "..."},
+   "simulation": {"configuration": {"function": "simulateDiffractive", "...": "..."}, "fingerprint": "<sha256>"},
+   "process": "uv-laser", "device": {"id": "uv-laser-generic", "version": null, "origin": "library"},
+   "material": "pmma", "calibration": {"id": "...", "revision": 2},
+   "prediction": {"simulation": {"figure": {}, "orders": []}, "views": [{"id": "far-field", "nx": 185, "ny": 185,
+                  "dx": 0.5, "xLabel": "...", "axis": "direction", "file": "experiments/exp-1a2b3c4d/predicted/far-field.f64"}],
+                  "statements": [], "createdUtc": "..."},
+   "fabricationDate": "2026-12-07", "processSettings": {"power": 0.8}, "conditions": {"distance": 0.02},
+   "job": {}, "notes": "",
+   "measurements": [{"id": "m1", "kind": "image", "file": "measurements/exp-1a2b3c4d/m1-orders.pgm",
+                     "originalName": "orders.pgm", "sha256": "...", "bytes": 224015, "provenance": "measured",
+                     "pixelPitch": 5e-6, "channel": "luminance", "role": "measurement", "summary": {}}],
+   "photographs": [], "analyses": [{"id": "a1", "kind": "orders", "inputs": ["m1"], "settings": {},
+                    "result": {}, "comparison": {}, "statements": [], "files": {}}],
+   "measured": {"grating period along x": {"value": 3.64e-6, "unit": "m", "analysis": "a1"}},
+   "history": [{"revision": 1, "...": "the earlier state, whole"}]}
+  ```
+
+  A calibration run (`"kind": "calibration"`, id `cal-...`) keeps instead its `artifact`, its
+  `run` (the parameters as made, the steps measured), its `deviation` analysis and the
+  calibration revisions it was `applied` to. Every change appends the previous state to
+  `history`; nothing in an experiment is edited in place. Older documents open with it empty.
 
 A diffractive design's revisions record its kind and design; a freeform design's revisions are
 unchanged by version 2.

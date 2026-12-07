@@ -11,6 +11,7 @@
 #include "ExperimentWorkspace.h"
 #include "HomeScreen.h"
 #include "HybridWorkspace.h"
+#include "LaboratoryWindow.h"
 #include "LumaMainWindow.h"
 #include "LumaProjectController.h"
 #include "PlaygroundWindow.h"
@@ -74,8 +75,14 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
     EXPECT_FALSE(home->ui().hologramButton->text().contains(QStringLiteral("phase 4")));
     EXPECT_TRUE(home->ui().hybridButton->isEnabled());
     EXPECT_FALSE(home->ui().hybridButton->text().contains(QStringLiteral("phase 5")));
-    // The experiment workspace studies an open design.
-    EXPECT_FALSE(home->ui().experimentButton->isEnabled());
+    // The Optical Experiment choice opens the Laboratory, with or without a project (phase 7).
+    EXPECT_TRUE(home->ui().experimentButton->isEnabled());
+    QTest::mouseClick(home->ui().experimentButton, Qt::LeftButton);
+    QApplication::processEvents();
+    ASSERT_NE(window.laboratoryWindow(), nullptr);
+    EXPECT_TRUE(window.laboratoryWindow()->isVisible());
+    window.laboratoryWindow()->close();
+    QApplication::processEvents();
     screenshot(&window, "home-creation-choices");
 
     QTest::mouseClick(home->ui().diffractiveButton, Qt::LeftButton);
@@ -96,13 +103,16 @@ TEST(LumaForgeDiffractiveGui, TheHomeScreenOffersTheSixCreationChoices)
     EXPECT_FALSE(window.findChild<QAction*>(QStringLiteral("actionExperiments"))->isEnabled());
     screenshot(&window, "diffractive-goal");
 
-    // A refractive design enables the experiment choice; the menu creates a diffractive surface too.
+    // A refractive design enables the numerical experiments (Design > Experiment Workspace); the
+    // menu creates a diffractive surface too.
     window.showPage(LumaMainWindow::Page::Home);
     ASSERT_TRUE(window.newDesign());
     EXPECT_EQ(window.page(), LumaMainWindow::Page::Workspace);
     window.showPage(LumaMainWindow::Page::Home);
     EXPECT_TRUE(home->ui().experimentButton->isEnabled());
-    QTest::mouseClick(home->ui().experimentButton, Qt::LeftButton);
+    QAction* studies = window.findChild<QAction*>(QStringLiteral("actionExperiments"));
+    ASSERT_TRUE(studies->isEnabled());
+    studies->trigger();
     QApplication::processEvents();
     ASSERT_NE(window.experimentWorkspace(), nullptr);
     EXPECT_TRUE(window.experimentWorkspace()->isVisible());

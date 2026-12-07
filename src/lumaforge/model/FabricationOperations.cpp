@@ -328,7 +328,7 @@ Result<PreparedJob> jobOf(const json& args, const FabricationContext& ctx)
     if (!artifactId.empty()) {
         const ResolvedProcess r = resolved(args, ctx, l, nullptr);
         for (const fab::CalibrationArtifact& a :
-             fab::calibrationArtifacts(r.profile, r.device ? &*r.device : nullptr, args.value("pitch", 0.0)))
+             fab::calibrationArtifacts(r.profile, r.device ? &*r.device : nullptr, args.value("pitch", 0.0), args.value("wavelength", 633e-9)))
             if (a.id == artifactId)
                 return prepareArtifactJob(a, r, settings);
         throw std::invalid_argument("no calibration artifact '" + artifactId + "' (calibration.artifacts lists them)");
@@ -375,14 +375,16 @@ R artifacts(const json& args, const FabricationContext& ctx)
     FabricationLibrary l = libraryOf(ctx);
     const ResolvedProcess r = resolved(args, ctx, l, nullptr);
     json list = json::array();
-    for (const fab::CalibrationArtifact& a : fab::calibrationArtifacts(r.profile, r.device ? &*r.device : nullptr, args.value("pitch", 0.0)))
+    for (const fab::CalibrationArtifact& a : fab::calibrationArtifacts(r.profile, r.device ? &*r.device : nullptr, args.value("pitch", 0.0),
+                                                                      args.value("wavelength", 633e-9)))
         list.push_back(a.toJson(flag(args, "values")));
     return json{{"artifacts", list},
                 {"resolved", resolvedSummary(r)},
                 {"quantities", fab::measuredQuantities()},
-                {"note", "Make the artifacts (jobs.prepare {artifact}), measure them, and record the values (calibration.record): only "
-                         "measured values become demonstrated. Reading them from images is the experimental phase's "
-                         "(REQ-CHAT-20261206-028)."}};
+                {"note", "Make an artifact (jobs.prepare {artifact}), measure it, and record the run (calibration.run: the actual "
+                         "parameters and each step's measured value); its deviations give the values calibration.apply adds as the "
+                         "calibration's next revision. Values measured elsewhere go in directly (calibration.record). Only measured "
+                         "values become demonstrated."}};
 }
 
 R record(const json& args, const FabricationContext& ctx, FabricationUpdate& update)
@@ -450,7 +452,9 @@ const std::vector<OperationInfo>& fabricationOperations()
          false},
         {"jobs.export", "write a prepared job (JSON, SVG hatch, PNG layers, height map, mesh) {..., directory, stem?}; never executed",
          false},
-        {"calibration.artifacts", "the calibration test structures for the process and device {process?, device?, values?}", false},
+        {"calibration.artifacts", "the calibration test structures for the process and device, with what to measure on each step "
+                                  "{process?, device?, pitch?, wavelength? (the zone plate's), values?}",
+         false},
         {"calibration.record", "measurements as the next revision of a calibration {id, device?, process?, material?, measurements: "
                                "[{quantity, value, artifact?, method?}], note?, scope?: project | user}",
          true},

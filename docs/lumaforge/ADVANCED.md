@@ -1,7 +1,9 @@
 # Advanced functions
 
 These functions are for when the guided design is not enough. They stay out of the way until
-you open them: Step 4's **Advanced** section, and **Design > Experiment Workspace** (Ctrl+Shift+E).
+you open them: Step 4's **Advanced** section, and **Design > Experiment Workspace** (Ctrl+Shift+E),
+the *numerical* experiments. What was physically made and measured is recorded in
+[the Laboratory](LABORATORY.md) (**Design > Laboratory**, Ctrl+Shift+L).
 Every number and picture here comes from the optical engine's forward simulation of your
 optic, as everywhere in LumaForge.
 

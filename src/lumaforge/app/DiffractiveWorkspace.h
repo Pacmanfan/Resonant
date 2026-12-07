@@ -82,6 +82,7 @@ signals:
     void saveRequested();
     void playgroundRequested();
     void fabricationRequested();  // Fabrication Engineering (REQ-CHAT-20261206-027)
+    void laboratoryRequested();   // the Laboratory, step 9 (REQ-CHAT-20261206-028)
 
 private:
     void populate();

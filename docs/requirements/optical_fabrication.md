@@ -126,6 +126,16 @@ A process is characterized only by such evidence, never by a specification.
 *Verification:* tests of the artifacts' geometry, the deviation analysis and revisioning
 (phase 7).
 
+*Delivered (phase 7, REQ-CHAT-20261206-028):* eleven artifacts (`fabrication/ProcessCalibration`:
+the six of phase 6 with a crossed grating, a positioning grid, repeated posts, roughness pads and
+a zone plate), each stating what to measure on each step; a calibration run (`CalibrationRun`:
+the artifact, device, process, material, calibration revision, job, date, who, method, the
+parameters as made, each step measured or not come out) validated against its artifact; its
+deviations (`analyzeDeviations`: each step's error, the bias, RMS, worst error, a fitted scale and
+offset, and the values the run supports by the artifact's rule) applied as the calibration's next
+revision, the previous one kept. Tested in `tests/core/test_process_calibration.cpp` and through
+the Laboratory (`tests/lumaforge/test_lumaforge_laboratory*.cpp`).
+
 ### RES-OFAB-010 — Optical measurements analysed and compared
 
 Measurements come from camera and grayscale images, CSV data, intensity maps, spectra and
@@ -137,6 +147,19 @@ reconstruction correlation and error maps, and compares the measurement with the
 it is meant to test.
 *Verification:* tests on synthetic measurements with known answers, each labelled synthetic
 (phase 7).
+
+*Delivered (phase 7, REQ-CHAT-20261206-028):* `optics/OpticalMeasurement` in the shared engine:
+images (8 and 16-bit PNG, PNM, JPEG, BMP, Radiance HDR; a channel, optional sRGB decoding,
+saturation counted) and CSV/TSV grids imported with their SHA-256 and provenance; spectra
+imported, summarized and compared; background correction (border, plane, percentile, dark frame),
+normalization and contrast statistics; registration by phase correlation with a sub-pixel peak;
+the dominant spatial frequency; peaks; diffraction orders assigned to the predicted ones (the
+axis placed by the predicted efficiencies when the zeroth order is not given) with the measured
+period and shares; ISO 11146 beam profiles; a focus from a z-stack; a reconstruction's
+correlation and error map. The interfaces take files and values, so a camera or instrument
+integration can serve them later; no hardware is needed or driven. Tested on synthetic
+measurements computed by the engine's wave optics (`tests/core/test_optical_measurement.cpp`),
+each labelled synthetic; the Laboratory compares each analysis with the experiment's prediction.
 
 ## Delivered
 
@@ -210,7 +233,7 @@ it is meant to test.
     measurements recorded as new revisions of a calibration of one device, process and
     material (earlier revisions kept), combined conservatively and applied only to that
     combination. Importing measurements from images and the deviation analysis are phase 7
-    (REQ-CHAT-20261206-028).
+    (REQ-CHAT-20261206-028, delivered: see RES-OFAB-009 and -010 above).
   - Tested in `tests/core/test_device_profiles.cpp`, `test_replication.cpp`,
     `test_fabrication_jobs.cpp`, `test_process_calibration.cpp`, `test_material_profiles.cpp`,
     `test_process_feasibility.cpp`, and LumaForge's

@@ -2,6 +2,7 @@
 
 #include "foundation/Log.h"
 #include "DesignFeasibility.h"
+#include "LaboratoryOperations.h"
 #include "LumaDesign.h"
 #include "LumaStudies.h"
 #include "OpticsEngine.h"
@@ -327,6 +328,18 @@ json LumaProjectController::recordStudy(const QString& kind)
     }
     emit changed();
     return entry.value();
+}
+
+json LumaProjectController::recordLaboratory(const LaboratoryUpdate& update, std::uint64_t basedOn)
+{
+    auto r = service_.recordLaboratory(update, basedOn);
+    if (!r) {
+        lastError_ = QString::fromStdString(r.message());
+        emit failed(lastError_);
+        return nullptr;
+    }
+    emit changed();
+    return r.value();
 }
 
 void LumaProjectController::cancelDesign()

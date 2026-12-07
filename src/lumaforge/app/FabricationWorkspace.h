@@ -73,6 +73,9 @@ public:
 
     // Writes the prepared job's files into `directory` (the folder chooser's when empty).
     bool exportJob(const QString& directory = {});
+    // The Job tab with a calibration artifact as its source (the laboratory's calibration manager,
+    // steps 2 and 3: generate and export it); false when the artifact is not offered.
+    bool showArtifactJob(const QString& artifact);
     // Sets a device parameter's shown setting (the unit shown beside it); saved by saveDevice.
     bool setParameter(const QString& id, const QString& shown);
     bool saveDevice(bool userLibrary = false);

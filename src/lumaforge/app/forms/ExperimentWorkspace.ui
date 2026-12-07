@@ -3,7 +3,7 @@
  <class>ExperimentWorkspace</class>
  <widget class="QWidget" name="ExperimentWorkspace">
   <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>860</height></rect></property>
-  <property name="windowTitle"><string>Experiment Workspace</string></property>
+  <property name="windowTitle"><string>Experiment Workspace — numerical experiments</string></property>
   <layout class="QVBoxLayout" name="mainLayout">
    <item><widget class="QLabel" name="introLabel"><property name="text"><string>Experiments trace your designed optic with one thing changed and compare each picture with the design's target. They never change your design.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item>

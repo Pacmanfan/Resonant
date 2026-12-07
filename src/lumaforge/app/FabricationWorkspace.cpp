@@ -683,6 +683,16 @@ bool FabricationWorkspace::prepareJob()
     return start("job", "jobs.prepare", args);
 }
 
+bool FabricationWorkspace::showArtifactJob(const QString& artifact)
+{
+    const int i = ui_->jobSourceCombo->findData(artifact);
+    if (i < 0)
+        return false;
+    ui_->jobSourceCombo->setCurrentIndex(i);
+    ui_->tabs->setCurrentWidget(ui_->jobTab);
+    return true;
+}
+
 bool FabricationWorkspace::running() const
 {
     return task_->running();

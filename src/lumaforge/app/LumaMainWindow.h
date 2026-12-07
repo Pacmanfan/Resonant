@@ -33,6 +33,7 @@ class DiffractiveWorkspace;
 class HybridWorkspace;
 class PlaygroundWindow;
 class FabricationWorkspace;
+class LaboratoryWindow;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
@@ -71,7 +72,8 @@ public:
     // The optical setup in 3D (Design > Optical Setup in 3D).
     void showScene();
     SceneWindow* sceneWindow() const;
-    // The experiment workspace (Design > Experiment Workspace): studies of the designed optic.
+    // The experiment workspace (Design > Experiment Workspace): numerical studies of the designed
+    // optic (sweeps, robustness, colour); what was physically made and measured is the Laboratory's.
     void showExperiments();
     ExperimentWorkspace* experimentWorkspace() const;
     // The Demo Studio (Help > Demo Studio, the home screen): the demonstrations of computational
@@ -86,6 +88,10 @@ public:
     // 6): devices, materials, feasibility, replication, jobs and calibration (REQ-CHAT-20261206-027).
     void showFabrication();
     FabricationWorkspace* fabricationWorkspace() const;
+    // The Laboratory (the home screen's Optical Experiment, Design > Laboratory, the diffractive
+    // designer's step 9): experiments made and measured, and calibration runs (REQ-CHAT-20261206-028).
+    void showLaboratory();
+    LaboratoryWindow* laboratoryWindow() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -121,6 +127,7 @@ private:
     QPointer<DemoStudioWindow> demoStudio_;
     QPointer<PlaygroundWindow> playground_;
     QPointer<FabricationWorkspace> fabrication_;
+    QPointer<LaboratoryWindow> laboratory_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

@@ -4,6 +4,7 @@
 #include "DiffractiveDesign.h"
 #include "DiffractiveOperations.h"
 #include "FabricationOperations.h"
+#include "LaboratoryOperations.h"
 #include "ConditionDesign.h"
 #include "HybridBench.h"
 
@@ -300,6 +301,9 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         // jobs and calibration.
         const std::vector<OperationInfo>& fabrication = fabricationOperations();
         l.insert(l.end(), fabrication.begin(), fabrication.end());
+        // The laboratory (REQ-CHAT-20261206-028): experiments, measurements and calibration runs.
+        const std::vector<OperationInfo>& laboratory = laboratoryOperations();
+        l.insert(l.end(), laboratory.begin(), laboratory.end());
         // The Hybrid Optical Assembly, structural colour and coherence (REQ-CHAT-20261206-026).
         l.push_back({"hybrid.get", "the open project's kind and hybrid assembly (the default assembly for another kind)", false});
         l.push_back({"hybrid.set", "replace the open project's hybrid assembly {assembly}; the project becomes a Hybrid Optical Assembly",
@@ -317,7 +321,9 @@ std::string operationAccess(const std::string& operation)
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
                                                  "revisions.revert", "assembly.set", "assembly.reset", "conditions.set",
                                                  "diffractive.set", "diffractive.design", "hybrid.set", "fabrication.save",
-                                                 "fabrication.select", "calibration.record"};
+                                                 "fabrication.select", "calibration.record", "experiment.create", "experiment.update",
+                                                 "measurement.import", "measurement.analyze", "calibration.run", "calibration.analyze",
+                                                 "calibration.apply"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
                                                   "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
                                                   "demos.run", "diffractive.simulate", "fabrication.feasibility", "playground.compute",
@@ -340,10 +346,21 @@ std::string requiredAccess(const std::string& operation, const json& arguments)
             if (const auto it = arguments.find(key); it != arguments.end() && it->is_string() && !it->get<std::string>().empty())
                 return "files";
     // A profile or calibration kept in the user's library is written to its folder.
-    if ((operation == "fabrication.save" || operation == "calibration.record") && arguments.is_object() &&
+    if ((operation == "fabrication.save" || operation == "calibration.record" || operation == "calibration.apply") && arguments.is_object() &&
         arguments.value("scope", std::string()) == "user")
         return "files";
     return operationAccess(operation);
+}
+
+Result<json> LumaForgeService::recordLaboratory(const LaboratoryUpdate& update, std::uint64_t basedOn)
+{
+    if (!project_)
+        return Result<json>::failure("no project is open");
+    if (basedOn != changes_)
+        return Result<json>::failure("the project changed while this was calculated: calculate it again");
+    applyLaboratoryUpdate(*project_, update);
+    touch();
+    return json{{"experiments", project_->experiments.size()}};
 }
 
 Result<json> LumaForgeService::recordStudy(const std::string& study, json summary)
@@ -1463,6 +1480,23 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
                     touch();
                 }
                 return std::move(f->value());
+            }
+        }
+        // The laboratory (LaboratoryOperations.h): the project's experiments, their files and the
+        // calibration runs.
+        {
+            LaboratoryContext context;
+            context.project = project_ ? &*project_ : nullptr;
+            context.userDirectory = fabricationLibrary_;
+            LaboratoryUpdate update;
+            if (std::optional<Result<json>> l = laboratoryOperation(op, args, context, update)) {
+                if (!*l)
+                    fail("invalid-argument", l->message());
+                if (project_ && (update.changed || update.fabrication.changed || !update.blobs.empty())) {
+                    applyLaboratoryUpdate(*project_, update);
+                    touch();
+                }
+                return std::move(l->value());
             }
         }
         if (std::optional<Result<json>> d = diffractiveOperation(op, args, projectDesign)) {

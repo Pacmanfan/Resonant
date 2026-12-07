@@ -18,8 +18,10 @@
 //   replication.assess       the copy of the master the process makes, simulated against ideal
 //   jobs.prepare             the design's relief (or a calibration artifact) as a job: preview
 //                            and preflight; jobs.export writes it (never executes it)
-//   calibration.artifacts    the test structures for the process and device
-//   calibration.record       measurements as the next revision of a calibration
+//   calibration.artifacts    the test structures for the process and device (eleven since phase 7)
+//   calibration.record       measurements as the next revision of a calibration (the laboratory's
+//                            calibration.run and calibration.apply record a run and apply it,
+//                            LaboratoryOperations.h)
 #pragma once
 
 #include "LumaForgeService.h"

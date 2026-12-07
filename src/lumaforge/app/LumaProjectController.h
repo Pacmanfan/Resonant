@@ -119,6 +119,11 @@ public:
     // Keeps the newest study of `kind` in the project's history; its entry, or null.
     nlohmann::json recordStudy(const QString& kind);
 
+    // Applies a laboratory operation's result (LaboratoryOperations.h) calculated in the background
+    // on a copy of the project, if the project has not changed since `basedOn` (its changeCount
+    // when the work started); null and `failed` otherwise (REQ-CHAT-20261206-028).
+    nlohmann::json recordLaboratory(const LaboratoryUpdate& update, std::uint64_t basedOn);
+    std::uint64_t changeCount() const { return service_.changeCount(); }
     const ProcessedTarget* processedTarget();
     QString targetProblem() const { return targetProblem_; }
 

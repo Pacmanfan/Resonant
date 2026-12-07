@@ -337,7 +337,7 @@ TEST(LumaFabrication, TheServiceSelectsAssessesReplicatesPreparesAndRecords)
 
     // Calibration: the artifacts, then measurements recorded as revisions in the project.
     const json artifacts = ok(service.call("calibration.artifacts"));
-    EXPECT_EQ(artifacts["artifacts"].size(), 6u);
+    EXPECT_EQ(artifacts["artifacts"].size(), 11u);
     const json artifactJob = ok(service.call("jobs.prepare", {{"artifact", "line-ladder"}, {"settings", {{"hatchSpacing", 2e-6}}}}));
     EXPECT_FALSE(artifactJob["job"]["layers"].empty());
     const json measurements = {{{"quantity", "spotSize"}, {"value", 30e-6}, {"artifact", "line-ladder"}},

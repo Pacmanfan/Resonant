@@ -9,6 +9,8 @@ LumaForge opens on its home screen:
   result: the calculated design beside its target, ready to inspect and change
   ([The example library](EXAMPLES.md)).
 - **Open a project**: a `.lumaforge` file, or a project folder.
+- **Optical Experiment**: [the Laboratory](LABORATORY.md), where what was made from a design is
+  recorded, measured and analysed against its prediction.
 - **Learn how it works**: this guide.
 
 Your recent projects are listed on the right.

@@ -71,7 +71,7 @@ Lenses and a diffractive plate, rays and waves</string></property>
        <item row="2" column="0">
         <widget class="QToolButton" name="experimentButton">
          <property name="text"><string>Optical Experiment
-Sweeps, robustness and colour of a design</string></property>
+Record, measure and analyse what was made</string></property>
          <property name="minimumSize"><size><width>300</width><height>74</height></size></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>

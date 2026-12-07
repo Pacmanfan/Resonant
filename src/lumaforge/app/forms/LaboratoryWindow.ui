@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LaboratoryWindow</class>
+ <widget class="QWidget" name="LaboratoryWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1320</width><height>920</height></rect></property>
+  <property name="windowTitle"><string>Laboratory — what was made and measured</string></property>
+  <layout class="QVBoxLayout" name="mainLayout" stretch="0,0,1,0">
+   <item><widget class="QLabel" name="introLabel"><property name="text"><string>Physical experiments, kept with the design. An experiment records the design as it was and what its forward simulation predicts, then what was made, the files measured on the bench and their analysis against the prediction. Every change is a new revision; nothing is overwritten. Calibration runs turn a made test structure into the machine's measured limits.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="projectLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="experimentsTab">
+      <attribute name="title"><string>&amp;Experiments</string></attribute>
+      <layout class="QHBoxLayout" name="experimentsLayout">
+       <item>
+        <widget class="QSplitter" name="experimentsSplitter">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <widget class="QWidget" name="experimentListPane">
+          <layout class="QVBoxLayout" name="experimentListLayout">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <item><widget class="QLabel" name="experimentListLabel"><property name="text"><string>Experiments of this project</string></property></widget></item>
+           <item><widget class="QListWidget" name="experimentList"><property name="accessibleName"><string>Experiments</string></property><property name="toolTip"><string>Design experiments and calibration runs, newest last</string></property></widget></item>
+           <item><widget class="QPushButton" name="newExperimentButton"><property name="text"><string>&amp;New experiment from the design</string></property><property name="toolTip"><string>Keep the design as it is now with its forward simulation's prediction, the process, device, material and calibration chosen for it</string></property></widget></item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="experimentDetailPane">
+          <layout class="QVBoxLayout" name="experimentDetailLayout" stretch="1,0,0,0">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <item><widget class="QTextBrowser" name="detailsView"><property name="accessibleName"><string>Experiment record</string></property><property name="openExternalLinks"><bool>false</bool></property></widget></item>
+           <item><widget class="QToolButton" name="recordToggle"><property name="text"><string notr="true">Record the making</string></property></widget></item>
+           <item>
+            <widget class="QWidget" name="recordBody">
+             <layout class="QGridLayout" name="recordLayout">
+              <property name="leftMargin"><number>0</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="nameLabel"><property name="text"><string>&amp;Name</string></property><property name="buddy"><cstring>nameEdit</cstring></property></widget></item>
+              <item row="0" column="1"><widget class="QLineEdit" name="nameEdit"><property name="accessibleName"><string>Experiment name</string></property></widget></item>
+              <item row="0" column="2"><widget class="QLabel" name="statusLabelCaption"><property name="text"><string>S&amp;tatus</string></property><property name="buddy"><cstring>statusCombo</cstring></property></widget></item>
+              <item row="0" column="3"><widget class="QComboBox" name="statusCombo"><property name="accessibleName"><string>Experiment status</string></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="fabricationDateLabel"><property name="text"><string>&amp;Made on</string></property><property name="buddy"><cstring>fabricationDateEdit</cstring></property></widget></item>
+              <item row="1" column="1"><widget class="QLineEdit" name="fabricationDateEdit"><property name="placeholderText"><string>YYYY-MM-DD (empty: not made yet)</string></property><property name="accessibleName"><string>Fabrication date</string></property></widget></item>
+              <item row="1" column="2"><widget class="QLabel" name="settingsLabel"><property name="text"><string>Process &amp;settings</string></property><property name="buddy"><cstring>processSettingsEdit</cstring></property></widget></item>
+              <item row="1" column="3"><widget class="QLineEdit" name="processSettingsEdit"><property name="placeholderText"><string>as set on the machine: power = 1.5; speed = 0.2; passes = 3</string></property><property name="toolTip"><string>The settings as entered on the machine, name = value separated by semicolons (numbers are kept as numbers)</string></property><property name="accessibleName"><string>Process settings</string></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="conditionsLabel"><property name="text"><string>&amp;Conditions</string></property><property name="buddy"><cstring>conditionsEdit</cstring></property></widget></item>
+              <item row="2" column="1" colspan="3"><widget class="QLineEdit" name="conditionsEdit"><property name="placeholderText"><string>the measurement's: distance = 0.5; pixelPitch = 5e-6; temperature = 21 (SI units)</string></property><property name="toolTip"><string>The measurement conditions, name = value separated by semicolons. 'distance' (m) and 'pixelPitch' (m) are used by the analyses when they are not given</string></property><property name="accessibleName"><string>Measurement conditions</string></property></widget></item>
+              <item row="3" column="0"><widget class="QLabel" name="notesLabel"><property name="text"><string>N&amp;otes</string></property><property name="buddy"><cstring>notesEdit</cstring></property></widget></item>
+              <item row="3" column="1" colspan="3"><widget class="QPlainTextEdit" name="notesEdit"><property name="maximumSize"><size><width>16777215</width><height>80</height></size></property><property name="accessibleName"><string>Notes</string></property></widget></item>
+              <item row="4" column="1" colspan="3">
+               <layout class="QHBoxLayout" name="recordButtons">
+                <item><widget class="QLineEdit" name="summaryEdit"><property name="placeholderText"><string>What changed (kept with the revision)</string></property><property name="accessibleName"><string>What changed</string></property></widget></item>
+                <item><widget class="QPushButton" name="saveRecordButton"><property name="text"><string>Save as a new &amp;revision</string></property><property name="toolTip"><string>Keep these fields as the experiment's next revision; the earlier one stays in its history</string></property></widget></item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="reportRow">
+             <item><widget class="QLabel" name="reportLabel"><property name="text"><string>Report as</string></property><property name="buddy"><cstring>reportFormatCombo</cstring></property></widget></item>
+             <item><widget class="QComboBox" name="reportFormatCombo"><property name="accessibleName"><string>Report format</string></property></widget></item>
+             <item><widget class="QPushButton" name="exportReportButton"><property name="text"><string>E&amp;xport report...</string></property><property name="toolTip"><string>Write the experiment's report and its full record (JSON) into a folder</string></property></widget></item>
+             <item><spacer name="reportSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="measurementsTab">
+      <attribute name="title"><string>&amp;Measurements and analysis</string></attribute>
+      <layout class="QVBoxLayout" name="measurementsLayout" stretch="0,0,0,0,1">
+       <item><widget class="QLabel" name="measurementsHint"><property name="text"><string>Files measured on the bench: camera images (PNG, PGM or PPM, JPEG, BMP and Radiance HDR; 8 or 16 bits; TIFF is not read), grids of values (CSV) and spectra (CSV). Each keeps its bytes, its SHA-256 and where it came from. A synthetic file is accepted for trying the analyses, and every result from it says so.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="measurementsTable">
+         <property name="maximumSize"><size><width>16777215</width><height>130</height></size></property>
+         <property name="accessibleName"><string>Measurements</string></property>
+         <property name="columnCount"><number>5</number></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+         <column><property name="text"><string>Id</string></property></column>
+         <column><property name="text"><string>Kind</string></property></column>
+         <column><property name="text"><string>File</string></property></column>
+         <column><property name="text"><string>Provenance</string></property></column>
+         <column><property name="text"><string>Content</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="importGroup">
+         <property name="title"><string>Import a measurement</string></property>
+         <layout class="QGridLayout" name="importLayout">
+          <item row="0" column="0"><widget class="QLabel" name="provenanceLabel"><property name="text"><string>&amp;Provenance</string></property><property name="buddy"><cstring>provenanceCombo</cstring></property></widget></item>
+          <item row="0" column="1"><widget class="QComboBox" name="provenanceCombo"><property name="accessibleName"><string>Provenance</string></property><property name="toolTip"><string>Where the file came from: measured on a made part, or synthetic (made up to try the analysis)</string></property></widget></item>
+          <item row="0" column="2"><widget class="QLabel" name="kindLabel"><property name="text"><string>&amp;Kind</string></property><property name="buddy"><cstring>kindCombo</cstring></property></widget></item>
+          <item row="0" column="3"><widget class="QComboBox" name="kindCombo"><property name="accessibleName"><string>Measurement kind</string></property></widget></item>
+          <item row="0" column="4"><widget class="QLabel" name="pitchLabel"><property name="text"><string>Pixel &amp;pitch</string></property><property name="buddy"><cstring>pixelPitchSpin</cstring></property></widget></item>
+          <item row="0" column="5"><widget class="QDoubleSpinBox" name="pixelPitchSpin"><property name="suffix"><string> µm</string></property><property name="decimals"><number>3</number></property><property name="maximum"><double>100000.0</double></property><property name="specialValueText"><string>unknown</string></property><property name="toolTip"><string>The size of a pixel where the light was measured (the camera's pixel, or the object's with a microscope); unknown keeps results in pixels</string></property><property name="accessibleName"><string>Pixel pitch</string></property></widget></item>
+          <item row="0" column="6"><widget class="QPushButton" name="importButton"><property name="text"><string>&amp;Import a file...</string></property></widget></item>
+          <item row="1" column="0" colspan="7"><widget class="QToolButton" name="importAdvancedToggle"><property name="text"><string notr="true">More about the file</string></property></widget></item>
+          <item row="2" column="0" colspan="7">
+           <widget class="QWidget" name="importAdvanced">
+            <layout class="QHBoxLayout" name="importAdvancedLayout">
+             <property name="leftMargin"><number>0</number></property>
+             <property name="rightMargin"><number>0</number></property>
+             <item><widget class="QLabel" name="channelLabel"><property name="text"><string>&amp;Channel</string></property><property name="buddy"><cstring>channelCombo</cstring></property></widget></item>
+             <item><widget class="QComboBox" name="channelCombo"><property name="accessibleName"><string>Channel</string></property></widget></item>
+             <item><widget class="QCheckBox" name="srgbCheck"><property name="text"><string>Undo the sRGB &amp;encoding</string></property><property name="toolTip"><string>For an 8-bit picture saved with a display's tone curve; a camera's raw or linear export is already proportional to the light</string></property></widget></item>
+             <item><widget class="QLabel" name="roleLabel"><property name="text"><string>&amp;Role</string></property><property name="buddy"><cstring>roleCombo</cstring></property></widget></item>
+             <item><widget class="QComboBox" name="roleCombo"><property name="accessibleName"><string>Role</string></property></widget></item>
+             <item><widget class="QLabel" name="zLabel"><property name="text"><string>&amp;z</string></property><property name="buddy"><cstring>zSpin</cstring></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="zSpin"><property name="suffix"><string> mm</string></property><property name="decimals"><number>3</number></property><property name="minimum"><double>-100000.0</double></property><property name="maximum"><double>100000.0</double></property><property name="toolTip"><string>Where along the axis a focus-scan frame was taken</string></property><property name="accessibleName"><string>Frame position</string></property></widget></item>
+             <item><spacer name="importAdvancedSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="analysisGroup">
+         <property name="title"><string>Analyse against the prediction</string></property>
+         <layout class="QGridLayout" name="analysisLayout">
+          <item row="0" column="0"><widget class="QLabel" name="analysisKindLabel"><property name="text"><string>&amp;Analysis</string></property><property name="buddy"><cstring>analysisKindCombo</cstring></property></widget></item>
+          <item row="0" column="1"><widget class="QComboBox" name="analysisKindCombo"><property name="accessibleName"><string>Analysis</string></property></widget></item>
+          <item row="0" column="2"><widget class="QLabel" name="measurementLabel"><property name="text"><string>Of &amp;measurement</string></property><property name="buddy"><cstring>measurementCombo</cstring></property></widget></item>
+          <item row="0" column="3"><widget class="QComboBox" name="measurementCombo"><property name="accessibleName"><string>Measurement to analyse</string></property></widget></item>
+          <item row="0" column="4"><widget class="QPushButton" name="analyzeButton"><property name="text"><string>Anal&amp;yse</string></property><property name="toolTip"><string>Analyse the measurement and compare it with the prediction; the analysis is kept in the experiment</string></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="distanceLabel"><property name="text"><string>Screen &amp;distance</string></property><property name="buddy"><cstring>distanceSpin</cstring></property></widget></item>
+          <item row="1" column="1"><widget class="QDoubleSpinBox" name="distanceSpin"><property name="suffix"><string> mm</string></property><property name="decimals"><number>2</number></property><property name="maximum"><double>100000.0</double></property><property name="specialValueText"><string>from the conditions</string></property><property name="toolTip"><string>The orders: from the part to the screen or the camera's sensor</string></property><property name="accessibleName"><string>Screen distance</string></property></widget></item>
+          <item row="1" column="2"><widget class="QLabel" name="viewLabel"><property name="text"><string>&amp;Predicted picture</string></property><property name="buddy"><cstring>viewCombo</cstring></property></widget></item>
+          <item row="1" column="3"><widget class="QComboBox" name="viewCombo"><property name="accessibleName"><string>Predicted picture</string></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="quantityLabel"><property name="text"><string>&amp;Value</string></property><property name="buddy"><cstring>quantityEdit</cstring></property></widget></item>
+          <item row="2" column="1"><widget class="QLineEdit" name="quantityEdit"><property name="placeholderText"><string>the quantity measured by hand</string></property><property name="accessibleName"><string>Measured quantity</string></property></widget></item>
+          <item row="2" column="2"><widget class="QDoubleSpinBox" name="valueSpin"><property name="decimals"><number>6</number></property><property name="minimum"><double>-1000000000.0</double></property><property name="maximum"><double>1000000000.0</double></property><property name="accessibleName"><string>Measured value</string></property></widget></item>
+          <item row="2" column="3"><widget class="QDoubleSpinBox" name="standardSpin"><property name="prefix"><string>± </string></property><property name="decimals"><number>6</number></property><property name="maximum"><double>1000000000.0</double></property><property name="toolTip"><string>The measurement's standard uncertainty (0: not stated)</string></property><property name="accessibleName"><string>Measurement uncertainty</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSplitter" name="analysisSplitter">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <widget class="QWidget" name="analysisViews">
+          <layout class="QHBoxLayout" name="analysisViewsLayout">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+          </layout>
+         </widget>
+         <widget class="QTextBrowser" name="analysisView"><property name="accessibleName"><string>Analysis result</string></property></widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="compareTab">
+      <attribute name="title"><string>C&amp;ompare</string></attribute>
+      <layout class="QVBoxLayout" name="compareLayout" stretch="0,0,1">
+       <item>
+        <layout class="QHBoxLayout" name="compareRow">
+         <item><widget class="QComboBox" name="compareACombo"><property name="accessibleName"><string>First experiment</string></property></widget></item>
+         <item><widget class="QLabel" name="compareWith"><property name="text"><string>with</string></property></widget></item>
+         <item><widget class="QComboBox" name="compareBCombo"><property name="accessibleName"><string>Second experiment</string></property></widget></item>
+         <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Com&amp;pare</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="compareSummary"><property name="text"><string>Two experiments side by side: their designs, simulations, light, process, device, calibration, conditions, settings and what was measured. Differences are marked.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="compareTable">
+         <property name="accessibleName"><string>Comparison</string></property>
+         <property name="columnCount"><number>3</number></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Field</string></property></column>
+         <column><property name="text"><string>First</string></property></column>
+         <column><property name="text"><string>Second</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="calibrationTab">
+      <attribute name="title"><string>&amp;Calibration</string></attribute>
+      <layout class="QVBoxLayout" name="calibrationTabLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <item>
+        <widget class="QScrollArea" name="calibrationScroll">
+         <property name="widgetResizable"><bool>true</bool></property>
+         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+         <widget class="QWidget" name="calibrationContents">
+          <layout class="QVBoxLayout" name="calibrationLayout">
+           <item><widget class="QLabel" name="calibrationIntro"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+           <item>
+            <widget class="QGroupBox" name="artifactGroup">
+             <property name="title"><string>1  Choose the test structure</string></property>
+             <layout class="QVBoxLayout" name="artifactLayout">
+              <item><widget class="QComboBox" name="calibrationArtifactCombo"><property name="accessibleName"><string>Calibration artifact</string></property></widget></item>
+              <item><widget class="QLabel" name="artifactDescription"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="makeGroup">
+             <property name="title"><string>2, 3  Generate it and export its job</string></property>
+             <layout class="QHBoxLayout" name="makeLayout">
+              <item><widget class="QLabel" name="makeHint"><property name="text"><string>The artifact's relief becomes a job for the device in Fabrication Engineering, checked and exported there. LumaForge never runs the machine.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+              <item><widget class="QPushButton" name="prepareJobButton"><property name="text"><string>Prepare its &amp;job...</string></property><property name="toolTip"><string>Open Fabrication Engineering's Job tab with this artifact as the source</string></property></widget></item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="parametersGroup">
+             <property name="title"><string>4  The parameters it was made with</string></property>
+             <layout class="QGridLayout" name="runParametersLayout">
+              <item row="0" column="0" colspan="4"><widget class="QLabel" name="parametersHint"><property name="text"><string>As set on the machine when it ran (not the planned values). Name = value, separated by semicolons.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="runParametersLabel"><property name="text"><string>&amp;Parameters</string></property><property name="buddy"><cstring>runParametersEdit</cstring></property></widget></item>
+              <item row="1" column="1" colspan="3"><widget class="QLineEdit" name="runParametersEdit"><property name="placeholderText"><string>power = 0.8; speed = 0.05; frequency = 40000; passes = 1</string></property><property name="accessibleName"><string>Run parameters</string></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="runDateLabel"><property name="text"><string>Made &amp;on</string></property><property name="buddy"><cstring>runDateEdit</cstring></property></widget></item>
+              <item row="2" column="1"><widget class="QLineEdit" name="runDateEdit"><property name="placeholderText"><string>YYYY-MM-DD (empty: today)</string></property><property name="accessibleName"><string>Run date</string></property></widget></item>
+              <item row="2" column="2"><widget class="QLabel" name="runByLabel"><property name="text"><string>&amp;By</string></property><property name="buddy"><cstring>runByEdit</cstring></property></widget></item>
+              <item row="2" column="3"><widget class="QLineEdit" name="runByEdit"><property name="accessibleName"><string>Made by</string></property></widget></item>
+              <item row="3" column="0"><widget class="QLabel" name="runMethodLabel"><property name="text"><string>Measured &amp;with</string></property><property name="buddy"><cstring>runMethodEdit</cstring></property></widget></item>
+              <item row="3" column="1" colspan="3"><widget class="QLineEdit" name="runMethodEdit"><property name="placeholderText"><string>optical microscope, 20×, calibrated graticule</string></property><property name="accessibleName"><string>Measurement method</string></property></widget></item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="stepsGroup">
+             <property name="title"><string>5  Its measurements</string></property>
+             <layout class="QVBoxLayout" name="stepsLayout">
+              <item><widget class="QLabel" name="stepsHint"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+              <item>
+               <widget class="QTableWidget" name="stepsTable">
+                <property name="minimumSize"><size><width>0</width><height>220</height></size></property>
+                <property name="accessibleName"><string>Artifact steps</string></property>
+                <property name="columnCount"><number>4</number></property>
+                <column><property name="text"><string>Step</string></property></column>
+                <column><property name="text"><string>Came out</string></property></column>
+                <column><property name="text"><string>Measured</string></property></column>
+                <column><property name="text"><string>Note</string></property></column>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="deviationGroup">
+             <property name="title"><string>6  The deviations</string></property>
+             <layout class="QVBoxLayout" name="deviationLayout">
+              <item>
+               <layout class="QHBoxLayout" name="runButtons">
+                <item><widget class="QPushButton" name="recordRunButton"><property name="text"><string>&amp;Record the run and analyse</string></property><property name="toolTip"><string>Keep the run as a calibration experiment and compare each step with its nominal value</string></property></widget></item>
+                <item><widget class="QPushButton" name="newRunButton"><property name="text"><string>Start a &amp;new run</string></property><property name="toolTip"><string>Empty the table for a new run of the chosen test structure</string></property></widget></item>
+                <item><widget class="QPushButton" name="loadRunButton"><property name="text"><string>&amp;Load the selected run</string></property><property name="toolTip"><string>Show the measurements of the run selected in the Experiments tab, to correct or complete them</string></property></widget></item>
+                <item><widget class="QPushButton" name="reviseRunButton"><property name="text"><string>Sa&amp;ve as the run's next revision</string></property><property name="toolTip"><string>The loaded run's measurements as changed in the table: a new revision of it, the earlier one kept</string></property></widget></item>
+                <item><spacer name="runSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+               </layout>
+              </item>
+              <item><widget class="QTextBrowser" name="deviationView"><property name="minimumSize"><size><width>0</width><height>160</height></size></property><property name="accessibleName"><string>Deviation analysis</string></property></widget></item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="applyGroup">
+             <property name="title"><string>7, 8  Update the calibration, keeping its earlier revisions</string></property>
+             <layout class="QVBoxLayout" name="applyLayout">
+              <item>
+               <layout class="QHBoxLayout" name="applyRow">
+                <item><widget class="QPushButton" name="applyButton"><property name="text"><string>&amp;Apply as the calibration's next revision</string></property><property name="toolTip"><string>The run's measured values become the next revision of the calibration of this device, process and material; the previous revision stays in its history</string></property></widget></item>
+                <item><widget class="QCheckBox" name="applyUserCheck"><property name="text"><string>In my &amp;library instead</string></property><property name="toolTip"><string>Write the calibration's next revision to your fabrication library folder, for every project, instead of this project</string></property></widget></item>
+                <item><spacer name="applySpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+               </layout>
+              </item>
+              <item><widget class="QLabel" name="calibrationStatusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+              <item>
+               <widget class="QTableWidget" name="calibrationHistoryTable">
+                <property name="minimumSize"><size><width>0</width><height>140</height></size></property>
+                <property name="accessibleName"><string>Calibration revisions</string></property>
+                <property name="columnCount"><number>4</number></property>
+                <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                <column><property name="text"><string>Revision</string></property></column>
+                <column><property name="text"><string>Date</string></property></column>
+                <column><property name="text"><string>Measured</string></property></column>
+                <column><property name="text"><string>Change</string></property></column>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="statusRow">
+     <item><widget class="QLabel" name="statusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+     <item><widget class="QProgressBar" name="progressBar"><property name="maximum"><number>0</number></property><property name="visible"><bool>false</bool></property><property name="maximumSize"><size><width>200</width><height>16777215</height></size></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

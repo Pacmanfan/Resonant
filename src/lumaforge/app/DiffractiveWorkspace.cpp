@@ -184,9 +184,16 @@ DiffractiveWorkspace::DiffractiveWorkspace(LumaProjectController* controller, QW
     connect(ui_->saveButton, &QPushButton::clicked, this, &DiffractiveWorkspace::saveRequested);
     connect(ui_->playgroundButton, &QPushButton::clicked, this, &DiffractiveWorkspace::playgroundRequested);
     connect(ui_->fabricationButton, &QPushButton::clicked, this, &DiffractiveWorkspace::fabricationRequested);
+    connect(ui_->laboratoryButton, &QPushButton::clicked, this, &DiffractiveWorkspace::laboratoryRequested);
     connect(ui_->stepList, &QListWidget::currentRowChanged, this, [this](int row) {
         if (row >= 0 && row < StepCount && row != ui_->stepStack->currentIndex())
             showStep(row);
+        // Step 9 is the Laboratory's window: opened, and the list stays on the step shown.
+        if (row == StepCount) {
+            QSignalBlocker block(ui_->stepList);
+            ui_->stepList->setCurrentRow(ui_->stepStack->currentIndex());
+            emit laboratoryRequested();
+        }
     });
     connect(ui_->backButton, &QPushButton::clicked, this, [this] { showStep(currentStep() - 1); });
     connect(ui_->nextButton, &QPushButton::clicked, this, [this] { showStep(currentStep() + 1); });
@@ -332,9 +339,9 @@ void DiffractiveWorkspace::populate()
     loading_ = true;
     for (int i = 0; i < StepCount; ++i)
         ui_->stepList->addItem(QStringLiteral("%1   %2").arg(i + 1).arg(tr(kStepTitles[i])));
-    auto* experiment = new QListWidgetItem(tr("9   Experiment\n      arrives with phase 7"), ui_->stepList);
-    experiment->setFlags(experiment->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
-    experiment->setToolTip(tr("Recording what was made and measured arrives with phase 7 (REQ-CHAT-20261206-028)."));
+    auto* experiment = new QListWidgetItem(tr("9   Experiment  ↗"), ui_->stepList);
+    experiment->setToolTip(tr("The Laboratory: an experiment from this design with its prediction, what was made, the files measured "
+                              "and their analysis against the prediction; calibration runs of the machine."));
     for (const DiffractiveGoal& g : diffractiveGoals()) {
         auto* item = new QListWidgetItem(g.available ? QString::fromStdString(g.label)
                                                      : tr("%1\n      arrives with phase %2").arg(QString::fromStdString(g.label)).arg(g.phase),

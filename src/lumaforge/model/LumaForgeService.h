@@ -27,6 +27,8 @@
 
 namespace lumaforge {
 
+struct LaboratoryUpdate;  // LaboratoryOperations.h
+
 struct OperationInfo {
     std::string name;
     std::string summary;
@@ -90,6 +92,10 @@ public:
     // Keeps a study's summary (LumaStudies: sweep | robustness | colour) in the project's history
     // as {"kind": "study", "study", "id", "createdUtc", ...the summary}. Returns the entry.
     Result<nlohmann::json> recordStudy(const std::string& study, nlohmann::json summary);
+    // A laboratory operation computed elsewhere (the GUI's background work on a copy of the
+    // project, LaboratoryOperations.h) kept in the project; refused when the project changed after
+    // `basedOn` (its changeCount when the work started).
+    Result<nlohmann::json> recordLaboratory(const LaboratoryUpdate& update, std::uint64_t basedOn);
 
 private:
     nlohmann::json dispatch(const std::string& operation, const nlohmann::json& arguments);

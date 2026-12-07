@@ -101,6 +101,22 @@ scaled), since a thin element's efficiencies in scalar optics do not depend on i
 calibration's measurements are combined conservatively (the largest of a smallest feature, the
 smallest of a deepest relief) ([Fabrication engineering](FABRICATION_ENGINEERING.md)).
 
+**Measurements.** The Laboratory analyses measured pictures with the engine's measurement
+functions ([The Laboratory](LABORATORY.md)). Two pictures are registered by phase correlation:
+the normalized cross-power spectrum of the two (median-subtracted, Tukey-windowed, regularized
+against noise), whose peak gives the translation, refined to a fraction of a pixel by a
+parabola through the logarithm of the peak and its neighbours. Diffraction orders are the
+spots above a threshold, each assigned to the predicted order nearest its expected position on
+a screen normal to the axis; a spot at (X, Y) on a screen at L travels along (X, Y, L)/|(X, Y,
+L)|, and the grating's period along x is m λ / (s_x(m) − s_x(0)) averaged over the orders. A
+beam's diameter is the ISO 11146 second-moment width D4σ = 4σ within an integration window
+iterated to three times that width; a focus scan fits a parabola to the squared widths along
+the axis. A reconstruction compares the registered measurement with the predicted picture by
+normalized correlation, RMSE, PSNR and SSIM, with the difference map. A calibration run's
+deviations are each step's measured value minus its nominal value; what the run supports
+follows the artifact's rule (the narrowest step from which every wider one came out, a depth per
+pass fitted through zero, the steepest wall kept within 10 %).
+
 ## Established physics, approximations, assumptions and what is not implemented
 
 ### Established physics
@@ -186,7 +202,10 @@ tab):
 - importing a custom projection surface mesh;
 - characterized casting resins with measured dispersion (a constant-index material of your own is
   available);
-- targets at several places in space designed into one optic.
+- targets at several places in space designed into one optic;
+- measuring instruments driven by LumaForge (cameras, spectrometers, profilometers): measurements
+  arrive as files and values; rotation and magnification between a measured and a predicted
+  picture are not estimated (translation only).
 
 ## What the results mean
 
@@ -233,6 +252,11 @@ Inverse design:
 
 Measures:
 
+- C. D. Kuglin and D. C. Hines, The phase correlation image alignment method, *Proceedings of
+  the IEEE International Conference on Cybernetics and Society*, 163-165 (1975): registration
+  by phase correlation.
+- ISO 11146-1:2021, Lasers and laser-related equipment — Test methods for laser beam widths,
+  divergence angles and beam propagation ratios: the second-moment beam width.
 - Z. Wang, A. C. Bovik, H. R. Sheikh and E. P. Simoncelli, Image quality assessment: from error
   visibility to structural similarity, *IEEE Transactions on Image Processing* 13(4), 600-612
   (2004).
