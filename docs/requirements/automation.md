@@ -1210,8 +1210,13 @@ part, the step and what is missing:
   an encoder (ffmpeg) for a video, and supplied sounds and voice-overs. A
   voice without a synthesizer is a warning.
 - **Output locations.** The output folder is (or can be) a writable folder.
-  Low free space for a recording is a warning, and so is a file written
-  twice.
+  Writable means this process, as the user it runs as, may create files in
+  the folder (or in the nearest existing folder above it): the operating
+  system is asked, not the permission bits. Root writes into a folder with
+  no write bit (Fedora's `/root` is mode 0550), an access list can grant or
+  deny what the bits do not say, and a read-only file system refuses what
+  they allow (REQ-AUTO-20261207-001). Low free space for a recording is a
+  warning, and so is a file written twice.
 
 An error means the run would fail or could not record. A warning means it
 may not show what was meant. Demo Studio's **Check** shows the report for the
@@ -1221,7 +1226,7 @@ problems under **Validation**. Every run records its report in the manifest
 (`validation`). The engine's `start()` of a sequence of its own (automation,
 tests) records the report and leaves refusing to its caller. Every bundled
 demonstration passes with no error. (REQ-CHAT-20261128-044, ADR-000311)
-*Verification:* `DemoAuthoring.*`, `DemoValidation.*` (`tests/core/test_demo_authoring.cpp`); `DemoAuthoringTest.*` (`tests/app/test_demo_authoring.cpp`); `PresentationTimelineTest.*` (the timeline editor unchanged).
+*Verification:* `DemoAuthoring.*`, `DemoValidation.*` (`tests/core/test_demo_authoring.cpp`; the output folder: `DemoValidation.TheOutputFolderIsJudgedByWhatThisUserMayWriteThere`); `DemoAuthoringTest.*` (`tests/app/test_demo_authoring.cpp`); `PresentationTimelineTest.*` (the timeline editor unchanged).
 
 ### RES-DEMO-029 — Reusable demonstration components
 

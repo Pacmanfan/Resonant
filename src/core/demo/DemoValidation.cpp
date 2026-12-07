@@ -8,6 +8,9 @@
 #include <set>
 #include <sstream>
 
+#include <fcntl.h>
+#include <unistd.h>
+
 namespace resonant::demo {
 
 using json = nlohmann::json;
@@ -57,6 +60,15 @@ const std::vector<std::string>& physicsEngines()
 }
 
 namespace {
+
+// Whether this process can create files in an existing folder (write and search permission). The
+// operating system is asked, for the effective user: the permission bits alone are not the answer.
+// Root writes into a folder with no write bit (Fedora's /root is 0550); an ACL can grant or deny what
+// the bits do not say; a read-only file system refuses what the bits allow (REQ-AUTO-20261207-001).
+bool canCreateIn(const std::filesystem::path& folder)
+{
+    return ::faccessat(AT_FDCWD, folder.c_str(), W_OK | X_OK, AT_EACCESS) == 0;
+}
 
 std::string str(const json& j, const char* key)
 {
@@ -579,12 +591,8 @@ private:
                 error("output", {}, "the output location is a file, not a folder");
             else if (existing.empty() || !std::filesystem::is_directory(existing, ec))
                 error("output", {}, "the output folder cannot be created (no existing folder above it)");
-            else {
-                const auto perms = std::filesystem::status(existing, ec).permissions();
-                if (!ec && (perms & (std::filesystem::perms::owner_write | std::filesystem::perms::group_write | std::filesystem::perms::others_write)) ==
-                               std::filesystem::perms::none)
-                    error("output", {}, "the output folder is not writable");
-            }
+            else if (!canCreateIn(existing))
+                error("output", {}, "the output folder is not writable");
         }
         if ((env_.frames || env_.video) && env_.freeBytes >= 0.0 && env_.freeBytes < 1e9) {
             count("output");

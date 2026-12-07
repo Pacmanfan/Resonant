@@ -59,7 +59,7 @@ states were saved, and what earlier steps prepared or wrote.
 | dependencies | numbers shown, verifications, computed sounds and a presentation's operations after `prepare` come after the step that makes what they read; the profile's checks read existing steps and written files |
 | camera | shots, keyframes and paths are valid; bookmarks exist (bundled, the user's, the sequence's own); the objects they frame are in the scene |
 | recording | the recording profiles exist; a frame rate; an encoder (ffmpeg) for a video; supplied sounds and voice-overs exist; a voice without a synthesizer |
-| output | the output folder is, or can be made, a writable folder; free space for a recording; files written twice |
+| output | the output folder is, or can be made, a writable folder (the operating system is asked whether this user may create files there, so root and access lists count, not only the permission bits); free space for a recording; files written twice |
 | components | checked first: every use of a reusable component expands (the component exists, fits there, gets its parameters); a component of this user's is a warning, as another installation needs it too. The other parts check the steps the uses became |
 
 **Error** means the run would fail, or could not record or write.

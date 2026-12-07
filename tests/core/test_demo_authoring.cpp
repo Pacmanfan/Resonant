@@ -18,6 +18,8 @@
 #include <filesystem>
 #include <fstream>
 
+#include <unistd.h>
+
 using namespace resonant;
 using namespace resonant::demo;
 using json = nlohmann::json;
@@ -467,6 +469,59 @@ TEST(DemoValidation, EveryPartFindsWhatIsMissingAndNamesIt)
     EXPECT_EQ(j["issues"][0]["category"], "physics");
     EXPECT_TRUE(j["checked"].contains("output"));
     std::filesystem::remove_all(out);
+}
+
+// The output folder is judged by what this user may do there, as the operating system says, not by
+// whether any write bit is set (REQ-AUTO-20261207-001): root writes into Fedora's /root (mode 0550),
+// which the bits alone refused; and the owner of a folder whose only write bits are its group's and
+// others' cannot write there, which the bits alone accepted. The folder that does not exist yet is
+// judged by the nearest existing one above it.
+TEST(DemoValidation, TheOutputFolderIsJudgedByWhatThisUserMayWriteThere)
+{
+    namespace fs = std::filesystem;
+    const fs::path out = fs::temp_directory_path() / "resonant-validation-output-test";
+    fs::remove_all(out);
+    fs::create_directories(out);
+    ValidationEnvironment env = environment(out);
+    const DemoSequence said = sequenceOf(json::array({{{"id", "hello"}, {"action", "marker"}, {"params", {{"name", "m"}}}}}));
+    const bool root = ::geteuid() == 0;
+    const auto judged = [&](const fs::path& folder) {
+        env.output = folder;
+        return validateDemonstration(said, nullptr, env);
+    };
+
+    // An ordinary folder of this user's, and one under it that the run will create.
+    EXPECT_TRUE(judged(out).in("output").empty()) << listed(judged(out));
+    EXPECT_TRUE(judged(out / "run" / "deeper").in("output").empty()) << listed(judged(out / "run" / "deeper"));
+
+    // Read and search only (0550, Fedora's /root): writable for root only.
+    const fs::path readOnly = out / "read-only";
+    fs::create_directories(readOnly);
+    fs::permissions(readOnly, fs::perms::owner_read | fs::perms::owner_exec | fs::perms::group_read | fs::perms::group_exec);
+    for (const fs::path& f : {readOnly, readOnly / "demo-run"}) {
+        if (root)
+            EXPECT_TRUE(judged(f).in("output").empty()) << f << ": root may write here\n" << listed(judged(f));
+        else
+            EXPECT_TRUE(has(judged(f), "output", "error", "the output folder is not writable")) << f << "\n" << listed(judged(f));
+    }
+
+    // Write bits for the group and others but none for the owner (0577): the owner may not write.
+    const fs::path othersOnly = out / "others-only";
+    fs::create_directories(othersOnly);
+    fs::permissions(othersOnly, fs::perms::owner_read | fs::perms::owner_exec | fs::perms::group_all | fs::perms::others_all);
+    if (!root)
+        EXPECT_TRUE(has(judged(othersOnly / "demo-run"), "output", "error", "the output folder is not writable")) << listed(judged(othersOnly / "demo-run"));
+
+    // Read and write but no search (0600): a folder that cannot be entered is refused.
+    const fs::path closed = out / "closed";
+    fs::create_directories(closed);
+    fs::permissions(closed, fs::perms::owner_read | fs::perms::owner_write);
+    if (!root)
+        EXPECT_TRUE(has(judged(closed), "output", "error", "the output folder is not writable")) << listed(judged(closed));
+
+    for (const fs::path& f : {readOnly, othersOnly, closed})
+        fs::permissions(f, fs::perms::owner_all);
+    fs::remove_all(out);
 }
 
 // Every bundled demonstration is ready to run on a machine that has every engine: no errors.
