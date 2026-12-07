@@ -1,0 +1,11 @@
+{
+  "id": "holographic-portrait",
+  "letter": "E",
+  "title": "Holographic Portrait",
+  "phase": 4,
+  "request": "REQ-CHAT-20261206-025",
+  "objective": "Genuine computer-generated holography: a phase-only hologram reconstructing a grayscale image.",
+  "explanation": "Arrives with the holography phase: the Gerchberg–Saxton algorithm computes a phase pattern whose propagated field reconstructs the image; the reconstruction, its error and its efficiency come from the wave engine.",
+  "parameters": {},
+  "limitations": []
+}

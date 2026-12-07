@@ -47,4 +47,5 @@ endif()
 # starts it.
 install(TARGETS lumaforge RUNTIME DESTINATION bin)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/examples/lumaforge/ DESTINATION share/lumaforge/examples)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/examples/lumaforge-demos/ DESTINATION share/lumaforge/demos)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/docs/lumaforge/ DESTINATION share/lumaforge/docs)

@@ -1,0 +1,11 @@
+{
+  "id": "vortex-beam",
+  "letter": "F",
+  "title": "Vortex Beam",
+  "phase": 3,
+  "request": "REQ-CHAT-20261206-024",
+  "objective": "Optical phase manipulation: a beam carrying a vortex of a chosen topological charge.",
+  "explanation": "Arrives with the phase-engineering phase: a spiral phase plate gives a beam a phase that winds around its axis, and propagation shows the dark core and the ring.",
+  "parameters": {},
+  "limitations": []
+}

@@ -1,6 +1,8 @@
 # What LumaForge models
 
-LumaForge uses geometric optics: light is traced as rays by RESONANT's shared optical engine.
+LumaForge designs freeform optics with geometric optics: light is traced as rays by RESONANT's
+shared optical engine. Its Demo Studio computes diffractive elements (gratings, zone plates, beam
+splitters) with the same engine's scalar wave optics.
 This page lists what is calculated, what is only recorded and what is not modelled. The same
 table is in **Help > About LumaForge**. How each effect is calculated, which numbers are
 approximations or assumptions, and the scientific references are in
@@ -22,15 +24,16 @@ approximations or assumptions, and the scientific references are in
 | Multi-condition design | Modelled | One surface for up to four lights, each picture checked by its own simulation |
 | Robustness analysis | Modelled | The optic traced with its light, placement, manufacture and material a little off |
 | Polarization | Recorded only | Kept with a source; not transported through the system |
-| Diffraction | Not modelled | A future wave-optics capability; the experiment workspace estimates its blur |
-| Interference | Not modelled | A future wave-optics capability |
+| Diffraction | Modelled for diffractive elements | Scalar wave optics in the Demo Studio (angular spectrum, Fresnel, Fraunhofer); a freeform design's picture is traced with rays and its diffraction blur estimated |
+| Interference | Modelled for diffractive elements | Grating orders, a zone plate's foci and split beams come from the computed field; not for a freeform design's picture |
 | Coherence effects | Not modelled | No speckle or laser coherence |
 | Thermal effects | Not modelled | A future coupled-physics capability |
 
 ## What this means for a design
 
 - A laser design shows where the light goes, not its diffraction pattern or speckle.
-- Colour separation from dispersion is calculated; colour from diffraction is not.
+- Colour separation from dispersion is calculated for a design; colour from a grating is computed
+  in the Demo Studio (demonstration A), not yet designed into a project.
 - A clear optic only moves light: no part of an image can be brighter than the light allows.
 
 ## This version

@@ -1,0 +1,928 @@
+#include "DemoStudio.h"
+
+#include "compute/ThreadPool.h"
+#include "dsp/FourierTransform.h"
+#include "optics/GratingOptics.h"
+#include "optics/ImageFile.h"
+#include "optics/OpticalMaterialData.h"
+#include "optics/OpticalSpectrum.h"
+#include "optics/SpectralColour.h"
+#include "optics/WavePropagation.h"
+#include "optics/WaveSources.h"
+#include "optics/ZonePlate.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace lumaforge {
+
+using nlohmann::json;
+using resonant::Result;
+using resonant::Status;
+namespace optics = resonant::optics;
+namespace dsp = resonant::dsp;
+
+namespace {
+
+constexpr double kPi = 3.141592653589793238462643383280;
+constexpr double kTwoPi = 2.0 * kPi;
+
+// ---------------------------------------------------------------------------------------------
+// Parameters: the demo's defaults with the caller's overrides, checked.
+
+Result<json> effectiveParameters(const DemoInfo& demo, const json& overrides) {
+    json values = json::object();
+    for (auto it = demo.parameters.begin(); it != demo.parameters.end(); ++it) values[it.key()] = it.value().at("value");
+    if (overrides.is_null()) return values;
+    if (!overrides.is_object()) return Result<json>::failure("the parameters must be an object");
+    for (auto it = overrides.begin(); it != overrides.end(); ++it) {
+        const auto spec = demo.parameters.find(it.key());
+        if (spec == demo.parameters.end()) return Result<json>::failure("demo " + demo.id + " has no parameter '" + it.key() + "'");
+        const json& s = *spec;
+        if (s.contains("choices")) {
+            if (!it->is_string()) return Result<json>::failure("parameter '" + it.key() + "' takes one of its choices");
+            bool known = false;
+            for (const json& c : s["choices"]) known = known || c.get<std::string>() == it->get<std::string>();
+            if (!known) return Result<json>::failure("parameter '" + it.key() + "' cannot be '" + it->get<std::string>() + "'");
+        } else if (s.at("value").is_boolean()) {
+            if (!it->is_boolean()) return Result<json>::failure("parameter '" + it.key() + "' is true or false");
+        } else {
+            if (!it->is_number()) return Result<json>::failure("parameter '" + it.key() + "' must be a number");
+            const double v = it->get<double>();
+            if ((s.contains("min") && v < s["min"].get<double>()) || (s.contains("max") && v > s["max"].get<double>())) {
+                std::ostringstream text;
+                text << "parameter '" << it.key() << "' must lie in [" << s.value("min", -HUGE_VAL) << ", "
+                     << s.value("max", HUGE_VAL) << "] " << s.value("unit", std::string());
+                return Result<json>::failure(text.str());
+            }
+        }
+        values[it.key()] = *it;
+    }
+    return values;
+}
+
+json statementJson(const optics::WaveModelStatement& m) {
+    return {{"model", m.model}, {"method", m.method}, {"approximations", m.approximations}, {"validity", m.validity}};
+}
+
+
+void measure(DemoRun& run, std::string id, std::string name, double value, std::string unit,
+             const json& reference = nullptr) {
+    json m = {{"id", std::move(id)}, {"name", std::move(name)}, {"value", value}, {"unit", std::move(unit)}};
+    if (!reference.is_null()) m["reference"] = reference;
+    run.measurements.push_back(m);
+}
+
+void finishView(DemoView& v) {
+    if (v.values.empty()) return;
+    const auto [lo, hi] = std::minmax_element(v.values.begin(), v.values.end());
+    v.minimum = *lo;
+    v.maximum = *hi;
+}
+
+// The irradiance of a field (or a centred crop of it) as a view, relative to its peak.
+DemoView intensityView(std::string id, std::string title, const optics::WaveField& f, const std::string& method,
+                       std::size_t crop = 0, double unitScale = 1e3, const std::string& unitName = "mm") {
+    const std::size_t wx = crop && crop < f.nx ? crop : f.nx, wy = crop && crop < f.ny ? crop : f.ny;
+    const std::size_t ox = f.nx / 2 - wx / 2, oy = f.ny / 2 - wy / 2;
+    // At most 512 cells a side: larger windows are shown as averages of square blocks.
+    const std::size_t step = (std::max(wx, wy) + 511) / 512;
+    const std::size_t cx = wx / step, cy = wy / step;
+    DemoView v;
+    v.id = std::move(id);
+    v.title = std::move(title);
+    v.kind = "intensity";
+    v.method = method;
+    v.quantity = "irradiance";
+    v.unit = "relative";
+    v.normalization = "relative to the peak of the whole plane";
+    v.nx = cx;
+    v.ny = cy;
+    v.dx = f.dx * unitScale * static_cast<double>(step);
+    v.dy = f.dy * unitScale * static_cast<double>(step);
+    v.x0 = (f.x(ox) + 0.5 * f.dx * static_cast<double>(step - 1)) * unitScale;
+    v.y0 = (f.y(oy) + 0.5 * f.dy * static_cast<double>(step - 1)) * unitScale;
+    v.xLabel = "x [" + unitName + "]";
+    v.yLabel = "y [" + unitName + "]";
+    if (step > 1) v.normalization += " (averaged over blocks of " + std::to_string(step) + " × " + std::to_string(step) + " samples)";
+    const double peak = std::max(f.peakIrradiance(), 1e-300);
+    v.values.assign(cx * cy, 0.0);
+    for (std::size_t j = 0; j < cy * step; ++j)
+        for (std::size_t i = 0; i < cx * step; ++i)
+            v.values[(j / step) * cx + i / step] += std::norm(f.at(i + ox, j + oy)) / peak / static_cast<double>(step * step);
+    finishView(v);
+    return v;
+}
+
+DemoView phaseView(std::string id, std::string title, const optics::WaveField& f, std::size_t crop = 0) {
+    const std::size_t cx = crop && crop < f.nx ? crop : f.nx, cy = crop && crop < f.ny ? crop : f.ny;
+    const std::size_t ox = f.nx / 2 - cx / 2, oy = f.ny / 2 - cy / 2;
+    DemoView v;
+    v.id = std::move(id);
+    v.title = std::move(title);
+    v.kind = "phase";
+    v.method = "the structure's transmission (thin element)";
+    v.quantity = "phase";
+    v.unit = "rad";
+    char text[120];
+    std::snprintf(text, sizeof text, "−π..π at %.0f nm", f.wavelength * 1e9);
+    v.normalization = text;
+    v.nx = cx;
+    v.ny = cy;
+    v.x0 = f.x(ox) * 1e3;
+    v.dx = f.dx * 1e3;
+    v.y0 = f.y(oy) * 1e3;
+    v.dy = f.dy * 1e3;
+    v.xLabel = "x [mm]";
+    v.yLabel = "y [mm]";
+    v.values.resize(cx * cy);
+    for (std::size_t j = 0; j < cy; ++j)
+        for (std::size_t i = 0; i < cx; ++i) {
+            const auto a = f.at(i + ox, j + oy);
+            v.values[j * cx + i] = std::abs(a) > 0.0 ? std::arg(a) : 0.0;
+        }
+    finishView(v);
+    v.minimum = -kPi;
+    v.maximum = kPi;
+    return v;
+}
+
+// The peak near an expected position in a 1D profile: the largest sample within ±reach of the
+// expected index, refined by a parabola through its neighbours (in samples).
+double refinedPeak(const std::vector<double>& profile, double expected, int reach) {
+    const long n = static_cast<long>(profile.size());
+    const long centre = std::lround(expected);
+    long best = std::clamp(centre, 0L, n - 1);
+    for (long k = std::max(0L, centre - reach); k <= std::min(n - 1, centre + reach); ++k)
+        if (profile[static_cast<std::size_t>(k)] > profile[static_cast<std::size_t>(best)]) best = k;
+    if (best <= 0 || best >= n - 1) return static_cast<double>(best);
+    const double a = profile[static_cast<std::size_t>(best - 1)], b = profile[static_cast<std::size_t>(best)],
+                 c = profile[static_cast<std::size_t>(best + 1)];
+    const double d = a - 2.0 * b + c;
+    return static_cast<double>(best) + (d < 0.0 ? 0.5 * (a - c) / d : 0.0);
+}
+
+double sumNear(const std::vector<double>& profile, double index, int reach) {
+    double s = 0.0;
+    const long n = static_cast<long>(profile.size()), c = std::lround(index);
+    for (long k = std::max(0L, c - reach); k <= std::min(n - 1, c + reach); ++k) s += profile[static_cast<std::size_t>(k)];
+    return s;
+}
+
+// The irradiance along the row j of a field that is periodic over its window (the angular
+// spectrum's padded output), interpolated `factor` times more finely by zero-padding the row's
+// spectrum: exact for the band-limited field the method computes. Sample k lies at
+// x(0) + k dx / factor.
+std::vector<double> interpolatedRow(const optics::WaveField& f, std::size_t j, std::size_t factor) {
+    const std::size_t n = f.nx, m = n * factor;
+    std::vector<dsp::Complex> row(n), fine(m, dsp::Complex(0.0, 0.0));
+    for (std::size_t i = 0; i < n; ++i) row[i] = f.at(i, j);
+    dsp::FftPlan(n).forward(row);
+    for (std::size_t k = 0; k < n / 2; ++k) fine[k] = row[k];
+    for (std::size_t k = n / 2; k < n; ++k) fine[m - n + k] = row[k];
+    dsp::FftPlan(m).inverse(fine);
+    std::vector<double> irradiance(m);
+    for (std::size_t k = 0; k < m; ++k) irradiance[k] = std::norm(fine[k] * static_cast<double>(factor));
+    return irradiance;
+}
+
+double displayEncode(double linear) {
+    linear = std::clamp(linear, 0.0, 1.0);
+    return linear <= 0.0031308 ? 12.92 * linear : 1.055 * std::pow(linear, 1.0 / 2.4) - 0.055;
+}
+
+// The power fraction of a spectrum in bins of `width` around each centre: the spectrum's own
+// inverse distribution sampled finely and counted.
+std::vector<double> spectralWeights(const optics::Spectrum& spectrum, const std::vector<double>& centres, double width) {
+    std::vector<double> w(centres.size(), 0.0);
+    const int samples = 20000;
+    for (int k = 0; k < samples; ++k) {
+        const double lambda = spectrum.sample((k + 0.5) / samples);
+        for (std::size_t b = 0; b < centres.size(); ++b)
+            if (std::abs(lambda - centres[b]) <= width / 2.0) {
+                w[b] += 1.0 / samples;
+                break;
+            }
+    }
+    return w;
+}
+
+Result<optics::Spectrum> spectrumFor(const std::string& id) {
+    if (id == "sunlight") return optics::Spectrum::blackbody(5778.0, 380e-9, 780e-9);
+    if (id == "white-led") return optics::Spectrum::whiteLed();
+    if (id == "halogen-lamp") return optics::Spectrum::blackbody(3000.0, 380e-9, 780e-9);
+    return Result<optics::Spectrum>::failure("unknown light '" + id + "'");
+}
+
+std::complex<double> materialIndex(const std::string& id, double wavelength) {
+    const optics::ReferenceOpticalMaterial* m = optics::findReferenceOpticalMaterial(id);
+    return m ? m->model.index(wavelength) : std::complex<double>(1.5, 0.0);
+}
+
+// Normal-incidence reflectance of a metal from its complex index: |(ñ − 1)/(ñ + 1)|².
+double reflectance(const std::string& metal, double wavelength) {
+    const std::complex<double> n = materialIndex(metal, wavelength);
+    return std::norm((n - 1.0) / (n + 1.0));
+}
+
+std::string feasibilityNote(const std::string& resolution) {
+    return "Design resolution: " + resolution +
+           ". Whether a process can make it is assessed against process profiles from REQ-CHAT-20261206-023 (the "
+           "feasibility foundation) and REQ-CHAT-20261206-027 (device and process profiles); this version claims no "
+           "process.";
+}
+
+}  // namespace
+
+// =============================================================================================
+// A — Rainbow Signature: white light on a reflective grating.
+
+namespace {
+
+Result<DemoRun> rainbowSignature(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DemoRun run;
+    const double period = p.at("period").get<double>() * 1e-6;
+    const double depth = p.at("depth").get<double>() * 1e-9;
+    const double incidence = p.at("incidence").get<double>() * kPi / 180.0;
+    const std::string metal = p.at("material").get<std::string>();
+    auto profile = optics::gratingProfileFromId(p.at("profile").get<std::string>());
+    if (!profile) return Result<DemoRun>::failure(profile.message());
+    auto spectrum = spectrumFor(p.at("light").get<std::string>());
+    if (!spectrum) return Result<DemoRun>::failure(spectrum.message());
+    if (!optics::findReferenceOpticalMaterial(metal)) return Result<DemoRun>::failure("unknown material '" + metal + "'");
+
+    optics::LinearGrating grating;
+    grating.period = period;
+    grating.profile = profile.value();
+    grating.depth = depth;
+    grating.dutyCycle = 0.5;
+    grating.mode = optics::GratingMode::Reflection;
+
+    // 31 wavelengths, 400..700 nm, each with its share of the light's power.
+    std::vector<double> wavelengths;
+    for (int k = 0; k <= 30; ++k) wavelengths.push_back((400.0 + 10.0 * k) * 1e-9);
+    const std::vector<double> weights = spectralWeights(spectrum.value(), wavelengths, 10e-9);
+
+    const std::size_t n = 8192;
+    const double dx = period / 32.0;
+    const double envelope = static_cast<double>(n) * dx / 5.0;
+    const int bins = 400;  // the map's directions: sin θ from −1 to 1
+    std::vector<double> map(static_cast<std::size_t>(bins) * wavelengths.size(), 0.0);
+    std::vector<std::array<double, 3>> xyz(bins, {0.0, 0.0, 0.0});
+    double worstDirection = 0.0, worstEfficiency = 0.0, cell = 0.0;
+    int ordersChecked = 0;
+    json orderTable = json::array();
+    optics::WaveModelStatement statement;
+    for (std::size_t w = 0; w < wavelengths.size(); ++w) {
+        const double lambda = wavelengths[w];
+        const double R = reflectance(metal, lambda);
+        auto made = optics::WaveField::zeros(n, 1, dx, dx, lambda);
+        if (!made) return Result<DemoRun>::failure(made.message());
+        optics::WaveField f = made.take();
+        const double k = f.wavenumber();
+        for (std::size_t i = 0; i < n; ++i) {
+            const double x = f.x(i);
+            const double frac = x / period - std::floor(x / period);
+            double h = 0.0;
+            switch (grating.profile) {
+            case optics::GratingProfile::SinusoidalPhase: h = depth / 2.0 * std::sin(kTwoPi * frac); break;
+            case optics::GratingProfile::BinaryPhase: h = frac < grating.dutyCycle ? depth : 0.0; break;
+            case optics::GratingProfile::Blazed: h = depth * frac; break;
+            default: h = 0.0; break;
+            }
+            const double phase = optics::reliefPhase(h, lambda, optics::GratingMode::Reflection, 1.0, 1.0, incidence);
+            f.u[i] = std::polar(std::sqrt(R) * std::exp(-x * x / (envelope * envelope)), k * std::sin(incidence) * x + phase);
+        }
+        // Scale so that the field's power is the wavelength's share of the light times R.
+        const double scale = std::sqrt(weights[w] * R / std::max(f.power(), 1e-300));
+        for (auto& a : f.u) a *= scale;
+        auto spectrumResult = optics::directionSpectrum(f, 1, pool);
+        if (!spectrumResult) return Result<DemoRun>::failure(spectrumResult.message());
+        const optics::DirectionSpectrum& ds = spectrumResult.value();
+        statement = ds.model;
+        cell = ds.dAlpha;
+        // Order directions and powers against the grating equation and the scalar efficiencies.
+        optics::GratingConditions c;
+        c.wavelength = lambda;
+        c.incidence = incidence;
+        const auto theory = optics::gratingOrders(grating, c, 3);
+        for (const optics::GratingOrder& o : theory) {
+            if (!o.propagating || std::abs(o.sine) > 0.97) continue;
+            const double expectedIndex = o.sine / ds.dAlpha + static_cast<double>(ds.nx / 2);
+            const double found = refinedPeak(ds.power, expectedIndex, 4);
+            const double measuredSine = (found - static_cast<double>(ds.nx / 2)) * ds.dAlpha;
+            const double measuredEfficiency = sumNear(ds.power, found, 6) / std::max(weights[w] * R, 1e-300);
+            if (weights[w] > 0.0 && o.efficiency > 1e-4) {
+                worstDirection = std::max(worstDirection, std::abs(measuredSine - o.sine) / ds.dAlpha);
+                worstEfficiency = std::max(worstEfficiency, std::abs(measuredEfficiency - o.efficiency));
+                ++ordersChecked;
+            }
+            const double nm = lambda * 1e9;
+            if ((std::abs(nm - 450.0) < 1e-6 || std::abs(nm - 550.0) < 1e-6 || std::abs(nm - 650.0) < 1e-6) && o.m != 0)
+                orderTable.push_back({{"wavelength", nm}, {"order", o.m}, {"angle", std::asin(measuredSine) * 180.0 / kPi},
+                                      {"equationAngle", o.angle * 180.0 / kPi}, {"efficiency", measuredEfficiency},
+                                      {"scalarEfficiency", o.efficiency}});
+        }
+        // The map row and the colour per direction.
+        const optics::Xyz cmf = optics::colourMatching(lambda);
+        for (std::size_t i = 0; i < ds.nx; ++i) {
+            const double a = ds.alpha(i);
+            if (std::abs(a) >= 1.0) continue;
+            const int b = std::clamp(static_cast<int>((a + 1.0) / 2.0 * bins), 0, bins - 1);
+            map[w * bins + static_cast<std::size_t>(b)] += ds.power[i];
+            for (int q = 0; q < 3; ++q) xyz[static_cast<std::size_t>(b)][static_cast<std::size_t>(q)] += ds.power[i] * cmf[static_cast<std::size_t>(q)];
+        }
+    }
+
+    run.values["orderDirectionError"] = worstDirection;
+    run.values["orderEfficiencyError"] = worstEfficiency;
+    run.values["ordersChecked"] = ordersChecked;
+    measure(run, "orders-checked", "Orders checked over the 31 wavelengths", ordersChecked, "");
+    measure(run, "angular-resolution", "Angular resolution of the simulation (sin θ per cell)", cell, "");
+    measure(run, "reflectance-550", "Reflectance of the metal at 550 nm (normal incidence)", reflectance(metal, 550e-9), "");
+    run.measurements.push_back({{"id", "orders"}, {"name", "Order angles at 450, 550 and 650 nm"}, {"table", orderTable}});
+
+    // The rainbow map: direction against wavelength.
+    DemoView mapView;
+    mapView.id = "orders";
+    mapView.title = "Where each colour goes";
+    mapView.kind = "map";
+    mapView.method = statement.method;
+    mapView.quantity = "reflected power";
+    mapView.unit = "relative";
+    mapView.normalization = "share of the light's power, relative to the strongest diffracted cell";
+    mapView.nx = static_cast<std::size_t>(bins);
+    mapView.ny = wavelengths.size();
+    mapView.x0 = -1.0 + 1.0 / bins;
+    mapView.dx = 2.0 / bins;
+    mapView.y0 = 400.0;
+    mapView.dy = 10.0;
+    mapView.xLabel = "direction sin θ (0: the surface normal)";
+    mapView.yLabel = "wavelength [nm]";
+    // The specular reflection (order 0) goes the same way for every colour; it is shown but the
+    // scale is set by the diffracted orders.
+    const int specular = std::clamp(static_cast<int>((std::sin(incidence) + 1.0) / 2.0 * bins), 0, bins - 1);
+    double strongest = 0.0;
+    for (std::size_t w = 0; w < wavelengths.size(); ++w)
+        for (int b = 0; b < bins; ++b)
+            if (std::abs(b - specular) > 3) strongest = std::max(strongest, map[w * bins + static_cast<std::size_t>(b)]);
+    mapView.values.resize(map.size());
+    for (std::size_t k = 0; k < map.size(); ++k) mapView.values[k] = std::min(1.0, map[k] / std::max(strongest, 1e-300));
+    finishView(mapView);
+    run.views.push_back(mapView);
+
+    // The colour seen in each direction.
+    DemoView colour;
+    colour.id = "colour";
+    colour.title = "The colour seen in each direction";
+    colour.kind = "colour";
+    colour.method = statement.method + " at 31 wavelengths, CIE 1931 colour matching";
+    colour.quantity = "colour";
+    colour.unit = "sRGB";
+    colour.normalization = "the brightest diffracted direction at full brightness; the specular reflection (white) is clipped";
+    colour.nx = static_cast<std::size_t>(bins);
+    colour.ny = 1;
+    colour.x0 = mapView.x0;
+    colour.dx = mapView.dx;
+    colour.xLabel = mapView.xLabel;
+    double brightest = 0.0;
+    for (int b = 0; b < bins; ++b)
+        if (std::abs(b - specular) > 3) brightest = std::max(brightest, xyz[static_cast<std::size_t>(b)][1]);
+    for (int b = 0; b < bins; ++b) {
+        optics::Xyz value = xyz[static_cast<std::size_t>(b)];
+        for (double& v : value) v /= std::max(brightest, 1e-300);
+        const optics::Rgb rgb = optics::intoGamut(optics::linearSrgb(value));
+        colour.rgb.push_back({displayEncode(rgb[0]), displayEncode(rgb[1]), displayEncode(rgb[2])});
+        colour.values.push_back(std::min(1.0, value[1]));
+    }
+    finishView(colour);
+    run.views.push_back(colour);
+
+    // The relief over three periods.
+    DemoView relief;
+    relief.id = "relief";
+    relief.title = "The grating's surface (three periods)";
+    relief.kind = "plot";
+    relief.method = "the design";
+    relief.quantity = "height";
+    relief.unit = "nm";
+    relief.normalization = "nanometres";
+    relief.nx = 96;
+    relief.ny = 1;
+    relief.x0 = 0.0;
+    relief.dx = 3.0 * period * 1e6 / 96.0;
+    relief.xLabel = "x [µm]";
+    relief.yLabel = "height [nm]";
+    for (int i = 0; i < 96; ++i) {
+        const double frac = std::fmod(i / 32.0, 1.0);
+        double h = 0.0;
+        if (grating.profile == optics::GratingProfile::SinusoidalPhase) h = depth / 2.0 * std::sin(kTwoPi * frac);
+        else if (grating.profile == optics::GratingProfile::BinaryPhase) h = frac < 0.5 ? depth : 0.0;
+        else h = depth * frac;
+        relief.values.push_back(h * 1e9);
+    }
+    finishView(relief);
+    run.views.push_back(relief);
+
+    run.model.push_back(statementJson(statement));
+    const optics::ScalarValidity validity = optics::scalarValidity(period, 550e-9);
+    run.limitations = info.limitations;
+    run.limitations.push_back(validity.statement);
+    char resolution[200];
+    std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g nm deep", period * 1e6 / 2.0,
+                  period * 1e6, depth * 1e9);
+    run.feasibility = feasibilityNote(resolution);
+    return run;
+}
+
+}  // namespace
+
+// =============================================================================================
+// B — Light Splitter: a binary phase grating dividing a laser beam, seen in a lens's focal plane.
+
+namespace {
+
+Result<DemoRun> lightSplitter(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DemoRun run;
+    const std::string pattern = p.at("pattern").get<std::string>();
+    const double lambda = p.at("wavelength").get<double>() * 1e-9;
+    const double period = p.at("period").get<double>() * 1e-6;
+    const double waist = p.at("beam").get<double>() * 1e-3 / 2.0;
+    const double focal = p.at("focalLength").get<double>() * 1e-3;
+    const std::string material = p.at("material").get<std::string>();
+    // The phase step: π splits into ±1 (the zeroth order vanishes); 2 arctan(π/2) = 2.008 rad
+    // gives the zeroth and ±1st orders equal power (cos²(φ/2) = (4/π²) sin²(φ/2)).
+    const double phase = pattern == "three" ? 2.0 * std::atan(kPi / 2.0) : kPi;
+    const double nMaterial = materialIndex(material, lambda).real();
+    const double depth = optics::depthForPhase(phase, lambda, optics::GratingMode::Transmission, nMaterial, 1.0);
+
+    // 64 samples a period: a hard-edged relief is not band-limited, and its orders beyond the
+    // grid's Nyquist frequency fold back; at 64 samples less than 0.5 % of the power per axis lies
+    // near the Nyquist frequency (the engine's sampling check), and the sampled profile's first
+    // order differs from the continuous one's by 0.03 %. The window spans ±2.5 beam radii.
+    const double dx = period / 64.0;
+    std::size_t n = 512;
+    while (static_cast<double>(n) * dx < 5.0 * waist) n += 256;
+    if (n > 2560)
+        return Result<DemoRun>::failure("the beam needs " + std::to_string(n) +
+                                        " samples a side at the grating's resolution (at most 2560); use a smaller beam or a "
+                                        "longer period");
+    optics::WaveGrid grid;
+    grid.nx = grid.ny = n;
+    grid.dx = grid.dy = dx;
+    grid.wavelength = lambda;
+    optics::GaussianBeam beam;
+    beam.waist = waist;
+    beam.power = 1e-3;
+    auto made = optics::gaussianBeam(grid, beam);
+    if (!made) return Result<DemoRun>::failure(made.message());
+    optics::WaveField incident = made.take();
+    optics::WaveField element = incident;
+    const bool crossed = pattern == "four";
+    for (std::size_t j = 0; j < n; ++j)
+        for (std::size_t i = 0; i < n; ++i) {
+            const double fx = element.x(i) / period - std::floor(element.x(i) / period);
+            const double fy = element.y(j) / period - std::floor(element.y(j) / period);
+            double ph = fx < 0.5 ? phase : 0.0;
+            if (crossed) ph += fy < 0.5 ? phase : 0.0;
+            element.at(i, j) *= std::polar(1.0, ph);
+        }
+    auto focusResult = optics::lensFourierTransform(element, focal, pool);
+    if (!focusResult) return Result<DemoRun>::failure(focusResult.message());
+    const optics::WaveField& out = focusResult.value().field;
+
+    // Every order within ±2 in each direction: where it is and how much power it carries.
+    optics::LinearGrating g;
+    g.period = period;
+    g.profile = optics::GratingProfile::BinaryPhase;
+    g.dutyCycle = 0.5;
+    g.depth = depth;
+    optics::GratingConditions c;
+    c.wavelength = lambda;
+    c.nStructure = nMaterial;
+    const auto theory = optics::gratingOrders(g, c, 2);
+    const auto eta = [&](int m) { return theory[static_cast<std::size_t>(m + 2)].efficiency; };
+    double total = 0.0;
+    for (const auto& a : out.u) total += std::norm(a);
+    std::vector<double> row(out.nx), column(out.ny);
+    double worstPosition = 0.0, worstEnergy = 0.0;
+    std::vector<double> intended;
+    DemoView bars;
+    bars.id = "orders";
+    bars.title = "Power in each output beam";
+    bars.kind = "bars";
+    bars.method = "measured in the propagated field; reference: scalar theory";
+    bars.quantity = "share of the power";
+    bars.unit = "%";
+    bars.normalization = "percent of the light through the element";
+    bars.referenceLabel = "scalar theory";
+    const int reachY = crossed ? 2 : 0;
+    // Each spot is the focused beam, of radius λf/(πw₀): its power is counted within three radii.
+    const long reach = std::max(2L, static_cast<long>(std::ceil(3.0 * lambda * focal / (kPi * waist) / out.dx)));
+    for (int my = -reachY; my <= reachY; ++my)
+        for (int mx = -2; mx <= 2; ++mx) {
+            const double xExpected = focal * lambda / period * mx, yExpected = focal * lambda / period * my;
+            const double ix = xExpected / out.dx + static_cast<double>(out.nx / 2);
+            const double iy = yExpected / out.dy + static_cast<double>(out.ny / 2);
+            // The spot: the brightest sample near the expected place, refined along x and y.
+            const std::size_t jy = static_cast<std::size_t>(std::clamp(std::lround(iy), 0L, static_cast<long>(out.ny) - 1));
+            for (std::size_t i = 0; i < out.nx; ++i) row[i] = std::norm(out.at(i, jy));
+            const double fx = refinedPeak(row, ix, 2);
+            const std::size_t jx = static_cast<std::size_t>(std::clamp(std::lround(fx), 0L, static_cast<long>(out.nx) - 1));
+            for (std::size_t j = 0; j < out.ny; ++j) column[j] = std::norm(out.at(jx, j));
+            const double fy = refinedPeak(column, iy, 2);
+            double power = 0.0;
+            for (long j = std::lround(iy) - reach; j <= std::lround(iy) + reach; ++j)
+                for (long i = std::lround(ix) - reach; i <= std::lround(ix) + reach; ++i)
+                    if (i >= 0 && j >= 0 && i < static_cast<long>(out.nx) && j < static_cast<long>(out.ny))
+                        power += std::norm(out.at(static_cast<std::size_t>(i), static_cast<std::size_t>(j)));
+            const double share = power / total;
+            const double expected = crossed ? eta(mx) * eta(my) : eta(mx);
+            worstEnergy = std::max(worstEnergy, std::abs(share - expected));
+            if (expected > 0.05) {
+                worstPosition = std::max({worstPosition, std::abs(fx - ix), crossed ? std::abs(fy - iy) : 0.0});
+                intended.push_back(share);
+            }
+            bars.labels.push_back(crossed ? "(" + std::to_string(mx) + ", " + std::to_string(my) + ")" : std::to_string(mx));
+            bars.values.push_back(100.0 * share);
+            bars.reference.push_back(100.0 * expected);
+        }
+    finishView(bars);
+    const auto [lo, hi] = std::minmax_element(intended.begin(), intended.end());
+    const double uniformity = intended.empty() ? 1.0 : (*hi - *lo) / (*hi + *lo);
+    double efficiency = 0.0;
+    for (double v : intended) efficiency += v;
+
+    run.values["spotPositionError"] = worstPosition;
+    run.values["spotEnergyError"] = worstEnergy;
+    run.values["uniformity"] = uniformity;
+    run.values["beams"] = static_cast<double>(intended.size());
+    run.values["efficiency"] = efficiency;
+    measure(run, "beams", "Intended output beams", static_cast<double>(intended.size()), "");
+    measure(run, "efficiency", "Share of the power in the intended beams", efficiency, "",
+            crossed ? json(16.0 / std::pow(kPi, 4.0) * 4.0) : json(pattern == "two" ? 8.0 / (kPi * kPi) : 3.0 * eta(0)));
+    measure(run, "spacing", "Spacing of the beams in the focal plane", focal * lambda / period * 1e3, "mm");
+    measure(run, "depth", "Relief depth for the phase step in the material", depth * 1e6, "µm");
+    measure(run, "output-pitch", "Sample spacing in the focal plane", out.dx * 1e6, "µm");
+
+    run.views.push_back(phaseView("structure", "The element's phase (centre 0.8 mm)", element,
+                                  static_cast<std::size_t>(std::min<double>(n, 0.8e-3 / dx))));
+    run.views.push_back(intensityView("incident", "The incident beam", incident, "the source (Gaussian beam)"));
+    DemoView focalView = intensityView("output", "The focal plane: the computed output beams", out,
+                                       focusResult.value().model.method, std::min<std::size_t>(out.nx, 160));
+    run.views.push_back(focalView);
+    bars.nx = bars.values.size();  // one bar per beam, in the order of the labels
+    bars.ny = 1;
+    run.views.push_back(bars);
+    run.model.push_back(statementJson(focusResult.value().model));
+    run.limitations = info.limitations;
+    run.limitations.push_back(optics::scalarValidity(period, lambda).statement);
+    char resolution[200];
+    std::snprintf(resolution, sizeof resolution, "lines %.3g µm wide at a %.3g µm period, %.3g µm deep in %s",
+                  period * 1e6 / 2.0, period * 1e6, depth * 1e6, material.c_str());
+    run.feasibility = feasibilityNote(resolution);
+    return run;
+}
+
+// =============================================================================================
+// C — Flat Lens: a Fresnel zone plate focusing a plane wave.
+
+Result<DemoRun> flatLens(const DemoInfo& info, const json& p, resonant::compute::ThreadPool* pool) {
+    DemoRun run;
+    optics::ZonePlateDesign d;
+    d.wavelength = p.at("wavelength").get<double>() * 1e-9;
+    d.focalLength = p.at("focalLength").get<double>() * 1e-3;
+    d.zoneCount = p.at("zones").get<int>();
+    auto type = optics::zonePlateTypeFromId(p.at("type").get<std::string>());
+    if (!type) return Result<DemoRun>::failure(type.message());
+    d.type = type.value();
+    d.levels = p.at("levels").get<int>();
+    const std::string material = p.at("material").get<std::string>();
+    const double aperture = optics::apertureDiameter(d);
+    const double zone = optics::outermostZoneWidth(d);
+    const double perZone = (d.type == optics::ZonePlateType::BinaryAmplitude || d.type == optics::ZonePlateType::BinaryPhase)
+                               ? 3.0
+                               : std::max(3.0, d.levels / 1.5);
+    const double dx = zone / perZone;
+    const std::size_t n = static_cast<std::size_t>(std::ceil(aperture * 1.15 / dx / 2.0)) * 2;
+    // Padded four times: a binary plate's diverging third order spreads to four times the
+    // aperture's radius by the focal plane, and the window must hold it rather than wrap it round.
+    const std::size_t padding = 4;
+    if (n > 720)
+        return Result<DemoRun>::failure("the plate needs a grid larger than this demonstration computes (" + std::to_string(n) +
+                                        " samples a side); use fewer zones or a longer focal length");
+    auto plate = optics::zonePlateField(d, n, dx);
+    if (!plate) return Result<DemoRun>::failure(plate.message());
+    const optics::WaveField& field = plate.value();
+
+    auto scan = optics::axialScan(field, 0.15 * d.focalLength, 1.5 * d.focalLength, 271, padding, pool);
+    if (!scan) return Result<DemoRun>::failure(scan.message());
+    // The first-order focus: the maximum between 0.6 f and 1.4 f (the third order lies at f/3).
+    std::size_t best = 0;
+    for (std::size_t q = 0; q < scan.value().z.size(); ++q) {
+        const double z = scan.value().z[q];
+        if (z < 0.6 * d.focalLength || z > 1.4 * d.focalLength) continue;
+        if (best == 0 || scan.value().irradiance[q] > scan.value().irradiance[best]) best = q;
+    }
+    double focus = scan.value().z[best];
+    if (best > 0 && best + 1 < scan.value().z.size()) {
+        const double a = scan.value().irradiance[best - 1], b = scan.value().irradiance[best], c = scan.value().irradiance[best + 1];
+        const double den = a - 2.0 * b + c;
+        if (den < 0.0) focus += 0.5 * (a - c) / den * (scan.value().z[1] - scan.value().z[0]);
+    }
+    optics::PropagationRequest request;
+    request.distance = focus;
+    request.method = optics::PropagationMethod::AngularSpectrum;
+    request.padding = padding;
+    request.keepPadding = true;
+    request.pool = pool;
+    request.acceptUnreliable = false;
+    auto focal = optics::propagate(field, request);
+    if (!focal) return Result<DemoRun>::failure(focal.message());
+    const optics::WaveField& spot = focal.value().field;
+    // The spot's first dark ring along x, on the row through the axis interpolated 16 times more
+    // finely (the spot's first zero lies only about four plate samples from its centre).
+    const std::size_t fine = 16;
+    const std::vector<double> profile = interpolatedRow(spot, spot.ny / 2, fine);
+    std::size_t i = (spot.nx / 2) * fine;
+    while (i + 1 < profile.size() && profile[i + 1] < profile[i]) ++i;
+    double zeroIndex = static_cast<double>(i);
+    if (i > 0 && i + 1 < profile.size()) {
+        const double den = profile[i - 1] - 2.0 * profile[i] + profile[i + 1];
+        if (den > 0.0) zeroIndex += 0.5 * (profile[i - 1] - profile[i + 1]) / den;
+    }
+    const double firstZero = (zeroIndex / static_cast<double>(fine) - static_cast<double>(spot.nx / 2)) * spot.dx;
+    const double airy = 1.22 * d.wavelength / d.index * focus / aperture;
+    // The share of the light focused into the spot (inside the second dark ring, 2.23 λf/D).
+    double inSpot = 0.0;
+    for (std::size_t jj = 0; jj < spot.ny; ++jj)
+        for (std::size_t ii = 0; ii < spot.nx; ++ii)
+            if (std::hypot(spot.x(ii), spot.y(jj)) <= 2.233 * d.wavelength * focus / aperture) inSpot += std::norm(spot.at(ii, jj));
+    inSpot *= spot.dx * spot.dy;
+    const double transmitted = field.power();
+    double firstOrder = 0.0;
+    for (const optics::ZonePlateFocus& f : optics::zonePlateFoci(d, 1))
+        if (f.order == 1) firstOrder = f.efficiency;
+
+    run.values["focalLength"] = focus * 1e3;
+    run.values["focalLengthError"] = std::abs(focus - d.focalLength) / d.focalLength;
+    run.values["spotRadius"] = firstZero * 1e6;
+    run.values["airyRadius"] = airy * 1e6;
+    run.values["spotRadiusError"] = std::abs(firstZero - airy) / airy;
+    run.values["focusedShare"] = inSpot / transmitted;
+    measure(run, "aperture", "Aperture", aperture * 1e3, "mm");
+    measure(run, "outermost-zone", "Outermost zone width (the finest feature)", zone * 1e6, "µm");
+    // The ideal plate's reference: its first-order efficiency (of the incident light) over the
+    // share it transmits (an amplitude plate blocks half), times the Airy pattern's 91.0 % inside
+    // its second dark ring.
+    const double transmittance = d.type == optics::ZonePlateType::BinaryAmplitude ? 0.5 : 1.0;
+    measure(run, "focused-share", "Share of the transmitted light inside the spot's second dark ring", inSpot / transmitted, "",
+            json(firstOrder / transmittance * 0.910));
+    measure(run, "third-order", "Third-order focus (design f/3)", d.focalLength / 3.0 * 1e3, "mm");
+    if (d.type != optics::ZonePlateType::BinaryAmplitude) {
+        const double nMaterial = materialIndex(material, d.wavelength).real();
+        measure(run, "depth", "Relief depth for a 2π phase in the material (multilevel and kinoform: full depth; binary: half)",
+                optics::depthForPhase(d.type == optics::ZonePlateType::BinaryPhase ? kPi : kTwoPi, d.wavelength,
+                                      optics::GratingMode::Transmission, nMaterial, 1.0) *
+                    1e6,
+                "µm");
+    }
+
+    run.views.push_back(phaseView("structure", "The zone plate's phase", field));
+    DemoView axial;
+    axial.id = "axial";
+    axial.title = "Irradiance along the axis";
+    axial.kind = "plot";
+    axial.method = scan.value().model.method;
+    axial.quantity = "irradiance on the axis";
+    axial.unit = "relative";
+    axial.normalization = "relative to the first-order focus";
+    axial.nx = scan.value().z.size();
+    axial.ny = 1;
+    axial.x0 = scan.value().z.front() * 1e3;
+    axial.dx = (scan.value().z[1] - scan.value().z[0]) * 1e3;
+    axial.xLabel = "distance from the plate [mm]";
+    axial.yLabel = "irradiance (relative)";
+    for (double v : scan.value().irradiance) axial.values.push_back(v / scan.value().irradiance[best]);
+    finishView(axial);
+    run.views.push_back(axial);
+    const std::size_t crop = std::min<std::size_t>(spot.nx, static_cast<std::size_t>(std::ceil(12.0 * airy / spot.dx)) * 2);
+    run.views.push_back(intensityView("focus", "The focal plane", spot, focal.value().model.method, crop, 1e6, "µm"));
+    auto section = optics::crossSection(field, 0.6 * d.focalLength, 1.4 * d.focalLength, 81, padding, pool);
+    if (section) {
+        DemoView xz;
+        xz.id = "focal-region";
+        xz.title = "Through the focal region (the plane y = 0)";
+        xz.kind = "map";
+        xz.method = section.value().model.method;
+        xz.quantity = "irradiance";
+        xz.unit = "relative";
+        xz.normalization = "relative to the peak, logarithmic over four decades";
+        xz.logDecades = 4;
+        const std::size_t width = std::min<std::size_t>(section.value().nx, static_cast<std::size_t>(std::ceil(40.0 * airy / field.dx)) * 2);
+        const std::size_t ox = section.value().nx / 2 - width / 2;
+        xz.nx = width;
+        xz.ny = section.value().nz;
+        xz.x0 = (section.value().x0 + static_cast<double>(ox) * section.value().dx) * 1e6;
+        xz.dx = section.value().dx * 1e6;
+        xz.y0 = section.value().z.front() * 1e3;
+        xz.dy = (section.value().z[1] - section.value().z[0]) * 1e3;
+        xz.xLabel = "x [µm]";
+        xz.yLabel = "distance from the plate [mm]";
+        double peak = 0.0;
+        for (std::size_t q = 0; q < xz.ny; ++q)
+            for (std::size_t c = 0; c < width; ++c) peak = std::max(peak, section.value().irradiance[q * section.value().nx + ox + c]);
+        for (std::size_t q = 0; q < xz.ny; ++q)
+            for (std::size_t c = 0; c < width; ++c)
+                xz.values.push_back(section.value().irradiance[q * section.value().nx + ox + c] / std::max(peak, 1e-300));
+        finishView(xz);
+        run.views.push_back(xz);
+    }
+    run.model.push_back(statementJson(scan.value().model));
+    run.model.push_back(statementJson(focal.value().model));
+    run.limitations = info.limitations;
+    char sampling[400];
+    std::snprintf(sampling, sizeof sampling,
+                  "The plate is sampled at %.1f samples across its outermost zone, each sample the mean of the transmission "
+                  "over its area: where a sample straddles a zone edge the edge is softened, which moves some light from the "
+                  "higher orders into the focus compared with the ideal sharp-edged plate (the focused share above its "
+                  "reference). The focus's place and size do not depend on it.",
+                  perZone);
+    run.limitations.push_back(sampling);
+    char resolution[200];
+    std::snprintf(resolution, sizeof resolution, "%d zones, the outermost %.3g µm wide, over a %.3g mm aperture", optics::zoneCount(d),
+                  zone * 1e6, aperture * 1e3);
+    run.feasibility = feasibilityNote(resolution);
+    return run;
+}
+
+}  // namespace
+
+// =============================================================================================
+
+json DemoCriterion::toJson() const {
+    json j = resonant::demo::toJson(criterion);
+    j["passed"] = result.passed;
+    j["message"] = result.message;
+    if (result.value) j["value"] = *result.value;
+    return j;
+}
+
+json DemoView::toJson(bool withValues) const {
+    json j = {{"id", id}, {"title", title}, {"kind", kind}, {"method", method}, {"quantity", quantity}, {"unit", unit},
+              {"normalization", normalization}, {"nx", nx}, {"ny", ny}, {"x0", x0}, {"dx", dx}, {"y0", y0}, {"dy", dy},
+              {"xLabel", xLabel}, {"yLabel", yLabel}, {"minimum", minimum}, {"maximum", maximum}, {"logDecades", logDecades}};
+    if (!labels.empty()) j["labels"] = labels;
+    if (!reference.empty()) {
+        j["reference"] = reference;
+        j["referenceLabel"] = referenceLabel;
+    }
+    if (withValues || kind == "bars") j["values"] = values;
+    if (withValues && !rgb.empty()) j["rgb"] = rgb;
+    return j;
+}
+
+json DemoRun::toJson(bool withValues) const {
+    json j = {{"id", id}, {"letter", letter}, {"title", title}, {"passed", passed}, {"seconds", seconds},
+              {"measurements", measurements}, {"model", model}, {"manufacturing", manufacturing},
+              {"feasibility", feasibility}, {"limitations", limitations}, {"parameters", parameters}, {"values", values}};
+    j["criteria"] = json::array();
+    for (const DemoCriterion& c : criteria) j["criteria"].push_back(c.toJson());
+    j["views"] = json::array();
+    for (const DemoView& v : views) j["views"].push_back(v.toJson(withValues));
+    return j;
+}
+
+json DemoInfo::toJson() const {
+    return {{"id", id}, {"letter", letter}, {"title", title}, {"objective", objective}, {"explanation", explanation},
+            {"phase", phase}, {"request", request}, {"available", available}, {"parameters", parameters},
+            {"limitations", limitations}};
+}
+
+Result<std::vector<DemoInfo>> loadDemoCatalogue(const std::string& directory) {
+    namespace fs = std::filesystem;
+    const fs::path root(directory);
+    std::ifstream catalogueFile(root / "catalog.json");
+    if (!catalogueFile) return Result<std::vector<DemoInfo>>::failure("no Demo Studio catalogue in " + directory);
+    json catalogue;
+    try {
+        catalogueFile >> catalogue;
+    } catch (const std::exception& e) {
+        return Result<std::vector<DemoInfo>>::failure(std::string("the Demo Studio catalogue cannot be read: ") + e.what());
+    }
+    std::vector<DemoInfo> demos;
+    for (const json& entry : catalogue.value("demos", json::array())) {
+        const std::string id = entry.value("id", std::string());
+        std::ifstream file(root / id / "demo.json");
+        if (!file) return Result<std::vector<DemoInfo>>::failure("demo " + id + " has no demo.json");
+        json d;
+        try {
+            file >> d;
+        } catch (const std::exception& e) {
+            return Result<std::vector<DemoInfo>>::failure("demo " + id + ": " + e.what());
+        }
+        DemoInfo info;
+        info.id = id;
+        info.letter = d.value("letter", std::string());
+        info.title = d.value("title", std::string());
+        info.objective = d.value("objective", std::string());
+        info.explanation = d.value("explanation", std::string());
+        info.phase = d.value("phase", 1);
+        info.request = d.value("request", std::string());
+        info.parameters = d.value("parameters", json::object());
+        info.limitations = d.value("limitations", std::vector<std::string>());
+        for (const json& c : d.value("criteria", json::array())) {
+            auto criterion = resonant::demo::criterionFromJson(c);
+            if (!criterion) return Result<std::vector<DemoInfo>>::failure("demo " + id + ": " + criterion.message());
+            if (Status valid = criterion.value().validate(); !valid)
+                return Result<std::vector<DemoInfo>>::failure("demo " + id + ": " + valid.message());
+            info.criteria.push_back(criterion.take());
+        }
+        info.directory = (root / id).string();
+        info.available = id == "rainbow-signature" || id == "light-splitter" || id == "flat-lens";
+        demos.push_back(std::move(info));
+    }
+    return demos;
+}
+
+const DemoInfo* findDemo(const std::vector<DemoInfo>& demos, const std::string& id) {
+    for (const DemoInfo& d : demos)
+        if (d.id == id || d.letter == id) return &d;
+    return nullptr;
+}
+
+Result<DemoRun> runDemo(const DemoInfo& demo, const json& overrides, resonant::compute::ThreadPool* pool) {
+    if (!demo.available)
+        return Result<DemoRun>::failure("demonstration " + demo.letter + " (" + demo.title + ") arrives with " + demo.request +
+                                        " (the prompt's phase " + std::to_string(demo.phase) + ")");
+    auto parameters = effectiveParameters(demo, overrides);
+    if (!parameters) return Result<DemoRun>::failure(parameters.message());
+    const auto start = std::chrono::steady_clock::now();
+    Result<DemoRun> result = Result<DemoRun>::failure("no calculation for demonstration " + demo.id);
+    if (demo.id == "rainbow-signature")
+        result = rainbowSignature(demo, parameters.value(), pool);
+    else if (demo.id == "light-splitter")
+        result = lightSplitter(demo, parameters.value(), pool);
+    else if (demo.id == "flat-lens")
+        result = flatLens(demo, parameters.value(), pool);
+    if (!result) return result;
+    DemoRun run = result.take();
+    run.id = demo.id;
+    run.letter = demo.letter;
+    run.title = demo.title;
+    run.parameters = parameters.value();
+    // The acceptance criteria read the manifest's computed values.
+    const json manifest = {{"values", run.values}};
+    for (const resonant::demo::VerificationCriterion& c : demo.criteria)
+        run.criteria.push_back({c, resonant::demo::evaluateCriterion(c, manifest)});
+    run.passed = !run.criteria.empty() &&
+                 std::all_of(run.criteria.begin(), run.criteria.end(), [](const DemoCriterion& c) { return c.result.passed; });
+    run.manufacturing = "Simulated only: no object has been made or measured for this demonstration.";
+    run.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    return run;
+}
+
+Status writeDemoRun(const DemoRun& run, const std::string& directory) {
+    namespace fs = std::filesystem;
+    std::error_code error;
+    fs::create_directories(directory, error);
+    if (error) return Status::failure("cannot create " + directory + ": " + error.message());
+    {
+        std::ofstream manifest(fs::path(directory) / "manifest.json");
+        if (!manifest) return Status::failure("cannot write the manifest in " + directory);
+        manifest << run.toJson(false).dump(2) << "\n";
+    }
+    {
+        std::ofstream views(fs::path(directory) / "views.json");
+        if (!views) return Status::failure("cannot write the views in " + directory);
+        json all = json::array();
+        for (const DemoView& v : run.views) all.push_back(v.toJson(true));
+        views << all.dump() << "\n";
+    }
+    for (const DemoView& v : run.views) {
+        if (v.ny < 2 || v.kind == "bars" || v.kind == "plot") continue;
+        const std::string path = (fs::path(directory) / (v.id + ".png")).string();
+        if (v.kind == "phase") {
+            optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
+            for (std::size_t k = 0; k < v.values.size(); ++k) r.v[k] = v.values[k];
+            if (Status s = optics::writeDivergingPng(path, r, kPi); !s) return s;
+        } else if (v.logDecades > 0) {
+            optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
+            const double top = std::max(v.maximum, 1e-300), floor = top * std::pow(10.0, -v.logDecades);
+            for (std::size_t k = 0; k < v.values.size(); ++k)
+                r.v[k] = std::log10(std::max(v.values[k], floor) / floor);
+            if (Status s = optics::writeHeatmapPng(path, r, static_cast<double>(v.logDecades)); !s) return s;
+        } else {
+            optics::Raster r(static_cast<int>(v.nx), static_cast<int>(v.ny));
+            for (std::size_t k = 0; k < v.values.size(); ++k) r.v[k] = v.values[k];
+            if (Status s = optics::writeHeatmapPng(path, r, std::max(v.maximum, 1e-300)); !s) return s;
+        }
+    }
+    return Status::success();
+}
+
+}  // namespace lumaforge

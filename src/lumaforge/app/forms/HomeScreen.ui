@@ -64,6 +64,14 @@ The guide, the physics and what LumaForge models</string></property>
          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
         </widget>
        </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QToolButton" name="demoStudioButton">
+         <property name="text"><string>Explore the Demo Studio
+Light split, bent into colours and focused by flat structures, computed by wave optics</string></property>
+         <property name="minimumSize"><size><width>270</width><height>86</height></size></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        </widget>
+       </item>
       </layout>
      </item>
      <item><spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>20</height></size></property></spacer></item>

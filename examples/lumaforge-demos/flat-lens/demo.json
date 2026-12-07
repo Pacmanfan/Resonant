@@ -1,0 +1,82 @@
+{
+  "id": "flat-lens",
+  "letter": "C",
+  "title": "Flat Lens",
+  "phase": 1,
+  "request": "REQ-CHAT-20261206-022",
+  "objective": "Focusing with a Fresnel zone plate: a flat structure that acts as a lens.",
+  "explanation": "A lens focuses because every path from it to the focus takes the same time. A zone plate keeps only that idea: it divides the plate into rings at the radii where the path to the focus grows by half a wave, r_n² = n λ f + (n λ/2)², and delays (or blocks) every other ring, so that the light from all the rings arrives at the focus in step. LumaForge computes the plate's transmitted field and propagates it by the angular spectrum along the axis and through the focal region; the brightest point is found in that computed light and compared with the design focal length, and the focal spot with the Airy pattern of a lens of the same aperture. The weaker foci at f/3 and f/5 are real: a binary plate is a lens of several orders at once.",
+  "parameters": {
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 350.0,
+      "max": 1600.0,
+      "label": "Wavelength"
+    },
+    "focalLength": {
+      "value": 50.0,
+      "unit": "mm",
+      "min": 10.0,
+      "max": 500.0,
+      "label": "Focal length"
+    },
+    "zones": {
+      "value": 40,
+      "unit": "",
+      "min": 10,
+      "max": 50,
+      "label": "Number of zones"
+    },
+    "type": {
+      "value": "binary-phase",
+      "choices": [
+        "binary-phase",
+        "binary-amplitude",
+        "multilevel",
+        "kinoform"
+      ],
+      "label": "Structure"
+    },
+    "levels": {
+      "value": 4,
+      "unit": "",
+      "min": 2,
+      "max": 16,
+      "label": "Phase levels (multilevel)",
+      "advanced": true
+    },
+    "material": {
+      "value": "pmma",
+      "choices": [
+        "pmma",
+        "polycarbonate",
+        "fused-silica",
+        "n-bk7"
+      ],
+      "label": "Material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "focal-position",
+      "description": "The brightest point on the axis of the propagated light lies at the design focal length within 1 %.",
+      "file": "manifest.json",
+      "pointer": "/values/focalLengthError",
+      "max": 0.01
+    },
+    {
+      "id": "spot-size",
+      "description": "The focal spot's first dark ring lies at the Airy radius 1.22 λ f / D of a lens of the same aperture within 5 %.",
+      "file": "manifest.json",
+      "pointer": "/values/spotRadiusError",
+      "max": 0.05
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model; the zones' edges are ideal steps.",
+    "Lit by a uniform plane wave of one wavelength at normal incidence; other wavelengths focus at other distances (f scales as 1/λ).",
+    "Fresnel reflection and absorption in the material are not counted."
+  ]
+}

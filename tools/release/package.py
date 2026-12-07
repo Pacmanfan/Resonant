@@ -279,7 +279,8 @@ def stage(build_dir, root):
     os.makedirs(root)
     run(["cmake", "--install", build_dir, "--prefix", root, "--strip"])
     for required in ("bin/resonant", "help/index.json", "help/index.html", "python/resonant/__init__.py",
-                     "bin/lumaforge", "share/lumaforge/examples/catalog.json", "share/lumaforge/docs/README.md"):
+                     "bin/lumaforge", "share/lumaforge/examples/catalog.json", "share/lumaforge/docs/README.md",
+                     "share/lumaforge/demos/catalog.json"):
         if not os.path.exists(os.path.join(root, required)):
             raise PackagingError(f"the installation lacks {required}")
     report = load_json(os.path.join(root, "help", "build-report.json"))

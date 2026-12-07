@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DemoStudioWindow</class>
+ <widget class="QWidget" name="DemoStudioWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1220</width><height>900</height></rect></property>
+  <property name="windowTitle"><string>LumaForge Demo Studio</string></property>
+  <layout class="QHBoxLayout" name="mainLayout">
+   <item>
+    <widget class="QSplitter" name="splitter">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <property name="childrenCollapsible"><bool>false</bool></property>
+     <widget class="QWidget" name="galleryPanel">
+      <layout class="QVBoxLayout" name="galleryLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="rightMargin"><number>6</number></property>
+       <item><widget class="QLabel" name="galleryLabel"><property name="text"><string>Demonstrations</string></property></widget></item>
+       <item><widget class="QListWidget" name="demoList"><property name="accessibleName"><string>Demonstrations</string></property><property name="minimumSize"><size><width>250</width><height>0</height></size></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QLabel" name="galleryNote"><property name="text"><string>Every picture and number here is computed by the wave optics of the shared optical engine and checked against an independent reference. Nothing is drawn by hand.</string></property><property name="wordWrap"><bool>true</bool></property><property name="maximumSize"><size><width>280</width><height>16777215</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QScrollArea" name="detailScroll">
+      <property name="widgetResizable"><bool>true</bool></property>
+      <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+      <widget class="QWidget" name="detailPanel">
+       <layout class="QVBoxLayout" name="detailLayout">
+        <item><widget class="QLabel" name="titleLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QLabel" name="objectiveLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QToolButton" name="explanationToggle"><property name="accessibleName"><string>Show or hide how it works</string></property></widget></item>
+        <item><widget class="QLabel" name="explanationLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+        <item>
+         <widget class="QGroupBox" name="parametersGroup">
+          <property name="title"><string>What to compute</string></property>
+          <layout class="QVBoxLayout" name="parametersLayout">
+           <item><layout class="QFormLayout" name="parametersForm"/></item>
+           <item><widget class="QToolButton" name="advancedToggle"><property name="accessibleName"><string>Show or hide the advanced settings</string></property></widget></item>
+           <item><widget class="QWidget" name="advancedBody"><layout class="QFormLayout" name="advancedForm"><property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property></layout></widget></item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="runRow">
+          <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run the demonstration</string></property><property name="default"><bool>true</bool></property></widget></item>
+          <item><widget class="QPushButton" name="defaultsButton"><property name="text"><string>Restore the defaults</string></property></widget></item>
+          <item><widget class="QPushButton" name="exportButton"><property name="text"><string>Export the run...</string></property><property name="toolTip"><string>Write the run's manifest (the parameters, values, criteria, model and limitations), its views as numbers and its pictures into a folder.</string></property></widget></item>
+          <item><spacer name="runSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="statusRow">
+          <item><widget class="QProgressBar" name="progressBar"><property name="maximum"><number>0</number></property><property name="textVisible"><bool>false</bool></property><property name="maximumSize"><size><width>160</width><height>16777215</height></size></property></widget></item>
+          <item><widget class="QLabel" name="statusLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+         </layout>
+        </item>
+        <item><widget class="QLabel" name="verdictLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item>
+        <item><widget class="QWidget" name="viewsPanel"><layout class="QGridLayout" name="viewsGrid"><property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="horizontalSpacing"><number>12</number></property><property name="verticalSpacing"><number>12</number></property></layout></widget></item>
+        <item><widget class="QLabel" name="criteriaHeading"><property name="text"><string>Acceptance criteria</string></property></widget></item>
+        <item><widget class="QTableWidget" name="criteriaTable"><property name="accessibleName"><string>Acceptance criteria</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property><property name="wordWrap"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>120</height></size></property></widget></item>
+        <item><widget class="QLabel" name="measurementsHeading"><property name="text"><string>Measurements</string></property></widget></item>
+        <item><widget class="QTableWidget" name="measurementsTable"><property name="accessibleName"><string>Measurements</string></property><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property><property name="minimumSize"><size><width>0</width><height>140</height></size></property></widget></item>
+        <item><widget class="QToolButton" name="detailsToggle"><property name="accessibleName"><string>Show or hide the model, limitations and manufacturing</string></property></widget></item>
+        <item><widget class="QLabel" name="detailsLabel"><property name="text"><string notr="true"/></property><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::RichText</enum></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+        <item><spacer name="detailSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>10</width><height>10</height></size></property></spacer></item>
+       </layout>
+      </widget>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

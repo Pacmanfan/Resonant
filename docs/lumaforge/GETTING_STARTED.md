@@ -37,7 +37,7 @@ Your recent projects are listed on the right.
    measures and what they mean, and the **Comparison** tab shows your target beside the
    simulated image, the difference and the surface relief ([Calculating the design](DESIGN.md)).
    **Simulate the light** (Ctrl+R) traces the light through the optic again, and **Show the
-   optical setup in 3D** (Ctrl+3) draws the light, the optic, the surface and the rays.
+   optical setup in 3D** (Ctrl+Shift+D) draws the light, the optic, the surface and the rays.
 8. **Prepare your physical object** (step 6 in the list). Choose **Direct negative mold** and
    **Generate geometry**: LumaForge makes the mold and the designed optic as solids, checks
    them and shows them in the **Geometry** tab. **Export...** writes them as STL (and the other formats you tick) with

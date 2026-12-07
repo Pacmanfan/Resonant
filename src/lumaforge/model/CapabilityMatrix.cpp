@@ -19,9 +19,11 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
         {"Several light sources", "modelled", "Further lights shine together with the first in a simulation; the design is made for the first."},
         {"Chromatic analysis", "modelled", "The designed optic traced at red, green and blue wavelengths and under white light: the colour "
                                            "fringes from the material's dispersion."},
-        {"Diffraction", "future", "Not calculated. A future wave-optics capability; the experiment workspace estimates its blur from "
-                                  "the wavelength, the distance and the picture's detail."},
-        {"Interference", "future", "Not calculated. A future wave-optics capability."},
+        {"Diffraction", "modelled", "Computed by the engine's scalar wave optics for diffractive elements (gratings, zone plates, beam "
+                                    "splitters) in the Demo Studio. A freeform design's picture is traced with rays; the experiment "
+                                    "workspace estimates its diffraction blur."},
+        {"Interference", "modelled", "Computed with diffraction: the grating orders, the zone plate's foci and the split beams are "
+                                     "interference of the computed field. Not calculated for a freeform design's picture."},
         {"Coherence effects", "future", "Not calculated (no speckle, no laser coherence). A future wave-optics capability."},
         {"Inverse design", "modelled", "One freeform surface (a plate's exit face or a mirror) designed by optimal transport and checked by "
                                        "independent forward simulation; several surfaces at once are a future capability."},
@@ -36,7 +38,8 @@ const std::vector<PhysicsCapability>& physicsCapabilities()
 
 std::string physicsStatement()
 {
-    return "Geometric optics: rays with refraction, reflection, Fresnel losses and absorption. Diffraction and interference are not calculated.";
+    return "Geometric optics for freeform designs: rays with refraction, reflection, Fresnel losses and absorption; diffraction and "
+           "interference are not calculated for them. Scalar wave optics for diffractive elements in the Demo Studio.";
 }
 
 bool designCalculationAvailable()

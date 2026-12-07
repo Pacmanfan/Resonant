@@ -22,14 +22,16 @@ const std::vector<PropagationModel>& propagationModels()
          "absorption and the light's spectrum. Accurate while the picture's details are much larger than the diffraction blur (see the "
          "diffraction estimate).",
          ""},
-        {"scalar-wave", "Scalar wave propagation (angular spectrum)", false,
+        {"scalar-wave", "Scalar wave propagation (angular spectrum, Fresnel, Fraunhofer)", false,
          "Propagates the complex field leaving the optic to the projection surface, so diffraction and interference (speckle with a laser) "
          "appear in the picture.",
-         "Not in this version: the shared optical engine traces rays only. A wave model would be added to the engine (src/core/optics) and "
-         "listed here; LumaForge implements no propagation of its own."},
+         "Not used for a freeform design's picture in this version: the shared optical engine's wave optics computes diffractive elements "
+         "(gratings, zone plates, beam splitters) in the Demo Studio and the wave operations; a freeform optic's field from its relief "
+         "follows with hybrid assemblies."},
         {"partially-coherent", "Partially coherent propagation", false,
          "Wave propagation summed over the source's extent and spectrum (sunlight's coherence width at the optic is about 0.06 mm).",
-         "Not in this version: it needs the scalar wave model first."},
+         "Not in this version: extended and broadband sources are summed wavelength by wavelength in the Demo Studio; partial "
+         "coherence across the source follows with the source profiles."},
     };
     return list;
 }

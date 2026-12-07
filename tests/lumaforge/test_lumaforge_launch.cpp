@@ -77,6 +77,32 @@ TEST(LumaForgeLaunch, TheExecutableStartsOnItsOwnAndReportsReady)
     EXPECT_FALSE(r.out.contains(QStringLiteral("(not found)"))) << "the example library and the guide must be found: " << r.out.toStdString();
 }
 
+TEST(LumaForgeLaunch, TheDemoStudioRunsWithoutAWindow)
+{
+    // REQ-CHAT-20261206-022: lumaforge --run-demo computes a demonstration headless, prints its
+    // criteria and verdict and writes the run; an unknown demonstration exits 2.
+    ASSERT_FALSE(executable().isEmpty());
+    QTemporaryDir home;
+    const QString folder = home.filePath(QStringLiteral("splitter-run"));
+    const LaunchResult r = run({QStringLiteral("--run-demo"), QStringLiteral("B"), QStringLiteral("--demo-output"), folder,
+                                QStringLiteral("--demo-parameters"), QStringLiteral(R"({"pattern": "three"})")},
+                               home);
+    ASSERT_TRUE(r.finished) << "the demonstration did not finish in 120 s";
+    EXPECT_EQ(r.exitCode, 0) << r.out.toStdString() << r.err.toStdString();
+    EXPECT_TRUE(r.out.contains(QStringLiteral("DEMO light-splitter PASSED"))) << r.out.toStdString();
+    EXPECT_TRUE(r.out.contains(QStringLiteral("met uniformity"))) << r.out.toStdString();
+    EXPECT_TRUE(QFileInfo::exists(QDir(folder).filePath(QStringLiteral("manifest.json"))));
+    EXPECT_TRUE(QFileInfo::exists(QDir(folder).filePath(QStringLiteral("views.json"))));
+
+    const LaunchResult unknown = run({QStringLiteral("--run-demo"), QStringLiteral("nonsense")}, home);
+    ASSERT_TRUE(unknown.finished);
+    EXPECT_EQ(unknown.exitCode, 2);
+    EXPECT_TRUE(unknown.err.contains(QStringLiteral("no demonstration"))) << unknown.err.toStdString();
+    const LaunchResult later = run({QStringLiteral("--run-demo"), QStringLiteral("E")}, home);
+    ASSERT_TRUE(later.finished);
+    EXPECT_EQ(later.exitCode, 2) << "a demonstration of a later phase is not computed";
+}
+
 TEST(LumaForgeLaunch, TheExecutableDoesNotContainTheResonantApplication)
 {
     const QString path = executable();

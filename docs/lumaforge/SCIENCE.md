@@ -153,8 +153,10 @@ What a design takes as given and what a real object may not satisfy:
 Listed as such in the application ([What LumaForge models](CAPABILITIES.md), the **Light models**
 tab):
 
-- wave optics: diffraction, interference, laser speckle, diffractive optical elements and
-  holograms (the scalar-wave model is declared and marked unavailable);
+- wave optics for a freeform design's picture: its diffraction, interference and laser speckle
+  (the scalar-wave model is computed by the engine for diffractive elements in the Demo Studio,
+  `docs/optics/WAVE_OPTICS.md`; designing diffractive elements and holograms follows in the
+  next phases);
 - partially coherent propagation of sunlight;
 - polarization carried through the optic, and birefringence;
 - thermal effects;
@@ -187,7 +189,14 @@ Optics and ray tracing:
   étendue, its conservation and the concentration limit.
 - A. E. Siegman, *Lasers*, University Science Books (1986): Gaussian beams and the beam quality M².
 - J. W. Goodman, *Introduction to Fourier Optics*, 3rd ed., Roberts and Company (2005): the
-  diffraction scale behind the diffraction estimate and the future wave model.
+  diffraction scale behind the diffraction estimate; the angular spectrum, Fresnel and
+  Fraunhofer propagation, gratings and zone plates of the Demo Studio.
+- K. Matsushima and T. Shimobaba, Band-limited angular spectrum method for numerical
+  simulation of free-space propagation in far and near fields, *Optics Express* 17,
+  19662-19673 (2009): the band limit of the angular spectrum method.
+- D. C. O'Shea, T. J. Suleski, A. D. Kathman and D. W. Prather, *Diffractive Optics: Design,
+  Fabrication, and Test*, SPIE Press (2004): the scalar efficiencies of binary, multilevel and
+  blazed gratings and zone plates.
 
 Inverse design:
 

@@ -10,6 +10,11 @@
 //                            make the example library's finished examples again from their
 //                            recipes (ExampleBuilder): each design calculated, validated and
 //                            saved, its thumbnail and expected metrics recorded in catalog.json
+//   lumaforge --run-demo <id|letter|all> [--demo-output FOLDER] [--demo-parameters JSON]
+//                            no window: compute Demo Studio demonstrations (DemoStudio.h), print
+//                            each acceptance criterion and DEMO <id> PASSED|FAILED, write each run
+//                            (manifest.json, views.json, pictures); exit 0 when all passed, 1 when
+//                            one failed, 2 when one could not be computed
 //   lumaforge --serve [--socket PATH | --no-socket] [--tcp ADDRESS] [--token-file PATH]
 //                     [--discovery-dir FOLDER | --no-discovery] [--allow-files FOLDER] [--open PROJECT]
 //                            no window: serve LumaForgeService through the automation server
@@ -17,6 +22,7 @@
 //   lumaforge --automation [...the same options] [project]
 //                            the window, with its project served through the automation server
 // The automation options exist when this build has the automation API (Protocol Buffers).
+#include "DemoStudio.h"
 #include "ExampleBuilder.h"
 #include "LumaApplication.h"
 #include "LumaMainWindow.h"
@@ -34,6 +40,7 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDir>
 #include <QTimer>
 
 #include <atomic>
@@ -44,6 +51,68 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+
+namespace {
+
+// lumaforge --run-demo: the same calculation as the Demo Studio window and `demos.run`.
+int runDemos(const QString& which, const QString& output, const QString& parametersText)
+{
+    const QString folder = lumaforge::demosDirectory();
+    if (folder.isEmpty()) {
+        std::fprintf(stderr, "LUMAFORGE DEMO FAILED: the Demo Studio's demonstrations were not found (LUMAFORGE_DEMOS_DIR)\n");
+        return 2;
+    }
+    auto catalogue = lumaforge::loadDemoCatalogue(folder.toStdString());
+    if (!catalogue) {
+        std::fprintf(stderr, "LUMAFORGE DEMO FAILED: %s\n", catalogue.message().c_str());
+        return 2;
+    }
+    nlohmann::json parameters = nlohmann::json::object();
+    if (!parametersText.isEmpty()) {
+        parameters = nlohmann::json::parse(parametersText.toStdString(), nullptr, false);
+        if (parameters.is_discarded() || !parameters.is_object()) {
+            std::fprintf(stderr, "LUMAFORGE DEMO FAILED: --demo-parameters must be a JSON object\n");
+            return 2;
+        }
+    }
+    std::vector<const lumaforge::DemoInfo*> chosen;
+    if (which == QStringLiteral("all")) {
+        for (const lumaforge::DemoInfo& d : catalogue.value())
+            if (d.available)
+                chosen.push_back(&d);
+    } else if (const lumaforge::DemoInfo* d = lumaforge::findDemo(catalogue.value(), which.toStdString())) {
+        chosen.push_back(d);
+    } else {
+        std::fprintf(stderr, "LUMAFORGE DEMO FAILED: there is no demonstration '%s'\n", qPrintable(which));
+        return 2;
+    }
+    int code = 0;
+    for (const lumaforge::DemoInfo* demo : chosen) {
+        auto run = lumaforge::runDemo(*demo, chosen.size() == 1 ? parameters : nlohmann::json::object());
+        if (!run) {
+            std::fprintf(stderr, "DEMO %s NOT COMPUTED: %s\n", demo->id.c_str(), run.message().c_str());
+            code = 2;
+            continue;
+        }
+        for (const lumaforge::DemoCriterion& c : run.value().criteria)
+            std::printf("  %s %s: %s\n", c.result.passed ? "met" : "NOT MET", c.criterion.id.c_str(), c.result.message.c_str());
+        const QString target = output.isEmpty() ? QDir(QStringLiteral("lumaforge-demo-runs")).filePath(QString::fromStdString(demo->id))
+                               : chosen.size() == 1 ? output
+                                                    : QDir(output).filePath(QString::fromStdString(demo->id));
+        if (const resonant::Status written = lumaforge::writeDemoRun(run.value(), QDir(target).absolutePath().toStdString()); !written) {
+            std::fprintf(stderr, "DEMO %s: the run could not be written: %s\n", demo->id.c_str(), written.message().c_str());
+            code = 2;
+        }
+        std::printf("DEMO %s %s in %.1f s (%s)\n", demo->id.c_str(), run.value().passed ? "PASSED" : "FAILED", run.value().seconds,
+                    qPrintable(QDir(target).absolutePath()));
+        std::fflush(stdout);
+        if (!run.value().passed && code == 0)
+            code = 1;
+    }
+    return code;
+}
+
+}  // namespace
 
 #ifdef RESONANT_HAVE_AUTOMATION_API
 namespace {
@@ -72,6 +141,7 @@ int serveHeadless(const AutomationArguments& args)
 {
     const lumaforge::LumaPreferences preferences = lumaforge::loadLumaPreferences();
     lumaforge::LumaForgeService service(lumaforge::examplesDirectory(QString::fromStdString(preferences.examplesFolder)).toStdString());
+    service.setDemosRoot(lumaforge::demosDirectory().toStdString());
     service.setPreferences(preferences);
     if (!args.open.isEmpty()) {
         const nlohmann::json opened = service.call("project.open", {{"path", args.open.toStdString()}});
@@ -114,7 +184,8 @@ int main(int argc, char** argv)
     bool headless = false;
     for (int i = 1; i < argc; ++i)
         headless = headless || std::strcmp(argv[i], "--serve") == 0 || std::strcmp(argv[i], "--version") == 0 ||
-                   std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0;
+                   std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0 ||
+                   std::strncmp(argv[i], "--run-demo", 10) == 0;
     std::unique_ptr<QCoreApplication> app = headless ? std::make_unique<QCoreApplication>(argc, argv) : std::make_unique<QApplication>(argc, argv);
     QCoreApplication& application = *app;
 
@@ -128,8 +199,19 @@ int main(int argc, char** argv)
                                            QStringLiteral("library"));
     const QCommandLineOption onlyExample(QStringLiteral("example"), QStringLiteral("With --build-examples: only this example."),
                                          QStringLiteral("id"));
+    const QCommandLineOption runDemo(QStringLiteral("run-demo"),
+                                     QStringLiteral("No window: compute a Demo Studio demonstration (an id, a letter or all) and write its run."),
+                                     QStringLiteral("id"));
+    const QCommandLineOption demoOutput(QStringLiteral("demo-output"),
+                                        QStringLiteral("With --run-demo: the folder the run is written to (default lumaforge-demo-runs/<id>)."),
+                                        QStringLiteral("folder"));
+    const QCommandLineOption demoParameters(QStringLiteral("demo-parameters"), QStringLiteral("With --run-demo: the parameters as a JSON object."),
+                                            QStringLiteral("json"));
     parser.addOption(version);
     parser.addOption(smoke);
+    parser.addOption(runDemo);
+    parser.addOption(demoOutput);
+    parser.addOption(demoParameters);
     parser.addOption(buildExamples);
     parser.addOption(onlyExample);
 #ifdef RESONANT_HAVE_AUTOMATION_API
@@ -173,6 +255,9 @@ int main(int argc, char** argv)
         return 0;
     }
 
+    if (parser.isSet(runDemo))
+        return runDemos(parser.value(runDemo), parser.value(demoOutput), parser.value(demoParameters));
+
     if (parser.isSet(buildExamples)) {
         // No window: the examples are made through the service, as a script would.
         auto built = lumaforge::rebuildExampleLibrary(parser.value(buildExamples).toStdString(), parser.value(onlyExample).toStdString());
@@ -202,9 +287,10 @@ int main(int argc, char** argv)
         window.setInteractive(false);
         const QString examples = lumaforge::examplesDirectory(QString::fromStdString(preferences.examplesFolder));
         const QString guide = lumaforge::documentationDirectory();
+        const QString demos = lumaforge::demosDirectory();
         QApplication::processEvents();
-        std::printf("examples: %s\nguide: %s\n", examples.isEmpty() ? "(not found)" : qPrintable(examples),
-                    guide.isEmpty() ? "(not found)" : qPrintable(guide));
+        std::printf("examples: %s\nguide: %s\ndemos: %s\n", examples.isEmpty() ? "(not found)" : qPrintable(examples),
+                    guide.isEmpty() ? "(not found)" : qPrintable(guide), demos.isEmpty() ? "(not found)" : qPrintable(demos));
         // A new design must open in the workspace: the whole window stack works.
         if (!window.newDesign() || window.page() != lumaforge::LumaMainWindow::Page::Workspace) {
             std::fprintf(stderr, "LUMAFORGE FAILED: a new design did not open\n");

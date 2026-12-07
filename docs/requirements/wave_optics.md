@@ -163,3 +163,13 @@ equation, zone-plate focal lengths, Gaussian-beam propagation, the Fresnel integ
 Fraunhofer patterns of apertures, the vortex's phase winding and dark core, beam-shaping energy
 accounting, and hologram convergence. Tolerances are stated and physically meaningful.
 *Verification:* the core test suite (phases 1–5).
+
+## Delivered
+
+- Phase 1 (REQ-CHAT-20261206-022): RES-WOPT-001..005, -007, -008, -014 and the plane-wave,
+  Gaussian, aperture and spectrum part of RES-WOPT-009 - `src/core/dsp/FourierTransform`,
+  `src/core/optics/{WaveField, WavePropagation, WaveSources, GratingOptics, ZonePlate}`, tested
+  against analytical references in `tests/core/test_fourier_transform.cpp`,
+  `test_wave_propagation.cpp`, `test_wave_gratings.cpp`, `test_wave_zone_plates.cpp`,
+  `test_wave_sources.cpp` (`docs/optics/WAVE_OPTICS.md`). RES-WOPT-006 (thin elements as
+  structures) follows with the diffractive structures of phase 2.

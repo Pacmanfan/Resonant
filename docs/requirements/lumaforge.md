@@ -682,6 +682,8 @@ a recorded experiment.
 *Verification:* a test runs every demo and checks its acceptance criterion (phases 1, 3, 4, 5
 and 8).
 
+*Delivered (phase 1, REQ-CHAT-20261206-022):* LumaForge's Demo Studio window (the home screen and **Help > Demo Studio**), `lumaforge --run-demo` and `demos.list`/`demos.run`; demonstrations A (Rainbow Signature), B (Light Splitter) and C (Flat Lens) computed by the engine's wave optics with their acceptance criteria, views, measurements, model, limitations, feasibility note and run manifest; D-I described with the phase that delivers them (`examples/lumaforge-demos`, `docs/lumaforge/DEMO_STUDIO.md`).
+
 ### RES-LUMA-035 — The Optical Playground
 
 An interactive window explores structures with the actual engine. It has:

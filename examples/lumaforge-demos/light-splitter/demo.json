@@ -1,0 +1,91 @@
+{
+  "id": "light-splitter",
+  "letter": "B",
+  "title": "Light Splitter",
+  "phase": 1,
+  "request": "REQ-CHAT-20261206-022",
+  "objective": "Controlled division of a coherent laser beam into a defined set of beams by a diffractive element.",
+  "explanation": "A binary phase grating delays every other strip of the beam by a fixed phase. With a delay of half a wave (π) the undiffracted beam cancels and the light leaves in pairs of orders, 40.5 % in each first order: two beams. With a delay of 2.008 rad the central and both first orders carry equal power: three beams. Two such gratings crossed make four. LumaForge computes the field just after the element, then the field in the focal plane of a lens, where each direction becomes a spot at x = f λ m / d; the spots' places and powers are measured in that computed field and compared with the grating equation and scalar theory. Arbitrary spot arrangements need an optimized phase (the inverse design of the Sculpted Light demonstration).",
+  "parameters": {
+    "pattern": {
+      "value": "two",
+      "choices": [
+        "two",
+        "three",
+        "four"
+      ],
+      "label": "Output beams"
+    },
+    "wavelength": {
+      "value": 633.0,
+      "unit": "nm",
+      "min": 350.0,
+      "max": 1600.0,
+      "label": "Laser wavelength"
+    },
+    "period": {
+      "value": 160.0,
+      "unit": "µm",
+      "min": 100.0,
+      "max": 400.0,
+      "label": "Grating period",
+      "advanced": true
+    },
+    "beam": {
+      "value": 1.2,
+      "unit": "mm",
+      "min": 0.3,
+      "max": 1.6,
+      "label": "Beam diameter (1/e²)",
+      "advanced": true
+    },
+    "focalLength": {
+      "value": 100.0,
+      "unit": "mm",
+      "min": 20.0,
+      "max": 1000.0,
+      "label": "Lens focal length",
+      "advanced": true
+    },
+    "material": {
+      "value": "pmma",
+      "choices": [
+        "pmma",
+        "polycarbonate",
+        "fused-silica",
+        "n-bk7"
+      ],
+      "label": "Element material",
+      "advanced": true
+    }
+  },
+  "criteria": [
+    {
+      "id": "spot-positions",
+      "description": "Each intended beam lies in the lens's focal plane where x = f λ m / d puts it, within one sample of the computed plane.",
+      "file": "manifest.json",
+      "pointer": "/values/spotPositionError",
+      "unit": "samples",
+      "max": 1.0
+    },
+    {
+      "id": "spot-energies",
+      "description": "Each beam's share of the light, measured in the computed focal plane, agrees with the binary grating's scalar efficiencies within 0.01.",
+      "file": "manifest.json",
+      "pointer": "/values/spotEnergyError",
+      "max": 0.01
+    },
+    {
+      "id": "uniformity",
+      "description": "The intended beams carry equal power: (max − min)/(max + min) of their measured powers is at most 0.02.",
+      "file": "manifest.json",
+      "pointer": "/values/uniformity",
+      "max": 0.02
+    }
+  ],
+  "limitations": [
+    "Scalar thin-element model of a binary relief; the relief's edges are ideal steps.",
+    "The lens is ideal (aberration-free, paraxial) and placed at the element; the focal plane holds the far field.",
+    "Fresnel reflection at the element's faces and absorption are not counted: the shares are of the light through the element."
+  ]
+}

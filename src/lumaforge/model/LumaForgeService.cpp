@@ -1,5 +1,7 @@
 #include "LumaForgeService.h"
 
+#include "WaveOperations.h"
+
 #include "CapabilityMatrix.h"
 #include "ChoiceCatalog.h"
 #include "DesignWorkflow.h"
@@ -176,9 +178,31 @@ void LumaForgeService::setExamplesRoot(fs::path root)
     examplesRoot_ = std::move(root);
 }
 
+void LumaForgeService::setDemosRoot(fs::path root)
+{
+    demosRoot_ = std::move(root);
+}
+
+fs::path LumaForgeService::demosRoot() const
+{
+    if (!demosRoot_.empty() || examplesRoot_.empty())
+        return demosRoot_;
+    fs::path examples = examplesRoot_.lexically_normal();
+    if (examples.filename().empty())
+        examples = examples.parent_path();
+    std::error_code ec;
+    for (const char* name : {"demos", "lumaforge-demos"}) {
+        const fs::path candidate = examples.parent_path() / name;
+        if (fs::exists(candidate / "catalog.json", ec))
+            return candidate;
+    }
+    return {};
+}
+
 const std::vector<OperationInfo>& LumaForgeService::operations()
 {
-    static const std::vector<OperationInfo> list = {
+    static const std::vector<OperationInfo> list = [] {
+        std::vector<OperationInfo> l = {
         {"service.describe", "the service's name, version, API version and operations", false},
         {"choices.list", "the guided workflow's choices: light, projection, architecture, goal, quality, pattern, fabrication, material", false},
         {"capabilities.get", "the physics capability matrix and what this version can calculate", false},
@@ -239,8 +263,8 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"study.colour", "the engine's chromatic analysis of the current design: the picture at 630, 532 and 450 nm and under white light "
                          "{quality?, path? (writes the pictures as PNG), record?}", false},
         {"study.list", "the studies kept in the project's history", false},
-        {"propagation.models", "the light propagation models (geometric available; wave optics declared for a later version) and the "
-                               "diffraction estimate for the project", false},
+        {"propagation.models", "how a project's light is calculated (geometric optics for a freeform design; the scalar wave model "
+                               "where it applies) and the diffraction estimate for the project", false},
         {"fabrication.options", "the fabrication workflows, the project's options with their defaults, and the export formats", false},
         {"fabrication.generate", "derive the physical geometry from the optic, validate it and trace its optical surfaces {workflow?, options?, component?}", false},
         {"fabrication.export", "generate the geometry and write it, with its report, into a directory; recorded in the project "
@@ -249,7 +273,12 @@ const std::vector<OperationInfo>& LumaForgeService::operations()
         {"fabrication.report", "an export's fabrication report, kept in the project {id?}", false},
         {"examples.check", "check a finished example against its versioned expectation: its stored project complete and current, and "
                            "with rebuild, made again from its recipe through the optical engine and compared {id, rebuild?}", false},
-    };
+        };
+        // The wave optics, diffractive and Demo Studio operations (REQ-CHAT-20261206-022).
+        const std::vector<OperationInfo>& wave = waveOperations();
+        l.insert(l.end(), wave.begin(), wave.end());
+        return l;
+    }();
     return list;
 }
 
@@ -259,7 +288,8 @@ std::string operationAccess(const std::string& operation)
                                                  "workflow.update", "workflow.confirm", "examples.open", "revisions.create",
                                                  "revisions.revert", "assembly.set", "assembly.reset", "conditions.set"};
     static const std::set<std::string> execute = {"simulation.run", "design.run", "study.sweep", "study.robustness", "study.colour",
-                                                  "fabrication.generate", "examples.check"};
+                                                  "fabrication.generate", "examples.check", "wave.propagate", "diffractive.zonePlate",
+                                                  "demos.run"};
     static const std::set<std::string> files = {"project.open", "project.save", "target.importImage", "fabrication.export"};
     if (modify.count(operation))
         return "modify";
@@ -1205,6 +1235,12 @@ json LumaForgeService::dispatch(const std::string& op, const json& args)
         const std::string from = stringArgument(args, "from");
         const std::string to = stringArgument(args, "to", false);
         return {{"from", from}, {"to", to.empty() ? "current" : to}, {"differences", compareSnapshots(snapshotOf(from), snapshotOf(to))}};
+    }
+    // The wave optics, diffractive and Demo Studio operations (WaveOperations.h).
+    if (std::optional<Result<json>> wave = waveOperation(op, args, demosRoot())) {
+        if (!*wave)
+            fail("invalid-argument", wave->message());
+        return std::move(wave->value());
     }
     fail("not-found", "there is no operation '" + op + "'");
 }

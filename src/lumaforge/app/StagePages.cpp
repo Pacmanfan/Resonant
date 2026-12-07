@@ -854,9 +854,9 @@ void DesignStagePage::load(const LumaProject& project, const QString&)
         w->setVisible(custom);
     if (custom) {
         const QSignalBlocker b1(ui_->customIndexSpin), b2(ui_->customAbsorptionSpin);
-        const auto m = customMaterial(project.design.advanced.value("customMaterial", json::object()));
-        ui_->customIndexSpin->setValue(m ? m.value().index : 1.5);
-        ui_->customAbsorptionSpin->setValue(m ? m.value().absorption : 0.0);
+        const auto own = customMaterial(project.design.advanced.value("customMaterial", json::object()));
+        ui_->customIndexSpin->setValue(own ? own.value().index : 1.5);
+        ui_->customAbsorptionSpin->setValue(own ? own.value().absorption : 0.0);
     }
     // The second light condition.
     {

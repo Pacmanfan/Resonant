@@ -384,6 +384,7 @@
    },
    "inputs": [
     "examples/lumaforge/**",
+    "examples/lumaforge-demos/**",
     "docs/lumaforge/**"
    ],
    "groups": {
@@ -422,6 +423,20 @@
      "expected_seconds": 40,
      "timeout_seconds": 300
     },
+    "demos": {
+     "tiers": [
+      "t1"
+     ],
+     "cases": [
+      "LumaDemoStudio/*",
+      "LumaWaveService/*"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "offscreen"
+     },
+     "expected_seconds": 60,
+     "timeout_seconds": 600
+    },
     "gui": {
      "tiers": [
       "t2"
@@ -434,7 +449,8 @@
       "LumaForgeTargetGui/*",
       "LumaForgeDesignGui/*",
       "LumaForgeExamplesGui/*",
-      "LumaForgeAdvancedGui/*"
+      "LumaForgeAdvancedGui/*",
+      "LumaForgeDemoStudioGui/*"
      ],
      "wrapper": [
       "xvfb-run",

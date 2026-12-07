@@ -690,6 +690,20 @@ Each phase follows the request procedure in `AGENTS.md`:
 A phase that cannot complete something says precisely what and why, in its work record and in
 `IMPLEMENTATION_STATUS.md`.
 
+### 9.1 As delivered
+
+- **Phase 1 (REQ-CHAT-20261206-022).** As planned: `dsp/FourierTransform` and the wave optics of
+  the engine (`WaveField`, `WavePropagation` with `axialScan` and `crossSection`, `WaveSources`,
+  `GratingOptics`, `ZonePlate`, `docs/optics/WAVE_OPTICS.md`); LumaForge's Demo Studio
+  (`model/DemoStudio`, `app/DemoStudioWindow`, `app/DemoViewWidget`, the demonstrations in
+  `examples/lumaforge-demos`, installed as `share/lumaforge/demos`), `lumaforge --run-demo`, the
+  operations `wave.recommend`, `wave.propagate`, `diffractive.grating`, `diffractive.zonePlate`,
+  `demos.list`, `demos.run` (`model/WaveOperations`). The propagation models keep the scalar wave
+  model unavailable for a freeform design's picture (it is not used there yet) and say where it
+  is used; the capability matrix states diffraction and interference as modelled for diffractive
+  elements. The shortcut clashes of the main window (Ctrl+E, Ctrl+3) are resolved: the
+  experiment workspace is Ctrl+Shift+E and the 3D setup Ctrl+Shift+D.
+
 ## 10. Left for later, and risks
 
 ### 10.1 Deliberately left as interfaces

@@ -1,0 +1,301 @@
+// LumaForge's Demo Studio and its wave optics operations (REQ-CHAT-20261206-022, RES-LUMA-034,
+// RES-LUMA-037, RES-WOPT-004..009): the nine demonstrations' catalogue, demonstrations A, B and
+// C computed by the shared engine's wave optics with their acceptance criteria met, the refusals,
+// the written run, and the service operations wave.*, diffractive.* and demos.*.
+#include "DemoStudio.h"
+#include "LumaForgeService.h"
+#include "WaveOperations.h"
+
+#include <gtest/gtest.h>
+
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+
+using namespace lumaforge;
+using nlohmann::json;
+namespace fs = std::filesystem;
+
+namespace {
+
+constexpr double kPi = 3.141592653589793238462643383280;
+
+fs::path demosRoot()
+{
+    return fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge-demos";
+}
+
+const std::vector<DemoInfo>& catalogue()
+{
+    static const std::vector<DemoInfo> demos = [] {
+        auto loaded = loadDemoCatalogue(demosRoot().string());
+        EXPECT_TRUE(loaded) << loaded.message();
+        return loaded ? loaded.take() : std::vector<DemoInfo>{};
+    }();
+    return demos;
+}
+
+DemoRun runOrFail(const std::string& id, const json& parameters = json::object())
+{
+    const DemoInfo* d = findDemo(catalogue(), id);
+    EXPECT_NE(d, nullptr) << id;
+    if (!d)
+        return {};
+    auto run = runDemo(*d, parameters);
+    EXPECT_TRUE(run) << run.message();
+    return run ? run.take() : DemoRun{};
+}
+
+void expectPassed(const DemoRun& run)
+{
+    EXPECT_TRUE(run.passed) << run.toJson().dump(1).substr(0, 3000);
+    EXPECT_FALSE(run.criteria.empty());
+    for (const DemoCriterion& c : run.criteria)
+        EXPECT_TRUE(c.result.passed) << c.criterion.id << ": " << c.result.message;
+}
+
+const DemoView* view(const DemoRun& run, const std::string& id)
+{
+    for (const DemoView& v : run.views)
+        if (v.id == id)
+            return &v;
+    return nullptr;
+}
+
+struct TempDir {
+    fs::path path;
+    TempDir() : path(fs::temp_directory_path() / ("lumaforge-demos-" + std::to_string(::getpid()) + "-" + std::to_string(std::rand())))
+    {
+        fs::create_directories(path);
+    }
+    ~TempDir()
+    {
+        std::error_code ec;
+        fs::remove_all(path, ec);
+    }
+};
+
+json ok(const json& reply)
+{
+    EXPECT_TRUE(reply.value("ok", false)) << reply.dump().substr(0, 800);
+    return reply.value("result", json());
+}
+
+}  // namespace
+
+TEST(LumaDemoStudio, TheCatalogueListsTheNineDemonstrationsInOrder)
+{
+    const auto& demos = catalogue();
+    ASSERT_EQ(demos.size(), 9u);
+    const std::string letters = "ABCDEFGHI";
+    for (std::size_t k = 0; k < demos.size(); ++k) {
+        const DemoInfo& d = demos[k];
+        EXPECT_EQ(d.letter, std::string(1, letters[k])) << d.id;
+        EXPECT_FALSE(d.title.empty());
+        EXPECT_FALSE(d.objective.empty());
+        EXPECT_FALSE(d.explanation.empty());
+        EXPECT_FALSE(d.request.empty());
+        // A, B and C run in this phase; the others name the phase that delivers them.
+        EXPECT_EQ(d.available, k < 3) << d.id;
+        if (d.available) {
+            EXPECT_EQ(d.phase, 1);
+            EXPECT_FALSE(d.parameters.empty()) << d.id;
+            EXPECT_GE(d.criteria.size(), 2u) << d.id;
+            EXPECT_FALSE(d.limitations.empty()) << d.id;
+            for (const auto& c : d.criteria)
+                EXPECT_TRUE(c.validate()) << d.id << " " << c.id;
+        } else {
+            EXPECT_GT(d.phase, 1) << d.id;
+        }
+    }
+    EXPECT_EQ(findDemo(demos, "flat-lens"), &demos[2]);
+    EXPECT_EQ(findDemo(demos, "C"), &demos[2]);
+    EXPECT_EQ(findDemo(demos, "no-such-demo"), nullptr);
+}
+
+TEST(LumaDemoStudio, RainbowSignatureSendsEachColourWhereTheGratingEquationSays)
+{
+    const DemoRun run = runOrFail("rainbow-signature");
+    expectPassed(run);
+    EXPECT_GT(run.values.value("ordersChecked", 0.0), 100.0);
+    const DemoView* map = view(run, "orders");
+    ASSERT_NE(map, nullptr);
+    EXPECT_EQ(map->ny, 31u);  // 400..700 nm
+    // The first diffracted order at 450 nm and at 650 nm, found in the map: sin θ = sin θi + λ/d.
+    const double period = 1.6e-6, incidence = 30.0 * kPi / 180.0;
+    for (const double nm : {450.0, 650.0}) {
+        const std::size_t row = static_cast<std::size_t>(std::lround((nm - map->y0) / map->dy));
+        const double expected = std::sin(incidence) + nm * 1e-9 / period;
+        const std::size_t column = static_cast<std::size_t>(std::lround((expected - map->x0) / map->dx));
+        double best = 0.0;
+        std::size_t at = 0;
+        for (std::size_t i = column > 6 ? column - 6 : 0; i <= std::min(map->nx - 1, column + 6); ++i)
+            if (map->values[row * map->nx + i] > best) {
+                best = map->values[row * map->nx + i];
+                at = i;
+            }
+        EXPECT_GT(best, 0.1) << nm;
+        EXPECT_NEAR(map->x0 + static_cast<double>(at) * map->dx, expected, 1.5 * map->dx) << nm;
+    }
+    const DemoView* colour = view(run, "colour");
+    ASSERT_NE(colour, nullptr);
+    EXPECT_EQ(colour->rgb.size(), colour->nx);
+    EXPECT_FALSE(run.limitations.empty());
+    EXPECT_NE(run.manufacturing.find("Simulated only"), std::string::npos);
+}
+
+TEST(LumaDemoStudio, LightSplitterMakesTwoThreeAndFourEqualBeams)
+{
+    for (const auto& [pattern, beams, efficiency] :
+         {std::tuple<std::string, double, double>{"two", 2.0, 8.0 / (kPi * kPi)},
+          std::tuple<std::string, double, double>{"three", 3.0, 3.0 / (1.0 + kPi * kPi / 4.0)},
+          std::tuple<std::string, double, double>{"four", 4.0, 64.0 / std::pow(kPi, 4.0)}}) {
+        const DemoRun run = runOrFail("light-splitter", {{"pattern", pattern}});
+        expectPassed(run);
+        EXPECT_EQ(run.values.value("beams", 0.0), beams) << pattern;
+        // The share in the intended beams: binary scalar theory, less what the sampled edges
+        // and the window's border take.
+        EXPECT_NEAR(run.values.value("efficiency", 0.0), efficiency, 0.01) << pattern;
+        const DemoView* bars = view(run, "orders");
+        ASSERT_NE(bars, nullptr);
+        EXPECT_EQ(bars->values.size(), bars->reference.size());
+    }
+}
+
+TEST(LumaDemoStudio, FlatLensFocusesWhereTheDesignPutsIt)
+{
+    for (const std::string type : {"binary-phase", "kinoform"}) {
+        const DemoRun run = runOrFail("flat-lens", {{"type", type}, {"zones", 15}, {"focalLength", 40.0}});
+        expectPassed(run);
+        EXPECT_NEAR(run.values.value("focalLength", 0.0), 40.0, 0.4) << type;
+        EXPECT_NEAR(run.values.value("spotRadius", 0.0), run.values.value("airyRadius", 1.0), 0.05 * run.values.value("airyRadius", 1.0));
+        const DemoView* axial = view(run, "axial");
+        ASSERT_NE(axial, nullptr);
+        // The binary plate's third-order focus at f/3 shows on the axis; the kinoform has none.
+        const std::size_t third = static_cast<std::size_t>(std::lround((40.0 / 3.0 - axial->x0) / axial->dx));
+        double localMax = 0.0;
+        for (std::size_t i = third - 3; i <= third + 3; ++i)
+            localMax = std::max(localMax, axial->values[i]);
+        if (type == "binary-phase")
+            EXPECT_GT(localMax, 0.05) << "the third-order focus at f/3";
+        else
+            EXPECT_LT(localMax, 0.05) << "a kinoform has one focus";
+        ASSERT_NE(view(run, "focal-region"), nullptr);
+    }
+}
+
+TEST(LumaDemoStudio, LaterDemonstrationsAndBadParametersAreRefused)
+{
+    const DemoInfo* hologram = findDemo(catalogue(), "holographic-portrait");
+    ASSERT_NE(hologram, nullptr);
+    auto refused = runDemo(*hologram);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.message().find("REQ-CHAT-20261206-025"), std::string::npos) << refused.message();
+    const DemoInfo* lens = findDemo(catalogue(), "flat-lens");
+    ASSERT_NE(lens, nullptr);
+    EXPECT_FALSE(runDemo(*lens, {{"colour", 1.0}}));            // no such parameter
+    EXPECT_FALSE(runDemo(*lens, {{"zones", 500}}));             // out of range
+    EXPECT_FALSE(runDemo(*lens, {{"type", "photon-sieve"}}));   // not a choice
+    EXPECT_FALSE(runDemo(*lens, {{"wavelength", "red"}}));      // not a number
+}
+
+TEST(LumaDemoStudio, ARunIsWrittenAsItsManifestViewsAndPictures)
+{
+    const DemoRun run = runOrFail("light-splitter");
+    TempDir dir;
+    ASSERT_TRUE(writeDemoRun(run, (dir.path / "run").string()));
+    std::ifstream manifestFile(dir.path / "run" / "manifest.json");
+    ASSERT_TRUE(manifestFile);
+    const json manifest = json::parse(manifestFile);
+    EXPECT_EQ(manifest.value("id", std::string()), "light-splitter");
+    EXPECT_TRUE(manifest.value("passed", false));
+    ASSERT_EQ(manifest["criteria"].size(), run.criteria.size());
+    for (const json& c : manifest["criteria"]) {
+        EXPECT_TRUE(c.value("passed", false)) << c.dump();
+        EXPECT_EQ(c.value("file", std::string()), "manifest.json");
+        // The criterion reads the manifest it is written in.
+        EXPECT_TRUE(manifest.contains(json::json_pointer(c.value("pointer", std::string("/")))));
+    }
+    std::ifstream viewsFile(dir.path / "run" / "views.json");
+    const json views = json::parse(viewsFile);
+    ASSERT_EQ(views.size(), run.views.size());
+    for (const json& v : views)
+        EXPECT_EQ(v["values"].size(), v.value("nx", 0u) * v.value("ny", 0u)) << v.value("id", std::string());
+    EXPECT_TRUE(fs::exists(dir.path / "run" / "output.png"));
+    EXPECT_TRUE(fs::exists(dir.path / "run" / "structure.png"));
+}
+
+TEST(LumaWaveService, TheOperationsAreListedWithTheirAccess)
+{
+    LumaForgeService service;
+    const json described = ok(service.call("service.describe"));
+    std::set<std::string> names;
+    for (const json& o : described["operations"])
+        names.insert(o.value("name", std::string()));
+    for (const OperationInfo& o : waveOperations())
+        EXPECT_TRUE(names.count(o.name)) << o.name;
+    EXPECT_EQ(operationAccess("wave.recommend"), "read");
+    EXPECT_EQ(operationAccess("wave.propagate"), "execute");
+    EXPECT_EQ(operationAccess("demos.run"), "execute");
+    EXPECT_EQ(requiredAccess("demos.run", {{"id", "flat-lens"}, {"directory", "runs"}}), "files");
+}
+
+TEST(LumaWaveService, AGaussianBeamIsPropagatedWithItsChecksAndAnUndersampledOneRefused)
+{
+    LumaForgeService service;
+    const json beam = {{"kind", "gaussian"}, {"wavelength", 633e-9}, {"waist", 0.1e-3}, {"power", 1e-3}};
+    const json grid = {{"n", 256}, {"pitch", 5e-6}};
+    const json recommended = ok(service.call("wave.recommend", {{"source", beam}, {"grid", grid}, {"distance", 0.05}}));
+    EXPECT_FALSE(recommended.value("method", std::string()).empty());
+    EXPECT_FALSE(recommended.value("reason", std::string()).empty());
+    const json r = ok(service.call("wave.propagate", {{"source", beam}, {"grid", grid}, {"distance", 0.05}, {"values", true}}));
+    EXPECT_TRUE(r.value("reliable", false));
+    // w(z) = w0 √(1 + (z/zR)²), zR = π w0²/λ.
+    const double zR = kPi * 0.1e-3 * 0.1e-3 / 633e-9, expected = 0.1e-3 * std::sqrt(1.0 + std::pow(0.05 / zR, 2.0));
+    EXPECT_NEAR(r["output"].value("radius", 0.0), expected, 0.01 * expected);
+    EXPECT_NEAR(r["output"].value("power", 0.0), 1e-3, 1e-5);
+    EXPECT_FALSE(r["diagnostics"]["checks"].empty());
+    EXPECT_LE(r["irradiance"].value("nx", 1000u), 256u);
+    // A beam far too narrow for the samples is refused with the reason.
+    const json narrow = {{"kind", "gaussian"}, {"wavelength", 633e-9}, {"waist", 4e-6}};
+    const json refused = service.call("wave.propagate", {{"source", narrow}, {"grid", grid}, {"distance", 0.01}, {"method", "angular-spectrum"}});
+    EXPECT_FALSE(refused.value("ok", true));
+    EXPECT_NE(refused["error"].value("message", std::string()).find("undersampled"), std::string::npos) << refused.dump();
+}
+
+TEST(LumaWaveService, GratingsAndZonePlatesFollowTheTheory)
+{
+    LumaForgeService service;
+    const json g = ok(service.call("diffractive.grating", {{"period", 20e-6}, {"profile", "binary-phase"}, {"phase", kPi},
+                                                           {"wavelength", 633e-9}, {"maxOrder", 3}}));
+    for (const json& o : g["orders"]) {
+        const int m = o.value("m", 0);
+        const double expected = m % 2 != 0 ? 4.0 / (kPi * kPi * m * m) : 0.0;
+        EXPECT_NEAR(o.value("efficiency", -1.0), expected, 1e-6) << m;
+        if (m == 1) {
+            EXPECT_NEAR(std::sin(o.value("angle", 0.0)), 633e-9 / 20e-6, 1e-12);
+        }
+    }
+    EXPECT_TRUE(g["validity"].value("comfortable", false));
+    const json z = ok(service.call("diffractive.zonePlate", {{"wavelength", 633e-9}, {"focalLength", 0.04}, {"zones", 12},
+                                                             {"simulate", true}}));
+    EXPECT_EQ(z.value("zones", 0), 12);
+    EXPECT_NEAR(z["radii"][0].get<double>(), std::sqrt(633e-9 * 0.04 + std::pow(633e-9 / 2.0, 2.0)), 1e-12);
+    EXPECT_LT(z["simulation"].value("focusError", 1.0), 0.01);
+    EXPECT_FALSE(service.call("diffractive.zonePlate", {{"wavelength", 633e-9}, {"focalLength", 0.04}}).value("ok", true));
+}
+
+TEST(LumaWaveService, TheDemonstrationsAreListedAndRunThroughTheService)
+{
+    LumaForgeService service((fs::path(LUMAFORGE_SOURCE_DIR) / "examples" / "lumaforge").string());
+    const json list = ok(service.call("demos.list"));
+    ASSERT_EQ(list["demos"].size(), 9u);
+    TempDir dir;
+    const json run = ok(service.call("demos.run", {{"id", "B"}, {"parameters", {{"pattern", "three"}}}, {"directory", (dir.path / "b").string()}}));
+    EXPECT_TRUE(run.value("passed", false)) << run.dump().substr(0, 2000);
+    EXPECT_EQ(run["values"].value("beams", 0.0), 3.0);
+    EXPECT_TRUE(fs::exists(dir.path / "b" / "manifest.json"));
+    const json refused = service.call("demos.run", {{"id", "vortex-beam"}});
+    EXPECT_FALSE(refused.value("ok", true));
+    EXPECT_NE(refused["error"].value("message", std::string()).find("REQ-CHAT-20261206-024"), std::string::npos);
+}

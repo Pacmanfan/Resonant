@@ -1,0 +1,11 @@
+{
+  "id": "sculpted-light",
+  "letter": "H",
+  "title": "Sculpted Light",
+  "phase": 3,
+  "request": "REQ-CHAT-20261206-024",
+  "objective": "Controlled beam shaping: a diffractive element turning a beam into a ring, a line, spots or a top hat.",
+  "explanation": "Arrives with the phase-engineering phase: inverse design computes the phase, an independent propagation checks the output against the target.",
+  "parameters": {},
+  "limitations": []
+}

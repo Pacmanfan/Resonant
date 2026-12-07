@@ -23,8 +23,10 @@ QStringList installedCandidates(const QString& relative)
     QStringList list = {QDir(app).filePath(QStringLiteral("../share/lumaforge/") + relative), QDir(app).filePath(QStringLiteral("lumaforge/") + relative),
                         QDir(app).filePath(QStringLiteral("../lumaforge/") + relative)};
 #ifdef LUMAFORGE_SOURCE_DIR
-    list << QDir(QStringLiteral(LUMAFORGE_SOURCE_DIR)).filePath(relative == QStringLiteral("examples") ? QStringLiteral("examples/lumaforge")
-                                                                                                       : QStringLiteral("docs/lumaforge"));
+    list << QDir(QStringLiteral(LUMAFORGE_SOURCE_DIR))
+                .filePath(relative == QStringLiteral("examples") ? QStringLiteral("examples/lumaforge")
+                          : relative == QStringLiteral("demos")  ? QStringLiteral("examples/lumaforge-demos")
+                                                                 : QStringLiteral("docs/lumaforge"));
 #endif
     return list;
 }
@@ -43,6 +45,13 @@ QString documentationDirectory()
     QStringList candidates = {qEnvironmentVariable("LUMAFORGE_DOCS_DIR")};
     candidates << installedCandidates(QStringLiteral("docs"));
     return firstExisting(candidates, QStringLiteral("README.md"));
+}
+
+QString demosDirectory()
+{
+    QStringList candidates = {qEnvironmentVariable("LUMAFORGE_DEMOS_DIR")};
+    candidates << installedCandidates(QStringLiteral("demos"));
+    return firstExisting(candidates, QStringLiteral("catalog.json"));
 }
 
 QString defaultProjectDirectory(const QString& preferred)

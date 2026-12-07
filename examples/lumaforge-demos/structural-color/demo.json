@@ -1,0 +1,11 @@
+{
+  "id": "structural-color",
+  "letter": "I",
+  "title": "Structural Color",
+  "phase": 5,
+  "request": "REQ-CHAT-20261206-026",
+  "objective": "Colour made by microscopic structure rather than pigment.",
+  "explanation": "Arrives with the broadband phase: the colour of a structured surface under several illumination and viewing angles from its computed spectral response.",
+  "parameters": {},
+  "limitations": []
+}

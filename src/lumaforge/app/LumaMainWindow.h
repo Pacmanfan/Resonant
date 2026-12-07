@@ -26,6 +26,7 @@ class HomeScreen;
 class LumaProjectController;
 class SceneWindow;
 class ExperimentWorkspace;
+class DemoStudioWindow;
 
 class LumaMainWindow : public QMainWindow {
     Q_OBJECT
@@ -62,6 +63,10 @@ public:
     // The experiment workspace (Design > Experiment Workspace): studies of the designed optic.
     void showExperiments();
     ExperimentWorkspace* experimentWorkspace() const;
+    // The Demo Studio (Help > Demo Studio, the home screen): the demonstrations of computational
+    // optical design (REQ-CHAT-20261206-022).
+    void showDemoStudio();
+    DemoStudioWindow* demoStudio() const;
 
     // Dialog answers, replaced by the tests (interactive dialogs otherwise).
     std::function<QString()> chooseOpenPath;
@@ -91,6 +96,7 @@ private:
     QPointer<DocumentationWindow> guide_;
     QPointer<SceneWindow> scene_;
     QPointer<ExperimentWorkspace> experiments_;
+    QPointer<DemoStudioWindow> demoStudio_;
     LumaPreferences preferences_;
     bool interactive_ = true;
     QString lastError_;

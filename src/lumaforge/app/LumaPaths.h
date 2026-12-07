@@ -12,6 +12,9 @@ namespace lumaforge {
 
 QString examplesDirectory(const QString& preferred = {});
 QString documentationDirectory();
+// The Demo Studio's demonstrations (catalog.json): LUMAFORGE_DEMOS_DIR, <prefix>/share/lumaforge/demos,
+// or examples/lumaforge-demos in the source tree.
+QString demosDirectory();
 // The folder new projects are saved to by default (the preferences' folder, else Documents/LumaForge).
 QString defaultProjectDirectory(const QString& preferred = {});
 

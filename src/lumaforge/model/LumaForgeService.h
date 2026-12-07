@@ -57,6 +57,11 @@ public:
     void setPreferences(const LumaPreferences& preferences) { preferences_ = preferences; }
     void setExamplesRoot(std::filesystem::path root);
     const std::filesystem::path& examplesRoot() const { return examplesRoot_; }
+    // The Demo Studio's demonstrations (catalog.json): the folder set, else the one beside the
+    // example library (<prefix>/share/lumaforge/demos, or examples/lumaforge-demos in the source
+    // tree). Empty when there is none.
+    void setDemosRoot(std::filesystem::path root);
+    std::filesystem::path demosRoot() const;
     // What the last open or example open noted (migrations applied, files ignored).
     const std::vector<std::string>& loadNotes() const { return loadNotes_; }
 
@@ -93,6 +98,7 @@ private:
     std::uint64_t changes_ = 0;
     LumaPreferences preferences_;
     std::filesystem::path examplesRoot_;
+    std::filesystem::path demosRoot_;
     std::vector<std::string> loadNotes_;
 };
 

@@ -48,6 +48,10 @@ LumaForge 0.1.0 designs, simulates and prepares for making:
 - a material of your own (refractive index and absorption) and further lights in a scene;
 - projects: new, open, save, save as a folder, duplicate, rename, notes, revisions and recent
   projects; each simulation, each export and each kept study is kept in the project;
+- the Demo Studio: demonstrations of computational optical design computed by the optical
+  engine's wave optics and checked against analytical references - a grating fanning white light
+  into colours, a beam split into equal beams, a flat zone-plate lens and its focus - with the
+  later ones described until their phase arrives ([The Demo Studio](DEMO_STUDIO.md));
 - automation: every operation through RESONANT's automation server, from Python or any client,
   with or without the window (`lumaforge --serve`, [The service interface](API.md));
 - preferences and this guide, also in the Linux package (`./lumaforge`).
@@ -72,6 +76,7 @@ LumaForge never shows a picture in place of a calculation.
 - [Making the physical object](FABRICATION.md): the two mold workflows, the checks and the export.
 - [The example library](EXAMPLES.md): the finished examples, how they are made and tested.
 - [Advanced functions](ADVANCED.md): several lights, your own material, the experiment workspace, robustness, colour and the light models.
+- [The Demo Studio](DEMO_STUDIO.md): the demonstrations of diffractive optics, their criteria, views and limitations.
 - [How LumaForge calculates](SCIENCE.md): the optics, the methods, what is physics, approximation or assumption, what is not implemented, and the references.
 - [What LumaForge models](CAPABILITIES.md): the physics, honestly.
 - [The project format](PROJECT_FORMAT.md): what a `.lumaforge` file holds.
@@ -85,6 +90,7 @@ lumaforge my-design.lumaforge  # open a project
 lumaforge --version
 lumaforge --smoke-test         # start, check the installation, print LUMAFORGE READY and exit
 lumaforge --build-examples examples/lumaforge [--example <id>]  # make the finished examples again
+lumaforge --run-demo flat-lens  # no window: compute a Demo Studio demonstration (DEMO_STUDIO.md)
 lumaforge --serve              # no window: serve the automation API (API.md)
 lumaforge --automation         # the window, also serving its project to automation clients
 ```
