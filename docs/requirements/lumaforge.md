@@ -1,9 +1,9 @@
 # LumaForge — standalone computational optical design
 
-**Owner of:** `RES-LUMA-001..023`
-**Source:** REQ-CHAT-20261206-012 (the LumaForge prompt: "LumaForge — Computational Optical Design by RESONANT. Shape Light. Create Form."). Its phases 1–8 are REQ-CHAT-20261206-013..020; each extends this document.
-**Decisions:** ADR-000337 (builds on ADR-000336)
-**Documents:** `docs/architecture/LUMAFORGE_ARCHITECTURE.md` (audit, architecture, plan)
+**Owner of:** `RES-LUMA-001..039`
+**Source:** REQ-CHAT-20261206-012 (the LumaForge prompt: "LumaForge — Computational Optical Design by RESONANT. Shape Light. Create Form."). Its phases 1–8 are REQ-CHAT-20261206-013..020; each extends this document. RES-LUMA-024..039: REQ-CHAT-20261206-021 (Prompt 2, "Computational Optical Design, Diffractive Engineering & Microfabrication"), phases REQ-CHAT-20261206-022..029.
+**Decisions:** ADR-000337 (builds on ADR-000336); ADR-000338 (Prompt 2)
+**Documents:** `docs/architecture/LUMAFORGE_ARCHITECTURE.md` (audit, architecture, plan); `docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md` (Prompt 2)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 LumaForge is a standalone application of the RESONANT ecosystem. A user describes a desired
@@ -491,3 +491,266 @@ Its package validation starts LumaForge on its own.
 docs}` in the bundle layout, the `./lumaforge` launcher, `package.py` requiring them and
 `validate_bundle.py` starting LumaForge on its own (`--version`, `--smoke-test`) and serving its
 API to the bundled Python client (`docs/audits/lumaforge-release-readiness.md` records what ran).
+
+## Prompt 2: computational optical engineering (REQ-CHAT-20261206-021)
+
+The owner's second prompt ("LumaForge — Prompt 2: Computational Optical Design, Diffractive
+Engineering & Microfabrication") extends LumaForge to the whole engineering cycle: design,
+simulate, optimize, validate manufacturability, fabricate, measure, refine. The physics is in
+the shared engine (`docs/requirements/wave_optics.md`, RES-WOPT-001..014) and the fabrication
+and characterization libraries (`docs/requirements/optical_fabrication.md`,
+RES-OFAB-001..010). The requirements below are LumaForge's own. Phase 0 is
+REQ-CHAT-20261206-021 (ADR-000338, `docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md`); phases
+1–8 are REQ-CHAT-20261206-022..029.
+
+### RES-LUMA-024 — The audit before the second milestone
+
+Before Prompt 2 is implemented, a report states from the code:
+- what exists, what is reused and what is missing;
+- what is extended and what stays isolated;
+- which changes need decisions, and which features are too large for one increment;
+- where the prompt and the repository disagree, and which is followed;
+- the plan by phase.
+
+A later phase that finds it wrong corrects it.
+*Verification:* review of `docs/architecture/LUMAFORGE_OPTICAL_ENGINEERING.md`.
+
+### RES-LUMA-025 — Four engineering domains, kept apart
+
+Optical design, optical simulation, fabrication engineering and experimental validation are
+separate subsystems with one-way dependencies:
+- design and simulation are in the shared optical engine;
+- fabrication is in the domain-free fabrication library;
+- LumaForge's model composes them;
+- the application presents them.
+
+An optical design never depends on a fabrication device. Fabrication and measurement never
+change a design silently.
+*Verification:* `tools/check_layering.py`; review (every phase).
+
+### RES-LUMA-026 — Creation choices, the guided diffractive workflow and the advanced windows
+
+The home screen offers six choices:
+1. Refractive / Reflective Optic (the existing workflow, unchanged);
+2. Diffractive Surface;
+3. Computer-Generated Hologram;
+4. Hybrid Optical Assembly;
+5. Optical Experiment;
+6. Explore Optical Playground.
+
+The diffractive kinds follow nine guided steps:
+1. the goal;
+2. the light source;
+3. the optical conditions, with advanced controls folded;
+4. the recommended structure, with the reason it was chosen;
+5. calculate and simulate;
+6. the fabrication process;
+7. the feasibility;
+8. the fabrication geometry;
+9. the experiment.
+
+Separate windows give the advanced user:
+- the propagation controls, phase and frequency views, materials, constraints, optimization and
+  measurement analysis (Advanced workspace);
+- processes, devices, feasibility, geometry and jobs (Fabrication workspace);
+- experiments and calibration (Laboratory).
+
+The default workflow shows none of their detail.
+*Verification:* GUI tests of the choices and of each step (phases 2–7).
+
+### RES-LUMA-027 — The diffractive designer
+
+The user creates, inspects, modifies, simulates and exports the engine's diffractive structures:
+- linear, radial, concentric, crossed and two-dimensional gratings;
+- variable-period and variable-orientation gratings;
+- blazed gratings;
+- binary, multilevel and continuous phase reliefs;
+- zone plates;
+- spatially varying phase maps;
+- composites and holograms.
+
+Each structure shows its parameters with their physical meaning (period, orientation, depth,
+duty cycle, phase depth, material, wavelength, extent, local frequency and phase, order) and
+the calculated orders and efficiencies.
+*Verification:* GUI and service tests (phases 1–2).
+
+### RES-LUMA-028 — The hologram designer
+
+The user loads or draws a target: a grayscale or binary image, text, a logo, spots, an
+intensity distribution, a beam profile, or several planes where supported. The user chooses the
+hologram's type and algorithm, and sees:
+- the target;
+- the calculated phase;
+- the microstructure;
+- the reconstruction propagated by the engine (never the input image);
+- the error map and the metrics with their sensitivities.
+
+*Verification:* tests that the reconstruction is computed from the phase (phase 4).
+
+### RES-LUMA-029 — Hybrid optical assemblies
+
+A project can hold an assembly of components (lenses, plates, mirrors, freeform surfaces,
+diffractive layers on their faces). Each component has:
+- its geometry, material, position and orientation;
+- its optical and surface properties;
+- its simulation model and its fabrication requirements.
+
+The assembly is simulated by the engine's hybrid coordinator, whose couplings and their
+assumptions are shown with the result.
+*Verification:* service tests of an assembly with a diffractive layer (phase 5).
+
+### RES-LUMA-030 — Sources as profiles
+
+Light sources are reusable profiles. Each has:
+- a spectrum or wavelength, power, extent, angular distribution, beam diameter and divergence;
+- coherence, polarization and beam profile;
+- temporal characteristics.
+
+Each profile is idealized, manufacturer-specified or experimentally characterized. The presets
+include sunlight, flashlights, white and monochromatic LEDs, laser diodes, fiber and
+solid-state lasers, several simultaneous sources and custom spectra. Every simulation names
+the source profile and the model it used: broadband light wavelength by wavelength, and
+partially coherent light by its stated model.
+*Verification:* service tests (phases 1, 5 and 6).
+
+### RES-LUMA-031 — The fabrication workspace
+
+The user chooses a process, device and material from the profile library or their own. The
+workspace shows:
+- the feasibility with its classification, reasons, the three resolutions, the failing features
+  and alternatives;
+- the ideal and the as-made optical performance side by side;
+- the geometry with its inspection (smallest feature, maximum depth, continuity, export
+  resolution);
+- the export and the job preview and preflight.
+
+Theoretical, simulated, specified and measured capabilities are labelled as such everywhere.
+Nothing executes a job.
+*Verification:* GUI and service tests (phases 2 and 6).
+
+### RES-LUMA-032 — Physical experiments
+
+An experiment is created from a design and records:
+- the project, design revision, simulation configuration, source, material, process, device,
+  calibration revision and job;
+- the fabrication date, process settings, measurement conditions, measurement files and
+  photographs;
+- the predicted and measured performance, the analysis and notes.
+
+Experiments keep their history. A changed design never overwrites them. Two experiments can be
+compared side by side, and an experiment exports as a report.
+*Verification:* model and GUI tests (phase 7).
+
+### RES-LUMA-033 — The calibration manager
+
+The Laboratory guides a calibration through eight steps:
+1. choose a test artifact;
+2. generate its geometry;
+3. export it;
+4. record the actual process parameters;
+5. import the measurements;
+6. analyse the deviations;
+7. update the profile;
+8. keep the previous revision.
+
+A profile is shown as characterized only when such a calibration exists.
+*Verification:* GUI and service tests (phase 7).
+
+### RES-LUMA-034 — The nine demonstrations
+
+LumaForge's Demo Studio holds the nine demonstrations:
+- A Rainbow Signature;
+- B Light Splitter;
+- C Flat Lens;
+- D Hidden Message;
+- E Holographic Portrait;
+- F Vortex Beam;
+- G Two Images, One Surface;
+- H Sculpted Light;
+- I Structural Color.
+
+Each is a project with:
+- its explanation, objective and source;
+- its structure and model;
+- an interactive visualization and computed measurements;
+- a feasibility assessment, exports and stated limitations;
+- its acceptance criterion from the prompt, computed.
+
+Each opens from the application and runs headless (`lumaforge --run-demo`, `demos.run`) with a
+run manifest. A demo says whether its manufacturing route is simulated only or demonstrated by
+a recorded experiment.
+*Verification:* a test runs every demo and checks its acceptance criterion (phases 1, 3, 4, 5
+and 8).
+
+### RES-LUMA-035 — The Optical Playground
+
+An interactive window explores structures with the actual engine. It has:
+- controls for grating period and orientation, zone-plate focal distance, wavelength,
+  illumination and observation angles, phase depth, material, propagation distance, and
+  coherence where supported;
+- a switch between geometric, wave and hybrid optics;
+- beginner presets and advanced controls.
+
+It shows surfaces, microstructure, incident light, propagation, phase, intensity, orders and
+focal distributions. Results are computed progressively (a preview grid first), never from
+static pictures.
+*Verification:* GUI tests that a control change recomputes through the engine (phases 2 and 5).
+
+### RES-LUMA-036 — Project format version 2
+
+The project package keeps:
+- designs, assemblies, source profiles and materials;
+- simulation settings, generated phase maps, fabrication profiles, geometry and toolpaths;
+- experiments, measurements and calibration references;
+- the demo configuration and the revision history.
+
+The format is versioned. A tested migration opens every version-1 project and example
+unchanged. A project carries what is needed to rerun its simulation on another installation.
+*Verification:* migration and round-trip tests (phase 2 and every later phase).
+
+### RES-LUMA-037 — Automation of every major operation
+
+`LumaForgeService` exposes, with structured results and meaningful errors:
+- diffractive design, gratings, zone plates and holograms;
+- assemblies, source configuration, wave propagation, hybrid simulation and inverse design;
+- feasibility, geometry and jobs;
+- measurement import and analysis, experiments and calibration;
+- demonstrations and reports.
+
+They travel over the existing transport. The GUI uses the same operations, and no optical
+calculation exists only in the GUI. Every operation is documented and tested.
+*Verification:* service and transport tests (every phase).
+
+### RES-LUMA-038 — Technically useful visualizations
+
+The application shows:
+- the three-dimensional surface and the microscopic relief;
+- incident light, the propagated wavefront, phase and intensity maps;
+- diffraction orders and the focal region;
+- the holographic reconstruction;
+- the fabrication geometry with a feasibility overlay;
+- measured against predicted.
+
+Each has colour scales and numerical legends:
+- phase maps state their range and wavelength;
+- intensity maps state their normalization and units;
+- every view names its simulation method.
+
+Incompatible representations are not mixed without the approximation explained.
+*Verification:* GUI tests (phases 1–7).
+
+### RES-LUMA-039 — Documentation, verification and release of the second milestone
+
+The guide and the architecture documents explain, with equations and references:
+- geometric against wave optics, the propagation methods, diffractive structures, holography,
+  hybrid systems and inverse design;
+- fabrication processes, feasibility, material characterization, calibration and the
+  experimental workflow;
+- the API and each demonstration.
+
+They separate analytical theory, numerical approximation, simulated results, manufacturer
+specifications and measured results.
+
+The release carries the demonstrations. The final audit checks the prompt's acceptance criteria
+one by one and states what was verified, by which run, and what was not.
+*Verification:* the t2 tier, the package lane and the audit (phase 8).
