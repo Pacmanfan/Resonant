@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261206-028",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-06T17:24:19-05:00",
+  "created_utc": "2026-12-06T22:24:19+00:00",
+  "id_date": "2026-12-06",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "LumaForge Prompt 2 phase 7 - experimental validation: measurement import, image analysis, prediction comparison, experiment records, calibration updates, reporting.\n\nIt is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - comes first). Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers. LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model; Phase 0 decides where the wave-optics engine lives. Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and passes its own completion gate with tests, evidence and documentation (section 32).\n\nThe prompt's text for this phase and the sections it implements:\n\nPhase 7 - Experimental Validation: measurement import; image analysis; prediction comparison; experiment records; calibration updates; reporting. Sections: 16 (measurement inputs, analysis, reproducible experiment records that are never overwritten), 17 (the calibration manager, evidence-based, revisions preserved), 24 (experiment management, side-by-side comparison, exportable reports). No specific hardware is required; what is untested for lack of hardware is stated.",
+  "file": "requests/inbox/2026-12-06-lumaforge-prompt-2-phase-7-exp-req-chat-20261206-028.md",
+  "attachments": [],
+  "context": "Phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021), split as LumaForge Prompt 1 was.",
+  "text_sha256": "f21265470daff74e9b9c576e958cd611c362c6e9c924e010062455e60ec91c75",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: phase 7",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "phase 7",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge Prompt 2 phase 7 - experimental validation: measurement import, image analysis, prediction comparison, experiment records, calibration updates, reporting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is one phase of LumaForge Prompt 2 (REQ-CHAT-20261206-021, recorded whole there, whose Phase 0 - the audit, the architecture, the ADRs, the subsystem boundaries, the data models and the plan - come"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prompt 2 follows LumaForge Prompt 1 (REQ-CHAT-20261206-012..020) and builds on the application it delivers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "LumaForge consumes the shared optical engine src/core/optics (ADR-000336) and never implements a competing geometric tracer, material catalogue or source model;"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 0",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 0 decides where the wave-optics engine lives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposes",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each phase exposes its operations through the automation API and the GUI as they arrive (sections 25, 27, 28), keeps existing projects, demonstrations and geometric optics working (section 29.9), and "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implements",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The prompt's text for this phase and the sections it implements:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Phase 7",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Phase 7 - Experimental Validation: measurement import; image analysis; prediction comparison; experiment records; calibration updates; reporting."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 18,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000309"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-07T12:40:27.128820+00:00",
+    "by": "agent-dev-20261206131719-ff86ad",
+    "gates": [
+      {
+        "work": "WORK-000309",
+        "at": "2026-12-07T12:40:15.968858+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0466db7354c10be6d382516b2bdbbe01c4a102b4d400c64e1e7e63988fcafb72",
+        "test_runs": [
+          "20261207T073645-2403698"
+        ]
+      }
+    ]
+  }
+}
