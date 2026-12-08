@@ -1,0 +1,130 @@
+{
+  "request_id": "REQ-CHAT-20261207-002",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-12-07T11:08:01-05:00",
+  "created_utc": "2026-12-07T16:08:01+00:00",
+  "id_date": "2026-12-07",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Build a release of Resonant for Ubuntu and post it on GitHub: the owner said \"No one asked for Fedora - build a release to post on github for Ubuntu\" (2026-12-07). The Linux ZIP built from a committed tree under the LGPL licence, verified by the package lane on Ubuntu, published as a GitHub release with its checksum and the LGPL corresponding sources.",
+  "file": "requests/inbox/2026-12-07-build-a-release-of-resonant-fo-req-chat-20261207-002.md",
+  "attachments": [],
+  "context": "Fedora is not a target the owner asked for; the release is for Ubuntu (24.04, the clean-machine image that passes).",
+  "text_sha256": "f8170ebb1f3d040629d07292e3b7450ece116464d9369c5c6a48fe1e19b046ea",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Build a ",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a release of Resonant for Ubuntu and post it on GitHub: the owner said \"No one asked for Fedora - build a release to post on github for Ubuntu\" (2026-12-07)."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000314"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "08e9e1a85780469477d38b36a33d21f4494c5599",
+      "at": "2026-12-07T19:38:55.193670+00:00",
+      "paths": [
+        "CMakeLists.txt",
+        "README.md",
+        "docs/release/CHANGELOG.md",
+        "docs/release/DEPLOYMENT.md",
+        "docs/release/LICENSE_AUDIT.md",
+        "docs/requirements/release_readiness.md",
+        "docs/requirements/requirements.txt",
+        "help/src/getting-started/installation.md",
+        "help/src/getting-started/linux-zip.md",
+        "python/tests/test_release_tools.py",
+        "scripts/tests/test_fetch_corresponding_sources.py",
+        "src/core/foundation/Version.h",
+        "tools/release/fetch_corresponding_sources.py",
+        "tools/release/package.py",
+        "tools/release/third_party.json",
+        "tools/release/validate_licenses.py",
+        "work/active/WORK-000314-resonant-0-2-0-for-ubuntu-the-linux-zip.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-08T00:41:08.494101+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000314",
+        "at": "2026-12-08T00:40:54.746061+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b71af599119b3ab82e506d7983ba00c6c11c205473237ff9456d7b0ad1f12e9b",
+        "test_runs": [
+          "20261207T142256-3424604"
+        ]
+      }
+    ]
+  }
+}
