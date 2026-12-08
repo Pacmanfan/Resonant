@@ -1,11 +1,100 @@
-# Release Report: Resonant 0.1.0 for Linux (ZIP)
+# Release Report: Resonant for Linux (ZIP)
 
-The record of the first Linux ZIP (REQ-CHAT-20261126-013, RES-DIST-001..015,
-ADR-000218): what was built, how it was validated, where it was tested, and
-the status of every acceptance criterion. The evidence record of the work
-item holds the run records and the validation report.
+The record of the Linux ZIP (RES-DIST-001..016, RES-REL-005, RES-REL-008,
+ADR-000218, ADR-000230): what was built, how it was validated, where it was
+tested, what was published, and the status of every acceptance criterion. The
+newest release is first. The evidence record of each work item holds the run
+records and the validation report.
 
-## The refreshed ZIP (REQ-CHAT-20261128-010)
+## Resonant 0.2.0, the first published release (REQ-CHAT-20261207-002)
+
+The owner asked for a release for Ubuntu to post on GitHub. It is published as
+<https://github.com/Pacmanfan/Resonant/releases/tag/v0.2.0>: the tag `v0.2.0` on
+the commit the ZIP was built from, with the ZIP, its checksum and the sources of
+its LGPL libraries on that page (RES-REL-008, `DEPLOYMENT.md` "Before a release
+is published").
+
+| | |
+|---|---|
+| Output | `RESONANT-Linux-x86_64-0.2.0.zip` and `.sha256` |
+| Size | 215 748 548 bytes (215.7 MB); 526 MB extracted, 3 401 entries, 2 924 files |
+| SHA-256 | `fdba6f7fd989ea08d4a693b9e35084104dce00e42d3e11b1e15b05697ae110f5` |
+| Commit | `08e9e1a8`, built in a clean git worktree of that commit, so `resonant-runtime.json` names it without `-dirty` |
+| Build | `tools/release/build_linux_zip.sh` on Ubuntu 24.04.5 LTS (x86_64, glibc 2.39): GCC 13.3.0, CMake 3.28.3, Qt 6.4.2, Python 3.12.3, CUDA 13.5 (static runtime) |
+| Minimum glibc | 2.38 |
+| Contents | Resonant 0.2.0 and LumaForge 0.1.0; 78 bundled libraries and 16 Qt plugins, 33 libraries left to the system; the help (150 topics); 121 example projects; 32 demonstrations; the licences of 61 components |
+
+**The system it is for: Ubuntu 24.04.** The release was built on Ubuntu 24.04
+and its notes name Ubuntu 24.04 as the system it was built and verified on. The
+`package` lane has no shorter form, so it ran whole; what it found on the other
+images is recorded below and is not a claim of the release.
+
+**Verification: the `package` lane on the exact ZIP, run 20261207T173416-3744732, PASS**
+(2026-12-07 22:34 UTC to 2026-12-08 00:26 UTC, in the development worktree at the
+release commit, with `RESONANT_PACKAGE_ZIP` naming the ZIP).
+
+`validate`: **71 checks passed, 0 failed** (1 688 s). The checks of the 0.1.0
+ZIPs below, with this ZIP's numbers:
+- 155 ELF files, 16 Qt plugins, the package's own file list (2 924 files);
+- the help: 150 topics, 1 965 internal links, 56 images, no remote resources;
+- the licences: 61 components, every bundled library, plugin and Python package
+  accounted for;
+- 121 of 121 example projects opened, 32 of 32 demonstrations completed,
+  `--check-essentials` 8 passed, 0 failed, 0 skipped;
+- LumaForge: its version (`LumaForge 0.1.0 (RESONANT core 0.2.0)`), a start on its
+  own, and its automation server (111 operations, an example opened and checked
+  against its expectation).
+
+`clean-machine`: **8 of 8** (5 048 s). Without network, in the `resonant-clean/*`
+desktop images, which have only the declared system packages, Mesa and Xvfb:
+
+| Image | System | Result |
+|---|---|---|
+| ubuntu:24.04 | Ubuntu 24.04.5 LTS, glibc 2.39 | bare: refused, 19 missing system libraries named with their packages. Desktop, offline: `--check-runtime` 0 failed (llvmpipe, LLVM 20.1.2, OpenGL 4.5 core), help, main window, 121 of 121 projects, 32 of 32 demonstrations, essentials 8 of 8, restart, relocation |
+| fedora:41 | Fedora 41, glibc 2.40 | bare: refused, 19 named. Desktop, offline: the same (LLVM 19.1.7) |
+| fedora:42 | Fedora 42, glibc 2.41 | bare: refused, 19 named. Desktop, offline: the same (LLVM 20.1.8) |
+| ubuntu:22.04 | Ubuntu 22.04.5 LTS, glibc 2.35 | refused: "this system has glibc 2.35; this package needs glibc 2.38 or newer" |
+| debian:bookworm | Debian 12, glibc 2.36 | refused: "this system has glibc 2.36; this package needs glibc 2.38 or newer" |
+
+The ZIP's SHA-256 was the same before and after the lane.
+
+**The sources of the LGPL libraries.**
+`tools/release/fetch_corresponding_sources.py` collected them from the ZIP's own
+component list, on the machine that built the ZIP:
+- 18 Ubuntu source packages (63 files, 100.2 MB) for the sixteen LGPL components
+  that come from Ubuntu packages, each in the version the bundled library was
+  built from, and every file checked against the size and SHA-256 its `.dsc` states;
+- two source packages (216.7 MB) for the GCC runtime libraries inside NumPy's
+  wheel, libquadmath (LGPL) and libgfortran, fetched because the files in the ZIP
+  have the GNU build IDs that `tools/release/third_party.json` declares;
+- `SOURCES.md` (library, licence, what is in the ZIP, source package, version,
+  files) and `SHA256SUMS` (65 files), which `sha256sum -c` confirms.
+
+**What was published** (the release `v0.2.0`, published 2026-12-08 00:39 UTC and marked as the latest release):
+
+| File | Size (bytes) | SHA-256 |
+|---|---:|---|
+| `RESONANT-Linux-x86_64-0.2.0.zip` | 215 748 548 | `fdba6f7fd989ea08d4a693b9e35084104dce00e42d3e11b1e15b05697ae110f5` |
+| `RESONANT-Linux-x86_64-0.2.0.sha256` | 98 | `933ebae415d61c900f9bcc89bc6e273bda3de97345e77efc4c483cac5a694b9c` |
+| `RESONANT-Linux-x86_64-0.2.0-lgpl-sources.tar` | 316 907 520 | `7202c59c6b9571ef86d0c2d3c6a6f2c4a53358c254f401b64e90ac47d2608bc3` |
+| `SOURCES.md` | 6 339 | `2bbc2d24922daef73064ba9810686d07e9b1fa73ba6a603e73650b4114592747` |
+| `SHA256SUMS` | 6 499 | `5096f194ab3959be3d92f7a1b61c3650f6a4ca21078775911420496fc6aae7a6` |
+
+Each file was downloaded again from the release page and compared with the file
+that was uploaded: all five are identical in size and SHA-256, and GitHub's own digest of
+each asset is the same. The page serves them without signing in.
+
+**Open under the licence: the static CUDA runtime.** The release is published as
+built, and its notes state the point (`LICENSING_DECISION.md`, "Open point").
+The owner chooses how to close it.
+
+**Not tested, as before:** a clean desktop with a real GPU, a native Wayland
+session, AMD GPUs. The clean-machine containers use Mesa's software OpenGL.
+
+The sections below record the 0.1.0 ZIPs, which were built and verified on the
+build machine and not published.
+
+## The refreshed 0.1.0 ZIP (REQ-CHAT-20261128-010)
 
 The ZIP rebuilt for the current application (the built-in automation server,
 architected matter, the laboratory's domains) and verified with the essential
@@ -65,7 +154,7 @@ provide (X11/xcb, fontconfig, OpenGL through libglvnd), as designed.
 - The clean-machine summary showed a log line instead of the essentials
   tally. The lane was rerun after the fix.
 
-The sections below record the first release (REQ-CHAT-20261126-013).
+The sections below record the first ZIP, 0.1.0 (REQ-CHAT-20261126-013).
 
 ## The archive
 
@@ -196,10 +285,11 @@ exercise GPU drivers, compositors or Wayland.
 1. **Application license**: the GNU Lesser General Public License, version 3,
    decided 2026-12-07 (`LICENSING_DECISION.md`); the MIT License from
    2026-11-28 until then. Open under it: the statically linked CUDA runtime.
-2. **LGPL sources**: publish the corresponding source packages of the LGPL
-   components next to the ZIP for a public release ([license audit](LICENSE_AUDIT.md)).
+2. **LGPL sources**: published with the release 0.2.0, on the page that holds
+   the ZIP (the first section above). Every later release publishes its own,
+   collected by `tools/release/fetch_corresponding_sources.py` ([license audit](LICENSE_AUDIT.md)).
 3. **Baseline**: glibc 2.38+ only; older distributions need a build on an older baseline.
 4. **Clean desktop with a real GPU** and **native Wayland** were not tested; AMD GPUs not available.
 5. SoapySDR on the build machine is a source build; device modules are not bundled.
 6. HTTPS from Python scripts may need `SSL_CERT_FILE` outside Debian/Ubuntu.
-7. The framework's `package` test lane and `AGENTS.md`'s `Deployment` section are protected placeholders; wiring them to `tools/release/` is a process change.
+7. Closed: the framework's `package` test lane and `AGENTS.md`'s `Deployment` section describe this mechanism since the process change of ADR-000230 (`DEPLOYMENT.md`).

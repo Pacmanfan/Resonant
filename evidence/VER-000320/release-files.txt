@@ -1,0 +1,8 @@
+# The files of the release v0.2.0 (https://github.com/Pacmanfan/Resonant/releases/tag/v0.2.0), published 2026-12-08T00:39:17Z
+# SHA-256, size in bytes, name. The same three values from the uploaded file, from the file downloaded again from the
+# release page, and (SHA-256 and size) from GitHub's own record of the asset.
+7202c59c6b9571ef86d0c2d3c6a6f2c4a53358c254f401b64e90ac47d2608bc3 316907520 RESONANT-Linux-x86_64-0.2.0-lgpl-sources.tar
+933ebae415d61c900f9bcc89bc6e273bda3de97345e77efc4c483cac5a694b9c 98 RESONANT-Linux-x86_64-0.2.0.sha256
+fdba6f7fd989ea08d4a693b9e35084104dce00e42d3e11b1e15b05697ae110f5 215748548 RESONANT-Linux-x86_64-0.2.0.zip
+5096f194ab3959be3d92f7a1b61c3650f6a4ca21078775911420496fc6aae7a6 6499 SHA256SUMS
+2bbc2d24922daef73064ba9810686d07e9b1fa73ba6a603e73650b4114592747 6339 SOURCES.md

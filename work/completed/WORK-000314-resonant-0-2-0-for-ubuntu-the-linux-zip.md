@@ -1,10 +1,10 @@
 # WORK-000314: Resonant 0.2.0 for Ubuntu: the Linux ZIP, verified by the package lane, published on GitHub with its checksum and the LGPL sources
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-12-07-build-a-release-of-resonant-fo-req-chat-20261207-002.md
 **Requirements:** RES-REL-008, RES-REL-005
-**Evidence:** pending
+**Evidence:** VER-000320
 
 ## Scope
 
@@ -102,10 +102,52 @@ checksum, the sources of its LGPL libraries, and notes that say what it was veri
   which it had not introduced), `README.md` (light and LumaForge; the release's link),
   the help (`getting-started/linux-zip.md`, `installation.md`: the file names and the version).
 
+## The release: build, verification, publication
+
+- **Built** from the release commit `08e9e1a8` in a clean worktree of it
+  (`tools/release/build_linux_zip.sh`): `RESONANT-Linux-x86_64-0.2.0.zip`, 215 748 548 bytes,
+  SHA-256 `fdba6f7fd989ea08d4a693b9e35084104dce00e42d3e11b1e15b05697ae110f5`;
+  `resonant-runtime.json` names the commit without `-dirty`.
+- **The LGPL sources** collected from that ZIP by `tools/release/fetch_corresponding_sources.py`:
+  18 Ubuntu source packages and the two declared source packages of NumPy's GCC runtime libraries,
+  with `SOURCES.md` and `SHA256SUMS` (65 files, `sha256sum -c` passes), packed as
+  `RESONANT-Linux-x86_64-0.2.0-lgpl-sources.tar` (316 907 520 bytes).
+- **The package lane on that exact ZIP: run 20261207T173416-3744732, PASS.**
+  - `package/validate`: 71 checks passed, 0 failed (121 of 121 example projects, 32 of 32
+    demonstrations, essentials 8 of 8, the licences of 61 components, LumaForge's start and its
+    automation server).
+  - `package/clean-machine`: 8 of 8. The clean Ubuntu 24.04 image, without network: the runtime
+    check with 0 failed, the help, the main window, 121 of 121 projects, 32 of 32 demonstrations,
+    essentials 8 of 8, a restart and a relocation; the bare image refused with its 19 missing
+    system libraries named. Ubuntu 22.04 and Debian 12 are refused for their C library, as designed.
+  - The lane has no shorter form, so it also ran its Fedora 41 and 42 images. Both passed, and the
+    release does not claim them.
+  - The ZIP's SHA-256 was the same after the lane as before it.
+- **Published:** <https://github.com/Pacmanfan/Resonant/releases/tag/v0.2.0>, 2026-12-08 00:39 UTC,
+  the latest release of the repository.
+  - The tag `v0.2.0` is an annotated tag on `08e9e1a8`, the commit the ZIP was built from.
+  - Five files: the ZIP, its `.sha256`, the sources archive, `SOURCES.md` and `SHA256SUMS`.
+  - The release was made as a draft, every file was downloaded again and compared with the
+    uploaded one (size and SHA-256 identical, as is GitHub's own digest of each), and then it was
+    published. The page serves the files without signing in.
+  - Its notes say how to check, extract and start the ZIP, name Ubuntu 24.04 as the system it was
+    built and verified on, state what it needs and what was not tested, name the licence and where
+    the sources are, and state the open point of the static CUDA runtime.
+- **Recorded** in `docs/release/RELEASE_REPORT.md` (the section of 0.2.0, first in the report; the
+  report is now that of every Linux ZIP, the newest first, and two entries of its list of open
+  items that this release and ADR-000230 closed say so).
+- **How the work went:** the session that built the ZIP and collected the sources ended before it
+  started the package lane. A new session took the claim up again under the same agent identity,
+  found the ZIP and the sources complete and unchanged, and ran the lane, the publication and the
+  records.
+
+**Test-Run:** 20261207T173416-3744732
+
 ## Traceability
 
-REQ-CHAT-20261207-002 -> RES-REL-008, RES-REL-005 -> WORK-000314 -> evidence (pending)
+REQ-CHAT-20261207-002 -> RES-REL-008, RES-REL-005 -> WORK-000314 -> VER-000320
 
 ## Transitions
 
 - 2026-12-07T19:18:32.144642+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-08T00:41:08.421324+00:00 active -> completed by agent-dev-20261204224355-fd84e4

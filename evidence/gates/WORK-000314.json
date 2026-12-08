@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000314",
+ "runs": [
+  {
+   "at": "2026-12-08T00:40:54.746061+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000314",
+   "request": "2026-12-07-build-a-release-of-resonant-fo-req-chat-20261207-002.md",
+   "request_id": "REQ-CHAT-20261207-002",
+   "request_fingerprint": "b71af599119b3ab82e506d7983ba00c6c11c205473237ff9456d7b0ad1f12e9b",
+   "request_code_paths": [
+    "CMakeLists.txt",
+    "python/tests/test_release_tools.py",
+    "scripts/tests/test_fetch_corresponding_sources.py",
+    "src/core/foundation/Version.h",
+    "tools/release/fetch_corresponding_sources.py",
+    "tools/release/package.py",
+    "tools/release/third_party.json",
+    "tools/release/validate_licenses.py"
+   ],
+   "test_runs": [
+    "20261207T142256-3424604"
+   ],
+   "evidence": [
+    "VER-000320"
+   ],
+   "head": "08e9e1a85780469477d38b36a33d21f4494c5599",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261207T173416-3744732: PASS (tier package, all scope) \u2014 does not include tier t2"
+   ],
+   "passes": 13
+  }
+ ]
+}
