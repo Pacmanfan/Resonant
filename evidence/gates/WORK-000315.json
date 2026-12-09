@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000315",
+ "runs": [
+  {
+   "at": "2026-12-09T01:29:36.218174+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000315",
+   "request": "2026-12-08-make-sure-the-page-https-pacma-req-chat-20261208-001.md",
+   "request_id": "REQ-CHAT-20261208-001",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261208T202449-3127791"
+   ],
+   "evidence": [
+    "VER-000321"
+   ],
+   "head": "698576be2d8ef99511f1aa28053618810b309043",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

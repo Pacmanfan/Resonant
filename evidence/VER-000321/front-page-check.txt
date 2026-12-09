@@ -1,0 +1,23 @@
+README.md of REQ-CHAT-20261208-001: checks run before the commit
+
+1. The generator's check of every link (relative paths exist, heading anchors exist):
+lines 79, pictures in the table 41, problems 0
+
+2. python3 -m unittest scripts.tests.test_root_readme -v
+test_every_command_it_shows_is_accepted_by_the_tool (scripts.tests.test_root_readme.RootReadme.test_every_command_it_shows_is_accepted_by_the_tool) ... ok
+test_every_repository_path_it_names_exists (scripts.tests.test_root_readme.RootReadme.test_every_repository_path_it_names_exists) ... ok
+test_it_covers_what_was_asked (scripts.tests.test_root_readme.RootReadme.test_it_covers_what_was_asked) ... ok
+test_it_exists_and_is_short (scripts.tests.test_root_readme.RootReadme.test_it_exists_and_is_short) ... ok
+test_it_points_to_the_canonical_documents (scripts.tests.test_root_readme.RootReadme.test_it_points_to_the_canonical_documents) ... ok
+Ran 5 tests in 0.546s
+OK
+
+3. Links to the gallery in README.md:
+   43 links to the page or to one of its cards, of which 41 different cards
+   the gallery page has 41 cards; ids named by the README and absent from the page: 0
+
+4. The About box on GitHub, read back after the change (gh repo view):
+   website: https://pacmanfan.github.io/Resonant/ (unchanged)
+   description before: An exploratory studio for waves, vibration and resonance: acoustics, mechanics, RF and full-wave physics in a 3D scene; metamaterials and matter by design; energy you can follow; adaptive, computing and cooperating structures; 23 narrated demonstrations; Python, gRPC and MCP automation. C++20, Qt 6.
+   description after:  An exploratory studio for waves, vibration, resonance and light: acoustics, mechanics, RF and optics in a 3D scene; metamaterials and matter by design; energy you can follow. With LumaForge, which turns a target image into an optic you can make. 41 narrated demonstration videos; Python, gRPC and MCP automation. C++20, Qt 6.
+   topics before: 15  after: 20  added: caustics, diffractive-optics, holography, inverse-design, optics
