@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261208-001",
+  "source": "chat",
+  "type": "DOCUMENTATION",
+  "priority": "HIGH",
+  "created": "2026-12-08T20:21:20-05:00",
+  "created_utc": "2026-12-09T01:21:20+00:00",
+  "id_date": "2026-12-08",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Make sure the page https://pacmanfan.github.io/Resonant/ is linked from the main github repo. Update the main github repo page with the latest information about resonant and lumaforge",
+  "file": "requests/inbox/2026-12-08-make-sure-the-page-https-pacma-req-chat-20261208-001.md",
+  "attachments": [],
+  "context": "Owner (chat, 2026-12-08 UTC). Found before the work: the repository's About website field already is the gallery and README.md links it from its demonstrations section; the About description and README.md still say 23 demonstrations and say little about LumaForge, although Resonant 0.2.0 is published (v0.2.0), LumaForge 0.1.0 is in the ZIP and 41 videos are in the gallery. The main page is the root README.md (REQ-DEVOPS-011, 80 lines, scripts/tests/test_root_readme.py) and the repository's About description and topics.",
+  "text_sha256": "355c8fdc43a3a1e1420403a82b011a1bdf2309c9e89d744565b23ecc0e55d00f",
+  "classification": {
+    "proposed_type": "DOCUMENTATION",
+    "proposed_source": "override",
+    "normalized_type": "DOCUMENTATION",
+    "heuristic_type": "FEATURE",
+    "final_type": "DOCUMENTATION",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override DOCUMENTATION accepted (text alone suggests FEATURE: request statement is framed as feature: Make )",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make sure the page https://pacmanfan.github.io/Resonant/ is linked from the main github repo."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000315"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-09T01:29:40.660614+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000315",
+        "at": "2026-12-09T01:29:36.218174+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261208T202449-3127791"
+        ]
+      }
+    ]
+  }
+}
